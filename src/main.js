@@ -1,4 +1,5 @@
-import { avenueView } from './junction.js'
+import { shortName, targetAt } from './overhead.js'
+import { areaAt, pinView } from './places.js'
 import { scanSource } from './scan.js'
 import { returnAt, spanBetween, reading } from './ranging.js'
 import { createGallery } from './gallery.js'
@@ -389,25 +390,18 @@ const atlas = campusAtlas(
     selectSite(pin)
   },
 )
-function nearSite(x, z) {
-  if (x > -11 && x < 1 && Math.abs(z) < 21.2) return sites[0]
-  if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9]
-  const d = (s) => Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.tx - x, s.tz - z))
-  return sites.reduce((a, b) => (d(a) < d(b) ? a : b))
-}
 function pinAt(x, z) {
   if (blocked(x, z, 0.8)) return null
-  const avenue = avenueView(x, z)
-  const area = avenue ?? nearSite(x, z)
+  const area = pinView(x, z)
   const pin = {
-    pitch: avenue?.pitch,
+    pitch: area.pitch,
     x,
     z,
     id: -1,
     name: 'Dropped pin',
-    area: avenue?.area ?? 'Near ' + area.name,
+    area: area.area,
     info: 'Follow the gold trail or teleport to this point. Distances and terrain are approximate.',
-    yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z), !!avenue),
+    yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z), !!area.framed),
   }
   return navigatorTo(pin)(p).length ? pin : null
 }
@@ -644,6 +638,14 @@ for (const c of [$('world'), $('flat')]) {
   c.onpointerup = (e) => {
     const press = pointers.get(e.pointerId)
     if (state.mode === 'aerial' && press && !press.moved && !e.button) aerial.hit(e.clientX, e.clientY)
+    if (prefs.flat && state.mode === 'play' && press && !press.moved && !e.button && visitIndex < 0) {
+      const { x, z, site } = targetAt(c.clientWidth, c.clientHeight, e.clientX, e.clientY, p, state.zoom)
+      const next = site ?? pinAt(x, z)
+      if (next) {
+        startRoute(next)
+        if (goal) toggleWalk()
+      } else if (!goal) notice('Choose a landmark or open ground inside campus')
+    }
     pointers.delete(e.pointerId)
   }
   c.onpointercancel = (e) => pointers.delete(e.pointerId)
@@ -677,7 +679,7 @@ for (const c of [$('world'), $('flat')]) {
     dragging.y = e.clientY
     if (air && dragging.moved) aerial.drag(dx, dy, e.shiftKey || e.buttons === 2)
     if (state.mode === 'avatar') state.rotation += dx * 0.012
-    if (state.mode !== 'play') return
+    if (state.mode !== 'play' || prefs.flat) return
     arrivalYaw = null
     if (trail) freeLook = true
     p.yaw -= dx * 0.006
@@ -795,26 +797,13 @@ function frame(now) {
     if (state.mode === 'play') {
       tick(dt)
       if (time - prevMap > 0.048) {
-        maps($('radar'), p, line, 'mini')
-        const distance = (s) => Math.min(dist(s, p), Math.hypot(s.tx - p.x, s.tz - p.z))
-        const near = nearSite(p.x, p.z)
-        const name =
-          p.x > 142.35 + 0.115 * p.z
-            ? 'Whittington Ave'
-            : p.x >= -83 && p.x < -11 && Math.abs(p.z) < 14.5
-              ? sites[9].name
-              : dist(p, home) < 8
-                ? 'Courtyard'
-                : distance(near) < 18
-                  ? near.name
-                  : p.z > 34 && p.x > 78
-                    ? 'Academic campus'
-                    : p.x < 0 && p.z < 28 && p.z > -30
-                      ? 'Student Center'
-                      : Math.abs(p.z - 53) < 7 && p.x < 38
-                        ? 'Pine Street'
-                        : 'Campus grounds'
-        if ($('area').textContent !== name) $('area').textContent = name
+        if (!prefs.flat) maps($('radar'), p, line, 'mini')
+        const name = areaAt(p.x, p.z),
+          label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
+        if ($('area').textContent !== label) {
+          $('area').textContent = label
+          $('area').title = name
+        }
         prevMap = time
       }
     }

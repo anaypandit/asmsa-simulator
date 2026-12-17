@@ -1,3 +1,4 @@
+import { upperShops, shopFootprints } from './shops.js'
 import { saintMary, hall, firstPresbyterian } from './whittington.js'
 import { frame, range, span } from './construction.js'
 import { volume } from './layout.js'
@@ -8,7 +9,6 @@ import { parishAxis, parishBody, parishHall } from './parish.js'
 // The stone church is turned another 6.4 degrees from the avenue.
 // Both pitched roof normals put its local angle near 0.2285 radians.
 const church = { x: 170, z: 42, a: 0.2285 }
-const upper = { x: -133, z: 19, a: 0.043 }
 const outbuildings = { x: -133, z: -61, a: 0.01 }
 const westShed = { x: -96, z: -78, a: -0.128 }
 const house = { x: -63, z: 73, a: 0 }
@@ -23,17 +23,16 @@ const units = [
   [hall, -9.873, 6.512, -7.302, 19.94, 198.946, '#91554a'],
   [hall, -10.109, 2.41, -19.68, -7.299, 197.557, '#894d42'],
   [hall, 2.338, 13.184, -20.41, -0.641, 200.589, '#a16754'],
-  [upper, -30.5, 0.18, -2.68, 8.2, 222.95, '#c4b9a4'],
-  [upper, 1.45, 29.26, -3.07, 7.8, 222.62, '#bdb4a6'],
   [outbuildings, -14.64, 13.06, -17.7, 17.23, 214.25, '#b1a796'],
   [outbuildings, -49.24, -14.61, 7.28, 17.29, 213.75, '#b0a597'],
   [westShed, -3.612, 4.351, -7.59, 11.16, 203.66, '#966c52'],
   [westShed, 4.353, 9.28, 1.701, 5.718, 203.014, '#886146'],
   [house, -8.04, 8.21, -6.66, 6.85, 211.84, '#bb8965'],
 ]
-export const contextFootprints = units.map(([a, u, v, w, z, t]) =>
-  volume(a, 'context', u, v, w, z, t - 6, t),
-)
+export const contextFootprints = [
+  ...shopFootprints,
+  ...units.map(([a, u, v, w, z, t]) => volume(a, 'context', u, v, w, z, t - 6, t)),
+]
 
 // Aerial views can also pass above the taller church gables and towers.
 export const contextRoofs = [
@@ -58,7 +57,7 @@ export function neighbors(art) {
     const { box, grade } = frame(art, axis)
     const base = Math.min(grade(a, c), grade(a, d), grade(b, c), grade(b, d)) - 1.4
     box(a, b, c, d, base, h - 0.21, color, axis === church && c < -10 ? art.fieldstone : masonry)
-    const col = axis === upper || axis === outbuildings ? '#d0d2d0' : roof
+    const col = axis === outbuildings ? '#d0d2d0' : roof
     box(a - 0.09, b + 0.09, c - 0.09, d + 0.09, h - 0.23, h, col)
     box(a - 0.15, b + 0.15, c - 0.16, d + 0.16, h - 0.31, h - 0.16, trim)
   }
@@ -109,18 +108,7 @@ export function neighbors(art) {
   firstPresbyterian(art, c, gable, arch)
   parishHall(art)
   saintMary(art, gable)
-  for (const [start, end] of [
-    [-30.5, 0.18],
-    [1.45, 29.26],
-  ]) {
-    const f = frame(art, upper)
-    const wall = f.wall('z-', start < 0 ? -2.68 : -3.07)
-    range(start, end, 5, (t) => {
-      wall.panel(t, 4.97, 217.3, 221.52, 0.061, '#909493')
-      for (let j = 0; j < 8; j++)
-        wall.panel(t, 4.97, 217.58 + j * 0.47, 217.65 + j * 0.47, 0.082, '#abb0ae')
-    })
-  }
+  upperShops(art)
   const f = frame(art, house)
   gable(f, -8.13, 8.34, -6.68, 6.85, 211.79, 213.85, '#9c6147', '#a88060', true)
   range(-7.97, 7.97, 4, (t) => f.wall('z-', -6.66).pane(t, 1.19, 208.28, 210.34, { trim }))

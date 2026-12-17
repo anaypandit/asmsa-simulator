@@ -60,7 +60,7 @@ export function random(seed = 1701) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
-export const bounds = [-185, -93, 166, 119]
+export const bounds = [-201, -93, 166, 119]
 export const sites = [
   [
     'Student Center',
@@ -554,9 +554,12 @@ function conflict(x, z, pad) {
     z < Math.max(bounds[1], northLimit(x)) + rim
   )
     return true
-  if (x < -94 + rim && (z > 24 - rim || (z < -45 + rim && x < -106 + rim))) return true
+  // The edge at the head of Alumni Lane follows the last parking bays.
+  // The new shop site is shown separately in the dated project view.
+  if (x < -185 + rim && z < -21.22 + rim) return true
+  if (x < -94 + rim && (z > 26 - rim || (z < -45 + rim && x < -106 + rim))) return true
   if (
-    (x < -98 + rim && z > 15 - rim && x > -165 - rim) ||
+    (x < -98 + rim && z > 18.325 - (x + 133) * 0.06046 - rim && x > -165 - rim) ||
     (z > 65 - rim && x < 42 + rim && z > 68 + x * 0.15 - rim)
   )
     return true

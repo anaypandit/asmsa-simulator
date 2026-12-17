@@ -1,5 +1,9 @@
+import { planScale, obstaclesOnPlan, planMarkers } from './overhead.js'
+import { inflate, land, valley, valleyX, valleyZ } from './elevation.js'
+import { outlines, woodland } from './skyline-data.js'
+import { mapApproaches } from './avenues.js'
 import { contextFootprints } from './neighbors.js'
-import { buildings, trees, sites, north, PI, ground, bounds, connected } from './campus.js'
+import { random, buildings, trees, sites, north, PI, ground, bounds, connected } from './campus.js'
 import { bridge } from './layout.js'
 import { circle, plot, stroke } from './paint.js'
 import { paving } from './paving.js'
@@ -61,6 +65,92 @@ for (const { x, z, w, d, a } of buildings) plot(g, x, z, a, w + 0.74, d + 0.74, 
 for (const { x, z, w, d, a, kind } of buildings)
   plot(g, x, z, a, w, d, kind === 'old' ? '#adaba3' : '#7293a6')
 
+// A dimmer backdrop keeps hillside contours and streets continuous on the
+// rotating radar and in the 2D fallback when a walker reaches the map edge.
+// Build it on demand from the 2025 land classes, without a network map.
+// Blend the chart into the neighboring streets outside the walking
+// boundary. Three metre tree crowns otherwise end abruptly at a tile edge.
+g.save()
+g.globalCompositeOperation = 'destination-out'
+for (const [x, z, u, v] of [
+  [-208, 0, -202, 0],
+  [208, 0, 187, 0],
+  [0, -144, 0, -127],
+  [0, 144, 0, 127],
+]) {
+  const fade = g.createLinearGradient(x, z, u, v)
+  fade.addColorStop(0, '#fff')
+  fade.addColorStop(1, '#fff0')
+  g.fillStyle = fade
+  g.fillRect(-208, -144, 416, 288)
+}
+g.restore()
+let surroundings
+function backdrop() {
+  if (surroundings) return surroundings
+  const map = document.createElement('canvas')
+  const w = 2 * valleyX,
+    h = 2 * valleyZ
+  map.width = w * 2
+  map.height = h * 2
+  const ctx = map.getContext('2d')
+  const small = document.createElement('canvas')
+  small.width = w
+  small.height = h
+  const sc = small.getContext('2d')
+  const pixels = sc.createImageData(w, h)
+  const colors = [
+    [171, 181, 166],
+    [155, 181, 135],
+    [144, 172, 121],
+  ]
+  for (let i = 0; i < land.length; i++) {
+    const base = colors[Math.floor(land[i] / 6)]
+    const shade = 1.85 * ((land[i] % 6) - 2.5)
+    for (let j = 0; j < 3; j++) pixels.data[4 * i + j] = base[j] + shade
+    pixels.data[4 * i + 3] = 255
+  }
+  sc.putImageData(pixels, 0, 0)
+  ctx.scale(2, 2)
+  ctx.drawImage(small, 0, 0, w, h)
+  ctx.translate(valleyX, valleyZ)
+  ctx.fillStyle = '#304e3d24'
+  for (let x = -388; x < 357; x += 0.5) {
+    let prev
+    for (let z = -310; z <= 313; z += 0.5) {
+      if (Math.abs(x) < 207 && Math.abs(z) < 143) continue
+      const band = Math.floor(valley(x, z) / 2)
+      if (prev !== undefined && (band !== prev || band !== Math.floor(valley(x - 0.5, z) / 2)))
+        ctx.fillRect(x, z, 0.5, 0.5)
+      prev = band
+    }
+  }
+  const heights = inflate(woodland),
+    rnd = random(3701)
+  for (let i = 0; i < heights.length; i++) {
+    const height = heights[i] * 0.5
+    if (height < 3.5) continue
+    const x = 4 * (i % (valleyX / 2)) - valleyX + 2 + (rnd() - 0.5) * 3.2
+    const z = 4 * Math.floor(i / (valleyX / 2)) - valleyZ + 2 + (rnd() - 0.5) * 3.2
+    if (Math.abs(x) < 200 && Math.abs(z) < 136) continue
+    const radius = Math.min(5.7, height * 0.21 + 1.45) * (0.81 + 0.31 * rnd())
+    circle(ctx, x + 0.55, z + 0.48, radius, '#739574')
+    circle(ctx, x, z, radius, '#8daf77')
+  }
+  mapApproaches(ctx)
+  for (const outline of outlines) {
+    ctx.fillStyle = '#909f90'
+    ctx.strokeStyle = '#829686'
+    ctx.lineWidth = 1.1
+    ctx.beginPath()
+    for (const [x, z] of outline[6]) ctx.lineTo(x, z)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+  }
+  surroundings = map
+  return map
+}
 const streetLabels = [
   ['Pine Street', -39, 52.66, 0.016],
   ['Whittington Ave', 152.74, 70, 1.468],
@@ -70,7 +160,7 @@ const streetLabels = [
 ]
 function streets(ctx, atlas, unit) {
   // Draw once at view resolution so labels stay legible on a small map.
-  const size = atlas ? 10.7 * unit : Math.max(2.15, 11.4 * unit)
+  const size = atlas ? 10.7 * unit : Math.min(14.5 * unit, Math.max(2.15, 11.4 * unit))
   ctx.save()
   ctx.fillStyle = '#273f44'
   ctx.strokeStyle = '#fffdf2'
@@ -109,14 +199,14 @@ function scaleBar(ctx, w, range, cssWidth) {
   ctx.fillText('~' + dist + ' m', l * 0.5, -4)
   ctx.restore()
 }
-export const full = { x: -12, z: 8, width: 372 }
+export const full = { x: -14, z: 4, width: 384 }
 export function maps(canvas, p, line, mode, scale = 1, viewport = full) {
   const ctx = canvas.getContext('2d'),
     w = canvas.width,
     h = canvas.height
   const atlas = mode === 'atlas',
     mini = mode === 'mini'
-  const zoom = atlas ? w / viewport.width : mini ? w / 116 : Math.min(w, h) / (90 * scale)
+  const zoom = atlas ? w / viewport.width : mini ? w / 116 : 1 / planScale(w, h, scale * 6)
   const { x, z } = atlas ? viewport : p
   const cssWidth = canvas.clientWidth || w,
     unit = w / zoom / cssWidth
@@ -128,8 +218,15 @@ export function maps(canvas, p, line, mode, scale = 1, viewport = full) {
   ctx.rotate(rot)
   ctx.scale(zoom, zoom)
   ctx.translate(-x, -z)
+  if (
+    x - (mini ? 58 : w / zoom / 2) < -201 ||
+    x + (mini ? 58 : w / zoom / 2) > 186 ||
+    Math.abs(z) + (mini ? 58 : h / zoom / 2) > 126
+  )
+    ctx.drawImage(backdrop(), -valleyX, -valleyZ, 2 * valleyX, 2 * valleyZ)
   ctx.drawImage(chart, -208, -144, 416, 288)
   ctx.lineCap = ctx.lineJoin = 'round'
+  if (!atlas && !mini) obstaclesOnPlan(ctx, x, z, w / zoom, h / zoom)
   if (!mini) streets(ctx, atlas, unit)
   if (line.length) {
     const coords = line.map((a) => [a.x, a.z])
@@ -139,24 +236,12 @@ export function maps(canvas, p, line, mode, scale = 1, viewport = full) {
     if (atlas) circle(ctx, goal.x, goal.z, 5 * unit, '#fff')
     circle(ctx, goal.x, goal.z, atlas ? 3.7 * unit : 2.2, '#dc730b')
   }
-  if (!atlas) {
+  if (mini) {
     for (const site of sites) {
-      circle(ctx, site.tx, site.tz, mini ? 2.4 : 2, '#fffbed')
-      circle(ctx, site.tx, site.tz, mini ? 1.9 : 1.7, '#19425b')
-      if (!mini) {
-        ctx.fillStyle = 'white'
-        ctx.font = 'bold 2.3px sans-serif'
-        ctx.textAlign = 'center'
-        ctx.fillText(site.id + 1, site.tx, site.tz + 0.8)
-        ctx.font = '600 2.2px sans-serif'
-        ctx.lineWidth = 0.75
-        ctx.strokeStyle = 'white'
-        ctx.strokeText(site.name, site.tx, site.tz + 5)
-        ctx.fillStyle = '#183e51'
-        ctx.fillText(site.name, site.tx, site.tz + 5)
-      }
+      circle(ctx, site.tx, site.tz, 2.4, '#fffbed')
+      circle(ctx, site.tx, site.tz, 1.9, '#19425b')
     }
-  }
+  } else if (!atlas) planMarkers(ctx, p, unit, w / zoom, h / zoom)
   ctx.translate(p.x, p.z)
   ctx.rotate(PI - p.yaw)
   const size = mini ? 8 : atlas ? 7.8 * unit : Math.max(2.5, 8 * unit) + p.jump
@@ -177,6 +262,10 @@ export function maps(canvas, p, line, mode, scale = 1, viewport = full) {
   const r = mini ? w * 0.064 : ((atlas ? 11 : 15) * w) / cssWidth
   let X = w - r * 2,
     Y = r * 2
+  if (!atlas && !mini) {
+    X = 2.38 * r
+    Y = Math.max(6.8, Math.min(8.7, cssWidth / 425 + 5.3)) * r
+  }
   if (mini) {
     X = w / 2 + (north[0] * Math.cos(rot) - north[1] * Math.sin(rot)) * w * 0.411
     Y = h / 2 + (north[0] * Math.sin(rot) + north[1] * Math.cos(rot)) * w * 0.411

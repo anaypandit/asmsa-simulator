@@ -1,0 +1,47 @@
+import { sites, home } from './campus.js'
+import { avenueView } from './junction.js'
+import { roadDistance } from './grounds.js'
+
+// A distant point on Alumni Lane can be much closer to a street or
+// parking area than to a landmark. Use the actual painted bends here too.
+const streets = ['Pine Street', 'Cedar Street', 'Whittington Ave', 'Alumni Lane', 'Pine Terrace']
+const distance = (x, z, s) => Math.min(Math.hypot(x - s.x, z - s.z), Math.hypot(x - s.tx, z - s.tz))
+function closest(x, z) {
+  if (x > -11 && x < 1 && Math.abs(z) < 21.2) return sites[0]
+  if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9]
+  return sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
+}
+function areaAt(x, z) {
+  if (x > 142.35 + 0.115 * z) return streets[2]
+  if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9].name
+  if (Math.hypot(x - home.x, z - home.z) < 8) return 'Courtyard'
+  if (x <= -99 && z >= -22 && z <= 26.5) return 'Upper parking lot'
+  const q = closest(x, z),
+    d = distance(x, z, q)
+  if (d < 5.8) return q.name
+  if (z <= -82 && roadDistance(x, z, 1) < 2.7) return streets[1]
+  if (z >= -23 && roadDistance(x, z, 0) < 1.72) return streets[0]
+  if (x < 40 && z < 1 && roadDistance(x, z, 3) < 1.9) return streets[3]
+  if (z > 51 && roadDistance(x, z, 4) < 1.6) return streets[4]
+  if (d < 18) return q.name
+  if (x < 29 && x >= -95 && z < -65) return 'Cedar Street parking'
+  if (z > 34 && x > 78) return 'Academic campus'
+  if (x < 0 && z < 28 && z > -30) return 'Student Center'
+  return 'Campus grounds'
+}
+export { areaAt }
+
+export function pinView(x, z) {
+  const street = avenueView(x, z)
+  if (street) return { ...street, framed: true }
+  const area = areaAt(x, z)
+  if (area === 'Upper parking lot') {
+    // Beside the two sheds look across the apron. At the head of the
+    // lot the downhill view opens toward the two residence wings.
+    const tx = x < -165 ? -98 : x < -132 ? -147 : -116
+    return { area, tx, tz: x < -165 ? 2 : 17.6, pitch: 0.044, framed: true }
+  }
+  const near = closest(x, z)
+  const label = area === near.name || area === 'Campus grounds' ? 'Near ' + near.name : area
+  return { tx: near.tx, tz: near.tz, area: label }
+}

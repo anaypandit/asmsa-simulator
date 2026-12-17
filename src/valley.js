@@ -161,7 +161,9 @@ export function border(g, img) {
     for (let i = 0; i < w; i++) {
       const x = i / k - A,
         z = j / k - B
-      const outer = Math.max((x - 155) / 34, (-181 - x) / 22, (-z - 93) / 34, (z - 115) / 27)
+      const lot = clamp((z + 35) / 11) * clamp((39 - z) / 11)
+      const west = -181 - 20 * lot
+      const outer = Math.max((x - 155) / 34, (west - x) / (22 - 15 * lot), (-z - 93) / 34, (z - 115) / 27)
       const t = clamp(outer)
       data.data[4 * (j * w + i) + 3] = 255 * t * t * (3 - 2 * t)
     }

@@ -19,7 +19,7 @@
 <body data-mode="title">
 <section id="simulation" aria-label="Campus simulation">
 <canvas id="world" tabindex="0" aria-label="3D campus. Use WASD to move, drag to look, M for the map, Escape for settings."></canvas>
-<canvas id="flat" tabindex="0" hidden aria-label="Overhead campus. Use WASD to move, M for the map, Escape for settings."></canvas>
+<canvas id="flat" tabindex="0" hidden aria-label="Overhead campus. Use WASD or tap a building or open ground to walk, M for the map, Escape for settings."></canvas>
 <div id="splash" role="status">
  <svg viewBox="0 0 108 60" aria-hidden="true"><use href="#mountains"/></svg>
  <strong>ASMSA <span>Simulator</span></strong>
@@ -91,7 +91,7 @@
  </div>
 </section>
 <section id="game" aria-label="Campus walk" hidden>
- <button id="mini" aria-label="Open campus map (M)"><canvas id="radar" width="384" height="384"></canvas><span data-icon="expand"></span></button>
+ <button id="mini" aria-label="Open campus map (M)"><canvas id="radar" width="384" height="384"></canvas><span data-icon="expand"></span><b class="flatOpen"><i data-icon="map"></i>Map</b></button>
  <div id="area" aria-live="polite"></div>
  <button id="light" class="glass" title="Change time of day"></button>
  <div id="guidance" hidden><span id="direction" aria-hidden="true">↑</span><span id="distance"></span></div>
@@ -103,7 +103,7 @@
   <button id="endTour" class="glass circle" data-icon="close" aria-label="End tour"></button>
  </section>
  <button id="fly" class="circle glass" data-icon="aerial" title="Aerial view (V)" aria-label="Open aerial view (V)"></button>
- <div id="keys" class="glass"><span><kbd>WASD</kbd> Move</span><span class="dragHint"><i data-icon="mouse"></i> Drag to look</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span class="dragHint"><kbd>V</kbd> Aerial view</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
+ <div id="keys" class="glass"><span><kbd>WASD</kbd> Move</span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> Drag to look</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span class="dragHint"><kbd>V</kbd> Aerial view</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
  <button id="mapBtn" class="glass" data-icon="map" aria-label="Campus map"></button>
  <div id="touch"><div id="stick"><div></div></div><button class="glass circle" id="run" data-icon="run" aria-label="Sprint" aria-pressed="false"></button><button class="glass circle" id="jump" data-icon="up" aria-label="Jump"></button></div>
 </section>
@@ -205,7 +205,7 @@
  <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b> for the March 22, 2025 scan. Drag the divider or focus it and use the arrow keys. Home shows the scan and End shows the model. Cool colors show lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal in an aerial scan. Tap the marker button to show landmarks.</p>
  <p>In aerial view, press <b>R</b> for the lidar ruler. Select two scan points or use WASD to pan and Enter to pick the center. Drag to orbit. The ruler estimates straight-line distance, horizontal separation and elevation change. Heights use NAVD88. The scan is sampled and can include trees or vehicles. Use <b>Model</b> to see the same points on the reconstruction, Backspace to undo, and Escape to finish.</p>
  <p>Press <b>P</b> for photo views. These approximate the cameras in the linked photographs. Use the left and right arrows or swipe to change views. Click a detail, scroll or pinch to zoom. Drag or use WASD to pan while zoomed in. Press 0 to fit the frame. In 2D, the map marks the viewpoint. Original photos open online in a new tab.</p>
- <p>Press <b>M</b> for landmarks and routes. Use the link button to copy a destination URL. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Select <b>Take tour</b> on the map to walk to six landmarks with a pause at each stop. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, movement follows the map and left/right arrows turn your heading.</p>
+ <p>Press <b>M</b> for landmarks and routes. Use the link button to copy a destination URL. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Select <b>Take tour</b> on the map to walk to six landmarks with a pause at each stop. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, tap a numbered marker, campus building or open ground to walk there. Movement follows the map. Left and right arrows turn your heading.</p>
  </details>
  <details id="rangeNotes" hidden><summary>Shared lidar measurement</summary><p id="rangeText"></p></details>
  <details><summary>Campus changes · December 2026</summary>

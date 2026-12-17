@@ -3273,3 +3273,118 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
     padding: 0 7px;
   }
 }
+
+/* The overhead walk is itself a full-screen map. Leave room to see the
+   player's surroundings and keep the main map and location at the top. */
+#mini .flatOpen,
+#keys #planHint,
+.flatMode #mini span,
+.flatMode #radar,
+.flatMode #mapBtn,
+.flatMode #light,
+.flatMode #custom {
+  display: none;
+}
+.flatMode[data-mode='play'] #flat {
+  cursor: crosshair;
+}
+.flatMode #mini {
+  width: auto;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 25px;
+  background: #0f3149eb;
+  border: 1px solid #fff9;
+  font-size: 14px;
+  box-shadow: 0 2px 9px #16243938;
+}
+.flatMode #mini:hover {
+  background: #235a74;
+}
+.flatMode #mini .flatOpen,
+.flatMode #keys #planHint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.flatMode #area {
+  top: var(--edge);
+  max-width: calc(100vw - 238px);
+  left: 50%;
+  min-height: 42px;
+  background: #0f3149eb;
+  border: 1px solid #fff9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 23px;
+  font-size: 14px;
+  padding: 5px 16px;
+}
+.flatMode #area::before {
+  content: '2D';
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  font-weight: 750;
+  color: #ffd079;
+  margin-right: 9px;
+}
+.flatMode #guidance {
+  top: calc(var(--edge) + 54px);
+  bottom: auto;
+}
+.flatMode #trip {
+  top: calc(var(--edge) + 102px);
+  bottom: auto;
+}
+@media (max-width: 590px) {
+  .flatMode #area::before {
+    display: none;
+  }
+  .flatMode #area {
+    font-size: 12px;
+    line-height: 1.17;
+    padding: 4px 8px;
+    max-width: calc(100vw - 219px);
+  }
+  .flatMode #mini {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .flatMode #mini .flatOpen {
+    gap: 5px;
+  }
+}
+@media (max-aspect-ratio: 86/100) {
+  .flatMode #notice {
+    top: calc(var(--edge) + 52px);
+    max-width: calc(100vw - 112px);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .flatMode #guidance {
+    max-width: calc(100vw - 106px);
+  }
+  .flatMode #trip {
+    top: calc(var(--edge) + 94px);
+  }
+}
+@media (max-height: 480px) {
+  .flatMode #notice {
+    bottom: 62px;
+    max-width: 55vw;
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+  .flatMode #trip {
+    top: calc(var(--edge) + 93px);
+  }
+  .flatMode #guidance {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+}

@@ -21,6 +21,7 @@ test('Dropped pin links preserve metre coordinates and reject malformed URLs', (
   const target = { id: -1, x: -71.625791, z: 10.256263 }
   const pin = readLink(new URL(destinationLink(target)).hash)
   assert.equal(pin.mode, 'pin')
+  assert.deepEqual(readLink('#pin/-191/1'), { mode: 'pin', x: -191, z: 1 })
   assert.ok(Math.hypot(pin.x - target.x, pin.z - target.z) < 0.0001)
   for (const value of [
     '#',
@@ -31,7 +32,7 @@ test('Dropped pin links preserve metre coordinates and reject malformed URLs', (
     '#pin//0',
     '#pin/0/NaN',
     '#pin/1e08/-4',
-    '#pin/-191/1',
+    '#pin/-201.01/1',
     '#pin/5/401',
     '#visit/0',
     '#visit/<script>',

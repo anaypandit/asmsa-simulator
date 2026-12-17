@@ -350,12 +350,36 @@ function fill(g, points, c) {
   g.fillStyle = c
   g.fill()
 }
+// The outer end extends slightly beyond the detailed half-metre map.
+// The 2025 ortho shows a curve on the wooded edge of the turnaround.
+const lotEnd = [
+  [-197, -20.74],
+  [-213.68, -20.33],
+  [-216.4, -14.2],
+  [-215.87, -8.5],
+  [-212.42, -1.36],
+  [-211.65, 12.32],
+  [-213.2, 21.8],
+  [-216.38, 30.62],
+  [-216.24, 38.31],
+  [-209.52, 42.88],
+  [-205.81, 36.85],
+  [-205.13, 30.16],
+  [-197, 29.7],
+]
+export function mapApproaches(g) {
+  g.lineJoin = g.lineCap = 'round'
+  for (const [w, r] of ways) stroke(g, r, '#a3b29d', w + 1.27)
+  for (const [w, r] of ways) stroke(g, r, '#b9c1af', w)
+  fill(g, lotEnd, '#a5ae9f')
+}
 export function approaches(g) {
   g.lineJoin = g.lineCap = 'round'
   const network = [...ways, ...roads.map((r, i) => [widths[i], r])]
   for (const [w, r] of network) stroke(g, r, w >= 8 ? '#beb8aa' : '#85877c', w + (w >= 8 ? 2.95 : 1.2))
   for (const [w, r] of network) stroke(g, r, w > 11 ? '#737470' : '#6a6c6b', w)
   fill(g, channel, '#6a6c6b')
+  fill(g, lotEnd, '#6a6c6b')
   for (const i of [0, 1, 3, 4, 5]) stroke(g, drives[i], '#6a6c6b', drives[i].width)
   for (const i of [0, 20, 24, 25]) {
     const [w, r] = ways[i]

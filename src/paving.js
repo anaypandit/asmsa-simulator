@@ -1,3 +1,4 @@
+import { shopAprons, shopHardstand } from './shops.js'
 import {
   upperLot,
   courtTurn,
@@ -201,6 +202,8 @@ export function paving(g, diagram = false, near = () => true) {
   for (const [x, z, w, d, a] of lots) plot(g, x, z, a, w, d, diagram ? '#cdd1c2' : '#777774')
   for (const line of drives) stroke(g, line, asphalt, line.width)
   area(g, upperLot, asphalt)
+  area(g, shopHardstand, asphalt)
+  for (const p of shopAprons) area(g, p, concrete)
   area(g, northAsphalt, asphalt)
   area(g, northLawn, diagram ? '#b5d395' : '#889a53')
   area(g, northRock, diagram ? '#c4bcae' : '#8a8379')

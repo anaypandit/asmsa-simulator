@@ -69,7 +69,7 @@ test('Terraces descend from the residences to Whittington', () => {
   assert.ok(ground(0, 0) > ground(140, 10) + 12)
   // A genuine cut bank can be steeper than 1:1. Check continuity at
   // sample seams without imposing a made-up maximum slope on the terrain.
-  for (let x = -185; x < 159; x += 1.5)
+  for (let x = bounds[0]; x < bounds[2]; x += 1.5)
     for (let z = -93; z < 119; z += 1.5) {
       assert.ok(Math.abs(ground(x + 0.0001, z) - ground(x - 0.0001, z)) < 0.005)
       assert.ok(Math.abs(ground(x, z + 0.0001) - ground(x, z - 0.0001)) < 0.005)

@@ -1425,16 +1425,21 @@ export function roadWidth(i, end) {
   if (end >= 43) return 5.07
   return 5.426
 }
+export function roadDistance(x, z, i) {
+  const l = roads[i]
+  let best = Infinity
+  for (let j = 1; j < l.length; j++) {
+    const [a, b] = l[j - 1],
+      dx = l[j][0] - a,
+      dz = l[j][1] - b
+    const k = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
+    best = Math.min(best, Math.hypot(x - a - k * dx, z - b - k * dz) - roadWidth(i, j) / 2)
+  }
+  return best
+}
 export function streetDistance(x, z) {
   let best = Infinity
-  for (const [i, l] of roads.entries())
-    for (let j = 1; j < l.length; j++) {
-      const [a, b] = l[j - 1],
-        dx = l[j][0] - a,
-        dz = l[j][1] - b
-      const k = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
-      best = Math.min(best, Math.hypot(x - a - k * dx, z - b - k * dz) - roadWidth(i, j) / 2)
-    }
+  for (let i = 0; i < roads.length; i++) best = Math.min(best, roadDistance(x, z, i))
   return best
 }
 
