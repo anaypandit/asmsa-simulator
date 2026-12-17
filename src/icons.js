@@ -1,0 +1,26 @@
+const paths = {
+  user: '<circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
+  map: '<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>',
+  settings:
+    '<circle cx="12" cy="12" r="3.3"/><path d="m10 2-.6 2.1-2.2 1.3L5 4.9 2.8 8.6l1.5 1.7v3.4l-1.5 1.7L5 19l2.2-.5 2.2 1.3L10 22h4l.6-2.2 2.2-1.3 2.2.5 2.2-3.6-1.5-1.7v-3.4l1.5-1.7L19 5l-2.2.4-2.2-1.3L14 2Z"/>',
+  pin: '<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/>',
+  muted: '<path d="M3 9h4l5-5v16l-5-5H3ZM16 10l5 5m0-5-5 5"/>',
+  audio: '<path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q6 7 0 14"/>',
+  left: '<path d="m14.5 6-6 6 6 6"/>',
+  right: '<path d="m9.5 6 6 6-6 6"/>',
+  up: '<path d="M12 21V4M5 11l7-7 7 7"/>',
+  close: '<path d="M6 6l12 12M6 18 18 6"/>',
+  expand: '<path d="M4 13v7h7M13 4h7v7M4 20l6-6m10-10-6 6"/>',
+  play: '<path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
+  mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
+  Day: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+  Night: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
+  Sunset: '<path d="M2 17h20m-17 4h14M6 14a6 6 0 0 1 12 0M2 8l2 1m16 0 2-1M12 2v3"/>',
+  run: '<circle cx="16" cy="4" r="2"/><path d="m6 11 3-4 5 1 3 4h4m-8-4-3 6 5 2v6m-5-8-3 5H2"/>',
+  route:
+    '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H18a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h10"/>',
+}
+export const icon = (name) =>
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  paths[name] +
+  '</svg>'
