@@ -1,3 +1,6 @@
+import { formerPaving } from './frontage.js'
+import { planted, soilStations } from './plaza-walk.js'
+import { entryBeds } from './pine-entry.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
 import * as T from 'three'
@@ -20,6 +23,7 @@ import { cicAxis } from './layout.js'
 import { landscape, ridges } from './relief.js'
 import {
   drives,
+  cedarLines,
   lowerPavement,
   medianIslands,
   lotApron,
@@ -73,6 +77,7 @@ export function paving(g, diagram = false) {
   const concrete = diagram ? '#f6f0df' : '#d5cbbb'
   for (const [x, z, w, d, a] of lots) plot(g, x, z, a, w, d, diagram ? '#cdd1c2' : '#777774')
   for (const line of drives) stroke(g, line, asphalt, line.width)
+  area(g, formerPaving, asphalt)
   area(g, lowerPavement, diagram ? '#c3cabc' : '#626568')
   if (!diagram)
     for (const [x, z, count, a, pitch = 2.83] of parkingRows) {
@@ -85,7 +90,7 @@ export function paving(g, diagram = false) {
   for (const [i, road] of roads.entries()) {
     // Pine, Cedar and Whittington have curbs. Alumni Lane and the
     // entrance to Pine Terrace have different shoulders.
-    const edge = [2.68, 2.35, 3.16, 0.66, 1.01][i]
+    const edge = [2.68, 3.294, 3.16, 0.66, 1.01][i]
     stroke(g, road, stone, widths[i] + edge)
     if (!diagram) stroke(g, road, '#a29e92', widths[i] + 0.41)
   }
@@ -109,8 +114,8 @@ export function paving(g, diagram = false) {
       g.restore()
     }
   }
-  for (const line of medianIslands) {
-    area(g, line, diagram ? '#ede6d5' : '#bcb6af')
+  for (const line of [...medianIslands, ...entryBeds]) {
+    area(g, line, diagram ? '#ede6d5' : entryBeds.includes(line) ? '#d7ceba' : '#bcb6af')
     g.strokeStyle = stone
     g.lineWidth = 0.263
     g.stroke()
@@ -200,6 +205,12 @@ export function paving(g, diagram = false) {
       g.strokeStyle = '#a9a49d22'
       g.lineWidth = widths[i] - 0.98
       g.stroke(strip)
+      if (i === 1) {
+        for (const shoulder of cedarLines) stroke(g, shoulder, '#e1dfd2', 0.134)
+        const lanes = line.slice(0, -2)
+        stroke(g, lanes, '#dcb257', 0.322)
+        stroke(g, lanes, '#656665', 0.119)
+      }
       if (i === 2 || i === 0) {
         const stripe =
           i === 2 ? [[142.12, -55.4], ...line.slice(5)] : line.slice(0, -1).concat([[139.65, 8.69]])
@@ -328,6 +339,39 @@ export function terrain(scene, low) {
       )
   }
   landscape(scene, mat, terrainBed, low)
+  plantingBank(scene, mat)
   ridges(scene)
   return map.image
+}
+
+// Carry the exact same albedo and granular surface over the top of the
+// retaining wall. The other side of the wall is the lower, paved turn.
+function plantingBank(scene, mat) {
+  const attrs = [],
+    uv = []
+  function tri(vertices) {
+    for (const [x, y, z] of vertices) {
+      attrs.push(x, y, z)
+      uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
+    }
+  }
+  for (const { vertices } of planted) tri(vertices)
+  function skirt(a, b) {
+    const c = [a[0], a[1] - 1.498, a[2]],
+      d = [b[0], b[1] - 1.498, b[2]]
+    tri([a, b, c])
+    tri([c, b, d])
+    tri([b, a, c])
+    tri([b, c, d])
+  }
+  for (let i = 1; i < soilStations.length; i++) skirt(soilStations[i - 1][1], soilStations[i][1])
+  skirt(...soilStations[0])
+  skirt(...soilStations.at(-1))
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.Float32BufferAttribute(attrs, 3))
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  geometry.computeVertexNormals()
+  const mesh = new T.Mesh(geometry, mat)
+  mesh.receiveShadow = true
+  scene.add(mesh)
 }

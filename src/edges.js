@@ -1,13 +1,15 @@
+import { connector } from './connector.js'
 import { wallFaces } from './pine-walls.js'
 import { roughStone } from './stone.js'
 import { ground, roads, surface, widths } from './campus.js'
 import { plazaPoint } from './landings.js'
-import { stations, slab } from './plaza-walk.js'
+import { stations, slab, coping } from './plaza-walk.js'
 import { wallsByStreet, warningPads, apronEdge, lotBoundary, medianIslands } from './grounds.js'
 
 export function streetEdges(art) {
   const { beam, poly, masonry } = art
   const stone = roughStone()
+  connector(art, stone)
   function retaining(line, color, cap, style) {
     const v = (x, z, y) => [x, y, z]
     for (let i = 1; i < line.length; i++) {
@@ -15,10 +17,28 @@ export function streetEdges(art) {
         [u, w, b] = line[i]
       const h0 = ground(x, z) - 2.5,
         h1 = ground(u, w) - 2.5
-      const A = v(x, z, a),
-        B = v(u, w, b)
-      poly([A, B, v(u, w, h1), v(x, z, h0)], color, masonry)
-      beam(A, B, 0.22, cap)
+      const step = style === 'step' && i >= 7 ? coping[i - 7] : null
+      const A = v(x, z, step ?? a),
+        B = v(u, w, step ?? b)
+      // A shallow solid return keeps soil inside the wall at its
+      // ends and at the three changes in coping height.
+      const radial = 0.092 / Math.hypot(u - x, w - z)
+      const offset = ([s, h, t], m) => [s + (z - w) * radial * m, h, t + (u - x) * radial * m]
+      const C = v(u, w, h1),
+        D = v(x, z, h0)
+      for (const side of [1, -1])
+        poly(
+          [A, B, C, D].map((p) => offset(p, side)),
+          color,
+          masonry,
+        )
+      for (const [top, btm] of [
+        [A, D],
+        [B, C],
+      ])
+        poly([offset(top, 1), offset(top, -1), offset(btm, -1), offset(btm, 1)], color, masonry)
+      beam(A, B, 0.232, cap)
+      if (i >= 8 && step !== null) beam(A, v(x, z, coping[i - 8]), 0.158, cap)
       if (style === 'rail') {
         beam(v(x, z, a + 0.79), v(u, w, b + 0.79), 0.043, '#474640', 'cyl')
         beam(A, v(x, z, a + 0.8), 0.048, '#474640', 'cyl')
@@ -26,7 +46,7 @@ export function streetEdges(art) {
       }
     }
   }
-  // Two distinct cuts visible from Pine Street. Both surfaces, their
+  // The distinct cuts visible from Pine Street. Both surfaces, their
   // collision boxes and the painted verge use the same surveyed breaks.
   for (const [k, line] of wallFaces.entries()) {
     const mat = k ? stone : art.simple
@@ -50,6 +70,18 @@ export function streetEdges(art) {
         [tex(a, -0.356, 0.049), tex(b, -0.356, 0.049), tex(b, -1.055, -0.061), tex(a, -1.055, -0.061)],
         k ? '#8b9858' : '#819950',
       )
+      if (k === 1 && i >= 16) {
+        // The low rail parallels the raised strip beside the hospital.
+        const n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 1.714)
+        for (const height of [0.935, 0.483])
+          beam(tex(a, -0.154, height), tex(b, -0.154, height), 0.049, '#343538', 'cyl')
+        for (let j = 0; j < n; j++) {
+          const p = a.map((v, t) => v + ((b[t] - v) * j) / n)
+          beam(tex(p, -0.154, 0.023), tex(p, -0.154, 0.96), 0.044, '#343538', 'cyl')
+        }
+        if (i === line.length - 1)
+          beam(tex(b, -0.154, 0.024), tex(b, -0.154, 0.953), 0.044, '#343538', 'cyl')
+      }
       if (k) beam(tex(a, 0.182, a[3] - a[2] + 0.044), tex(b, 0.182, b[3] - b[2] + 0.044), 0.148, '#caac75')
     }
     for (const p of [line[0], line.at(-1)])
@@ -57,7 +89,7 @@ export function streetEdges(art) {
   }
   // CIC planting pockets and the sloping return to the Whittington sidewalk.
   for (const [i, line] of wallsByStreet.entries())
-    retaining(line, '#b89572', '#d8c6aa', i === 1 ? 'rail' : '')
+    retaining(line, '#b89572', '#d8c6aa', i === 1 ? 'rail' : i === 2 ? 'step' : '')
   for (const { vertices } of slab) poly(vertices, '#d2cbbb')
   const lower = ([x, h, z]) => [x, h - 0.43, z]
   const fascia = (a, b) => poly([a, b, lower(b), lower(a)], '#b8a389')

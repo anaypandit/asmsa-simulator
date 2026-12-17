@@ -27,7 +27,7 @@ const fixtures = lamps.map(([x, z, , flag, compact]) => ({
   z,
   flag,
   y: surface(x, z),
-  h: compact ? 3.34 : 5,
+  h: compact === 'lot' ? 6.33 : compact ? 3.34 : 5,
 }))
 
 export function cameraDistance(target, delta, distance) {

@@ -52,6 +52,8 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 
 On the [campus map](https://anaypandit.github.io/asmsa-simulator/#map), choose a landmark or drop a pin on open ground. **Show route** draws a gold trail and gives an approximate walking distance. **Auto-walk** follows the trail. Drag to look around or walk manually to take control. **Teleport** jumps directly to the destination. **Copy link** gives you a URL to that spot. Try the [garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden), [upper court](https://anaypandit.github.io/asmsa-simulator/#visit/residence-court) or [CIC](https://anaypandit.github.io/asmsa-simulator/#visit/cic).
 
+For a close look at the hillside, start at the [landing behind the Academic Building](https://anaypandit.github.io/asmsa-simulator/#pin/100.23/38.35). Find the five steps down to Pine Street and look up at the enclosed connector. Walk uphill toward the Pine Wing. The two levels of the drive beside Administration are separated by a steep bank.
+
 **Take tour** walks to six stops in sequence. The tour pauses at each for a short description. Choose **Next stop** to continue, or close the tour to explore freely. The menus pause movement.
 
 | Map with route preview | The CIC at sunset |

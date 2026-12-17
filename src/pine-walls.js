@@ -1,4 +1,4 @@
-import { world, local, cabAxis, segmentBox } from './layout.js'
+import { world, local, cabAxis, pineAxis, segmentBox } from './layout.js'
 
 // Transects across the Pine Street slope in the administration building's
 // local frame. [u, outside face v, high side, low side]. Heights are local
@@ -40,8 +40,27 @@ export const roadside = [
   [61.006, 33.943, -9.31, -10.685],
   [66.213, 34.289, -9.835, -11.048],
   [70.72, 34.51, -10.216, -11.417],
+  [73.042, 34.752, -10.391, -11.548],
+  [75.152, 34.988, -10.603, -11.746],
+  [79.382, 35.294, -10.877, -12.125],
+  [83.069, 35.553, -11.244, -12.342],
+  [86.769, 35.829, -11.467, -12.593],
+  [89.637, 36.049, -11.666, -12.803],
+  [90.193, 36.092, -11.711, -12.872],
+  [91.454, 36.219, -12.575, -12.955],
 ]
-const pineLevels = [bank, roadside]
+// On the opposite side of the driveway there is a second short cut.
+// Keep the break where the asphalt slopes down to the street.
+export const avenueReturn = [
+  [103.735, 37.042, -13.441, -13.846],
+  [104.351, 37.075, -13.016, -13.927],
+  [106.21, 37.192, -13.028, -14.013],
+  [108.915, 37.391, -13.14, -14.167],
+  [111.133, 37.573, -13.31, -14.314],
+  [112.674, 37.682, -13.358, -14.409],
+  [113.343, 37.725, -14.059, -14.452],
+]
+const pineLevels = [bank, roadside, avenueReturn]
 const at = (u, v) => world(cabAxis, u, v)
 export const wallFaces = pineLevels.map((line) =>
   line.map(([u, v, top, bottom]) => [...at(u, v), top, bottom]),
@@ -59,10 +78,27 @@ export const pineBarriers = pineLevels.flatMap((line) =>
 // The collision volumes protect the discontinuities and the very ends
 // feather back into the underlying slope.
 export function pineGrade(x, z, base, bed = false) {
-  if (x < 18 || x > 100 || z < 18 || z > 57) return base
+  if (x > 43 && x < 89 && z > 12 && z < 45) {
+    // Retain the broad crossfall at the west end and the raised
+    // planting pocket. Few first returns reach past the deep piers.
+    const [a, b] = local(pineAxis, x, z)
+    if (a > -23.58 && a < 22.486 && b > 4.843 && b < 11.351) {
+      const bed = Math.max(0, Math.min(1, (a - 6.846) / 2.013, (14.874 - a) / 2.615, (10.411 - b) / 2.474))
+      const slope = Math.max(0, Math.min(1, (10.417 - b) / 2.156)) * Math.max(0, Math.min(1, -a * 0.387))
+      const edge = 198.808 - Math.min(0, a) * 0.0469 - Math.max(0, a - 3.945) * 0.0257
+      const y =
+        edge + 0.379 * slope + 0.647 * bed + 0.052 * Math.max(0, Math.min(1, (10.13 - b) / 3.096)) - 206
+      const q = Math.max(
+        0,
+        Math.min(1, (a + 23.58) / 1.471, (22.486 - a) / 1.545, (b - 4.843) / 1.158, (11.351 - b) / 1.562),
+      )
+      base += (y - base) * q
+    }
+  }
+  if (x < 18 || x > 138 || z < 2 || z > 57) return base
   const [u, v] = local(cabAxis, x, z)
-  if (v < 16.8 || v > 36.39) return base
-  const line = v < 23 ? bank : roadside
+  if (v < 16.8 || v > 39.82) return base
+  const line = v < 23 ? bank : u > 98 ? avenueReturn : roadside
   if (u < line[0][0] || u > line.at(-1)[0]) return base
   const tEdge = Math.max(0, Math.min(1, (u - line[0][0]) / 1.13, (line.at(-1)[0] - u) / 1.13))
   for (let i = 1; i < line.length; i++) {
@@ -122,6 +158,7 @@ export const verge = [
   [62.78, 28.416],
   [70.551, 28.739],
   ...roadside
+    .filter(([u]) => u <= 70.72)
     .slice()
     .reverse()
     .map(([u, v]) => [u, v - 0.163]),

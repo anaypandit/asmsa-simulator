@@ -22,15 +22,15 @@ The checks in [check-survey.py](../tools/check-survey.py) compare the [roof plan
 
 | Diagnostic | Compared | Median absolute difference | 90th percentile | Within 25 cm |
 | --- | ---: | ---: | ---: | ---: |
-| [Roof elevations](roof-fit.csv) | 43,821 cells | 1.6 cm | 10.0 cm | 95.0% |
-| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,587 of 1,699 stations | 9.0 cm | 23.8 cm | 90.9% |
+| [Roof elevations](roof-fit.csv) | 43,987 cells | 1.6 cm | 10.0 cm | 95.0% |
+| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,562 of 1,665 stations | 9.0 cm | 23.6 cm | 91.3% |
 
 ![Roof height differences over a shaded relief of laser returns. Larger differences cluster at the former hospital and along narrow edges.](roof-fit.png)
 
 Each colored square covers half a metre on a side. **Teal** is within 10 cm, **green** is over 10 through 25 cm, **gold** is over 25 cm through 1 m, and **red** is over 1 m. Gray shows the scanned surroundings outside the comparison. The upper residence court is on the left, the academic complex is at the lower right, and the former hospital is at the upper right. The picture is generated from heights without a photographic basemap.
 
 - **Height.** Keep the highest valid first return in each 0.5 m cell, skipping withheld and noise classes 7 and 18. At its actual horizontal position, project through all modeled roof facets and retain the highest intersection. The signed difference is model minus return. Keep large discrepancies, including rooftop equipment, vegetation and parapets. Cells without an intersection are outside this diagnostic. Missing or extra roof area is not measured by this statistic.
-- **Outline.** Merge roof polygons including holes, simplify at 2 cm and sample exposed edges roughly every metre. Skip segments shorter than 1.2 m and avoid corners. At each station evaluate the roof 12 cm inward. Reject a conflicting roof 1.2 m opposite. Search 55 cm along either side and 2 m inward and outward for first returns within 78 cm of the reference height. Require three or more returns with the outermost pair no more than 55 cm apart along the normal. The signed result is the outermost compatible echo relative to the outline, positive outward. The median is −4.9 cm. Gaps between laser strikes tend to put the last return inside an edge. Trees and trim can put it outside. These are filtered, correlated samples of roof outlines, not measurements of foundations.
+- **Outline.** Merge roof polygons including holes, simplify at 2 cm and sample exposed edges roughly every metre. Skip segments shorter than 1.2 m and avoid corners. At each station evaluate the roof 12 cm inward. Reject a conflicting roof 1.2 m opposite. Search 55 cm along either side and 2 m inward and outward for first returns within 78 cm of the reference height. Require three or more returns with the outermost pair no more than 55 cm apart along the normal. The signed result is the outermost compatible echo relative to the outline, positive outward. The median is −5.1 cm. Gaps between laser strikes tend to put the last return inside an edge. Trees and trim can put it outside. These are filtered, correlated samples of roof outlines, not measurements of foundations.
 - **Limits.** Aerial lidar sees roofs much better than vertical faces or spaces under trees. The former hospital has the largest concentration of height discrepancies. Some stations on the academic canopy and auditorium entrance have large outline differences. Roof details, windows, doors, utilities, railings, individual risers, curbs and plantings are interpreted. The metrics do not rate the whole simulator.
 
 ## Where the data came from

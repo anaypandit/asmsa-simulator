@@ -1,11 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { incline, slab, stations } from '../src/plaza-walk.js'
+import {
+  stairX,
+  stairRails,
+  entryFloor,
+  entryBase,
+  entryTreads,
+  entryEnd,
+  entryStart,
+} from '../src/pine-entry.js'
+import { incline, slab, stations, planted, plantedLevel, soilStations, coping } from '../src/plaza-walk.js'
 import { navigatorTo, clear } from '../src/route.js'
 import { follow } from '../src/walk.js'
 import { blocked, bounds, dist, flagpoles, surface } from '../src/campus.js'
 import { datum } from '../src/elevation.js'
-import { chapelAxis, cicAxis, driveEnclosure, world } from '../src/layout.js'
+import {
+  academicAxis,
+  chapelAxis,
+  cicAxis,
+  driveEnclosure,
+  pineAxis,
+  pinePiers,
+  world,
+} from '../src/layout.js'
 import { plazaPoint, plazaStairs, chapelFlight } from '../src/landings.js'
 
 // These are regression checks for the junction of two modeled surfaces.
@@ -35,6 +52,17 @@ test('Three separate risers lead up to the chapel landing and both pots are soli
   for (const sign of [-1, 1]) assert.ok(blocked(...world(chapelAxis, -0.21 + sign * 0.964, 19.57)))
   for (let v = 20.88; v > 17.19; v -= 0.04)
     assert.equal(blocked(...world(chapelAxis, -0.21, v), 0.6), false)
+})
+test('The five Pine Wing bays are open up to the set-back glazing and the six piers stay solid', () => {
+  assert.equal(pinePiers.length, 6)
+  for (let i = 0; i < pinePiers.length; i++) {
+    const u = pinePiers[i]
+    assert.ok(blocked(...world(pineAxis, u, 7.779)))
+    if (!i) continue
+    const mid = (pinePiers[i - 1] + u) / 2
+    assert.equal(blocked(...world(pineAxis, mid, 7.31)), false)
+    assert.ok(blocked(...world(pineAxis, mid, 6.596)))
+  }
 })
 test('The outside CIC rails close the sides of the stair and leave three clear runs', () => {
   for (const r of [7.65, 8.53, 9.16, 9.86]) {
@@ -124,4 +152,53 @@ test('The steps in the CIC retaining wall are solid and the drive stays clear to
   for (let i = 1; i < points.length; i++) assert.ok(clear(points[i - 1], points[i], 0.6))
   assert.equal(blocked(...world(cicAxis, -18.73, 14.56)), true)
   assert.equal(blocked(...world(cicAxis, -21.04, 13.2), 0.6), false)
+})
+
+test('The Pine Street stair passes between two piers with a rail on each side', () => {
+  const where = (u, v) => world(academicAxis, u, v)
+  assert.equal(entryTreads.length, 5)
+  let floor = entryBase
+  for (const [start, end, height] of entryTreads) {
+    assert.ok(height > floor && height - floor < 0.16)
+    for (const d of [-0.49, 0, 0.49]) {
+      const [x, z] = where(stairX + d, (start + end) / 2)
+      assert.equal(blocked(x, z, 0.36), false)
+      assert.ok(Math.abs(surface(x, z) - height) < 1e-6)
+    }
+    floor = height
+  }
+  assert.equal(floor, entryFloor)
+  for (const rail of stairRails)
+    for (let v = entryStart; v < entryEnd; v += 0.082) assert.ok(blocked(...where(rail, v)))
+  assert.ok(blocked(...where(stairX, -31.32)))
+  const point = (v) => {
+    const [x, z] = where(stairX, v)
+    return { x, z }
+  }
+  for (const direction of [1, -1]) {
+    const [from, to] = direction > 0 ? [point(-17.632), point(-8.38)] : [point(-8.38), point(-17.632)]
+    const plan = navigatorTo(to)
+    for (const fps of [12, 30, 60]) {
+      const p = { ...from, yaw: 0, face: 0 },
+        trail = plan(p).slice(1)
+      let near = Infinity
+      for (let tick = 0; tick < fps * 7 && trail.length; tick++) {
+        const y = surface(p.x, p.z)
+        assert.ok(follow(p, trail, 3.5 / fps, 1 / fps))
+        assert.ok(Math.abs(surface(p.x, p.z) - y) < 0.17)
+        near = Math.min(near, dist(p, point(-15.76)))
+      }
+      assert.ok(near < 0.454 && dist(p, to) < 0.01)
+    }
+  }
+})
+test('The retained planting bank meets the last two pavement edges and the three stepped returns', () => {
+  assert.equal(coping.length, 4)
+  for (let i = 1; i < coping.length; i++) assert.ok(coping[i] < coping[i - 1])
+  assert.equal(planted.length, 2 * (soilStations.length - 1))
+  for (const { vertices } of planted) {
+    const [x, y, z] = [0, 1, 2].map((i) => vertices.reduce((a, v) => a + v[i], 0) / 3)
+    assert.ok(Math.abs(plantedLevel(x, z) - y) < 0.00001)
+  }
+  for (const i of [11, 12]) assert.deepEqual(soilStations[i][0], stations[i][0])
 })

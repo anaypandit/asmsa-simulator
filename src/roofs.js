@@ -280,9 +280,29 @@ const wing = 'Former Pine Wing',
   old = 'Former St. Joseph’s'
 roof(wing, pineAxis, rect(-15.27, 22.11, -9.57, 7.98), 219.773, 'tar', 0.2)
 roof(wing, pineAxis, rect(-18.64, -15.27, -1.55, 7.73), 219.78, 'tar', 0.2)
-roof(wing, pineAxis, rect(-21.87, -17.88, -0.22, 7.71), 222.33, 'tar', 0.2)
+roof(wing, pineAxis, rect(-21.87, -17.779, -0.25, 7.777), 222.33, 'tar', 0.2)
 roof(wing, pineAxis, rect(22.1, 33.67, -2.16, 1.83), 219.77, 'tar', 0.2)
-roof(cedar, cedarAxis, rect(-12.36, 13.89, -20.78, 1.27), 214.17, 'flat', 0.27)
+roof(cedar, cedarAxis, rect(-11.65, 13.18, -20.02, 1.27), 214.17, 'flat', 0.27)
+// The projecting bands are separate from the parapet above them. The
+// 2025 returns trace four bays on Cedar and five on the downhill face.
+export const cedarFront = [
+  [-10.57, -6.784],
+  [-5.611, 0.196],
+  [1.253, 7.048],
+  [8.102, 12.016],
+]
+export const cedarFlanks = [
+  [-18.996, -12.434],
+  [-11.438, -4.491],
+  [-3.426, 0.715],
+  [2.062, 8.864],
+  [9.915, 16.38],
+]
+for (const [a, b] of cedarFront) roof(cedar, cedarAxis, rect(a, b, -20.939, -19.61), 214.257, 'cap', 0.237)
+for (const [i, [a, b]] of cedarFlanks.entries()) {
+  if (i !== 1) roof(cedar, cedarAxis, rect(-12.52, -11.07, a, b), 214.263, 'cap', 0.235)
+  roof(cedar, cedarAxis, rect(12.62, 14.102, a, b), 214.264, 'cap', 0.235)
+}
 roof(cedar, cedarAxis, rect(-14.47, -11.45, -12.27, -4.12), 217.13, 'flat', 0.22)
 roof(cedar, cedarAxis, rect(-11.83, 13.39, 1.25, 17.67), 217.665, 'flat', 0.3)
 roof(cedar, cedarAxis, rect(-6.2, 7.92, 1.06, 9.41), 218.463, 'flat', 0.18)
@@ -296,6 +316,9 @@ for (const [a, b, c, d] of [
   roof(old, legacyAxis, rect(a, b, c, d), (u) => 220.612 + 0.0136 * u, 'tar', 0.19)
 }
 roof(old, legacyAxis, rect(-7.31, 6.06, -46.82, -34.51), 219.921, 'tar', 0.19)
+roof(old, legacyAxis, rect(-12.953, -6.858, 37.19, 45.691), 199.437, 'tar', 0.15)
+roof(old, legacyAxis, rect(-12.993, -12.435, 37.17, 45.743), 200.281, 'stone', 0.172)
+roof(old, legacyAxis, rect(-12.444, -6.881, 45.173, 45.745), 200.244, 'stone', 0.175)
 roof(old, legacyAxis, rect(-7.06, 5.21, 37.61, 45.96), 219.907, 'tar', 0.19)
 roof(
   old,
@@ -414,8 +437,12 @@ roof('Academic penthouse', academicAxis, rect(7.98, 8.42, -3.5, 1.43), 220.5, 'c
 roof('Academic penthouse', academicAxis, rect(3.11, 8.03, 0.65, 1.4), 220.461, 'cap', 0.35)
 rim('Academic canopy', academicAxis, -7.2, 1.76, 12.54, 23.92, 204.28, 0.54, 0.47, 'cap', 'swe')
 rim(wing, pineAxis, -15.35, 22.22, -9.62, 8.02, 220.53, 0.82, 0.33, 'cap', 'nse')
-rim(wing, pineAxis, -21.9, -17.89, -0.3, 7.81, 222.95, 0.72, 0.39)
-rim(cedar, cedarAxis, -11.92, 13.44, -20.37, 1.25, 217.56, 3.51, 1.03, 'stone', 'nwe')
+rim(wing, pineAxis, -21.9, -17.775, -0.305, 7.817, 222.95, 0.72, 0.39)
+roof(wing, pineAxis, rect(-15.325, -14.674, -9.314, -1.431), 220.516, 'cap', 0.826)
+roof(wing, pineAxis, rect(-18.475, -15.316, -1.63, -1.225), 220.527, 'cap', 0.829)
+roof(wing, pineAxis, rect(-18.603, -18.228, -1.617, -0.249), 220.544, 'cap', 0.835)
+roof(wing, pineAxis, rect(-17.772, -15.343, 7.369, 7.788), 220.526, 'cap', 0.817)
+rim(cedar, cedarAxis, -11.92, 13.44, -20.37, 1.25, 217.56, 0.336, 1.03, 'stone', 'nwe')
 // Parapets step at the two projecting ends and at the junctions
 // with the Pine and Cedar wings. The long rear edge is nearly flush.
 rim(old, legacyAxis, -7.3, 6.11, -46.82, -34.51, 221.54, 1.69, 0.7, 'stone', 'nw')

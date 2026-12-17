@@ -8,6 +8,7 @@ import {
   bounds,
   surface,
   plazaSteps,
+  cars,
   paths,
   sites,
   move,
@@ -231,4 +232,8 @@ test('A route starting beside the chapel avoids grazing the corner of a post', (
     }
     assert.ok(dist(p, sites[7]) < 0.02)
   }
+})
+
+test('Parked cars stay clear of the foreground at every arrival point', () => {
+  for (const s of sites) for (const car of cars) assert.ok(dist(s, car) >= 8, s.name)
 })

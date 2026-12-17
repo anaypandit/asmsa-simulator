@@ -4,8 +4,7 @@ import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
 import { foliage } from './foliage.js'
 import { random, surface as ground, world, PI, TAU } from './campus.js'
-import { borders } from './plaza-walk.js'
-import { academicAxis, cabAxis, legacyAxis } from './layout.js'
+import { academicAxis, cabAxis, legacyAxis, pineAxis } from './layout.js'
 import { fixtures } from './fixtures.js'
 import { streetEdges } from './edges.js'
 
@@ -281,30 +280,7 @@ export function garden(art, low) {
   shape('plane', sx + 0.01, y + 0.82, sz + 0.04, 0.94, 0.175, 1, 'white', 0.22, label)
   art.flush()
 
-  // The planting terrace behind the inner retaining wall stands well
-  // above the return walk. Cap the cut bank along its surveyed outline.
-  const upper = borders[2]
-  const bank = [
-    [18.03, 9.49],
-    [19.94, 9.55],
-    [22.17, 9.55],
-    [23.21, 9.59],
-    [24.77, 7.66],
-    [24.89, 5.71],
-    [24.94, 2.23],
-    [28.84, 1.69],
-    [30.84, 1.91],
-    [32.74, 2.71],
-    [34.13, 4.28],
-  ]
-  const rim = upper.map(([x, z, y], i) => [x, y - (i > 3 ? 0.154 : 0.21), z])
-  const verge = bank.map(([u, v]) => {
-    const [x, z] = world(academicAxis, u, v)
-    return [x, ground(x, z) - 0.059, z]
-  })
-  for (let i = 1; i < upper.length; i++) {
-    art.poly([rim[i - 1], rim[i], verge[i], verge[i - 1]], i < 8 ? '#65503d' : '#879b4d')
-  }
+  // The terrace under these plants shares the ground material with the lawn.
   // Dense low hedge and a line of separated shrubs beside the east wall.
   for (let i = 0; i < 14; i++) {
     const [x, z] = world(academicAxis, 18.57 + i * 0.401, 10.75 + rnd() * 0.58)
@@ -356,6 +332,12 @@ export function garden(art, low) {
     for (let j = 0; j < 11; j++) tuft(-81.73 + rnd() * 0.81, (11.15 + j * 0.29) * side, 0.38 + rnd() * 0.31)
   }
   art.flush()
+  // Small mixed bed at the recessed bay. Plant species and treatment
+  // are uncertain. The scan only records an irregular low cluster.
+  for (let i = 0; i < 5; i++) {
+    const [x, z] = world(pineAxis, 9.944 + i * 0.564, 8.411 + rnd() * 0.654)
+    bush(x, z, 0.978 + rnd() * 0.762, 1.158)
+  }
   streetEdges(art)
   fixtures(art)
 }

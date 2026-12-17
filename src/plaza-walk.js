@@ -1,5 +1,5 @@
 import { academicAxis, local, world } from './layout.js'
-import { datum } from './elevation.js'
+import { ground, datum } from './elevation.js'
 
 // The retaining walls return around an inclined path on the academic
 // side of the CIC stairs. Use a profile along the scan, with a flatter
@@ -28,9 +28,13 @@ export function insideIncline(x, z) {
 }
 const limit = (n) => Math.min(1, Math.max(0, n))
 export function inclineGrade(x, z, base) {
-  if (x < 126 || x > 145 || z < 47 || z > 66) return base
+  if (x < 121 || x > 145 || z < 47 || z > 66) return base
   const deck = slabLevel(x, z)
   if (deck !== null) return deck
+  const retained = plantedLevel(x, z)
+  // Walk on whichever layer is exposed at the back of the bank. The
+  // small buried overlap exists only to hide the join with the DEM.
+  if (retained !== null) return Math.max(base, retained)
   // Continue the two pavement profiles into the adjacent terrain.
   const [k, H] = closestEnd(x, z)
   if (k < 1) base += (H - base) * (1 - k)
@@ -121,7 +125,7 @@ function closestEnd(x, z) {
   return [nearest, height]
 }
 export const slab = []
-function triangle(A, B, C) {
+function triangle(A, B, C, destination = slab) {
   const dx = B[0] - A[0],
     dz = B[2] - A[2],
     ex = C[0] - A[0],
@@ -140,13 +144,63 @@ function triangle(A, B, C) {
     if (f < -margin * l1 || g < -margin * l2 || 1 - f - g < -margin * l3) return null
     return A[1] + f * (B[1] - A[1]) + g * (C[1] - A[1])
   }
-  slab.push({ vertices, level })
+  destination.push({ vertices, level })
 }
 for (let i = 1; i < stations.length; i++) {
   const [a, b] = stations[i - 1],
     [c, d] = stations[i]
   triangle(a, b, c)
   triangle(b, d, c)
+}
+// The retained bank now shares a surface with walking and the terrain
+// material. Its outer strip dives into the DEM immediately behind the
+// wall. This also closes the small triangular end at Whittington.
+export const planted = []
+export const coping = [195.105, 194.741, 194.156, 193.497].map((y) => y - datum)
+export const soilStations = [
+  [18.03, 9.49],
+  [19.94, 9.55],
+  [22.17, 9.55],
+  [23.21, 9.59],
+  [24.77, 7.66],
+  [24.89, 5.71],
+  [24.94, 2.23],
+  [28.84, 1.69],
+  [30.84, 1.91],
+  [32.776, 2.163],
+  [34.759, 2.963],
+].map(([u, v], i) => {
+  const [x, z] = world(academicAxis, u, v)
+  const [a, b, h] = borders[2][i]
+  const level =
+    i >= 6 ? [194.964, 194.608, 194.025, 193.409, 192.807][i - 6] - datum : h - (i > 3 ? 0.154 : 0.21)
+  return [
+    [a, level, b],
+    [x, ground(x, z) - (i >= 8 ? 0.128 : 0.058), z],
+  ]
+})
+// Feather the bank into the last two edges of the slab instead of
+// leaving a separate lip in the turf at the foot of the wall.
+for (const [i, u, v] of [
+  [11, 36.939, 4.26],
+  [12, 39.018, 6.53],
+]) {
+  const [x, z] = world(academicAxis, u, v)
+  soilStations.push([stations[i][0], [x, ground(x, z) - 0.153, z]])
+}
+for (let i = 1; i < soilStations.length; i++) {
+  const [a, b] = soilStations[i - 1],
+    [c, d] = soilStations[i]
+  triangle(a, b, c, planted)
+  triangle(b, d, c, planted)
+}
+export function plantedLevel(x, z) {
+  if (x < 121 || x > 145 || z < 47 || z > 64) return null
+  for (const p of planted) {
+    const result = p.level(x, z, 0)
+    if (result !== null) return result
+  }
+  return null
 }
 // Cut the half-metre grid below both faces of the retaining wall. This
 // keeps a single terrain triangle from bridging the metre of relief

@@ -1,46 +1,99 @@
 import { lowerCic } from './roofs.js'
 import { cicSign, signEdge, signStart, signReturn, signRim, signHead } from './landings.js'
-import { academicAxis, cicAxis, blocks, bridge, supports, local, driveEnclosure } from './layout.js'
+import { academicAxis, cicAxis, blocks, local, driveEnclosure } from './layout.js'
 import { frame, colors as C, range, span } from './construction.js'
 
 export function academic(art) {
   const { wall, box, part } = frame(art, academicAxis)
   const { glass, masonry, flush } = art
-  const tan = '#d3b88d',
-    casing = '#ad9574',
-    trim = '#625746',
-    dark = '#24242a'
-  function bays(direction, at, from, to, count) {
-    const elevation = wall(direction, at)
-    const width = (to - from) / count
-    range(from, to, count, (t) => {
-      const w = width - 1.87
-      // Full-height dark strips flank the deep masonry panel. The short
-      // clerestory across the top is split into rectangular lights.
-      elevation.panel(t, w + 0.19, 195.18, 211.55, 0.062, '#453c31')
-      elevation.panel(t, w - 1.56, 195.15, 211.26, 0.149, tan, masonry)
-      for (const d of [-1, 1]) {
-        const a = t + d * (w * 0.5 - 0.36)
-        elevation.panel(a, 0.72, 195.24, 211.28, 0.077, dark)
-        for (let j = 0; j < 4; j++) {
-          const low = 195.48 + 3.94 * j
-          elevation.panel(a, 0.63, low, low + 2.43, 0.083, j % 2 ? '#262833' : '#242b30', glass)
-          elevation.panel(a, 0.707, low + 2.4, low + 2.47, 0.105, trim)
+  const tan = '#dac099',
+    trim = '#51473e',
+    dark = '#24212a'
+  // The upper wall steps out in two bands. In the plaza photograph, a
+  // splayed brick sill leads back to the horizontal window. The narrow
+  // lower strips run continuously down the two sides of each panel.
+  function bays(direction, at, intervals, east = false) {
+    const side = wall(direction, at)
+    const underside = 211.612,
+      sill = 213.228,
+      head = 215.039
+    const [first] = intervals[0],
+      last = intervals.at(-1)[1]
+    const stripWidth = 0.614
+    for (let i = 0; i < intervals.length; i++) {
+      const [a, b] = intervals[i],
+        mid = (a + b) / 2,
+        w = b - a
+      const below = direction === 'z+' && !east && i === 2 ? 203.75 : 194.963
+      side.panel(mid, w, below, underside, 0.053, '#483e31')
+      side.panel(mid, w - 2 * stripWidth, below, underside, 0.104, tan, masonry)
+      for (const dir of [-1, 1]) {
+        const center = mid + (dir * (w - stripWidth)) / 2
+        side.panel(center, stripWidth, below, underside, 0.061, dark)
+        side.panel(center, stripWidth - 0.048, below + 0.033, underside - 0.023, 0.071, '#1b1825', glass)
+        for (let j = 0; j < 8; j++) {
+          const y = 196.777 + j * 1.94
+          if (y < below) continue
+          side.panel(center, stripWidth - 0.003, y, y + (j % 2 ? 0.043 : 0.028), 0.079, trim)
         }
-        elevation.panel(t + d * (w * 0.5 + 0.21), 0.48, 195.19, 211.82, 0.38, tan, masonry)
+        if (direction === 'x+' && below < 198) {
+          // Dark grilles on the short face, visible in the 2020 image.
+          side.panel(center, 0.541, 198.24, 199.221, 0.088, '#45443e')
+          span(198.26, 199.19, 9, (y) => side.panel(center, 0.525, y, y + 0.034, 0.121, '#8d8274'))
+        }
       }
-      elevation.panel(t, w + 0.43, 211.3, 211.58, 0.33, casing, masonry)
-      elevation.panel(t, w + 0.32, 212.9, 214.86, 0.16, casing, masonry)
-      elevation.pane(t, w, 213, 214.73, {
+      const edge = i === 0 ? a - 0.28 : 0.5 * (a + intervals[i - 1][1]) + 0.052
+      const right = i === intervals.length - 1 ? b + 0.28 : 0.5 * (b + intervals[i + 1][0]) - 0.052
+      const upper = (edge + right) / 2,
+        width = right - edge
+      side.panel(upper, width, underside, 212.862, 0.493, tan, masonry)
+      side.panel(upper, width, underside - 0.014, underside + 0.087, 0.551, '#dfc7a4')
+      side.panel(upper, width, head, 216.719, 0.481, tan, masonry)
+      side.panel(upper, width, head - 0.032, head + 0.081, 0.525, '#beaa8b')
+      side.pane(mid, w - 0.151, sill - 0.107, head + 0.024, {
         columns: 5,
-        offset: 0.169,
-        trim: '#45413b',
-        tint: '#333338',
-        frame: 0.062,
+        tint: '#241f24',
+        trim: '#4d453b',
+        offset: 0.058,
+        frame: 0.042,
+        reveal: 0.04,
+        sill: false,
       })
-      elevation.panel(t, w + 0.25, 214.74, 214.98, 0.39, tan, masonry)
-    })
+      const corner = (t, d, y) => [...side.uv(t, d), y]
+      const { face } = frame(art, academicAxis)
+      face(
+        [
+          corner(a, 0.46, 212.838),
+          corner(b, 0.46, 212.838),
+          corner(b, 0.063, sill),
+          corner(a, 0.063, sill),
+        ],
+        '#c6ad88',
+        masonry,
+      )
+      for (const [j, k] of [
+        [edge, a + 0.072],
+        [b - 0.072, right],
+      ])
+        side.panel((j + k) * 0.5, k - j, 212.823, head, 0.464, tan, masonry)
+      if (i === 0) continue
+      const prev = intervals[i - 1][1]
+      const spread = a - prev
+      if (spread > 1.79) {
+        side.panel((a + prev) * 0.5, spread, 192.8, 216.72, 0.419, tan, masonry)
+      } else {
+        side.panel((a + prev) * 0.5, spread, 193.51, underside, 0.117, tan, masonry)
+        side.panel((a + prev) * 0.5, 0.1, underside, 216.74, 0.337, '#ac9676', masonry)
+      }
+    }
+    for (const [t, d] of [
+      [first, -1],
+      [last, 1],
+    ])
+      side.panel(t + d * 0.332, 0.665, 192.7, 216.696, 0.441, tan, masonry)
   }
+  // The end-to-end section differs on the short elevations. Their
+  // projecting central pier is a little over three metres wide.
   for (const block of [blocks.academicWest, blocks.academicEast]) {
     const [u, v] = local(academicAxis, block.x, block.z)
     const a = u - block.w * 0.5,
@@ -48,21 +101,42 @@ export function academic(art) {
       c = v - block.d * 0.5,
       d = v + block.d * 0.5
     box(a, b, c, d, 192.53, 216.66, tan, masonry)
-    // Projecting corner piers.
     for (const x of [a, b])
       for (const z of [c, d]) {
-        part(x, z, 205.11, 0.81, 0.81, 23.12, tan, masonry)
+        part(x, z, 204.868, 1.161, 1.152, 23.668, tan, masonry)
       }
-    bays('z-', c, a, b, 3)
-    bays('z+', d, a, b, 3)
-    if (block === blocks.academicWest) {
-      bays('x-', a, c, d, 2)
-    } else {
-      bays('x+', b, c, d, 2)
-    }
+    const east = block === blocks.academicEast
+    const pattern = east
+      ? [
+          [2.456, 8.429],
+          [9.237, 16.365],
+          [17.142, 23.523],
+        ]
+      : [
+          [-21.317, -14.711],
+          [-14.039, -7.106],
+          [-6.332, 0.194],
+        ]
+    bays('z-', c, pattern, east)
+    bays('z+', d, pattern, east)
+    if (east)
+      bays(
+        'x+',
+        b,
+        [
+          [-10.977, -3.934],
+          [-0.711, 6.358],
+        ],
+        true,
+      )
+    else
+      bays('x-', a, [
+        [-5.971, 1.022],
+        [4.236, 11.221],
+      ])
   }
-  // Rooftop plant enclosure, two offsets at the drop-off, and the glass
-  // elevated connector. Keep the street and the drive open beneath.
+  // Rooftop plant enclosure and two offsets at the drop-off. The
+  // connector and its piers are drawn with the street edges.
   box(-4.38, 1.48, -4.1, 2.03, 216.58, 219.917, '#aa9d8c', masonry)
   box(3.01, 8.98, -4.1, 2.03, 216.58, 220.13, '#a39983', masonry)
   for (const u of [-1.45, 5.99]) {
@@ -93,45 +167,6 @@ export function academic(art) {
   })
   portico.door(-2.76, 2.24, 195.52, 2.91, 0.562, trim)
   for (const z of [14.79, 18.4, 21.95]) part(-2.73, z, 199.018, 1.1, 0.29, 0.036, '#ffebbc', art.light)
-  for (const b of supports) {
-    const height = b.h
-    art.shape('box', b.x, b.y + height / 2 - 0.21, b.z, b.w, height + 0.42, b.d, tan, b.a, masonry)
-  }
-  art.shape(
-    'box',
-    bridge.x,
-    bridge.y + bridge.h * 0.5 - 0.1,
-    bridge.z,
-    bridge.w,
-    bridge.h - 0.18,
-    bridge.d,
-    '#3d4548',
-    bridge.a,
-    glass,
-  )
-  for (const [dir, x] of [
-    ['x-', -3.88],
-    ['x+', -0.67],
-  ]) {
-    const face = wall(dir, x)
-    const rail = '#404443'
-    for (const [a, b, n] of [
-      [-33.17, -31.45, 1],
-      [-31.12, -15.67, 12],
-      [-15.4, -7.21, 6],
-    ]) {
-      face.pane((a + b) / 2, b - a, 199.79, 204.23, {
-        columns: n,
-        rows: 3,
-        tint: '#171d27',
-        trim: rail,
-        frame: 0.046,
-        reveal: 0.038,
-        sill: false,
-      })
-    }
-    face.panel(-20.19, 26.04, 199.32, 199.79, 0.063, '#b4a78e')
-  }
   flush()
 }
 

@@ -91,7 +91,7 @@ export const blocks = {
   cicBack: volume(cicAxis, 'cic', 9.25, 17.25, 17.65, 20.15, 192.71, 203.08),
 
   seligLink: volume(chapelAxis, 'link', -11.63, -5.18, -8.12, -4.68, 206.14, 212.54),
-  pine: volume(pineAxis, 'old', -15.12, 21.97, -9.52, 7.94, 199.23, 219.77),
+  pine: volume(pineAxis, 'old', -15.12, 21.97, -9.52, 6.514, 199.23, 219.77),
   pineEnd: volume(pineAxis, 'old', -18.6, -15.1, -1.43, 7.51, 199.23, 219.76),
   pineStep: volume(pineAxis, 'old', -21.76, -17.99, -0.19, 7.56, 199.23, 222.34),
   pineLink: volume(pineAxis, 'old', 21.93, 31.41, -2.04, 1.76, 198.74, 219.78),
@@ -105,6 +105,7 @@ export const blocks = {
   hospital: volume(legacyAxis, 'old', -6.08, 5.98, -23.87, 23, 195.61, 220.66),
   hospitalSouthBay: volume(legacyAxis, 'old', -6.56, 6.36, 22.99, 33.07, 195.61, 220.66),
   hospitalSouth: volume(legacyAxis, 'old', -6.91, 5.06, 33.06, 45.84, 195.61, 219.85),
+  hospitalLow: volume(legacyAxis, 'old', -12.952, -6.858, 37.18, 45.695, 196.14, 200.266),
   hospitalFacade: volume(legacyAxis, 'old', 5.94, 6.78, -8.03, 6.95, 195.61, 220.67),
   hospitalEnd: volume(legacyAxis, 'old', -5.91, 1.78, 45.8, 48.92, 196.3, 224.48),
   hospitalLink: volume(legacyAxis, 'old', -27.62, -6.08, -15.94, 6.44, 196.21, 217.98),
@@ -112,15 +113,26 @@ export const blocks = {
   entry: volume(legacyAxis, 'old', 6.01, 8.71, -4.31, 2.2, 195.06, 200.53),
 }
 export const buildings = Object.values(blocks)
-export const bridge = volume(academicAxis, 'bridge', -3.88, -0.67, -33.14, -7.15, 199.38, 204.38)
+export const bridge = volume(academicAxis, 'bridge', -3.88, -0.67, -33.14, -7.15, 199.235, 204.38)
 export const porchColumns = [13.11, 23.68].flatMap((u) =>
   [-6.43, 5.01].map((v) =>
     volume(legacyAxis, 'column', u - 0.24, u + 0.24, v - 0.24, v + 0.24, 192.76, 199.24),
   ),
 )
+export const pinePiers = [-14.746, -7.441, -0.143, 7.143, 14.431, 21.711]
+export const pineSupports = pinePiers.map((t) =>
+  volume(pineAxis, 'pier', t - 0.371, t + 0.371, 6.32, 7.964, 196.01, 205.713),
+)
 export const supports = [
-  volume(academicAxis, 'pier', -4.18, -0.35, -32.01, -30.44, 194.8, 204.59),
-  volume(academicAxis, 'pier', -4.18, -0.35, -16.24, -15.06, 194.55, 204.59),
+  // Separate pier pairs leave a view underneath the old connector.
+  // The Academic Building end straddles a short exterior stair.
+  ...[
+    [-4.123, -3.525],
+    [-1.008, -0.435],
+  ].flatMap(([a, b]) => [
+    volume(academicAxis, 'pier', a, b, -32.036, -30.426, 194.8, 204.561),
+    volume(academicAxis, 'pier', a, b, -16.095, -14.865, 194.52, 204.563),
+  ]),
   volume(academicAxis, 'column', -7.03, -6.26, 22.65, 23.8, 195.39, 199.2),
   volume(academicAxis, 'column', 0.64, 1.53, 22.65, 23.8, 195.28, 199.2),
 ]
@@ -131,6 +143,7 @@ export const projections = [
   volume(seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
   volume(chapelAxis, 'canopy', -1.65, 1.21, 16.59, 17.72, 209.07, 209.22),
   bridge,
+  volume(pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
   volume(academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
   volume(cicAxis, 'overhang', 19.37, 20.54, 17.31, 20.13, 197.98, 203.1),
   volume(cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),

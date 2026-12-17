@@ -1,3 +1,4 @@
+import { academicGrade, entrySteps } from './pine-entry.js'
 import { pineGrade } from './pine-walls.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel } from './north-walk.js'
@@ -120,6 +121,7 @@ function signApron(u, v) {
 }
 
 function stair(x, z) {
+  if (x > 97 && x < 103 && z > 33 && z < 46) return entrySteps(x, z)
   if (x >= -2.62 && x < 8.79 && z >= 45.73 && z < 50.02)
     for (const [l, r, a, b, y] of officeWalk) if (x >= l && x < r && z >= a && z < b) return y
   if (x > 20 && x < 29 && z > -29 && z < -20) {
@@ -253,6 +255,7 @@ function approach(x, z, base, deck = true) {
       base = target + ((base - target) * delta) / 1.4
     }
   }
+  if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {

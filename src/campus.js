@@ -1,3 +1,4 @@
+import { entranceBarriers } from './pine-entry.js'
 import { pineBarriers } from './pine-walls.js'
 import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
@@ -16,9 +17,13 @@ import {
   world,
   seligAxis,
   cabAxis,
+  academicAxis,
+  legacyAxis,
+  pineAxis,
   cicAxis,
   chapelAxis,
   porchColumns,
+  pineSupports,
   supports,
   segmentBox,
   volume,
@@ -105,10 +110,10 @@ export const sites = [
   [
     'Cedar Wing',
     'Former hospital · legacy',
-    37.8,
-    -85.15,
-    57,
-    -61,
+    38.1,
+    -82.246,
+    56,
+    -65.9,
     'This wing of the former hospital faces Cedar Street. The building is shown for historical context. Its current condition is unverified.',
   ],
   [
@@ -149,15 +154,22 @@ export const trees = [
   [25.92, -4.38, 6.23, 2.13],
   [26.21, 3.57, 6.54, 2.97],
   [23.64, 10.8, 6.6, 2.73],
+  [...world(academicAxis, -6.127, -15.069), 5.583, 1.954],
+  // A crown peak over the sidewalk, with the stem displaced into the turf.
+  [58.551, 55.71, 11.3, 4.1],
   [136.68, 46.49, 14.25, 4.25],
   [132.16, 27.65, 17.7, 6.13],
   [125.85, 31.77, 13.25, 4.7],
   [113.54, 62.22, 8.55, 3.4],
   [109.66, 64.24, 6.48, 2.66],
   [51.3, -0.61, 5.36, 2.29],
-  [120.56, -2.89, 12.3, 5.5],
-  [114.23, 2.91, 12.55, 4.45],
-  [122.55, -73.28, 10.65, 4.2],
+  // Four distinct crowns on the Whittington lawn. Place trunks on
+  // grass, away from the historic drive and its overhanging branches.
+  [...world(legacyAxis, 33.167, 35.23), 17.294, 6.79],
+  [...world(legacyAxis, 25.818, -31.734), 11.56, 5.864],
+  [...world(legacyAxis, 33.938, -42.474), 11.938, 4.347],
+  [...world(legacyAxis, 11.794, -47.973), 18.507, 6.529],
+  [...world(pineAxis, -15.283, 9.445), 7.524, 1.737],
   [-107.16, -37.1, 13.82, 5.7],
   [-103.21, -28.91, 17.35, 6.42],
   [-112.16, -27.26, 13.11, 5.82],
@@ -227,7 +239,6 @@ export const lamps = [
   [-87.54, -27.78, 0, 1],
   [-86.41, -42.89, 0, 1],
   [65.63, 52.58, 0, 1],
-  [98.61, 37.85, 0, 1],
   [128.8, -31.88, 0, 1],
   [-101.1, -0.35, 0, 1],
   [-125.61, 1.52, 0, 1],
@@ -268,10 +279,12 @@ export const props = [
     h: top - 206 - ground(x, z),
   })),
   ...bins.map(([x, z]) => ({ x, z, w: 0.55, d: 0.55, a: 0, y: ground(x, z), h: 1.05 })),
+  ...pineSupports,
   ...supports,
   ...porchColumns,
   ...edgeWalls,
   ...pineBarriers,
+  ...entranceBarriers,
   ...wallsByStreet.flatMap((line, j) =>
     line
       .slice(1)
@@ -309,7 +322,11 @@ for (const [x, z, count, a, pitch = 2.83] of parkingRows) {
     const y = ground(X, Z)
     const strip = [-2, 2].map((v) => ground(...world({ x: X, z: Z, a }, 0, v)))
     if (Math.abs(strip[1] - strip[0]) > 0.44 || Math.abs(strip[0] - y) > 0.3) continue
-    cars.push({ x: X, z: Z, a: a + (rng() < 0.5 ? PI : 0), y, w: 1.91, d: 4.41, h: 1.54 })
+    const heading = a + (rng() < 0.5 ? PI : 0)
+    // A car just outside the camera ray can still fill half the arrival
+    // frame. Keep the first bays around all landing points empty.
+    if (sites.some((s) => Math.hypot(s.x - X, s.z - Z) < 8)) continue
+    cars.push({ x: X, z: Z, a: heading, y, w: 1.91, d: 4.41, h: 1.54 })
   }
 }
 export const obstacles = [

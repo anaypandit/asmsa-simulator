@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { roofs } from '../src/construction.js'
 import { facets } from '../src/roofs.js'
 import { world, seligAxis, projections } from '../src/layout.js'
-import { bank, roadside, wallFaces } from '../src/pine-walls.js'
+import { bank, roadside, wallFaces, avenueReturn } from '../src/pine-walls.js'
 import { seligSteps, officeWalk } from '../src/landings.js'
 import { surface, blocked, move } from '../src/campus.js'
 import { ceiling, headroom, gravity } from '../src/walk.js'
@@ -99,10 +99,11 @@ test('Jumps follow a world-space arc over the steps, stay below the soffit and l
   }
 })
 
-test('Both retaining walls follow the measured bends and prevent shortcuts across one-metre drops', () => {
-  const [inner, outer] = wallFaces
+test('Pine Street walls follow the measured bends and prevent shortcuts across drops', () => {
+  const [inner, outer, lower] = wallFaces
   assert.equal(inner.length, bank.length)
   assert.equal(outer.length, roadside.length)
+  assert.equal(lower.length, avenueReturn.length)
   for (const path of wallFaces) {
     for (let i = 1; i < path.length; i++) {
       const [x, z, hi, lo] = path[i],

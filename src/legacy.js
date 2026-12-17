@@ -1,5 +1,7 @@
-import { pineAxis, cedarAxis, legacyAxis, chapelAxis, blocks, porchColumns } from './layout.js'
-import { frame, range, span } from './construction.js'
+import { cedarExterior } from './cedar.js'
+import { pineExterior } from './pine.js'
+import { legacyAxis, chapelAxis, blocks, porchColumns } from './layout.js'
+import { frame, range } from './construction.js'
 import { PI, random } from './campus.js'
 
 // Former hospital complex in its survey-era massing. Together the blocks
@@ -20,96 +22,10 @@ export function legacy(art) {
     const h = b.h + y
     art.shape('box', b.x, b.y + h * 0.5 - 1.5, b.z, b.w, h + 3, b.d, shade, b.a, masonry)
   }
-  // Horizontal ribbon windows and the taller end tower of the Pine Wing.
-  for (const name of ['pine', 'pineEnd', 'pineStep', 'pineLink']) shell(name, '#d9c59d')
-  const pine = frame(art, pineAxis)
-  const pineFace = pine.wall('z+', 7.94)
-  for (const y of [206.92, 210.57, 214.07, 217.41]) {
-    range(-15.09, 21.93, 6, (t) => {
-      const split = y === 210.57 || y === 214.07
-      for (const dir of split ? [-1, 1] : [0]) {
-        const center = t + dir * 1.39
-        const w = split ? 1.87 : 5.3
-        pineFace.panel(center, w + 0.32, y - 0.31, y + 1.19, 0.039, '#998567')
-        pineFace.pane(center, w, y - 0.12, y + 1.03, {
-          columns: split ? 2 : 5,
-          offset: 0.03,
-          trim: dark,
-          tint: tint(),
-          frame: 0.044,
-          sill: false,
-        })
-        pineFace.panel(center, w + 0.39, y + 1.08, y + 1.41, 0.258, cream, masonry)
-      }
-    })
-  }
-  span(-15.03, 21.88, 6, (t) => pineFace.panel(t, 0.52, 198.31, 206.36, 0.314, cream, masonry))
-  range(-15.03, 21.88, 6, (t, i) => {
-    const y = i % 3 ? 202.41 : 199.34
-    pineFace.panel(t, 5.51, y, 204.41, 0.083, '#675c50')
-    pineFace.pane(t, 5.31, y + 0.065, 204.17, {
-      columns: 4,
-      offset: 0.075,
-      sill: false,
-      trim: dark,
-      tint: '#262829',
-    })
-    pineFace.panel(t, 5.84, 204.24, 205.93, 0.32, cream, masonry)
-  })
-  for (const [axis, k, a, b, n] of [
-    ['x+', 21.97, -9.31, 7.88, 4],
-    ['z-', -9.52, -15, 21.97, 9],
-  ]) {
-    const wall = pine.wall(axis, k)
-    range(a, b, n, (t) => {
-      for (let j = 0; j < 4; j++)
-        wall.pane(t, 2.64, 206.53 + j * 3.56, 208.17 + j * 3.56, {
-          columns: 3,
-          trim: dark,
-          tint: tint(),
-          frame: 0.048,
-        })
-    })
-  }
-  const stair = pine.wall('x-', -21.76)
-  for (let j = 0; j < 6; j++) stair.panel(4.31, 1.02, 205.88 + j * 0.144, 205.966 + j * 0.144, 0.041, dark)
-  const connection = pine.wall('z+', 1.76)
-  for (let j = 0; j < 6; j++)
-    range(22.22, 30.74, 3, (t) =>
-      connection.pane(t, 1.38, 199.55 + j * 3.43, 201.14 + j * 3.43, {
-        columns: 2,
-        trim: dark,
-        tint: tint(),
-      }),
-    )
+  pineExterior(art)
   flush()
 
-  for (const name of ['cedar', 'cedarSide', 'cedarTower']) shell(name, '#d9c5a7')
-  const cedar = frame(art, cedarAxis)
-  cedar.box(-6.2, 7.92, 1.06, 9.41, 217.4, 218.38, '#b7aa96')
-  cedar.box(7.29, 12.84, -5.7, 1.29, 213.93, 218.4, '#beae96')
-  for (const t of [3.005, 6.975]) {
-    cedar.part(t, -7.966, 215.921, 3.28, 3.912, 3.708, '#988c7b')
-    for (const y of [214.83, 215.23, 215.63, 216.03, 216.43, 216.83, 217.23])
-      cedar.part(t, -7.966, y, 3.375, 3.982, 0.093, '#635d56')
-  }
-  for (const [dir, k, a, b, n] of [
-    ['x-', -11.47, -19.93, 17.35, 6],
-    ['x+', 12.96, -19.93, 17.35, 6],
-    ['z-', -19.93, -11.47, 12.96, 4],
-    ['z+', 17.35, -11.47, 12.96, 4],
-  ]) {
-    const side = cedar.wall(dir, k)
-    span(a + 0.38, b - 0.38, n, (t) => side.panel(t, 0.92, 195.09, 217.4, 0.35, cream, masonry))
-    range(a + 0.38, b - 0.38, n, (t, i) => {
-      for (let j = 0; j < 5; j++) {
-        const y = 196.81 + j * 3.49
-        side.pane(t, 4.29, y, y + 1.91, { columns: 4, trim: dark, tint: tint(), sill: false })
-        side.panel(t, 4.73, y + 1.95, y + 2.28, 0.224, stone, masonry)
-      }
-      if (i % 2 === 0) side.panel(t, 0.72, 212.86, 216.13, 0.244, cream, masonry)
-    })
-  }
+  cedarExterior(art)
   flush()
 
   for (const name of [
@@ -126,6 +42,12 @@ export function legacy(art) {
     'service',
   ])
     shell(name, cream, name === 'hospitalLink' ? -1.45 : -0.16)
+  // Low roof tucked behind the offset of the Pine Wing link.
+  // Horizontal returns at 199.4 m terminate at a higher L-shaped lip.
+  // No opening or use can be established from the scan.
+  old.box(-12.938, -6.859, 37.194, 45.684, 194.853, 199.405, sand, masonry)
+  old.box(-12.945, -12.482, 37.183, 45.689, 199.36, 200.207, cream, masonry)
+  old.box(-12.492, -6.896, 45.22, 45.689, 199.363, 200.185, cream, masonry)
   // Stepped utility block between the two wings, with a separate stack
   // visible behind the former chapel in the school's October 2025 view.
   for (const [a, b, c, d, y0, y1] of [

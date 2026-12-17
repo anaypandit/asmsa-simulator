@@ -55,7 +55,10 @@ export function glazing(env, closed = false) {
     float reflectivity=.41+.16*sky+.35*fresnel;
     vec3 outside=reflection*mix(vec3(.92,.99,1.04),vec3(.037,.053,.094),atNight);
     #ifdef UNLIT_BLOCK
-      outgoingLight=mix(daylight*.68+.005,outside,reflectivity)*seal;
+      // Smoke-tinted windows in the former hospital and Pine Street span.
+      // Retain sky reflections at grazing angles without lighting the rooms.
+      vec3 smoked=mix(vec3(.29,.32,.41),vec3(.66,.69,.74),fresnel);
+      outgoingLight=mix(daylight*.44+.003,outside*smoked,reflectivity)*seal;
     #else
       // Refracted light behind glass depends on viewpoint. These are
       // generic bands of light and shade, never a model of real rooms.
@@ -113,7 +116,11 @@ export function glazing(env, closed = false) {
       float power=mix(.065,1.23,atNight);
       vec3 transmit=daylight*mix(.64,.38,atNight)+glow*power;
       vec3 baseGlass=mix(transmit,outside,reflectivity*(1.-.36*atNight))+.007;
-      outgoingLight=baseGlass*seal;
+      // The Academic Building's tall, narrow lites appear nearly
+      // black in the daytime plaza view. Keep subtle interior light.
+      float slot=step(7.,height)*(1.-step(.64,width));
+      vec3 smokedSlot=.0035+outside*.078+glow*(.012+.179*atNight);
+      outgoingLight=mix(baseGlass,smokedSlot,slot)*seal;
     #endif
     #include <opaque_fragment>`,
       )
