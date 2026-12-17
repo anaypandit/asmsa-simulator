@@ -1,6 +1,6 @@
 # ASMSA Simulator
 
-**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
+**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
 
 Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas. Start on the lawn below the Student Center, climb the switchback stairs, visit the pollinator garden or head downhill across Pine Street to the academic buildings on Whittington Avenue.
 
@@ -22,6 +22,12 @@ Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or pres
 
 [![Drag the divider across the modeled campus and the measured point cloud](docs/scan.jpg)](https://anaypandit.github.io/asmsa-simulator/#scan)
 
+### Compare a view with a photograph
+
+Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)** or press **P**. Six camera angles match public photographs of the courtyard, clock tower, Pine Street and CIC. Select **Original photo** to open the source in a new tab. Change the light, zoom in, or step into the scene. The [alignment notes](docs/VIEWPOINTS.md) explain the reference dates and how closely the cameras match.
+
+[![The modeled Student Center from the position of a September 2025 photograph](docs/viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
+
 ### Controls
 
 | Action | Keyboard and mouse | Touch |
@@ -33,6 +39,7 @@ Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or pres
 | Jump | Space | Up arrow |
 | Change camera | C | Settings → First-person camera |
 | Map | M or click the minimap | Tap the map icon |
+| Photo views | P, then ← or → to browse | Tap the camera, then swipe |
 | Aerial view | V | Tap the cube |
 | Pan in aerial view | Shift-drag or W A S D | Drag with two fingers |
 | Compare lidar in aerial view | L | Tap the split-view icon |
@@ -72,7 +79,7 @@ npm start
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
 
-With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
+With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, six photo views, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
 ```sh
 npx playwright-core install firefox webkit
@@ -88,7 +95,8 @@ The Node tests cover terrain, the scan decoder, stairs, both inclined walks, doo
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion.
 - `src/maps.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `main.js`, `index.html` and `style.css` handle controls and menus.
-- `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). Python is only needed to regenerate spatial data.
+- `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
+- `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). The regular build does not need Python.
 
 ## Next accuracy checks
 

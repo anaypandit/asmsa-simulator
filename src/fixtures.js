@@ -56,6 +56,29 @@ export function fixtures(art) {
       shape('cone', x, y + 3.356, z, 0.404, 0.062, 0.404, '#3c403e')
       continue
     }
+    if (kind === 'lot') {
+      shape('cyl', x, y + 3.076, z, 0.124, 6.267, 0.124, '#4e4c47')
+      shape('cyl', x, y + 0.248, z, 0.461, 0.631, 0.461, '#9e9687')
+      for (const [u, dy, w, h, c, mat] of [
+        [0.295, 6.15, 0.731, 0.095, '#4e5456'],
+        [0.836, 6.208, 0.572, 0.158, '#505152'],
+        [0.835, 6.112, 0.438, 0.054, '#ffe6bb', light],
+      ]) {
+        shape(
+          'box',
+          x + Math.cos(a) * u,
+          y + dy,
+          z - Math.sin(a) * u,
+          w,
+          h,
+          u > 0.4 ? 0.33 : 0.105,
+          c,
+          a,
+          mat,
+        )
+      }
+      continue
+    }
     if (kind === 'tube') {
       shape('cyl', x, y + 1.28, z, 0.095, 2.75, 0.095, '#a7afb1')
       shape('cyl', x, y + 0.065, z, 0.185, 0.19, 0.185, '#758084')

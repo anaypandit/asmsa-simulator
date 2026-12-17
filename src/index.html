@@ -46,6 +46,7 @@
  </nav>
 </main>
 <header>
+ <button id="photoViews" class="glass" title="Photo views (P)"><i data-icon="camera"></i>Photo views</button>
  <button class="circle glass" id="sound" data-icon="muted" aria-label="Enable sound" title="Sound"></button>
  <button class="circle glass" id="settings" data-icon="settings" aria-label="Settings and controls" title="Settings (Esc)"></button>
 </header>
@@ -53,6 +54,42 @@
  <div id="place"><i data-icon="pin"></i>Hot Springs, Arkansas</div>
  <div id="views"><span id="viewName"></span><button id="prev" data-icon="left" class="glass circle" aria-label="Previous view"></button><button id="next" data-icon="right" class="glass circle" aria-label="Next view"></button></div>
 </footer>
+<section id="photos" aria-label="Photo views" hidden>
+ <div class="photoBar">
+  <button id="photoBack" class="circle glass" title="Back (Esc)" aria-label="Leave photo views" data-icon="back"></button>
+  <strong>Photo views</strong>
+  <button id="photoLight" class="glass" aria-label="Change lighting in this view"></button>
+  <button id="photoCopy" class="circle glass" data-icon="link" title="Copy view link" aria-label="Copy view link"></button>
+ </div>
+ <div id="photoStage">
+   <div id="photoFrame" role="img" aria-labelledby="photoName photoDescription"></div>
+ </div>
+ <div class="photoInfo">
+   <div class="photoSelect">
+     <button id="photoPrev" class="glass circle" data-icon="left" title="Previous view (←)" aria-label="Previous photo view"></button>
+     <span id="photoIndex"></span>
+     <button id="photoNext" class="glass circle" data-icon="right" title="Next view (→)" aria-label="Next photo view"></button>
+     <div id="photoZoom">
+      <button id="photoOut" title="Zoom out (−)" aria-label="Zoom photo view out" data-icon="minus"></button>
+      <button id="photoFit" title="Reset zoom (0)" aria-label="Fit full photo view">1×</button>
+      <button id="photoIn" title="Zoom in (+)" aria-label="Zoom photo view in" data-icon="plus"></button>
+     </div>
+   </div>
+   <div id="contactSheet" role="group" aria-label="Choose a photo view"></div>
+   <div class="photoStory" role="status" aria-atomic="true">
+    <small id="photoMode"></small>
+    <h2 id="photoName"></h2>
+    <p id="photoDescription"></p>
+    <p id="photoCredit"></p>
+   </div>
+   <div class="photoActions">
+     <a id="photoSource" target="_blank" rel="noopener noreferrer">Original photo<i data-icon="external"></i><span class="visuallyHidden"> (opens a new tab)</span></a>
+     <button class="gold" id="photoWalk"><i data-icon="walk"></i><span>Walk here</span></button>
+   </div>
+   <span id="photoStatus" class="visuallyHidden" role="status"></span>
+   <input id="photoUrl" hidden aria-label="Link to this view" readonly>
+ </div>
+</section>
 <section id="game" aria-label="Campus walk" hidden>
  <button id="mini" aria-label="Open campus map (M)"><canvas id="radar" width="384" height="384"></canvas><span data-icon="expand"></span></button>
  <div id="area" aria-live="polite"></div>
@@ -134,11 +171,13 @@
  <label class="row">Overhead 2D view<input type="checkbox" id="overhead"></label>
  <label class="row">Show control hints<input type="checkbox" id="hints"></label>
  <div class="actions"><button class="soft" id="edit">Character</button><button class="soft" id="reset">Back to courtyard</button></div>
+ <button id="showPhotos" class="soft"><i data-icon="camera"></i>Photo views</button>
  <details open><summary>Controls</summary>
  <p>Walk with <b>WASD</b>. Hold <b>Shift</b> to sprint and press <b>Space</b> to jump. Drag to look around or use the arrow keys. Scroll or use + and − to zoom. Press <b>C</b> to switch between your character and an eye-level view.</p>
  <p>On touchscreens, move with the left stick, swipe to look, and pinch the scene to zoom. Tap sprint to toggle it. Use the arrow button to jump.</p>
  <p>Press <b>V</b> for the aerial view. Click a landmark, building or open ground, then choose <b>Walk here</b>. Drag or use the arrow keys to orbit. Shift-drag, drag with two fingers or use WASD to pan. Use the bracket keys to cycle landmarks, Home to fit the campus or Esc to return.</p>
  <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b> for the March 22, 2025 scan. Drag the divider or focus it and use the arrow keys. Home shows the scan and End shows the model. Cool colors show lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal in an aerial scan. Tap the marker button to show landmarks.</p>
+ <p>Press <b>P</b> for photo views. These approximate the cameras in the linked photographs. Use the left and right arrows or swipe to change views. Click a detail, scroll or pinch to zoom. Drag or use WASD to pan while zoomed in. Press 0 to fit the frame. In 2D, the map marks the viewpoint. Original photos open online in a new tab.</p>
  <p>Press <b>M</b> for landmarks and routes. Use the link button to copy a destination URL. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Select <b>Take tour</b> on the map to walk to six landmarks with a pause at each stop. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, movement follows the map and left/right arrows turn your heading.</p>
  </details>
  <details><summary>Campus changes · December 2026</summary>

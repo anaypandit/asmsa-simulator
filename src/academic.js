@@ -1,5 +1,6 @@
+import { lowerCic } from './roofs.js'
 import { cicSign, signEdge, signStart, signReturn, signRim, signHead } from './landings.js'
-import { academicAxis, cicAxis, blocks, bridge, supports, local } from './layout.js'
+import { academicAxis, cicAxis, blocks, bridge, supports, local, driveEnclosure } from './layout.js'
 import { frame, colors as C, range, span } from './construction.js'
 
 export function academic(art) {
@@ -135,7 +136,7 @@ export function academic(art) {
 }
 
 export function creativity(art) {
-  const { wall, part, box, shed } = frame(art, cicAxis)
+  const { wall, part, box, shed, grade } = frame(art, cicAxis)
   const { masonry, simple, flush } = art
   const clay = '#b88d71',
     lightClay = '#d3ad86',
@@ -149,31 +150,62 @@ export function creativity(art) {
   // Warm masonry projects above the Whittington pavement. Set the upper
   // room back from the street but cantilever it above the plaza.
   box(-5.35, 17.17, -10.86, 17.69, 191.25, 198.35, clay, masonry)
-  shed(-15.91, -5.32, -11.77, 17.58, 193.89, (u) => 206.1 + 0.0973 * u, green, simple)
-  shed(-5.35, 17.17, -15.15, 17.92, 198.36, (u) => 207.55 - 0.08431 * u, slate, simple)
+  const backRoof = (u) => 206.1 + 0.0973 * u
+  shed(-15.91, -5.32, -11.77, -10.112, 193.89, backRoof, green, simple)
+  shed(-11.586, -5.32, -10.112, -9.196, 193.89, backRoof, greenDark, simple)
+  shed(-15.91, -5.32, -9.196, 17.58, 193.89, backRoof, green, simple)
+  box(-15.764, -11.586, -10.112, -9.196, 194.17, 198.012, greenDark)
+  shed(-5.35, 17.17, -15.15, 17.92, 198.36, (u) => 207.55 - 0.08431 * u, slate, art.wave)
   box(-5.36, 17.18, -15.16, 17.91, 198.21, 198.4, '#72655a')
   const plaza = wall('z-', -15.15),
     main = wall('z-', -10.86)
-  // The green band and projecting vertical mullions sit inside a slate reveal.
-  plaza.panel(5.99, 16.74, 199.36, 205.38, 0.04, '#292d32')
-  plaza.panel(5.99, 16.24, 204.14, 205.14, 0.059, green)
-  range(-2.01, 14.01, 45, (t) => plaza.panel(t, 0.025, 204.14, 205.13, 0.099, greenDark))
-  plaza.pane(5.99, 16.06, 199.62, 204.13, {
-    columns: 13,
-    rails: [200.82, 203.45],
-    trim,
-    tint: '#577681',
-    frame: 0.081,
-    offset: 0.064,
-    sill: false,
-  })
-  for (let n = 0; n <= 7; n++) {
-    const t = -2.03 + n * 2.29
-    plaza.panel(t, 0.159, 199.55, 204.36, 0.31, '#9c9988', simple, 0.074)
-    plaza.panel(t, 0.17, 199.54, 199.65, 0.35, trim)
+  // In the school's avenue view the sill is level, while the head and
+  // ribbed green spandrel both fall toward the street, following the roof.
+  // The eight panes are separate so the glazing can pick up local light.
+  const left = -1.84,
+    right = 13.48,
+    sill = 199.56
+  const head = (t) => 204.87 - 0.051 * t,
+    cap = (t) => 206.115 - 0.091 * t
+  const { face, bar } = frame(art, cicAxis)
+  const strip = (a, b, lo, hi, d, col) => {
+    face(
+      [
+        [a, -15.15 - d, lo(a)],
+        [a, -15.15 - d, hi(a)],
+        [b, -15.15 - d, hi(b)],
+        [b, -15.15 - d, lo(b)],
+      ],
+      col,
+    )
   }
-  for (const t of [0.26, 4.84, 9.42]) {
-    plaza.panel(t + 1.16, 1.12, 201.28, 201.39, 0.246, trim)
+  strip(
+    left - 0.126,
+    right + 0.126,
+    () => sill - 0.102,
+    (t) => cap(t) + 0.099,
+    0.047,
+    '#24292f',
+  )
+  strip(left, right, head, cap, 0.113, green)
+  range(left, right, 34, (t) => plaza.panel(t, 0.031, head(t), cap(t), 0.043, greenDark, simple, 0.113))
+  const count = 8,
+    pitch = (right - left) / count
+  range(left, right, count, (t, i) => {
+    const peak = head(t - pitch / 2)
+    plaza.panel(t, pitch - 0.035, sill, peak, 0.034, '#507480', art.glass, 0.062)
+    const topRail = head(t) - 1.016
+    plaza.panel(t, pitch, topRail - 0.031, topRail + 0.031, 0.091, trim, simple, 0.106)
+    plaza.panel(t, pitch, 200.84, 200.91, 0.083, trim, simple, 0.106)
+    if (i % 3 === 0) plaza.panel(t, pitch, 201.77, 201.845, 0.086, trim, simple, 0.106)
+  })
+  span(left, right, count, (t, i) => {
+    const w = i === 0 || i === count ? 0.099 : 0.149
+    plaza.panel(t, w, sill, head(t) + 0.02, 0.267, '#9d9983', simple, 0.105)
+    plaza.panel(t, w + 0.033, sill - 0.016, sill + 0.08, 0.295, trim, simple, 0.106)
+  })
+  for (const level of [() => sill, head]) {
+    bar([left, -15.331, level(left)], [right, -15.331, level(right)], 0.091, trim)
   }
   for (const [direction, k] of [
     ['x+', 17.17],
@@ -181,24 +213,15 @@ export function creativity(art) {
   ]) {
     const elevation = wall(direction, k)
     const top = 207.47 - 0.08431 * k
-    for (let y = 198.47; y < top; y += 0.149) {
-      elevation.panel(1.36, 33.06, y, y + 0.038, 0.034, metal)
-    }
     span(-15.13, 17.9, 8, (v) => elevation.panel(v, 0.08, 198.4, top, 0.07, '#3d4147'))
   }
-  for (let y = 198.46; y < 206; y += 0.149) {
-    if (y < 199.28 || y > 205.42) plaza.panel(5.91, 22.5, y, y + 0.038, 0.033, metal)
-    else {
-      plaza.panel(-3.88, 2.89, y, y + 0.038, 0.033, metal)
-      plaza.panel(15.79, 2.66, y, y + 0.038, 0.033, metal)
-    }
-  }
+  // Narrow vertical light visible beside the rear end of the overhang.
+  part(-5.41, -12.08, 198.946, 0.085, 0.046, 7.08, '#ffdf94', art.light)
   // Shaded lower entry, long narrow openings and a glazed corner.
   main.pane(14.08, 6, 193.9, 198.16, { columns: 5, trim, rails: [196.88], tint: '#4c696a' })
   main.door(14.77, 2.04, 193.895, 2.96, 0.19, trim)
   main.panel(14.77, 2.17, 193.76, 193.878, 0.44, C.cap)
   // The concrete landing beside the last stair wraps to the name wall.
-  const { face } = frame(art, cicAxis)
   const A = [12.02, signRim(12.02), 193.87],
     Q = [signHead, signRim(signHead), 193.87]
   const B = [signStart, signReturn, 192.571]
@@ -218,7 +241,7 @@ export function creativity(art) {
     [B, C0],
   ]) {
     face([lift(p), lift(q), down(q), down(p)], '#bd9f79', masonry)
-    frame(art, cicAxis).bar(lift(p), lift(q), 0.146, '#e0d0b7')
+    bar(lift(p), lift(q), 0.146, '#e0d0b7')
   }
   // The top of the triangular return behind the name wall is picked up
   // through the opening beside the corner of the gallery.
@@ -240,13 +263,55 @@ export function creativity(art) {
     part(t, -12.81, 198.178, 0.066, 3.86, 0.064, '#393738')
     for (const z of [-14.61, -11.41]) part(t + 0.19, z, 198.186, 0.137, 0.168, 0.038, '#ffe6a7', art.light)
   }
-  part(5.98, -15.11, 198.25, 22.44, 0.048, 0.042, '#f0ce92', art.light)
+  part(5.98, -15.164, 198.204, 22.44, 0.048, 0.042, '#f0ce92', art.light)
   const side = wall('x+', 17.17)
   side.pane(-8.05, 5.36, 193.86, 198.21, { columns: 4, trim, tint: '#4f7178', rails: [196.82] })
   // The Whittington side has a recessed upper gallery with an open
   // railing. Returns behind the face at ~199.55 m and the offset green
   // piers agree with the five openings in the overhead photograph.
-  box(17.1, 20.47, -9.79, 20.14, 191.32, 198.68, clay, masonry)
+  box(17.1, 20.47, -9.79, 17.34, 191.32, 198.68, clay, masonry)
+  // The green bay over the side stair reaches beyond the brick. The
+  // first treads are visible from the pavement. The hidden return is
+  // closed scenery, since the available views do not resolve its extent.
+  box(17.1, 20.47, 17.34, 20.14, 197.98, 198.68, green)
+  box(17.1, 20.47, 19.875, 20.14, 192.6, 198.02, green)
+  box(17.1, 17.41, 17.32, 20.14, 192.72, 198.01, '#192c2a')
+  // A darker return behind the treads gives a sense of depth without
+  // guessing what lies beyond the visible part of the stair.
+  box(17.41, 17.48, 17.44, 19.871, 194.117, 196.744, '#132120')
+  box(17.41, 17.836, 17.44, 19.871, 196.742, 196.862, greenDark)
+  box(17.482, 17.539, 17.44, 19.871, 194.041, 194.134, '#4d4845')
+  box(17.12, 20.51, 17.311, 17.44, 192.44, 198.6, greenDark)
+  range(17.34, 20.14, 9, (v) => part(20.515, v, 198.365, 0.135, 0.042, 0.818, greenDark))
+  range(17.27, 20.47, 10, (u) => part(u, 20.176, 195.326, 0.034, 0.115, 5.459, greenDark))
+  part(18.824, 18.583, 197.943, 1.29, 0.115, 0.078, '#ffe4ac', art.light)
+  for (let j = 0; j < 7; j++) {
+    const end = 19.381 - 0.286 * j,
+      level = 192.916 + 0.168 * (j + 1)
+    box(end - 0.29, end, 17.435, 19.873, 192.6, level, '#928577')
+    box(end - 0.044, end + 0.019, 17.435, 19.873, level - 0.055, level + 0.008, '#d0bda6')
+  }
+  for (const v of [17.56, 19.759]) {
+    bar([19.484, v, 193.827], [17.39, v, 195.076], 0.048, '#535151', 'cyl')
+    for (const u of [17.47, 19.27]) {
+      const y = 193.827 + (19.484 - u) * 0.597
+      bar([u, v, y], [u, v, y - 0.88], 0.044, '#535151', 'cyl')
+    }
+  }
+  // The red hydrant and yellow pad appear in both street and aerial views.
+  const hydrant = grade(23.582, 16.715)
+  for (const [y, d, h] of [
+    [0.37, 0.234, 0.79],
+    [0.104, 0.31, 0.047],
+    [0.692, 0.274, 0.053],
+    [0.795, 0.225, 0.092],
+    [0.886, 0.088, 0.09],
+  ]) {
+    part(23.582, 16.715, hydrant + y, d, d, h, '#b02922', simple, 0, 'cyl')
+  }
+  part(23.582, 16.715, hydrant + 0.81, 0.261, 0.261, 0.126, '#d64a32', simple, 0, 'crown')
+  bar([23.585, 16.493, hydrant + 0.461], [23.585, 16.942, hydrant + 0.461], 0.148, '#ac3021', 'cyl')
+  bar([23.57, 16.715, hydrant + 0.461], [23.786, 16.715, hydrant + 0.461], 0.162, '#a92921', 'cyl')
   box(9.25, 17.2, 17.64, 20.15, 191.41, 202.92, green)
   shed(17.1, 20.47, -9.79, 20.14, 202.14, (u) => 204.85 - 0.0887 * u, green, simple)
   const street = wall('x+', 20.47)
@@ -257,14 +322,15 @@ export function creativity(art) {
     [10.77, 16.87],
     [17.53, 19.85],
   ]
-  street.panel(5.17, 29.93, 192.36, 194.76, 0.034, '#a37659', masonry)
-  street.panel(5.17, 29.93, 198.61, 198.88, 0.07, lightClay, masonry)
+  street.panel(3.775, 27.13, 192.36, 194.76, 0.034, '#af795c', art.buffBrick)
+  street.panel(3.775, 27.13, 198.61, 198.88, 0.07, lightClay, masonry)
   const greenPiers = [
     [-9.79, opening[0][0]],
     ...opening.map(([, b], i) => [b, opening[i + 1]?.[0] ?? 20.14]),
   ]
   for (const [i, [a, b]] of greenPiers.entries()) {
-    const bottom = i === 0 ? 194.74 : 198.74
+    const bottom =
+      i === 0 ? 194.74 : i === greenPiers.length - 1 || i === greenPiers.length - 2 ? 192.42 : 198.74
     box(20.06, 20.56, a - 0.018, b, bottom, 202.63, green)
     if (i === 0 || i === greenPiers.length - 1)
       box(
@@ -276,13 +342,13 @@ export function creativity(art) {
         202.38,
         green,
       )
-    range(a, b, Math.ceil((b - a) / 0.32), (t) => {
+    range(a, b, Math.max(1, Math.round((b - a) / 0.4572)), (t) => {
       street.panel(t, 0.042, bottom, 202.54, 0.165, greenDark)
     })
     for (const t of [a, b]) street.panel(t, 0.076, bottom, 202.56, 0.17, greenLight)
   }
-  for (let i = 0; i < 92; i++) {
-    street.panel(-9.69 + i * 0.325, 0.036, 202.17, 202.97, 0.11, greenDark)
+  for (let i = 0; i < 66; i++) {
+    street.panel(-9.69 + i * 0.4572, 0.036, 202.17, 202.97, 0.11, greenDark)
   }
   const interior = wall('x+', 17.22)
   interior.panel(5.01, 29.5, 198.68, 202.13, 0.035, '#685947')
@@ -312,6 +378,7 @@ export function creativity(art) {
     [11.55, 13.27],
     [13.56, 15.26],
   ]) {
+    street.shade((a + b) / 2, b - a + 0.096, 198.092, 1.018, '#a9aea4')
     street.pane((a + b) / 2, b - a, 197.04, 197.77, {
       trim: '#927459',
       tint: '#716454',
@@ -321,17 +388,7 @@ export function creativity(art) {
   }
   for (const v of [-2.01, -1.44, 8.13, 8.7]) {
     street.pane(v, 0.32, 194.89, 197.84, { sill: false, trim: wood, tint: '#85918c' })
-    street.panel(v, 0.72, 197.43, 197.58, 0.54, C.zinc)
-  }
-  for (const [a, b] of [
-    [-6.21, -2.28],
-    [-2.07, 7.58],
-    [7.96, 15.58],
-  ]) {
-    const n = Math.round((b - a) / 1.09)
-    range(a, b, n, (v) => street.panel(v, (b - a) / n - 0.079, 198.075, 198.19, 1.06, '#929482'))
-    street.panel((a + b) / 2, b - a + 0.11, 198.08, 198.23, 0.072, '#b3af90', simple, 0.98)
-    span(a, b, n, (v) => street.panel(v, 0.066, 197.99, 198.28, 1.111, '#817460'))
+    street.shade(v, 0.411, 198.092, 0.88, '#a9aea4')
   }
   for (const v of [-2.32, 7.82]) {
     street.panel(v, 0.122, 193.04, 198.46, 0.225, '#514637')
@@ -339,14 +396,48 @@ export function creativity(art) {
   }
   // Uphill elevation has a long metal screen, window strip and brick infill.
   const uphill = wall('x-', -15.91)
-  uphill.panel(2.88, 29.34, 195.18, 203.7, 0.044, lightClay, masonry)
-  for (const t of [-10.39, -0.98, 8.1, 15.69]) {
+  uphill.panel(4.17, 26.69, 195.18, 203.7, 0.044, lightClay, masonry)
+  uphill.panel(-10.936, 1.64, 195.06, 204.41, 0.081, green)
+  uphill.pane(-10.937, 1.22, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
+  for (const t of [-0.98, 8.1, 15.69]) {
     uphill.panel(t, 2.61, 195.06, 204.41, 0.081, green)
     uphill.pane(t, 1.49, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
   }
   uphill.pane(-5.69, 5.69, 200.77, 202.84, { columns: 5, trim: C.graphite, tint: '#405a60' })
   uphill.panel(4.1, 6.98, 196.61, 202.21, 0.16, '#aaa99e')
   range(0.74, 7.47, 16, (v) => uphill.panel(v, 0.046, 196.7, 202.19, 0.225, '#c1c4b9'))
+  // The laser records a low continuous plane and only a few traces of
+  // the wall below. Use a plain enclosure and leave its function unspecified.
+  shed(-19.36, -15.87, 6.83, 17.58, 195.92, (u, v) => lowerCic(u, v) - 0.083, '#b99575', masonry)
+  box(-19.391, -19.34, 6.81, 17.6, 196.09, 197.17, '#928676')
+  for (let i = 0; i <= 18; i++) {
+    const v = 6.855 + i * 0.594
+    bar([-19.396, v, 197.166], [-19.396, v, lowerCic(-19.36, v) - 0.139], 0.039, greenDark)
+  }
+  const rearCover = wall('x-', -19.36)
+  for (let i = 0; i < 18; i++) {
+    const t = 7.152 + i * 0.594
+    rearCover.panel(t, 0.572, 197.145, lowerCic(-19.36, t - 0.286) - 0.141, 0.025, green)
+  }
+  // Free-standing green box on the round gravel island beyond the lot.
+  const boxBase = grade(-20.37, 20.943)
+  box(-21.31, -19.39, 20.235, 21.73, boxBase - 0.12, boxBase + 0.101, '#b8afa5')
+  box(-21.22, -19.49, 20.29, 21.646, boxBase + 0.095, boxBase + 1.721, '#354c48')
+  box(-21.27, -19.45, 20.31, 20.938, boxBase + 1.719, boxBase + 2.048, '#394f50')
+  box(-21.31, -19.37, 20.223, 20.985, boxBase + 2.042, boxBase + 2.134, '#45605d')
+  box(-21.286, -19.447, 20.967, 21.686, boxBase + 1.718, boxBase + 1.817, '#405956')
+  for (const edge of driveEnclosure) {
+    const section = frame(art, edge)
+    const w = edge.w / 2,
+      d = edge.d / 2
+    if (edge.screen) {
+      section.box(-w - 0.025, w + 0.025, -d, d, 194.731, edge.top - 0.07, '#394c4e')
+      range(-w, w, 9, (t) => section.part(t, d, 195.8, 0.124, 0.093, 1.456, '#68766f'))
+    } else {
+      section.box(-w - 0.056, w + 0.055, -d, d, 194.02, edge.top - 0.077, '#b28c71', masonry)
+      section.box(-w - 0.118, w + 0.119, -d - 0.042, d + 0.042, edge.top - 0.093, edge.top, '#b9afa3')
+    }
+  }
   const returnWall = wall('z-', -11.77)
   returnWall.pane(-10.57, 8.94, 195.33, 203.35, { columns: 7, rows: 2, trim, tint: '#435764' })
   returnWall.door(-7.76, 2.12, 195.28, 3.03, 0.19, trim)
@@ -355,17 +446,25 @@ export function creativity(art) {
   const back = wall('z+', 20.15)
   back.door(12.11, 2.09, 194.12, 2.73)
   box(10.91, 13.31, 20.14, 20.47, 193.56, 194.12, C.cap)
-  span(9.28, 17.15, 25, (u) => back.panel(u, 0.042, 194.45, 202.91, 0.056, greenDark))
+  span(9.28, 17.15, 25, (u) => {
+    const low = Math.abs(u - 12.11) < 1.073 ? 196.961 : grade(u, 20.21) - 0.154
+    back.panel(u, 0.042, low, 205.0 - 0.0887 * u - 0.174, 0.056, greenDark)
+  })
   // Freestanding masonry name wall along the lower step garden. This is
   // lettering, not a scan of the school seal.
   const sign = frame(art, cicSign),
     half = cicSign.w / 2
-  sign.box(-half, half, -0.257, 0.257, 192.16, 195.23, '#ccad89', masonry)
+  sign.box(-half, half, -0.257, 0.257, 192.16, 195.23, '#d4b699', art.buffBrick)
   sign.box(-half - 0.035, half + 0.035, -0.291, 0.291, 195.23, 195.32, '#e7d6b8')
   const name = sign.wall('z+', 0.261)
-  name.letters(0, 4.73, 194.36, 0.406, 'ARKANSAS SCHOOL', '#574a3e')
-  name.letters(0, 4.87, 193.96, 0.216, 'FOR MATHEMATICS, SCIENCES, AND THE ARTS', '#5f5246')
-  for (const offset of [-2.12, -0.74, 0.74, 2.12]) {
+  // Raised metal lettering with a simple geometric initial to the left.
+  // The small marks on the plaque cannot be read in the public view.
+  name.rod(-3.85, 193.68, -3.422, 194.703, 0.083, 0.061, '#887255')
+  name.rod(-3.422, 194.703, -3.017, 193.68, 0.083, 0.061, '#887255')
+  name.rod(-3.636, 194.096, -3.206, 194.096, 0.083, 0.047, '#887255')
+  name.letters(0.379, 6.31, 194.418, 0.764, 'ARKANSAS SCHOOL', '#826e5a')
+  name.letters(0.379, 6.36, 193.938, 0.294, 'FOR MATHEMATICS, SCIENCES, AND THE ARTS', '#7e705f')
+  for (const offset of [-3.329, -1.791, -0.335, 0.819]) {
     const floor = sign.grade(offset, 0.63)
     sign.part(offset, 0.63, floor + 0.123, 0.064, 0.064, 0.25, '#33392e')
     sign.part(offset, 0.63, floor + 0.242, 0.184, 0.16, 0.09, '#414536', simple, 0, 'box', 0.37)

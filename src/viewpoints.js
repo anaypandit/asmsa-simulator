@@ -1,0 +1,101 @@
+// A pinhole fit to publicly identifiable exterior corners, roof breaks and
+// glazing. Each pose is [x, height above datum, z, yaw, elevation, roll] in
+// metres and radians. Intrinsics are [frame width, height, f, cx, cy] in
+// pixels, independent of display resolution. See docs/VIEWPOINTS.md.
+const school = 'https://www.asmsa.org/wp-content/uploads/'
+const office = (letter) => school + '2025/10/Campus-Administration-Building-' + letter + '.jpg'
+export const viewpoints = [
+  {
+    code: 'courtyard',
+    title: 'Student Center',
+    site: 0,
+    walk: true,
+    text: 'Look up from the lawn to the folded roof above the stair tower. The clock tower sits across the courtyard on the left.',
+    credit: 'Mike Kemp · ASMSA',
+    date: 'Sep 30, 2025',
+    url: office('B'),
+    light: 'Day',
+    pose: [24.02786, 1.97854, -22.22199, -0.56772, 0.21326, 0.02137],
+    lens: [930.0, 620.0, 620.8605, 482.58465, 301.03858],
+  },
+  {
+    code: 'clock',
+    title: 'Clock tower',
+    site: 1,
+    walk: true,
+    text: 'Evening light picks out the bend in the Campus Administration Building and the steps down to the lawn.',
+    credit: 'ASMSA',
+    date: 'Dec 10, 2024',
+    url: office('C'),
+    light: 'Night',
+    pose: [22.19979, 2.07458, -2.09017, -0.22696, 0.07053, 0.02649],
+    lens: [980.0, 653.0, 812.79574, 540.82755, 336.28774],
+  },
+  {
+    code: 'stairs',
+    title: 'Above the lawn',
+    site: 1,
+    text: 'The exterior stair turns at a landing. Behind it, two angled rooflines meet below the tower.',
+    credit: 'ASMSA',
+    date: 'Nov 21, 2024',
+    url: office('D'),
+    light: 'Day',
+    pose: [64.16682, 13.36335, -17.1686, -0.82139, -0.12461, -0.00016],
+    lens: [930.0, 621.0, 1834.30234, 463.8702, 308.13409],
+  },
+  {
+    code: 'pine',
+    title: 'Pine Street',
+    site: 1,
+    walk: true,
+    text: 'The hillside reveals an extra level at the glass entry. Follow the two stone walls as the street climbs to the right.',
+    credit: 'ASMSA',
+    date: 'Dec 10, 2024',
+    url: office('A'),
+    light: 'Night',
+    pose: [57.8808, -5.17767, 64.93262, -2.11973, 0.15419, 0.00614],
+    lens: [980.0, 653.0, 1039.07251, 394.16491, 327.93823],
+  },
+  {
+    code: 'cic',
+    title: 'Whittington Avenue',
+    site: 5,
+    text: 'At the Creativity and Innovation Complex, a slate-gray gallery projects over the entrance and the name wall turns toward the steps.',
+    credit: 'ASMSA',
+    date: 'Published Feb 2019',
+    url: school + '2019/02/IMG_2869.jpg',
+    light: 'Night',
+    pose: [158.34341, -11.76302, 54.14532, -0.68408, 0.05589, 0.00655],
+    // The facilities page crops the original 3:2 image to 8:5. Restore
+    // the full vertical extent and shift the principal point with it.
+    lens: [800.0, 533.33333, 636.816, 395.59808, 329.16241],
+  },
+  {
+    code: 'plaza',
+    title: 'The CIC plaza',
+    site: 5,
+    text: 'From above, three flights of steps fan out from the circular plaza. The sloping walk wraps around them toward Whittington.',
+    credit: 'McElroy Metal',
+    date: 'Nov 5, 2020',
+    url: 'https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487',
+    light: 'Sunset',
+    pose: [188.91955, 53.5484, 76.20213, -1.39861, -0.79759, -0.05334],
+    lens: [910.0, 614.9142, 907.00346, 442.45489, 321.30214],
+  },
+]
+
+export function setViewpoint(camera, shot, { scale = 1, u = 0.5, v = 0.5 } = {}) {
+  const [x, y, z, yaw, elevation, roll] = shot.pose
+  const [w, h, f, cx, cy] = shot.lens
+  camera.position.set(x, y, z)
+  camera.rotation.set(elevation, yaw + Math.PI, roll, 'YXZ')
+  camera.fov = (Math.atan2(h * 0.5, f) * 360) / Math.PI
+  camera.setViewOffset(
+    w,
+    h,
+    w * 0.5 - cx + w * (u - 0.5 / scale),
+    h * 0.5 - cy + h * (v - 0.5 / scale),
+    w / scale,
+    h / scale,
+  )
+}

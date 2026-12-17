@@ -1,0 +1,73 @@
+// Build miniature previews from the simulator with no third-party imagery.
+// A fixed time keeps the clock hands repeatable.
+import { chromium } from 'playwright-core'
+import { build } from 'esbuild'
+import { writeFileSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+import { viewpoints } from '../src/viewpoints.js'
+
+const source = await build({
+  stdin: {
+    contents: `
+   import {createView} from './src/view.js'
+   import {home} from './src/campus.js'
+   import {viewpoints} from './src/viewpoints.js'
+   window.preview=()=>{
+     const canvas=document.querySelector('canvas')
+     const view=createView(canvas,{light:'Day',walkers:false,reduced:true})
+     const p={...home,jump:0,face:home.yaw}
+     const out=document.createElement('canvas')
+     out.width=160
+     out.height=106
+     const g=out.getContext('2d',{alpha:false})
+     g.imageSmoothingQuality='high'
+     return Object.fromEntries(viewpoints.map(photo=>{
+       const [w,h]=photo.lens
+       canvas.width=540
+       canvas.height=Math.round(540*h/w)
+       view.resize()
+       view.render({mode:'photo',photo,photoLight:photo.light,p,tour:0},.016,0)
+       const sw=canvas.height*out.width/out.height
+       g.drawImage(canvas,(canvas.width-sw)/2,0,sw,canvas.height,0,0,out.width,out.height)
+       return [photo.code,out.toDataURL('image/webp',.8).split(',')[1]]
+     }))
+   }
+  `,
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  write: false,
+  target: 'es2020',
+})
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage({ viewport: { width: 700, height: 500 } })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 750))
+  })
+  await page.route('**/*', (r) => r.abort())
+  await page.clock.setFixedTime(new Date('2025-09-30T14:13:00Z'))
+  await page.setContent('<canvas></canvas>')
+  await page.addScriptTag({ content: source.outputFiles[0].text })
+  const views = await page.evaluate(() => window.preview())
+  assert.deepEqual(errors, [])
+  let size = 0
+  const output = [
+    '// Generated from the game itself by tools/prepare-views.js.',
+    'export const previews = {',
+  ]
+  for (const { code } of viewpoints) {
+    const data = views[code]
+    const bytes = Buffer.from(data, 'base64')
+    assert.ok(bytes.length > 900 && bytes.toString('ascii', 8, 12) === 'WEBP', code)
+    size += bytes.length
+    output.push('  ' + code + ":\n    '" + data.match(/.{1,128}/g).join("' +\n    '") + "',")
+  }
+  output.push('}', '')
+  writeFileSync('src/preview-data.js', output.join('\n'))
+  console.log(viewpoints.length, 'previews', size, 'bytes')
+} finally {
+  await browser.close()
+}

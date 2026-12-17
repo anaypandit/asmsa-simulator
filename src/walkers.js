@@ -58,7 +58,12 @@ export function createWalkers(scene, shadowMaterial) {
   const obj = new T.Object3D()
   const color = new T.Color()
   return (state, opts, camera, dt, light) => {
-    const active = opts.walkers && !opts.reduced && state.mode !== 'avatar' && light !== 'Night'
+    const active =
+      opts.walkers &&
+      !opts.reduced &&
+      state.mode !== 'avatar' &&
+      state.mode !== 'photo' &&
+      light !== 'Night'
     pieces.visible = shadows.visible = active
     if (!active) return
     pieces.count = shadows.count = 0

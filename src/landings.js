@@ -25,6 +25,16 @@ export const beds = [
   [-0.208, 0.114],
 ]
 export const plazaPoint = (r, a) => world(cicAxis, centreU + r * Math.cos(a), centreV + r * Math.sin(a))
+// Curved seat and planting pocket just above the fan stairs. The cap
+// near 194.16 m is distinct from the flatter paving either side of it.
+export const plazaSeat = {
+  start: -0.932,
+  end: 0.654,
+  inside: 2.626,
+  back: 3.17,
+  outside: 4.242,
+  cap: -11.838,
+}
 export const landing = -12.13,
   street = -13.48,
   outerRadius = 10.02,
@@ -79,9 +89,13 @@ export const chapelFlight = [
 export const signEdge = (u) => -9.79 + 0.535 * (u - 20.47)
 export const signStart = centreU + outerRadius * Math.cos(plazaStairs[2][1])
 export const signReturn = centreV + (signStart - centreU) * Math.tan(plazaStairs[2][1])
+// Camera alignment with the Whittington photograph places the far
+// end beneath the cantilever. The low planter return meets the wall
+// before this end. The hidden extent remains an estimate.
+export const signTip = 13.24
 export const cicSign = segmentBox(
   world(cicAxis, 20.47, -9.79),
-  world(cicAxis, signStart, signEdge(signStart)),
+  world(cicAxis, signTip, signEdge(signTip)),
   0.51,
   3.16,
   -13.84,
@@ -178,6 +192,15 @@ function approach(x, z, base, deck = true) {
     const side = Math.abs(u + 0.21)
     const gain = Math.max(0, Math.min(1, (1.85 - side) / 0.78, (v - 18.28) / 1.39, (21.25 - v) * 1.93))
     base += gain * (Math.min(0.347, 0.012 + (20.8 - v) * 0.344) - base)
+  }
+  if (x > 107 && x < 128 && z > 106 && z < 116) {
+    // The half-metre DEM rounds the drop behind the driveway wall.
+    // Carry the asphalt and gravel up to the face of the masonry.
+    const [u, v] = local(cicAxis, x, z)
+    const end = Math.max(-16.28 - u, v - 21.451 + 0.0792 * u)
+    const t = Math.max(0, Math.min(1, (v - 16.8) * 0.93, (-u + 1.3) * 0.47, 2.44 - end, (end + 0.58) / 0.7))
+    const drive = u < -16.28 ? 196.55 + Math.min(0.42, (-u - 16.28) * 0.184) : 195.046 - 0.0922 * u
+    base += t * (drive - 206 - base)
   }
   if (x > 135 && x < 144 && z > 104 && z < 111) {
     const [u, v] = local(cicAxis, x, z)

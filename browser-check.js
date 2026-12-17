@@ -2,7 +2,8 @@
 import { chromium, firefox, webkit } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { sites } from './src/campus.js'
-import { destinationLink } from './src/links.js'
+import { destinationLink, viewpointLink } from './src/links.js'
+import { viewpoints } from './src/viewpoints.js'
 
 const url = new URL('ASMSA-Simulator.html', import.meta.url).href
 const errors = []
@@ -240,6 +241,30 @@ try {
   await page.click('#light')
   await page.click('#light')
   assert.equal(await page.textContent('#light'), 'Night')
+  await page.keyboard.press('p')
+  await page.waitForSelector('#photoFrame')
+  for (const shot of viewpoints) {
+    assert.equal(await page.textContent('#photoName'), shot.title)
+    assert.equal(await page.getAttribute('#photoSource', 'href'), shot.url)
+    const rect = await page.locator('#world').boundingBox()
+    assert.ok(Math.abs(rect.width / rect.height - shot.lens[0] / shot.lens[1]) < 0.002)
+    assert.equal(await page.locator('#contactSheet [aria-pressed=true]').count(), 1)
+    await page.keyboard.press('ArrowRight')
+  }
+  await page.locator('#contactSheet button').nth(1).click()
+  await page.click('#photoCopy')
+  assert.equal(await page.evaluate(() => window.testLink), viewpointLink(viewpoints[1]))
+  const fullShot = await sample()
+  await page.click('#photoIn')
+  assert.notDeepEqual(fullShot, await sample())
+  await page.keyboard.press('Digit0')
+  assert.equal(await page.textContent('#photoFit'), '1×')
+  await page.click('#photoLight')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.textContent('#light'), 'Night')
+  const screen = await page.locator('#world').boundingBox()
+  assert.equal(screen.width, page.viewportSize().width)
+  assert.equal(screen.height, page.viewportSize().height)
   await page.keyboard.press('Escape')
   await page.selectOption('#lighting', 'Local')
   assert.match(await page.textContent('#light'), /^[0-9]{1,2}:[0-9]{2} (AM|PM)$/)
@@ -254,6 +279,13 @@ try {
   await page.click('#copyPlace')
   await page.waitForSelector('#placeUrl')
   assert.equal(await page.inputValue('#placeUrl'), destinationLink(sites[5]))
+  await page.goto(url + '#view/pine')
+  await page.waitForSelector('#photoWalk')
+  await page.click('#photoCopy')
+  await page.waitForSelector('#photoUrl')
+  assert.equal(await page.inputValue('#photoUrl'), viewpointLink(viewpoints[3]))
+  await page.click('#photoWalk')
+  assert.match(await page.textContent('#notice'), /Pine Street/)
   await page.goto(url + '#scan/administration')
   await page.waitForSelector('#scanKey')
   assert.equal(await page.textContent('#airTitle'), sites[1].name)
@@ -270,6 +302,13 @@ try {
   await page.close()
   console.log('Desktop, presets, pin, route, lighting and overhead passed')
   const mobile = await load(browser, true)
+  await mobile.tap('#photoViews')
+  await mobile.tap('#photoFrame')
+  assert.equal(await mobile.textContent('#photoFit'), '2×')
+  await mobile.tap('#photoFit')
+  await mobile.tap('#photoPrev')
+  assert.equal(await mobile.textContent('#photoName'), viewpoints.at(-1).title)
+  await mobile.tap('#photoBack')
   await mobile.tap('#overview')
   await checkPins(mobile)
   await mobile.tap('#compare')
@@ -384,6 +423,13 @@ if (engine === 'chrome') {
     assert.ok((await page.textContent('#detail')).includes(sites[5].name))
     await page.goto(url + '#changes')
     await page.waitForSelector('#projectNotes')
+    await page.goto(url + '#view/cic')
+    await page.waitForSelector('#photos')
+    assert.ok(await page.isVisible('#flat'))
+    assert.ok(await page.isHidden('#photoLight'))
+    assert.match(await page.textContent('#photoMode'), /map/)
+    await page.click('#photoWalk')
+    assert.match(await page.textContent('#notice'), /Creativity/)
     console.log('No-WebGL fallback passed')
   } finally {
     await fallback.close()

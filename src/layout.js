@@ -85,7 +85,9 @@ export const blocks = {
   academicEast: volume(academicAxis, 'academic', 0.84, 24.88, -12.22, 7.67, 195.31, 216.72),
   cicCity: volume(cicAxis, 'cic', -5.35, 17.17, -10.86, 17.69, 193.84, 205.92),
   cicWest: volume(cicAxis, 'cic', -15.91, -5.32, -11.77, 17.58, 195.26, 204.6),
-  cicStreet: volume(cicAxis, 'cic', 17.1, 20.47, -9.79, 20.14, 192.71, 203.01),
+  cicLow: volume(cicAxis, 'cic', -19.36, -15.87, 6.83, 17.58, 196.37, 199.54),
+  cicStreet: volume(cicAxis, 'cic', 17.1, 20.47, -9.79, 17.34, 192.71, 203.01),
+  cicStair: volume(cicAxis, 'cic', 17.1, 19.39, 17.33, 20.14, 192.71, 203.01),
   cicBack: volume(cicAxis, 'cic', 9.25, 17.25, 17.65, 20.15, 192.71, 203.08),
 
   seligLink: volume(chapelAxis, 'link', -11.63, -5.18, -8.12, -4.68, 206.14, 212.54),
@@ -130,6 +132,7 @@ export const projections = [
   volume(chapelAxis, 'canopy', -1.65, 1.21, 16.59, 17.72, 209.07, 209.22),
   bridge,
   volume(academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
+  volume(cicAxis, 'overhang', 19.37, 20.54, 17.31, 20.13, 197.98, 203.1),
   volume(cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
   volume(origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
   volume(cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
@@ -147,3 +150,26 @@ export function segmentBox([x, z], [a, b], width, height, y = undefined) {
     y,
   }
 }
+
+// A stepped wall encloses the lower strip between the building and the
+// asphalt. Trace its three levels and return walls from the March scan.
+// Keep the gap in the returns closed with a simple screen in the game.
+const wallV = (u) => 21.451 - 0.0792 * u
+export const driveEnclosure = [
+  [-16.28, 17.489, -16.28, wallV(-16.28), 197.784],
+  [-16.28, wallV(-16.28), -7.745, wallV(-7.745), 197.79],
+  [-7.745, wallV(-7.745), -2.902, wallV(-2.902), 196.975],
+  [-2.902, wallV(-2.902), -1.283, wallV(-1.283), 196.554, true],
+  [-1.283, wallV(-1.283), 4.431, wallV(4.431), 196.554],
+  [4.431, wallV(4.431), 4.431, 17.552, 196.541],
+].map(([u, v, endU, endV, top, screen]) => ({
+  ...segmentBox(
+    world(cicAxis, u, v),
+    world(cicAxis, endU, endV),
+    screen ? 0.121 : 0.311,
+    top - 194.02,
+    194.02 - datum,
+  ),
+  top,
+  screen,
+}))

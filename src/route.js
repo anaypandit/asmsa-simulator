@@ -1,6 +1,7 @@
 import {
   bounds,
   blocked,
+  hitsObstacles,
   paths,
   roads,
   widths,
@@ -65,6 +66,7 @@ const streetCost = 125
 let walk
 function init() {
   walk = new Uint8Array(N)
+  const pathCost = new Uint8Array(N)
   for (let i = 0; i < N; i++) {
     const { x, z } = point(i)
     if (!connected[i]) continue
@@ -73,6 +75,10 @@ function init() {
       surface(x + 0.4, z) - surface(x - 0.4, z),
       surface(x, z + 0.4) - surface(x, z - 0.4),
     )
+    // Keep the grade signal on marked walks too. At the same distance
+    // a gently sloping walk should beat a flight of treads. Still permit
+    // stairs where a longer detour would take the walker far off course.
+    pathCost[i] = 2 + Math.min(7, Math.floor(24 * rise * rise))
     walk[i] = crossingAt(x, z, 0.38)
       ? 2
       : edge < 0.1
@@ -88,7 +94,7 @@ function init() {
       const n = Math.ceil(3 * Math.hypot(a - x, b - z))
       for (let t = 0; t <= n; t++) {
         const k = index(x + ((a - x) * t) / n, z + ((b - z) * t) / n)
-        if (walk[k] && walk[k] !== streetCost) walk[k] = 2
+        if (walk[k] && walk[k] !== streetCost) walk[k] = pathCost[k]
       }
     }
 }
@@ -105,9 +111,30 @@ function shortcut(a, b) {
   return clear(a, b, 0.61)
 }
 export function clear(a, b, pad = 0.36) {
-  const n = Math.ceil(dist(a, b) * 10)
-  for (let i = 1; i <= n; i++)
-    if (blocked(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, pad)) return false
+  if (hitsObstacles(a, b, pad) || blocked(b.x, b.z, pad)) return false
+  // Visit every intersected half-metre terrain cell, including very
+  // short corner cuts. Sample between crossings to avoid roundoff at
+  // the half-open boundary shared by two cells.
+  const dx = b.x - a.x,
+    dz = b.z - a.z
+  function first(x, delta, origin) {
+    if (!delta) return Infinity
+    const cell = Math.round((x - origin) * 2)
+    return (origin + 0.5 * cell + 0.25 * Math.sign(delta) - x) / delta
+  }
+  let tx = first(a.x, dx, left),
+    tz = first(a.z, dz, top)
+  const stepX = 0.5 / Math.abs(dx),
+    stepZ = 0.5 / Math.abs(dz)
+  let t = 0
+  while (t < 1) {
+    const end = Math.min(1, tx, tz)
+    const mid = (t + end) * 0.5
+    if (blocked(a.x + dx * mid, a.z + dz * mid, pad)) return false
+    if (tx === end) tx += stepX
+    if (tz === end) tz += stepZ
+    t = end
+  }
   return true
 }
 function nearest(p) {

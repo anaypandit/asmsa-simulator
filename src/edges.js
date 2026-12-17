@@ -1,9 +1,9 @@
 import { wallFaces } from './pine-walls.js'
 import { roughStone } from './stone.js'
-import { ground, roads, widths } from './campus.js'
+import { ground, roads, surface, widths } from './campus.js'
 import { plazaPoint } from './landings.js'
 import { stations, slab } from './plaza-walk.js'
-import { wallsByStreet } from './grounds.js'
+import { wallsByStreet, warningPads, apronEdge, lotBoundary, medianIslands } from './grounds.js'
 
 export function streetEdges(art) {
   const { beam, poly, masonry } = art
@@ -68,6 +68,22 @@ export function streetEdges(art) {
     if (i === 6 || i === 8) continue
     beam(a, b, 0.015, '#978e7e')
   }
+  // Low curbs follow the grade of the CIC drive and its gravel islands.
+  // Break the long runs into short pieces so they hug the actual terrain.
+  for (const line of [lotBoundary, ...medianIslands.map((p) => [...p, p[0]])]) {
+    const width = line === lotBoundary ? 0.177 : 0.142
+    for (let i = 1; i < line.length; i++) {
+      const [x, z] = line[i - 1],
+        [u, v] = line[i]
+      const edge = (t) => {
+        const X = x + (u - x) * t,
+          Z = z + (v - z) * t
+        return [X, surface(X, Z) + 0.026, Z]
+      }
+      const count = Math.ceil(Math.hypot(u - x, v - z) / 0.754)
+      for (let j = 0; j < count; j++) beam(edge(j / count), edge((j + 1) / count), width, '#bcb2a2')
+    }
+  }
   const curb = []
   for (let i = 0; i < 15; i++) {
     const a = -1.12 + (1.53 * i) / 14
@@ -77,6 +93,39 @@ export function streetEdges(art) {
       retaining(curb, '#a3927f', '#dbc9b4')
       curb.length = 0
     }
+  }
+  // The two runs of painted curb drop to the paved cut at the yellow pad.
+  for (let i = 0; i < apronEdge.length - 1; i++) {
+    if (i === 8) continue
+    const [ax, az] = apronEdge[i],
+      [bx, bz] = apronEdge[i + 1]
+    const p = (t) => {
+      const x = ax + (bx - ax) * t,
+        z = az + (bz - az) * t
+      return [x, ground(x, z) + 0.031, z]
+    }
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.548)
+    for (let j = 0; j < n; j++) beam(p(j / n), p((j + 1) / n), 0.098, '#df9e2b')
+  }
+  for (const [x, z, a, w, d] of warningPads) {
+    const c = Math.cos(a),
+      s = Math.sin(a)
+    const p = (u, v, drop = 0.024) => {
+      const X = x + u * c + v * s,
+        Z = z - u * s + v * c
+      return [X, ground(X, Z) + drop, Z]
+    }
+    const n = 6
+    for (let j = 0; j < n; j++) {
+      const u = (j / n - 0.5) * w,
+        b = u + w / n
+      poly([p(u, -d / 2), p(b, -d / 2), p(b, d / 2), p(u, d / 2)], '#eabc56')
+    }
+    for (let j = 0; j < 19; j++)
+      for (let k = 0; k < 7; k++) {
+        const [X, Y, Z] = p((w * (j - 9)) / 19, (d * (k - 3)) / 7, 0.028)
+        art.shape('cyl', X, Y, Z, 0.033, 0.015, 0.033, '#d29731', a)
+      }
   }
   // Raised curb faces are small enough to step over. Leave gaps at the
   // actual crossings and driveway entries.

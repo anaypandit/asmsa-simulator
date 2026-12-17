@@ -150,6 +150,7 @@ export function frame(art, axis = origin) {
     }
     function letters(t, width, y, h, text, col = '#343a3d', offset = 0.06) {
       const mat = art.sign(text, null, col, width / h)
+      mat.userData.lettering = true
       panel(t, width, y - h / 2, y + h / 2, 0.011, '#fff', mat, offset, 'plane')
     }
     function shade(t, w, y, projection = 1.02, col = C.zinc) {
@@ -173,8 +174,9 @@ const finishes = {
   charcoal: ['#494e51', '#383d3f', '#7d7a67', 0.63],
   butterfly: ['#555955', '#423e39', '#a86943', 0.48],
   shingle: ['#605f58', '#b9ae97', '#b9aa8d', 0],
-  patina: ['#6d9a8c', '#578274', '#588375', 0.47],
-  slate: ['#626671', '#575962', '#61646b', 0.47],
+  // 18-inch nominal roof seam spacing inferred from repeated ridges.
+  patina: ['#6d9a8c', '#578274', '#588375', 0.4572],
+  slate: ['#626671', '#575962', '#61646b', 0.4572],
   flat: ['#bfbdb6', '#aca89b', '#83847e', 0],
   tar: ['#968f83', '#88847b', '#898478', 0],
   cap: ['#d4cbba', '#bcad97', '#918875', 0],

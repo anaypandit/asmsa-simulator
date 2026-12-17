@@ -7,10 +7,12 @@ import { edgeWalls } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
-import { surface, plazaPoint, beds, cicSign, cicReturn, plazaRails } from './landings.js'
+import { surface, plazaPoint, beds, cicSign, cicReturn, plazaRails, plazaSeat } from './landings.js'
 import {
   buildings,
   inside,
+  local,
+  driveEnclosure,
   world,
   seligAxis,
   cabAxis,
@@ -175,6 +177,16 @@ for (const [x, z, h, r] of canopy) {
     continue
   if (buildings.some((b) => inside(b, x, z, 1.3)) || contextFootprints.some((b) => inside(b, x, z, 1.85)))
     continue
+  // Keep trunks on the far side of the CIC drive when a crown peak
+  // overhangs the asphalt. The airborne data sees the tops of the trees.
+  if (x > 83 && x < 153 && z > 103 && z < 130) {
+    const [u, v] = local(cicAxis, x, z)
+    const edge = Math.min(32.45, 29.37 - 0.108 * u)
+    if (u > -38 && u < 21 && v > 23.53 && v < edge) {
+      trees.push([...world(cicAxis, u, edge + 0.34), h, r])
+      continue
+    }
+  }
   trees.push([x, z, h, r])
 }
 const rng = random(562)
@@ -207,6 +219,7 @@ export const lamps = [
   ),
   [-1.34, -23, 0, 0],
   [-1.65, 23.08, 0, 0],
+  ...[-7.304, 17.14].map((v) => [...world(cicAxis, -41.488, v), cicAxis.a, 0, 'lot']),
   [112.19, 69.93, 0, 0, 'disk'],
   [119.73, 66.02, 0, 0, 'disk'],
   [140.17, 53.07, 0, 0, 'disk'],
@@ -228,6 +241,10 @@ export const bins = [
   [106.42, 66.76],
 ]
 export const props = [
+  ...driveEnclosure,
+  volume(cicAxis, 'wall', 19.39, 20.54, 19.88, 20.14, 192.68, 198.32),
+  volume(cicAxis, 'box', -21.31, -19.37, 20.223, 21.73, 197.027, 199.16),
+  volume(cicAxis, 'hydrant', 23.416, 23.748, 16.54, 16.89, 192.451, 193.42),
   { x: 7.147, z: 50.084, a: -0.054, w: 4.258, d: 2.322, h: 1.011, y: -5.412 },
   ...[-2.479, 4.916].map((x) => ({ x, z: 49.302, w: 0.072, d: 1.576, a: 0, y: -5.274, h: 1.753 })),
   ...[14.304, 17.227].map((t) => volume(seligAxis, 'wall', t - 0.12, t + 0.12, 4.96, 9.18, 204.94, 207.34)),
@@ -271,6 +288,11 @@ export const props = [
   cicSign,
   cicReturn,
   volume(cicAxis, 'return', 17.12, 19.59, -10.63, -9.76, 192.15, 195.04),
+  ...Array.from({ length: 10 }, (_, i) => {
+    const { start, end, inside, outside } = plazaSeat
+    const centre = (t) => plazaPoint((inside + outside) / 2, start + ((end - start) * t) / 10)
+    return segmentBox(centre(i), centre(i + 1), outside - inside, 0.755, -12.427)
+  }),
   ...plazaRails.map((a) => segmentBox(plazaPoint(7.22, a), plazaPoint(10.11, a), 0.061, 2.42, -13.58)),
   ...beds.map(([a, b]) =>
     segmentBox(plazaPoint(7.56, (a + b) / 2), plazaPoint(9.8, (a + b) / 2), 2.42, 1.4, -13.4),
@@ -279,9 +301,9 @@ export const props = [
   { x: -3.49, z: -34.6, a: 0, w: 2.73, d: 2.65, h: 0.64 },
 ]
 export const cars = []
-for (const [x, z, count, a] of parkingRows) {
+for (const [x, z, count, a, pitch = 2.83] of parkingRows) {
   for (let j = 0; j < count; j++) {
-    const [X, Z] = world({ x, z, a }, (j - (count - 1) / 2) * 2.83, 0)
+    const [X, Z] = world({ x, z, a }, (j - (count - 1) / 2) * pitch, 0)
     if (rng() < 0.64 || streetDistance(X, Z) < 2.45 || buildings.some((b) => inside(b, X, Z, 2.5))) continue
     if (paths.some((line) => line.some(([u, v]) => Math.hypot(u - X, v - Z) < 3.28))) continue
     const y = ground(X, Z)
@@ -321,6 +343,39 @@ for (const b of obstacles) {
       buckets.get(k).push(obj)
     }
   }
+}
+
+// Check the whole line against the oriented post and wall footprints.
+// Even a 10 cm sample interval can miss the clipped corner of a handrail.
+// The separating axes are the two local axes and the segment normal.
+export function hitsObstacles(a, b, pad = 0.36) {
+  const mx = (a.x + b.x) / 2,
+    mz = (a.z + b.z) / 2,
+    dx = b.x - mx,
+    dz = b.z - mz
+  const minI = Math.floor(Math.min(a.x, b.x) / 10),
+    maxI = Math.floor(Math.max(a.x, b.x) / 10)
+  const minJ = Math.floor(Math.min(a.z, b.z) / 10),
+    maxJ = Math.floor(Math.max(a.z, b.z) / 10)
+  for (let i = minI; i <= maxI; i++)
+    for (let j = minJ; j <= maxJ; j++) {
+      const bucket = buckets.get(bucketKey(i, j))
+      if (!bucket) continue
+      for (const r of bucket) {
+        const x = mx - r.x,
+          z = mz - r.z
+        const u = x * r.c - z * r.s,
+          du = dx * r.c - dz * r.s,
+          w = r.w * 0.5 + pad
+        if (Math.abs(u) >= w + Math.abs(du)) continue
+        const v = x * r.s + z * r.c,
+          dv = dx * r.s + dz * r.c,
+          d = r.d * 0.5 + pad
+        if (Math.abs(v) >= d + Math.abs(dv)) continue
+        if ((!du && !dv) || Math.abs(du * v - dv * u) < Math.abs(dv) * w + Math.abs(du) * d) return true
+      }
+    }
+  return false
 }
 
 // Abrupt changes in the DEM correspond to walls and cut banks. Avoid them

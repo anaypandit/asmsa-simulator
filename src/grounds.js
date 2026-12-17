@@ -8,7 +8,7 @@ import { centreU, centreV, plazaPoint, cicSign } from './landings.js'
 // Centre lines estimated from the March 2025 return intensity and the July
 // 2025 orthophoto. Road edges and lane widths vary in reality. Campus map,
 // terrain painting, route costs and walking figures all use this geometry.
-export const widths = [9.25, 8.1, 10.1, 6.6, 6.7]
+export const widths = [9.25, 8.1, 11.52, 6.6, 6.7]
 export const roads = [
   [
     [-220, 75.75],
@@ -59,11 +59,11 @@ export const roads = [
     [141.33, -47.73],
     [142.55, -23],
     [145.63, 5.9],
-    [149.16, 35],
-    [151.46, 57],
-    [154, 80],
-    [157.5, 112],
-    [162.3, 151],
+    [149.07, 35],
+    [151.65, 57],
+    [154.37, 80],
+    [158.17, 112],
+    [162.75, 151],
   ],
   [
     [-210, -8.1],
@@ -99,7 +99,7 @@ export const roads = [
 export const crossings = [
   [-5.37, 54.96, -0.073, 10.37, 2.55],
   [52.15, 56.58, -1.137, 8.03, 2.4],
-  [147.09, 14.52, 1.69, 11.23, 2.5],
+  [146.75, 14.52, 1.69, 11.6, 2.5],
   [144.44, -86.86, 1.587, 22.73, 2.1],
 ]
 
@@ -374,14 +374,15 @@ export const paths = [
   // Whittington and the CIC plaza.
   track(2, [
     [138.7, 15.79],
-    [140.63, 18.04],
-    [142.04, 29.78],
-    [143.83, 46],
-    [145.51, 60.46],
-    [146.14, 65.07],
-    [147.79, 73.91],
-    [151.48, 105.02],
-    [152.29, 117.42],
+    inPlaza(22.6, -67.61),
+    inPlaza(22.59, -55.84),
+    inPlaza(22.51, -39.53),
+    inPlaza(22.42, -29.97),
+    inPlaza(22.14, -24.04),
+    inPlaza(22.13, -17.59),
+    inPlaza(22.37, -10.84),
+    inPlaza(22.37, 19.94),
+    inPlaza(22.56, 32.41),
   ]),
   track(2.03, [
     academicJunction,
@@ -389,11 +390,15 @@ export const paths = [
     inCourt(18.11, 22.23),
     inPlaza(3.92, -17.44),
     inPlaza(6.67, -17.75),
-    inPlaza(9.42, -18.61),
+    plazaPoint(2.11, -1.461),
+    plazaPoint(4.715, -1.392),
+    plazaPoint(5.445, -1.103),
+    plazaPoint(5.787, -0.759),
+    plazaPoint(5.849, -0.516),
     plazaPoint(6.38, -0.35),
     plazaPoint(10.69, -0.35),
     [143.3, 64.28],
-    [146.14, 65.07],
+    inPlaza(22.16, -20.32),
   ]),
   track(1.63, [
     academicJunction,
@@ -401,25 +406,21 @@ export const paths = [
     inCourt(2.73, 20.71),
     inCourt(3.23, 21.86),
     inCourt(3.35, 22.95),
+    [109.43, 75.08],
     [108.1, 76.24],
-    [105.54, 78.51],
-    [106.03, 85.48],
-    [108.5, 101.51],
-    [106.14, 109.65],
-    [110.75, 113.85],
-    [125.14, 111.53],
-    [144.14, 108.57],
-    [151.48, 107.02],
+    inPlaza(-16.778, -13.54),
+    inPlaza(-18.91, -13.75),
+    inPlaza(-20.93, -13.91),
+    inPlaza(-21.043, -4.74),
+    inPlaza(-21.036, 11.368),
+    inPlaza(-21.1, 16.22),
+    inPlaza(-26.47, 16.19),
   ]),
   track(0, [
     [143.83, 46],
     [145.51, 60.46],
   ]),
-  track(2.12, [
-    [83.26, 79.56],
-    [84.16, 88.29],
-    [87.83, 118.3],
-  ]),
+  track(0, [inPlaza(-40.46, -13.23), inPlaza(-40.46, -4.46), inPlaza(-40.46, 25.77)]),
   // The upper court between the two residential wings.
   track(1.65, [
     [-89.3, -9.97],
@@ -657,9 +658,10 @@ export const hardscape = [
     [0.46, -20.13],
     [17.04, -17.35],
     [18.65, -14.76],
-    [20.88, -12.7],
-    [23.68, -12.61],
-    [23.68, 19.91],
+    [24.59, -17.26],
+    [24.54, -10.08],
+    [23.48, -10.06],
+    [23.48, 20.32],
     [18.3, 19.91],
     [16, 8],
   ].map(([u, v]) => inPlaza(u, v)),
@@ -798,14 +800,65 @@ export const mulchBeds = [
     [110.13, 65.86],
   ],
   [
-    [-2.54, 0.06],
-    [-2.45, 0.92],
-    [-2.02, 1.23],
-    [2.29, 1.18],
-    [2.51, 0.56],
-    [2.36, 0.06],
+    [-4.112, 0.06],
+    [-4.02, 0.85],
+    [-3.79, 1.08],
+    [-2.77, 1.33],
+    [-1.192, 1.577],
+    [0.505, 1.536],
+    [1.585, 1.383],
+    [1.465, 0.064],
   ].map(([u, v]) => world(cicSign, u, v)),
 ]
+// The return intensity drops sharply at the Whittington gutter. A narrow
+// grass strip sits between that line and the walk, interrupted at the plaza.
+export const boulevardGrass = [
+  [
+    [23.31, -10.27],
+    [23.25, 18.63],
+    [23.31, 19.12],
+    [23.73, 19.52],
+    [24.45, 19.65],
+    [24.56, -11.95],
+    [24.03, -11.53],
+    [23.57, -11.01],
+  ],
+  [
+    [23.36, -66.14],
+    [23.31, -29.63],
+    [23.72, -28.64],
+    [24.41, -27.85],
+    [24.42, -66.14],
+  ],
+  [
+    [23.27, 26.52],
+    [23.24, 37.36],
+    [24.53, 37.36],
+    [24.49, 25.72],
+  ],
+].map((line) => line.map(([u, v]) => inPlaza(u, v)))
+export const apronEdge = [
+  [23.37, -6.47],
+  [23.37, -10.14],
+  [23.53, -11.22],
+  [23.944, -12.38],
+  [24.29, -12.97],
+  [24.29, -13.71],
+  [23.31, -14.67],
+  [21.41, -16.5],
+  [20.87, -17.32],
+  [20.728, -18.32],
+  [20.728, -23.02],
+  [20.92, -24.2],
+  [21.33, -25.04],
+  [23.834, -27.25],
+  [24.33, -27.48],
+].map(([u, v]) => inPlaza(u, v))
+export const warningPads = [
+  [20.22, -20.38, cicAxis.a + Math.PI / 2, 1.72, 0.635],
+  [22.23, 19.53, cicAxis.a, 1.64, 0.63],
+  [22.32, 25.911, cicAxis.a, 1.69, 0.63],
+].map(([u, v, ...rest]) => [...inPlaza(u, v), ...rest])
 export const drives = [
   // Pine Street climbs beyond the school. A separate paved spur rises
   // more steeply toward the old field. Littlepine is on the opposite side.
@@ -976,6 +1029,73 @@ export const drives = [
     [135.88, -90.22],
   ]),
 ]
+// Boundaries of the service drive, bays and two gravel islands west of
+// Whittington. A continuous strip of asphalt descends along the CIC. Only
+// the apron across the sidewalk is concrete. The aisle has no centre path.
+const lotLine = (points) => points.map(([u, v]) => inPlaza(u, v))
+export const lowerPavement = lotLine([
+  [-61.58, -29.2],
+  [-52, -28.19],
+  [-50.18, -31.45],
+  [-48.85, -33.49],
+  [-48.3, -25.09],
+  [-44.12, -23.48],
+  [-37.22, -23.61],
+  [-27.3, -21.06],
+  [-22.4, -15.54],
+  [-16.69, -14.63],
+  [-16.3, 16.81],
+  [9.894, 17.83],
+  [9.66, 20.023],
+  [20.514, 20.142],
+  [21.324, 19.821],
+  [23.49, 20.07],
+  [23.49, 25.84],
+  [21.301, 25.87],
+  [19.319, 26.26],
+  [17.31, 26.47],
+  [8.47, 27.51],
+  [-9.84, 29.143],
+  [-22.13, 30.476],
+  [-32.16, 32.202],
+  [-40.71, 31.62],
+  [-50.27, 29.92],
+  [-51.51, 26.66],
+  [-61.76, 26.36],
+])
+export const lotBoundary = lowerPavement.slice(17, 25)
+export const medianIslands = [
+  lotLine([
+    [-47.91, -10.21],
+    ...arc(6.583, Math.PI, 2 * Math.PI, 26, -41.44, -10.091),
+    [-35.28, -9.811],
+    [-39.14, -9.85],
+    [-39.79, -9.04],
+    [-39.65, 26.173],
+    [-43.09, 26.321],
+    [-43.14, -9.08],
+    [-43.71, -9.73],
+    [-47.54, -9.68],
+  ]),
+  lotLine([
+    [-27.63, 16.85],
+    [-19.18, 16.86],
+    [-16.16, 17.21],
+    [-15.96, 19.933],
+    [-16.42, 22.43],
+    [-18.42, 23.47],
+    [-20.87, 23.59],
+    ...arc(6.74, Math.PI * 0.528, Math.PI, 15, -20.94, 16.85),
+  ]),
+]
+export const lotApron = lotLine([
+  [20.44, 19.996],
+  [23.286, 19.096],
+  [24.53, 18.64],
+  [24.53, 26.64],
+  [23.19, 26.186],
+  [20.54, 25.833],
+])
 export const lots = [
   [-47.91, -39.74, 65.6, 15.62, 0.027],
   [-45.6, -76.22, 86.8, 14.19, -0.032],
@@ -1003,9 +1123,11 @@ export const parkingRows = [
   [-152.63, -1.55, 27, 0.017],
   [-154.31, 11.99, 27, 0.017],
   [64.42, 89.25, 19, 1.6873],
-  [78.53, 99.96, 12, 1.6873],
-  [87.18, 99.05, 12, 1.6873],
-  [101.38, 93.84, 10, 1.6873],
+  // The three rows have different pitches, visible in the individual
+  // bright bands of paint in the airborne intensity data.
+  [...inPlaza(-45.89, 6.032), 10, cicAxis.a + Math.PI / 2, 3.048],
+  [...inPlaza(-37.035, 8.027), 12, cicAxis.a + Math.PI / 2, 3.026],
+  [...inPlaza(-24.738, 1.246), 9, cicAxis.a + Math.PI / 2, 2.7432],
   [116.77, -65.7, 11, 1.6873],
 ]
 // Whittington Ave widens into a signalized junction and splits north

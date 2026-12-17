@@ -2,7 +2,16 @@ import { steps, entranceV, halfFlight } from './frontage.js'
 import { legacyAxis } from './layout.js'
 import { frame } from './construction.js'
 import { random, PI } from './campus.js'
-import { courtRadii, courtHeights, plazaSteps, plazaPoint, beds, plazaRails } from './landings.js'
+import {
+  courtRadii,
+  courtHeights,
+  plazaSteps,
+  plazaPoint,
+  beds,
+  plazaRails,
+  plazaSeat,
+  plazaStairs,
+} from './landings.js'
 
 export function stairways(art) {
   const { poly, beam } = art
@@ -60,6 +69,31 @@ export function stairways(art) {
   const disk = Array.from({ length: 64 }, (_, i) => point(round, 7.87, -half + (PI * i) / 63, y - 0.006))
   poly(disk, '#837667')
   art.shape('box', -0.5, y - 0.11, 0, 1, 0.22, 16.32, '#c0ad95')
+  // Low curved seat beside the planting pocket, with the coping
+  // just above the observed line of returns at the inside radius.
+  const seat = plazaSeat
+  const at = (r, a, y) => point(plazaPoint, r, a, y)
+  for (let i = 0; i < 33; i++) {
+    const angle = (t) => seat.start + ((seat.end - seat.start) * t) / 33
+    const a = angle(i),
+      b = angle(i + 1)
+    const strip = (ri, ro, h, c) => {
+      poly([at(ri, a, h), at(ri, b, h), at(ro, b, h), at(ro, a, h)], c)
+      for (const r of [ri, ro]) poly([at(r, a, h), at(r, b, h), at(r, b, -12.36), at(r, a, -12.36)], edge)
+      if (i % 4 === 0) beam(at(ri, a, h), at(ro, a, h), 0.012, '#8f816d')
+      for (const z of i === 0 ? [a] : i === 32 ? [b] : []) {
+        poly([at(ri, z, h), at(ro, z, h), at(ro, z, -12.31), at(ri, z, -12.31)], edge)
+      }
+    }
+    strip(seat.inside, seat.back, seat.cap, '#decfb8')
+    strip(seat.back, seat.outside, -12.006, '#745038')
+    strip(seat.outside - 0.11, seat.outside, -11.938, stone)
+    if (i === 0 || i === 32) strip(seat.back, seat.outside - 0.11, -11.931, stone)
+    if (i % 4 === 2) {
+      const p = at(3.691, a, -11.917)
+      art.shape('crown', ...p, 0.527, 0.391, 0.556, i % 3 ? '#4d682a' : '#6b7c32', a, art.leaves)
+    }
+  }
   for (const s of plazaSteps) tread(plazaPoint, s.inner, s.outer, s.start, s.end, s.y, '#c9bca9')
   for (const [a, b] of beds) {
     const back = 7.31,
@@ -93,6 +127,24 @@ export function stairways(art) {
       poly([pt(front, t, 0.14), pt(back, t, 0.14), pt(back, t, -0.7), pt(front, t, -0.7)], edge)
       beam(pt(front, t, 0.13), pt(back, t, 0.13), 0.16, stone)
     }
+  }
+  for (const [lo, hi] of plazaStairs) {
+    for (const angle of [lo + 0.009, hi - 0.009])
+      for (let j = 0; j < 4; j++) {
+        const r = 7.47 + j * 0.664
+        const y = -12.041 - (r - 7.47) * 0.477
+        art.shape('cyl', ...point(plazaPoint, r, angle, y - 0.097), 0.133, 0.219, 0.133, edge)
+        art.shape(
+          'ball',
+          ...point(plazaPoint, r, angle, y + 0.024),
+          0.122,
+          0.101,
+          0.122,
+          '#ffe3a4',
+          0,
+          art.light,
+        )
+      }
   }
   for (const angle of plazaRails) {
     const pos = (r, y) => point(plazaPoint, r, angle, y)

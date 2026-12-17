@@ -330,7 +330,7 @@ export function garden(art, low) {
       z = 59.39 + 1.74 * Math.sin(a)
     flowers(x, z, 0.44, 5)
   }
-  for (const i of [-1.82, -1.21, -0.34, 0.31, 1.11, 1.79]) {
+  for (const i of [-3.816, -3.058, -2.29, -1.41, -0.719, 0.408]) {
     const [x, z] = world(cicSign, i, 0.76)
     bush(x, z, 0.28 + rnd() * 0.13, 0.455)
   }

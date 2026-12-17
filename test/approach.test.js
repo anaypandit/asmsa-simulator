@@ -5,7 +5,7 @@ import { navigatorTo, clear } from '../src/route.js'
 import { follow } from '../src/walk.js'
 import { blocked, bounds, dist, flagpoles, surface } from '../src/campus.js'
 import { datum } from '../src/elevation.js'
-import { chapelAxis, cicAxis, world } from '../src/layout.js'
+import { chapelAxis, cicAxis, driveEnclosure, world } from '../src/layout.js'
 import { plazaPoint, plazaStairs, chapelFlight } from '../src/landings.js'
 
 // These are regression checks for the junction of two modeled surfaces.
@@ -63,6 +63,7 @@ test('Unobstructed walking samples do not cross a drop higher than a riser', () 
   sweep(...bounds, 0.25)
   sweep(36, -8, 43, -2, 0.04)
   sweep(125, 47, 146, 78, 0.06)
+  sweep(100, 93, 146, 119, 0.061)
   sweep(-86, -21, -79, 21, 0.09)
   assert.ok(sampled > 480000)
 })
@@ -104,4 +105,23 @@ test('The planner takes the curved incline from either end and rounds the elbow'
       assert.ok(near < 0.86 && dist(p, goal) < 0.01)
     }
   }
+})
+
+test('The steps in the CIC retaining wall are solid and the drive stays clear to Whittington', () => {
+  for (const w of driveEnclosure)
+    for (let k = -4; k <= 4; k++) assert.ok(blocked(...world(w, (w.w * k) / 9, 0)))
+  const where = (u, v) => {
+    const [x, z] = world(cicAxis, u, v)
+    return { x, z }
+  }
+  const points = [
+    [-21, 25.99],
+    [-10.42, 25.22],
+    [4.9, 24.12],
+    [16.37, 23.34],
+    [22.47, 22.81],
+  ].map((p) => where(...p))
+  for (let i = 1; i < points.length; i++) assert.ok(clear(points[i - 1], points[i], 0.6))
+  assert.equal(blocked(...world(cicAxis, -18.73, 14.56)), true)
+  assert.equal(blocked(...world(cicAxis, -21.04, 13.2), 0.6), false)
 })

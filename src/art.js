@@ -73,6 +73,39 @@ export function makeArt(scene, baking = false) {
   // the pale upper floors. Keep the same bond and size at the joins.
   const buffBrick = new T.MeshLambertMaterial({ map: brickTexture(random(398), true) })
   buffBrick.onBeforeCompile = masonry.onBeforeCompile
+  // Horizontal metal flutes. Suppress bands narrower than a pixel
+  // instead of letting the corrugation flicker on distant walls.
+  const wave = new T.MeshLambertMaterial()
+  wave.onBeforeCompile = (s) => {
+    const vary = 'varying float ribHeight;\n'
+    s.vertexShader =
+      vary +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      #ifdef USE_INSTANCING
+        ribHeight=(instanceMatrix*vec4(position,1.)).y;
+      #else
+        ribHeight=position.y;
+      #endif
+    `,
+      )
+    s.fragmentShader =
+      vary +
+      s.fragmentShader.replace(
+        '#include <normal_fragment_begin>',
+        `
+      #include <normal_fragment_begin>
+      float ribs=ribHeight/.1016;
+      float show=1.-smoothstep(.21,.65,fwidth(ribs));
+      float angle=ribs*6.2831853;
+      vec3 up=mat3(viewMatrix)*vec3(0.,1.,0.);
+      normal=normalize(normal+sin(angle)*.57*show*up);
+      diffuseColor.rgb*=1.+.161*cos(angle)*show;
+    `,
+      )
+  }
   const shapes = {
     box: new T.BoxGeometry(),
     ball: new T.DodecahedronGeometry(0.5, 0),
@@ -167,5 +200,19 @@ export function makeArt(scene, baking = false) {
       alphaTest: 0.29,
     })
   }
-  return { shape, beam, poly, flush, simple, leaves, light, glass, darkGlass, masonry, buffBrick, sign }
+  return {
+    shape,
+    beam,
+    poly,
+    flush,
+    simple,
+    leaves,
+    light,
+    glass,
+    darkGlass,
+    masonry,
+    buffBrick,
+    sign,
+    wave,
+  }
 }

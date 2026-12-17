@@ -1,4 +1,7 @@
 const paths = {
+  camera:
+    '<path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M10 5H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5"/>',
   scan: '<path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4m8-13v18M2 12h5m9 0h.5M16 8h.5m-.5 8h.5m3-4h.5"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.1 0l3.5-3.5a5 5 0 0 0-7.1-7.1l-2 2m2.5 6.5a5 5 0 0 0-7.1 0l-3.5 3.5a5 5 0 0 0 7.1 7.1l2-2"/>',
   check: '<path d="m4 12 5 5L20 6"/>',

@@ -259,14 +259,19 @@ roof(
   'slate',
   0.26,
 )
-roof(
-  creative,
-  cicAxis,
-  rect(-16.4, -5.46, -12.36, 17.82),
-  (u, v) => 206.192 + 0.09732 * u - 0.00051 * v,
-  'patina',
-  0.18,
-)
+// A narrow break in the uphill eave is visible in the contractor photo.
+// At the same position the laser reaches a lower surface near 198.05 m.
+for (const outline of [
+  rect(-16.4, -5.46, -12.36, -10.112),
+  rect(-11.586, -5.46, -10.112, -9.196),
+  rect(-16.4, -5.46, -9.196, 17.82),
+])
+  roof(creative, cicAxis, outline, (u, v) => 206.192 + 0.09732 * u - 0.00051 * v, 'patina', 0.18)
+roof(creative, cicAxis, rect(-15.764, -11.586, -10.112, -9.196), 198.047, 'flat', 0.157)
+// Low roof above the parking edge. This third green plane falls toward
+// the academic building, at right angles to the pitch of the larger roof.
+export const lowerCic = (u, v) => 198.5343 + 0.002466 * u + 0.090076 * v
+roof(creative, cicAxis, rect(-19.63, -15.9, 6.71, 17.78), lowerCic, 'patina', 0.156)
 roof(creative, cicAxis, rect(17.33, 20.86, -10.19, 20.43), (u) => 205.0 - 0.0887 * u, 'patina', 0.19)
 roof(creative, cicAxis, rect(9.14, 17.33, 17.76, 20.43), (u) => 205.0 - 0.0887 * u, 'patina', 0.19)
 

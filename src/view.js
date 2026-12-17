@@ -1,3 +1,4 @@
+import { setViewpoint } from './viewpoints.js'
 import { createComparison } from './scan.js'
 import { solarPosition } from './sun.js'
 import { evening } from './illumination.js'
@@ -153,11 +154,11 @@ export function createView(canvas, opts, prepare = null) {
   }
   let quality = low ? 1.22 : 1.68
   function resize() {
-    camera.aspect = innerWidth / innerHeight
-    renderer.setPixelRatio(
-      Math.min(devicePixelRatio, quality, Math.sqrt(3400000 / (innerWidth * innerHeight))),
-    )
-    renderer.setSize(innerWidth, innerHeight, false)
+    const w = canvas.clientWidth || innerWidth,
+      h = canvas.clientHeight || innerHeight
+    camera.aspect = w / h
+    renderer.setPixelRatio(Math.min(devicePixelRatio, quality, Math.sqrt(3400000 / (w * h))))
+    renderer.setSize(w, h, false)
   }
   resize()
   let lastX = Infinity,
@@ -165,8 +166,10 @@ export function createView(canvas, opts, prepare = null) {
   const glow = evening(scene, low || context.getParameter(context.MAX_3D_TEXTURE_SIZE) < 480)
   let currentLight = 'Day',
     clockMinute = -1
-  function lighting(now = new Date()) {
-    const local = opts.light === 'Local'
+  let profile
+  function lighting(now = new Date(), setting = opts.light) {
+    profile = setting
+    const local = setting === 'Local'
     const sunPosition = local && solarPosition(now)
     currentLight = local
       ? sunPosition.elevation < -6
@@ -174,7 +177,7 @@ export function createView(canvas, opts, prepare = null) {
         : sunPosition.elevation < 12
           ? 'Sunset'
           : 'Day'
-      : opts.light
+      : setting
     const [up, down, direct, hemi, bounce, power, fill, dir] = lights[currentLight]
     skyMat.uniforms.upper.value.set(up)
     skyMat.uniforms.lower.value.set(down)
@@ -221,12 +224,20 @@ export function createView(canvas, opts, prepare = null) {
     aim = new T.Vector3()
   function render(state, dt, time) {
     const minute = Math.floor(Date.now() / 60000)
-    if (clockMinute !== minute) {
+    const shot = state.mode === 'photo' ? state.photo : null
+    const light = shot ? state.photoLight : opts.light
+    if (clockMinute !== minute || light !== profile) {
       const now = new Date()
       tickClock(now)
-      if (opts.light === 'Local') lighting(now)
+      if (light !== profile || light === 'Local') lighting(now, light)
       clockMinute = minute
     }
+    if (!shot && camera.view?.enabled) {
+      camera.clearViewOffset()
+      camera.aspect = (canvas.clientWidth || innerWidth) / (canvas.clientHeight || innerHeight)
+    }
+    beads.visible = !shot
+    marker.visible = !shot && beads.count > 0
     const { p, mode, tour } = state
     const air = mode === 'aerial',
       playing = mode === 'play',
@@ -266,8 +277,12 @@ export function createView(canvas, opts, prepare = null) {
             : small
               ? 65
               : 49
-    camera.updateProjectionMatrix()
-    if (air) {
+    if (shot) setViewpoint(camera, shot, state.photoCrop)
+    else camera.updateProjectionMatrix()
+    if (shot) {
+      const [x, , z, yaw] = shot.pose
+      target.set(x + Math.sin(yaw) * 30, 0, z + Math.cos(yaw) * 30)
+    } else if (air) {
       const l = state.lens
       camera.position.set(l.x, l.y, l.z)
       camera.rotation.set(-l.pitch, l.yaw + PI, 0, 'YXZ')
@@ -320,8 +335,8 @@ export function createView(canvas, opts, prepare = null) {
     animateWalkers(state, opts, camera.position, dt, currentLight)
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)
-    const sx = air ? 35 : playing ? x : editing ? 12 : tours[tour][2][0],
-      sz = air ? 10 : playing ? z : editing ? 0 : tours[tour][2][2]
+    const sx = shot ? target.x : air ? 35 : playing ? x : editing ? 12 : tours[tour][2][0],
+      sz = shot ? target.z : air ? 10 : playing ? z : editing ? 0 : tours[tour][2][2]
     if (sun.shadow.camera.right !== (air ? 183 : 72)) {
       const v = air ? 183 : 72
       Object.assign(sun.shadow.camera, { left: -v, right: v, top: v, bottom: -v, far: air ? 460 : 199 })

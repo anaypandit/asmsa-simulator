@@ -20,7 +20,13 @@ import { cicAxis } from './layout.js'
 import { landscape, ridges } from './relief.js'
 import {
   drives,
+  lowerPavement,
+  medianIslands,
+  lotApron,
   channel,
+  boulevardGrass,
+  warningPads,
+  apronEdge,
   lawnPanels,
   mulchBeds,
   hardscape,
@@ -67,12 +73,13 @@ export function paving(g, diagram = false) {
   const concrete = diagram ? '#f6f0df' : '#d5cbbb'
   for (const [x, z, w, d, a] of lots) plot(g, x, z, a, w, d, diagram ? '#cdd1c2' : '#777774')
   for (const line of drives) stroke(g, line, asphalt, line.width)
+  area(g, lowerPavement, diagram ? '#c3cabc' : '#626568')
   if (!diagram)
-    for (const [x, z, count, a] of parkingRows) {
+    for (const [x, z, count, a, pitch = 2.83] of parkingRows) {
       g.save()
       g.translate(x, z)
       g.rotate(-a)
-      for (let j = 0; j <= count; j++) plot(g, (j - count * 0.5) * 2.83, 0, 0, 0.114, 5.06, '#e6e4d3')
+      for (let j = 0; j <= count; j++) plot(g, (j - count * 0.5) * pitch, 0, 0, 0.114, 5.06, '#e6e4d3')
       g.restore()
     }
   for (const [i, road] of roads.entries()) {
@@ -102,6 +109,32 @@ export function paving(g, diagram = false) {
       g.restore()
     }
   }
+  for (const line of medianIslands) {
+    area(g, line, diagram ? '#ede6d5' : '#bcb6af')
+    g.strokeStyle = stone
+    g.lineWidth = 0.263
+    g.stroke()
+    if (!diagram) {
+      g.save()
+      g.clip()
+      const gravel = random(18)
+      const xx = line.map((p) => p[0]),
+        zz = line.map((p) => p[1])
+      const x = Math.min(...xx),
+        z = Math.min(...zz),
+        w = Math.max(...xx) - x,
+        h = Math.max(...zz) - z
+      for (let j = 0; j < w * h * 12; j++)
+        circle(
+          g,
+          x + gravel() * w,
+          z + gravel() * h,
+          0.073 + gravel() * 0.05,
+          gravel() > 0.47 ? '#877b675e' : '#fff7e28c',
+        )
+      g.restore()
+    }
+  }
   for (const [x, z, a] of tables) if (x > 0) plot(g, x, z, a, 2.39, 2.327, concrete)
   for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
   if (!diagram) {
@@ -128,14 +161,6 @@ export function paving(g, diagram = false) {
       )
     }
     g.restore()
-    // Raised-dot pads at the Whittington curb cuts.
-    for (const [x, z] of [
-      [146.96, 64.12],
-      [150.95, 103.5],
-      [143.41, 16.59],
-      [143.92, 20.58],
-    ])
-      plot(g, x, z, 1.69, 1.72, 0.64, '#e9b955')
   }
   for (const [j, panel] of lawnPanels.entries()) {
     // The inner turf island has a rounded edge. Leave the wall-side
@@ -161,7 +186,8 @@ export function paving(g, diagram = false) {
   for (const [i, line] of roads.entries()) stroke(g, line, asphalt, widths[i])
   area(g, channel, asphalt)
   area(g, gutter, asphalt)
-  for (const lawn of [bankGrass, verge]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
+  area(g, lotApron, stone)
+  for (const lawn of [bankGrass, verge, ...boulevardGrass]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
   if (!diagram) {
     for (const [i, line] of roads.entries()) {
       g.save()
@@ -191,6 +217,16 @@ export function paving(g, diagram = false) {
     for (let j = 0; j < n; j++)
       plot(g, 0, ((j + 0.5 - n * 0.5) * span) / n, 0, width, 0.47, diagram ? '#fdfcf5' : '#eeeadd')
     g.restore()
+  }
+  if (!diagram) {
+    stroke(g, apronEdge, '#d19a39', 0.163)
+    for (const pad of [
+      ...warningPads,
+      [141.37, 16.02, 1.69, 1.72, 0.64],
+      [141.16, 20.63, 1.69, 1.72, 0.64],
+    ]) {
+      plot(g, ...pad, '#e9b955')
+    }
   }
   circle(g, 0, 0, 9.91, concrete)
   circle(g, 0, 0, 9.65, stone)

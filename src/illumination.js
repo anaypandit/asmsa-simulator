@@ -3,7 +3,7 @@ import { shadeVolume, ambientShader } from './occlusion.js'
 import { surface as ground, lamps } from './campus.js'
 import { world, cabAxis, cicAxis, officeLights } from './layout.js'
 import { paint } from './paint.js'
-import { cicSign } from './landings.js'
+import { cicSign, plazaPoint, plazaStairs } from './landings.js'
 
 // Soft pools of light for the paths, entrance recesses and roof overhangs.
 // A single texture stores illumination at three heights and the local grade.
@@ -37,8 +37,10 @@ function nightMap() {
       }
     }
   }
-  for (const [x, z, , , compact] of lamps)
-    fixture(x, z, ground(x, z) + (compact ? 2.22 : 2.72), compact ? 6.84 : 9.8, compact ? 1.25 : 1.63)
+  for (const [x, z, , , kind] of lamps) {
+    if (kind === 'lot') fixture(x + 0.83, z - 0.1, ground(x, z) + 3.81, 12.65, 2.01)
+    else fixture(x, z, ground(x, z) + (kind ? 2.22 : 2.72), kind ? 6.84 : 9.8, kind ? 1.25 : 1.63)
+  }
   for (const z of [-2.35, 0, 2.35]) fixture(-0.05, z, 2.35, 8.8, 0.59)
   for (const sign of [-1, 1]) {
     fixture(-4.89, sign * 8.62, 1.28, 3.98, 1.88)
@@ -61,7 +63,20 @@ function nightMap() {
       fixture(x, z, ground(x, z) + 1.63, 7.42, 0.63)
     }
   }
-  for (const [x, z, y] of officeLights) fixture(x, z, y, 3.376, 1.947)
+  for (const [x, z, y] of officeLights) {
+    fixture(x, z, y, 3.376, 1.947)
+    fixture(x, z, y - 2.95, 8.06, 0.93)
+  }
+  // Broad light pools on the lawn and walks in the school's evening views.
+  for (const [x, z] of [
+    [12.43, 26.57],
+    [18.17, 21.03],
+    [23.2, 17.04],
+    [28.18, 15.45],
+    [31, 21.5],
+  ]) {
+    fixture(x, z, 2.14, 11.13, 1.47)
+  }
   for (const x of [1.25, 4.39, 7.2]) fixture(x, 46.93, -1.825, 5.16, 1.113)
   for (const x of [1.02, 4.191]) fixture(x, 28.092, 1.997, 4.575, 1.003)
   for (const [x, z] of [
@@ -85,12 +100,19 @@ function nightMap() {
     const [x, z] = world(cicAxis, u, -18)
     fixture(x, z, -10.8, 9.4, 1.86)
   }
+  for (const [lo, hi] of plazaStairs)
+    for (const angle of [lo, hi]) {
+      for (const r of [7.76, 8.97, 9.74]) {
+        const [x, z] = plazaPoint(r, angle)
+        fixture(x, z, -12.02 - (r - 7.39) * 0.477, 1.41, 1.36)
+      }
+    }
   for (const v of [-5.51, 1.11, 6.26, 13.59, 18.7]) {
     const [x, z] = world(cicAxis, 18.73, v)
-    fixture(x, z, -5.56, 4.46, 2.04)
+    fixture(x, z, -5.56, 4.94, 2.62)
     fixture(x, z, -8.51, 3.62, 1.08)
   }
-  for (const offset of [-2.12, -0.74, 0.74, 2.12]) {
+  for (const offset of [-3.329, -1.791, -0.335, 0.819]) {
     const [x, z] = world(cicSign, offset, 0.57)
     fixture(x, z, -13.12, 2.58, 1.66)
   }
@@ -129,7 +151,8 @@ export function evening(scene, compact) {
   })
   for (const [x, z, , , compact] of lamps) {
     const flare = new T.Sprite(luminous)
-    flare.position.set(x, ground(x, z) + (compact === 'disk' ? 3.16 : compact ? 2.91 : 4.26), z)
+    if (compact === 'lot') flare.position.set(x + 0.83, ground(x, z) + 6.091, z - 0.1)
+    else flare.position.set(x, ground(x, z) + (compact === 'disk' ? 3.16 : compact ? 2.91 : 4.26), z)
     flare.scale.setScalar(compact ? 3.18 : 5.37)
     lights.add(flare)
   }
@@ -160,7 +183,7 @@ export function evening(scene, compact) {
     if (
       !m?.isMeshLambertMaterial ||
       m.transparent ||
-      m.alphaTest ||
+      (m.alphaTest && !m.userData.lettering && !m.userData.openCrown) ||
       m.userData.excludeLighting ||
       seen.has(m)
     )
@@ -202,7 +225,9 @@ export function evening(scene, compact) {
         float storey=footPoint.y-(lit.a*255.-128.)*.2;
         float a=mix(lit.r,lit.g,smoothstep(0.,4.,storey));
         float warm=mix(a,lit.b,smoothstep(4.,11.,storey))*(1.-smoothstep(11.,17.,storey));
-        outgoingLight+=diffuseColor.rgb*warm*poolPower*vec3(1.27,.76,.334);
+        float office=(1.-smoothstep(21.,37.,length(footPoint.xz-vec2(14.,30.))));
+        vec3 lamp=mix(vec3(1.27,.76,.334),vec3(1.11,.94,.67),office);
+        outgoingLight+=diffuseColor.rgb*warm*poolPower*lamp;
       }
       #include <opaque_fragment>`,
         )

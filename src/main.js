@@ -1,3 +1,4 @@
+import { createGallery } from './gallery.js'
 import { destinationLink, readLink } from './links.js'
 import { projects } from './changes.js'
 import { localTime } from './sun.js'
@@ -101,6 +102,8 @@ function refresh() {
   document.body.classList.toggle('flatMode', prefs.flat)
   $('title').hidden = $('foot').hidden = state.mode !== 'title'
   $('air').hidden = state.mode !== 'aerial'
+  $('photos').hidden = state.mode !== 'photo'
+  $('photoViews').hidden = state.mode !== 'title'
   $('airHelp').hidden = state.compare || !prefs.hints || !$('airStory').hidden
   $('overview').hidden = $('fly').hidden = $('inspect').hidden = !view || prefs.flat
   $('world').setAttribute(
@@ -141,8 +144,10 @@ function mode(name) {
   $('notice').hidden = true
   resetInputs()
   dialogs.forEach((d) => d.close())
+  const restore = state.mode === 'photo' && name !== 'photo'
   state.mode = name
   refresh()
+  if (restore) resize()
   if (name === 'play' || name === 'aerial') {
     $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
   } else if (name === 'title') $('play').focus({ preventScroll: true })
@@ -421,6 +426,7 @@ const aerial = createAerial({
 })
 for (const button of ['fly', 'overview']) click(button, () => aerial.enter())
 click('inspect', () => aerial.enter(selected))
+const gallery = createGallery({ state, prefs, mode, arrive, notice, resize })
 function finishTour() {
   visitIndex = -1
   $('visit').hidden = true
@@ -555,6 +561,14 @@ addEventListener('keydown', (e) => {
   }
   if (state.mode === 'avatar') {
     if (k === 'Escape') mode(previous)
+    return
+  }
+  if (state.mode === 'photo') {
+    gallery.key(e)
+    return
+  }
+  if (k === 'KeyP') {
+    if (!e.repeat) gallery.enter()
     return
   }
   if (k === 'KeyV' && !prefs.flat && view) {
@@ -738,12 +752,14 @@ function tick(dt, time) {
 function resize() {
   view?.resize()
   aerial.resize()
-  const scale = Math.min(1.5, Math.sqrt(4000000 / (innerWidth * innerHeight)))
-  $('flat').width = innerWidth * scale
-  $('flat').height = innerHeight * scale
+  const w = $('flat').clientWidth || innerWidth,
+    h = $('flat').clientHeight || innerHeight
+  const scale = Math.min(1.5, Math.sqrt(4000000 / (w * h)))
+  $('flat').width = w * scale
+  $('flat').height = h * scale
   if ($('map').open) atlas.draw()
 }
-addEventListener('resize', resize)
+addEventListener('resize', () => (state.mode === 'photo' ? gallery.fit() : resize()))
 let last = 0,
   time = 0,
   prevMap = -1,
@@ -794,7 +810,18 @@ function frame(now) {
         fallback()
       }
     }
-    if (prefs.flat) maps($('flat'), p, line, state.mode === 'play' ? 'flat' : 'atlas', state.zoom / 6)
+    if (prefs.flat) {
+      if (state.mode === 'photo') {
+        const { x, z } = state.photoPin,
+          site = sites[state.photo.site]
+        const target = { x: site.tx, z: site.tz }
+        maps($('flat'), state.photoPin, [], 'atlas', 1, {
+          x: (x + target.x) / 2,
+          z: (z + target.z) / 2,
+          width: Math.max(96, 2.04 * dist(target, state.photoPin) + 34),
+        })
+      } else maps($('flat'), p, line, state.mode === 'play' ? 'flat' : 'atlas', state.zoom / 6)
+    }
   }
   requestAnimationFrame(frame)
 }
@@ -803,6 +830,7 @@ function fallback() {
   prefs.flat = true
   if (state.mode === 'aerial' || state.mode === 'avatar') mode('title')
   refresh()
+  if (state.mode === 'photo') gallery.show()
   notice('3D unavailable · Overhead mode enabled')
 }
 $('world').addEventListener('webglcontextlost', fallback)
@@ -823,6 +851,11 @@ requestAnimationFrame(frame)
 function openLocation() {
   const link = readLink(location.hash)
   if (!link) return
+  if (link.mode === 'view') {
+    gallery.enter(link.shot)
+    return
+  }
+  if (state.mode === 'photo') mode('title')
   if (link.mode === 'pin') {
     const destination = pinAt(link.x, link.z)
     if (!destination) {

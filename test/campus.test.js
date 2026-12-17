@@ -209,3 +209,26 @@ test('Random starting points with variable sprint frame times remain navigable',
   }
   assert.ok(starts > 2000)
 })
+
+test('A route starting beside the chapel avoids grazing the corner of a post', () => {
+  const point = { x: 38.26477185823023, z: -6.976868873462081, yaw: 1.3, face: 0 }
+  // The interval inside the padded post is shorter than a step. It used to
+  // slip through the planner at just the wrong frame time.
+  const other = { x: 39, z: -6.5 }
+  assert.equal(blocked(point.x, point.z), false)
+  assert.equal(blocked(other.x, other.z), false)
+  assert.equal(clear(point, other), false)
+  assert.equal(clear(other, point), false)
+  const route = navigatorTo(sites[7])(point)
+  assert.ok(route.length > 1)
+  const dt = 0.08195285415137187
+  for (const speed of [1.3, 4.6, 8.3]) {
+    const p = { ...point }
+    const trail = route.slice(1)
+    for (let n = 0; trail.length && n < 2000; n++) {
+      assert.ok(follow(p, trail, speed * dt, dt))
+      assert.ok(!blocked(p.x, p.z))
+    }
+    assert.ok(dist(p, sites[7]) < 0.02)
+  }
+})

@@ -1,3 +1,4 @@
+import { viewpoints } from './viewpoints.js'
 import { sites, bounds } from './campus.js'
 
 // Stable public locations. Names can change without breaking old bookmarks.
@@ -21,10 +22,16 @@ export function destinationLink(site) {
   return live + '#pin/' + site.x.toFixed(4) + '/' + site.z.toFixed(4)
 }
 
+export const viewpointLink = (shot) => live + '#view/' + shot.code
+
 export function readLink(hash) {
   if (hash.length > 88 || !hash.startsWith('#')) return null
   const [mode, a, b, rest] = hash.slice(1).split('/')
   if (rest !== undefined) return null
+  if (mode === 'view' && b === undefined) {
+    const shot = a === undefined ? viewpoints[0] : viewpoints.find((s) => s.code === a)
+    return shot ? { mode, shot } : null
+  }
   if (a === undefined && ['aerial', 'map', 'tour', 'changes', 'scan'].includes(mode)) return { mode }
   if (b === undefined && ['visit', 'aerial', 'map', 'scan'].includes(mode)) {
     const site = sites[destinations.indexOf(a)]
