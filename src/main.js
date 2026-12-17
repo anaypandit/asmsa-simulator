@@ -10,7 +10,7 @@ import { createView, tours } from './view.js'
 import { choices } from './avatar.js'
 import { maps } from './maps.js'
 import { campusAtlas } from './atlas.js'
-import { turn, follow } from './walk.js'
+import { turn, follow, gravity } from './walk.js'
 import { icon } from './icons.js'
 
 const $ = (id) => document.getElementById(id)
@@ -685,6 +685,8 @@ click('jump', (e) => {
 })
 const held = (k) => Number(keys.has(k))
 function tick(dt, time) {
+  const fromX = p.x,
+    fromZ = p.z
   p.yaw += dt * 2.25 * (held('ArrowLeft') - held('ArrowRight'))
   p.pitch = clamp(
     p.pitch + dt * 1.25 * (held('ArrowDown') - held('ArrowUp')),
@@ -725,12 +727,7 @@ function tick(dt, time) {
       lastStep = time
     }
   }
-  p.vy -= dt * 16
-  p.jump += p.vy * dt
-  if (p.jump <= 0) {
-    p.jump = 0
-    p.vy = 0
-  }
+  gravity(p, dt, fromX, fromZ)
   trace()
   if (goal && line.length) {
     const next = line.find((q) => dist(p, q) > 2) || goal

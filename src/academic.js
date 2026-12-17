@@ -62,9 +62,9 @@ export function academic(art) {
   }
   // Rooftop plant enclosure, two offsets at the drop-off, and the glass
   // elevated connector. Keep the street and the drive open beneath.
-  box(-4.38, 1.09, -4.1, 2.03, 216.58, 219.98, '#aa9d8c', masonry)
-  box(2.72, 8.84, -4.1, 2.03, 216.58, 220.13, '#a39983', masonry)
-  for (const u of [-1.64, 5.72]) {
+  box(-4.38, 1.48, -4.1, 2.03, 216.58, 219.917, '#aa9d8c', masonry)
+  box(3.01, 8.98, -4.1, 2.03, 216.58, 220.13, '#a39983', masonry)
+  for (const u of [-1.45, 5.99]) {
     const grille = wall('z+', 2.04)
     grille.panel(u, 4.98, 217.42, 219.51, 0.057, '#73746c')
     for (let j = 0; j < 15; j++)

@@ -1,9 +1,10 @@
+import { pineGrade } from './pine-walls.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel } from './north-walk.js'
 import { treadLevel } from './terraces.js'
 import { entryLevel } from './frontage.js'
 import { ground } from './elevation.js'
-import { cicAxis, chapelAxis, world, local, segmentBox } from './layout.js'
+import { cicAxis, chapelAxis, seligAxis, world, local, segmentBox } from './layout.js'
 
 // Student Center semicircular entrance and the three separate fan-shaped
 // flights at the CIC. Risers, plant beds and radii are estimates from the
@@ -36,6 +37,33 @@ for (const [start, end] of plazaStairs)
     const [x, z] = plazaPoint((inner + outer) / 2, (start + end) / 2)
     plazaSteps.push({ x, z, y, inner, outer, start, end })
   }
+// Pine Street lobby. A 0.62 m drop across the front walk and a shorter
+// return toward the drive. The public evening view suggests four treads.
+export const officeWalk = [
+  [-2.612, 7.603, 45.731, 48.617, -4.502],
+  [5.051, 7.603, 48.617, 48.964, -4.502],
+  ...Array.from({ length: 4 }, (_, j) => [
+    -2.612,
+    5.051,
+    48.617 + j * 0.346,
+    48.617 + (j + 1) * 0.346,
+    -4.502 - (j + 1) * 0.155,
+  ]),
+  [7.603, 8.033, 45.731, 48.964, -4.611],
+  [8.033, 8.416, 45.731, 48.964, -4.716],
+  [8.416, 8.784, 45.731, 48.964, -4.819],
+]
+// By the chapel, the Selig Hall entrance is below the lawn. The scan
+// constrains the lower landing, grade and total rise. Six uniform risers
+// approximate the short incline where individual treads are unresolved.
+export const seligSteps = [
+  [4.97, 7.158, -0.593],
+  ...Array.from({ length: 6 }, (_, i) => [
+    7.158 + i * 0.355,
+    7.158 + (i + 1) * 0.355,
+    -0.593 + 0.16 * (i + 1),
+  ]),
+]
 // On the chapel lawn the scan steps from about +0.40 m to grade.
 // The photograph resolves three risers and a pair of flowerpots.
 export const chapelFlight = [
@@ -78,6 +106,12 @@ function signApron(u, v) {
 }
 
 function stair(x, z) {
+  if (x >= -2.62 && x < 8.79 && z >= 45.73 && z < 50.02)
+    for (const [l, r, a, b, y] of officeWalk) if (x >= l && x < r && z >= a && z < b) return y
+  if (x > 20 && x < 29 && z > -29 && z < -20) {
+    const [u, v] = local(seligAxis, x, z)
+    if (u >= 14.285 && u <= 17.265) for (const [a, b, y] of seligSteps) if (v >= a && v < b) return y
+  }
   if (x > 37 && x < 42 && z > -7.58 && z < -3.02) {
     const [u, v] = local(chapelAxis, x, z)
     for (const [a, b, y, w] of chapelFlight) if (v >= a && v < b && Math.abs(u + 0.21) < w) return y
@@ -106,6 +140,20 @@ function stair(x, z) {
 // The bare-earth DEM interpolates through stair risers. Blend the adjacent
 // pavement into the reconstructed flights over a narrow transition strip.
 function approach(x, z, base, deck = true) {
+  if (x > -4 && x < 10 && z > 44.53 && z < 51.41) {
+    const atLeft = x < -2.612
+    const atBase = z > 50
+    const end = x > 5.051
+    const slope = atLeft
+      ? Math.min(1, Math.max(0, (z - 48.615) / 1.39))
+      : Math.max(0, Math.min(1, (x - 7.604) / 1.174))
+    const height = atBase ? -5.122 : -4.502 - slope * (end ? 0.317 : 0.617)
+    const k = Math.max(
+      0,
+      Math.min(1, (x + 4) / 1.16, (9.93 - x) / 1.041, (z - 44.53) / 1.18, (51.365 - z) / 1.285),
+    )
+    if (atLeft || atBase || z <= 48.964 || x < 5.051) base += (height - base) * k
+  }
   // Approximated entrance aprons connecting the observed grades. The
   // visible terrain is built from this same profile below the doors.
   if (x >= -86 && x < -79.25 && Math.abs(z) < 20.8) {
@@ -114,6 +162,14 @@ function approach(x, z, base, deck = true) {
     const across = Math.min(1, Math.max(0, (3.9 - Math.abs(z - center)) / 2.4))
     const depth = Math.min(1, Math.max(0, (x + 85.16) / 3.54))
     base += ((south ? 7.106 : 7.003) - base) * across * depth
+  }
+  if (x > 19 && x < 30 && z > -30 && z < -18) {
+    const [u, v] = local(seligAxis, x, z)
+    const near = Math.max(
+      0,
+      Math.min(1, (3.22 - Math.abs(u - 15.775)) / 1.64, (v - 3.89) / 1.08, (10.32 - v) / 1.02),
+    )
+    base += (0.419 - 0.052 * Math.max(0, Math.min(1, (v - 7.273) / 1.96)) - base) * near
   }
   if (x > 36.6 && x < 42.02 && z >= -7.41 && z < -2.33) {
     const [u, v] = local(chapelAxis, x, z)
@@ -174,14 +230,28 @@ function approach(x, z, base, deck = true) {
       base = target + ((base - target) * delta) / 1.4
     }
   }
-  return inclineGrade(x, z, base)
+  return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {
   return stair(x, z) ?? approach(x, z, ground(x, z))
 }
 export function terrainBed(x, z) {
+  if (x >= -2.8 && x < 5.31 && z > 45.6 && z <= 50.16) return -4.686 - 0.45 * Math.max(0, z - 48.42)
+  if (x >= 5.31 && x < 8.973 && z > 45.6 && z <= 49.17) return -4.676 - 0.265 * Math.max(0, x - 7.36)
+  if (x > 20 && x < 29 && z > -29 && z < -20) {
+    const [u, v] = local(seligAxis, x, z)
+    if (u > 13.879 && u < 17.683 && v > 4.52 && v < 9.439)
+      return Math.min(0.322, -0.763 + Math.max(0, v - 7.096) * 0.423)
+  }
   if (x >= -9.85 && x <= -4.79 && Math.abs(z) >= 5 && Math.abs(z) < 21.04) return -0.16
   if (x >= -5 && x <= -1 && Math.abs(z) >= 5 && Math.abs(z) < 8) return 0.178
+  // The terrain mesh has half-metre cells, wider than an individual
+  // stair tread. Carry the apron level under the lowest nosing so the
+  // mesh cannot form sawteeth against the round riser.
+  if (x >= -1.09 && x < 9.5 && Math.abs(z) < 9.5) {
+    const radius = Math.hypot(x, z)
+    if (radius > 7.61 && radius < 9.11) return courtHeights[0] - 0.148
+  }
   const q = stair(x, z),
     base = approach(x, z, ground(x, z), false)
   return underWalk(x, z, q === null ? base : Math.min(base, q - 0.15))

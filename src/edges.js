@@ -1,11 +1,13 @@
-import { ground, random, roads, widths } from './campus.js'
+import { wallFaces } from './pine-walls.js'
+import { roughStone } from './stone.js'
+import { ground, roads, widths } from './campus.js'
 import { plazaPoint } from './landings.js'
 import { stations, slab } from './plaza-walk.js'
 import { wallsByStreet } from './grounds.js'
 
 export function streetEdges(art) {
   const { beam, poly, masonry } = art
-  const rng = random(420)
+  const stone = roughStone()
   function retaining(line, color, cap, style) {
     const v = (x, z, y) => [x, y, z]
     for (let i = 1; i < line.length; i++) {
@@ -24,26 +26,34 @@ export function streetEdges(art) {
       }
     }
   }
-  // Inclined stone edge on the high side of Pine Street. Follow the
-  // variations in both the road surface and the former hospital drive.
-  const face = []
-  for (let x = 39; x <= 99; x++) {
-    const z = 75.98 - 0.482 * x - (x < 53 ? 5.81 + (53 - x) * 0.044 : 5.47)
-    const h = Math.max(ground(x, z - 2.04), ground(x, z)) + 0.13
-    face.push([x, z, h])
-  }
-  retaining(face, '#a68d72', '#d5c4a9')
-  for (let i = 0; i < face.length - 1; i++) {
-    const [x, z, y] = face[i],
-      [x2, z2, y2] = face[i + 1]
-    for (let j = 1; j < 8; j++) {
-      const y0 = y - 0.274 * j
-      if (y0 < ground(x, z + 0.9) - 0.4) break
-      beam([x, y0, z + 0.012], [x2, y2 - j * 0.274, z2 + 0.012], 0.027, '#836d5b')
-      const k = 0.1 + rng() * 0.76
-      const pt = [x + k, y0 + (y2 - y) * k, z + (z2 - z) * k + 0.012]
-      beam(pt, [pt[0], pt[1] + 0.272, pt[2]], 0.027, '#84715f')
+  // Two distinct cuts visible from Pine Street. Both surfaces, their
+  // collision boxes and the painted verge use the same surveyed breaks.
+  for (const [k, line] of wallFaces.entries()) {
+    const mat = k ? stone : art.simple
+    const color = k ? '#c8b59e' : '#958a74'
+    const tex = (p, d = 0, high = 0) => [p[0] + 0.5 * d, p[2] + high, p[1] + 0.8660254 * d]
+    const lower = (p, d = 0) => tex(p, d, p[3] - p[2] - 0.36)
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1],
+        b = line[i]
+      poly([tex(a), tex(b), lower(b), lower(a)], color, mat)
+      poly([lower(a, -0.356), lower(b, -0.356), tex(b, -0.356), tex(a, -0.356)], color, mat)
+      poly(
+        [tex(a, -0.359, 0.056), tex(b, -0.359, 0.056), tex(b, 0.036, 0.056), tex(a, 0.036, 0.056)],
+        '#c9baa3',
+      )
+      poly(
+        [tex(a, 0.036, 0.056), tex(b, 0.036, 0.056), tex(b, 0.036, -0.049), tex(a, 0.036, -0.049)],
+        '#b9ae9d',
+      )
+      poly(
+        [tex(a, -0.356, 0.049), tex(b, -0.356, 0.049), tex(b, -1.055, -0.061), tex(a, -1.055, -0.061)],
+        k ? '#8b9858' : '#819950',
+      )
+      if (k) beam(tex(a, 0.182, a[3] - a[2] + 0.044), tex(b, 0.182, b[3] - b[2] + 0.044), 0.148, '#caac75')
     }
+    for (const p of [line[0], line.at(-1)])
+      poly([tex(p, 0, 0.054), tex(p, -0.356, 0.054), lower(p, -0.356), lower(p)], '#a49b8c')
   }
   // CIC planting pockets and the sloping return to the Whittington sidewalk.
   for (const [i, line] of wallsByStreet.entries())
@@ -111,6 +121,7 @@ export function streetEdges(art) {
             b = point((k + 1) / n)
           const t = i === 2 ? a[2] : a[0]
           if (
+            (i === 0 && sign === -1 && t > 28.9 && t < 96.8) ||
             Math.abs(a[0]) > 206 ||
             Math.abs(a[2]) > 142 ||
             gaps[i].some(([low, high]) => t > low && t < high) ||

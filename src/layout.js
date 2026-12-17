@@ -22,6 +22,19 @@ export const origin = { x: 0, z: 0, a: 0 }
 export const academicAxis = { x: 104, z: 51, a: 0.1165 }
 export const cicAxis = { x: 125, z: 88, a: 0.1165 }
 export const cabAxis = { x: 18, z: 29, a: Math.PI / 6 }
+// Pools of light visible on both long elevations in the two December
+// 2024 photographs. Fixture sizes, intensity and color are approximate.
+export const officeLights = [
+  [-7.833, 8.988, 7.45],
+  [0.267, 6.811, 7.376],
+  [7.771, 4.32, 7.211],
+  [12.899, 2.443, 6.62],
+  [-9.446, -5.248, 6.547],
+  [-1.794, -5.247, 6.537],
+  [5.647, -5.25, 6.562],
+  [12.915, 0.108, 6.553],
+].map(([u, v, y]) => [...world(cabAxis, u, v), y])
+officeLights.push([0.856, 46.147, 7.406], [7.841, 29.303, 6.467], [0.713, 29.315, 6.442])
 export const seligAxis = { x: 13.27, z: -37.48, a: -0.434 }
 export const chapelAxis = { x: 38.94, z: -24, a: 0.038 }
 export const pineAxis = { x: 61, z: 21, a: 0.477 }
@@ -58,9 +71,9 @@ export const blocks = {
 
   // The CAB steps back twice on Pine. The courtyard is a storey above the low approach.
   cabEnd: volume(origin, 'cabEnd', -0.16, 8.56, 29.67, 45.79, 201.7, 215.45),
-  cabA: volume(cabAxis, 'cab', -13.1, -2.13, -4.87, 8.65, 201.7, 214.88),
-  cabB: volume(cabAxis, 'cab', -2.15, 6.92, -4.92, 6.43, 201.7, 214.76),
-  cabC: volume(cabAxis, 'cab', 6.89, 12.54, -4.92, 3.83, 201.7, 214.54),
+  cabA: volume(cabAxis, 'cab', -13.1, -3.356, -4.87, 8.65, 201.7, 214.88),
+  cabB: volume(cabAxis, 'cab', -3.376, 5.748, -4.92, 6.43, 201.7, 214.76),
+  cabC: volume(cabAxis, 'cab', 5.728, 12.46, -4.92, 4.032, 201.7, 214.54),
 
   selig: volume(seligAxis, 'selig', -16.96, 16.96, -4.9, 5.01, 206.32, 216.04),
   chapel: volume(chapelAxis, 'chapel', -5.23, 5.48, -9.08, 11.48, 206.1, 213.54),
@@ -110,13 +123,18 @@ export const supports = [
   volume(academicAxis, 'column', 0.64, 1.53, 22.65, 23.8, 195.28, 199.2),
 ]
 export const projections = [
+  volume(origin, 'canopy', 0.764, 8.159, 45.766, 47.761, 204.269, 204.705),
+  volume(origin, 'canopy', 0.263, 5.689, 27.517, 29.672, 208.436, 208.916),
+  volume(seligAxis, 'canopy', -16.91, -13.17, 5.01, 7.148, 208.88, 209.24),
+  volume(seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
+  volume(chapelAxis, 'canopy', -1.65, 1.21, 16.59, 17.72, 209.07, 209.22),
   bridge,
   volume(academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
   volume(cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
   volume(origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
   volume(cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
   volume(legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
-  volume(legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.31, 199.02),
+  volume(legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.676, 199.02),
 ]
 export function segmentBox([x, z], [a, b], width, height, y = undefined) {
   return {

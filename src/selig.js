@@ -1,42 +1,6 @@
-import * as T from 'three'
-import { chapelFlight } from './landings.js'
+import { chapelFlight, seligSteps } from './landings.js'
 import { seligAxis, chapelAxis } from './layout.js'
-import { paint, stroke, circle } from './paint.js'
 import { frame, colors as C } from './construction.js'
-
-function tracery() {
-  return new T.MeshLambertMaterial({
-    map: paint(512, 512, (g) => {
-      g.translate(256, 256)
-      circle(g, 0, 0, 256, '#273334')
-      circle(g, 0, 0, 222, '#526055')
-      circle(g, 0, 0, 209, '#1e3033')
-      for (let j = 0; j < 12; j++) {
-        g.rotate(Math.PI / 6)
-        g.beginPath()
-        g.moveTo(0, -206)
-        g.bezierCurveTo(84, -159, 46, -86, 0, -40)
-        g.bezierCurveTo(-46, -86, -84, -159, 0, -206)
-        g.fillStyle = j % 2 ? '#253d47' : '#3c4640'
-        g.strokeStyle = '#998565'
-        g.lineWidth = 5
-        g.fill()
-        g.stroke()
-        stroke(
-          g,
-          [
-            [0, -54],
-            [0, -187],
-          ],
-          '#7d7563',
-          4,
-        )
-      }
-      circle(g, 0, 0, 41, '#a99568')
-      circle(g, 0, 0, 32, '#56666a')
-    }),
-  })
-}
 
 export function selig(art) {
   const F = frame(art, seligAxis),
@@ -54,30 +18,43 @@ export function selig(art) {
     const side = F.wall(s > 0 ? 'z+' : 'z-', s > 0 ? 5.01 : -4.9)
     for (const y of [209.53, 212.65]) side.panel(0, 34.06, y, y + 0.12, 0.087, pale)
     for (const t of [-15.21, 15.18]) {
-      side.panel(t, 2.38, 206.71, 215.73, 0.129, pale)
-      side.pane(t, 1.65, 206.84, 215.42, {
+      const sill = s < 0 ? 206.71 : t < 0 ? 209.31 : 208.247
+      side.panel(t, 2.38, sill, 215.73, 0.129, pale)
+      side.pane(t, 1.65, sill + 0.13, 215.42, {
         offset: 0.132,
         tint: '#374547',
         trim: C.graphite,
-        rows: 3,
-        rails: [207.85, 210.63, 213.81],
+        rows: s < 0 ? 3 : 2,
+        rails: [207.85, 210.63, 213.81].filter((y) => y > sill + 0.2),
       })
       side.panel(t, 1.8, 209.37, 209.85, 0.31, C.cap)
       side.panel(t, 1.8, 212.58, 213.01, 0.31, C.cap)
     }
-    for (const [index, t] of [-12.14, -9.1, -5.96, -2.85, 0.18, 3.27, 6.34, 9.45, 12.44].entries()) {
+    // Spacing of the window bays varies along the lawn elevation.
+    const bays =
+      s < 0
+        ? [-12.14, -9.1, -5.96, -2.85, 0.18, 3.27, 6.34, 9.45, 12.44]
+        : [-12.27, -9.19, -6.28, -3.47, -0.82, 1.958, 5.607, 8.95, 11.801]
+    for (const [index, t] of bays.entries()) {
       for (const y of [207.08, 210.28, 213.44]) {
         const tint = ['#393b36', '#545850', '#374042', '#48483f'][(index + Math.round(y)) % 4]
-        side.pane(t, 1.18, y, y + 1.57, {
-          rails: [y + 1.12],
-          trim: dark,
-          tint,
-          frame: 0.055,
-          reveal: 0.051,
-        })
+        side.pane(
+          t,
+          s > 0 && t < 10 && t > 0 ? 1.057 : 1.18,
+          y,
+          y + (s > 0 && y > 209 && t < 10 && t > 0 ? 1.387 : 1.57),
+          {
+            rails: [y + 1.12],
+            trim: dark,
+            tint,
+            frame: 0.055,
+            reveal: 0.051,
+          },
+        )
       }
     }
-    for (const t of [-16.76, -7.48, 1.55, 8.04, 16.74]) side.panel(t, 0.1, 206.58, 215.79, 0.15, '#817359')
+    for (const t of [-16.76, -7.48, 0.636, 7.69, 13.05, 16.74])
+      side.panel(t, 0.1, 206.58, 215.79, 0.15, '#817359')
     const hip = F.wall(s > 0 ? 'x+' : 'x-', s * 16.96)
     for (const t of [-3.09, 0, 3.09])
       for (const y of [207.06, 210.34, 213.42]) {
@@ -85,7 +62,52 @@ export function selig(art) {
       }
   }
   const front = F.wall('z+', 5.01)
-  front.letters(4.81, 6.27, 209.11, 0.57, 'HELEN SELIG HALL', '#4c463e', 0.126)
+  // The 2024 view across the clock tower resolves lettering between
+  // the two lower rows. Exact type and spacing are approximations.
+  front.letters(4.98, 7.699, 209.986, 0.807, 'HELEN SELIG HALL', '#9d8b72', 0.078)
+  front.letters(4.95, 7.699, 210.013, 0.807, 'HELEN SELIG HALL', '#544d42', 0.105)
+  front.panel(3.39, 0.983, 207.97, 208.536, 0.092, '#736956')
+  for (let k = 0; k < 7; k++)
+    front.panel(3.39, 0.94, 207.993 + k * 0.072, 208.024 + k * 0.072, 0.122, '#ac9d80')
+  // The two shallow canopies follow separate planes. The eastern one
+  // sits about 1.15 m lower over a recessed landing on the chapel side.
+  for (const [u, z, y, a, b, h] of [
+    [-15.12, 7.148, 206.53, -16.91, -13.17, 209.04],
+    [15.79, 7.118, 205.407, 14.004, 17.36, 207.84],
+  ]) {
+    front.door(u, 1.92, y, 2.235, 0.134, '#48443f')
+    front.panel(u, 2.12, y + 2.223, y + 2.32, 0.113, '#5f5749')
+    F.box(a, b, z - 0.087, z + 0.056, h - 0.144, h + 0.015, '#4b504f')
+    for (const t of [a + 0.112, b - 0.112]) {
+      F.bar([t, 5.16, h - 0.47], [t, z - 0.354, h - 0.092], 0.055, '#403f39')
+      F.bar([t, 5.04, h + 0.03], [t, z, h - 0.093], 0.074, '#414649')
+    }
+  }
+  // Cap the narrow cut in the half-metre terrain mesh at the masonry.
+  // Its grid is rotated relative to these walls.
+  for (const [a, b] of [
+    [13.236, 14.234],
+    [17.207, 18.294],
+  ]) {
+    F.box(a, b, 4.95, 9.393, 205.548, 206.381, '#cfc2ae')
+    F.box(a, b, 4.95, 7.306, 206.38, 206.428, '#d1c4ae')
+  }
+  F.box(13.92, 17.645, 9.221, 9.85, 205.92, 206.372, '#dbcfbb')
+  for (const [from, to, y] of seligSteps) {
+    F.box(14.285, 17.265, from, to, 205.025, 206 + y - 0.036, '#aa9477')
+    F.box(14.285, 17.265, from - 0.016, to, 206 + y - 0.036, 206 + y, '#e1d6c2')
+  }
+  for (const u of [14.077, 17.281]) {
+    F.box(u - 0.052, u + 0.052, 4.991, 7.125, 206.423, 206.552, buff, masonry)
+    F.box(u - 0.049, u + 0.049, 6.916, 7.048, 206.552, 207.763, '#46474a')
+  }
+  F.box(16.92, 17.353, 4.56, 5.136, 204.94, 206.55, buff, masonry)
+  for (const t of [14.304, 17.227]) {
+    F.box(t - 0.118, t + 0.118, 4.96, 9.18, 204.94, 206.49, buff, masonry)
+    F.box(t - 0.14, t + 0.14, 4.98, 9.218, 206.49, 206.555, '#dfd1b4')
+    F.bar([t, 5.22, 207.34], [t, 9.08, 207.34], 0.057, '#454c4d', 'cyl')
+    for (const v of [5.26, 6.99, 9.032]) F.bar([t, v, 206.54], [t, v, 207.34], 0.052, '#454c4d', 'cyl')
+  }
   for (const u of [-9.9, 9.51]) {
     F.face(
       [
@@ -179,8 +201,53 @@ export function selig(art) {
   }
   const rose = wall('z+', 15.39)
   rose.panel(0.07, 2.75, 211.81, 214.56, 0.082, pale, simple, 0.025, 'disk')
-  rose.panel(0.07, 2.37, 212, 214.37, 0.08, '#b5a588', simple, 0.101, 'disk')
-  rose.panel(0.07, 2.12, 212.13, 214.25, 0.08, '#fff', tracery(), 0.172, 'disk')
+  rose.panel(0.07, 2.565, 211.903, 214.468, 0.069, '#b5a588', simple, 0.094, 'disk')
+  rose.panel(0.07, 2.497, 211.937, 214.434, 0.07, '#d5c3a5', simple, 0.137, 'disk')
+  rose.panel(0.07, 1.985, 212.193, 214.178, 0.06, '#252a2a', simple, 0.192, 'disk')
+  rose.panel(0.07, 1.857, 212.257, 214.114, 0.069, '#293735', simple, 0.224, 'disk')
+  for (let k = 0; k < 24; k++) {
+    const angle = (k * Math.PI) / 12
+    const at = (r) => [0.07 + Math.cos(angle) * r, 15.573, 213.186 + Math.sin(angle) * r]
+    bar(at(1.023), at(1.237), 0.012, '#b19d7e')
+  }
+  // A later school photograph shows the restored patterned window.
+  // Approximate the radial lead and shield with our own geometry.
+  const glassPoint = (x, y, d = 0.304) => [0.07 + x, 15.39 + d, 213.186 + y]
+  const ring = (t, r, d) => glassPoint(Math.cos(t) * r, Math.sin(t) * r, d)
+  for (let k = 0; k < 24; k++) {
+    const a = (k * Math.PI) / 12,
+      b = a + Math.PI / 12
+    const inner = (r) => [ring(a, r), ring(b, r)]
+    const pane = (t) => ['#212f39', '#304548', '#314343', '#23343e'][t % 4]
+    face(
+      [ring(a, 0.887, 0.281), ring(b, 0.887, 0.281), ring(b, 0.681, 0.281), ring(a, 0.681, 0.281)],
+      pane(k),
+    )
+    face(
+      [glassPoint(0, 0, 0.286), ring(a, 0.646, 0.286), ring(b, 0.646, 0.286)],
+      k === 0 || k === 11 || k === 12 || k === 23 ? '#665332' : '#303c39',
+    )
+    bar(...inner(0.668), 0.032, '#9b9b8d')
+    bar(...inner(0.909), 0.043, '#1d2628')
+    if (k % 2 === 0) bar(ring(a, 0.655), ring(a, 0.91), 0.033, '#777873')
+  }
+  for (const sign of [-1, 1]) {
+    const rim = [
+      [0, 0.511],
+      [0.18, 0.374],
+      [0.416, 0.339],
+      [0.374, 0.012],
+      [0.327, -0.137],
+      [0.203, -0.316],
+      [0, -0.47],
+    ]
+    const at = ([u, v]) => glassPoint(sign * u, v, 0.334)
+    for (let i = 1; i < rim.length; i++) bar(at(rim[i - 1]), at(rim[i]), 0.06, '#c1bfa7')
+    bar(at([0, 0.02]), at([0.284, -0.211]), 0.043, '#c1bfa7')
+    bar(at([0.387, 0]), at([0.9, 0]), 0.034, '#888878')
+    for (const y of [-1, 1]) bar(at([0.291, 0.235 * y]), at([0.487, 0.426 * y]), 0.022, '#848377')
+  }
+  bar(glassPoint(0, 0.51, 0.334), glassPoint(0, 0.02, 0.334), 0.044, '#c7c5b2')
   for (const s of [-1, 1]) {
     const side = wall(s > 0 ? 'x+' : 'x-', s > 0 ? 5.48 : -5.23)
     for (const v of [-7.36, -3.01, 1.37, 5.78, 9.26]) {
@@ -195,13 +262,28 @@ export function selig(art) {
     side.panel(0.97, 20.67, 213.18, 213.48, 0.31, '#b1a186')
   }
   const lobby = wall('z+', 16.59)
-  for (const t of [-7.51, -5.49, 7.14])
-    lobby.pane(t, 1.27, 207.57, 209.06, { trim: '#897c67', tint: '#58615b' })
+  lobby.panel(0, 18.47, 205.63, 206.214, 0.142, '#d6d0c1')
+  lobby.panel(0, 18.53, 209.51, 209.717, 0.217, '#574d41')
+  for (const t of [-7.614, -5.415, 7.14]) {
+    lobby.panel(t, 1.639, 207.383, 209.032, 0.137, pale)
+    for (const d of [-1, 1])
+      for (const y of [207.524, 208.15, 208.777])
+        lobby.panel(t + d * 0.806, 0.318, y, y + 0.251, 0.152, '#e6d6bf')
+    lobby.pane(t, 1.224, 207.453, 208.895, {
+      trim: '#403a37',
+      tint: '#3e504a',
+      columns: 2,
+      rows: 3,
+      offset: 0.12,
+      frame: 0.042,
+    })
+  }
+  for (const t of [-8.893, 8.97]) lobby.panel(t, 0.109, 206.196, 209.674, 0.194, '#473e35')
   for (const [a, b, y, width] of chapelFlight) {
     box(-0.21 - width, -0.21 + width, a, b, 205.74, 206 + y - 0.028, '#b4a993')
     box(-0.21 - width, -0.21 + width, a, b + 0.016, 206 + y - 0.028, 206 + y, '#e4d9c6')
   }
-  // A single dark door and canopy under the rose window.
+  // A single dark door and canopy under the round window.
   lobby.panel(-0.21, 1.42, 206.46, 208.84, 0.11, '#483625')
   lobby.panel(-0.21, 1.2, 206.52, 208.72, 0.116, '#584132')
   for (let j = 0; j < 4; j++)

@@ -60,31 +60,41 @@ export function meadow(scene, canvas, low) {
       )
     )
       continue
-    const base = ground(x, z) - 0.025
-    green.setHSL(0.205 + rnd() * 0.035, 0.34 + rnd() * 0.17, 0.36 + rnd() * 0.21, T.SRGBColorSpace)
+    const base = ground(x, z) - 0.017
+    green.setHSL(0.193 + rnd() * 0.035, 0.302 + rnd() * 0.14, 0.39 + rnd() * 0.124, T.SRGBColorSpace)
     const { r, g, b } = green
     for (let k = -1; k <= 1; k++) {
-      const offset = k * 0.051,
-        len = 0.058 + rnd() * 0.065
+      const offset = k * 0.031,
+        len = 0.034 + rnd() * 0.042
       pos.push(
-        x + offset - 0.019,
+        x + offset - 0.01,
         base,
         z,
-        x + offset + 0.019,
+        x + offset + 0.01,
         base,
-        z + 0.044,
-        x + offset * 1.48 + 0.022,
+        z + 0.019,
+        x + offset * 1.286 + 0.017,
         base + len,
         z + 0.035,
       )
-      values.push(r * 0.63, g * 0.68, b * 0.56, r * 0.63, g * 0.68, b * 0.56, r * 1.36, g * 1.32, b * 1.08)
+      values.push(r * 0.82, g * 0.85, b * 0.76, r * 0.82, g * 0.85, b * 0.76, r * 1.24, g * 1.22, b * 1.084)
     }
   }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(values, 3))
-  geo.computeVertexNormals()
+  // Each tiny cluster borrows the lawn's dominant normal. This keeps
+  // the two sides of a blade from flashing black as the camera turns.
+  const normals = new Float32Array(pos.length)
+  for (let i = 1; i < normals.length; i += 3) normals[i] = 1
+  geo.setAttribute('normal', new T.BufferAttribute(normals, 3))
   const grass = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+  grass.material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      '#include <normal_fragment_begin>\n normal*=gl_FrontFacing?1.:-1.;',
+    )
+  }
   grass.receiveShadow = true
   scene.add(grass)
 }

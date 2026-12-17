@@ -1,17 +1,17 @@
 roof_group,stations,accepted,median_signed_m,median_absolute_m,p90_absolute_m,within_0.25_m_pct,within_1_m_pct
 Former Cedar Wing,129,118,0.017,0.085,0.299,85.6,97.5
+Helen Selig Hall,105,86,-0.104,0.122,0.331,81.4,100.0
 Selig link,6,5,-0.017,0.203,0.648,60.0,100.0
 Selig Auditorium,43,43,-0.035,0.072,0.211,93.0,100.0
 Auditorium entry,36,35,0.034,0.069,0.804,88.6,88.6
-Helen Selig Hall,84,83,-0.094,0.107,0.303,84.3,100.0
-Student Center,348,334,-0.094,0.101,0.227,92.5,100.0
 Upper lounge,52,52,-0.019,0.093,0.202,96.2,100.0
+Student Center,348,334,-0.094,0.101,0.227,92.5,100.0
 Student Center tower,40,28,-0.093,0.093,0.170,100.0,100.0
-Campus Administration,109,107,-0.065,0.075,0.234,89.7,97.2
-Former Pine Wing,124,122,0.029,0.108,0.227,92.6,100.0
-Former St. Joseph’s,358,314,-0.027,0.082,0.268,88.9,99.4
-Former connector,48,48,-0.122,0.190,0.344,72.9,93.8
+Campus Administration,108,105,-0.075,0.090,0.227,90.5,97.1
+Former Pine Wing,124,122,0.024,0.105,0.227,92.6,100.0
+Former St. Joseph’s,358,313,-0.029,0.072,0.227,93.0,99.4
+Former connector,48,48,-0.121,0.191,0.344,72.9,93.8
 Academic Building,132,130,0.004,0.088,0.185,92.3,100.0
 Academic canopy,28,26,-0.002,0.083,1.950,84.6,84.6
 Creativity & Innovation,139,139,-0.052,0.071,0.181,95.7,100.0
-All outlines,1676,1584,-0.048,0.091,0.245,90.3,98.8
+All outlines,1696,1584,-0.050,0.090,0.237,91.0,98.8

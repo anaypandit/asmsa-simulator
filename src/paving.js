@@ -1,6 +1,19 @@
+import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
 import * as T from 'three'
-import { TAU, random, trees, cars, paths, roads, crossings, widths, lots, buildings } from './campus.js'
+import {
+  TAU,
+  random,
+  trees,
+  cars,
+  tables,
+  paths,
+  roads,
+  crossings,
+  widths,
+  lots,
+  buildings,
+} from './campus.js'
 import { halfWidth, halfDepth } from './elevation.js'
 import { plazaPoint, terrainBed } from './landings.js'
 import { cicAxis } from './layout.js'
@@ -89,6 +102,7 @@ export function paving(g, diagram = false) {
       g.restore()
     }
   }
+  for (const [x, z, a] of tables) if (x > 0) plot(g, x, z, a, 2.39, 2.327, concrete)
   for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
   if (!diagram) {
     g.save()
@@ -146,6 +160,8 @@ export function paving(g, diagram = false) {
   for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
   for (const [i, line] of roads.entries()) stroke(g, line, asphalt, widths[i])
   area(g, channel, asphalt)
+  area(g, gutter, asphalt)
+  for (const lawn of [bankGrass, verge]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
   if (!diagram) {
     for (const [i, line] of roads.entries()) {
       g.save()

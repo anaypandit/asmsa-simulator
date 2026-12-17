@@ -1,4 +1,26 @@
-import { dist, move } from './campus.js'
+import { dist, move, surface } from './campus.js'
+import { projections, inside } from './layout.js'
+
+// Reserve the avatar's full height including a cap and the running stride.
+// Measure clearance vertically from the same slab used for the walk.
+export const headroom = 2.12
+export function ceiling(x, z) {
+  let h = Infinity
+  for (const b of projections) if (b.y < h && inside(b, x, z, 0.325)) h = b.y
+  return h
+}
+// Integrate in world space. A jump off the steps follows an arc even
+// when the ground drops away. Never carry upward speed through a soffit.
+export function gravity(p, dt, fromX = p.x, fromZ = p.z) {
+  if (!p.jump && !p.vy) return
+  const y = surface(fromX, fromZ) + p.jump + dt * (p.vy - 8 * dt)
+  p.vy -= 16 * dt
+  const top = ceiling(p.x, p.z) - headroom
+  if (y >= top) p.vy = Math.min(0, p.vy)
+  p.jump = Math.max(0, Math.min(y, top) - surface(p.x, p.z))
+  if (!p.jump) p.vy = 0
+}
+
 export function turn(from, to, rate, dt) {
   const d = to - from
   return from + Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-rate * dt))

@@ -275,7 +275,9 @@ export function createView(canvas, opts, prepare = null) {
       const yaw = p.yaw,
         angle = p.pitch
       cameraY =
-        Math.abs(y - cameraY) > 1 || opts.reduced ? y : cameraY + (y - cameraY) * (1 - Math.exp(-dt * 20))
+        Math.abs(y - cameraY) > 1 || opts.reduced || p.jump > 0
+          ? y
+          : cameraY + (y - cameraY) * (1 - Math.exp(-dt * 20))
       if (firstPerson) {
         camera.position.set(x, cameraY + 1.62 + p.jump, z)
         camera.rotation.set(-angle + 0.095, yaw + PI, 0, 'YXZ')

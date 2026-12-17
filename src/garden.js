@@ -120,8 +120,8 @@ export function garden(art, low) {
     }
   }
   for (let j = 0; j < 12; j++) {
-    const [x, z] = world(cabAxis, -8.6 + j * 1.21, -6.97)
-    bush(x, z, 0.37 + rnd() * 0.38)
+    const [x, z] = world(cabAxis, -10.453 + j * 1.271, -7.736)
+    bush(x, z, 0.199 + rnd() * 0.224)
   }
   for (let j = 0; j < 42; j++) {
     const [x, z] = world(cabAxis, 13.62 + rnd() * 1.21, -4.38 + rnd() * 9.16)

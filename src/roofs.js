@@ -104,9 +104,43 @@ roof(
   0.19,
 )
 
+// Lower and lawn-side lobby canopies slope gently away from the doors.
+roof(
+  office,
+  origin,
+  rect(0.764, 8.159, 45.783, 47.761),
+  (x, z) => 207.27747 + 0.006892 * x - 0.05815 * z,
+  'metal',
+  0.198,
+)
+roof(
+  office,
+  origin,
+  rect(0.263, 5.689, 27.517, 29.672),
+  (x, z) => 206.428 + 0.001424 * x + 0.082716 * z,
+  'metal',
+  0.189,
+)
+
 // The stepped hip on Selig Hall is separate from the two steep gables
 // of the chapel. Exposed edges on these roofs have a pale stone trim.
 const selig = 'Helen Selig Hall'
+roof(
+  selig,
+  seligAxis,
+  rect(-16.91, -13.17, 5.01, 7.148),
+  (u, v) => 209.60065 + 0.00039 * u - 0.07865 * v,
+  'metal',
+  0.158,
+)
+roof(
+  selig,
+  seligAxis,
+  rect(14.004, 17.36, 5.01, 7.118),
+  (u, v) => 208.4663 + 0.00092 * u - 0.087779 * v,
+  'metal',
+  0.157,
+)
 const ridgeA = -12.04,
   ridgeB = 12.16
 for (const d of [-1, 1]) {
@@ -197,8 +231,15 @@ roof(
 const academics = 'Academic Building'
 roof(academics, academicAxis, rect(-23.35, 1.69, -7.82, 13.1), 216.724, 'flat', 0.19)
 roof(academics, academicAxis, rect(0.69, 25.46, -12.72, 8.25), 216.715, 'flat', 0.19)
-roof('Academic penthouse', academicAxis, rect(-4.41, 1.12, -4.12, 2.03), 220.02, 'flat', 0.21)
-roof('Academic penthouse', academicAxis, rect(2.71, 8.89, -4.12, 2.03), 220.23, 'flat', 0.21)
+roof(
+  'Academic penthouse',
+  academicAxis,
+  rect(-4.51, 1.56, -4.2, 2.11),
+  (u, v) => 220.002 - 0.009 * u - 0.004 * v,
+  'flat',
+  0.21,
+)
+roof('Academic penthouse', academicAxis, rect(2.96, 9.04, -4.2, 2.11), 220.245, 'flat', 0.21)
 roof(
   'Academic canopy',
   academicAxis,
@@ -251,15 +292,64 @@ for (const [a, b, c, d] of [
 }
 roof(old, legacyAxis, rect(-7.31, 6.06, -46.82, -34.51), 219.921, 'tar', 0.19)
 roof(old, legacyAxis, rect(-7.06, 5.21, 37.61, 45.96), 219.907, 'tar', 0.19)
-roof(old, legacyAxis, rect(-5.98, 1.82, 45.17, 48.94), 224.48, 'tar', 0.19)
+roof(
+  old,
+  legacyAxis,
+  rect(-5.89, 1.98, 45.28, 49.04),
+  (u, v) => 222.578 - 0.0012 * u + 0.0403 * v,
+  'tar',
+  0.19,
+)
 roof(old, legacyAxis, rect(-6.41, 1.83, 15.71, 19.33), 224.71, 'tar', 0.19)
-roof(old, legacyAxis, rect(-27.62, -6.45, -15.95, -7.84), 216.57, 'flat', 0.22)
-roof(old, legacyAxis, rect(-24.91, -11.67, -7.84, 6.77), 218.054, 'flat', 0.22)
+roof(
+  old,
+  legacyAxis,
+  rect(-27.62, -6.45, -16.04, -7.84),
+  (u, v) => 216.48 - 0.0007 * u - 0.0066 * v,
+  'flat',
+  0.22,
+)
+roof(
+  old,
+  legacyAxis,
+  rect(-24.96, -11.67, -7.84, 6.77),
+  (u, v) => 218.04 - 0.0014 * u + 0.0125 * v,
+  'flat',
+  0.22,
+)
 roof(old, legacyAxis, rect(-36.91, -24.91, -8.21, 6.52), 213.74, 'flat', 0.19)
-roof(old, legacyAxis, rect(-37.14, -27.44, 6.52, 36.33), (u) => 210.152 + (u + 34.2) * 0.025, 'tar', 0.2)
-roof(old, legacyAxis, rect(-13.86, -7.46, -16.23, -8.24), 224.13, 'tar', 0.2)
-roof(old, legacyAxis, rect(-7.46, -1.06, -8.22, -1.64), 224.14, 'tar', 0.2)
-roof(old, legacyAxis, rect(-11.68, -5.64, 2.09, 6.55), 223.68, 'tar', 0.21)
+roof(
+  old,
+  legacyAxis,
+  rect(-37.14, -27.44, 6.52, 36.33),
+  (u, v) => 211.294 + 0.0332 * u + 0.0009 * v,
+  'tar',
+  0.2,
+)
+roof(
+  old,
+  legacyAxis,
+  rect(-13.98, -6.96, -16.27, -8.52),
+  (u, v) => 224.112 + 0.0071 * u - 0.0057 * v,
+  'tar',
+  0.2,
+)
+roof(
+  old,
+  legacyAxis,
+  rect(-7.51, -1.02, -7.36, -1.77),
+  (u, v) => 224.077 + 0.0039 * u - 0.0322 * v,
+  'tar',
+  0.2,
+)
+roof(
+  old,
+  legacyAxis,
+  rect(-11.76, -5.61, 2.08, 6.66),
+  (u, v) => 223.426 - 0.0324 * u - 0.0015 * v,
+  'tar',
+  0.21,
+)
 roof(old, legacyAxis, rect(6.39, 8.91, -4.6, 2.73), 200.498, 'stone', 0.24)
 roof(old, legacyAxis, rect(8.73, 12.51, -4.47, 2.96), 199.021, 'flat', 0.21)
 roof(
@@ -282,9 +372,16 @@ for (const v of [-7.96, 2.19]) {
 }
 
 roof(old, legacyAxis, rect(-11.68, -6.41, -8.28, 2.1), 220.62, 'tar', 0.2)
-roof(old, legacyAxis, rect(-11.06, -8.02, -2.28, 2.12), 223.15, 'tar', 0.19)
+roof(old, legacyAxis, rect(-11.06, -8.4, -2.28, 1.75), 223.15, 'tar', 0.19)
 roof(old, legacyAxis, rect(-1.27, 1.3, -43.03, -35.21), 222.3, 'tar', 0.18)
-roof(old, legacyAxis, rect(-30.78, -27.5, 6.51, 33.8), 212.83, 'flat', 0.23)
+roof(
+  old,
+  legacyAxis,
+  rect(-30.86, -27.69, 6.51, 33.8),
+  (u, v) => 213.639 + 0.0283 * u + 0.0008 * v,
+  'flat',
+  0.23,
+)
 roof(old, legacyAxis, rect(-35.25, -29.95, -5.05, -1.15), 217.94, 'flat', 0.21)
 roof(old, legacyAxis, rect(-35.25, -29.95, 0.49, 4.29), 217.94, 'flat', 0.21)
 roof(old, legacyAxis, rect(-33.95, -25.1, 4.59, 6.03), 215.23, 'flat', 1.56)
@@ -306,8 +403,10 @@ rim(academics, academicAxis, -23.37, 1.69, -7.89, 13.11, 217.21, 0.56, 0.46, 'ca
 rim(academics, academicAxis, 0.69, 25.45, -12.73, 8.27, 217.21, 0.57, 0.45, 'cap', 'nse')
 roof(academics, academicAxis, rect(0.62, 1.17, -12.46, -7.76), 217.37, 'cap', 0.81)
 roof(academics, academicAxis, rect(1.14, 1.68, 8.17, 12.93), 217.39, 'cap', 0.82)
-rim('Academic penthouse', academicAxis, -4.41, 1.12, -4.12, 2.05, 220.51, 0.54, 0.39)
-rim('Academic penthouse', academicAxis, 2.71, 8.89, -4.12, 2.05, 220.54, 0.42, 0.65)
+rim('Academic penthouse', academicAxis, -4.51, 1.56, -4.2, 2.11, 220.47, 0.58, 0.44, 'cap', 'nsw')
+rim('Academic penthouse', academicAxis, 2.96, 9.04, -4.2, 2.11, 220.51, 0.42, 0.74, 'cap', 'nse')
+roof('Academic penthouse', academicAxis, rect(7.98, 8.42, -3.5, 1.43), 220.5, 'cap', 0.44)
+roof('Academic penthouse', academicAxis, rect(3.11, 8.03, 0.65, 1.4), 220.461, 'cap', 0.35)
 rim('Academic canopy', academicAxis, -7.2, 1.76, 12.54, 23.92, 204.28, 0.54, 0.47, 'cap', 'swe')
 rim(wing, pineAxis, -15.35, 22.22, -9.62, 8.02, 220.53, 0.82, 0.33, 'cap', 'nse')
 rim(wing, pineAxis, -21.9, -17.89, -0.3, 7.81, 222.95, 0.72, 0.39)
@@ -332,12 +431,12 @@ for (const [v1, v2] of [
   [-3.35, 2.19],
   [6.8, 22.98],
 ]) {
-  const front = v1 === -3.35 ? 6.89 : 6.18
-  roof(old, legacyAxis, rect(front - 0.58, front, v1, v2), v1 === -3.35 ? 221.8 : 221.1, 'stone', 1.23)
+  const front = v1 === -3.35 ? 6.57 : 6.18
+  roof(old, legacyAxis, rect(front - 0.58, front, v1, v2), v1 === -3.35 ? 221.958 : 221.151, 'stone', 1.23)
 }
 roof(old, legacyAxis, rect(-5.58, -5.02, 33.05, 37.61), 221.2, 'stone', 0.84)
 roof(old, legacyAxis, rect(4.71, 5.2, 33.05, 37.61), 221.27, 'stone', 0.84)
-roof(old, legacyAxis, rect(5.58, 6.9, -8.03, 6.94), 220.7, 'tar', 0.19)
+roof(old, legacyAxis, rect(5.58, 6.57, -8.03, 6.94), 220.7, 'tar', 0.19)
 
 // Multi-level service roofs. Keep the lower, wider flashing distinct
 // from the pairs of raised units resolved in the scan.
@@ -345,13 +444,33 @@ roof(old, legacyAxis, rect(-36.95, -36.45, -7.84, 6.58), 214.61, 'stone', 0.98)
 roof(old, legacyAxis, rect(-36.45, -25.06, 6.04, 6.57), 214.63, 'stone', 1.03)
 roof(old, legacyAxis, rect(-26.82, -24.89, -1.68, 1.08), 216.39, 'flat', 2.72)
 roof(old, legacyAxis, rect(-37.14, -30.7, 25.89, 26.36), 210.54, 'stone', 0.57)
-roof(old, legacyAxis, rect(-27.63, -27.1, 6.63, 33.08), 210.79, 'stone', 0.84)
+roof(old, legacyAxis, rect(-27.73, -27.34, 6.63, 32.86), 210.79, 'stone', 0.84)
 for (const v of [-11.98, -4.75]) {
   roof(cedar, cedarAxis, rect(1.17, 7.71, v, v + 0.82), 215.36, 'cap', 1.24)
 }
 roof(cedar, cedarAxis, rect(1.21, 2, -11.3, -4.4), 215.34, 'cap', 1.24)
-roof(cedar, cedarAxis, rect(4.11, 4.94, -11.3, -4.4), 215.33, 'cap', 1.24)
+roof(cedar, cedarAxis, rect(5.13, 5.59, -11.3, -4.4), 215.33, 'cap', 1.24)
+// The larger rooftop units have a higher strip along one long side.
+for (const u of [1.31, 5.28]) {
+  roof(cedar, cedarAxis, rect(u, u + 3.39, -9.965, -5.97), 217.913, 'metal', 0.28)
+  roof(cedar, cedarAxis, rect(u + 2.55, u + 3.39, -9.965, -5.97), 218.315, 'cap', 0.65)
+}
+roof(cedar, cedarAxis, rect(-1.88, -0.41, -15.47, -13.76), 215.085, 'cap', 1.02)
+roof(cedar, cedarAxis, rect(-5.85, -5.01, -2.71, -1.77), 214.912, 'cap', 0.87)
 roof(cedar, cedarAxis, rect(-11.42, 12.7, 0.86, 1.53), 217.82, 'cap', 3.75)
 roof(old, legacyAxis, rect(-24.91, -11.71, 6.21, 6.77), 218.29, 'cap', 0.41)
-roof(old, legacyAxis, rect(-13.86, -7.46, -16.23, -15.68), 224.4, 'cap', 0.48)
+roof(old, legacyAxis, rect(-27.58, -13.96, -16.06, -15.59), 216.975, 'cap', 0.55)
+roof(old, legacyAxis, rect(-27.67, -27.25, -15.66, -8.17), 216.952, 'cap', 0.55)
+roof(old, legacyAxis, rect(-26.44, -25.23, -14.06, -12.62), 217.424, 'cap', 0.93)
+roof(old, legacyAxis, rect(-18.52, -17.13, -10.68, -9.09), 217.55, 'cap', 1.1)
+roof(old, legacyAxis, rect(-36.04, -34.49, 27.65, 29.57), 210.96, 'flat', 0.89)
+roof(old, legacyAxis, rect(-35.19, -30.05, -1.57, -1.1), 218.21, 'cap', 0.39)
+roof(old, legacyAxis, rect(-35.19, -30.05, 3.85, 4.35), 218.22, 'cap', 0.39)
+// Short parapets and changes in fall around the tall service volumes.
+rim(old, legacyAxis, -13.98, -6.96, -16.27, -8.52, 224.416, 0.43, 0.599, 'cap')
+rim(old, legacyAxis, -7.51, -1.02, -7.36, -1.77, 224.467, 0.51, 0.484, 'cap', 'nwe')
+rim(old, legacyAxis, -11.76, -5.61, 2.08, 6.66, 223.951, 0.44, 0.425, 'cap', 'nsw')
+rim(old, legacyAxis, -5.89, 1.98, 45.28, 49.04, 224.843, 0.71, 0.48, 'cap', 'swe')
+roof(old, legacyAxis, rect(-2.18, 1.18, 43.99, 45.33), 221.66, 'tar', 1.85)
+roof(old, legacyAxis, rect(-7.32, -6.56, -15.93, -8.5), 221.027, 'stone', 4.65)
 roof(old, chapelAxis, rect(15.73, 18.15, -10.77, -8.54), 225.03, 'tar', 0.21)

@@ -75,6 +75,8 @@ export function glazing(env, closed = false) {
       float tower=step(-10.,exteriorPoint.x)*step(exteriorPoint.x,3.)*step(abs(exteriorPoint.z),6.);
       float plaza=step(111.,exteriorPoint.x)*step(61.,exteriorPoint.z);
       cool=mix(mix(cool,.04,plaza),.97,tower);
+      float office=step(-.76,exteriorPoint.x)*step(exteriorPoint.x,34.)*step(13.65,exteriorPoint.z)*step(exteriorPoint.z,46.9);
+      cool=mix(cool,.37+.17*paneSeed,office);
       vec3 tone=mix(vec3(1.21,.69,.233),vec3(1.,1.027,.88),cool);
       float back=3.91+paneSeed*.65;
       vec2 hit=at+dir*back;
@@ -100,6 +102,13 @@ export function glazing(env, closed = false) {
       float louver=.88+.09*sin(at.y*74.);
       value=mix(value,.66*louver,closedShade);
       hot*=1.-closedShade;
+      // The CAB has brightly lit floor-to-ceiling windows. Suggest
+      // low partitions in those bays with a view-dependent silhouette.
+      float section=fract((x+.87*paneSeed)*.464);
+      float detail=(1.-smoothstep(.212,.265,abs(section-.5)))*smoothstep(.47,.53,hit.y)*(1.-smoothstep(.959,1.062,hit.y));
+      float screen=mix(.09,.47,step(.44,paneSeed))*(1.-ceiling)*large;
+      value=mix(value,(value*1.6+.235+.065*on)*(1.-detail*screen),office);
+      activeLight=mix(activeLight,1.,office);
       vec3 glow=tone*(value+hot)*(.62+.57*on)*activeLight;
       float power=mix(.065,1.23,atNight);
       vec3 transmit=daylight*mix(.64,.38,atNight)+glow*power;

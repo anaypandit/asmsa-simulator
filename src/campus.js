@@ -1,3 +1,4 @@
+import { pineBarriers } from './pine-walls.js'
 import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
 import { gardenBlocks } from './garden-walls.js'
@@ -178,7 +179,9 @@ for (const [x, z, h, r] of canopy) {
 }
 const rng = random(562)
 export const tables = [
-  ...[-7.5, -3.46, 3.65, 7.82].map((t) => [...world(seligAxis, t, 9.28), seligAxis.a]),
+  // Movable furniture. Approximate positions by the four pale pads
+  // between the Selig wall and the curved walk.
+  ...[-8.25, -4.45, 7.06, 10.99].map((t) => [...world(seligAxis, t, 7.102), seligAxis.a]),
   // Low clusters sit on the grass side of the lounge walk in the scan.
   [-44.55, -3.98, 0.072],
   [-44.51, 0.87, -0.134],
@@ -225,6 +228,13 @@ export const bins = [
   [106.42, 66.76],
 ]
 export const props = [
+  { x: 7.147, z: 50.084, a: -0.054, w: 4.258, d: 2.322, h: 1.011, y: -5.412 },
+  ...[-2.479, 4.916].map((x) => ({ x, z: 49.302, w: 0.072, d: 1.576, a: 0, y: -5.274, h: 1.753 })),
+  ...[14.304, 17.227].map((t) => volume(seligAxis, 'wall', t - 0.12, t + 0.12, 4.96, 9.18, 204.94, 207.34)),
+  ...[14.077, 17.281].map((t) =>
+    volume(seligAxis, 'wall', t - 0.052, t + 0.052, 4.96, 7.157, 206.412, 207.784),
+  ),
+  volume(seligAxis, 'return', 16.92, 17.353, 4.56, 5.136, 204.94, 206.64),
   ...[-1.51, 1.09].map((t) =>
     volume(chapelAxis, 'post', t - 0.053, t + 0.053, 17.46, 17.58, 206.4, 209.19),
   ),
@@ -244,6 +254,7 @@ export const props = [
   ...supports,
   ...porchColumns,
   ...edgeWalls,
+  ...pineBarriers,
   ...wallsByStreet.flatMap((line, j) =>
     line
       .slice(1)
@@ -255,8 +266,8 @@ export const props = [
   ...stairBlocks,
   ...gardenBlocks,
   ...rampBarriers,
-  volume(cabAxis, 'stair', 12.5, 14.57, -4.91, 4.95, 205.45, 210.46),
-  volume(cabAxis, 'screen', -8.86, 5.76, -6.45, -4.9, 205.68, 207.21),
+  volume(cabAxis, 'stair', 12.442, 14.264, -5.32, 3.94, 205.45, 211.09),
+  volume(cabAxis, 'screen', -10.866, 4.164, -7.606, -4.9, 205.402, 207.52),
   cicSign,
   cicReturn,
   volume(cicAxis, 'return', 17.12, 19.59, -10.63, -9.76, 192.15, 195.04),
@@ -330,7 +341,9 @@ for (let r = 0; r < rows; r++)
     const terrace = x >= -9.97 && x <= -1.1 && Math.abs(z) >= 4.9 && Math.abs(z) <= 21.24
     const onRamp =
       x >= -30 && x <= -9.5 && z >= -47.6 && z <= -25.46 && (z >= -32.23 || (x >= -18.69 && x <= -15.34))
-    if (!terrace && !onRamp && grade > 0.63) steep[r * cols + i] = 1
+    // Both edges of the Selig entrance cut have collision walls too.
+    const sunkenLanding = x > 21.1 && x < 27.81 && z > -28.1 && z < -20.65
+    if (!terrace && !onRamp && !sunkenLanding && grade > 0.63) steep[r * cols + i] = 1
   }
 export function steepGround(x, z) {
   const a = Math.round((x - bounds[0]) * 2),

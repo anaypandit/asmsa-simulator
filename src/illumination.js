@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { shadeVolume, ambientShader } from './occlusion.js'
 import { surface as ground, lamps } from './campus.js'
-import { world, cabAxis, cicAxis } from './layout.js'
+import { world, cabAxis, cicAxis, officeLights } from './layout.js'
 import { paint } from './paint.js'
 import { cicSign } from './landings.js'
 
@@ -57,10 +57,13 @@ function nightMap() {
   for (const u of [-12.6, -7.1, -2.6, 2.5, 7.8, 12.4]) {
     for (const side of [-1, 1]) {
       const [x, z] = world(cabAxis, u, side * 6.06)
-      fixture(x, z, 7.36, 6.65, 1.51)
+      fixture(x, z, 7.36, 6.65, 0.819)
       fixture(x, z, ground(x, z) + 1.63, 7.42, 0.63)
     }
   }
+  for (const [x, z, y] of officeLights) fixture(x, z, y, 3.376, 1.947)
+  for (const x of [1.25, 4.39, 7.2]) fixture(x, 46.93, -1.825, 5.16, 1.113)
+  for (const x of [1.02, 4.191]) fixture(x, 28.092, 1.997, 4.575, 1.003)
   for (const [x, z] of [
     [2.8, 36.6],
     [2.28, 42.3],
@@ -130,6 +133,27 @@ export function evening(scene, compact) {
     flare.scale.setScalar(compact ? 3.18 : 5.37)
     lights.add(flare)
   }
+  const white = luminous.clone()
+  white.map = paint(128, 128, (g, w) => {
+    const gradient = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+    for (const [t, c] of [
+      [0, '#fffefdff'],
+      [0.072, '#eff6ffef'],
+      [0.173, '#dfe8ff89'],
+      [0.373, '#cadfff31'],
+      [0.75, '#bbddff0c'],
+      [1, '#d4f3ff00'],
+    ])
+      gradient.addColorStop(t, c)
+    g.fillStyle = gradient
+    g.fillRect(0, 0, w, w)
+  })
+  for (const [x, z, y] of officeLights) {
+    const flare = new T.Sprite(white)
+    flare.position.set(x, y - 0.078, z)
+    flare.scale.setScalar(4.92)
+    lights.add(flare)
+  }
   const seen = new Set()
   scene.traverse((o) => {
     const m = o.material
@@ -187,6 +211,7 @@ export function evening(scene, compact) {
   return (value) => {
     if (value > 0.001 && !field.value) field.value = nightMap()
     strength.value = value
+    white.opacity = value
     luminous.opacity = value
     lights.visible = value > 0.001
   }

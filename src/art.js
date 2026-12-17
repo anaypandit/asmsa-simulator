@@ -8,19 +8,26 @@ export { terrain } from './paving.js'
 
 // Texture coordinates come from the building frame in metres. The running
 // bond stays aligned across adjacent walls and around window recesses.
-function brickTexture(rnd) {
+function brickTexture(rnd, varied = false) {
   const tex = paint(768, 768, (g, w) => {
-    g.fillStyle = '#cdc9bf'
+    g.fillStyle = varied ? '#c5bbab' : '#d5d1c6'
     g.fillRect(0, 0, w, w)
     for (let i = 0; i < 48; i++) {
       for (let j = -1; j < 16; j++) {
         const x = (j + (i % 2) * 0.5) * 48,
           y = i * 16
-        const n = 224 + rnd() * 30
-        g.fillStyle = 'rgba(60,49,38,.33)'
+        const n = varied ? (rnd() < 0.18 ? 169 + rnd() * 41 : 214 + rnd() * 41) : 224 + rnd() * 30
+        g.fillStyle = varied ? 'rgba(68,45,28,.26)' : 'rgba(60,49,38,.24)'
         g.fillRect(x, y + 0.75, 46.5, 14.4)
-        g.fillStyle = 'rgb(' + n + ',' + (n - rnd() * 6) + ',' + (n - rnd() * 11) + ')'
+        g.fillStyle =
+          'rgb(' + n + ',' + (n - rnd() * (varied ? 14 : 6)) + ',' + (n - rnd() * (varied ? 17 : 11)) + ')'
         g.fillRect(x + 0.45, y, 45.96, 13.92)
+        if (varied) {
+          for (let t = 0; t < 6; t++) {
+            g.fillStyle = rnd() < 0.5 ? 'rgba(255,244,232,.12)' : 'rgba(76,61,45,.093)'
+            g.fillRect(x + 0.9 + rnd() * 33, y + 1 + rnd() * 10, 3 + rnd() * 9, 1 + rnd() * 2.6)
+          }
+        }
         g.fillStyle = 'rgba(255,255,255,.45)'
         g.fillRect(x + 1, y, 45, 0.87)
         g.fillStyle = 'rgba(97,77,53,.23)'
@@ -62,6 +69,10 @@ export function makeArt(scene, baking = false) {
     vMapUv=vec2(dot(bricks.xz,vec2(face.z,-face.x)),bricks.y)/vec2(3.2512,3.2512);`,
     )
   }
+  // The Student Center plinth has a much more varied brick mix than
+  // the pale upper floors. Keep the same bond and size at the joins.
+  const buffBrick = new T.MeshLambertMaterial({ map: brickTexture(random(398), true) })
+  buffBrick.onBeforeCompile = masonry.onBeforeCompile
   const shapes = {
     box: new T.BoxGeometry(),
     ball: new T.DodecahedronGeometry(0.5, 0),
@@ -156,5 +167,5 @@ export function makeArt(scene, baking = false) {
       alphaTest: 0.29,
     })
   }
-  return { shape, beam, poly, flush, simple, leaves, light, glass, darkGlass, masonry, sign }
+  return { shape, beam, poly, flush, simple, leaves, light, glass, darkGlass, masonry, buffBrick, sign }
 }

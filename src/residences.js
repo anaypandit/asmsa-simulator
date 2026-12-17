@@ -3,16 +3,16 @@ import { frame, colors as C, range, span } from './construction.js'
 import { blocks, loungeSides } from './layout.js'
 import { random } from './campus.js'
 
-const pale = '#ecdcb9',
-  base = '#d6ac77',
-  band = '#ac7c55',
+const pale = '#efe0bf',
+  base = '#f4c785',
+  band = '#996e49',
   trim = '#c7c6b7'
 const metal = '#687372',
   blue = '#536e79',
   olive = '#889574'
 export function residences(art) {
   const { wall, box, bar, face, part, shed, grade } = frame(art)
-  const { glass, simple, masonry, flush } = art
+  const { glass, simple, masonry, buffBrick, flush } = art
   const rnd = random(220)
   const tint = () => ['#4f7680', '#799198', '#485e62', '#526f79', '#3e5762'][Math.floor(rnd() * 5)]
 
@@ -21,14 +21,15 @@ export function residences(art) {
   const front = blocks.student.x + blocks.student.w / 2
   const top = (x, z) => Math.max(225.72 + 0.08591 * x, 222.73 + 0.0848 * Math.abs(z))
   shed(-23.65, front, -25.52, 25.58, 204.98, top, pale)
-  box(-23.65, front + 0.026, -25.55, 25.61, 205.27, 213.28, base, masonry)
+  box(-23.65, front + 0.026, -25.55, 25.61, 205.27, 213.28, base, buffBrick)
   const east = wall('x+', front)
   for (const s of [-1, 1]) {
     const end = 22.31 * s
     east.panel(s * 15.52, 20.06, 224.04, 224.92, 0.21, C.zinc)
     east.panel(s * 15.52, 20.1, 216.88, 217.01, 0.094, '#cfbb98')
     east.panel(s * 15.52, 20.1, 213.12, 213.32, 0.119, '#c8ad8a')
-    for (const y of [207.41, 209.13, 210.86, 212.62]) east.panel(s * 15.55, 20.1, y, y + 0.057, 0.066, band)
+    for (const y of [207.84, 208.91, 209.98, 211.05, 212.12])
+      east.panel(s * 15.55, 20.1, y, y + 0.057, 0.066, band)
     // Four regular bays, then the projecting double-height study window.
     east.pane(s * 6.48, 1.74, 213.49, 224.22, {
       columns: 2,
@@ -86,24 +87,47 @@ export function residences(art) {
   // Glass tower. The lower masonry podium, projecting glazed bay and
   // clerestory have different setbacks. The final roof is a butterfly.
   const tower = blocks.tower.x + blocks.tower.w / 2
-  box(-9.58, tower, -5.44, 5.46, 205.24, 213.27, base, masonry)
+  box(-9.58, tower, -5.44, 5.46, 205.24, 213.27, base, buffBrick)
   box(-9.58, tower, -5.44, 5.46, 213.27, 225.46, pale, masonry)
   box(-8.09, -0.83, -5.04, 5.04, 225.42, 227.54, blue, glass)
   const entry = wall('x+', tower)
-  entry.panel(0, 10.99, 205.5, 207.06, 0.17, '#e5d8bf')
-  entry.panel(0, 11.02, 207.03, 207.13, 0.195, '#c4aa8b')
-  for (const y of [207.46, 209.15, 210.84, 212.59]) entry.panel(0, 10.94, y, y + 0.044, 0.063, band)
-  entry.panel(0, 2.93, 206.34, 209.36, 0.183, '#eadfc6')
-  entry.panel(0, 2.86, 209.33, 209.52, 0.36, C.limestone)
-  entry.letters(-3.15, 2.33, 208.15, 0.3, 'STUDENT CENTER', '#fbf2dd', 0.15)
-  entry.door(0, 2.09, 206.4, 2.69, 0.19, trim)
-  entry.pane(0, 2.04, 211.13, 213.13, { columns: 3, sill: false, trim: C.bronze, tint: '#3d5653' })
+  for (const s of [-1, 1]) {
+    entry.panel(s * 3.308, 4.376, 205.5, 207.39, 0.17, '#e5d8bf')
+    entry.panel(s * 3.308, 4.381, 207.36, 207.412, 0.195, '#c4aa8b')
+  }
+  for (const y of [207.84, 208.91, 209.98, 211.05, 212.12])
+    for (const s of [-1, 1]) entry.panel(s * 3.344, 4.283, y, y + 0.046, 0.063, band)
+  // The lower opening sits in a recess between a stone water table
+  // and the pair of light bands under the projecting curtain wall.
+  for (const d of [-1, 1]) {
+    entry.panel(d * 1.296, 0.41, 206.34, 209.515, 0.231, '#dfbd87', buffBrick)
+    entry.panel(d * 1.299, 0.409, 206.34, 207.403, 0.244, '#ddceb5')
+    entry.panel(d * 1.133, 0.103, 206.39, 209.547, 0.25, '#958974')
+    entry.panel(d * 1.74, 0.098, 206.49, 207.42, 0.012, '#c3b8a3', simple, 0.176)
+    entry.panel(d * 3.891, 0.019, 206.403, 207.37, 0.019, '#c2b7a5', simple, 0.171)
+    entry.panel(d * 5.288, 0.156, 213.39, 225.41, 0.118, '#e7d6b0', masonry)
+  }
+  entry.panel(0, 2.96, 209.81, 210.61, 0.07, base, buffBrick)
+  for (let i = 0; i < 26; i++)
+    entry.panel((i - 12.5) * 0.109, 0.103, 210.39, 210.63, 0.086, i % 3 === 0 ? '#c59959' : '#d5ab72')
+  entry.panel(0, 3.039, 209.525, 209.83, 0.387, C.limestone)
+  entry.panel(0, 3.013, 210.63, 210.76, 0.262, '#e1d5be')
+  entry.letters(-3.083, 2.236, 208.442, 0.283, 'STUDENT CENTER', '#947658', 0.105)
+  entry.letters(-3.056, 2.236, 208.474, 0.283, 'STUDENT CENTER', '#fffef9', 0.124)
+  entry.door(0, 2.136, 206.4, 3.113, 0.102, '#9da5a4')
+  entry.panel(0, 2.222, 208.547, 208.705, 0.17, '#abb1b0', simple, 0.082)
+  entry.pane(0, 2.428, 210.779, 212.92, { columns: 2, sill: false, trim: C.bronze, tint: '#3d5653' })
   entry.panel(0, 3.04, 213.18, 225.41, 0.074, '#66665d')
+  entry.panel(0, 3.41, 212.889, 213.246, 1.371, '#81796b')
+  entry.panel(0, 3.026, 212.85, 212.96, 1.134, '#dbcdb8')
+  entry.panel(-1.57, 0.15, 207.784, 208.075, 0.072, '#4d5051')
+  entry.panel(-1.57, 0.091, 207.89, 207.939, 0.084, '#a89f81')
+  entry.panel(-1.586, 0.158, 208.41, 208.65, 0.061, '#b7bfc7')
   entry.pane(0, 2.97, 220.48, 227.4, {
     columns: 4,
     offset: 0.08,
     trim: metal,
-    rails: [222.88, 224.22, 224.5, 225.46, 226.44],
+    rails: [223.73, 224.093, 224.813, 225.447],
     tint: '#305766',
     frame: 0.099,
   })
@@ -111,19 +135,19 @@ export function residences(art) {
   entry.pane(0, 3.37, 213.38, 220.32, {
     columns: 4,
     offset: 1.451,
-    rails: [215.83, 216.14, 217.22, 218.07, 219.95],
+    rails: [215.807, 216.363, 217.08, 217.83, 219.71],
     tint: '#4a6979',
     trim,
     frame: 0.074,
   })
-  for (const y of [213.27, 217.05, 220.48]) {
+  for (const y of [213.27, 220.48]) {
     entry.panel(0, 3.56, y - 0.1, y + 0.119, 1.62, metal)
     entry.panel(0, 3.61, y + 0.061, y + 0.141, 1.77, '#b6b8b0')
   }
   for (const s of [-1, 1]) {
     const edge = wall(s === 1 ? 'z+' : 'z-', s * 5.46)
-    edge.panel(-5.01, 9.26, 205.86, 207.09, 0.04, '#e6d9bf')
-    for (const y of [207.46, 209.15, 210.84, 212.59, 221.23])
+    edge.panel(-5.01, 9.26, 205.86, 207.4, 0.04, '#e6d9bf')
+    for (const y of [207.84, 208.91, 209.98, 211.05, 212.12, 221.36])
       edge.panel(-5.02, 9.26, y, y + 0.064, 0.075, y > 214 ? '#d3bb94' : band)
     edge.panel(-4.9, 9.01, 225.29, 225.5, 0.134, '#d3c4a2')
     edge.panel(-4.32, 7.8, 225.51, 228.27, 0.036, blue, glass, -0.44)
@@ -166,11 +190,11 @@ export function residences(art) {
           205.37,
           214.31,
           base,
-          masonry,
+          buffBrick,
         )
         bar([x, 5.43 * s, 214.31], [x, z0, 214.31], 0.36, C.trim)
       } else {
-        box(x - 0.175, -2.94, 7.86 * s - 0.142, 7.86 * s + 0.142, 205.34, 207.21, base, masonry)
+        box(x - 0.175, -2.94, 7.86 * s - 0.142, 7.86 * s + 0.142, 205.34, 207.21, base, buffBrick)
         box(x - 0.175, -2.93, 7.86 * s - 0.152, 7.86 * s + 0.152, 207.21, 207.32, C.trim)
       }
       for (const delta of [-0.175, 0.175]) {
@@ -183,10 +207,11 @@ export function residences(art) {
             [k, z0, level],
           ],
           base,
-          masonry,
+          buffBrick,
         )
       }
-      if (x > -6) box(x - 0.175, x + 0.175, Math.min(z1, z2), Math.max(z1, z2), 205.37, stop, base, masonry)
+      if (x > -6)
+        box(x - 0.175, x + 0.175, Math.min(z1, z2), Math.max(z1, z2), 205.37, stop, base, buffBrick)
       for (const off of [-0.149, 0, 0.149])
         bar([x + off, z0, level], [x + off, z1, stop], 0.152, C.limestone)
       if (x > -6) bar([x, z1, stop], [x, z2, stop], 0.36, C.trim)
@@ -199,10 +224,10 @@ export function residences(art) {
             [x - 0.175, z1, stop],
           ],
           base,
-          masonry,
+          buffBrick,
         )
     }
-    box(-9.58, -4.88, 20.85 * s - 0.15, 20.85 * s + 0.15, 205.5, 211.27, base, masonry)
+    box(-9.58, -4.88, 20.85 * s - 0.15, 20.85 * s + 0.15, 205.5, 211.27, base, buffBrick)
     box(-9.62, -4.74, 20.85 * s - 0.23, 20.85 * s + 0.23, 211.23, 211.36, C.trim)
     // Low coping just inside the planted border.
     const a = Math.min(7.82 * s, 20.82 * s),
@@ -253,7 +278,7 @@ export function residences(art) {
       const a = block.x - block.w / 2,
         b = block.x + block.w / 2
       shed(a, b, zMin, zMax, 205.12, (_, z) => 222.697 + 0.0848 * Math.abs(z), pale)
-      box(a - 0.025, b, zMin - 0.018, zMax + 0.018, 204.24, 213.36, base, masonry)
+      box(a - 0.025, b, zMin - 0.018, zMax + 0.018, 204.24, 213.36, base, buffBrick)
       for (const outward of [true, false]) {
         const high = sign > 0 === outward
         const side = wall(high ? 'z+' : 'z-', high ? zMax : zMin)
