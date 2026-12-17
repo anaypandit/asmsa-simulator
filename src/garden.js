@@ -1,3 +1,4 @@
+import { junction } from './whittington.js'
 import { seligBeds } from './alumni.js'
 import { northSlope } from './parking.js'
 import { bluffs, bankZ, sectionAt } from './bluff.js'
@@ -420,5 +421,6 @@ export function garden(art, low) {
     }
   }
   streetEdges(art)
+  junction(art, bush)
   fixtures(art)
 }

@@ -1,3 +1,4 @@
+import { streetParking, cornerLights, signPosts } from './junction.js'
 import { parkedCar } from './vehicles.js'
 import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
 import { alumniBarriers } from './alumni.js'
@@ -10,7 +11,7 @@ import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
 import { gardenBlocks } from './garden-walls.js'
 import { stairBlocks } from './terraces.js'
-import { edgeWalls } from './frontage.js'
+import { edgeWalls, besideReturns } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
@@ -28,6 +29,7 @@ import {
   pineAxis,
   cicAxis,
   chapelAxis,
+  chapelCanopy,
   porchColumns,
   pineSupports,
   supports,
@@ -186,6 +188,10 @@ export const trees = [
 // Filter representative peaks away from curbs and the individually placed trees.
 const detail = trees.slice()
 for (const [x, z, h, r] of canopy) {
+  // Near Whittington a lamp arm, two suspended lines and the top
+  // of the bell tower also generate multiple returns. The July image
+  // shows an open sidewalk and stone forecourt under those peaks.
+  if (x > 151.9 && x < 181.41 && z > 1.79 && z < 25.01) continue
   if (
     streetDistance(x, z) < 0.89 ||
     detail.some(([a, b, _, d]) => Math.hypot(x - a, z - b) < (r + d) * 0.63)
@@ -265,7 +271,6 @@ export const lamps = [
   [-49.377, -45.989, -1.57, 0, 'lot'],
   [-20.084, -47.162, -1.57, 0, 'lot'],
   [...world(cicAxis, -61.36, -23.94), cicAxis.a, 1, 'lot'],
-  [128.8, -31.88, 0, 1],
 ]
 export const bins = [
   [-1.39, 8.85],
@@ -273,7 +278,19 @@ export const bins = [
   [27.87, -15.95],
   [106.42, 66.76],
 ]
+export const curbCars = streetParking.map(([x, z, a]) => parkedCar(x, z, a))
 export const props = [
+  ...curbCars,
+  ...[...cornerLights, ...signPosts].map(([x, z, h]) => ({
+    x,
+    z,
+    h,
+    w: 0.18,
+    d: 0.18,
+    a: 0,
+    y: ground(x, z),
+    kind: 'post',
+  })),
   ...rockBarrier,
   ...cedarBarriers,
   ...alumniBarriers,
@@ -294,11 +311,11 @@ export const props = [
     volume(seligAxis, 'post', t - 0.064, t + 0.064, -8.031, -7.868, 204.926, 207.496),
   ),
   volume(seligAxis, 'return', 16.92, 17.353, 4.56, 5.136, 204.94, 206.64),
-  ...[-1.51, 1.09].map((t) =>
-    volume(chapelAxis, 'post', t - 0.053, t + 0.053, 17.46, 17.58, 206.4, 209.19),
+  ...chapelCanopy.posts.map((t) =>
+    volume(chapelAxis, 'post', t - 0.046, t + 0.046, 18.053, 18.355, 206.4, 209.13),
   ),
-  ...[-1, 1].map((s) =>
-    volume(chapelAxis, 'planter', -0.415 + s * 0.964, -0.005 + s * 0.964, 19.37, 19.78, 206.31, 206.76),
+  ...chapelCanopy.pots.map((t) =>
+    volume(chapelAxis, 'planter', t - 0.161, t + 0.161, 19.438, 19.762, 206.31, 206.765),
   ),
   ...flagpoles.map(([x, z, top]) => ({
     x,
@@ -451,7 +468,8 @@ for (let r = 0; r < rows; r++)
     // Both edges of the Selig entrance cut have collision walls too.
     const sunkenLanding = x > 21.1 && x < 27.81 && z > -28.1 && z < -20.65
     const byCedarStair = x >= -16.47 && x <= -14.04 && z >= -74.75 && z <= -66.56
-    if (!terrace && !onRamp && !sunkenLanding && !byCedarStair && grade > 0.63) steep[r * cols + i] = 1
+    if (!terrace && !onRamp && !sunkenLanding && !byCedarStair && grade > 0.63 && !besideReturns(x, z))
+      steep[r * cols + i] = 1
   }
 export function steepGround(x, z) {
   const a = Math.round((x - bounds[0]) * 2),
@@ -482,7 +500,11 @@ function conflict(x, z, pad) {
     return true
   const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
   const guardedStair = x >= -16.97 && x <= -14.059 && z >= -74.683 && z <= -66.596
-  if (steep[index] || (pad > 0.5 && risk[index] && !insideIncline(x, z) && !guardedStair)) return true
+  if (
+    steep[index] ||
+    (pad > 0.5 && risk[index] && !insideIncline(x, z) && !guardedStair && !besideReturns(x, z))
+  )
+    return true
   const bucket = buckets.get(bucketKey(Math.floor(x / 10), Math.floor(z / 10)))
   if (bucket)
     for (const b of bucket) {
@@ -505,7 +527,13 @@ function access() {
   function add(i) {
     if (flood[i] || i < 0 || i >= steep.length) return
     flood[i] = 1
-    if (conflict(bounds[0] + (i % cols) * 0.5, bounds[1] + Math.floor(i / cols) * 0.5, 0.66)) return
+    const x = bounds[0] + (i % cols) * 0.5,
+      z = bounds[1] + Math.floor(i / cols) * 0.5
+    // The 1.38 m returns and the passage beneath Selig’s canopy are
+    // rotated off the .5 m grid. A .66 m buffer would close both routes.
+    // Allow the avatar radius plus a smaller margin at these passages.
+    const atChapel = x > 37.5 && x < 41.5 && z > -7.5 && z < -3.4
+    if (conflict(x, z, besideReturns(x, z) ? 0.397 : atChapel ? 0.435 : 0.66)) return
     connected[i] = 1
     q[tail++] = i
   }

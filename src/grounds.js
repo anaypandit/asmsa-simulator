@@ -1,10 +1,11 @@
+import { crossover, avenueCurb, walkEdge } from './junction.js'
 import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
 import { entryPaving, stairX } from './pine-entry.js'
 import { incline, borders } from './plaza-walk.js'
 import { walkToRamp, walkToStair, walkToEnd } from './north-walk.js'
 import { returnWalk } from './terraces.js'
-import { formerEntrance, formerDrive, whittingtonDrive, formerApron } from './frontage.js'
+import { formerEntrance, formerWalks, whittingtonDrive, formerApron } from './frontage.js'
 import {
   world,
   cicAxis,
@@ -167,12 +168,12 @@ export function northLimit(x) {
   const { a, b, slope } = curb.find((end) => x <= end.x) ?? curb.at(-1)
   return b + (x - a) * slope + widths[1] * 0.5 + 0.052
 }
-// [centre x,z, yaw of the road, total distance across, stripe width along road]
+// [centre x,z, yaw, span, width along road, optional count, bar width and painted span]
 export const crossings = [
   [-5.37, 54.96, -0.073, 10.37, 2.55],
   [52.15, 56.58, -1.137, 8.03, 2.4],
-  [146.75, 14.52, 1.69, 11.6, 2.5],
-  [144.44, -86.86, 1.587, 22.73, 2.1],
+  [147.106, 14.287, 1.7888, 11.66, 1.975, 7, 0.602, 8.496],
+  crossover,
 ]
 
 const arc = (r, start, end, n = 22, x = 0, z = 0) =>
@@ -335,18 +336,18 @@ export const paths = [
     [28.7, -25.36],
     [30.65, -26.75],
   ]),
-  track(1.62, [
+  track(1.472, [
     [26.2, -14.1],
     [27.07, -10.33],
     [28.42, -6.73],
     [29.47, -6.2],
-    [32.8, -6.03],
-    [35.22, -5.86],
-    [39.41, -5.54],
-    [44.66, -5.91],
+    [32.8, -6.345],
+    [35.22, -6.481],
+    [39.389, -6.674],
+    [44.876, -6.652],
   ]),
-  track(1.79, [
-    [39.41, -5.54],
+  track(1.627, [
+    [39.389, -6.674],
     [39.53, -2.7],
     [39.32, 0],
     [39.05, 5.34],
@@ -356,7 +357,7 @@ export const paths = [
     [32.9, 20.23],
   ]),
   track(1.43, [
-    [44.66, -5.91],
+    [44.876, -6.652],
     [44.22, 0],
     [44.07, 5.71],
     [42.9, 11.9],
@@ -605,7 +606,10 @@ export const paths = [
     [-83.28, -16.14],
     [-81.69, -16.41],
   ]),
-  track(4.96, [formerEntrance, formerDrive]),
+  ...formerWalks.flatMap(([base, turn, top, drive]) => [
+    track(2.42, [base, turn]),
+    track(1.38, [turn, top, drive]),
+  ]),
   track(1.95, [[126.81, -81.12], [128.86, -64.52], formerEntrance, [134.37, -19.53], [136.16, -4.9]]),
   track(0, [
     [39.35, 20.61],
@@ -1323,34 +1327,60 @@ export const parkingRows = [
   [...inPlaza(-37.035, 8.027), 12, cicAxis.a + Math.PI / 2, 3.026],
   [...inPlaza(-24.738, 1.246), 9, cicAxis.a + Math.PI / 2, 2.7432],
 ]
-// Whittington Ave widens into a signalized junction and splits north
-// of campus. Outline the extra lanes from the survey's intensity boundary.
+// The Whittington junction widens and splits at Central and Park.
+// Follow the March intensity boundary, including curbside parking.
 export const channel = [
-  [139.49, -5.74],
-  [137.7, -20.23],
-  [133.51, -53.01],
-  [131.83, -71.51],
-  [131.72, -88.6],
-  [132.85, -98.17],
-  [135.86, -108.02],
-  [136.16, -115.76],
-  [135.99, -122.28],
-  [141.75, -123.7],
-  [145.78, -113.9],
-  [150.58, -115.09],
-  [159.2, -120.95],
-  [163.4, -117.06],
-  [158.62, -109.34],
-  [155.04, -98.36],
-  [154.91, -87.19],
-  [155.6, -70.5],
-  [157.89, -58],
-  [153.05, -52.82],
-  [152.45, -56.18],
-  [150.11, -56.24],
-  [149.91, -39.52],
-  [151.11, -12.46],
-  [152.94, -2.19],
+  ...avenueCurb.slice().reverse(),
+  [131.638, -84.134],
+  [130.927, -85.448],
+  [128.995, -86.269],
+  [124.361, -86.93],
+  [124.138, -98.721],
+  [131.491, -99.172],
+  [133.191, -99.868],
+  [134.63, -101.952],
+  [135.116, -105.521],
+  [135.047, -117.31],
+  [134.627, -123.02],
+  [132.756, -131.471],
+  [129.486, -139.84],
+  [135.449, -142.67],
+  [142.873, -123.409],
+  [148.006, -142.556],
+  [174.799, -143.417],
+  [166.961, -124.331],
+  [190.994, -132.361],
+  [190.944, -124.269],
+  [176.716, -118.197],
+  ...walkEdge,
+  [160.307, -55.05],
+  [159.991, -52.871],
+  [155.621, -56.46],
+  [151.067, -56.286],
+  [150.094, -54.011],
+  [149.893, -41.487],
+  [150.773, -23.587],
+  [152.95, -3.539],
+]
+// The two bands converge at the start of the turning pocket. Keep the
+// stripe independent of the navigation axis through the widened junction.
+export const turnLine = [
+  [139.837, -82.165],
+  [139.59, -77.762],
+  [139.18, -72.24],
+  [138.802, -66.957],
+  [138.722, -62.81],
+  [138.93, -56.213],
+  [139.304, -53.571],
+  [139.818, -51.816],
+  [141.31, -47.94],
+  [142.115, -45.21],
+  [142.417, -41.46],
+  [142.824, -31.94],
+  [142.901, -23.41],
+  [143.282, -17.786],
+  [144.361, -8.876],
+  [145.63, 5.9],
 ]
 // The former two-way upper approach narrows to a single lane.
 export function roadWidth(i, end) {

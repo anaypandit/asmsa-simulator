@@ -1,5 +1,5 @@
 import { chapelFlight, seligSteps } from './landings.js'
-import { seligAxis, chapelAxis } from './layout.js'
+import { seligAxis, chapelAxis, chapelCanopy } from './layout.js'
 import { frame, colors as C } from './construction.js'
 
 export function selig(art) {
@@ -283,27 +283,28 @@ export function selig(art) {
     lobby.panel(-0.21, 0.99, 207.43 + 0.295 * j, 207.68 + 0.295 * j, 0.134, '#324239', glass)
   lobby.panel(-0.67, 0.049, 207.23, 207.54, 0.19, C.aluminum)
   lobby.panel(-0.21, 1.51, 206.45, 206.54, 0.28, C.limestone)
-  lobby.panel(-0.22, 2.86, 209.07, 209.22, 1.13, dark)
-  for (const x of [-1.51, 1.09]) {
-    for (const v of [17.39, 17.56]) box(x - 0.033, x + 0.033, v - 0.033, v + 0.033, 206.4, 209.11, dark)
-    box(x - 0.063, x + 0.063, 16.57, 17.72, 208.97, 209.09, dark)
+  for (const x of chapelCanopy.posts) {
+    for (const v of [18.094, 18.316]) {
+      box(x - 0.036, x + 0.036, v - 0.036, v + 0.036, 206.44, 209.036, '#34362f')
+      box(x - 0.047, x + 0.047, v - 0.047, v + 0.047, 206.459, 206.531, dark)
+    }
+    box(x - 0.064, x + 0.064, 16.57, 18.382, 208.978, 209.14, dark)
   }
-  for (const s of [-1, 1]) {
-    const x = -0.21 + s * 0.964
-    G.part(x, 19.57, 206.55, 0.44, 0.44, 0.29, '#d9c5a1', simple, 0, 'trunk', Math.PI)
-    G.part(x, 19.57, 206.69, 0.47, 0.47, 0.056, '#ead7ba', simple, 0, 'cyl')
-    G.part(x, 19.57, 206.72, 0.386, 0.386, 0.013, '#69503c', simple, 0, 'cyl')
+  for (const x of chapelCanopy.pots) {
+    G.part(x, 19.6, 206.519, 0.336, 0.336, 0.257, '#d9c5a1', simple, 0, 'trunk', Math.PI)
+    G.part(x, 19.6, 206.646, 0.361, 0.361, 0.04, '#ead7ba', simple, 0, 'cyl')
+    G.part(x, 19.6, 206.669, 0.32, 0.32, 0.013, '#69503c', simple, 0, 'cyl')
     for (let j = 0; j < 13; j++) {
       const t = j * 2.4,
-        d = j * 0.016
+        d = j * 0.0128
       G.part(
         x + Math.sin(t) * d,
-        19.57 + Math.cos(t) * d,
-        206.852 - d * 0.51,
-        0.178,
-        0.127,
-        0.186,
-        j % 2 ? '#647734' : '#8f9a44',
+        19.6 + Math.cos(t) * d,
+        206.785 - d * 0.51,
+        0.142,
+        0.128,
+        0.153,
+        j % 6 === 1 ? '#f4c55a' : j % 2 ? '#647734' : '#8f9a44',
         simple,
         t,
         'bud',

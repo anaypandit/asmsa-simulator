@@ -10,7 +10,7 @@ import { PI, random } from './campus.js'
 export function legacy(art) {
   const { masonry, simple, glass, flush } = art
   const old = frame(art, legacyAxis)
-  const cream = '#cdbb97',
+  const cream = '#c9bca1',
     sand = '#c2a881',
     stone = '#d1c5aa',
     dark = '#453e37',
@@ -52,7 +52,7 @@ export function legacy(art) {
   // visible behind the former chapel in the school's October 2025 view.
   for (const [a, b, c, d, y0, y1] of [
     [-24.91, -11.67, -7.84, 6.52, 216.16, 217.933],
-    [-13.9, -7.03, -16.17, -8.59, 216.23, 224.042],
+    [-13.782, -7.686, -15.998, -8.664, 216.23, 224.042],
     [-11.68, -6.41, -8.28, 2.1, 215.98, 220.58],
     [-7.43, -1.08, -7.32, -1.82, 218.12, 224.021],
     [-11.68, -5.64, 2.09, 6.55, 216.17, 223.57],
@@ -93,8 +93,8 @@ export function legacy(art) {
         }
       }
       if (tower) {
-        main.panel(t, 0.23, 221.11, 222.45, 0.244, chalk)
-        main.panel(t, 1.01, 221.87, 222.08, 0.244, chalk)
+        main.panel(t, 0.23, 221.11, 222.45, 0.368, '#e4ddcb')
+        main.panel(t, 1.01, 221.87, 222.08, 0.368, '#e4ddcb')
       }
       for (let j = 0; j < 7; j++) {
         const y = 198.03 + j * 3.217
@@ -108,7 +108,7 @@ export function legacy(art) {
           sill: false,
         })
         main.panel(t, 1.98, y - 0.12, y - 0.02, 0.182, chalk)
-        main.panel(t, 0.61, y - 0.58, y - 0.43, 0.043, chalk)
+        main.panel(t, 0.61, y - 0.58, y - 0.43, 0.045, '#e8e2d2')
         for (const side of [-1, 1]) {
           const x = t + side * spacing * 0.326
           main.panel(x, 0.64, y + 0.15, y + 1.57, 0.055, tint(), glass)
@@ -164,22 +164,69 @@ export function legacy(art) {
       rear.pane(t, 2.5, 203.93 + j * 3.04, 205.64 + j * 3.04, { columns: 3, tint: tint(), trim: dark }),
     )
   const entrance = old.wall('x+', 8.71)
-  entrance.pane(-1.05, 6.28, 196.16, 198.97, { columns: 6, rails: [198.33], tint: '#384845', trim: dark })
-  entrance.door(-0.91, 2.03, 196.25, 2.378, 0.12, stone)
-  for (const d of [-1, 1]) {
-    const k = -0.92 + d * 3.14
-    entrance.panel(k, 1.11, 195.51, 201.17, 0.46, '#dddbca')
-    entrance.panel(k, 1.22, 200.82, 201.09, 0.55, '#e4e0d5')
-    entrance.panel(k, 0.82, 201, 201.42, 0.34, '#e3e1d2')
-    for (let j = -2; j <= 2; j++) entrance.panel(k + j * 0.18, 0.072, 196.83, 200.64, 0.52, '#c5c2b7')
+  const mid = -0.604
+  entrance.pane(mid, 5.68, 196.16, 198.97, { columns: 6, rails: [198.33], tint: '#384845', trim: dark })
+  entrance.door(mid, 2.03, 196.25, 2.378, 0.12, '#94846c')
+  // Projecting dressed stone, arch and stepped, fluted piers. The scan
+  // determines the shoulder heights. Profiles and carving are approximate.
+  const ivory = '#e2dfd4',
+    light = '#efe9df',
+    umber = '#443b35'
+  for (const k of [-3.94, 2.739]) {
+    old.box(7.878, 9.21, k - 0.539, k + 0.539, 195.51, 202.4, ivory)
+    entrance.panel(k, 1.192, 195.51, 201.586, 0.572, ivory)
+    entrance.panel(k, 1.278, 201.519, 201.726, 0.653, light)
+    entrance.panel(k, 1.113, 201.726, 202.097, 0.588, '#d8d4c5')
+    entrance.panel(k, 0.864, 201.978, 202.369, 0.602, light)
+    entrance.panel(k, 0.634, 202.034, 202.289, 0.639, '#c3bdaa')
+    entrance.panel(k, 0.504, 202.079, 202.271, 0.66, ivory)
+    for (let j = -2; j <= 2; j++) {
+      entrance.panel(k + j * 0.19, 0.067, 196.72, 201.36, 0.58, '#aca699')
+      entrance.panel(k + j * 0.19 + 0.047, 0.049, 196.72, 201.36, 0.624, light)
+    }
+    entrance.panel(k, 1.231, 196.198, 196.83, 0.617, ivory)
+    entrance.panel(k, 1.284, 196.771, 196.86, 0.682, light)
+    for (const d of [-1, 1]) entrance.panel(k + d * 0.449, 0.138, 200.596, 201.616, 0.669, light)
   }
-  entrance.panel(-0.92, 5.65, 198.97, 200.12, 0.48, '#d4d2c4')
-  for (let j = 0; j < 16; j++) {
-    const at = (t) => [9.27, -0.92 + 2.66 * Math.cos(t), 198.46 + 1.13 * Math.sin(t)]
-    old.bar(at((j * PI) / 16), at(((j + 1) * PI) / 16), 0.226, '#f0e7d7')
+  entrance.panel(mid, 5.65, 198.97, 200.97, 0.41, ivory)
+  entrance.panel(mid, 5.687, 200.394, 200.571, 0.544, light)
+  entrance.panel(mid, 5.658, 200.976, 201.186, 0.515, light)
+  for (let j = 0; j < 24; j++) {
+    const at = (t) => [9.27, mid + 2.66 * Math.cos(t), 198.613 + 1.52 * Math.sin(t)]
+    const t0 = (j * PI) / 24,
+      t1 = ((j + 1) * PI) / 24
+    old.bar(at(t0), at(t1), 0.224, light)
+    const a = at(t0),
+      b = at(t1)
+    old.face(
+      [
+        [9.143, a[1], a[2]],
+        [9.143, b[1], b[2]],
+        [9.143, b[1], 198.5],
+        [9.143, a[1], 198.5],
+      ],
+      '#796b57',
+    )
   }
-  old.box(12.46, 24.49, -7.21, 5.83, 199.22, 199.98, '#594f49')
-  old.box(8.56, 12.48, -4.45, 2.96, 198.676, 198.968, '#877c6c')
+  entrance.panel(mid, 0.351, 199.892, 200.371, 0.727, light)
+
+  // Bronze edge, pale fascia and a gridded soffit over the drive.
+  old.box(12.46, 24.49, -7.21, 5.83, 199.269, 199.98, umber)
+  old.box(12.435, 24.523, -7.244, 5.867, 199.237, 199.563, '#d2cbc0')
+  old.box(12.411, 24.548, -7.263, 5.89, 199.573, 199.644, '#615348')
+  old.box(12.445, 24.505, -7.244, 5.867, 199.892, 199.967, '#332b27')
+  old.box(8.57, 12.48, -4.45, 2.96, 198.676, 198.968, '#827b70')
+  old.box(8.554, 12.509, -4.463, 2.98, 198.72, 198.894, ivory)
+  for (let i = 0; i < 10; i++)
+    for (let j = 0; j < 10; j++) {
+      const u = 13.078 + i * 1.2,
+        v = -6.551 + j * 1.296
+      old.part(u, v, 199.214, 1.187, 1.282, 0.057, '#ede9dc')
+      if ([1, 4, 8].includes(i) && [1, 4, 7].includes(j)) {
+        old.part(u, v, 199.177, 0.228, 0.228, 0.043, '#534b41', simple, 0, 'cyl')
+        old.part(u, v, 199.158, 0.157, 0.157, 0.016, '#bea98a', simple, 0, 'cyl')
+      }
+    }
   for (const c of porchColumns) art.shape('box', c.x, c.y + c.h * 0.5, c.z, c.w, c.h, c.d, '#534841', c.a)
   flush()
 }

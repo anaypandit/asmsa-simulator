@@ -10,6 +10,7 @@ import {
   surface,
   connected,
 } from './campus.js'
+import { centerReturn } from './frontage.js'
 import { roadWidth } from './grounds.js'
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
@@ -186,7 +187,16 @@ export function navigatorTo(goal) {
     if (i < 0 || cost[i] === 1e8) return []
     const raw = [{ x: p.x, z: p.z }]
     while (i !== -1) {
-      raw.push(point(i))
+      const cell = point(i)
+      const centered = centerReturn(cell)
+      // Preserve the end connections at pins near the corners.
+      raw.push(
+        centered !== cell &&
+          clear(raw.at(-1), centered) &&
+          clear(centered, next[i] === -1 ? goal : point(next[i]))
+          ? centered
+          : cell,
+      )
       i = next[i]
     }
     raw.push(goal)

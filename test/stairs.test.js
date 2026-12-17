@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { surface, blocked, dist, home, world } from '../src/campus.js'
 import { legacyAxis } from '../src/layout.js'
-import { steps, entranceV } from '../src/frontage.js'
+import { steps, entranceV, returns, formerWalks } from '../src/frontage.js'
 import { returnWalk, upper, lower, turnLevel } from '../src/terraces.js'
 import { navigatorTo } from '../src/route.js'
 import { follow } from '../src/walk.js'
@@ -53,14 +53,47 @@ test('The five Whittington flights share their exact tread heights with the avat
   assert.equal(steps.length, 16)
   let previous = -Infinity
   for (const s of steps) {
-    const [x, z] = world(legacyAxis, (s.x0 + s.x1) / 2, entranceV)
-    assert.ok(!blocked(x, z, 0.6))
-    assert.equal(surface(x, z), s.y)
+    const u = (s.x0 + s.x1) / 2
+    assert.ok(blocked(...world(legacyAxis, u, entranceV)))
+    for (const d of [-1, 1]) {
+      const [x, z] = world(legacyAxis, u, entranceV + d * 1.184)
+      assert.ok(!blocked(x, z, 0.6))
+      assert.equal(surface(x, z), s.y)
+    }
     assert.ok(s.y > previous)
     previous = s.y
   }
 })
 
+test('Both side returns at the former hospital meet the drive and carry the automatic walker', () => {
+  assert.equal(returns.length, 14)
+  for (const { a, b, y } of returns) {
+    const v = (a + b) * 0.5
+    const p = world(legacyAxis, 24.743, v)
+    assert.equal(surface(...p) + 206, y)
+    assert.ok(!blocked(...p, 0.61))
+    assert.ok(blocked(...world(legacyAxis, 25.571, v)))
+  }
+  assert.ok(blocked(...world(legacyAxis, 23.791, entranceV)))
+  for (const row of formerWalks) {
+    const [a, b] = [row[0], row.at(-1)].map(([x, z]) => ({ x, z }))
+    for (const [start, goal] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const p = { ...start, yaw: 0, face: 0 }
+      const route = navigatorTo(goal)(p).slice(1)
+      const distToGoal = route.reduce((sum, q, i) => sum + dist(q, i ? route[i - 1] : p), 0)
+      assert.ok(distToGoal < 26)
+      for (let i = 0; route.length && i < 480; i++) {
+        const y = surface(p.x, p.z)
+        assert.ok(follow(p, route, 3.85 / 30, 1 / 30))
+        assert.ok(Math.abs(y - surface(p.x, p.z)) < 0.2)
+      }
+      assert.ok(dist(p, goal) < 0.01)
+    }
+  }
+})
 test('The return ramp beside the residence lot and its neighboring stair meet the same landing', () => {
   for (const [x, z, h] of [
     [-28, -31, 5.886],

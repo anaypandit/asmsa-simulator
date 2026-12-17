@@ -20,29 +20,107 @@ for (const [bottom, top, count, low, high] of [
       y: low + ((high - low) * (j + 1)) / count - datum,
     })
 }
+// The small cross landing at 193.97 is about 1.2 m below the drive.
+// At the ends the scan traces two more parallel flights back up to it.
+// The seven risers on each side interpolate between the observed levels.
+export const turns = [
+  { start: -4.36, end: -6.56, exit: -7.444, high: 195.155 },
+  { start: 3.06, end: 5.197, exit: 6.182, high: 195.129 },
+]
+const landing = 193.971
+export const returns = turns.flatMap(({ start, end, high }) =>
+  Array.from({ length: 7 }, (_, i) => {
+    const v = start + ((end - start) * i) / 7,
+      w = start + ((end - start) * (i + 1)) / 7
+    return { a: Math.min(v, w), b: Math.max(v, w), y: landing + ((high - landing) * (i + 1)) / 7 }
+  }),
+)
+export function returnLevel(v) {
+  for (const s of returns) if (v >= s.a && v < s.b) return s.y
+  return v < turns[0].end ? turns[0].high : v >= turns[1].end ? turns[1].high : landing
+}
 export function entryLevel(x, z) {
-  if (x < 115 || x > 134 || z < -39 || z > -30) return null
+  if (x < 113 || x > 134 || z < -42 || z > -25) return null
   const [u, v] = local(legacyAxis, x, z)
+  if (u >= 23.84 && u <= 25.4 && v >= -8.56 && v <= 7.247) return returnLevel(v) - datum
   if (Math.abs(v - entranceV) > halfFlight) return null
   for (const s of steps) if (u >= s.x0 && u < s.x1) return s.y
   return null
 }
+// In the raster, the two walk levels are averaged together right through
+// the masonry. Recover the drive grade from the returns under the canopy.
+export function entryGrade(x, z, base) {
+  if (x < 96 || x > 120 || z < -45 || z > -21) return base
+  const [u, v] = local(legacyAxis, x, z)
+  if (u < 6.7 || u > 25.96 || v < -11.19 || v > 10.87) return base
+  const k = Math.max(
+    0,
+    Math.min(1, (11.19 + v) / 3.1, (10.87 - v) / 3.75, (u - 6.7) / 2.6, (25.96 - u) / 2.2),
+  )
+  const road = 195.134 + Math.max(0, 21.58 - u) * 0.038 + Math.max(0, u - 21.58) * 0.041
+  const threshold = Math.max(0, Math.min(1, (v + 6.74) / 2.27, (5.39 - v) / 2.21, (13.37 - u) / 1.786))
+  const y = road + (196.283 - 0.147 * Math.max(0, u - 9.41) - road) * threshold
+  return base + (y - datum - base) * k
+}
+// Only the stair has two close, solid parapets. Keep the ordinary slope
+// checks on the surrounding banks.
+export function besideReturns(x, z) {
+  if (x < 112 || x > 119 || z < -43 || z > -24) return false
+  const [u, v] = local(legacyAxis, x, z)
+  return u >= 23.03 && u <= 26.24 && v >= -8.9 && v <= 7.63
+}
+// Recenter the navigation grid's intermediate waypoints along the narrow
+// corridor. The raw half-metre grid walks a sawtooth between the two walls.
+export function centerReturn(p) {
+  if (!besideReturns(p.x, p.z)) return p
+  const [u, v] = local(legacyAxis, p.x, p.z)
+  if (u < 24.228 || u > 25.32 || v < -7.19 || v > 5.923) return p
+  const [x, z] = world(legacyAxis, 24.743, v)
+  return { x, z }
+}
 export const plantings = [
-  [24.9, -26.3, 24.9, -6.75, 1.28],
-  [24.94, 4.84, 24.94, 20.89, 1.22],
-  [25.52, -6.95, 38, -6.95, 2.11],
-  [25.52, 5.29, 38, 5.29, 2.09],
+  [24.9, -26.3, 24.9, -9.53, 1.28],
+  [24.94, 8.42, 24.94, 20.89, 1.22],
+  [26.78, -6.95, 38, -6.95, 2.11],
+  [26.78, 5.29, 38, 5.29, 2.09],
   [9.72, -32.6, 9.72, -6.1, 1.71],
   [9.9, 3.88, 9.9, 31.78, 1.62],
 ]
 export const formerEntrance = world(legacyAxis, 40.76, entranceV)
-export const formerDrive = world(legacyAxis, 24.04, entranceV)
+export const formerWalks = turns.map(({ exit }) => {
+  const v = entranceV + Math.sign(exit) * 1.207
+  return [
+    [40.76, v],
+    [24.743, v],
+    [24.743, exit],
+    [21.98, exit],
+  ].map(([u, v]) => world(legacyAxis, u, v))
+})
+export const stoneWalls = [
+  [23.576, 24.049, -6.25, 4.81, 193.408, 196.161],
+  [25.43, 26.024, -8.974, -3.309, 192.77, 196.187],
+  [25.43, 26.024, 1.96, 7.548, 192.77, 196.162],
+  [23.66, 25.434, -8.968, -8.36, 193.136, 196.169],
+  [23.593, 25.432, 6.951, 7.547, 193.254, 196.151],
+  [23.81, 24.335, -24.229, -8.95, 192.76, 195.601],
+  [23.642, 24.181, 7.544, 20.45, 192.76, 195.607],
+]
+export const posts = [
+  [-3.742, 193.275],
+  [2.2, 193.34],
+]
 export const edgeWalls = [
+  ...[-3.94, 2.739].map((v) =>
+    volume(legacyAxis, 'column', 7.86, 9.32, v - 0.59, v + 0.59, 195.51, 202.56),
+  ),
+  volume(legacyAxis, 'rail', 25.38, 39.47, entranceV - 0.14, entranceV + 0.14, 191.32, 194.91),
+  ...stoneWalls.map((r) => volume(legacyAxis, 'retaining', ...r)),
+  ...posts.map(([v, y]) => volume(legacyAxis, 'retaining', 38.86, 39.69, v - 0.401, v + 0.401, 190.75, y)),
   ...[-1, 1].map((d) =>
     volume(
       legacyAxis,
       'rail',
-      25.07,
+      25.42,
       39.47,
       entranceV + d * (halfFlight + 0.053) - 0.038,
       entranceV + d * (halfFlight + 0.053) + 0.038,
@@ -50,8 +128,8 @@ export const edgeWalls = [
       194.91,
     ),
   ),
-  volume(legacyAxis, 'retaining', 39.24, 39.49, -38.66, entranceV - halfFlight, 190.81, 192.01),
-  volume(legacyAxis, 'retaining', 39.24, 39.49, entranceV + halfFlight, 27.86, 190.81, 192.01),
+  volume(legacyAxis, 'retaining', 39.24, 39.49, -38.66, entranceV - halfFlight, 190.81, 192.81),
+  volume(legacyAxis, 'retaining', 39.24, 39.49, entranceV + halfFlight, 27.86, 190.81, 192.81),
   ...plantings.map(([a, b, c, d]) =>
     volume(legacyAxis, 'hedge', a - 0.61, c + 0.61, b - 0.61, d + 0.61, 191.81, 195.31),
   ),

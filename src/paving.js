@@ -9,13 +9,36 @@ import {
   northLawn,
   northRock,
 } from './parking.js'
+import {
+  forecourt,
+  farStreet,
+  eastWalk,
+  median,
+  upperMedian,
+  walkEdge,
+  lowerVerge,
+  turnArrow,
+  avenueCurb,
+} from './junction.js'
 import { formerPaving } from './frontage.js'
 import { planted, soilStations } from './plaza-walk.js'
 import { entryBeds } from './pine-entry.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
 import * as T from 'three'
-import { TAU, random, trees, cars, tables, paths, roads, crossings, lots, buildings } from './campus.js'
+import {
+  TAU,
+  random,
+  trees,
+  cars,
+  curbCars,
+  tables,
+  paths,
+  roads,
+  crossings,
+  lots,
+  buildings,
+} from './campus.js'
 import { halfWidth, halfDepth } from './elevation.js'
 import { bluffs } from './bluff.js'
 import { exposedRock } from './outcrop.js'
@@ -42,6 +65,7 @@ import {
   gravelEdge,
   medianIslands,
   lotApron,
+  turnLine,
   channel,
   boulevardGrass,
   warningPads,
@@ -269,12 +293,39 @@ export function paving(g, diagram = false) {
     roadStripe(g, i, stone, edge, first)
     if (!diagram) roadStripe(g, i, '#a29e92', 0.41, first)
   }
-  if (!diagram) {
-    area(g, channel, stone)
-    g.strokeStyle = stone
-    g.lineWidth = 2.4
-    g.stroke()
-  }
+  stroke(g, eastWalk, stone, 3.17)
+  area(g, forecourt, concrete)
+  area(g, farStreet, concrete)
+  g.strokeStyle = concrete
+  g.lineWidth = 4.47
+  g.stroke()
+  area(g, channel, stone)
+  g.strokeStyle = stone
+  g.lineWidth = 2.4
+  g.stroke()
+  stroke(g, walkEdge, stone, 5.1)
+  stroke(g, avenueCurb, stone, 4.506)
+  area(g, lowerVerge, diagram ? '#b5d395' : '#839954')
+  area(
+    g,
+    [
+      [157.61, -59.346],
+      [169.198, -60.08],
+      [169.411, -53.89],
+      [160.655, -54.553],
+    ],
+    concrete,
+  )
+  area(
+    g,
+    [
+      [164.251, -100.58],
+      [170.598, -100.85],
+      [171.989, -98.135],
+      [162.744, -97.74],
+    ],
+    concrete,
+  )
   const grassColor = diagram ? '#b5d395' : '#8d9c52'
   stroke(
     g,
@@ -381,6 +432,42 @@ export function paving(g, diagram = false) {
   for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
   for (const i of roads.keys()) roadStripe(g, i, asphalt)
   area(g, channel, asphalt)
+  area(g, farStreet, asphalt)
+  stroke(
+    g,
+    [
+      [175.352, -18.812],
+      [182.336, -3.698],
+      [188.216, 14.263],
+      [198.633, 68.673],
+    ],
+    asphalt,
+    7.291,
+  )
+  if (!diagram) {
+    for (let j = 0; j < 17; j++)
+      plot(g, 186.896 + j * 0.616, 9.151 + j * 3.038, 0.667, 5.671, 0.115, '#e9e3d799')
+    stroke(
+      g,
+      [
+        [182.81, 10.447],
+        [187.473, 30.79],
+        [193.46, 59.16],
+      ],
+      '#dad9c7',
+      0.128,
+    )
+    stroke(
+      g,
+      [
+        [153.215, 10.86],
+        [168.073, 7.497],
+        [172.552, 8.064],
+      ],
+      '#d1a434',
+      0.202,
+    )
+  }
   area(g, gutter, asphalt)
   area(g, lotApron, stone)
   for (const lawn of [bankGrass, verge, ...boulevardGrass]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
@@ -402,27 +489,88 @@ export function paving(g, diagram = false) {
       }
       if (i === 2 || i === 0) {
         const stripe =
-          i === 2 ? [[142.12, -55.4], ...line.slice(5)] : line.slice(0, -1).concat([[139.65, 8.69]])
+          i === 2 ? [...turnLine, ...line.slice(7)] : line.slice(0, -1).concat([[139.65, 8.69]])
         stroke(g, stripe, '#dbb759', 0.34)
         stroke(g, stripe, '#676565', 0.128)
       }
       g.restore()
     }
   }
-  for (const [x, z, a, span, width] of crossings) {
+  // Raised splitters, street parking and the short left-turn lane
+  // approaching Cedar. March point clusters locate the arrow and lettering.
+  for (const island of [median, upperMedian]) {
+    area(g, island, diagram ? '#efe3cd' : '#c7bdb0')
+    stroke(g, island, stone, 0.403)
+  }
+  if (!diagram) {
+    circle(g, 159.85, -134.36, 3.646, '#919855')
+    const gravel = random(14612)
+    g.save()
+    area(g, median, '#ae9f90')
+    g.clip()
+    for (let j = 0; j < 1600; j++) {
+      const x = 146.1 + gravel() * 8.02,
+        z = -114.96 + gravel() * 11.772
+      plot(g, x, z, gravel() * 3, 0.074 + gravel() * 0.14, 0.13, gravel() < 0.5 ? '#dacbb862' : '#756e6573')
+    }
+    g.restore()
+    stroke(g, median, '#e7deca', 0.258)
+    stroke(
+      g,
+      [
+        [143.633, -81.88],
+        [143.011, -76.382],
+        [142.45, -70.34],
+        [142.19, -65.911],
+        [142.297, -60.19],
+      ],
+      '#deded1b7',
+      0.121,
+    )
+    area(g, turnArrow, '#eae6da')
+    g.save()
+    g.translate(140.62, -67.07)
+    g.rotate(0.076)
+    g.scale(0.301, 1.414)
+    g.fillStyle = '#e7e3d9'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.font = 'bold 2.27px sans-serif'
+    g.fillText('ONLY', 0, 0)
+    g.restore()
+    // Curbside bay angles change around the church bend.
+    for (let j = 0; j <= 5; j++)
+      plot(g, 153.035 + 0.298 * j, -75.958 + 3.169 * j, 0.42, 5.097, 0.116, '#d8cebd9e')
+    for (let j = 0; j <= 3; j++)
+      plot(g, 155.778 + j * 0.932, -88.034 - j * 3.398, 0.13, 4.706, 0.115, '#d8cebdab')
+    for (let j = 0; j <= 3; j++)
+      plot(g, 160.621 + j * 1.804, -101.513 - j * 3.19, -0.026, 4.75, 0.112, '#d8cebdab')
+    plot(g, 131.875, -83.348, 1.603, 1.92, 0.722, '#e5b548')
+    plot(g, 157.298, -83.99, 1.603, 1.926, 0.699, '#e5b548')
+  }
+  for (const [x, z, a, span, width, count, bar, paintSpan] of crossings) {
     g.save()
     g.translate(x, z)
     g.rotate(-a)
-    const n = Math.floor(span / 0.92)
+    const n = count ?? Math.floor(span / 0.92)
     for (let j = 0; j < n; j++)
-      plot(g, 0, ((j + 0.5 - n * 0.5) * span) / n, 0, width, 0.47, diagram ? '#fdfcf5' : '#eeeadd')
+      plot(
+        g,
+        0,
+        ((j + 0.5 - n * 0.5) * (paintSpan ?? span)) / n,
+        0,
+        width,
+        bar ?? 0.47,
+        diagram ? '#fdfcf5' : '#eeeadd',
+      )
     g.restore()
   }
   if (!diagram) {
     stroke(g, apronEdge, '#d19a39', 0.163)
     for (const pad of [
       ...warningPads,
-      [141.37, 16.02, 1.69, 1.72, 0.64],
+      [141.37, 15.57, 1.7888, 1.72, 0.64],
+      [152.426, 13.047, 1.7888, 1.72, 0.64],
       [141.16, 20.63, 1.69, 1.72, 0.64],
     ]) {
       plot(g, ...pad, '#e9b955')
@@ -463,7 +611,7 @@ export function paving(g, diagram = false) {
     for (const { x, z, w, d, a } of buildings) {
       for (let n = 20; n > 0; n--) plot(g, x, z, a, w + 0.012 * n * n, d + 0.012 * n * n, '#1f211d0c')
     }
-    for (const { x, z, w, d, a } of cars) {
+    for (const { x, z, w, d, a } of [...cars, ...curbCars]) {
       for (let n = 9; n > 0; n--) plot(g, x, z, a, w + n * 0.11, d + n * 0.11, '#11111718')
     }
   }

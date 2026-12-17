@@ -1,4 +1,4 @@
-import { bridge } from '../src/layout.js'
+import { bridge, chapelAxis } from '../src/layout.js'
 import { toUTM, datum } from '../src/elevation.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -212,10 +212,12 @@ test('Random starting points with variable sprint frame times remain navigable',
 })
 
 test('A route starting beside the chapel avoids grazing the corner of a post', () => {
-  const point = { x: 38.26477185823023, z: -6.976868873462081, yaw: 1.3, face: 0 }
+  const [x, z] = world(chapelAxis, -1.126, 17.414)
+  const point = { x, z, yaw: 1.3, face: 0 }
   // The interval inside the padded post is shorter than a step. It used to
   // slip through the planner at just the wrong frame time.
-  const other = { x: 39, z: -6.5 }
+  const [tx, tz] = world(chapelAxis, -0.355, 17.964)
+  const other = { x: tx, z: tz }
   assert.equal(blocked(point.x, point.z), false)
   assert.equal(blocked(other.x, other.z), false)
   assert.equal(clear(point, other), false)

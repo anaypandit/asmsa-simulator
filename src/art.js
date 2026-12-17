@@ -1,3 +1,4 @@
+import { fieldstoneTexture } from './fieldstone.js'
 import { glazing } from './glass.js'
 import { reflectionMap } from './reflections.js'
 import * as T from 'three'
@@ -73,6 +74,8 @@ export function makeArt(scene, baking = false) {
   // the pale upper floors. Keep the same bond and size at the joins.
   const buffBrick = new T.MeshLambertMaterial({ map: brickTexture(random(398), true) })
   buffBrick.onBeforeCompile = masonry.onBeforeCompile
+  const fieldstone = new T.MeshLambertMaterial({ map: fieldstoneTexture() })
+  fieldstone.onBeforeCompile = masonry.onBeforeCompile
   // Horizontal metal flutes. Suppress bands narrower than a pixel
   // instead of letting the corrugation flicker on distant walls.
   const wave = new T.MeshLambertMaterial()
@@ -212,6 +215,7 @@ export function makeArt(scene, baking = false) {
     darkGlass,
     masonry,
     buffBrick,
+    fieldstone,
     sign,
     wave,
   }

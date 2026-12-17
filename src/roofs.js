@@ -6,6 +6,7 @@ import {
   cabAxis,
   seligAxis,
   chapelAxis,
+  chapelCanopy,
   pineAxis,
   cedarAxis,
   legacyAxis,
@@ -75,19 +76,42 @@ for (const d of [-1, 1]) {
     0.29,
   )
 }
-roof(
-  'Upper lounge',
-  origin,
-  [
-    [-42.76, -8.14],
-    [-23.85, -6.17],
-    [-23.85, 6.41],
-    [-42.76, 8.29],
-  ],
-  (x) => 218.65 - 0.083 * x,
-  'charcoal',
-  0.24,
-)
+// The laser profile shows the shallow front overhang, pitched middle,
+// short fall and level apron at the junction with the main block.
+// Each row is X, north edge, south edge and elevation in metres.
+export const loungeProfile = [
+  [-42.771, -8.077, 8.254, 222.031],
+  [-41.533, -8.102, 8.263, 221.996],
+  [-41.455, -8.104, 8.266, 222.092],
+  [-27.131, -6.438, 6.632, 220.902],
+  [-26.201, -6.315, 6.494, 220.548],
+  [-23.859, -6.086, 6.317, 220.523],
+]
+export function loungeHeight(x) {
+  for (let i = 1; i < loungeProfile.length; i++) {
+    const [x0, , , h0] = loungeProfile[i - 1],
+      [x1, , , h1] = loungeProfile[i]
+    if (x <= x1) return h0 + (h1 - h0) * Math.max(0, (x - x0) / (x1 - x0))
+  }
+  return loungeProfile.at(-1)[3]
+}
+for (let i = 1; i < loungeProfile.length; i++) {
+  const [x0, a, b] = loungeProfile[i - 1],
+    [x1, c, d] = loungeProfile[i]
+  roof(
+    'Upper lounge',
+    origin,
+    [
+      [x0, a],
+      [x1, c],
+      [x1, d],
+      [x0, b],
+    ],
+    loungeHeight,
+    'charcoal',
+    0.24,
+  )
+}
 
 const office = 'Campus Administration'
 const officeRoof = (u, v) => 214.405 + 0.0017 * u + 0.08586 * v
@@ -239,6 +263,15 @@ roof(
   0.26,
 )
 
+roof(
+  'Auditorium entry',
+  chapelAxis,
+  rect(...chapelCanopy.edges),
+  (u, v) => 209.236 + 0.013 * u - 0.047 * (v - 17.66),
+  'bronze',
+  0.142,
+)
+
 const academics = 'Academic Building'
 roof(academics, academicAxis, rect(-23.35, 1.69, -7.82, 13.1), 216.724, 'flat', 0.19)
 roof(academics, academicAxis, rect(0.69, 25.46, -12.72, 8.25), 216.715, 'flat', 0.19)
@@ -317,7 +350,11 @@ for (const [i, [a, b]] of cedarFlanks.entries()) {
 roof(cedar, cedarAxis, rect(-14.47, -11.45, -12.27, -4.12), 217.13, 'flat', 0.22)
 roof(cedar, cedarAxis, rect(-11.83, 13.39, 1.25, 17.67), 217.665, 'flat', 0.3)
 roof(cedar, cedarAxis, rect(-6.2, 7.92, 1.06, 9.41), 218.463, 'flat', 0.18)
-roof(cedar, cedarAxis, rect(7.29, 12.84, -5.7, 1.29), 218.46, 'flat', 0.18)
+// The cap goes behind the second unit and jogs out at the corner.
+// It rises about 24 cm across the full width of the return.
+const cedarCap = (u) => 218.057 + 0.04357 * u
+roof(cedar, cedarAxis, rect(7.11, 12.592, -4.263, 1.217), cedarCap, 'flat', 0.196)
+roof(cedar, cedarAxis, rect(7.941, 12.592, -6.226, -4.263), cedarCap, 'flat', 0.196)
 for (const [a, b, c, d] of [
   [-6.56, 6.61, -34.51, -23.82],
   [-6.22, 6.13, -23.82, 22.97],
@@ -368,7 +405,7 @@ roof(
 roof(
   old,
   legacyAxis,
-  rect(-13.98, -6.96, -16.27, -8.52),
+  rect(-13.98, -7.585, -16.27, -8.52),
   (u, v) => 224.112 + 0.0071 * u - 0.0057 * v,
   'tar',
   0.2,
@@ -389,7 +426,12 @@ roof(
   'tar',
   0.21,
 )
-roof(old, legacyAxis, rect(6.39, 8.91, -4.6, 2.73), 200.498, 'stone', 0.24)
+roof(old, legacyAxis, rect(6.39, 8.91, -4.6, 3.27), 200.498, 'stone', 0.24)
+// The fluted shoulders project a full two metres above the main cornice.
+for (const v of [-3.94, 2.739]) {
+  roof(old, legacyAxis, rect(7.86, 9.26, v - 0.527, v + 0.53), 202.564, 'stone', 0.239)
+}
+roof(old, legacyAxis, rect(8.483, 9.19, -3.51, 2.277), 201.189, 'stone', 0.372)
 roof(old, legacyAxis, rect(8.73, 12.51, -4.47, 2.96), 199.021, 'flat', 0.21)
 roof(
   old,
@@ -401,12 +443,15 @@ roof(
 )
 // The two stepped crowns on the Whittington elevation are open to the
 // lower roof behind them. The short returns stand above the main plane.
-for (const v of [-7.96, 2.19]) {
-  roof(old, legacyAxis, rect(5.86, 7.04, v, v + 4.61), 223.1, 'stone', 2.62)
-  for (const edge of [v, v + 3.79]) {
-    roof(old, legacyAxis, rect(2.68, 5.86, edge, edge + 0.82), 223.11, 'stone', 2.62)
-    for (const start of [2.71, 5.97])
-      roof(old, legacyAxis, rect(start, start + 0.93, edge - 0.033, edge + 0.86), 223.59, 'stone', 0.56)
+for (const [a, b] of [
+  [-7.949, -3.334],
+  [2.128, 6.587],
+]) {
+  roof(old, legacyAxis, rect(6.348, 6.946, a, b), 223.206, 'stone', 2.76)
+  for (const edge of [a, b - 1.11]) {
+    roof(old, legacyAxis, rect(2.668, 6.376, edge, edge + 1.11), 223.211, 'stone', 2.73)
+    for (const start of [2.71, 5.978])
+      roof(old, legacyAxis, rect(start, start + 0.942, edge + 0.024, edge + 1.063), 223.586, 'stone', 0.56)
   }
 }
 
@@ -424,7 +469,6 @@ roof(
 roof(old, legacyAxis, rect(-35.25, -29.95, -5.05, -1.15), 217.94, 'flat', 0.21)
 roof(old, legacyAxis, rect(-35.25, -29.95, 0.49, 4.29), 217.94, 'flat', 0.21)
 roof(old, legacyAxis, rect(-33.95, -25.1, 4.59, 6.03), 215.23, 'flat', 1.56)
-for (const u of [1.22, 5.28]) roof(cedar, cedarAxis, rect(u, u + 3.16, -10.01, -6.41), 217.92, 'flat', 0.21)
 
 // Raised parapets and the two older, taller gable-end caps. Rendered
 // depth goes slightly below the adjoining roof to avoid gaps.
@@ -484,6 +528,9 @@ roof(old, legacyAxis, rect(5.58, 6.57, -8.03, 6.94), 220.7, 'tar', 0.19)
 // Multi-level service roofs. Keep the lower, wider flashing distinct
 // from the pairs of raised units resolved in the scan.
 roof(old, legacyAxis, rect(-36.95, -36.45, -7.84, 6.58), 214.61, 'stone', 0.98)
+roof(old, legacyAxis, rect(-35.86, -35.45, -7.41, 6.36), 214.977, 'cap', 1.32)
+roof(old, legacyAxis, rect(-35.42, -30.97, -1.15, 0.49), 215.195, 'cap', 1.596)
+roof(old, legacyAxis, rect(-36.87, -35.18, 6.19, 7.23), 216.16, 'cap', 6.102)
 roof(old, legacyAxis, rect(-36.45, -25.06, 6.04, 6.57), 214.63, 'stone', 1.03)
 roof(old, legacyAxis, rect(-26.82, -24.89, -1.68, 1.08), 216.39, 'flat', 2.72)
 roof(old, legacyAxis, rect(-37.14, -30.7, 25.89, 26.36), 210.54, 'stone', 0.57)
@@ -495,8 +542,8 @@ roof(cedar, cedarAxis, rect(1.21, 2, -11.3, -4.4), 215.34, 'cap', 1.24)
 roof(cedar, cedarAxis, rect(5.13, 5.59, -11.3, -4.4), 215.33, 'cap', 1.24)
 // The larger rooftop units have a higher strip along one long side.
 for (const u of [1.31, 5.28]) {
-  roof(cedar, cedarAxis, rect(u, u + 3.39, -9.965, -5.97), 217.913, 'metal', 0.28)
-  roof(cedar, cedarAxis, rect(u + 2.55, u + 3.39, -9.965, -5.97), 218.315, 'cap', 0.65)
+  roof(cedar, cedarAxis, rect(u, u + 3.39, -9.923, -5.873), 217.932, 'metal', 0.28)
+  roof(cedar, cedarAxis, rect(u + 2.55, u + 3.39, -9.469, -6.196), 218.315, 'cap', 0.65)
 }
 roof(cedar, cedarAxis, rect(-1.88, -0.41, -15.47, -13.76), 215.085, 'cap', 1.02)
 roof(cedar, cedarAxis, rect(-5.85, -5.01, -2.71, -1.77), 214.912, 'cap', 0.87)
@@ -510,10 +557,14 @@ roof(old, legacyAxis, rect(-36.04, -34.49, 27.65, 29.57), 210.96, 'flat', 0.89)
 roof(old, legacyAxis, rect(-35.19, -30.05, -1.57, -1.1), 218.21, 'cap', 0.39)
 roof(old, legacyAxis, rect(-35.19, -30.05, 3.85, 4.35), 218.22, 'cap', 0.39)
 // Short parapets and changes in fall around the tall service volumes.
-rim(old, legacyAxis, -13.98, -6.96, -16.27, -8.52, 224.416, 0.43, 0.599, 'cap')
+rim(old, legacyAxis, -13.98, -7.585, -16.27, -8.52, 224.416, 0.43, 0.599, 'cap')
 rim(old, legacyAxis, -7.51, -1.02, -7.36, -1.77, 224.467, 0.51, 0.484, 'cap', 'nwe')
 rim(old, legacyAxis, -11.76, -5.61, 2.08, 6.66, 223.951, 0.44, 0.425, 'cap', 'nsw')
 rim(old, legacyAxis, -5.89, 1.98, 45.28, 49.04, 224.843, 0.71, 0.48, 'cap', 'swe')
 roof(old, legacyAxis, rect(-2.18, 1.18, 43.99, 45.33), 221.66, 'tar', 1.85)
-roof(old, legacyAxis, rect(-7.32, -6.56, -15.93, -8.5), 221.027, 'stone', 4.65)
+// The tall block stops at the inner edge of a lower return. Its broad
+// ledge continues into the shoulder above the short roof to the south.
+roof(old, legacyAxis, rect(-7.67, -5.758, -15.93, -8.29), 221.132, 'stone', 4.73)
+roof(old, legacyAxis, rect(-11.742, -5.763, -8.54, -7.714), 221.116, 'stone', 3.09)
+roof(old, legacyAxis, rect(-11.859, -11.385, -7.72, 2.13), 220.846, 'cap', 0.39)
 roof(old, chapelAxis, rect(15.73, 18.15, -10.77, -8.54), 225.03, 'tar', 0.21)

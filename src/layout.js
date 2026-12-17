@@ -37,6 +37,13 @@ export const officeLights = [
 officeLights.push([0.856, 46.147, 7.406], [7.841, 29.303, 6.467], [0.713, 29.315, 6.442])
 export const seligAxis = { x: 13.27, z: -37.48, a: -0.434 }
 export const chapelAxis = { x: 38.94, z: -24, a: 0.038 }
+// March 2025 roof returns and the three-step landing in ASMSA’s lawn photo.
+// Paired uprights and plantings below the canopy remain estimates.
+export const chapelCanopy = {
+  edges: [-1.265, 1.312, 16.59, 18.426],
+  posts: [-1.135, 1.048],
+  pots: [-1.043, 0.623],
+}
 export const pineAxis = { x: 61, z: 21, a: 0.477 }
 export const cedarAxis = { x: 56, z: -60, a: 0.1165 }
 export const legacyAxis = { x: 92, z: -30, a: 0.122 }
@@ -112,7 +119,7 @@ export const blocks = {
   hospitalEnd: volume(legacyAxis, 'old', -5.91, 1.78, 45.8, 48.92, 196.3, 224.48),
   hospitalLink: volume(legacyAxis, 'old', -27.62, -6.08, -15.94, 6.44, 196.21, 217.98),
   service: volume(legacyAxis, 'old', -36.82, -24.85, -7.82, 6.63, 197.31, 213.73),
-  entry: volume(legacyAxis, 'old', 6.01, 8.71, -4.31, 2.2, 195.06, 200.53),
+  entry: volume(legacyAxis, 'old', 6.01, 8.71, -4.434, 3.228, 195.06, 200.53),
 }
 export const buildings = Object.values(blocks)
 export const bridge = volume(academicAxis, 'bridge', -3.88, -0.67, -33.14, -7.15, 199.235, 204.38)
@@ -147,7 +154,7 @@ export const projections = [
   cover(2, seligAxis, 'canopy', -16.91, -13.17, 5.01, 7.148, 208.88, 209.24),
   cover(2, seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
   cover(2, seligAxis, 'canopy', -1.66, 1.665, -8.173, -6.14, 207.267, 207.769),
-  cover(3, chapelAxis, 'canopy', -1.65, 1.21, 16.59, 17.72, 209.07, 209.22),
+  cover(3, chapelAxis, 'canopy', ...chapelCanopy.edges, 209.06, 209.3),
   bridge,
   cover(6, pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
   cover(4, academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),

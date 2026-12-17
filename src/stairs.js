@@ -1,4 +1,4 @@
-import { steps, entranceV, halfFlight } from './frontage.js'
+import { steps, entranceV, halfFlight, returns, stoneWalls, posts } from './frontage.js'
 import { legacyAxis } from './layout.js'
 import { frame } from './construction.js'
 import { random, PI } from './campus.js'
@@ -170,33 +170,118 @@ export function stairways(art) {
       nosing,
     )
   }
+  // Two upper flights run parallel to Whittington, behind the pair
+  // of short projecting walls. Separate slabs carry the three landings.
+  for (const [a, b, y] of [
+    [-8.577, -6.56, 195.155],
+    [-4.36, 3.06, 193.971],
+    [5.197, 7.249, 195.129],
+  ]) {
+    F.box(y < 194 ? 23.891 : 23.36, 25.433, a, b, 192.71, y, '#c8bba5')
+  }
+  for (const { a, b, y } of returns) {
+    const edge = a < 0 ? b : a
+    F.box(23.934, 25.484, a, b, 193.34, y, '#b4a588')
+    F.box(23.925, 25.472, edge - 0.042, edge + 0.041, y - 0.04, y + 0.005, nosing)
+  }
+  for (const [a, b, c, d, low, high] of stoneWalls) {
+    F.box(a, b, c, d, low, high - 0.11, '#baaba0', art.fieldstone)
+    F.box(a - 0.018, b + 0.018, c - 0.021, d + 0.021, high - 0.143, high - 0.103, '#817565')
+    F.box(a - 0.038, b + 0.038, c - 0.033, d + 0.033, high - 0.104, high, '#c8bda7')
+  }
+  // A paired dark handrail bisects the lower run. Its mounting points
+  // are anchored to the observed landings, not the smoothed earth raster.
+  const iron = '#373636'
   for (const sign of [-1, 1]) {
-    const v = entranceV + (halfFlight + 0.053) * sign
+    const railV = entranceV + 0.113 * sign
+    const lip = entranceV + sign * (halfFlight + 0.047)
     let last
-    for (const u of [39.44, 37.71, 36.55, 34.52, 33.65, 32.26, 31.39, 29.87, 28.38, 26.89, 25.36]) {
-      const y = F.grade(u, v)
-      F.bar([u, v, y - 0.26], [u, v, y + 0.92], 0.058, '#4a4a47', 'cyl')
-      if (last) F.bar(last, [u, v, y + 0.92], 0.065, '#4a4a47', 'cyl')
-      last = [u, v, y + 0.92]
+    for (const [u, y] of [
+      [39.452, 191.421],
+      [37.729, 191.953],
+      [36.09, 191.972],
+      [34.52, 192.109],
+      [33.65, 192.318],
+      [32.26, 192.463],
+      [31.39, 192.698],
+      [29.87, 192.827],
+      [28.38, 193.378],
+      [26.89, 193.507],
+      [25.4, 193.959],
+    ]) {
+      const p = [u, railV, y + 0.904]
+      if (last) {
+        F.bar(last, p, 0.051, iron, 'cyl')
+        F.bar([last[0], lip, last[2] - 0.817], [u, lip, y + 0.087], 0.176, '#c9b9a1')
+        F.face(
+          [
+            [last[0], lip, last[2] - 0.89],
+            [u, lip, y],
+            [u, lip, y - 0.58],
+            [last[0], lip, last[2] - 1.5],
+          ],
+          '#aa987d',
+        )
+      }
+      F.bar([u, railV, y - 0.202], p, 0.041, iron, 'cyl')
+      F.part(u, railV, y + 0.012, 0.085, 0.085, 0.056, iron, art.simple, 0, 'cyl')
+      if (sign > 0) F.bar([u, railV - 0.226, y + 0.653], [u, railV, y + 0.653], 0.028, iron)
+      last = p
     }
-    const end = sign === 1 ? 27.86 : -38.66
-    const N = Math.ceil(Math.abs(end - v) / 1.87)
-    for (let j = 0; j < N; j++) {
-      const a = v + ((end - v) * j) / N,
-        b = v + ((end - v) * (j + 1)) / N
-      const y0 = F.grade(38.14, a) + 0.12,
-        y1 = F.grade(38.14, b) + 0.12
+  }
+  // Street wall and capped stone piers. A short run of ironwork flanks
+  // the steps. Beyond the lawn, the extent of the metalwork is uncertain.
+  for (const [v, y] of posts) {
+    F.box(38.851, 39.698, v - 0.401, v + 0.401, 190.58, y - 0.19, '#b8a69a', art.fieldstone)
+    F.part(39.275, v, y - 0.193, 0.902, 0.893, 0.107, '#a49785')
+    F.part(39.275, v, y - 0.102, 0.956, 0.943, 0.111, '#d8d0bb')
+    F.part(39.275, v, y - 0.027, 0.831, 0.82, 0.054, '#cac3b1')
+    const dir = Math.sign(v)
+    const end = dir === 1 ? 27.86 : -38.66
+    const n = Math.ceil(Math.abs(end - v) / 1.92)
+    const high = (x) =>
+      dir < 0
+        ? 191.958 - 0.091 * Math.exp(-(((x + 19) / 6.8) ** 2))
+        : 191.988 + 0.091 * Math.min(1, Math.max(0, (x - 14) / 9))
+    for (let j = 0; j < n; j++) {
+      const a = v + ((end - v) * j) / n,
+        b = v + ((end - v) * (j + 1)) / n
+      const h0 = high(a),
+        h1 = high(b)
+      for (const u of [39.54, 39.167]) {
+        F.face(
+          [
+            [u, a, h0 - 1.36],
+            [u, b, h1 - 1.36],
+            [u, b, h1],
+            [u, a, h0],
+          ],
+          '#baaea5',
+          art.fieldstone,
+        )
+      }
       F.face(
         [
-          [39.44, a, y0 - 1.68],
-          [39.44, b, y1 - 1.68],
-          [39.44, b, y1],
-          [39.44, a, y0],
+          [39.54, a, h0],
+          [39.54, b, h1],
+          [39.167, b, h1],
+          [39.167, a, h0],
         ],
-        '#b3a28a',
-        art.masonry,
+        '#bcb6ac',
       )
-      F.bar([39.36, a, y0], [39.36, b, y1], 0.26, '#bcb6ac')
+      F.bar([39.536, a, h0 - 0.041], [39.536, b, h1 - 0.041], 0.085, '#bcb6ac')
+      if (j >= 3) continue
+      for (const rise of [0.138, 0.788, 0.91])
+        F.bar([39.331, a, h0 + rise], [39.331, b, h1 + rise], 0.036, iron)
+      F.part(39.331, b, h1 + 0.49, 0.069, 0.069, 1.006, iron)
+      for (let k = 0; k < 12; k++) {
+        const t = k / 12,
+          at = a + (b - a) * t,
+          H = h0 + (h1 - h0) * t
+        if (Math.abs(at - v) < 0.46) continue
+        F.part(39.331, at, H + 0.56, 0.019, 0.02, 0.894, iron)
+        F.part(39.331, at, H + 1.02, 0.049, 0.056, 0.109, iron, art.simple, 0, 'cone')
+      }
     }
   }
   art.flush()

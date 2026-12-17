@@ -49,7 +49,11 @@ test('Three separate risers lead up to the chapel landing and both pots are soli
     assert.equal(surface(x, z), y)
     assert.equal(blocked(x, z), false)
   }
-  for (const sign of [-1, 1]) assert.ok(blocked(...world(chapelAxis, -0.21 + sign * 0.964, 19.57)))
+  for (const u of [-1.043, 0.623]) assert.ok(blocked(...world(chapelAxis, u, 19.6)))
+  for (const u of [-1.135, 1.048]) {
+    assert.ok(blocked(...world(chapelAxis, u, 18.2)))
+    assert.equal(blocked(...world(chapelAxis, u, 17.33), 0.6), false)
+  }
   for (let v = 20.88; v > 17.19; v -= 0.04)
     assert.equal(blocked(...world(chapelAxis, -0.21, v), 0.6), false)
 })

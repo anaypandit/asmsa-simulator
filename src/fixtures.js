@@ -1,6 +1,6 @@
 import { vehicles } from './vehicles.js'
 import * as T from 'three'
-import { PI, tables, bins, surface as ground, world, cars, lamps } from './campus.js'
+import { PI, tables, bins, surface as ground, world, cars, curbCars, lamps } from './campus.js'
 import { paint, circle, stroke } from './art.js'
 
 export function fixtures(art) {
@@ -134,5 +134,5 @@ export function fixtures(art) {
     shape('cyl', x, y + 1.04, z, 0.39, 0.023, 0.39, '#282a26')
   }
   flush()
-  vehicles(art, cars)
+  vehicles(art, [...cars, ...curbCars])
 }

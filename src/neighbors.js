@@ -1,23 +1,27 @@
+import { saintMary, hall, firstPresbyterian } from './whittington.js'
 import { frame, range, span } from './construction.js'
 import { volume } from './layout.js'
 
 // Buildings near the walk limit. Roof extents come from the 2025 returns.
 // These are simple exterior silhouettes and window patterns, with no interiors.
-const church = { x: 170, z: 42, a: 0.1165 }
+// The stone church is turned another 6.4 degrees from the avenue.
+// Both pitched roof normals put its local angle near 0.2285 radians.
+const church = { x: 170, z: 42, a: 0.2285 }
 const block = { x: 184, z: -28, a: 0.338 }
-const hall = { x: 178, z: -76, a: 0.12 }
 const upper = { x: -133, z: 19, a: 0.043 }
 const outbuildings = { x: -133, z: -61, a: 0.01 }
 const westShed = { x: -96, z: -78, a: -0.128 }
 const house = { x: -63, z: 73, a: 0 }
 const units = [
-  [church, -9.52, 8.73, -27.12, -6.01, 201.63, '#b6a991'],
-  [church, -9.72, 11.2, -6.58, 22.64, 201.16, '#b5a892'],
-  [church, -9.6, 11.17, 22.63, 33.6, 197.62, '#b5a892'],
+  [church, -7.728, 10.456, -22.962, -7.233, 201.244, '#d2cfc4'],
+  [church, -1.941, 5.634, -26.799, -22.7, 201.327, '#d4d1c7'],
+  [church, -10.026, 10.645, -7.253, 5.331, 201.08, '#c5baac'],
+  [church, -11.116, 10.689, 5.328, 21.323, 201.08, '#c6baab'],
+  [church, -13.197, 10.66, 21.32, 33.331, 197.344, '#c3b8aa'],
   [block, -10.71, 12.36, -16.32, 17.46, 202.39, '#9d6853'],
-  [hall, -9.82, 6.82, -7.94, 20.89, 199.14, '#c9b492'],
-  [hall, -10.35, 2.41, -19.96, -7.62, 197.74, '#c4b397'],
-  [hall, 2.41, 13.07, -20.54, -5.83, 200.72, '#bca085'],
+  [hall, -9.873, 6.512, -7.302, 19.94, 198.946, '#91554a'],
+  [hall, -10.109, 2.41, -19.68, -7.299, 197.557, '#894d42'],
+  [hall, 2.338, 13.184, -20.41, -0.641, 200.589, '#a16754'],
   [upper, -30.5, 0.18, -2.68, 8.2, 222.95, '#c4b9a4'],
   [upper, 1.45, 29.26, -3.07, 7.8, 222.62, '#bdb4a6'],
   [outbuildings, -14.64, 13.06, -17.7, 17.23, 214.25, '#b1a796'],
@@ -34,25 +38,24 @@ export const contextFootprints = units.map(([a, u, v, w, z, t]) =>
 export const contextRoofs = [
   ...contextFootprints,
   volume(house, 'context', -8.13, 8.34, -6.68, 6.85, 211.78, 213.85),
-  volume(hall, 'context', -9.94, 6.89, -8.08, 20.92, 199.08, 204.19),
-  volume(hall, 'context', -12.14, -5.87, 15.71, 21.86, 191.15, 210.03),
-  volume(church, 'context', -9.58, 8.76, -24.88, -5.96, 201.59, 206.72),
-  volume(church, 'context', -9.78, -4.52, -27.71, -22.45, 201.63, 211.84),
-  volume(church, 'context', 2.055, 7.365, -27.845, -22.535, 201.63, 203.09),
+  volume(hall, 'context', -10.337, 6.969, -7.442, 20.12, 198.9, 204.008),
+  volume(hall, 'context', -11.752, -5.114, 15.312, 22.177, 191.15, 210.91),
+  volume(church, 'context', -7.864, 10.636, -23.529, -7.97, 201.131, 206.678),
+  volume(church, 'context', -6.901, -1.747, -28.361, -23.165, 191.28, 211.849),
+  volume(church, 'context', 4.934, 10.075, -27.471, -22.393, 191.441, 202.867),
 ]
 
 export function neighbors(art) {
   const { masonry, flush } = art
   const trim = '#dfd1b8',
     roof = '#747673',
-    stone = '#b7ad99',
     metal = '#4c5e5e',
     dark = '#343436'
   for (const [axis, a, b, c, d, h, color] of units) {
     if (axis === westShed) continue
     const { box, grade } = frame(art, axis)
     const base = Math.min(grade(a, c), grade(a, d), grade(b, c), grade(b, d)) - 1.4
-    box(a, b, c, d, base, h - 0.21, color, masonry)
+    box(a, b, c, d, base, h - 0.21, color, axis === church && c < -10 ? art.fieldstone : masonry)
     const col = axis === upper || axis === outbuildings ? '#d0d2d0' : roof
     box(a - 0.09, b + 0.09, c - 0.09, d + 0.09, h - 0.23, h, col)
     box(a - 0.15, b + 0.15, c - 0.16, d + 0.16, h - 0.31, h - 0.16, trim)
@@ -85,7 +88,11 @@ export function neighbors(art) {
     const p = (u, v, h) => (alongX ? [u, v, h] : [v, u, h])
     const mid = (z1 + z2) / 2
     for (const x of [x1, x2]) {
-      f.face([p(x, z1, eaves - 0.31), p(x, z2, eaves - 0.31), p(x, mid, peak)], clad, masonry)
+      f.face(
+        [p(x, z1, eaves - 0.31), p(x, z2, eaves - 0.31), p(x, mid, peak)],
+        clad,
+        f === c ? art.fieldstone : masonry,
+      )
       for (const z of [z1, z2]) f.bar(p(x, z, eaves), p(x, mid, peak), 0.21, trim)
     }
     for (const s of [-1, 1]) {
@@ -97,82 +104,7 @@ export function neighbors(art) {
   // First Presbyterian. The National Register inventory describes a
   // limestone cross gable, round openings and two unequal castellated towers.
   const c = frame(art, church)
-  gable(c, -9.58, 8.76, -24.88, -5.96, 201.53, 206.72, '#696964', stone, true)
-  gable(c, -27.15, -18.39, -4.87, 2.91, 201.59, 204.51, '#656967', stone, false)
-  for (const [u, z, w, h] of [
-    [-7.15, -25.08, 5.26, 211.84],
-    [4.71, -25.19, 5.31, 203.09],
-  ]) {
-    const r = w * 0.5,
-      l = u - r,
-      b = u + r,
-      a = z - r,
-      d = z + r
-    c.box(l, b, a, d, 191.3, h - 0.56, stone, masonry)
-    c.box(l - 0.11, b + 0.11, a - 0.11, d + 0.11, h - 1.09, h - 0.89, trim)
-    for (const k of [-1, 1]) {
-      const x = u + k * r,
-        v = z + k * r
-      for (const s of [-1, 1]) {
-        const t = z + s * (r - 0.41)
-        c.part(x, t, (h + 191.34) / 2 - 0.91, 0.61, 0.56, h - 193.16, '#b1a18d', masonry)
-        c.part(x, t, h - 1.79, 0.72, 0.61, 0.17, trim)
-      }
-      range(l, b, 4, (q) => c.part(q, v, h - 0.34, 0.71, 0.3, 0.68, stone))
-      range(a, d, 4, (q) => c.part(x, q, h - 0.34, 0.3, 0.71, 0.68, stone))
-    }
-    const top = h > 210 ? 209.69 : 201.62
-    for (const k of [-1, 1]) {
-      const F = c.wall(k === 1 ? 'x+' : 'x-', u + k * r)
-      for (const t of [z - 0.77, z + 0.77]) {
-        arch(c, k === 1 ? 'x+' : 'x-', u + k * r, t, 0.96, top - 3.57, 3.57, '#383b3d')
-        for (let j = 1; j <= 10; j++)
-          F.panel(t, 0.86, top - 3.49 + j * 0.231, top - 3.43 + j * 0.231, 0.13, '#525251')
-      }
-    }
-    arch(c, 'z-', a, u, 2.16, 193.4, 5.14)
-    if (h > 210) arch(c, 'z-', a, u, 2.21, 205.52, 4.3)
-  }
-  for (const [side, k] of [
-    ['x-', -9.52],
-    ['x+', 8.73],
-  ]) {
-    arch(c, side, k, -15.09, 5.98, 195.63, 7.97, '#425063')
-    for (const dir of [-1, 1]) {
-      arch(c, side, k, -15.09 + dir * 4.78, 1.46, 195.63, 4.71)
-      const f = c.wall(side, k)
-      f.panel(-15.09 + dir * 3.78, 0.7, 191.34, 202.18, 0.44, stone, masonry)
-      f.panel(-15.09 + dir * 3.78, 0.83, 202.16, 202.27, 0.56, trim)
-      f.panel(-15.09 + dir * 1.26, 0.096, 195.63, 202.4, 0.11, '#8f7b5d')
-    }
-  }
-  arch(c, 'z-', -27.12, -0.93, 3.39, 195.12, 6.87)
-  c.wall('z-', -27.12).door(-0.93, 2.16, 192.74, 2.83, 0.18, '#5c4236')
-  c.box(-3.07, 1.22, -28.46, -27.12, 190.99, 192.72, trim)
-  for (let j = 0; j < 7; j++) {
-    const t = -30.72 + j * 0.325
-    c.box(-3.07, 1.22, t, t + 0.326, 191.12, 191.76 + 0.137 * j, trim)
-    for (const x of [-2.91, 1.06]) {
-      c.box(x - 0.16, x + 0.16, t, t + 0.33, 191.04, 192.03 + j * 0.138, stone, masonry)
-    }
-  }
-  c.box(-3.14, 1.29, -33, -30.72, 191.36, 191.63, '#cdbfab')
-  for (const [side, k] of [
-    ['x-', -9.72],
-    ['x+', 11.2],
-  ]) {
-    const f = c.wall(side, k)
-    range(-5.77, 22.52, 8, (t) => {
-      for (let j = 0; j < 2; j++)
-        f.pane(t, 2.53, 193.88 + j * 3.64, 196.16 + j * 3.64, {
-          columns: 3,
-          tint: '#51554d',
-          trim: '#d3cdc2',
-          frame: 0.052,
-        })
-    })
-    f.panel(8.01, 28, 196.34, 196.47, 0.21, trim)
-  }
+  firstPresbyterian(art, c, gable, arch)
   const row = frame(art, block)
   for (const [side, k, n, a, b] of [
     ['x-', -10.71, 9, -15.8, 17.29],
@@ -190,13 +122,7 @@ export function neighbors(art) {
     wall.panel(mid, b - a + 0.81, 201.7, 202.31, 0.4, '#46655c')
     span(a, b, n, (t) => wall.panel(t, 0.27, 191.8, 201.84, 0.16, '#9b624a', masonry))
   }
-  const h = frame(art, hall)
-  gable(h, -8.08, 20.92, -9.94, 6.89, 199.1, 204.19, '#84a898', '#c2b19a', false)
-  h.box(-11.95, -6.06, 15.86, 21.7, 190.26, 207.32, '#b5aa91', masonry)
-  h.box(-12.14, -5.87, 15.71, 21.86, 207.32, 207.66, trim)
-  h.part(-8.96, 18.8, 208.78, 7.42, 7.45, 2.5, '#82a894', art.simple, 0, 'cone')
-  arch(h, 'x-', -11.95, 18.78, 2.81, 201.61, 4.69)
-  range(-7.04, 15.07, 6, (t) => arch(h, 'x-', -9.82, t, 1.56, 193.4, 4.88))
+  saintMary(art, gable)
   for (const [start, end] of [
     [-30.5, 0.18],
     [1.45, 29.26],

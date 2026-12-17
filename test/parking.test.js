@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { blocked, cars, dist, paths, surface, trees, obstacles } from '../src/campus.js'
+import { blocked, cars, curbCars, dist, paths, surface, trees, obstacles } from '../src/campus.js'
 import { world, inside, local, buildings } from '../src/layout.js'
 import { alumniWall, alumniBend } from '../src/alumni.js'
 import { contextFootprints } from '../src/neighbors.js'
 import { terraceWall, academicWell } from '../src/pine-terrace.js'
 import { cedarCuts, cedarSidewalk, cedarTreads, eastLip, flight } from '../src/cedar-lots.js'
-import { parkingRows, streetDistance } from '../src/grounds.js'
+import { channel, crossings, parkingRows, streetDistance } from '../src/grounds.js'
 import { clear, navigatorTo, roadEdge } from '../src/route.js'
 import { follow } from '../src/walk.js'
 import { vehicles, suspension } from '../src/vehicles.js'
@@ -160,4 +160,30 @@ test('Every vehicle body has finite frames, wheel geometry and non-degenerate fa
   )
   assert.equal(types.size, 5)
   assert.ok(faces > 500)
+})
+
+test('Whittington curb parking sits on asphalt and leaves the measured crossing open', () => {
+  function onAsphalt(x, z) {
+    let inside = false
+    for (let i = 0, j = channel.length - 1; i < channel.length; j = i++) {
+      const [a, b] = channel[i],
+        [c, d] = channel[j]
+      if (b > z != d > z && x < a + ((z - b) * (c - a)) / (d - b)) inside = !inside
+    }
+    return inside
+  }
+  const [x, z, a, span, width, count] = crossings.at(-1)
+  assert.equal(count, 19)
+  assert.ok(Math.abs(z + 83.45) < 0.05)
+  for (const car of curbCars) {
+    const { point, wheels } = suspension(car)
+    for (const wheel of wheels) assert.ok(Math.abs(point(wheel.u, wheel.v, 0)[1] - wheel.y) < 0.046)
+    for (const i of [-1, 1])
+      for (const j of [-1, 1]) {
+        const [X, Z] = world(car, (i * car.w) / 2, (j * car.d) / 2)
+        assert.ok(onAsphalt(X, Z))
+        assert.ok(!inside({ x, z, a, w: width, d: span }, X, Z, 0.4))
+        assert.ok(!obstacles.some((b) => b !== car && inside(b, X, Z, 0.023)))
+      }
+  }
 })

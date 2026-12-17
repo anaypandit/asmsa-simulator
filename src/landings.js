@@ -7,9 +7,9 @@ import { pineGrade } from './pine-walls.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel } from './north-walk.js'
 import { treadLevel } from './terraces.js'
-import { entryLevel } from './frontage.js'
+import { entryLevel, entryGrade, returnLevel } from './frontage.js'
 import { ground } from './elevation.js'
-import { cicAxis, chapelAxis, seligAxis, world, local, segmentBox } from './layout.js'
+import { legacyAxis, cicAxis, chapelAxis, seligAxis, world, local, segmentBox } from './layout.js'
 
 // Student Center semicircular entrance and the three separate fan-shaped
 // flights at the CIC. Risers, plant beds and radii are estimates from the
@@ -83,9 +83,9 @@ export const seligSteps = [
 // The photograph resolves three risers and a pair of flowerpots.
 export const chapelFlight = [
   [16.56, 18.43, 0.46, 1.53],
-  [18.43, 19.99, 0.414, 1.174],
-  [19.99, 20.36, 0.273, 1.055],
-  [20.36, 20.73, 0.132, 1.055],
+  [18.43, 20.194, 0.397, 1.008],
+  [20.194, 20.546, 0.266, 0.839],
+  [20.546, 20.905, 0.134, 0.839],
 ]
 // The line of high returns (about 195.3 m) extends diagonally from
 // the Whittington corner toward the last stair. Its inner end is
@@ -142,7 +142,7 @@ function stair(x, z) {
     const y = treadLevel(x, Math.abs(z))
     if (y !== null) return y
   }
-  if (x > 115 && z < -29) return entryLevel(x, z)
+  if (x > 113 && z < -25) return entryLevel(x, z)
   if (x > -1.1 && x < 9 && Math.abs(z) < 9) {
     const r2 = x * x + z * z
     for (let i = 2; i >= 0; i--) if (r2 <= courtRadii[i] ** 2) return courtHeights[i]
@@ -271,6 +271,7 @@ function approach(x, z, base, deck = true) {
     }
   }
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
+  if (x > 96 && z < -21) base = entryGrade(x, z, base)
   if (z < -34.48 && z > -55.65) base = laneGrade(x, z, base, !deck)
   if (z < -61.59) base = bankHeight(x, z, base, !deck)
   if (z < -64) base = cedarGrade(x, z, base, !deck)
@@ -297,6 +298,12 @@ export function terrainBed(x, z) {
   if (x >= -1.09 && x < 9.5 && Math.abs(z) < 9.5) {
     const radius = Math.hypot(x, z)
     if (radius > 7.61 && radius < 9.11) return courtHeights[0] - 0.148
+  }
+  // Keep the terrain triangles that straddle the parapets below the treads.
+  if (x > 112 && x < 119 && z < -24 && z > -43) {
+    const [u, v] = local(legacyAxis, x, z)
+    if (u > 23.56 && u < 25.735 && v > -8.602 && v < 7.293)
+      return Math.min(ground(x, z), returnLevel(v) - 206 - 0.403)
   }
   const q = stair(x, z),
     base = approach(x, z, ground(x, z), false)

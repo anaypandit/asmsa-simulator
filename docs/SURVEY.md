@@ -33,8 +33,8 @@ The checks in [check-survey.py](../tools/check-survey.py) compare the [roof plan
 
 | Diagnostic | Compared | Median absolute difference | 90th percentile | Within 25 cm |
 | --- | ---: | ---: | ---: | ---: |
-| [Roof elevations](roof-fit.csv) | 44,028 cells | 1.6 cm | 10.0 cm | 95.0% |
-| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,563 of 1,684 stations | 9.0 cm | 23.3 cm | 91.5% |
+| [Roof elevations](roof-fit.csv) | 44,046 cells | 1.6 cm | 9.4 cm | 95.4% |
+| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,563 of 1,652 stations | 8.9 cm | 23.2 cm | 91.7% |
 
 ![Roof height differences over a shaded relief of laser returns. Larger differences cluster at the former hospital and along narrow edges.](roof-fit.png)
 
@@ -77,6 +77,9 @@ elevation = 206.00 + y
 
 - **Alumni Lane and Cedar Street.** The stepped edge between the asphalt lots has distinct upper and lower elevations in the same scan. A straight run near 197.34–199.79 m NAVD88 fits the [small stair](../src/cedar-lots.js). Its 16 equal risers approximate the climb. The west end of the landing is open onto the upper lot. The high and low edges of the [exposed rock](../src/bluff.js) follow separate profiles. The stone grain is procedural.
 - **Selig Hall.** A projecting bay interrupts the long eave 1.3 m beyond the main wall. The upper end of the exterior stair reaches roughly 212.48 m. Distinct sloping bands descend to an intermediate landing near 211.05 m and back to the wall near 209.49 m. Fewer returns remain on the two flights below. The [stair and rear window spacing](../src/selig.js) are exterior interpretations.
+- **Selig Auditorium.** Bright returns from the small roof over the door cluster near 209.2 m, as far out as 1.9 m from the estimated wall face. They place the outer edge well beyond the door threshold. The lateral walkway crosses behind the paired supports. Their size and the pots on the landing are estimates from the [ASMSA lawn photo](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Student-Center-and-Selig-Hall.jpg), which predates the restoration.
+- **Whittington Avenue.** The [former hospital stair](../src/frontage.js) climbs from about 191.3 m at the sidewalk to a landing near 194 m. A short turn to either side climbs to the portico near 195.1 m. Five straight flights and two seven-riser returns interpolate those levels. The edge of the retaining wall, the ironwork, the face of the stone and the risers are estimates. The height cut and handrail collision boundaries share the stair coordinates.
+- **Crossings.** Paint changes the strength of laser echoes even where the pavement is level. Spacing and alignment of return bands help locate the two sets of crosswalk markings, lane dividers and the island at the bend in Central Avenue. The [junction](../src/junction.js), curb heights, signs and the [churches across the avenue](../src/whittington.js) serve as visual context. These off-campus roof estimates are outside the campus roof comparison.
 - **Retaining walls.** The half-metre grid spreads sharp changes in elevation into ramps. The game models [Pine Terrace](../src/pine-terrace.js) and the [curved Alumni Lane walls](../src/alumni.js) as separate upper and lower surfaces with a [shared vertical face](../src/retaining.js). Collision boundaries prevent climbing directly through them. The slope at the ends of each wall blends into the grid. Exact top edges, cap thicknesses and railing profiles remain uncertain.
 - **Parked cars and pedestrians.** The game places original generic vehicles within estimated parking stripes. Their tire contact points use the walking surface at each wheel. Vehicles, walking figures, landscaping and lighting illustrate the scene. They do not indicate current occupancy or access.
 

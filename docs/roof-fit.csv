@@ -1,19 +1,19 @@
 roof_group,cells,median_signed_m,median_absolute_m,p90_absolute_m,within_0.25_m_pct,within_1_m_pct
 Student Center,10802,-0.006,0.013,0.080,98.7,98.8
 Student Center tower,401,0.001,0.009,0.028,98.5,98.5
-Upper lounge,1091,0.003,0.008,0.203,94.6,97.3
+Upper lounge,1086,0.001,0.007,0.030,97.1,97.1
 Campus Administration,2165,0.004,0.009,0.034,98.5,99.0
 Clock tower,72,-0.002,0.010,0.060,93.1,93.1
 Helen Selig Hall,1629,-0.015,0.035,0.120,95.0,97.1
 Selig link,55,0.008,0.028,0.196,94.5,98.2
 Selig Auditorium,1083,-0.003,0.030,0.149,93.2,98.2
-Auditorium entry,301,-0.002,0.019,0.202,92.7,97.3
+Auditorium entry,316,-0.002,0.019,0.211,91.8,96.2
 Academic Building,3820,-0.015,0.026,0.106,96.5,98.6
 Academic penthouse,328,-0.011,0.055,0.200,91.8,96.6
 Academic canopy,391,-0.002,0.015,0.160,94.9,96.4
 Former connector,331,0.020,0.040,0.120,96.7,96.7
 Creativity & Innovation,5104,-0.005,0.010,0.040,97.7,97.8
 Former Pine Wing,3066,0.003,0.020,0.078,95.1,98.6
-Former Cedar Wing,4085,-0.010,0.025,0.116,92.9,95.2
-Former St. Joseph’s,9304,-0.001,0.019,0.310,89.0,93.9
-All modeled surfaces,44028,-0.004,0.016,0.100,95.0,97.1
+Former Cedar Wing,4085,-0.008,0.025,0.100,93.5,95.5
+Former St. Joseph’s,9312,-0.000,0.019,0.231,90.4,94.8
+All modeled surfaces,44046,-0.004,0.016,0.094,95.4,97.3

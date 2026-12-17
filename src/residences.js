@@ -1,3 +1,4 @@
+import { loungeProfile, loungeHeight } from './roofs.js'
 import { switchbacks } from './terraces.js'
 import { frame, colors as C, range, span } from './construction.js'
 import { blocks, loungeSides } from './layout.js'
@@ -341,19 +342,33 @@ export function residences(art) {
     const side = F.wall(axis.sign === 1 ? 'z+' : 'z-', 0)
     const a = -axis.w / 2,
       b = axis.w / 2
-    const height = (t) => 218.53 - 0.083 * (axis.x + t * Math.cos(axis.a))
-    F.face(
-      [
-        [a, 0, 212.44],
-        [b, 0, 212.44],
-        [b, 0, height(b)],
-        [a, 0, height(a)],
-      ],
-      '#5b6869',
-      glass,
-    )
+    const height = (t) => loungeHeight(axis.x + t * Math.cos(axis.a)) - 0.118
+    const cuts = [
+      a,
+      ...loungeProfile.map(([x]) => (x - axis.x) / Math.cos(axis.a)).filter((t) => t > a && t < b),
+      b,
+    ]
+    for (let j = 1; j < cuts.length; j++) {
+      const u = cuts[j - 1],
+        v = cuts[j]
+      F.face(
+        [
+          [u, 0, 212.44],
+          [v, 0, 212.44],
+          [v, 0, height(v)],
+          [u, 0, height(u)],
+        ],
+        '#5b6869',
+        glass,
+      )
+    }
     range(a, b, 9, (t) =>
-      side.pane(t, 1.92, 213.3, height(t) - 0.18, { columns: 2, rows: 3, trim: metal, sill: false }),
+      side.pane(t, 1.92, 213.3, Math.min(height(t - 0.953), height(t + 0.953)) - 0.126, {
+        columns: 2,
+        rows: 3,
+        trim: metal,
+        sill: false,
+      }),
     )
     for (const t of [a + 0.28, -2.3, 3.67]) side.panel(t, 0.22, 213.22, height(t), 0.204, '#cfbf9f')
   }
