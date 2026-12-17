@@ -2,23 +2,37 @@ import { surface, inside, trees, lamps, buildings, cars, props } from './campus.
 
 // The line from the shoulder pivot to the desired camera can hit overhangs
 // that don't obstruct the player's feet, notably the elevated connector.
-const bridge = { x: 93, z: 30, a: 0.11, w: 4.45, d: 33 }
+import { projections } from './layout.js'
 const solids = [...buildings, ...cars, ...props].map((b) => ({
   ...b,
   top: (b.y ?? surface(b.x, b.z)) + b.h + 0.5,
   radius: Math.hypot(b.w, b.d) / 2 + 0.3,
 }))
-const foliage = trees.map(([x, z, h]) => ({ x, z, h, y: surface(x, z) }))
+const foliage = trees.map(([x, z, h, r]) => ({ x, z, h, r, y: surface(x, z) }))
+// A ray can move no more than ten metres from the pivot. Restrict
+// canopy checks to the neighboring trees for the entire sweep.
+const nearby = new Map()
+const key = (x, z) => Math.floor(x / 14) + Math.floor(z / 14) * 128
+for (const t of foliage) {
+  const r = t.r + 10.4
+  for (let i = Math.floor((t.x - r) / 14); i <= Math.floor((t.x + r) / 14); i++)
+    for (let j = Math.floor((t.z - r) / 14); j <= Math.floor((t.z + r) / 14); j++) {
+      const k = i + j * 128
+      if (!nearby.has(k)) nearby.set(k, [])
+      nearby.get(k).push(t)
+    }
+}
 const fixtures = lamps.map(([x, z, , flag]) => ({ x, z, flag, y: surface(x, z) }))
 
 export function cameraDistance(target, delta, distance) {
+  const grove = nearby.get(key(target.x, target.z))
   for (let i = 0.26; i <= distance + 0.22; i += 0.13) {
     const x = target.x + delta.x * i,
       y = target.y + delta.y * i,
       z = target.z + delta.z * i
     if (
       y < surface(x, z) + 0.28 ||
-      (y > -3.15 && y < 0.58 && inside(bridge, x, z, 0.18)) ||
+      projections.some((b) => y > b.y - 0.17 && y < b.y + b.h + 0.18 && inside(b, x, z, 0.18)) ||
       solids.some(
         (b) =>
           y < b.top &&
@@ -26,12 +40,12 @@ export function cameraDistance(target, delta, distance) {
           Math.abs(b.z - z) < b.radius &&
           inside(b, x, z, 0.19),
       ) ||
-      foliage.some(
+      grove?.some(
         (t) =>
           Math.abs(t.x - x) < t.h &&
           Math.abs(t.z - z) < t.h &&
           y < t.y + t.h * 1.2 &&
-          Math.hypot(t.x - x, t.z - z) < (y > t.y + t.h * 0.47 ? t.h * 0.4 : 0.29),
+          Math.hypot(t.x - x, t.z - z) < (y > t.y + t.h * 0.47 ? t.r * 0.81 : 0.26),
       ) ||
       fixtures.some(
         (f) =>
@@ -51,4 +65,28 @@ export function cameraRay(yaw, pitch, vector = {}) {
   vector.y = Math.sin(pitch)
   vector.z = -Math.cos(yaw) * Math.cos(pitch)
   return vector
+}
+
+// Prefer the nearest landmark, then turn toward open space if a stair,
+// wall or tree would fill the frame. Test both eye and follow views.
+export function arrivalHeading(x, z, preferred) {
+  const shoulder = { x, z, y: surface(x, z) + 1.27 }
+  const eye = { ...shoulder, y: shoulder.y + 0.35 }
+  let chosen = preferred,
+    best = -Infinity
+  for (let step = 0; step <= 12; step++) {
+    for (const side of step > 0 && step < 12 ? [-1, 1] : [1]) {
+      const yaw = preferred + (step * side * Math.PI) / 12
+      const forward = cameraDistance(eye, cameraRay(yaw + Math.PI, 0.035), 7)
+      const rear = cameraDistance(shoulder, cameraRay(yaw, 0.095), 5)
+      if (!step && forward >= 5 && rear >= 3.8) return preferred
+      // Seeing beyond a doorstep matters more than a full boom length.
+      const score = Math.min(6, forward) * 1.42 + Math.min(4, rear) * 0.55 + Math.cos(yaw - preferred) * 1.7
+      if (score > best) {
+        best = score
+        chosen = yaw
+      }
+    }
+  }
+  return chosen
 }

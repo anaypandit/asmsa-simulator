@@ -1,12 +1,27 @@
-import { bounds, blocked, paths, roads, crossings, dist, clamp } from './campus.js'
+import {
+  bounds,
+  blocked,
+  paths,
+  roads,
+  widths,
+  crossings,
+  dist,
+  clamp,
+  surface,
+  connected,
+} from './campus.js'
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
 // so walking off-route needs only a fresh downhill trace, not a new search.
 const [left, top, right, bottom] = bounds,
-  W = right - left + 1,
-  N = W * (bottom - top + 1)
-const index = (x, z) => Math.round(x) - left + (Math.round(z) - top) * W
-const point = (i) => ({ x: (i % W) + left, z: Math.floor(i / W) + top })
+  W = 2 * (right - left) + 1,
+  N = W * (2 * (bottom - top) + 1)
+const index = (x, z) => {
+  const i = Math.round((x - left) * 2),
+    j = Math.round((z - top) * 2)
+  return i < 0 || i >= W || j < 0 || j * W >= N ? -1 : i + j * W
+}
+const point = (i) => ({ x: (i % W) * 0.5 + left, z: Math.floor(i / W) * 0.5 + top })
 // Precompute costs once, using the very same paths, road widths and crossings
 // painted on the landscape. Streets stay traversable for arbitrary dropped pins.
 const streets = roads.flatMap((line, i) =>
@@ -14,7 +29,7 @@ const streets = roads.flatMap((line, i) =>
     const [x, z] = line[j],
       dx = endX - x,
       dz = endZ - z
-    return { x, z, dx, dz, inv: 1 / (dx * dx + dz * dz), halfWidth: i === 3 ? 2.6 : 3.65 }
+    return { x, z, dx, dz, inv: 1 / (dx * dx + dz * dz), halfWidth: widths[i] / 2 }
   }),
 )
 export function roadEdge(x, z) {
@@ -24,27 +39,47 @@ export function roadEdge(x, z) {
       v = z - b.z
     const t = clamp((u * b.dx + v * b.dz) * b.inv, 0, 1)
     const d2 = (u - t * b.dx) ** 2 + (v - t * b.dz) ** 2
-    if (d2 < 49) edge = Math.min(edge, Math.sqrt(d2) - b.halfWidth)
+    if (d2 < 64) edge = Math.min(edge, Math.sqrt(d2) - b.halfWidth)
   }
   return edge
 }
-const zones = crossings.map(([x, z, a]) => ({ x, z, c: Math.cos(a), s: Math.sin(a) }))
+const zones = crossings.map(([x, z, a, span, width]) => ({
+  x,
+  z,
+  span,
+  width,
+  c: Math.cos(a),
+  s: Math.sin(a),
+}))
 export function crossingAt(x, z, margin = 0) {
   return zones.some((b) => {
     const u = x - b.x,
       v = z - b.z
-    return Math.abs(u * b.c - v * b.s) <= 1.5 - margin && Math.abs(u * b.s + v * b.c) <= 4.3
+    return (
+      Math.abs(u * b.c - v * b.s) <= b.width / 2 - margin &&
+      Math.abs(u * b.s + v * b.c) <= b.span / 2 + 0.23
+    )
   })
 }
-const streetCost = 36
+const streetCost = 125
 let walk
 function init() {
   walk = new Uint8Array(N)
   for (let i = 0; i < N; i++) {
     const { x, z } = point(i)
-    if (blocked(x, z, 0.73)) continue
+    if (!connected[i]) continue
     const edge = roadEdge(x, z)
-    walk[i] = crossingAt(x, z, 0.4) ? 2 : edge < 0.1 ? streetCost : edge < 1.65 ? 4 : 9
+    const rise = Math.hypot(
+      surface(x + 0.4, z) - surface(x - 0.4, z),
+      surface(x, z + 0.4) - surface(x, z - 0.4),
+    )
+    walk[i] = crossingAt(x, z, 0.38)
+      ? 2
+      : edge < 0.1
+        ? streetCost
+        : edge < 1.66
+          ? 4
+          : 9 + Math.min(53, Math.floor(rise * rise * 155))
   }
   for (const line of paths)
     for (let i = 1; i < line.length; i++) {
@@ -64,12 +99,13 @@ function shortcut(a, b) {
   for (let i = 1; i < n; i++) {
     const x = a.x + ((b.x - a.x) * i) / n,
       z = a.z + ((b.z - a.z) * i) / n
+    if (walk[index(x, z)] > 16 && start !== streetCost) return false
     if (start !== streetCost && roadEdge(x, z) < 0.18 && !crossingAt(x, z, 0.24)) return false
   }
   return clear(a, b, 0.61)
 }
 export function clear(a, b, pad = 0.36) {
-  const n = Math.ceil(dist(a, b) * 5)
+  const n = Math.ceil(dist(a, b) * 10)
   for (let i = 1; i <= n; i++)
     if (blocked(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, pad)) return false
   return true
@@ -80,7 +116,7 @@ function nearest(p) {
       d = Infinity
     for (let x = -r; x <= r; x++)
       for (let z = -r; z <= r; z++) {
-        const k = index(p.x + x, p.z + z),
+        const k = index(p.x + x * 0.5, p.z + z * 0.5),
           q = point(k)
         if (walk[k] && dist(q, p) < d && clear(p, q)) {
           best = k
@@ -126,7 +162,7 @@ export function navigatorTo(goal) {
     raw.push(goal)
     const route = [raw[0]]
     for (let a = 0; a < raw.length - 1; ) {
-      let b = Math.min(a + 9, raw.length - 1)
+      let b = Math.min(a + 16, raw.length - 1)
       while (b > a + 1 && !shortcut(raw[a], raw[b])) b--
       route.push(raw[b])
       a = b

@@ -1,49 +1,57 @@
 # ASMSA Simulator
 
-**[Play ASMSA Simulator in your browser](https://anaypandit.github.io/asmsa-simulator/)**
+**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
 
-Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas, in an unofficial third-person browser game. Start on the upper lawn, follow the curved paths around the Student Center, and head downhill across Pine Street to the academic buildings on Whittington Avenue.
+Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas. Start on the lawn below the Student Center, climb the switchback stairs, visit the pollinator garden or head downhill across Pine Street to the academic buildings on Whittington Avenue.
 
-[Download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. It works offline. If GitHub shows a file preview, use **Download raw file**.
+[![Walking across the courtyard toward the Student Center](docs/courtyard.jpg)](https://anaypandit.github.io/asmsa-simulator/)
 
-![Walking toward the Student Center in the simulator](docs/courtyard.jpg)
+To play offline, [download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. If GitHub shows a preview, choose **Download raw file**. All game assets are included. No account or API key is required.
 
 ## Explore
 
-Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to start at a landmark. The arrows on the title screen switch between four campus views. The daylight button cycles through day, sunset, and night. The optional walkers are animated fictional characters. They can be turned off in Settings and disappear at night or when reduced motion is enabled.
+Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from ten destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
 
-For a guided visit, open **Campus map → Take tour**. The character walks to six landmarks and pauses at each to let you look around and read a short description. Choose **Next stop** to continue. The close button returns to free exploration. On small screens the movement controls give way to the description during each stop.
+In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and tap a roof or a patch of open ground. **Walk here** brings you to the selected place. **Campus changes** shows five areas with dated sources, including the wellness project and the former hospital. The highlights indicate approximate locations.
+
+[![Interactive aerial view from the residence court down to Whittington Avenue](docs/aerial.jpg)](https://anaypandit.github.io/asmsa-simulator/#aerial)
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Walk | W A S D | Left stick |
-| Look around | Drag or use the arrow keys | Swipe on the scene |
-| Zoom | Scroll or press + / − | Pinch the scene |
+| Look around | Drag or use arrow keys | Swipe the scene |
+| Zoom | Scroll or + / − | Pinch |
 | Sprint | Hold Shift | Toggle the running icon |
 | Jump | Space | Up arrow |
+| Change camera | C | Settings → First-person camera |
 | Map | M or click the minimap | Tap the map icon |
-| Settings | Escape or the gear | Tap the gear |
-| Return to start | R | Settings → Back to courtyard |
+| Aerial view | V | Tap the cube |
+| Pan in aerial view | Shift-drag or W A S D | Drag with two fingers |
+| Cycle aerial landmarks | [ and ] | Previous and next arrows |
+| Settings or exit aerial view | Escape | Gear or Back |
+| Return to courtyard | R | Settings → Back to courtyard |
 
-Select a landmark or tap open ground on the map. **Show route** draws a gold trail and gives an approximate distance. **Auto-walk** follows the trail. Drag to look around or use a movement key to take control. **Teleport** takes you directly to a viewpoint. Opening a menu pauses movement.
+### Find your way
 
-The map covers the Student Center, Campus Administration Building, Helen Selig Hall, Selig Auditorium, Academic Building, Creativity and Innovation Complex (CIC), and the legacy Pine and Cedar wings. Blue footprints represent campus buildings. Gray footprints indicate the former hospital complex.
+On the [campus map](https://anaypandit.github.io/asmsa-simulator/#map), choose a landmark or drop a pin on open ground. **Show route** draws a gold trail and gives an approximate walking distance. **Auto-walk** follows the trail. Drag to look around or walk manually to take control. **Teleport** jumps directly to the destination. **Copy link** gives you a URL to that spot. Try the [garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden), [upper court](https://anaypandit.github.io/asmsa-simulator/#visit/residence-court) or [CIC](https://anaypandit.github.io/asmsa-simulator/#visit/cic).
 
-| Campus map and route preview | The CIC at sunset |
+**Take tour** walks to six stops in sequence. The tour pauses at each for a short description. Choose **Next stop** to continue, or close the tour to explore freely. The menus pause movement.
+
+| Map with route preview | The CIC at sunset |
 | --- | --- |
-| ![A marked trail crosses Pine Street to the CIC](docs/map.jpg) | ![View of the CIC from Whittington Avenue in the game](docs/cic.jpg) |
+| [![Route from the courtyard to the CIC](docs/map.jpg)](https://anaypandit.github.io/asmsa-simulator/#map/cic) | [![The stepped CIC plaza on Whittington Avenue](docs/cic.jpg)](https://anaypandit.github.io/asmsa-simulator/#visit/cic) |
 
 ## Accuracy and access
 
-This is an exterior interpretation for exploration, independent of ASMSA. It is not a real-world navigation or accessibility guide. The terrain, footprints, stairs, facades, landscaping, lighting, and surrounding scenery are approximations. Doors and the overhead bridge are scenery. There are no interiors, real-time campus feeds, multiplayer features, or accounts.
+This independent, unofficial model is for exterior exploration. The terrain and major roofs use USGS lidar captured in March 2025. Aerial photography, school publications and public records help identify landscaping and changes through December 2026. The [measurement report](docs/SURVEY.md) includes a roof comparison, data provenance and reproducible checks. The available data cannot substantiate inch-level accuracy. Facades, paths, stairs, trees, scenery, lighting and route distances are approximate.
 
-The former hospital is historical context. ASMSA [broke ground on the Wellness Center and New Charter Field](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) in December 2026. The model omits those unfinished projects and other planned facilities. For source dates, construction status, and modeling assumptions, see [the evidence notes](docs/SOURCES.md). For a real visit, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
+Gray footprints show the former hospital. Its buildings and bridge are historical scenery. The [Wellness Center and New Charter Field groundbreaking](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) is marked separately. Unverified projects retain the earlier terrain. There are no interiors. See [building status and sources](docs/SOURCES.md). For a real visit or accessibility information, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
 
-The game supports keyboard camera control, reduced motion, optional sound, a landmark list, automatic walking, and an overhead 2D mode. WebGL 2 is required for the 3D scene. If it is unavailable, the simulator starts in 2D with the same routes and destinations. The settings menu also lets you switch to 2D manually.
+The game supports keyboard camera controls, reduced motion, optional sound, a landmark list and automatic walking. If WebGL 2 is unavailable, the game switches to the overhead 2D view with the same destinations and routes. You can also choose it under Settings. The optional walkers are fictional. Reduced motion and nighttime turn them off.
 
 ## Build and test
 
-Use Node.js 22 or 24 and npm. From the repository root, run the following commands.
+Use Node.js 22 or 24 and npm. From the repository root run
 
 ```sh
 npm ci
@@ -52,13 +60,9 @@ npm run build
 npm start
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and rebuilds once on startup. Use Ctrl+C to stop it. Run `npm run build` after edits and refresh. The output is the same standalone `ASMSA-Simulator.html` included in this repository. No API keys are needed.
+Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
 
-GitHub Pages serves `docs/index.html` from the `main` branch. The build writes identical copies of the game to that path and `ASMSA-Simulator.html`. Commit both generated files with any game changes to keep the live and offline versions in sync.
-
-With Google Chrome installed, run `npm run test:browser`. Playwright Core launches an isolated headless browser against the local file. The checks exercise keyboard, mouse and touch controls, the tour, landmarks, dropped pins, route following, time of day, and a browser with WebGL disabled. The test also checks for unexpected external requests.
-
-To check the other two Playwright engines, install their test browsers and run these optional commands.
+With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
 ```sh
 npx playwright-core install firefox webkit
@@ -66,23 +70,20 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-These are desktop browser tests with emulated touch input. Physical iPhone and Android hardware still need testing.
-
-The Node tests cover camera and path clearance, crossings, footprint transforms, terrain continuity, stair heights, and routes to all eight destinations from the courtyard and each landmark. They replay the 72 start and destination pairs at 12, 30 and 60 frames per second. A fixed random seed also exercises over 2,000 starting points at sprint speed with uneven frame times.
+The Node tests cover terrain, stair treads, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
-- `src/campus.js` defines the shared site coordinates, terrain, roads, footprints, and obstacles.
-- `src/route.js` and `src/walk.js` calculate and follow routes.
-- `src/buildings.js`, `src/garden.js`, `src/atmosphere.js`, and `src/art.js` generate the scene.
-- `src/view.js`, `src/avatar.js`, `src/walkers.js` and `src/camera.js` manage rendering, animation, lighting, and camera collision.
-- `src/maps.js`, `src/main.js`, `src/index.html`, and `src/style.css` implement the map, menus, controls, and fallback.
-- `build.js` bundles the app with esbuild. Edit the source instead of the generated HTML.
+- `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
+- `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
+- `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion.
+- `src/maps.js`, `atlas.js`, `orbit.js` and `aerial.js` implement the maps, aerial camera and selection. `main.js`, `index.html` and `style.css` handle controls and menus.
+- `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). Python is only needed to regenerate spatial data.
 
 ## Next accuracy checks
 
-1. Compare the CAB, CIC plaza, and courtyard paths against a current, authorized as-built site survey.
-2. Revisit the legacy buildings, bridge, maintenance project, and wellness construction following dated public construction updates.
-3. Check the sight lines with people familiar with campus and review the touch controls on physical iOS and Android devices.
+1. Compare the stair landings, CAB footprint, CIC plaza and paths with a dated, authorized as-built survey.
+2. Revisit the legacy complex, Little Pine parking, woodshop and wellness site when new imagery or completion reports are available.
+3. Check sight lines with people familiar with the campus and try the touch controls on physical phones and tablets.
 
-Inspired by [Stanford Simulator](https://stanfordsimulator.com/) and [Matthew Yu’s post](https://x.com/matthewyuart/status/2132693781161865647). Models and artwork are original to this project. Third-party licenses and reference credits are in [SOURCES.md](docs/SOURCES.md).
+Inspired by [Stanford Simulator](https://stanfordsimulator.com/) and [Matthew Yu’s post](https://x.com/matthewyuart/status/2132693781161865647). Models and artwork were created for this project. See [sources and licenses](docs/SOURCES.md).

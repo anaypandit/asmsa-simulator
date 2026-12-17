@@ -1,0 +1,131 @@
+import { datum } from './elevation.js'
+
+// +x heads downhill, +z toward Pine Street. A positive yaw turns +z toward
+// +x. The model uses metres. All elevations in this table are NAVD88 heights.
+// Roof edges and visible wall clusters constrain the volumes. Eaves, infill,
+// glazing recesses and ground-floor setbacks are interpreted from photos.
+export function local(b, x, z) {
+  const c = Math.cos(b.a),
+    s = Math.sin(b.a)
+  return [(x - b.x) * c - (z - b.z) * s, (x - b.x) * s + (z - b.z) * c]
+}
+export function world(b, u, v) {
+  const c = Math.cos(b.a),
+    s = Math.sin(b.a)
+  return [b.x + u * c + v * s, b.z - u * s + v * c]
+}
+export function inside(b, x, z, pad = 0) {
+  const [u, v] = local(b, x, z)
+  return Math.abs(u) < b.w * 0.5 + pad && Math.abs(v) < b.d * 0.5 + pad
+}
+export const origin = { x: 0, z: 0, a: 0 }
+export const academicAxis = { x: 104, z: 51, a: 0.1165 }
+export const cicAxis = { x: 125, z: 88, a: 0.1165 }
+export const cabAxis = { x: 18, z: 29, a: Math.PI / 6 }
+export const seligAxis = { x: 13.27, z: -37.48, a: -0.434 }
+export const chapelAxis = { x: 38.94, z: -24, a: 0.038 }
+export const pineAxis = { x: 61, z: 21, a: 0.477 }
+export const cedarAxis = { x: 56, z: -60, a: 0.1165 }
+export const legacyAxis = { x: 92, z: -30, a: 0.122 }
+
+export function volume(axis, kind, u1, u2, v1, v2, base, top) {
+  const [x, z] = world(axis, (u1 + u2) / 2, (v1 + v2) / 2)
+  return { x, z, a: axis.a, w: u2 - u1, d: v2 - v1, y: base - datum, h: top - base, kind }
+}
+// The glazed lounge widens toward the upper lawn. Side strips and the
+// central volume share this outer line with the glass walls below the eaves.
+export const loungeSides = [-1, 1].map((sign) => {
+  const a = [-41.44, sign < 0 ? -7.89 : 7.98],
+    b = [-23.62, sign < 0 ? -5.68 : 5.84]
+  return { ...segmentBox(a, b, 0.08, 8.63, 7.23), sign }
+})
+function sideFill(side) {
+  const { sign, w } = side
+  return volume(side, 'lounge', -w / 2, w / 2, sign > 0 ? -2.48 : 0, sign > 0 ? 0 : 2.48, 213.23, 221.86)
+}
+
+export const blocks = {
+  student: volume(origin, 'center', -23.65, -9.56, -25.52, 25.58, 206.2, 224.83),
+  tower: volume(origin, 'tower', -9.56, -0.44, -5.44, 5.46, 206.44, 227.58),
+  // Halfway along the lawn both wings jog outward below continuous eaves.
+  north: volume(origin, 'wing', -80.57, -51.83, -26.85, -13.55, 213.22, 224.85),
+  northFront: volume(origin, 'wing', -51.84, -23.61, -25.42, -12.09, 213.22, 224.85),
+  south: volume(origin, 'wing', -80.57, -51.83, 13.67, 26.98, 213.22, 224.85),
+  southFront: volume(origin, 'wing', -51.84, -23.61, 12.24, 25.57, 213.22, 224.85),
+  lounge: volume(origin, 'lounge', -41.44, -23.62, -5.68, 5.84, 213.23, 221.86),
+  loungeNorth: sideFill(loungeSides[0]),
+  loungeSouth: sideFill(loungeSides[1]),
+
+  // The CAB steps back twice on Pine. The courtyard is a storey above the low approach.
+  cabEnd: volume(origin, 'cabEnd', -0.16, 8.56, 29.67, 45.79, 201.7, 215.45),
+  cabA: volume(cabAxis, 'cab', -13.1, -2.13, -4.87, 8.65, 201.7, 214.88),
+  cabB: volume(cabAxis, 'cab', -2.15, 6.92, -4.92, 6.43, 201.7, 214.76),
+  cabC: volume(cabAxis, 'cab', 6.89, 12.54, -4.92, 3.83, 201.7, 214.54),
+
+  selig: volume(seligAxis, 'selig', -16.96, 16.96, -4.9, 5.01, 206.32, 216.04),
+  chapel: volume(chapelAxis, 'chapel', -5.23, 5.48, -9.08, 11.48, 206.1, 213.54),
+  lobby: volume(chapelAxis, 'link', -9.19, 9.24, 11.47, 16.59, 205.94, 209.8),
+  lobbyAnnex: volume(chapelAxis, 'link', -9.19, -5.21, 9.38, 11.49, 205.94, 209.15),
+
+  // Two staggered volumes share an enclosed mechanical level on their roofs.
+  academicWest: volume(academicAxis, 'academic', -22.59, 1.46, -7.25, 12.55, 195.31, 216.72),
+  academicEast: volume(academicAxis, 'academic', 0.84, 24.88, -12.22, 7.67, 195.31, 216.72),
+  cicCity: volume(cicAxis, 'cic', -5.35, 17.17, -10.86, 17.69, 193.84, 205.92),
+  cicWest: volume(cicAxis, 'cic', -15.91, -5.32, -11.77, 17.58, 195.26, 204.6),
+  cicStreet: volume(cicAxis, 'cic', 17.1, 20.47, -9.79, 20.14, 192.71, 203.01),
+  cicBack: volume(cicAxis, 'cic', 9.25, 17.25, 17.65, 20.15, 192.71, 203.08),
+
+  seligLink: volume(chapelAxis, 'link', -11.63, -5.18, -8.12, -4.68, 206.14, 212.54),
+  pine: volume(pineAxis, 'old', -15.12, 21.97, -9.52, 7.94, 199.23, 219.77),
+  pineEnd: volume(pineAxis, 'old', -18.6, -15.1, -1.43, 7.51, 199.23, 219.76),
+  pineStep: volume(pineAxis, 'old', -21.76, -17.99, -0.19, 7.56, 199.23, 222.34),
+  pineLink: volume(pineAxis, 'old', 21.93, 31.41, -2.04, 1.76, 198.74, 219.78),
+  cedar: volume(cedarAxis, 'old', -11.47, 12.96, -19.93, 1.18, 196.12, 214.21),
+  cedarSide: volume(cedarAxis, 'old', -11.47, 12.96, 1.15, 17.35, 196.12, 217.67),
+  cedarTower: volume(cedarAxis, 'old', -14.38, -11.45, -12.14, -4.19, 196.12, 217.15),
+  rear: volume(legacyAxis, 'old', -36.82, -27.58, 5.89, 36.7, 200.0, 210.14),
+  // Changes in depth along the long street frontage of the historic block.
+  hospitalNorth: volume(legacyAxis, 'old', -7.18, 5.95, -46.75, -34.39, 195.61, 219.95),
+  hospitalNorthBay: volume(legacyAxis, 'old', -6.49, 6.35, -34.4, -23.86, 195.61, 220.66),
+  hospital: volume(legacyAxis, 'old', -6.08, 5.98, -23.87, 23, 195.61, 220.66),
+  hospitalSouthBay: volume(legacyAxis, 'old', -6.56, 6.36, 22.99, 33.07, 195.61, 220.66),
+  hospitalSouth: volume(legacyAxis, 'old', -6.91, 5.06, 33.06, 45.84, 195.61, 219.85),
+  hospitalFacade: volume(legacyAxis, 'old', 5.94, 6.78, -8.03, 6.95, 195.61, 220.67),
+  hospitalEnd: volume(legacyAxis, 'old', -5.91, 1.78, 45.8, 48.92, 196.3, 224.48),
+  hospitalLink: volume(legacyAxis, 'old', -27.62, -6.08, -15.94, 6.44, 196.21, 217.98),
+  service: volume(legacyAxis, 'old', -36.82, -24.85, -7.82, 6.63, 197.31, 213.73),
+  entry: volume(legacyAxis, 'old', 6.01, 8.71, -4.31, 2.2, 195.06, 200.53),
+}
+export const buildings = Object.values(blocks)
+export const bridge = volume(academicAxis, 'bridge', -3.88, -0.67, -33.14, -7.15, 199.38, 204.38)
+export const porchColumns = [13.11, 23.68].flatMap((u) =>
+  [-6.43, 5.01].map((v) =>
+    volume(legacyAxis, 'column', u - 0.24, u + 0.24, v - 0.24, v + 0.24, 192.76, 199.24),
+  ),
+)
+export const supports = [
+  volume(academicAxis, 'pier', -4.18, -0.35, -32.01, -30.44, 194.8, 204.59),
+  volume(academicAxis, 'pier', -4.18, -0.35, -16.24, -15.06, 194.55, 204.59),
+  volume(academicAxis, 'column', -7.03, -6.26, 22.65, 23.8, 195.39, 199.2),
+  volume(academicAxis, 'column', 0.64, 1.53, 22.65, 23.8, 195.28, 199.2),
+]
+export const projections = [
+  bridge,
+  volume(academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
+  volume(cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
+  volume(origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
+  volume(cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
+  volume(legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
+  volume(legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.31, 199.02),
+]
+export function segmentBox([x, z], [a, b], width, height, y = undefined) {
+  return {
+    x: (x + a) / 2,
+    z: (z + b) / 2,
+    a: Math.atan2(z - b, a - x),
+    w: Math.hypot(a - x, b - z),
+    d: width,
+    h: height,
+    y,
+  }
+}

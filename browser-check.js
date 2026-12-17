@@ -2,6 +2,7 @@
 import { chromium, firefox, webkit } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { sites } from './src/campus.js'
+import { destinationLink } from './src/links.js'
 
 const url = new URL('ASMSA-Simulator.html', import.meta.url).href
 const errors = []
@@ -18,7 +19,7 @@ async function load(browser, phone = false) {
     viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
     hasTouch: phone,
   })
-  page.setDefaultTimeout(14000)
+  page.setDefaultTimeout(24000)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('creating WebGL context')) errors.push(m.text())
@@ -29,6 +30,17 @@ async function load(browser, phone = false) {
   await page.goto(url)
   await page.locator('#splash').waitFor({ state: 'hidden' })
   return page
+}
+async function checkPins(page) {
+  const covered = await page.locator('.airPin').evaluateAll((els) =>
+    els
+      .filter((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return !el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+      })
+      .map((el) => el.title),
+  )
+  assert.deepEqual(covered, [], 'All ten markers should be available')
 }
 const browser = await launch()
 try {
@@ -42,6 +54,58 @@ try {
   await page.keyboard.press('Escape')
   await page.check('#reduce')
   assert.ok(await page.isDisabled('#walkers'))
+  await page.locator('#preferences .close').click()
+  await page.keyboard.press('v')
+  await checkPins(page)
+  await page.click('#updates')
+  assert.ok(await page.isVisible('#changeArea'))
+  assert.ok(await page.isHidden('#markers'))
+  assert.match(await page.textContent('#airTitle'), /Wellness Center/)
+  assert.match(await page.textContent('#land'), /Landmarks/)
+  await page.keyboard.press(']')
+  assert.match(await page.textContent('#airTitle'), /New Charter Field/)
+  await page.click('#land')
+  await checkPins(page)
+  await page.click('#airNext')
+  assert.equal(await page.textContent('#airTitle'), sites[0].name)
+  await page.mouse.click(640, 564)
+  assert.equal(await page.textContent('#airTitle'), 'Dropped pin')
+  await page.click('#land')
+  assert.match(await page.textContent('#notice'), /Dropped pin/)
+  await page.click('#fly')
+  await page.click('#labels')
+  assert.ok(await page.isHidden('#markers'))
+  await page.click('#labels')
+  await page.keyboard.press(']')
+  await page.keyboard.press(']')
+  assert.equal(await page.textContent('#airTitle'), sites[1].name)
+  await page.keyboard.press('Home')
+  await page.locator('.airPin').nth(5).click()
+  await page.keyboard.press('m')
+  assert.ok((await page.textContent('#detail')).includes(sites[5].name))
+  await page.click('#atlasIn')
+  assert.ok(await page.isEnabled('#atlasOut'))
+  const frame = await page.locator('#atlas').boundingBox()
+  const start = () =>
+    page
+      .locator('#pins button')
+      .nth(0)
+      .evaluate((el) => el.style.left)
+  const mapStart = await start()
+  await page.mouse.move(frame.x + frame.width * 0.22, frame.y + frame.height * 0.71)
+  await page.mouse.down()
+  await page.mouse.move(frame.x + frame.width * 0.34, frame.y + frame.height * 0.71, { steps: 3 })
+  await page.mouse.up()
+  assert.notEqual(await start(), mapStart, 'Pan moves map pins')
+  await page.click('#atlasFit')
+  assert.ok(await page.isDisabled('#atlasOut'))
+  await page.click('#inspect')
+  assert.equal(await page.textContent('#airTitle'), sites[5].name)
+  await page.keyboard.press('Escape')
+  assert.ok(await page.isVisible('#mini'))
+  await page.keyboard.press('r')
+  await page.keyboard.press('Escape')
+  console.log('Aerial navigation, ground selection and map gestures passed')
   await page.uncheck('#reduce')
   await page.uncheck('#walkers')
   await page.check('#walkers')
@@ -105,10 +169,46 @@ try {
   const box = await page.locator('#atlas').boundingBox()
   await page.mouse.click(box.x + box.width * 0.66, box.y + box.height * 0.83)
   assert.ok((await page.textContent('#detail')).includes('Dropped pin'))
+  // Exercise both copy flows without changing the computer's clipboard.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText(value) {
+          window.testLink = value
+        },
+      },
+      configurable: true,
+    }),
+  )
+  await page.click('#copyPlace')
+  await page.waitForFunction(() => window.testLink?.includes('#pin/'))
   await page.click('#teleport')
+  await page.keyboard.press('c')
+  assert.ok(await page.isChecked('#eye'))
+  await page.keyboard.press('Equal')
+  await page.keyboard.press('c')
+  assert.ok(!(await page.isChecked('#eye')))
   await page.click('#light')
   await page.click('#light')
   assert.equal(await page.textContent('#light'), 'Night')
+  await page.keyboard.press('Escape')
+  await page.selectOption('#lighting', 'Local')
+  assert.match(await page.textContent('#light'), /^[0-9]{1,2}:[0-9]{2} (AM|PM)$/)
+  await page.locator('#preferences .close').click()
+  await page.goto(url + '#aerial/selig-hall')
+  await page.waitForFunction(() => document.getElementById('airTitle').textContent === 'Helen Selig Hall')
+  await page.goto(url + '#changes')
+  await page.waitForSelector('#airStory')
+  await page.goto(url + '#map/cic')
+  await page.waitForSelector('#map[open]')
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: null }))
+  await page.click('#copyPlace')
+  await page.waitForSelector('#placeUrl')
+  assert.equal(await page.inputValue('#placeUrl'), destinationLink(sites[5]))
+  await page.goto(url + '#visit/academic-building')
+  await page.waitForFunction(() =>
+    document.querySelector('#notice').textContent.includes('Academic Building'),
+  )
   await page.keyboard.press('Escape')
   await page.check('#overhead')
   await page.locator('#preferences .close').click()
@@ -116,6 +216,11 @@ try {
   await page.close()
   console.log('Desktop, presets, pin, route, lighting and overhead passed')
   const mobile = await load(browser, true)
+  await mobile.tap('#overview')
+  await checkPins(mobile)
+  await mobile.locator('.airPin').nth(9).tap()
+  assert.equal(await mobile.textContent('#airTitle'), sites[9].name)
+  await mobile.tap('#leaveAir')
   await mobile.tap('#play')
   if (engine === 'chrome') {
     const device = await mobile.context().newCDPSession(mobile)
@@ -162,6 +267,9 @@ try {
   await mobile.waitForSelector('#direction')
   await mobile.setViewportSize({ width: 844, height: 390 })
   await mobile.tap('#stop')
+  await mobile.tap('#fly')
+  await checkPins(mobile)
+  await mobile.tap('#leaveAir')
   await mobile.tap('#settings')
   await mobile.tap('#menu')
   assert.ok(await mobile.isVisible('#play'))
@@ -184,6 +292,11 @@ if (engine === 'chrome') {
     await page.locator('#locations button').nth(3).click()
     await page.click('#teleport')
     assert.ok((await page.textContent('#notice')).includes('Auditorium'))
+    await page.goto(url + '#aerial/cic')
+    await page.waitForSelector('#map[open]')
+    assert.ok((await page.textContent('#detail')).includes(sites[5].name))
+    await page.goto(url + '#changes')
+    await page.waitForSelector('#projectNotes')
     console.log('No-WebGL fallback passed')
   } finally {
     await fallback.close()

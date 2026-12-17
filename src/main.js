@@ -1,8 +1,15 @@
+import { destinationLink, readLink } from './links.js'
+import { projects } from './changes.js'
+import { localTime } from './sun.js'
+import { createAerial } from './aerial.js'
+import { arrivalHeading } from './camera.js'
+import { siteAt } from './orbit.js'
 import { home, sites, move, clamp, dist, PI, blocked } from './campus.js'
 import { navigatorTo } from './route.js'
 import { createView, tours } from './view.js'
 import { choices } from './avatar.js'
-import { maps, full } from './maps.js'
+import { maps } from './maps.js'
+import { campusAtlas } from './atlas.js'
 import { turn, follow } from './walk.js'
 import { icon } from './icons.js'
 
@@ -13,12 +20,13 @@ const prefs = {
   sound: false,
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   flat: false,
+  eye: false,
   hints: true,
   walkers: true,
   cap: false,
 }
 const p = { ...home, face: home.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 }
-const state = { mode: 'title', tour: 0, p, zoom: 6, rotation: 0 }
+const state = { mode: 'title', tour: 0, p, zoom: 6, lensZoom: 1, rotation: 0 }
 let view,
   selected = sites[0],
   previewLine = [],
@@ -33,7 +41,8 @@ const keys = new Set(),
 // Tour order keeps the six present-day stops separate from the legacy wings.
 const itinerary = [0, 2, 3, 1, 4, 5].map((i) => sites[i])
 let visitIndex = -1
-let arrivalYaw = null,
+let arrivalPitch = 0.025,
+  arrivalYaw = null,
   trail = null,
   freeLook = false
 const pointers = new Map()
@@ -91,22 +100,37 @@ function refresh() {
   document.body.dataset.mode = state.mode
   document.body.classList.toggle('flatMode', prefs.flat)
   $('title').hidden = $('foot').hidden = state.mode !== 'title'
+  $('air').hidden = state.mode !== 'aerial'
+  $('airHelp').hidden = !prefs.hints || !$('airStory').hidden
+  $('overview').hidden = $('fly').hidden = $('inspect').hidden = !view || prefs.flat
+  $('world').setAttribute(
+    'aria-label',
+    state.mode === 'aerial'
+      ? 'Aerial campus. Use arrow keys to orbit, WASD to pan, plus and minus to zoom, brackets for landmarks and Escape to return.'
+      : '3D campus. Use WASD to move, drag to look, M for map, V for aerial view, Escape for settings.',
+  )
   $('game').hidden = state.mode !== 'play'
   $('creator').hidden = state.mode !== 'avatar'
   $('keys').hidden = !prefs.hints
   $('flat').hidden = !prefs.flat
   $('world').hidden = prefs.flat
   for (const id of ['world', 'flat']) {
-    $(id).tabIndex = state.mode === 'play' ? 0 : -1
-    $(id).setAttribute('aria-hidden', state.mode !== 'play')
+    const interactive = state.mode === 'play' || state.mode === 'aerial'
+    $(id).tabIndex = interactive && !$(id).hidden ? 0 : -1
+    $(id).setAttribute('aria-hidden', !interactive || $(id).hidden)
   }
   $('custom').disabled = $('edit').disabled = !view || prefs.flat
+  $('eye').disabled = !view || prefs.flat
+  $('eye').checked = prefs.eye && !prefs.flat
+  document.body.classList.toggle('firstPerson', prefs.eye && !prefs.flat)
   $('lighting').disabled = $('light').disabled = prefs.flat
   $('overhead').checked = prefs.flat
   $('overhead').disabled = !view
   $('viewName').textContent = prefs.flat ? 'Overhead view' : tours[state.tour][0]
   $('prev').hidden = $('next').hidden = prefs.flat
-  $('light').innerHTML = prefs.flat ? '2D map' : icon(prefs.light) + prefs.light
+  $('light').innerHTML = prefs.flat
+    ? '2D map'
+    : icon(prefs.light) + (prefs.light === 'Local' ? localTime(new Date()).label : prefs.light)
   $('lighting').value = prefs.light
   $('hints').checked = prefs.hints
   $('reduce').checked = prefs.reduced
@@ -114,17 +138,28 @@ function refresh() {
   $('walkers').checked = !prefs.reduced && !prefs.flat && prefs.walkers
 }
 function mode(name) {
+  $('notice').hidden = true
   resetInputs()
   dialogs.forEach((d) => d.close())
   state.mode = name
   refresh()
-  if (name === 'play') {
+  if (name === 'play' || name === 'aerial') {
     $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
   } else if (name === 'title') $('play').focus({ preventScroll: true })
 }
 function arrive(s) {
-  Object.assign(p, { x: s.x, z: s.z, face: s.yaw, yaw: s.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 })
-  state.zoom = 6
+  Object.assign(p, {
+    x: s.x,
+    z: s.z,
+    face: s.yaw,
+    yaw: s.yaw,
+    pitch: s.pitch ?? 0.095,
+    jump: 0,
+    vy: 0,
+    speed: 0,
+  })
+  state.zoom = s.zoom ?? 6
+  state.lensZoom = 1
   view?.resetCamera(p, state.zoom)
   $('notice').hidden = true
   clearPath()
@@ -143,6 +178,7 @@ click('prev', () => {
   refresh()
 })
 function dialog(id) {
+  $('notice').hidden = true
   resetInputs()
   if ($(id).open) {
     $(id).close()
@@ -171,13 +207,23 @@ click('reset', () => arrive(home))
 click('credits', (e) => {
   e.preventDefault()
   $('license').hidden = !$('license').hidden
+  $('credits').setAttribute('aria-expanded', !$('license').hidden)
+  $('credits').textContent = $('license').hidden ? 'View licenses' : 'Hide licenses'
 })
 function light(val) {
   prefs.light = val
   view?.lighting()
   refresh()
 }
-click('light', () => light({ Day: 'Sunset', Sunset: 'Night', Night: 'Day' }[prefs.light]))
+click('light', () => light({ Day: 'Sunset', Sunset: 'Night', Night: 'Day', Local: 'Day' }[prefs.light]))
+function setCamera(eye) {
+  prefs.eye = eye
+  state.lensZoom = 1
+  p.pitch = clamp(p.pitch, -0.43, 1.23)
+  view?.resetCamera(p, state.zoom)
+  refresh()
+}
+$('eye').onchange = (e) => setCamera(e.target.checked)
 $('lighting').onchange = (e) => light(e.target.value)
 $('reduce').onchange = (e) => {
   prefs.reduced = e.target.checked
@@ -186,6 +232,10 @@ $('reduce').onchange = (e) => {
 $('walkers').onchange = (e) => (prefs.walkers = e.target.checked)
 $('overhead').onchange = (e) => {
   prefs.flat = e.target.checked
+  if (prefs.flat && state.mode === 'aerial') {
+    state.mode = 'play'
+    previous = 'play'
+  }
   refresh()
 }
 $('hints').onchange = (e) => {
@@ -233,16 +283,57 @@ for (const [name, colors] of Object.entries(choices)) {
   $('options').append(f)
 }
 
+let linkTimer
+function refreshLink() {
+  clearTimeout(linkTimer)
+  $('copyPlace').hidden = false
+  $('copyPlace').innerHTML = icon('link') + '<span>Copy link</span>'
+  $('placeUrl').hidden = true
+  $('linkStatus').textContent = ''
+}
+click('copyPlace', async () => {
+  const target = selected,
+    href = destinationLink(target)
+  try {
+    await navigator.clipboard.writeText(href)
+    if (selected !== target) return
+    $('copyPlace').innerHTML = icon('check') + '<span>Copied</span>'
+    $('linkStatus').textContent = 'Link copied for ' + target.name
+    clearTimeout(linkTimer)
+    linkTimer = setTimeout(refreshLink, 2400)
+  } catch {
+    if (selected !== target) return
+    const input = $('placeUrl')
+    input.value = href
+    input.hidden = false
+    input.focus()
+    input.select()
+    $('linkStatus').textContent = 'Copy the selected link'
+  }
+})
 function selectSite(s, preview = navigatorTo(s)(p)) {
+  refreshLink()
   previewLine = preview
   selected = s
   const id = s.id
-  $('path').disabled = $('teleport').disabled = false
+  $('inspect').disabled = $('path').disabled = $('teleport').disabled = false
   for (const key of ['pins', 'locations']) {
     Array.from($(key).children).forEach((b, i) => b.setAttribute('aria-pressed', id === i))
   }
-  $('detail').innerHTML = '<b>' + s.name + ' · ' + s.area + '</b>' + s.info
-  maps($('atlas'), p, previewLine, 'atlas')
+  const metres = Math.round(preview.slice(1).reduce((sum, q, i) => sum + dist(q, preview[i]), 0))
+  const length = metres > 0 ? ' · ' + metres + ' m walk' : ''
+  $('description').innerHTML = '<b>' + s.name + ' · ' + s.area + length + '</b>' + s.info
+  $('detail').scrollTop = 0
+  const active = $('locations').children[id]
+  if (active) {
+    const wrapper = $('locations')
+    const child = active.getBoundingClientRect()
+    const rect = wrapper.getBoundingClientRect()
+    if (child.bottom > rect.bottom) wrapper.scrollTop += child.bottom - rect.bottom
+    if (child.top < rect.top) wrapper.scrollTop += child.top - rect.top
+  }
+  atlas.reveal(s)
+  atlas.draw()
 }
 for (const s of sites) {
   for (const key of ['pins', 'locations']) {
@@ -251,8 +342,6 @@ for (const s of sites) {
     if (key === 'pins') {
       // The adjacent list is the keyboard equivalent of the map pins.
       btn.tabIndex = -1
-      btn.style.left = 50 + ((s.tx - full.x) / full.width) * 100 + '%'
-      btn.style.top = 50 + ((s.tz - full.z) / ((full.width * 960) / 1320)) * 100 + '%'
       btn.setAttribute('aria-label', s.name)
       btn.title = s.name
     } else btn.append(s.name)
@@ -260,21 +349,37 @@ for (const s of sites) {
     $(key).append(btn)
   }
 }
-click('atlas', (e) => {
-  const box = $('atlas').getBoundingClientRect()
-  const x = full.x + full.width * ((e.clientX - box.left) / box.width - 0.5)
-  const z = full.z + (full.width * (e.clientY - box.top - box.height / 2)) / box.width
-  const onBuilding = sites.find((s) => Math.hypot(s.tx - x, s.tz - z) < 10)
-  if (onBuilding) {
-    selectSite(onBuilding)
-    return
-  }
-  if (blocked(x, z, 0.8)) {
-    $('path').disabled = $('teleport').disabled = true
-    $('detail').textContent = 'Choose open ground within the campus, or select a numbered landmark.'
-    return
-  }
-  const area = sites.reduce((a, b) => (dist(a, { x, z }) < dist(b, { x, z }) ? a : b))
+const atlas = campusAtlas(
+  p,
+  () => previewLine,
+  (x, z) => {
+    const onBuilding = siteAt(x, z) ?? sites.find((s) => Math.hypot(s.tx - x, s.tz - z) < 6)
+    if (onBuilding) {
+      selectSite(onBuilding)
+      return
+    }
+    const pin = pinAt(x, z)
+    if (!pin) {
+      $('inspect').disabled = $('path').disabled = $('teleport').disabled = true
+      refreshLink()
+      $('copyPlace').hidden = true
+      $('description').textContent = 'Choose open ground within the campus, or select a numbered landmark.'
+      previewLine = []
+      atlas.draw()
+      return
+    }
+    selectSite(pin)
+  },
+)
+function nearSite(x, z) {
+  if (x > -11 && x < 1 && Math.abs(z) < 21.2) return sites[0]
+  if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9]
+  const d = (s) => Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.tx - x, s.tz - z))
+  return sites.reduce((a, b) => (d(a) < d(b) ? a : b))
+}
+function pinAt(x, z) {
+  if (blocked(x, z, 0.8)) return null
+  const area = nearSite(x, z)
   const pin = {
     x,
     z,
@@ -282,22 +387,34 @@ click('atlas', (e) => {
     name: 'Dropped pin',
     area: 'Near ' + area.name,
     info: 'Follow the gold trail or teleport to this point. Distances and terrain are approximate.',
-    yaw: Math.atan2(area.tx - x, area.tz - z),
+    yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z)),
   }
-  const preview = navigatorTo(pin)(p)
-  if (!preview.length) {
-    $('path').disabled = $('teleport').disabled = true
-    $('detail').textContent = 'No clear route here. Pick another spot on open ground.'
-    return
-  }
-  selectSite(pin, preview)
-})
+  return navigatorTo(pin)(p).length ? pin : null
+}
 function openMap() {
   dialog('map')
-  if ($('map').open) selectSite(selected)
+  if ($('map').open) {
+    atlas.reset()
+    selectSite(selected)
+  }
 }
 for (const id of ['mini', 'mapBtn', 'openMap']) click(id, openMap)
 click('teleport', () => arrive(selected))
+const aerial = createAerial({
+  state,
+  prefs,
+  keys,
+  mode,
+  openMap,
+  arrive,
+  notice,
+  location: pinAt,
+  select: (s) => {
+    selected = s
+  },
+})
+for (const button of ['fly', 'overview']) click(button, () => aerial.enter())
+click('inspect', () => aerial.enter(selected))
 function finishTour() {
   visitIndex = -1
   $('visit').hidden = true
@@ -340,9 +457,11 @@ function trace() {
   if (dist(p, goal) < (trail ? 0.15 : 1.7)) {
     const reached = goal
     if (trail && !freeLook) {
+      arrivalPitch = reached.pitch ?? 0.025
+      if (reached.zoom > 6) state.zoom = reached.zoom
       if (prefs.reduced) {
         p.yaw = p.face = reached.yaw
-        p.pitch = 0.025
+        p.pitch = arrivalPitch
       } else arrivalYaw = reached.yaw
     }
     note(659, 0.54)
@@ -387,7 +506,7 @@ function startRoute(s, stopIndex = -1) {
   goal = selected = s
   findRoute = navigatorTo(goal)
   mode('play')
-  if (!prefs.reduced) p.pitch = Math.max(0.34, p.pitch)
+  if (!prefs.reduced) p.pitch = prefs.eye ? 0.185 : Math.max(0.34, p.pitch)
   $('trip').hidden = $('guidance').hidden = false
   if (visitIndex >= 0) $('stop').textContent = 'End tour'
   trace()
@@ -415,6 +534,10 @@ function jump() {
   }
 }
 function zoom(by) {
+  if (prefs.eye && !prefs.flat) {
+    state.lensZoom = clamp(state.lensZoom * Math.exp(-by * 0.14), 0.76, 2.5)
+    return
+  }
   state.zoom = clamp(state.zoom + by, 2.6, 10)
 }
 addEventListener('keydown', (e) => {
@@ -426,6 +549,14 @@ addEventListener('keydown', (e) => {
   }
   if (state.mode === 'avatar') {
     if (k === 'Escape') mode(previous)
+    return
+  }
+  if (k === 'KeyV' && !prefs.flat && view) {
+    if (!e.repeat) aerial.enter()
+    return
+  }
+  if (state.mode === 'aerial' && k !== 'KeyM') {
+    aerial.key(e)
     return
   }
   if (k === 'Escape') {
@@ -447,6 +578,10 @@ addEventListener('keydown', (e) => {
   if (k === 'Space' && e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible')) return
   if (['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'Space'].includes(k)) e.preventDefault()
   if (k === 'Space' && !e.repeat) jump()
+  if (k === 'KeyC' && !e.repeat && !prefs.flat) {
+    setCamera(!prefs.eye)
+    notice(prefs.eye ? 'First-person view' : 'Third-person view')
+  }
   if (k === 'KeyR') arrive(home)
   if (k.startsWith('Key') && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(k) && e.target.tagName === 'BUTTON')
     $(prefs.flat ? 'flat' : 'world').focus()
@@ -460,22 +595,41 @@ for (const c of [$('world'), $('flat')]) {
   c.addEventListener(
     'wheel',
     (e) => {
-      if (state.mode === 'play') zoom(e.deltaY * 0.006)
+      if (state.mode === 'aerial')
+        aerial.zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.04 : 0.0016), -0.65, 0.65)))
+      else if (state.mode === 'play') zoom(e.deltaY * 0.006)
     },
     { passive: true },
   )
+  c.oncontextmenu = (e) => {
+    if (state.mode === 'aerial') e.preventDefault()
+  }
+  c.onpointerup = (e) => {
+    const press = pointers.get(e.pointerId)
+    if (state.mode === 'aerial' && press && !press.moved && !e.button) aerial.hit(e.clientX, e.clientY)
+    pointers.delete(e.pointerId)
+  }
+  c.onpointercancel = (e) => pointers.delete(e.pointerId)
   c.onpointerdown = (e) => {
     c.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, bx: e.clientX, by: e.clientY, moved: false })
+    if (pointers.size > 1) for (const v of pointers.values()) v.moved = true
   }
   c.onpointermove = (e) => {
     const dragging = pointers.get(e.pointerId)
     if (!dragging) return
-    if (pointers.size >= 2 && state.mode === 'play') {
+    if (Math.hypot(e.clientX - dragging.bx, e.clientY - dragging.by) > 4) dragging.moved = true
+    const air = state.mode === 'aerial'
+    if (pointers.size >= 2 && (air || state.mode === 'play')) {
       const other = [...pointers.values()].find((v) => v !== dragging)
       const before = Math.hypot(other.x - dragging.x, other.y - dragging.y)
       const after = Math.hypot(other.x - e.clientX, other.y - e.clientY)
-      if (before > 12 && after > 12) zoom(state.zoom * (before / after - 1))
+      if (before > 12 && after > 12) {
+        if (air) {
+          aerial.zoom(before / after)
+          aerial.drag((e.clientX - dragging.x) * 0.5, (e.clientY - dragging.y) * 0.5, true)
+        } else zoom(state.zoom * (before / after - 1))
+      }
       dragging.x = e.clientX
       dragging.y = e.clientY
       return
@@ -484,12 +638,13 @@ for (const c of [$('world'), $('flat')]) {
       dy = e.clientY - dragging.y
     dragging.x = e.clientX
     dragging.y = e.clientY
+    if (air && dragging.moved) aerial.drag(dx, dy, e.shiftKey || e.buttons === 2)
     if (state.mode === 'avatar') state.rotation += dx * 0.012
     if (state.mode !== 'play') return
     arrivalYaw = null
     if (trail) freeLook = true
     p.yaw -= dx * 0.006
-    p.pitch = clamp(p.pitch + dy * 0.004, -0.43, 1.23)
+    p.pitch = clamp(p.pitch + dy * 0.004, prefs.eye ? -1.27 : -0.43, 1.23)
   }
   c.onlostpointercapture = (e) => pointers.delete(e.pointerId)
 }
@@ -525,7 +680,11 @@ click('jump', (e) => {
 const held = (k) => Number(keys.has(k))
 function tick(dt, time) {
   p.yaw += dt * 2.25 * (held('ArrowLeft') - held('ArrowRight'))
-  p.pitch = clamp(p.pitch + dt * 1.25 * (held('ArrowDown') - held('ArrowUp')), -0.43, 1.23)
+  p.pitch = clamp(
+    p.pitch + dt * 1.25 * (held('ArrowDown') - held('ArrowUp')),
+    prefs.eye ? -1.27 : -0.43,
+    1.23,
+  )
   const f = held('KeyW') - held('KeyS') + stick.y,
     r = held('KeyD') - held('KeyA') + stick.x
   const length = Math.hypot(f, r),
@@ -533,7 +692,7 @@ function tick(dt, time) {
   if (length > 0.05 || held('ArrowLeft') || held('ArrowRight') || held('ArrowUp') || held('ArrowDown'))
     arrivalYaw = null
   if (arrivalYaw !== null) {
-    p.pitch += (0.025 - p.pitch) * (1 - Math.exp(-dt * 5))
+    p.pitch += (arrivalPitch - p.pitch) * (1 - Math.exp(-dt * 5))
     p.yaw = turn(p.yaw, arrivalYaw, 5, dt)
     p.face = turn(p.face, arrivalYaw, 8, dt)
   }
@@ -575,51 +734,71 @@ function tick(dt, time) {
 }
 function resize() {
   view?.resize()
+  aerial.resize()
   const scale = Math.min(1.5, Math.sqrt(4000000 / (innerWidth * innerHeight)))
   $('flat').width = innerWidth * scale
   $('flat').height = innerHeight * scale
-  if ($('map').open) maps($('atlas'), p, previewLine, 'atlas')
+  if ($('map').open) atlas.draw()
 }
 addEventListener('resize', resize)
 let last = 0,
   time = 0,
-  prevMap = -1
+  prevMap = -1,
+  lastLocalMinute = -1
 function frame(now) {
   const dt = Math.min(0.09, (now - last) / 1000)
   last = now
   if (!paused() && !document.hidden) {
+    if (prefs.light === 'Local' && !prefs.flat) {
+      const now = new Date(),
+        minute = Math.floor(now.getTime() / 60000)
+      if (lastLocalMinute !== minute) {
+        lastLocalMinute = minute
+        $('light').innerHTML = icon('Local') + localTime(now).label
+      }
+    }
     time += dt
     if (state.mode === 'play') {
       tick(dt, time)
       if (time - prevMap > 0.048) {
         maps($('radar'), p, line, 'mini')
         const distance = (s) => Math.min(dist(s, p), Math.hypot(s.tx - p.x, s.tz - p.z))
-        const near = sites.reduce((a, b) => (distance(a) < distance(b) ? a : b))
+        const near = nearSite(p.x, p.z)
         const name =
-          dist(p, home) < 8
-            ? 'Courtyard'
-            : distance(near) < 18
-              ? near.name
-              : p.z > 34 && p.x > 78
-                ? 'Academic campus'
-                : p.x < 0 && p.z < 28 && p.z > -30
-                  ? 'Student Center'
-                  : Math.abs(p.z - 53) < 7 && p.x < 38
-                    ? 'Pine Street'
-                    : 'Campus grounds'
+          p.x >= -83 && p.x < -11 && Math.abs(p.z) < 14.5
+            ? sites[9].name
+            : dist(p, home) < 8
+              ? 'Courtyard'
+              : distance(near) < 18
+                ? near.name
+                : p.z > 34 && p.x > 78
+                  ? 'Academic campus'
+                  : p.x < 0 && p.z < 28 && p.z > -30
+                    ? 'Student Center'
+                    : Math.abs(p.z - 53) < 7 && p.x < 38
+                      ? 'Pine Street'
+                      : 'Campus grounds'
         if ($('area').textContent !== name) $('area').textContent = name
         prevMap = time
       }
     }
-    if (!prefs.flat) view.render(state, dt, time)
-    else maps($('flat'), p, line, state.mode === 'play' ? 'flat' : 'atlas', state.zoom / 6)
+    if (state.mode === 'aerial') aerial.tick(dt)
+    if (!prefs.flat) {
+      try {
+        view.render(state, dt, time)
+      } catch (error) {
+        console.warn('Switching to overhead mode', error)
+        fallback()
+      }
+    }
+    if (prefs.flat) maps($('flat'), p, line, state.mode === 'play' ? 'flat' : 'atlas', state.zoom / 6)
   }
   requestAnimationFrame(frame)
 }
 function fallback() {
   view = null
   prefs.flat = true
-  if (state.mode === 'avatar') mode('title')
+  if (state.mode === 'aerial' || state.mode === 'avatar') mode('title')
   refresh()
   notice('3D unavailable · Overhead mode enabled')
 }
@@ -635,3 +814,51 @@ resize()
 refresh()
 $('splash').hidden = true
 requestAnimationFrame(frame)
+
+// Links also work in the standalone file. Only recognized names and safe,
+// walkable coordinates can become destinations. Ignore all other fragments.
+function openLocation() {
+  const link = readLink(location.hash)
+  if (!link) return
+  if (link.mode === 'pin') {
+    const destination = pinAt(link.x, link.z)
+    if (!destination) {
+      notice('That point is outside the walking area.')
+      return
+    }
+    selected = destination
+    arrive(destination)
+    return
+  }
+  if (link.site) selected = link.site
+  if (link.mode === 'visit') {
+    arrive(link.site)
+    return
+  }
+  if (link.mode === 'tour') {
+    arrive(home)
+    startRoute(itinerary[0], 0)
+    return
+  }
+  if (link.mode === 'changes') {
+    if (view && !prefs.flat) aerial.enter(projects[0])
+    else {
+      if ($('map').open) $('map').close()
+      if (!$('preferences').open) dialog('preferences')
+      const notes = $('projectNotes').closest('details')
+      notes.open = true
+      notes.scrollIntoView({ block: 'start' })
+    }
+    return
+  }
+  if (link.mode === 'aerial' && view && !prefs.flat) {
+    if (!link.site && state.mode === 'aerial') aerial.leave()
+    aerial.enter(link.site)
+  } else {
+    if ($('preferences').open) $('preferences').close()
+    if ($('map').open) selectSite(selected)
+    else openMap()
+  }
+}
+addEventListener('hashchange', openLocation)
+openLocation()

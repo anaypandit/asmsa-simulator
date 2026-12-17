@@ -1,4 +1,15 @@
 const paths = {
+  link: '<path d="M10 13a5 5 0 0 0 7.1 0l3.5-3.5a5 5 0 0 0-7.1-7.1l-2 2m2.5 6.5a5 5 0 0 0-7.1 0l-3.5 3.5a5 5 0 0 0 7.1 7.1l2-2"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
+  Local: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  history: '<path d="M3 5v5h5M3.4 10A9 9 0 1 1 5 18m7-11v5l4 2"/>',
+  aerial: '<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12L3 7m9 5 9-5"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  minus: '<path d="M5 12h14"/>',
+  fit: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/>',
+  walk: '<circle cx="13.5" cy="4" r="2"/><path d="m6 12 2-4 5-1.2 3 4.1 4 1M12 8l-2 6-5 7m5-7 5 2 1.7 5"/>',
+  back: '<path d="M20 12H4M10 5l-7 7 7 7"/>',
+
   user: '<circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
   map: '<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>',
   settings:

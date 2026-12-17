@@ -1,2 +1,7 @@
 ASMSA-Simulator.html linguist-generated=true -diff
 docs/index.html linguist-generated=true -diff
+src/survey-data.js linguist-generated=true -diff
+src/valley-data.js linguist-generated=true
+src/canopy.js linguist-generated=true
+src/skyline-data.js linguist-generated=true
+src/reflections-data.js linguist-generated=true -diff

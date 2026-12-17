@@ -1,0 +1,40 @@
+{
+  "15SVU940190.laz": {
+    "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/AR_Western_B24/AR_Western_5_B24/LAZ/USGS_LPC_AR_Western_B24_15SVU940190.laz",
+    "sha256": "fcc24c2927a4995ef2c0a690dcdf0eda8b99e70f7be0626f81cf765166e6fabf"
+  },
+  "15SVU940190.tif": {
+    "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/OPR/Projects/AR_Western_B24/AR_Western_5_B24/TIFF/USGS_OPR_AR_Western_B24_15SVU940190.tif",
+    "sha256": "5b755c25d54398b927c4f07edc8a845028ae674129f0b66439cd2656d56c1aae"
+  },
+  "15SVU940200.laz": {
+    "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/AR_Western_B24/AR_Western_5_B24/LAZ/USGS_LPC_AR_Western_B24_15SVU940200.laz",
+    "sha256": "e8abcc9191fc2d7d4a81ae545ca299f690375b73cac2816a94794ae9042b2ac1"
+  },
+  "15SVU940200.tif": {
+    "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/OPR/Projects/AR_Western_B24/AR_Western_5_B24/TIFF/USGS_OPR_AR_Western_B24_15SVU940200.tif",
+    "sha256": "538e23e7bab078df1aec03c370c97189ee178c35701316f45328ba095ed4de9b"
+  },
+  "15SVU950190.laz": {
+    "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/AR_Western_B24/AR_Western_5_B24/LAZ/USGS_LPC_AR_Western_B24_15SVU950190.laz",
+    "sha256": "6f1395b4b77659a97ccdfa01f6c7ea51e8b1efeba929a4e4a17ab21538e6deaa"
+  },
+  "15SVU950190.tif": {
+    "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/OPR/Projects/AR_Western_B24/AR_Western_5_B24/TIFF/USGS_OPR_AR_Western_B24_15SVU950190.tif",
+    "sha256": "7d0e579e81050dc2dfb41c790699d126ea60fbfa7955b3aa8996bd30d6eb31f5"
+  },
+  "ridges.tif": {
+    "url": "https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer/exportImage?bbox=491660%2C3816720%2C497660%2C3822720&bboxSR=6344&imageSR=6344&format=tiff&pixelType=F32&size=1000%2C1000&interpolation=RSP_BilinearInterpolation&f=image",
+    "sha256": "b80348405d56fbe2c2a084affdd1050170528220f19092c957fc81c81f6a01e2"
+  },
+  "city-sw.tif": {
+    "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ar_m_3409332_sw_15_060_20250723",
+    "asset": "image",
+    "pixels_sha256": "57ae6e4b8f2b51fcb50e7a206516b5f19fe062b848ed2e02c9cd8910e2eaeb6d"
+  },
+  "city-se.tif": {
+    "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ar_m_3409332_se_15_060_20250723",
+    "asset": "image",
+    "pixels_sha256": "5703e543186386c98b2248992207f1ffe853197464bff2034bcdf488bb8db79f"
+  }
+}

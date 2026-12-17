@@ -1,3 +1,5 @@
+import { bridge } from '../src/layout.js'
+import { toUTM, datum } from '../src/elevation.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -24,7 +26,7 @@ import { follow } from '../src/walk.js'
 import { cameraDistance, cameraRay } from '../src/camera.js'
 
 test('Every preset and the free-walk spawn have clearance', () => {
-  assert.equal(sites.length, 8)
+  assert.equal(sites.length, 10)
   for (const p of [home, ...sites]) assert.ok(!blocked(p.x, p.z, 0.8), p.name)
 })
 test('All destinations are connected by traversable routes', () => {
@@ -64,11 +66,28 @@ test('Footprints agree with collision tests and local transformations', () => {
 test('Terraces descend from the residences to Whittington', () => {
   assert.ok(ground(-55, 0) > ground(0, 0) + 6)
   assert.ok(ground(0, 0) > ground(140, 10) + 12)
-  for (let x = -120; x < 154; x += 2)
-    for (let z = -92; z < 114; z += 2) {
-      assert.ok(Math.abs(ground(x + 0.05, z) - ground(x, z)) < 0.05)
-      assert.ok(Math.abs(ground(x, z + 0.05) - ground(x, z)) < 0.05)
+  // A genuine cut bank can be steeper than 1:1. Check continuity at
+  // sample seams without imposing a made-up maximum slope on the terrain.
+  for (let x = -185; x < 159; x += 1.5)
+    for (let z = -93; z < 119; z += 1.5) {
+      assert.ok(Math.abs(ground(x + 0.0001, z) - ground(x - 0.0001, z)) < 0.005)
+      assert.ok(Math.abs(ground(x, z + 0.0001) - ground(x, z - 0.0001)) < 0.005)
     }
+})
+test('Grid frame, scale and sampled elevations match the half-metre DEM', () => {
+  assert.deepEqual(toUTM(0, 0), [494664.2, 3819717.6])
+  const [east, north] = toUTM(100, 0)
+  assert.ok(Math.abs(east - 494721.882) < 1e-6 && north < 3819717.6)
+  for (const [x, z, y] of [
+    [-55, 0, 213.26],
+    [33.5, 0, 205.89],
+    [0, 0, 206.49],
+    [100, 30, 194.53],
+    [145, 63, 192.06],
+    [-120, 0, 216.86],
+  ]) {
+    assert.ok(Math.abs(ground(x, z) + datum - y) < 0.005)
+  }
 })
 test('No foreground tree trunks or lamp posts in streets', () => {
   for (const [x, z] of [...trees, ...lamps])
@@ -108,7 +127,12 @@ test('Automatic walks finish without clipping at variable frame rates', () => {
 })
 test('Student Center and CIC plaza treads agree with the walking surface', () => {
   for (const step of plazaSteps) assert.ok(Math.abs(surface(step.x, step.z) - step.y) < 0.002)
-  for (let i = 0; i < 3; i++) assert.ok(Math.abs(surface(7.9 - i * 0.45, 0) - 0.13 * (i + 1)) < 0.002)
+  for (const [x, h] of [
+    [8.76, 0.092],
+    [8.4, 0.241],
+    [8.02, 0.39],
+  ])
+    assert.ok(Math.abs(surface(x, 0) - h) < 0.002)
 })
 
 test('Every landmark opens with a clear third-person camera', () => {
@@ -121,9 +145,9 @@ test('Every landmark opens with a clear third-person camera', () => {
   }
 })
 test('The overhead connector blocks a high camera, leaving the street clear', () => {
-  const start = { x: 87, y: -1.5, z: 30 }
+  const start = { x: bridge.x - 6, y: bridge.y + 1.2, z: bridge.z }
   assert.ok(cameraDistance(start, { x: 1, y: 0, z: 0 }, 10) < 6)
-  assert.equal(cameraDistance({ ...start, y: -5 }, { x: 1, y: 0, z: 0 }, 10), 10)
+  assert.equal(cameraDistance({ ...start, y: bridge.y - 1.4 }, { x: 1, y: 0, z: 0 }, 10), 10)
 })
 test('Marked paths have clearance from trunks, posts and walls', () => {
   for (const [id, line] of paths.entries()) {
@@ -159,7 +183,7 @@ test('Random starting points with variable sprint frame times remain navigable',
   let starts = 0
   for (const end of sites) {
     const route = navigatorTo(end)
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 600; i++) {
       const p = {
         x: bounds[0] + r() * (bounds[2] - bounds[0]),
         z: bounds[1] + r() * (bounds[3] - bounds[1]),

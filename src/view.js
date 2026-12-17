@@ -1,3 +1,5 @@
+import { solarPosition } from './sun.js'
+import { evening } from './illumination.js'
 import * as T from 'three'
 import { surface as ground, PI, TAU, random, dist } from './campus.js'
 import { cameraDistance, cameraRay } from './camera.js'
@@ -15,11 +17,11 @@ export const tours = [
   ['Academic campus', [159, 1, 42], [123, -5, 78]],
 ]
 const lights = {
-  Day: ['#1887eb', '#ffefd5', '#fff1ce', '#fff9f4', '#dfc2a7', 2.02, 1.92, [38, 48, 28]],
+  Day: ['#217cd1', '#e7eced', '#ffedd1', '#e3efff', '#f1d1b5', 2.56, 1.82, [41, 48, 22]],
   Sunset: ['#696ebf', '#ffac68', '#ffa455', '#ffc8bd', '#a999b2', 2.45, 1.34, [52, 19, -22]],
   Night: ['#0b1641', '#655e8f', '#94afff', '#7986ce', '#656e95', 0.58, 1.02, [40, 53, 40]],
 }
-export function createView(canvas, opts) {
+export function createView(canvas, opts, prepare = null) {
   const low = matchMedia('(pointer:coarse)').matches
   const context = canvas.getContext('webgl2', {
     antialias: true,
@@ -32,7 +34,7 @@ export function createView(canvas, opts) {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(60, 1, 0.045, 570)
+    camera = new T.PerspectiveCamera(60, 1, 0.071, 3300)
   const sun = new T.DirectionalLight(),
     ambient = new T.HemisphereLight()
   scene.add(sun, sun.target, ambient)
@@ -50,10 +52,11 @@ export function createView(canvas, opts) {
       upper: { value: new T.Color() },
       lower: { value: new T.Color() },
       dir: { value: sun.position.clone() },
+      moon: { value: 0 },
     },
     vertexShader:
       'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 lower,upper,dir,cloudTint;uniform sampler2D cloudMap;uniform float clock;varying vec3 v;
+    fragmentShader: `uniform vec3 lower,upper,dir,cloudTint;uniform sampler2D cloudMap;uniform float clock,moon;varying vec3 v;
   void main(){
    vec3 p=normalize(v);
    float s=max(0.,dot(p,normalize(dir)));
@@ -62,7 +65,9 @@ export function createView(canvas, opts) {
    float noise=texture2D(cloudMap,uv).r;
    float dense=smoothstep(.59,.82,noise)*smoothstep(.045,.21,p.y);
    col=mix(col,cloudTint*(.82+noise*.21),dense*.88);
-   col+=vec3(1.,.81,.56)*(.46*pow(s,9.)+2.*pow(s,370.)+smoothstep(.99945,.9996,s));
+   vec3 sunlight=vec3(1.,.81,.56)*(.46*pow(s,9.)+2.*pow(s,370.)+smoothstep(.99945,.9996,s));
+   vec3 moonlight=vec3(.79,.88,1.)*(.05*pow(s,28.)+.19*pow(s,530.)+.84*smoothstep(.99971,.9998,s));
+   col+=mix(sunlight,moonlight,moon);
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
   }`,
@@ -83,13 +88,14 @@ export function createView(canvas, opts) {
   starsGeo.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   const stars = new T.Points(
     starsGeo,
-    new T.PointsMaterial({ size: 1.5, sizeAttenuation: false, fog: false }),
+    new T.PointsMaterial({ depthWrite: false, size: 1.5, sizeAttenuation: false, fog: false }),
   )
+  stars.renderOrder = -0.5
   scene.add(stars)
-  const art = makeArt(scene)
+  const art = makeArt(scene, !!prepare)
   meadow(scene, terrain(scene, low), low)
-  architecture(art)
-  const glow = garden(art)
+  const tickClock = architecture(art)
+  garden(art, low)
   const player = avatar()
   scene.add(player.root)
   const shadow = new T.Mesh(
@@ -112,7 +118,7 @@ export function createView(canvas, opts) {
   const beads = new T.InstancedMesh(
     new T.CylinderGeometry(0.12, 0.12, 0.075, 12),
     new T.MeshBasicMaterial({ color: '#ffbb29' }),
-    320,
+    680,
   )
   beads.count = 0
   beads.frustumCulled = false
@@ -132,7 +138,7 @@ export function createView(canvas, opts) {
       const a = line[j - 1],
         b = line[j],
         len = dist(a, b)
-      while (t < len && beads.count < 320) {
+      while (t < len && beads.count < 680) {
         const x = a.x + ((b.x - a.x) * t) / len,
           z = a.z + ((b.z - a.z) * t) / len
         beads.setMatrixAt(beads.count++, m.makeTranslation(x, ground(x, z) + 0.085, z))
@@ -153,41 +159,77 @@ export function createView(canvas, opts) {
   resize()
   let lastX = Infinity,
     lastZ = Infinity
-  function lighting() {
-    const [up, down, direct, hemi, bounce, power, fill, dir] = lights[opts.light]
+  const glow = evening(scene)
+  let currentLight = 'Day',
+    clockMinute = -1
+  function lighting(now = new Date()) {
+    const local = opts.light === 'Local'
+    const sunPosition = local && solarPosition(now)
+    currentLight = local
+      ? sunPosition.elevation < -6
+        ? 'Night'
+        : sunPosition.elevation < 12
+          ? 'Sunset'
+          : 'Day'
+      : opts.light
+    const [up, down, direct, hemi, bounce, power, fill, dir] = lights[currentLight]
     skyMat.uniforms.upper.value.set(up)
     skyMat.uniforms.lower.value.set(down)
-    skyMat.uniforms.dir.value.set(...dir)
-    scene.fog = new T.FogExp2(down, opts.light === 'Night' ? 0.007 : 0.0052)
+    const direction = skyMat.uniforms.dir.value
+    direction.set(...dir)
+    if (local && currentLight !== 'Night') {
+      direction.set(...sunPosition.dir)
+      direction.y = Math.max(0.037, direction.y)
+      direction.setLength(66)
+    }
+    scene.fog = new T.FogExp2(down, currentLight === 'Night' ? 0.00232 : 0.00104)
     ambient.color.set(hemi)
     ambient.groundColor.set(bounce)
     ambient.intensity = fill
     sun.color.set(direct)
     sun.intensity = power
-    stars.visible = opts.light === 'Night'
+    if (local && currentLight === 'Sunset')
+      sun.intensity *= 0.22 + 0.78 * T.MathUtils.smoothstep(sunPosition.elevation, -6, 9)
+    stars.visible = currentLight === 'Night'
     skyMat.uniforms.cloudTint.value.set(
-      opts.light === 'Day' ? '#fff9ee' : opts.light === 'Sunset' ? '#ffbc96' : '#30335d',
+      currentLight === 'Day' ? '#fff9ee' : currentLight === 'Sunset' ? '#ffbc96' : '#30335d',
     )
-    glow.opacity = stars.visible ? 0.89 : opts.light === 'Sunset' ? 0.4 : 0
-    art.glass.emissive.set(stars.visible ? '#ffd383' : opts.light === 'Sunset' ? '#ea9b4e' : '#1c303d')
-    art.glass.emissiveIntensity = stars.visible ? 0.82 : opts.light === 'Sunset' ? 0.37 : 0.48
+    skyMat.uniforms.moon.value = stars.visible ? 1 : 0
+    glow(stars.visible ? 1 : currentLight === 'Sunset' ? 0.31 : 0)
+    art.glass.emissive.set(stars.visible ? '#ffd383' : currentLight === 'Sunset' ? '#ea9b4e' : '#1c303d')
+    art.glass.emissiveIntensity = stars.visible ? 0.82 : currentLight === 'Sunset' ? 0.37 : 0.48
+    art.darkGlass.emissive.copy(art.glass.emissive)
+    art.darkGlass.emissiveIntensity = art.glass.emissiveIntensity
     lastX = Infinity
   }
   lighting()
+  if (prepare) {
+    tickClock(new Date('2026-06-21T15:10:00Z'))
+    player.root.visible = shadow.visible = false
+    return prepare({ renderer, scene, sun, sky })
+  }
   let zoom = 6,
     frames = 0,
     cost = 0,
     cameraY = 0
   const target = new T.Vector3(),
-    desired = new T.Vector3(),
     aim = new T.Vector3()
   function render(state, dt, time) {
+    const minute = Math.floor(Date.now() / 60000)
+    if (clockMinute !== minute) {
+      const now = new Date()
+      tickClock(now)
+      if (opts.light === 'Local') lighting(now)
+      clockMinute = minute
+    }
     const { p, mode, tour } = state
-    const playing = mode === 'play',
+    const air = mode === 'aerial',
+      playing = mode === 'play',
       editing = mode === 'avatar'
     const aspect = camera.aspect,
       small = aspect < 0.86
-    player.root.visible = shadow.visible = playing || editing
+    const firstPerson = playing && opts.eye
+    player.root.visible = shadow.visible = (playing && !firstPerson) || editing
     const { x, z } = p,
       y = ground(x, z)
     player.root.position.set(x, y + p.jump, z)
@@ -204,32 +246,56 @@ export function createView(canvas, opts) {
       marker.rotation.y = time * 2
       skyMat.uniforms.clock.value = time
     }
-    camera.fov = playing
-      ? (small ? 73 : 68) + (opts.reduced ? 0 : Math.max(0, p.speed - 4) * 0.92)
-      : editing
-        ? 39
-        : small
-          ? 65
-          : 49
+    // Change focal length in first person without displacing the eye point.
+    camera.fov = air
+      ? state.lens.fov
+      : firstPerson
+        ? T.MathUtils.radToDeg(
+            2 * Math.atan(Math.tan(T.MathUtils.degToRad(small ? 40 : 36)) / state.lensZoom),
+          )
+        : playing
+          ? (small ? 73 : 68) + (opts.reduced ? 0 : Math.max(0, p.speed - 4) * 0.92)
+          : editing
+            ? 39
+            : small
+              ? 65
+              : 49
     camera.updateProjectionMatrix()
-    if (playing) {
+    if (air) {
+      const l = state.lens
+      camera.position.set(l.x, l.y, l.z)
+      camera.rotation.set(-l.pitch, l.yaw + PI, 0, 'YXZ')
+    } else if (playing) {
       const yaw = p.yaw,
         angle = p.pitch
       cameraY =
         Math.abs(y - cameraY) > 1 || opts.reduced ? y : cameraY + (y - cameraY) * (1 - Math.exp(-dt * 20))
-      target.set(x, cameraY + 1.27 + p.jump * 0.68, z)
-      const delta = cameraRay(yaw, angle, aim)
-      const length = cameraDistance(target, delta, state.zoom)
-      zoom = Math.min(length, zoom + dt * 7)
-      if (zoom < 1.24) player.root.visible = false
-      camera.position.copy(target).addScaledVector(delta, zoom)
-      camera.rotation.set(-angle + 0.119, yaw + PI, 0, 'YXZ')
+      if (firstPerson) {
+        camera.position.set(x, cameraY + 1.62 + p.jump, z)
+        camera.rotation.set(-angle + 0.095, yaw + PI, 0, 'YXZ')
+      } else {
+        target.set(x, cameraY + 1.27 + p.jump * 0.68, z)
+        // Look up independently once the boom approaches the lawn, so
+        // taller facades can be viewed without driving the camera underground.
+        const boom = Math.max(-0.65 / state.zoom, angle)
+        const delta = cameraRay(yaw, boom, aim)
+        const length = cameraDistance(target, delta, state.zoom)
+        zoom = Math.min(length, zoom + dt * 7)
+        if (zoom < 1.24) player.root.visible = shadow.visible = false
+        camera.position.copy(target).addScaledVector(delta, zoom)
+        camera.rotation.set(-angle + 0.119 + Math.min(0.05, Math.max(0, -angle - 0.13)), yaw + PI, 0, 'YXZ')
+      }
     } else if (editing) {
-      player.root.position.set(15, 0, 0)
-      shadow.position.set(15, 0.045, 0)
+      const base = ground(15, 0)
+      player.root.position.set(15, base, 0)
+      shadow.position.set(15, base + 0.045, 0)
       shadow.rotation.set(-PI / 2, 0, 0)
-      camera.position.set(15, 1.56, small ? (innerHeight < 749 ? 7.75 : 6.85) : 4.6)
-      camera.lookAt(15 + (small ? 0 : 0.64 * aspect), small ? (innerHeight < 749 ? -0.66 : -0.25) : 1.02, 0)
+      camera.position.set(15, base + 1.56, small ? (innerHeight < 749 ? 7.75 : 6.85) : 4.6)
+      camera.lookAt(
+        15 + (small ? 0 : 0.64 * aspect),
+        base + (small ? (innerHeight < 749 ? -0.66 : -0.25) : 1.02),
+        0,
+      )
     } else {
       const [, from, to] = tours[tour]
       const phase = opts.reduced ? 0 : Math.sin(time * 0.123)
@@ -242,14 +308,21 @@ export function createView(canvas, opts) {
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
       if (small) camera.rotateX(0.14)
     }
-    animateWalkers(state, opts, camera.position, dt)
+    scene.fog.density = (currentLight === 'Night' ? 0.00232 : 0.00104) * (air ? 0.75 : 1)
+    animateWalkers(state, opts, camera.position, dt, currentLight)
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)
-    const sx = playing ? x : editing ? 12 : tours[tour][2][0],
-      sz = playing ? z : editing ? 0 : tours[tour][2][2]
+    const sx = air ? 35 : playing ? x : editing ? 12 : tours[tour][2][0],
+      sz = air ? 10 : playing ? z : editing ? 0 : tours[tour][2][2]
+    if (sun.shadow.camera.right !== (air ? 183 : 72)) {
+      const v = air ? 183 : 72
+      Object.assign(sun.shadow.camera, { left: -v, right: v, top: v, bottom: -v, far: air ? 460 : 199 })
+      sun.shadow.camera.updateProjectionMatrix()
+      lastX = Infinity
+    }
     if (Math.hypot(sx - lastX, sz - lastZ) > 26) {
       sun.target.position.set(sx, 0, sz)
-      sun.position.copy(sun.target.position).addScaledVector(skyMat.uniforms.dir.value, 1.4)
+      sun.position.copy(sun.target.position).addScaledVector(skyMat.uniforms.dir.value, air ? 3.5 : 1.4)
       renderer.shadowMap.needsUpdate = true
       lastX = sx
       lastZ = sz

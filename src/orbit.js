@@ -1,0 +1,222 @@
+import { valley } from './elevation.js'
+import { bounds, clamp, surface, PI, sites } from './campus.js'
+import { buildings, inside, local, projections } from './layout.js'
+
+// Landmark heights in the same local frame as the roof geometry. Keep the
+// marker slightly above the modeled feature to avoid obscuring its outline.
+const tops = [22.91, 15.56, 14.03, 15.72, 13.08, 1.31, 15.1, 12.84, 3.46, 11.61]
+const sizes = [81, 66, 69, 56, 86, 73, 88, 85, 38, 71]
+const boxes = [...buildings, ...projections]
+const nearField = {
+  center: 0,
+  tower: 0,
+  'glazed bay': 0,
+  wing: 9,
+  lounge: 9,
+  cabEnd: 1,
+  cab: 1,
+  clock: 1,
+  selig: 2,
+  chapel: 3,
+  link: 3,
+  academic: 4,
+  canopy: 4,
+  cic: 5,
+  overhang: 5,
+  bridge: 6,
+}
+export function siteAt(x, z) {
+  const b = boxes.find((b) => inside(b, x, z))
+  if (!b) return null
+  const id = nearField[b.kind] ?? (z < -22 ? 7 : 6)
+  return sites[id]
+}
+export function anchor(s) {
+  return { x: s.tx ?? s.x, z: s.tz ?? s.z, y: tops[s.id] ?? surface(s.x, s.z) + 0.3 }
+}
+export function framing(s, aspect, h = 800) {
+  // The campus spans a diagonal hillside. An oblique azimuth keeps both
+  // courtyards, Whittington and the connector in the same introductory view.
+  if (!s)
+    return aspect < 1
+      ? { x: 63, z: 32, y: 6, yaw: -2.32, pitch: 0.806, d: Math.min(584, Math.max(253, 128 / aspect)) }
+      : { x: 34, y: 6, z: 20, pitch: 0.797, d: Math.max(185, 281 / aspect), yaw: -3.96 }
+  if (s.project) {
+    const w = aspect * h
+    const foot = w <= 520 ? 218 : h <= 500 ? 119 : 188
+    const header = w <= 760 || h <= 500 ? 64 : 91
+    const available = Math.max(110, h - foot - header)
+    const factor = 2 * Math.tan(((aspect < 1 ? 60 : 51) * PI) / 360)
+    const radius = Math.max(s.w, s.r)
+    const d = Math.min(
+      540,
+      Math.max(s.d, radius * (h / (factor * Math.min(w * 0.295, available * 0.44)) + Math.cos(s.pitch))),
+    )
+    // Shift along the image's vertical axis. The area of interest stays
+    // centered between the navigation bar and the source caption.
+    const shift = (((foot - header) * 0.5) / h) * d * factor
+    const flat = shift * Math.sin(s.pitch)
+    return {
+      x: s.x - flat * Math.sin(s.yaw),
+      z: s.z - flat * Math.cos(s.yaw),
+      y: s.y - shift * Math.cos(s.pitch),
+      yaw: s.yaw,
+      pitch: s.pitch,
+      d,
+    }
+  }
+  const { x, z, y } = anchor(s)
+  const scale = aspect < 1 ? Math.min(1.56, 1 / Math.pow(aspect, 0.57)) : 1
+  return {
+    x,
+    z,
+    y: (surface(x, z) + y) * 0.5,
+    yaw: s.yaw,
+    pitch: s.id === 8 ? 0.79 : 0.528,
+    d: (sizes[s.id] ?? 49) * scale,
+  }
+}
+export function stepOrbit(current, goal, dt, reduced = false) {
+  const k = reduced ? 1 : 1 - Math.exp(-dt * 7.4)
+  let moved = false
+  for (const key of ['x', 'z', 'y', 'yaw', 'pitch', 'd']) {
+    let delta = goal[key] - current[key]
+    if (key === 'yaw') delta = Math.atan2(Math.sin(delta), Math.cos(delta))
+    if (delta !== 0) {
+      moved = true
+      current[key] = Math.abs(delta) < 0.00005 || reduced ? goal[key] : current[key] + delta * k
+    }
+  }
+  return moved
+}
+export function pan(goal, right, forward, project = false) {
+  const c = Math.cos(goal.yaw),
+    s = Math.sin(goal.yaw)
+  const x = clamp(goal.x - c * right + s * forward, project ? -371 : bounds[0], bounds[2])
+  const z = clamp(goal.z + s * right + c * forward, bounds[1], project ? 156 : bounds[3])
+  goal.x = x
+  goal.z = z
+  goal.y = (project ? valley : surface)(x, z) + 5.8
+}
+export function rotate(goal, turn, rise) {
+  goal.yaw += turn
+  goal.pitch = clamp(goal.pitch + rise, 0.19, PI * 0.49)
+}
+export function lens(q, aspect) {
+  const fov = aspect < 1 ? 60 : 51
+  const dy = q.d * Math.sin(q.pitch),
+    flat = q.d * Math.cos(q.pitch)
+  const x = q.x - flat * Math.sin(q.yaw),
+    z = q.z - flat * Math.cos(q.yaw)
+  let y = q.y + dy
+  // Preserve the focus even when a neighboring roof rises into the boom.
+  // Blend up over a few metres at the edges rather than popping between heights.
+  const raise = (top, weight) => {
+    y += (Math.max(y, top) - y) * weight
+  }
+  raise(valley(x, z) + 6.4, 1)
+  if (Math.abs(x) < 210 && Math.abs(z) < 148) {
+    raise(surface(x, z) + 6.1, 1)
+    for (const b of boxes) {
+      if (!inside(b, x, z, 10)) continue
+      const [u, v] = local(b, x, z)
+      const gap = Math.max(0, Math.abs(u) - b.w / 2, Math.abs(v) - b.d / 2)
+      const k = clamp((10 - gap) / 7.8, 0, 1)
+      raise(b.y + b.h + (b.kind === 'chapel' ? 10 : 4.4), k * k * (3 - 2 * k))
+    }
+  }
+  const pitch = Math.atan2(y - q.y, flat),
+    yaw = q.yaw
+  const S = Math.sin(yaw),
+    C = Math.cos(yaw),
+    s = Math.sin(pitch),
+    c = Math.cos(pitch)
+  return {
+    x,
+    y,
+    z,
+    yaw,
+    pitch,
+    fov,
+    aspect,
+    f: [S * c, -s, C * c],
+    r: [-C, 0, S],
+    u: [S * s, c, C * s],
+    tan: Math.tan((fov * PI) / 360),
+  }
+}
+export function project(l, p) {
+  const x = p.x - l.x,
+    y = p.y - l.y,
+    z = p.z - l.z
+  const dot = (a) => a[0] * x + a[1] * y + a[2] * z
+  const depth = dot(l.f)
+  if (depth < 0.2) return null
+  return {
+    x: 0.5 + (0.5 * dot(l.r)) / (depth * l.tan * l.aspect),
+    y: 0.5 - (0.5 * dot(l.u)) / (depth * l.tan),
+    depth,
+  }
+}
+function rayBox(origin, dir, b) {
+  const [u, v] = local(b, origin.x, origin.z),
+    c = Math.cos(b.a),
+    s = Math.sin(b.a)
+  let start = 0,
+    end = Infinity
+  for (const [val, delta, r] of [
+    [u, c * dir[0] - s * dir[2], b.w * 0.5],
+    [v, s * dir[0] + c * dir[2], b.d * 0.5],
+    [origin.y - b.y - b.h * 0.5, dir[1], b.h * 0.5],
+  ]) {
+    if (Math.abs(delta) < 1e-10) {
+      if (Math.abs(val) > r) return Infinity
+      continue
+    }
+    const a = (-r - val) / delta,
+      d = (r - val) / delta
+    start = Math.max(start, Math.min(a, d))
+    end = Math.min(end, Math.max(a, d))
+    if (start > end) return Infinity
+  }
+  return start
+}
+// Use the same camera basis used to lay out labels. Building hits select
+// their public viewpoint. Ground hits never place the player on a roof.
+export function pick(l, x, y) {
+  const a = (x - 0.5) * 2 * l.tan * l.aspect,
+    b = (0.5 - y) * 2 * l.tan
+  const dir = l.f.map((v, i) => v + l.r[i] * a + l.u[i] * b)
+  let length = Infinity,
+    block
+  for (const box of boxes) {
+    const d = rayBox(l, dir, box)
+    if (d < length) {
+      length = d
+      block = box
+    }
+  }
+  const sample = (t) => ({ x: l.x + dir[0] * t, z: l.z + dir[2] * t })
+  const above = (t) => {
+    const v = sample(t)
+    return l.y + dir[1] * t - surface(v.x, v.z)
+  }
+  const limit = Math.min(850, length)
+  let t = 0
+  for (; t < limit; t += 0.44) {
+    if (above(t) > 0) continue
+    let lo = t - 0.44,
+      hi = t
+    for (let j = 0; j < 9; j++) {
+      const mid = (hi + lo) / 2
+      if (above(mid) > 0) lo = mid
+      else hi = mid
+    }
+    return sample(hi)
+  }
+  if (block) {
+    const pos = sample(length + 0.002)
+    return { site: sites[nearField[block.kind] ?? (pos.z < -22 ? 7 : 6)] }
+  }
+  return null
+}

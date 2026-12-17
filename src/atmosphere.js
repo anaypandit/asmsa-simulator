@@ -41,20 +41,21 @@ export function clouds() {
 // The painted turf mask keeps grass off roads, buildings and sidewalks.
 export function meadow(scene, canvas, low) {
   const g = document.createElement('canvas')
-  g.width = g.height = 800
+  g.width = 832
+  g.height = 576
   const c = g.getContext('2d')
-  c.drawImage(canvas, 0, 0, 800, 800)
-  const data = c.getImageData(0, 0, 800, 800).data
+  c.drawImage(canvas, 0, 0, 832, 576)
+  const data = c.getImageData(0, 0, 832, 576).data
   const rnd = random(318),
     pos = [],
     values = []
   const green = new T.Color()
-  for (let j = 0; j < (low ? 14500 : 36500); j++) {
-    const x = rnd() * 124 - 38,
-      z = rnd() * 98 - 43
-    const i = (Math.floor((x + 200) * 2) + Math.floor((z + 200) * 2) * 800) * 4
+  for (let j = 0; j < (low ? 20500 : 55000); j++) {
+    const x = rnd() * 157 - 93,
+      z = rnd() * 72 - 42
+    const i = (Math.floor((x + 208) * 2) + Math.floor((z + 144) * 2) * 832) * 4
     if (
-      [i, i - 4, i + 4, i - 3200, i + 3200].some(
+      [i, i - 4, i + 4, i - 3328, i + 3328].some(
         (k) => data[k + 1] < data[k] + 14 || data[k + 1] < data[k + 2] + 30,
       )
     )

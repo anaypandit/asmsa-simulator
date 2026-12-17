@@ -1,6 +1,27 @@
-// Local metres. +x goes down the hill, +z across Pine toward the CIC.
-// Digitized by eye against the Arkansas 2023 orthophoto, UA aerial, and visitor map.
-// These estimates describe exterior massing and playable grounds only.
+import { stairBlocks } from './terraces.js'
+import { edgeWalls } from './frontage.js'
+import { contextFootprints } from './neighbors.js'
+import { canopy } from './canopy.js'
+import { ground } from './elevation.js'
+import { surface, plazaPoint, beds } from './landings.js'
+import {
+  buildings,
+  inside,
+  world,
+  seligAxis,
+  cabAxis,
+  cicAxis,
+  porchColumns,
+  supports,
+  segmentBox,
+  volume,
+} from './layout.js'
+import { paths, parkingRows, streetDistance, wallsByStreet } from './grounds.js'
+
+export { ground, gridNorth as north } from './elevation.js'
+export { surface, plazaSteps } from './landings.js'
+export { buildings, local, world, inside } from './layout.js'
+export { roads, paths, lots, crossings, widths } from './grounds.js'
 export const PI = Math.PI,
   TAU = PI * 2
 export const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
@@ -8,125 +29,98 @@ export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 export function random(seed = 1701) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
-// Smoothed relative grades in metres. Control points were estimated by reading
-// the state elevation grid against the orthophoto. Flat landings are intentional.
-const east = [-125, -80, -30, -19, -5, 15, 32, 47, 68, 83, 106, 123, 145, 190]
-const profiles = [
-  [-104, -6, -7, -8, -9, -9, -9, -10, -10, -11, -12, -13, -14, -15, -15],
-  [-70, 0, -3, -5, -6, -7, -8, -9, -10, -10, -11, -12, -13, -15, -15],
-  [-48, 5, 4, 3, 2, 0, 0, -1, -5, -9, -10, -11, -12, -15, -15],
-  [-30, 7, 6, 6, 5, 0, 0, 0, -2, -7, -9, -10, -11, -15, -15],
-  [0, 8, 7, 7, 7, 0, 0, 0, -1, -6, -8, -10, -12, -15, -15],
-  [23, 8, 7, 7, 6, 0, 0, 0, -2, -7, -8, -10, -12, -14, -15],
-  [39, 5, 3, 2, 1, -1, -1, -2, -4, -7, -9, -10, -10, -14, -15],
-  [55, 0, -1, -3, -4, -5, -5, -6, -7, -8, -9, -10, -10, -14, -15],
-  [70, 1, 1, 1, 0, -1, -2, -3, -4, -7, -9, -10, -10, -14, -15],
-  [106, 7, 6, 9, 10, 8, 6, 3, 0, -6, -9, -10, -10, -14, -15],
-  [164, 14, 17, 20, 21, 22, 23, 20, 14, 10, 1, -7, -9, -12, -15],
-]
-function blend(a, b, n) {
-  const t = clamp((n - a) / (b - a), 0, 1)
-  return t * (0.65 + 0.35 * t * (3 - 2 * t))
-}
-export function ground(x, z) {
-  let i = 0,
-    j = 0
-  while (i < east.length - 2 && x > east[i + 1]) i++
-  while (j < profiles.length - 2 && z > profiles[j + 1][0]) j++
-  const a = profiles[j],
-    b = profiles[j + 1]
-  const f = blend(east[i], east[i + 1], x),
-    g = blend(a[0], b[0], z)
-  return (1 - g) * (a[i + 1] * (1 - f) + a[i + 2] * f) + g * (b[i + 1] * (1 - f) + b[i + 2] * f)
-}
-// Treads share geometry and collision heights. The adjacent slope stays continuous.
-export const plazaSteps = Array.from({ length: 20 }, (_, i) => {
-  const x = 124 + i * 0.94
-  return { x, y: ground(x - 0.47, 60) + 0.055, z: 61, w: 0.94, d: 6 }
-})
-export function surface(x, z) {
-  const r = Math.hypot(x, z)
-  if (r < 8) return Math.max(ground(x, z), r < 7.1 ? 0.39 : r < 7.55 ? 0.26 : 0.13)
-  if (x >= 123.53 && x < 142.33 && Math.abs(z - 61) < 3) {
-    const step = plazaSteps[Math.min(19, Math.floor((x - 123.53) / 0.94))]
-    return Math.max(ground(x, z), step.y)
-  }
-  return ground(x, z)
-}
-export const bounds = [-119, -92, 153, 113]
-export const north = [-0.83, -0.56]
+
+export const bounds = [-185, -93, 159, 119]
 export const sites = [
   [
     'Student Center',
     'Residential campus',
-    22,
+    20.4,
     0,
     -5,
     0,
-    'The glass tower connects the courtyard to the residence wings on the hill. The Student Center opened in 2012.',
+    'Three radial paths meet at the semicircular steps. The glass tower connects this lawn to the higher residence court. The Student Center opened in 2012.',
   ],
   [
     'Campus Administration',
     'Clock tower',
-    11,
-    6,
-    13,
+    10.4,
+    8.6,
+    11.5,
     32,
-    'The Campus Administration Building (CAB) follows the curve of the courtyard near Pine Street. Look up for its clock.',
+    'The clock rises above the bend in the Campus Administration Building. The Pine Street entrance sits a floor below the courtyard. ASMSA completed the building in 2025.',
   ],
   [
     'Helen Selig Hall',
     'Residential campus',
-    13,
-    -14,
-    10,
-    -35,
-    'ASMSA restored the former convent and chapel in 2022. Selig Hall sits along the Alumni Lane side of the lawn.',
+    9.15,
+    -12.36,
+    12.5,
+    -37.82,
+    'The restored convent sits along Alumni Lane. Its pale brick, low hipped roof and narrow link to the former chapel date from different phases of the site.',
   ],
   [
     'Selig Auditorium',
     'Former chapel',
-    26,
-    9,
-    39,
-    -19,
-    'Look for the circular window and steep gable of the former chapel beside Selig Hall.',
+    34.8,
+    11.6,
+    38.9,
+    -20.5,
+    'The round window and two gables mark the former chapel. ASMSA completed the preservation project here and at Selig Hall in 2022.',
   ],
   [
     'Academic Building',
     'Whittington Avenue',
-    89,
-    67.5,
-    103,
-    49,
-    'Across Pine Street from the former hospital complex, the Academic Building shares the lower campus with the CIC.',
+    78,
+    82,
+    100,
+    51.55,
+    'Look for the staggered blocks, tall recessed windows and covered drop-off. The elevated connector above Pine Street belongs to the former hospital complex.',
   ],
   [
     'Creativity & Innovation Complex',
     'Whittington Avenue',
-    143,
-    54,
-    125,
-    84,
-    'The CIC opened in 2019. Its upper glass wall projects over the plaza beside the Academic Building.',
+    144.44,
+    58.15,
+    125.8,
+    83.4,
+    'The CIC opened in 2019. Its upper glass wall projects over the stepped plaza. The green metal wraps around the corner toward Whittington Avenue.',
   ],
   [
     'Pine Wing',
     'Former hospital · legacy',
-    59.5,
-    36.6,
-    61,
-    20,
-    'ASMSA returned the former hospital to the city in 2025. This wing is shown for historical context. Demolition is planned.',
+    39,
+    46.24,
+    63,
+    21,
+    'The former hospital was transferred to the city in 2025. The exterior is shown for historical context. Demolition is planned.',
   ],
   [
     'Cedar Wing',
     'Former hospital · legacy',
-    29,
-    -77,
-    54,
-    -58,
-    'This part of the former hospital faces Cedar Street. Its current condition is unconfirmed. Shown for historical context only.',
+    37.8,
+    -85.15,
+    57,
+    -61,
+    'This wing of the former hospital faces Cedar Street. The building is shown for historical context. Its current condition is unverified.',
+  ],
+  [
+    'Native Pollinator Garden',
+    'Student Center slope',
+    0.2,
+    -30.36,
+    -4.1,
+    -33.12,
+    'The first native plants went in during November 2020. Look for the rock-lined slope and spiral bed. The planting layout is approximate.',
+  ],
+  [
+    'Upper residence court',
+    'Student Center',
+    -76.5,
+    0.18,
+    -54,
+    0,
+    'About seven metres above the main lawn, two residence wings frame a grass court and the glazed lounge. Behind the court, ASMSA broke ground on the wellness project in December 2026.',
   ],
 ].map(([name, area, x, z, tx, tz, info], id) => ({
   id,
@@ -137,451 +131,240 @@ export const sites = [
   tx,
   tz,
   info,
+  zoom: id === 6 || id === 7 ? 9.9 : id === 8 ? 4.16 : 6,
+  pitch: [-0.125, 0.038, 0.028, 0.026, -0.106, 0.034, -0.197, -0.179, 0.248, 0.06][id],
   yaw: Math.atan2(tx - x, tz - z),
 }))
-export const home = { x: 32, z: 0, yaw: -1.56 }
-export const buildings = [
-  // centre x,z, width, depth, yaw, facade height above local datum, kind
-  [-19, 0, 21, 54, 0, 20, 'center'],
-  [-56, -19, 54, 16, 0, 13, 'wing'],
-  [-56, 19, 54, 16, 0, 13, 'wing'],
-  [-37, 0, 15, 22, 0, 7, 'lounge'],
-  [-5, 0, 8, 9.4, 0, 22, 'tower'],
-  [14, 33, 29, 11, 0.55, 11.7, 'cab'],
-  [1.8, 37, 8, 11, 0, 11.7, 'cabEnd'],
-  [10, -36, 35, 11, -0.38, 12, 'selig'],
-  [39, -23, 12, 24, 0, 11, 'chapel'],
-  [37, -10, 23, 5, 0, 4.1, 'link'],
-  [103, 49, 47, 19, 0.2, 14, 'academic'],
-  [125, 85, 34, 33, 0.13, 11, 'cic'],
-  [61, 20, 39, 16, 0.5, 21, 'old'],
-  [54, -59, 25, 33, 0.12, 19, 'old'],
-  [67, -16, 9, 61, 0.12, 14, 'old'],
-  [86, -29.5, 11, 91, 0.12, 23, 'old'],
-  [77, -26, 22, 11, 0.12, 14, 'old'],
-  [106, -42, 31, 8, 0.12, 7, 'old'],
-].map(([x, z, w, d, a, h, kind]) => {
-  const datum = {
-    center: 0,
-    tower: 0,
-    wing: 7,
-    lounge: 7,
-    cab: -0.3,
-    cabEnd: -0.3,
-    selig: 0,
-    link: -0.23,
-    chapel: -0.5,
-    academic: -10,
-    cic: -10,
-  }
-  return { x, z, w, d, a, h, kind, y: datum[kind] ?? ground(x, z) }
-})
-
-export function local(b, x, z) {
-  const c = Math.cos(b.a),
-    s = Math.sin(b.a)
-  return [(x - b.x) * c - (z - b.z) * s, (x - b.x) * s + (z - b.z) * c]
-}
-export function world(b, u, v) {
-  const c = Math.cos(b.a),
-    s = Math.sin(b.a)
-  return [b.x + u * c + v * s, b.z - u * s + v * c]
-}
-export function inside(b, x, z, pad = 0) {
-  const [u, v] = local(b, x, z)
-  return Math.abs(u) < b.w / 2 + pad && Math.abs(v) < b.d / 2 + pad
-}
-// Painted crossings are illustrative, not directions for crossing actual streets.
-export const crossings = [
-  [43, 50.3, 0.38],
-  [70, 36.42, 0.504],
-  [70.8, 68, 1.715],
-  [146, 26, 1.71],
-  [30.5, -55.98, 0.2235],
-]
-export const roads = [
-  [
-    [-212, 63],
-    [-44, 54],
-    [19, 56],
-    [31, 55],
-    [49, 48],
-    [98, 22],
-    [140, 0],
-    [195, -24],
-  ],
-  [
-    [-210, -94],
-    [-45, -90],
-    [135, -101],
-    [205, -104],
-  ],
-  [
-    [129, -135],
-    [140, -26],
-    [142, 0],
-    [167, 179],
-  ],
-  [
-    [-172, -5],
-    [-103, -5],
-    [-96, -45],
-    [24, -54.5],
-    [35, -57],
-    [33, -94],
-  ],
-  [
-    [61, 41],
-    [68, 49],
-    [79, 125],
-  ],
-]
-const arc = (r, s, e) =>
-  Array.from({ length: 49 }, (_, i) => [
-    r * Math.cos(s + ((e - s) * i) / 48),
-    r * Math.sin(s + ((e - s) * i) / 48),
-  ])
-// Approximate walkway centerlines shared by the game, map and travel planner.
-export const paths = [
-  arc(8, -PI / 2, PI / 2),
-  // Allow the arc to pass the auditorium and run along the CAB courtyard screen.
-  [
-    ...arc(28, -PI / 2, -0.59),
-    [24, -12],
-    [24, -8],
-    [26, -5],
-    [28, 0],
-    ...arc(28, 0.07, 0.81),
-    [16, 21.6],
-    [12.5, 23.1],
-    [8.6, 25.2],
-    [5.5, 27.5],
-    [0, 28],
-  ],
-  [
-    [-9, -28],
-    [0, -28],
-    [0, 28],
-    [-9, 28],
-  ],
-  [
-    [0, 0],
-    [32, 0],
-    [36.8, 6],
-    [37.5, 16],
-    [36, 24],
-    [39.2, 32],
-    [46.1, 43.3],
-    [55, 38.5],
-    [67.3, 32],
-  ],
-  [
-    [0, 0],
-    [17, -22],
-    [19, -25],
-  ],
-  [
-    [0, 0],
-    [22, -12],
-    [24, -12],
-    [24, -17],
-    [32, -16],
-  ],
-  [
-    [0, 0],
-    [22, 12.5],
-    [26, 14],
-    [32, 17],
-    [37, 17],
-  ],
-  [
-    [0, 0],
-    [13, 18],
-    [18, 22],
-    [20.4, 21.7],
-  ],
-  [
-    [0, 0],
-    [4, 21],
-    [2, 27.7],
-    [0.4, 30.8],
-  ],
-  [
-    [0, -28],
-    [-10, -32.5],
-    [-12, -49],
-  ],
-  [
-    [-2, 28],
-    [-4, 31],
-    [-6, 44],
-    [-9, 56],
-  ],
-  [
-    [26, 13],
-    [29, 21],
-    [34, 30],
-    [35, 39],
-    [29, 45],
-    [9, 49],
-    [-12, 48],
-    [-92, 48],
-    [-96, -47],
-  ],
-  [
-    [31, 49.5],
-    [41.1, 46],
-    [49, 42.1],
-    [67.3, 32],
-    [82, 24.5],
-    [92, 20.7],
-    [96.5, 18.3],
-    [99, 15.7],
-    [137, -4.5],
-  ],
-  [
-    [67.3, 32],
-    [72.6, 41.6],
-    [74.1, 48.5],
-    [76, 65],
-    [80, 68.7],
-    [90, 67.3],
-    [103, 64.5],
-    [117, 62.8],
-    [124, 61],
-    [142, 60.4],
-    [147, 60.5],
-  ],
-  [
-    [71, 42],
-    [74.1, 48.5],
-    [76, 65],
-    [78.5, 81],
-    [82, 105],
-    [106, 107],
-    [150, 104],
-  ],
-  [
-    [103, 64.5],
-    [104, 107],
-  ],
-  [
-    [139.4, 15],
-    [144.8, 55],
-    [152, 103],
-  ],
-  [
-    [72.6, 41.6],
-    [91, 37],
-    [117, 31.6],
-    [129, 29.7],
-    [132, 36],
-    [139, 45],
-    [143, 54],
-    [142, 60.4],
-  ],
-  [
-    [30, -51],
-    [31.5, -60],
-    [30, -83],
-    [126, -89],
-    [136, -4],
-  ],
-  [
-    [30, -83],
-    [-94, -79],
-  ],
-  [
-    [23, -15],
-    [26.3, -24.4],
-    [30, -31],
-    [30, -51],
-  ],
-  [
-    [-90, 0],
-    [-82, -9],
-    [-45.5, -9],
-  ],
-  [
-    [-82, -9],
-    [-82, 9],
-    [-45.5, 9],
-  ],
-  [
-    [-85, -30],
-    [-11, -30],
-  ],
-  [
-    [59.5, 36.6],
-    [58, 32],
-  ],
-  [
-    [-2, -28],
-    [-2, -10],
-    [0, -7],
-  ],
-  [
-    [-2, 28],
-    [-2, 10],
-    [0, 7],
-  ],
-  [
-    [-95, 35],
-    [-95, -29],
-    [-108, -29],
-  ],
-  [
-    [104, 60],
-    [107, 64],
-    [119, 66],
-    [136, 65],
-    [142, 61],
-  ],
-  [
-    [41.1, 46],
-    [44.9, 55.2],
-    [53, 52],
-    [59, 49],
-    [63, 52],
-    [65.4, 68.8],
-    [76.2, 67.2],
-    [80, 68.7],
-  ],
-  [
-    [10, -29],
-    [11, -26],
-    [17, -22],
-  ],
-  [
-    [30.5, -6.7],
-    [31.3, -3],
-    [32, 0],
-  ],
-  [
-    [31.5, 30.5],
-    [35, 29.5],
-    [39, 32],
-  ],
-]
-export const lots = [
-  [-51, 38, 62, 10, 0],
-  [-52, -38, 66, 8, 0.04],
-  [93, 87, 18, 36, 0.14],
-  [-108, 12, 19, 72, 0],
-  [126, -61, 15, 37, 0.12],
-]
+export const home = { x: 33.38, z: 0, yaw: -PI / 2 }
 export const benches = [
-  [6, 25, 0.22],
-  [18, 18, 0.86],
-  [18, -18, -0.86],
-  [6, -25, -0.22],
-  [25, 7, 1.3],
-  [21.8, -6, -1.3],
-  [-6, 31, 0],
-  [96, 64, 0.2],
-  [129, 67, 0.13],
-  [-58, 6.8, 0],
+  [-50.2, -7.74, 0],
+  [-61.9, 7.74, 0],
+  [117.35, 70.53, 0.52],
 ]
 export const trees = [
-  [8, 18, 7],
-  [18, 7.8, 6.6],
-  [8, -18, 7.7],
-  [19, -8, 6.8],
-  [34, 12, 7.3],
-  [27, 40, 6],
-  [37, 38, 8],
-  [48, -5, 6],
-  [-11, 33, 7],
-  [-17, 30, 9],
-  [-6, -33.7, 6],
-  [-2, -45, 7],
-  [23, -42, 6],
-  [37, -44, 8],
-  [50, -27, 6],
-  [50, 2, 7],
-  [57, -4, 7],
-  [70, 28, 7],
-  [77, 48, 6],
-  [79, 62, 8],
-  [88, 63, 4],
-  [108, 61, 4],
-  [133, 31, 6],
-  [101, 12, 6],
-  [111, 7, 7],
-  [116, -3, 7],
-  [128, -6, 6],
-  [139, 19, 6],
-  [135, 43, 8],
-  [137, 29, 10],
+  [15.98, -21.05, 6.88, 2.28],
+  [24.06, -10.38, 6.56, 2.1],
+  [25.92, -4.38, 6.23, 2.13],
+  [26.21, 3.57, 6.54, 2.97],
+  [23.64, 10.8, 6.6, 2.73],
+  [136.68, 46.49, 14.25, 4.25],
+  [132.16, 27.65, 17.7, 6.13],
+  [125.85, 31.77, 13.25, 4.7],
+  [113.54, 62.22, 8.55, 3.4],
+  [109.66, 64.24, 6.48, 2.66],
+  [51.3, -0.61, 5.36, 2.29],
+  [120.56, -2.89, 12.3, 5.5],
+  [114.23, 2.91, 12.55, 4.45],
+  [122.55, -73.28, 10.65, 4.2],
+  [-107.16, -37.1, 13.82, 5.7],
+  [-103.21, -28.91, 17.35, 6.42],
+  [-112.16, -27.26, 13.11, 5.82],
+  [-108.53, -68.11, 16.56, 6.22],
+  [-100.4, -73.54, 17.88, 6.72],
+  [-115.1, -76.89, 13.48, 6.06],
 ]
-const rng = random()
-for (let i = 0; i < 20; i++) trees.push([-95 + i * 6, -86 + rng() * 1.7, 6 + rng() * 5])
-for (let i = 0; i < 14; i++) trees.push([-89 + i * 6, 45, 5 + rng() * 4])
-export const lamps = []
-for (const s of [-1, 1]) {
-  lamps.push([20, s * 16, PI / 2, 0])
-  for (const j of [5, 17]) lamps.push([j, s * Math.sqrt(24 ** 2 - j * j), 0.5, 0])
-  for (let j = 0; j < 6; j++) lamps.push([-13 - j * 13, s * 31, 0, 0])
+// Filter representative peaks away from curbs and the individually placed trees.
+const detail = trees.slice()
+for (const [x, z, h, r] of canopy) {
+  if (
+    streetDistance(x, z) < 0.89 ||
+    detail.some(([a, b, _, d]) => Math.hypot(x - a, z - b) < (r + d) * 0.63)
+  )
+    continue
+  if (buildings.some((b) => inside(b, x, z, 1.3)) || contextFootprints.some((b) => inside(b, x, z, 1.85)))
+    continue
+  trees.push([x, z, h, r])
 }
-for (const [x, z] of [
-  [34.9, 25],
-  [37, 44],
-  [55, 36],
-  [76, 24.9],
-  [85, 70],
-  [114, 61],
-  [139, 58],
-  [146, 73],
-  [116, 18],
-  [80, 73],
-  [86, -81],
-  [30, -68],
-  [32.5, -33],
-])
-  lamps.push([x, z, 0.1, 1])
+const rng = random(562)
+export const tables = [-7.5, -3.46, 3.65, 7.82].map((t) => [...world(seligAxis, t, 9.28), seligAxis.a])
+export const lamps = [
+  [-1.34, -23, 0, 0],
+  [-1.65, 23.08, 0, 0],
+  [118.85, 65.87, 0, 0],
+  [130.02, 60.78, 0, 0],
+  [140.07, 54.9, 0, 1],
+  [91.38, 70.02, 0, 1],
+  [-87.54, -27.78, 0, 1],
+  [-86.41, -42.89, 0, 1],
+  [65.63, 52.58, 0, 1],
+  [98.61, 37.85, 0, 1],
+  [128.8, -31.88, 0, 1],
+  [-101.1, -0.35, 0, 1],
+  [-125.61, 1.52, 0, 1],
+  [-157.2, 1.65, 0, 1],
+  [-60.44, -42.94, 0, 1],
+]
+export const bins = [
+  [-1.39, 8.85],
+  [-1.39, -8.86],
+  [27.87, -15.95],
+  [-81.7, -11.7],
+  [107.86, 67.54],
+]
+export const props = [
+  ...bins.map(([x, z]) => ({ x, z, w: 0.55, d: 0.55, a: 0, y: ground(x, z), h: 1.05 })),
+  ...supports,
+  ...porchColumns,
+  ...edgeWalls,
+  ...wallsByStreet.flatMap((line, j) =>
+    line
+      .slice(1)
+      .map((p, i) =>
+        segmentBox(line[i], p, 0.25, (j === 1 ? 1.17 : 0.48) + Math.max(p[2], line[i][2]) + 13.8, -13.8),
+      ),
+  ),
+  ...tables.map(([x, z, a]) => ({ x, z, a, w: 1.89, d: 1.89, h: 0.8, y: ground(x, z) })),
+  ...stairBlocks,
+  volume(cabAxis, 'stair', 12.5, 14.57, -4.91, 4.95, 205.45, 210.46),
+  volume(cabAxis, 'screen', -8.86, 5.76, -6.45, -4.9, 205.68, 207.21),
+  segmentBox(world(cicAxis, 17.44, -10.89), world(cicAxis, 15.68, -15.02), 0.51, 2.05, -13.55),
+  ...beds.map(([a, b]) =>
+    segmentBox(plazaPoint(7.56, (a + b) / 2), plazaPoint(9.8, (a + b) / 2), 2.42, 1.4, -13.4),
+  ),
+  { x: -5.72, z: -30.32, a: 0, w: 5.8, d: 2.52, h: 1.45 },
+  { x: -3.49, z: -34.6, a: 0, w: 2.73, d: 2.65, h: 0.64 },
+]
 export const cars = []
-for (const [x, z, w, d, a] of lots) {
-  for (let i = -w / 2 + 2; i < w / 2; i += 5.6) {
-    if (d > w || rng() < 0.42) continue
-    const [X, Z] = world({ x, z, a }, i, -d / 2 + 2.5)
-    cars.push({ x: X, z: Z, w: 2, d: 4.3, a, h: 1.6, y: ground(X, Z) })
+for (const [x, z, count, a] of parkingRows) {
+  for (let j = 0; j < count; j++) {
+    const [X, Z] = world({ x, z, a }, (j - (count - 1) / 2) * 2.83, 0)
+    if (rng() < 0.64 || streetDistance(X, Z) < 2.45 || buildings.some((b) => inside(b, X, Z, 2.5))) continue
+    if (paths.some((line) => line.some(([u, v]) => Math.hypot(u - X, v - Z) < 3.28))) continue
+    const y = ground(X, Z)
+    const strip = [-2, 2].map((v) => ground(...world({ x: X, z: Z, a }, 0, v)))
+    if (Math.abs(strip[1] - strip[0]) > 0.44 || Math.abs(strip[0] - y) > 0.3) continue
+    cars.push({ x: X, z: Z, a: a + (rng() < 0.5 ? PI : 0), y, w: 1.91, d: 4.41, h: 1.54 })
   }
 }
-// Explicit small props keep path previews and actual collisions consistent.
-export const props = [
-  // L-shaped exterior service screen and the stairs at the CAB.
-  { x: 11.21, z: 27.11, a: 0.55, w: 14.45, d: 1.9, h: 2 },
-  { x: 27.05, z: 25, a: 0.55, w: 1.66, d: 11, h: 5 },
-  { x: 141.6, z: 68, a: -1.44, w: 7, d: 0.86, h: 2.05 },
-  ...[-1, 1].flatMap((s) =>
-    Array.from({ length: 5 }, (_, i) => ({
-      x: -6.65,
-      z: s * (7.6 + i * 4.2),
-      a: 0,
-      w: 1.15,
-      d: 1.15,
-      h: 3,
-    })),
-  ),
-]
 export const obstacles = [
   ...buildings,
   ...props,
   ...cars,
-  ...benches.map(([x, z, a]) => ({ x, z, w: 2.2, d: 0.68, a, h: 1, y: ground(x, z) })),
-  ...[...trees, ...lamps].map(([x, z]) => ({ x, z, w: 0.46, d: 0.46, a: 0, h: 4, y: ground(x, z) })),
+  ...benches.map(([x, z, a]) => ({ x, z, w: 2.14, d: 0.63, a, h: 0.92, y: ground(x, z) })),
+  ...[...trees, ...lamps].map(([x, z, h]) => ({
+    x,
+    z,
+    w: h > 8 ? 0.48 : 0.29,
+    d: h > 8 ? 0.48 : 0.29,
+    a: 0,
+    h: 4,
+    y: ground(x, z),
+  })),
 ]
-export function blocked(x, z, pad = 0.36) {
-  return (
-    x < bounds[0] ||
-    z < Math.max(bounds[1], -85 - x * 0.055) ||
-    x > Math.min(bounds[2], 139 + z * 0.14) ||
-    z > bounds[3] ||
-    obstacles.some((b) => Math.abs(b.x - x) < 52 && Math.abs(b.z - z) < 52 && inside(b, x, z, pad))
+
+// Spatial hash of collision rectangles. Precompute trigonometry for movement,
+// path planning and controller sweeps on phones.
+const buckets = new Map()
+function bucketKey(i, j) {
+  return i + j * 128
+}
+for (const b of obstacles) {
+  const r = Math.hypot(b.w, b.d) * 0.5 + 2
+  const obj = { ...b, c: Math.cos(b.a), s: Math.sin(b.a) }
+  for (let i = Math.floor((b.x - r) / 10); i <= Math.floor((b.x + r) / 10); i++) {
+    for (let j = Math.floor((b.z - r) / 10); j <= Math.floor((b.z + r) / 10); j++) {
+      const k = bucketKey(i, j)
+      if (!buckets.has(k)) buckets.set(k, [])
+      buckets.get(k).push(obj)
+    }
+  }
+}
+
+// Abrupt changes in the DEM correspond to walls and cut banks. Avoid them
+// during play, including when choosing an arbitrary pin on the atlas.
+const cols = (bounds[2] - bounds[0]) * 2 + 1
+const rows = (bounds[3] - bounds[1]) * 2 + 1
+const steep = new Uint8Array(cols * rows)
+for (let r = 0; r < rows; r++)
+  for (let i = 0; i < cols; i++) {
+    const x = bounds[0] + i / 2,
+      z = bounds[1] + r / 2
+    const grade = Math.hypot(
+      surface(x + 0.38, z) - surface(x - 0.38, z),
+      surface(x, z + 0.38) - surface(x, z - 0.38),
+    )
+    // The switchbacks have solid side walls. Adjacent treads may differ
+    // by an entire storey across a wall. Compare grades on the runs only.
+    const terrace = x >= -9.97 && x <= -1.1 && Math.abs(z) >= 4.9 && Math.abs(z) <= 21.24
+    if (!terrace && grade > 0.63) steep[r * cols + i] = 1
+  }
+export function steepGround(x, z) {
+  const a = Math.round((x - bounds[0]) * 2),
+    b = Math.round((z - bounds[1]) * 2)
+  return steep[a + b * cols] === 1
+}
+// The route grid needs additional clearance from the edge of each drop.
+const risk = new Uint8Array(steep.length)
+for (let i = 0; i < steep.length; i++)
+  if (steep[i]) {
+    for (const d of [-cols, 0, cols]) for (let k = -1; k <= 1; k++) risk[i + d + k] = 1
+  }
+function conflict(x, z, pad) {
+  // Leave the planner a small margin when walking along a map boundary.
+  const rim = Math.max(0, pad - 0.36)
+  if (
+    x < bounds[0] + rim ||
+    x > Math.min(bounds[2], 142.4 + 0.116 * z) - rim ||
+    z > bounds[3] - rim ||
+    z < Math.max(bounds[1], -84.72 - x * 0.053) + rim
   )
+    return true
+  if (x < -94 + rim && (z > 24 - rim || (z < -45 + rim && x < -106 + rim))) return true
+  if (
+    (x < -98 + rim && z > 15 - rim && x > -165 - rim) ||
+    (z > 65 - rim && x < 42 + rim && z > 68 + x * 0.15 - rim)
+  )
+    return true
+  const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
+  if ((pad > 0.5 ? risk : steep)[index]) return true
+  const bucket = buckets.get(bucketKey(Math.floor(x / 10), Math.floor(z / 10)))
+  if (bucket)
+    for (const b of bucket) {
+      const u = x - b.x,
+        v = z - b.z
+      if (Math.abs(u * b.c - v * b.s) < b.w * 0.5 + pad && Math.abs(u * b.s + v * b.c) < b.d * 0.5 + pad)
+        return true
+    }
+  return false
+}
+// Flood the navigation lattice from the lawn. Narrow gaps left between
+// overlapping walls and turf on isolated ledges cannot be pin destinations.
+const flood = new Uint8Array(steep.length)
+export const connected = new Uint8Array(steep.length)
+function access() {
+  const start = Math.round((home.x - bounds[0]) * 2) + Math.round((home.z - bounds[1]) * 2) * cols
+  const q = new Int32Array(steep.length)
+  let head = 0,
+    tail = 0
+  function add(i) {
+    if (flood[i] || i < 0 || i >= steep.length) return
+    flood[i] = 1
+    if (conflict(bounds[0] + (i % cols) * 0.5, bounds[1] + Math.floor(i / cols) * 0.5, 0.66)) return
+    connected[i] = 1
+    q[tail++] = i
+  }
+  add(start)
+  while (head < tail) {
+    const i = q[head++]
+    if (i % cols) add(i - 1)
+    if (i % cols < cols - 1) add(i + 1)
+    add(i - cols)
+    add(i + cols)
+  }
+  flood.fill(0)
+  for (let i = 0; i < connected.length; i++)
+    if (connected[i]) {
+      for (const d of [-cols, 0, cols]) for (let k = -1; k <= 1; k++) flood[i + d + k] = 1
+    }
+}
+access()
+export function blocked(x, z, pad = 0.36) {
+  if (conflict(x, z, pad)) return true
+  const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
+  return !flood[index]
 }
 export function move(p, dx, dz) {
-  const steps = Math.ceil(Math.hypot(dx, dz) / 0.15)
+  const steps = Math.ceil(Math.hypot(dx, dz) / 0.13)
   for (let i = 0; i < steps; i++) {
     if (!blocked(p.x + dx / steps, p.z + dz / steps)) {
       p.x += dx / steps

@@ -1,0 +1,252 @@
+import { district, border } from './valley.js'
+import * as T from 'three'
+import { TAU, random, trees, cars, paths, roads, crossings, widths, lots, buildings } from './campus.js'
+import { halfWidth, halfDepth } from './elevation.js'
+import { terrainBed } from './landings.js'
+import { landscape, ridges } from './relief.js'
+import { drives, channel, mulchBeds, hardscape, parkingRows, rings, plazaCentre } from './grounds.js'
+import { paint, stroke, circle, plot, blur } from './paint.js'
+
+function area(g, line, color) {
+  g.beginPath()
+  for (const [x, z] of line) g.lineTo(x, z)
+  g.closePath()
+  g.fillStyle = color
+  g.fill()
+}
+function joints(g, line) {
+  let next = 1.04
+  for (let j = 1; j < line.length; j++) {
+    const [x, z] = line[j - 1],
+      [u, v] = line[j]
+    const len = Math.hypot(u - x, v - z)
+    for (; next < len; next += 2.66) {
+      plot(
+        g,
+        x + ((u - x) * next) / len,
+        z + ((v - z) * next) / len,
+        -Math.atan2(v - z, u - x),
+        0.051,
+        line.width - 0.03,
+        '#4b443973',
+      )
+    }
+    next -= len
+  }
+}
+
+// Both the overview and the perspective ground material use these polygons.
+// Only the high-resolution material gets aggregate, joints and painted lines.
+export function paving(g, diagram = false) {
+  g.lineJoin = g.lineCap = 'round'
+  const asphalt = diagram ? '#c3cabc' : '#6a6c6b'
+  const stone = diagram ? '#fff9e8' : '#dad3c5'
+  const concrete = diagram ? '#f6f0df' : '#d5cbbb'
+  for (const [x, z, w, d, a] of lots) plot(g, x, z, a, w, d, diagram ? '#cdd1c2' : '#777774')
+  for (const line of drives) stroke(g, line, asphalt, line.width)
+  if (!diagram)
+    for (const [x, z, count, a] of parkingRows) {
+      g.save()
+      g.translate(x, z)
+      g.rotate(-a)
+      for (let j = 0; j <= count; j++) plot(g, (j - count * 0.5) * 2.83, 0, 0, 0.114, 5.06, '#e6e4d3')
+      g.restore()
+    }
+  for (const [i, road] of roads.entries()) {
+    // Pine, Cedar and Whittington have curbs. Alumni Lane and the
+    // entrance to Pine Terrace have different shoulders.
+    const edge = [2.68, 2.35, 3.16, 0.66, 1.01][i]
+    stroke(g, road, stone, widths[i] + edge)
+    if (!diagram) stroke(g, road, '#a29e92', widths[i] + 0.41)
+  }
+  if (!diagram) {
+    area(g, channel, stone)
+    g.strokeStyle = stone
+    g.lineWidth = 2.4
+    g.stroke()
+  }
+  for (const [j, line] of hardscape.entries()) {
+    area(g, line, concrete)
+    if (!diagram && j !== 9) {
+      g.save()
+      g.clip()
+      g.translate(...line[0])
+      g.rotate(j >= 7 ? -0.1165 : j === 5 ? -0.524 : 0)
+      for (let k = -12; k <= 12; k++) {
+        plot(g, k * 3.06, 0, 0, 0.045, 90, '#56483164')
+        plot(g, 0, k * 3.06, 0, 90, 0.045, '#56483164')
+      }
+      g.restore()
+    }
+  }
+  for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
+  if (!diagram) {
+    g.save()
+    // Worn grass in the July aerial. Vary the edge, leaving the paths clear.
+    const wear = random(271)
+    g.translate(-61.1, 0.97)
+    g.scale(1.97, 0.75)
+    const patch = g.createRadialGradient(0, 0, 1, 0, 0, 6.1)
+    patch.addColorStop(0, '#cfae80e0')
+    patch.addColorStop(0.56, '#dbbc91d3')
+    patch.addColorStop(0.77, '#d4b78dbb')
+    patch.addColorStop(1, '#d0b47800')
+    circle(g, 0, 0, 6.1, patch)
+    for (let i = 0; i < 330; i++) {
+      const t = wear() * TAU,
+        r = 5.86 * Math.sqrt(wear())
+      circle(
+        g,
+        Math.cos(t) * r,
+        Math.sin(t) * r,
+        0.08 + wear() * 0.6,
+        wear() < 0.56 ? '#b89a7334' : '#f2d5ac3b',
+      )
+    }
+    g.restore()
+    // Raised-dot pads at the Whittington curb cuts.
+    for (const [x, z] of [
+      [146.96, 64.12],
+      [150.95, 103.5],
+      [143.41, 16.59],
+      [143.92, 20.58],
+    ])
+      plot(g, x, z, 1.69, 1.72, 0.64, '#e9b955')
+  }
+  // Paint a shared border first so paths can meet without dark rings.
+  const visible = paths.filter((l) => l.width > 0)
+  if (!diagram) for (const l of visible) stroke(g, l, '#625c4266', l.width + 0.21)
+  for (const l of visible) stroke(g, l, stone, l.width + (diagram ? 0.19 : 0))
+  if (!diagram) for (const l of visible) joints(g, l)
+  // Reconnect side streets over the curb stripes.
+  for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
+  for (const [i, line] of roads.entries()) stroke(g, line, asphalt, widths[i])
+  area(g, channel, asphalt)
+  if (!diagram) {
+    for (const [i, line] of roads.entries()) {
+      g.save()
+      const strip = new Path2D()
+      for (const p of line) strip.lineTo(...p)
+      // The wheel tracks are intentionally subtle and continuous through bends.
+      g.strokeStyle = '#292d3115'
+      g.lineWidth = widths[i] - 0.5
+      g.stroke(strip)
+      g.strokeStyle = '#a9a49d22'
+      g.lineWidth = widths[i] - 0.98
+      g.stroke(strip)
+      if (i === 2 || i === 0) {
+        const stripe =
+          i === 2 ? [[142.12, -55.4], ...line.slice(5)] : line.slice(0, -1).concat([[139.65, 8.69]])
+        stroke(g, stripe, '#dbb759', 0.34)
+        stroke(g, stripe, '#676565', 0.128)
+      }
+      g.restore()
+    }
+  }
+  for (const [x, z, a, span, width] of crossings) {
+    g.save()
+    g.translate(x, z)
+    g.rotate(-a)
+    const n = Math.floor(span / 0.92)
+    for (let j = 0; j < n; j++)
+      plot(g, 0, ((j + 0.5 - n * 0.5) * span) / n, 0, width, 0.47, diagram ? '#fdfcf5' : '#eeeadd')
+    g.restore()
+  }
+  circle(g, 0, 0, 9.91, concrete)
+  circle(g, 0, 0, 9.65, stone)
+  for (const l of rings) stroke(g, l, diagram ? '#bfae97' : '#af9981', 0.47)
+  circle(g, ...plazaCentre, 4.44, diagram ? stone : '#b0a18f')
+  circle(g, ...plazaCentre, 4.01, concrete)
+  if (!diagram) {
+    for (let i = 0; i < 22; i++) {
+      const theta = (i * TAU) / 22
+      plot(
+        g,
+        plazaCentre[0] + Math.cos(theta) * 4.32,
+        plazaCentre[1] + Math.sin(theta) * 4.32,
+        -theta,
+        0.56,
+        0.27,
+        '#786d62',
+      )
+    }
+    for (let i = -8; i <= 8; i++) {
+      const theta = (i * TAU) / 32
+      plot(g, Math.cos(theta) * 9.37, Math.sin(theta) * 9.37, -theta, 1.01, 0.047, '#675e50a8')
+    }
+    for (const [x, z, h, r] of trees) {
+      blur(g, x, z, r * 1.29, '#142619a6')
+      circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
+      blur(g, x, z, 0.92, '#362827de')
+    }
+    for (const { x, z, w, d, a } of buildings) {
+      for (let n = 20; n > 0; n--) plot(g, x, z, a, w + 0.012 * n * n, d + 0.012 * n * n, '#1f211d0c')
+    }
+    for (const { x, z, w, d, a } of cars) {
+      for (let n = 9; n > 0; n--) plot(g, x, z, a, w + n * 0.11, d + n * 0.11, '#11111718')
+    }
+  }
+}
+
+export function terrain(scene, low) {
+  const city = district(scene, low)
+  const rnd = random(498)
+  const map = paint(low ? 2048 : 4096, low ? 1472 : 2944, (g, w, h) => {
+    g.scale(w / (2 * halfWidth), h / (2 * halfDepth))
+    g.translate(halfWidth, halfDepth)
+    g.fillStyle = '#829950'
+    g.fillRect(-halfWidth, -halfDepth, halfWidth * 2, halfDepth * 2)
+    for (let i = 0; i < 2600; i++) {
+      const x = (rnd() - 0.5) * halfWidth * 2,
+        z = (rnd() - 0.5) * halfDepth * 2
+      blur(g, x, z, 2 + rnd() * 12, rnd() < 0.49 ? '#eddf872b' : '#28553333')
+    }
+    g.save()
+    g.rotate(0.09)
+    for (let i = -99; i < 166; i += 4.9) {
+      g.fillStyle = '#4451280d'
+      g.fillRect(i, -47, 2.45, 107)
+    }
+    g.restore()
+    paving(g)
+    border(g, city)
+  })
+  const noise = paint(512, 512, (g, w) => {
+    const data = g.createImageData(w, w)
+    // Different scales of gravel, smaller grass and leaves. Mipmapping
+    // keeps surface texture from shimmering at shallow viewing angles.
+    for (let j = 0; j < data.data.length; j += 4) {
+      const n = rnd(),
+        f = rnd()
+      const value = 191 + n * 64
+      data.data[j] = value
+      data.data[j + 1] = f * 255
+      data.data[j + 2] = rnd() < 0.035 ? rnd() * 255 : 128
+      data.data[j + 3] = 255
+    }
+    g.putImageData(data, 0, 0)
+  })
+  noise.colorSpace = T.NoColorSpace
+  noise.wrapS = noise.wrapT = T.RepeatWrapping
+  const mat = new T.MeshLambertMaterial({ map })
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.grit = { value: noise }
+    s.fragmentShader =
+      'uniform sampler2D grit;\n' +
+      s.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        vec2 metre = vMapUv * vec2(416.,288.);
+        vec3 speck = texture2D(grit,metre*.226).rgb;
+        vec3 dirt = texture2D(grit,metre*.037).rgb;
+        float lawn = smoothstep(.02,.084,diffuseColor.g - diffuseColor.r);
+        float tone = 1. + (speck.r-.875)*1.18 + (dirt.r-.875)*.5;
+        tone += (speck.b-.5)*.5;
+        tone += lawn*((dirt.g-.5)*.27+(speck.g-.5)*.54);
+        diffuseColor.rgb *= tone;`,
+      )
+  }
+  landscape(scene, mat, terrainBed, low)
+  ridges(scene)
+  return map.image
+}

@@ -1,0 +1,84 @@
+# Measuring the ASMSA model
+
+[Open the aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Explore changes since the scan](https://anaypandit.github.io/asmsa-simulator/#changes) · [Building references and credits](SOURCES.md)
+
+The hill, major roofs and surrounding valley use public elevation measurements. The strongest local evidence is a **March 22, 2025** airborne laser scan. A **July 23, 2025** aerial photograph resolves land cover and some features on the ground. Later ASMSA publications establish building names, use and changes through December 2026. There is no single contemporary scan of the finished site.
+
+**Inch-level accuracy cannot be established from these data.** The [USGS project report, pages 13–14](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/AR_Western_B24/AR_Western_5_B24/reports/lidar_mapping_report/AR_Western_5_B24_Lidar_Mapping_Report.pdf#page=13) gives a calculated horizontal root mean square error of 19 cm (7.5 in). The vertical accuracy class is 10 cm (3.9 in). Those figures describe the source project. They do not put a bound on any particular wall, path, stair or game coordinate. An independent check at finer tolerances would require recent survey control and as-built measurements.
+
+## How well do the roofs follow the scan?
+
+The checks in [check-survey.py](../tools/check-survey.py) compare the [roof planes used by the renderer](../src/roofs.js) against the **same** point cloud used to model them. They measure agreement with that scan. Small residuals can coexist with a common georeferencing offset, missing features or a later change on site.
+
+| Diagnostic | Compared | Median absolute difference | 90th percentile | Within 25 cm |
+| --- | ---: | ---: | ---: | ---: |
+| [Roof elevations](roof-fit.csv) | 43,453 cells | 1.7 cm | 12.0 cm | 93.6% |
+| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,597 of 1,725 stations | 9.4 cm | 25.2 cm | 89.9% |
+
+![Roof height differences over a shaded relief of laser returns. Larger differences cluster at the former hospital and along narrow edges.](roof-fit.png)
+
+Each colored square covers half a metre on a side. **Teal** is within 10 cm, **green** is over 10 through 25 cm, **gold** is over 25 cm through 1 m, and **red** is over 1 m. Gray shows the scanned surroundings outside the comparison. The upper residence court is on the left, the academic complex is at the lower right, and the former hospital is at the upper right. The picture is generated from heights without a photographic basemap.
+
+- **Height.** Keep the highest valid first return in each 0.5 m cell, skipping withheld and noise classes 7 and 18. At its actual horizontal position, project through all modeled roof facets and retain the highest intersection. The signed difference is model minus return. Keep large discrepancies, including rooftop equipment, vegetation and parapets. Cells without an intersection are outside this diagnostic. Missing or extra roof area is not measured by this statistic.
+- **Outline.** Merge roof polygons including holes, simplify at 2 cm and sample exposed edges roughly every metre. Skip segments shorter than 1.2 m and avoid corners. At each station evaluate the roof 12 cm inward. Reject a conflicting roof 1.2 m opposite. Search 55 cm along either side and 2 m inward and outward for first returns within 78 cm of the reference height. Require three or more returns with the outermost pair no more than 55 cm apart along the normal. The signed result is the outermost compatible echo relative to the outline, positive outward. The median is −4.7 cm. Gaps between laser strikes tend to put the last return inside an edge. Trees and trim can put it outside. These are filtered, correlated samples of roof outlines, not measurements of foundations.
+- **Limits.** Aerial lidar sees roofs much better than vertical faces or spaces under trees. The former hospital has the largest concentration of height discrepancies. Some stations on the academic canopy and auditorium entrance have large outline differences. Roof details, windows, doors, utilities, railings, individual risers, curbs and plantings are interpreted. The metrics do not rate the whole simulator.
+
+## Where the data came from
+
+| Layer | Source and use |
+| --- | --- |
+| Campus and neighborhood | U.S. Geological Survey, 3D Elevation Program, **AR_Western_5_B24**. [Arkansas tile index](https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Elevation/FeatureServer/7), [central point cloud metadata](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/AR_Western_B24/AR_Western_5_B24/metadata/USGS_LPC_AR_Western_B24_15SVU940190.xml), [central bare-earth DEM metadata](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/OPR/Projects/AR_Western_B24/AR_Western_5_B24/metadata/USGS_OPR_AR_Western_B24_15SVU940190.xml). The central tile contains 25,450,085 returns. LAS timestamps from flight lines 438 and 439 put the campus observations on March 22, 2025. The work unit covers a longer collection period. |
+| Hills | [Arkansas GIS Office half-metre DEM service](https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer). A 6 km × 6 km extract sampled at 6 m supplies the distant terrain. |
+| Land cover | U.S. Department of Agriculture, National Agriculture Imagery Program, 2025 Arkansas, July 23, 60 cm, four bands. [Southwest tile](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ar_m_3409332_sw_15_060_20250723) and [southeast tile](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ar_m_3409332_se_15_060_20250723) via Microsoft Planetary Computer. The RGB and near-infrared bands help distinguish vegetation from pavement. The game ships categorical tints and estimated geometry. |
+| Street context | [Arkansas GIS Office road centerlines](https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/FeatureServer/18) for road names and connectivity. Road bends, entrances, retaining walls and paths were cross-checked with the 2025 elevation, return intensity and aerial data. See [SOURCES.md](SOURCES.md) for photographs and dates. |
+
+USGS and USDA data are public domain. See [USGS credit guidance](https://www.usgs.gov/information-policies-and-instructions/acknowledging-or-crediting-usgs) and the [NAIP license and attribution](https://registry.opendata.aws/naip/). The processed grids, classifications, geometries and simulation are modified interpretations. The source agencies have not verified or endorsed them. No live map or elevation service runs while playing.
+
+## Coordinates and processing
+
+Local units are metres. The origin is in the Student Center forecourt. Positive x points roughly downhill toward Whittington Avenue. Positive z points toward the administration building. The compass shows grid north. Horizontal coordinates use NAD83(2011) / UTM zone 15N (EPSG:6344). Elevations are metres above NAVD88 with GEOID18. In [elevation.js](../src/elevation.js) the conversion is
+
+```text
+c = 0.57682
+s = sqrt(1 - c²)
+easting   = 494664.20 + c x − s z
+northing  = 3819717.60 − s x − c z
+elevation = 206.00 + y
+```
+
+1. The central half-metre digital elevation model is rotated and bilinearly resampled onto 833 × 577 vertices covering 416 × 288 m. Heights are rounded to centimetres for encoding. This is storage precision. The visible mesh adapts to relief and device capability. Walking and map sampling use the same underlying grid. [Steps and landings](../src/landings.js) replace interpolated ground locally.
+2. The nearby valley covers 1,088 × 832 m on a 2 m height grid with 1 m land-cover cells. The horizon uses 66 rings of 512 samples out to 2.8 km. These background heights are encoded in decimetres.
+3. Near campus, maxima of laser returns above bare earth suggest clumps of trees. Key courtyard trees are placed separately. Trunks, crown shapes and colors are estimates. In the wider neighborhood, return height, vegetation index, multiple returns and connected regions suggest 120 roof groups and a 4 m grid of wooded areas. Some trees, buildings and wires will be misclassified. Distant structures are silhouettes.
+4. Major campus roofs were fitted by hand to clusters of points, ridges, overhangs and elevation changes. The wall model follows those planes, exterior photographs and the available vertical returns. [Layout](../src/layout.js), [walkable surfaces](../src/landings.js) and [routes](../src/route.js) simplify geometry for play. Objects can differ from their collision boundaries.
+
+## Reproduce the checks
+
+The normal [build](../README.md#build-and-test) uses the committed data. These extra steps are for checking or regenerating the geometry. Use Node.js and Python 3.12. Keep the large inputs outside the checkout. [inputs.json](../tools/inputs.json) lists the source URLs, local filenames and SHA-256 hashes. The roof test alone requires only the [central LAZ file](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/AR_Western_B24/AR_Western_5_B24/LAZ/USGS_LPC_AR_Western_B24_15SVU940190.laz).
+
+```sh
+python3.12 -m venv ../asmsa-env
+. ../asmsa-env/bin/activate
+python -m pip install -r tools/requirements.txt
+D=../asmsa-data
+python tools/check-survey.py "$D/15SVU940190.laz" --panels
+```
+
+For the remaining layers, use all three USGS LAZ files and their original product half-metre GeoTIFFs. Save the state export as `ridges.tif`. Use the two STAC `image` assets as `city-sw.tif` and `city-se.tif`, in that order. Use the original georeferenced four-band rasters or their lossless windows given in [verify-inputs.py](../tools/verify-inputs.py). The verifier hashes the ordered band bytes for those windows. It checks whole-file hashes for the other inputs. A live export can change if the underlying service is updated.
+
+```sh
+python tools/verify-inputs.py "$D"
+python tools/prepare-terrain.py "$D/15SVU940190.tif" "$D/ridges.tif"
+python tools/prepare-canopy.py "$D/15SVU940190.laz" "$D/15SVU940190.tif"
+python tools/prepare-valley.py \
+  --tiles "$D/15SVU940190.tif" "$D/15SVU940200.tif" "$D/15SVU950190.tif" \
+  --aerial "$D/city-sw.tif" "$D/city-se.tif"
+python tools/prepare-skyline.py \
+  --tiles "$D/15SVU940190.tif" "$D/15SVU940200.tif" "$D/15SVU950190.tif" \
+  --aerial "$D/city-sw.tif" "$D/city-se.tif" \
+  --clouds "$D/15SVU940190.laz" "$D/15SVU940200.laz" "$D/15SVU950190.laz"
+node tools/prepare-glass.js
+npm run build
+npm test
+```
+
+The optional glass step uses Chrome and the installed JavaScript dependencies to render reflections from the game itself. Its WebP output can vary across browsers and GPUs. None of these tools fetch Google Maps, Earth or Street View assets.

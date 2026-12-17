@@ -1,0 +1,110 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { anchor, project, lens, framing, pick, pan, rotate, stepOrbit, siteAt } from '../src/orbit.js'
+import { ground, bounds, sites, blocked, dist, random, buildings, inside } from '../src/campus.js'
+import {
+  valley,
+  valleyX,
+  valleyZ,
+  land,
+  ridgePoint,
+  rayCount,
+  outerRadius,
+  ringCount,
+} from '../src/elevation.js'
+
+test('Aerial overview frames all ten landmark pins on short and tall screens', () => {
+  for (const aspect of [0.38, 0.46, 0.55, 0.83, 0.97, 1, 1.28, 1.6, 1.92, 2.16, 2.55, 3]) {
+    const l = lens(framing(null, aspect), aspect)
+    for (const s of sites) {
+      const pt = project(l, anchor(s))
+      assert.ok(
+        pt.x > 0.04 && pt.x < 0.96 && pt.y > 0.12 && pt.y < 0.817,
+        s.name + ' ' + aspect + ' ' + JSON.stringify(pt),
+      )
+      const focused = project(lens(framing(s, aspect), aspect), anchor(s))
+      assert.ok(Math.abs(focused.x - 0.5) < 0.001 && focused.y > 0.19 && focused.y < 0.61)
+    }
+  }
+})
+test('Aerial picks select the building or the same position on open ground', () => {
+  for (const aspect of [0.48, 1, 1.6]) {
+    const l = lens(framing(null, aspect), aspect)
+    for (const id of [0, 1, 4, 5, 6, 9]) {
+      const s = sites[id]
+      const pt = project(l, { ...s, y: ground(s.x, s.z) })
+      const p = pick(l, pt.x, pt.y)
+      assert.ok(!p.site && dist(s, p) < 0.003, s.name)
+      assert.equal(blocked(p.x, p.z), false)
+    }
+  }
+  const front = lens(framing(sites[0], 1.6), 1.6)
+  assert.equal(pick(front, 0.5, 0.5).site.id, 0)
+  assert.equal(pick(front, 0.5, 0.59).site.id, 0)
+  assert.equal(siteAt(-5, 0).id, 0)
+  assert.equal(siteAt(11, -37).id, 2)
+  assert.equal(siteAt(125, 88).id, 5)
+  assert.equal(siteAt(14, 0), null)
+})
+test('Aerial navigation preserves limits, clears buildings and respects reduced motion', () => {
+  const rng = random(3338)
+  const current = framing(null, 1.65),
+    goal = framing(sites[5], 1.65)
+  assert.equal(stepOrbit(current, goal, 0.017, true), true)
+  assert.deepEqual(current, goal)
+  assert.equal(stepOrbit(current, goal, 0.017, true), false)
+  for (let i = 0; i < 2200; i++) {
+    rotate(goal, (rng() - 0.5) * 2, (rng() - 0.5) * 0.54)
+    pan(goal, (rng() - 0.5) * 100, (rng() - 0.5) * 85)
+    goal.d = 26 + rng() * 191
+    stepOrbit(current, goal, 0.025)
+    const { x, y, z } = lens(current, 1)
+    assert.ok(goal.x >= bounds[0] && goal.x <= bounds[2] && goal.z >= bounds[1] && goal.z <= bounds[3])
+    if (Math.abs(x) < 208 && Math.abs(z) < 144) assert.ok(y > ground(x, z) + 4)
+    for (const b of buildings) if (inside(b, x, z)) assert.ok(y > b.y + b.h)
+  }
+})
+test('Valley joins the campus grid and the distant horizon', () => {
+  assert.equal(land.length, 4 * valleyX * valleyZ)
+  assert.ok(land.every((i) => i < 18))
+  for (let x = -208; x <= 208; x += 8)
+    for (let z = -144; z <= 144; z += 8) {
+      assert.ok(Math.abs(valley(x, z) - ground(x, z)) < 0.056)
+    }
+  for (let i = 0; i < rayCount; i++) {
+    const [x, y, z] = ridgePoint(i, 0)
+    assert.equal(y, valley(x, z))
+    const [u, , v] = ridgePoint(i, ringCount)
+    assert.ok(Math.abs(Math.hypot(u, v) - outerRadius) < 1e-5)
+  }
+})
+
+test('Change annotations stay above the caption and cannot be confused with destinations', async () => {
+  const { projects } = await import('../src/changes.js')
+  assert.ok(projects.every((s) => s.project && s.id < -1 && !sites.includes(s)))
+  for (const [width, h] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+    [1280, 720],
+    [1440, 900],
+    [600, 720],
+  ]) {
+    for (const s of projects) {
+      const a = width / h,
+        l = lens(framing(s, a, h), a)
+      for (let i = 0; i < 80; i++) {
+        const theta = (i * Math.PI) / 40
+        const p = project(l, { x: s.x + s.w * Math.cos(theta), z: s.z + s.r * Math.sin(theta), y: s.y })
+        assert.ok(
+          p.x > 0.055 &&
+            p.x < 0.918 &&
+            p.y * h > 38 &&
+            p.y * h < h - (width <= 520 ? 178 : h <= 500 ? 91 : 148),
+          s.name + ' ' + width + ' ' + p.x + ' ' + p.y * h,
+        )
+      }
+    }
+  }
+})

@@ -9,13 +9,13 @@ const routes = [
   // path, first and last point, offset in metres, stride speed, clothing
   [1, 0, -1, 12, 1.14, 1],
   [1, 0, -1, 71, 1.33, 2],
-  [2, 1, 2, 40, 1.28, 4],
-  [3, 1, -1, 24, 1.21, 3],
+  [6, 1, 6, 16, 1.28, 4],
+  [5, 0, -1, 5, 1.21, 3],
   [13, 1, -1, 26, 1.18, 0],
   [17, 0, -1, 50, 1.35, 4],
-  [22, 1, -1, 17, 1.16, 1],
-  [11, 4, 8, 46, 1.14, 2],
-  [13, 2, -1, 57, 1.26, 3],
+  [19, 1, -1, 17, 1.16, 1],
+  [24, 0, -1, 46, 1.14, 2],
+  [20, 0, -1, 18, 1.26, 3],
 ]
 function track([index, first, last, offset, speed, color], id) {
   const points = paths[index].slice(first, last === -1 ? undefined : last + 1)
@@ -54,8 +54,8 @@ export function createWalkers(scene, shadowMaterial) {
   }
   const obj = new T.Object3D()
   const color = new T.Color()
-  return (state, opts, camera, dt) => {
-    const active = opts.walkers && !opts.reduced && state.mode !== 'avatar' && opts.light !== 'Night'
+  return (state, opts, camera, dt, light) => {
+    const active = opts.walkers && !opts.reduced && state.mode !== 'avatar' && light !== 'Night'
     pieces.visible = shadows.visible = active
     if (!active) return
     pieces.count = shadows.count = 0
@@ -78,10 +78,20 @@ export function createWalkers(scene, shadowMaterial) {
         sin = Math.sin(heading)
       const player = state.p
       const near = state.mode === 'play' ? Math.hypot(point.x - player.x, point.z - player.z) : Infinity
-      // Step aside as the player approaches. Hide only at the camera plane.
-      const giveWay = clamp((3.1 - near) / 2.25, 0, 1)
-      actor.detour += (giveWay - actor.detour) * (1 - Math.exp(-dt * 7))
-      const lateral = (id % 2 ? 1 : -1) * (0.18 + actor.detour * 0.88)
+      // Keep the gap between the follow camera and the player clear as well.
+      // Otherwise an oncoming walker can fill the frame after a teleport.
+      const dx = camera.x - player.x,
+        dz = camera.z - player.z
+      const span = Math.max(0.001, dx * dx + dz * dz)
+      const tEye = clamp(((point.x - player.x) * dx + (point.z - player.z) * dz) / span, 0, 1)
+      const gap =
+        state.mode === 'play'
+          ? Math.hypot(point.x - player.x - dx * tEye, point.z - player.z - dz * tEye)
+          : Infinity
+      const streetView = state.mode === 'play' && opts.eye
+      const giveWay = clamp(streetView ? (5 - near) / 3.2 : (3.35 - gap) / 2.15, 0, 1)
+      actor.detour += (giveWay - actor.detour) * (1 - Math.exp(-dt * 8))
+      const lateral = (id % 2 ? 1 : -1) * (0.18 + actor.detour * (streetView ? 1.21 : 0.88))
       const sx = point.x + Math.cos(angle) * lateral,
         sz = point.z - Math.sin(angle) * lateral
       const clear = !blocked(sx, sz, 0.28)
@@ -90,8 +100,19 @@ export function createWalkers(scene, shadowMaterial) {
       const y = surface(x, z)
       if (Math.hypot(x - player.x, z - player.z) < 0.64 && state.mode === 'play') continue
       const height = 0.88 + 0.035 * (id % 4)
-      const scale = height * clamp((Math.hypot(camera.x - x, camera.z - z) - 0.56) / 0.86, 0, 1)
-      if (scale < 0.09) continue
+      // Keep a life-size figure when crossing the camera. At eye level,
+      // allow extra personal space in case a wall prevented the detour.
+      if (Math.hypot(camera.x - x, camera.z - z) < (streetView ? 1.23 : 2.25) && camera.y < y + 3) continue
+      if (
+        state.mode === 'play' &&
+        !streetView &&
+        tEye > 0 &&
+        tEye < 1 &&
+        Math.hypot(x - player.x - dx * tEye, z - player.z - dz * tEye) < 0.59 &&
+        camera.y < y + 4
+      )
+        continue
+      const scale = height
       const stride = Math.min(1, Math.max(0, length - t) * 1.6, t * 1.6)
       const step = actor.phase * 4.33
       const swing = Math.sin(step) * stride
