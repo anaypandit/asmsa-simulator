@@ -1,4 +1,4 @@
-import { crossover, pineLadder, avenueCurb, walkEdge } from './junction.js'
+import { crossover, pineLadder, avenueCurb, walkEdge, channelReturn } from './junction.js'
 import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
 import { entryPaving, stairX } from './pine-entry.js'
@@ -172,7 +172,7 @@ export function northLimit(x) {
 export const crossings = [
   [-5.37, 54.96, -0.073, 10.37, 2.55],
   [52.15, 56.58, -1.137, 8.03, 2.4],
-  [147.106, 14.287, 1.7888, 11.66, 1.975, 7, 0.602, 8.496],
+  [147.106, 14.287, 1.7888, 13.32, 1.975, 9, 0.342, 10.952],
   pineLadder,
   crossover,
 ]
@@ -250,35 +250,53 @@ const radial = (r, a, b, n = 22) => arc(r, a, b, n, centreU, centreV).map(([u, v
 // Shared routing lines are explicitly separated from the much wider areas
 // of paving outside the five main entrances.
 export const paths = [
-  track(1.72, arc(9.34, -Math.PI / 2, Math.PI / 2, 32)), //0
+  // The lawn edge moves from about 10.3 m to 10.6 m from the
+  // entrance centre. Offset the arc slightly toward the clock tower.
+  track(1.523, arc(9.681, -Math.PI / 2, Math.PI / 2, 52, 0, 0.134)), //0
   // The grass-to-concrete edges in the airborne reflectance agree on
   // a roughly 29 m arc, interrupted by two broad paved junctions.
-  track(1.782, [
+  track(1.625, [
+    [-1.237, -29.05],
     [0.19, -29.05],
     [3.67, -29.03],
     ...arc(28.977, -1.335, 0.487, 33),
     [23.68, 15.6],
-    [19.2, 18.1],
-    [13.7, 20.6],
-    [8.9, 22.8],
-    [4.5, 24.0],
-    [0.25, 24.45],
+    [21.6, 16.65],
+    [19.23, 17.93],
+    [16.72, 19.37],
+    [14.235, 20.789],
+    [11.61, 22.046],
+    [9.193, 23.088],
+    [6.67, 23.988],
+    [4.59, 24.482],
+    [2.47, 24.738],
+    [-1.221, 24.81],
   ]),
-  track(2.32, [
-    [0.2, -36.65],
-    [0.19, -29.05],
-    [0.2, -10],
-    [0.2, 0],
-    [0.2, 10.35],
-    [0.2, 24.45],
-    [0.2, 27.8],
+  // Both sides of the center have a straight concrete edge at the
+  // lawn. The route bends around the bin and joins the raised apron.
+  track(2.25, [
+    [-0.816, -36.09],
+    [-1.237, -29.05],
+    [-1.251, -22.16],
+    [-1.16, -10.09],
+    [-0.812, -8.71],
+    [1.012, -6.97],
+    [1.39, 0],
+    [1.504, 5.91],
+    [-0.638, 8.91],
+    [-1.186, 10.17],
+    [-1.201, 21.45],
+    [-1.221, 24.81],
+    [-1.387, 27.8],
   ]),
-  track(1.77, [
+  // The intensity transition gives widths of about 1.55–1.61 m
+  // on the straight walk to Selig Auditorium.
+  track(1.591, [
     [0.2, 0],
     [9.34, 0.069],
-    [28.977, 0.071],
-    [39.32, 0],
-    [45.599, 0],
+    [28.977, 0.057],
+    [39.723, 0.041],
+    [45.599, 0.036],
     [47.12, 0],
   ]),
   track(1.762, [
@@ -306,13 +324,7 @@ export const paths = [
   ]),
   // The garden walk joins the arc alongside Selig. The strip between
   // the arc and the building is lawn with separate concrete pads.
-  track(1.865, [
-    [-5.58, -39.61],
-    [0.2, -36.65],
-    [0.05, -32.36],
-    [0.19, -29.05],
-    [3.81, -29.06],
-    [7.89, -27.89],
+  track(1.64, [
     [11.8, -26.44],
     [14.5, -25.2],
     [17.32, -24.51],
@@ -323,12 +335,14 @@ export const paths = [
     [25.8, -19.5],
     [23.6, -14.65],
   ]),
-  track(1.84, [
-    [0.2, 24.45],
-    [4.18, 25.06],
-    [8.15, 24.24],
-    [13.38, 21.59],
-    [20.4, 17.53],
+  // Route along the inner side of the broad paved entrance.
+  track(0, [
+    [-1.22, 26.23],
+    [3.91, 26.02],
+    [7.18, 25.386],
+    [11.22, 23.169],
+    [16.78, 19.975],
+    [20.4, 18.53],
     [24.4, 15.31],
   ]),
   track(1.87, [
@@ -347,14 +361,20 @@ export const paths = [
     [39.389, -6.674],
     [45.743, -6.767],
   ]),
-  track(1.627, [
+  track(1.648, [
     [39.389, -6.674],
-    [39.53, -2.7],
-    [39.32, 0],
-    [39.05, 5.34],
-    [38.1, 10.15],
-    [36.5, 14.07],
-    [34.29, 18.04],
+    [39.53, -3.08],
+    [39.713, -2.17],
+    [39.723, 0.041],
+    [39.798, 1.91],
+    [39.705, 3.84],
+    [39.49, 5.756],
+    [39.095, 7.829],
+    [38.631, 9.96],
+    [37.99, 11.86],
+    [37.325, 13.85],
+    [36.603, 15.768],
+    [35.047, 18.04],
     [32.9, 20.23],
   ]),
   track(1.344, [
@@ -561,7 +581,7 @@ export const paths = [
     [-82.678, 22.271],
     [-81.093, 22.205],
   ]),
-  track(1.7, [
+  track(0, [
     [-1.13, -35.05],
     [-1.18, -30.1],
     [-0.76, -28.8],
@@ -725,14 +745,18 @@ export const hardscape = [
   ].map(([u, v]) => world(seligAxis, u, v)),
   [
     [-4.5, -30],
-    [1, -30],
-    [1, -7],
+    [-0.153, -30],
+    [-0.15, -19.11],
+    [-0.025, -10.17],
+    [-0.02, -7],
     [-4.52, -7],
   ],
   [
     [-4.49, 7],
-    [1, 7],
-    [1, 28.85],
+    [-0.038, 7],
+    [-0.063, 18.57],
+    [-0.18, 24.57],
+    [0.48, 28.85],
     [-2.22, 28.33],
   ],
   [
@@ -760,29 +784,16 @@ export const hardscape = [
     [30.18, -7.06],
     [28.6, -9.93],
   ],
+  // One continuous apron on the building side of the lawn walk.
   [
-    [-1.3, 24.3],
-    [8, 24.6],
-    [19.64, 19.46],
-    [24.3, 15.58],
+    ...paths[1].slice(-11).reverse(),
     [27.64, 15.48],
     [32.91, 19.67],
     [35.8, 22.18],
     [30.89, 27.71],
     [18.2, 36.2],
     [1, 32.01],
-  ],
-  [
-    [-1.3, 24.3],
-    [8, 23.3],
-    [17.6, 19.15],
-    [23, 14.9],
-    [27.64, 15.48],
-    [32.91, 19.67],
-    [35.8, 22.18],
-    [30.89, 27.71],
-    [18.2, 36.2],
-    [1, 32.01],
+    [-0.99, 28.61],
   ],
   [
     [-2, 45.33],
@@ -1383,14 +1394,7 @@ export const channel = [
   [190.944, -124.269],
   [176.716, -118.197],
   ...walkEdge,
-  [160.307, -55.05],
-  [159.991, -52.871],
-  [155.621, -56.46],
-  [151.067, -56.286],
-  [150.094, -54.011],
-  [149.893, -41.487],
-  [150.773, -23.587],
-  [152.95, -3.539],
+  ...channelReturn,
 ]
 // The two bands converge at the start of the turning pocket. Keep the
 // stripe independent of the navigation axis through the widened junction.

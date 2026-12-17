@@ -40,7 +40,7 @@ const fixtures = lamps.map(([x, z, , flag, compact]) => ({
   z,
   flag,
   y: surface(x, z),
-  h: compact === 'lot' ? 6.33 : compact ? 3.34 : 5,
+  h: compact === 'lot' ? 6.33 : compact === 'planter' ? 2.53 : compact ? 3.34 : 5,
 }))
 
 export function cameraDistance(target, delta, distance) {
@@ -82,7 +82,7 @@ export function cameraRay(yaw, pitch, vector = {}) {
 
 // Prefer the nearest landmark, then turn toward open space if a stair,
 // wall or tree would fill the frame. Test both eye and follow views.
-export function arrivalHeading(x, z, preferred) {
+export function arrivalHeading(x, z, preferred, framed = false) {
   const shoulder = { x, z, y: surface(x, z) + 1.27 }
   const eye = { ...shoulder, y: shoulder.y + 0.35 }
   let chosen = preferred,
@@ -92,9 +92,13 @@ export function arrivalHeading(x, z, preferred) {
       const yaw = preferred + (step * side * Math.PI) / 12
       const forward = cameraDistance(eye, cameraRay(yaw + Math.PI, 0.035), 7)
       const rear = cameraDistance(shoulder, cameraRay(yaw, 0.095), 5)
-      if (!step && forward >= 5 && rear >= 3.8) return preferred
+      if (!step && forward >= 5 && (framed || rear >= 3.8)) return preferred
       // Seeing beyond a doorstep matters more than a full boom length.
-      const score = Math.min(6, forward) * 1.42 + Math.min(4, rear) * 0.55 + Math.cos(yaw - preferred) * 1.7
+      // Preserve a sight line across Whittington when a wall behind
+      // the player only shortens the boom. Otherwise prioritize clearance.
+      const arm = framed ? Math.min(3.1, rear) : Math.min(4, rear)
+      const score =
+        Math.min(6, forward) * 1.42 + arm * 0.55 + Math.cos(yaw - preferred) * (framed ? 5.74 : 1.7)
       if (score > best) {
         best = score
         chosen = yaw

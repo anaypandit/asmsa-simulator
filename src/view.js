@@ -98,7 +98,8 @@ export function createView(canvas, opts, prepare = null) {
   stars.renderOrder = -0.5
   scene.add(stars)
   const art = makeArt(scene, !!prepare)
-  meadow(scene, terrain(scene, low), low)
+  const floor = terrain(scene, low)
+  meadow(scene, floor.image, low)
   const tickClock = architecture(art)
   const flags = courtFlags(scene, art)
   garden(art, low)
@@ -267,6 +268,7 @@ export function createView(canvas, opts, prepare = null) {
             : small
               ? 65
               : 49
+    if (editing) player.coverage.value = 1
     if (shot) setViewpoint(camera, shot, state.photoCrop)
     else camera.updateProjectionMatrix()
     if (shot) {
@@ -305,8 +307,16 @@ export function createView(canvas, opts, prepare = null) {
         const delta = cameraRay(yaw, boom, aim)
         const length = cameraDistance(target, delta, state.zoom)
         zoom = Math.min(length, zoom + dt * 7)
-        if (zoom < 1.24) player.root.visible = shadow.visible = false
-        camera.position.copy(target).addScaledVector(delta, zoom)
+        // When a wall occupies the space behind the walker, bring the
+        // camera to eye level. Avoid a close-up inside the backpack.
+        const clearance = T.MathUtils.smoothstep(zoom, 1.38, 2.56)
+        const shift = opts.reduced || zoom < 1.7 ? 1 : dt * 8.9
+        const fade = player.coverage
+        fade.value = zoom < 2.55 ? Math.max(0, fade.value - shift) : Math.min(1, fade.value + shift)
+        if (!fade.value) player.root.visible = shadow.visible = false
+        shadow.material.opacity *= fade.value
+        camera.position.copy(target).addScaledVector(delta, zoom * clearance)
+        camera.position.y += (0.35 + p.jump * 0.32) * (1 - clearance)
         camera.rotation.set(-angle + 0.119 + Math.min(0.05, Math.max(0, -angle - 0.13)), yaw + PI, 0, 'YXZ')
       }
     } else if (editing) {
@@ -332,6 +342,7 @@ export function createView(canvas, opts, prepare = null) {
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
       if (small) camera.rotateX(0.14)
     }
+    floor.focus(playing ? p : shot || editing ? camera.position : null)
     scene.fog.density = fogDensity * (air ? 0.75 : 1)
     animateWalkers(state, opts, camera.position, dt, currentLight)
     sky.position.copy(camera.position)
@@ -373,6 +384,7 @@ export function createView(canvas, opts, prepare = null) {
   function resetCamera(p, distance) {
     cameraY = ground(p.x, p.z)
     zoom = distance
+    player.coverage.value = 1
   }
   return { render, route, lighting, resize, resetCamera, customize: player.customize }
 }

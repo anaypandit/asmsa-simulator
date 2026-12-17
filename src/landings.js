@@ -146,8 +146,14 @@ function stair(x, z) {
   }
   if (x > 113 && z < -25) return entryLevel(x, z)
   if (x > -1.1 && x < 9 && Math.abs(z) < 9) {
-    const r2 = x * x + z * z
-    for (let i = 2; i >= 0; i--) if (r2 <= courtRadii[i] ** 2) return courtHeights[i]
+    // The round steps stop at x = 0. The straight return behind them
+    // stays at the level of the top landing until it joins the slope.
+    if (x < 0) {
+      if (Math.abs(z) <= 8.16) return courtHeights[2]
+    } else {
+      const r2 = x * x + z * z
+      for (let i = 2; i >= 0; i--) if (r2 <= courtRadii[i] ** 2) return courtHeights[i]
+    }
   }
   if (x > 125 && x < 145 && z > 55 && z < 77) {
     const [u, v] = local(cicAxis, x, z)
@@ -249,12 +255,19 @@ function approach(x, z, base, deck = true) {
     const f = Math.max(0, Math.min(1, (-x - 0.25) / 0.72))
     base += (0.39 - base) * f * (1 - t)
   }
-  if (x >= -1.86 && x < 10.2 && side < 10.2) {
-    const r = Math.hypot(x, z)
+  if (x >= -0.84 && x < 10.2 && side < 10.2) {
+    // At each end of the steps the laser returns stay high alongside
+    // the planter. Ease into the outer walk only at the lawn edge.
+    const r = Math.hypot(Math.max(x, 0), z)
+    const low = courtHeights[0] - 0.14
+    const f = Math.min(1, 1 + x / 0.84)
+    if (x < 0 && r > 8.16 && r < courtRadii[0]) {
+      const k = (r - 8.16) / (courtRadii[0] - 8.16)
+      base += (courtHeights[2] * (1 - k) + low * k - base) * f
+    }
     if (r >= courtRadii[0] && r < courtRadii[0] + 1.1) {
       const t = (r - courtRadii[0]) / 1.1
-      const f = Math.min(1, (x + 1.86) / 0.76)
-      base += (courtHeights[0] - 0.14 - base) * f * (1 - t)
+      base += (low - base) * f * (1 - t)
     }
   }
   if (x > 123 && x < 146 && z > 54 && z < 78) {
@@ -298,7 +311,7 @@ export function terrainBed(x, z) {
   // The terrain mesh has half-metre cells, wider than an individual
   // stair tread. Carry the apron level under the lowest nosing so the
   // mesh cannot form sawteeth against the round riser.
-  if (x >= -1.09 && x < 9.5 && Math.abs(z) < 9.5) {
+  if (x >= 0 && x < 9.5 && Math.abs(z) < 9.5) {
     const radius = Math.hypot(x, z)
     if (radius > 7.61 && radius < 9.11) return courtHeights[0] - 0.148
   }

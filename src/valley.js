@@ -167,4 +167,5 @@ export function border(g, img) {
     }
   c.putImageData(data, 0, 0)
   g.drawImage(layer, -A, -B, 2 * A, 2 * B)
+  return layer
 }

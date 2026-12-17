@@ -12,6 +12,7 @@ import {
 } from './campus.js'
 import { centerFlight } from './auditorium.js'
 import { centerReturn } from './frontage.js'
+import { avenueDistance, placeDistance, placeGap } from './junction.js'
 import { roadWidth } from './grounds.js'
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
@@ -36,7 +37,7 @@ const streets = roads.flatMap((line, i) =>
   }),
 )
 export function roadEdge(x, z) {
-  let edge = Infinity
+  let edge = Math.min(avenueDistance(x, z), placeDistance(x, z))
   for (const b of streets) {
     const u = x - b.x,
       v = z - b.z
@@ -88,13 +89,14 @@ function init() {
     // a gently sloping walk should beat a flight of treads. Still permit
     // stairs where a longer detour would take the walker far off course.
     pathCost[i] = pathWeight + Math.min(15, Math.floor(52 * rise * rise))
-    walk[i] = crossingAt(x, z, 0.38)
-      ? pathWeight
-      : edge < 0.1
-        ? streetCost
-        : edge < 1.66
-          ? 7
-          : 9 + Math.min(22, Math.floor(rise * rise * 60))
+    walk[i] =
+      crossingAt(x, z, 0.38) || (placeGap(x, z, 0.345) && avenueDistance(x, z) > 0.12)
+        ? pathWeight
+        : edge < 0.1
+          ? streetCost
+          : edge < 1.66
+            ? 7
+            : 9 + Math.min(22, Math.floor(rise * rise * 60))
   }
   for (const line of paths)
     for (let i = 1; i < line.length; i++) {
@@ -115,7 +117,13 @@ function shortcut(a, b) {
     const x = a.x + ((b.x - a.x) * i) / n,
       z = a.z + ((b.z - a.z) * i) / n
     if (walk[index(x, z)] > 16 && start !== streetCost) return false
-    if (start !== streetCost && roadEdge(x, z) < 0.18 && !crossingAt(x, z, 0.24)) return false
+    if (
+      start !== streetCost &&
+      roadEdge(x, z) < 0.18 &&
+      !crossingAt(x, z, 0.24) &&
+      !(placeGap(x, z, 0.345) && avenueDistance(x, z) > 0.12)
+    )
+      return false
   }
   return clear(a, b, 0.61)
 }

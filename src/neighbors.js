@@ -1,13 +1,13 @@
 import { saintMary, hall, firstPresbyterian } from './whittington.js'
 import { frame, range, span } from './construction.js'
 import { volume } from './layout.js'
+import { parishAxis, parishBody, parishHall } from './parish.js'
 
 // Buildings near the walk limit. Roof extents come from the 2025 returns.
 // These are simple exterior silhouettes and window patterns, with no interiors.
 // The stone church is turned another 6.4 degrees from the avenue.
 // Both pitched roof normals put its local angle near 0.2285 radians.
 const church = { x: 170, z: 42, a: 0.2285 }
-const block = { x: 184, z: -28, a: 0.338 }
 const upper = { x: -133, z: 19, a: 0.043 }
 const outbuildings = { x: -133, z: -61, a: 0.01 }
 const westShed = { x: -96, z: -78, a: -0.128 }
@@ -18,7 +18,8 @@ const units = [
   [church, -10.026, 10.645, -7.253, 5.331, 201.08, '#c5baac'],
   [church, -11.116, 10.689, 5.328, 21.323, 201.08, '#c6baab'],
   [church, -13.197, 10.66, 21.32, 33.331, 197.344, '#c3b8aa'],
-  [block, -10.71, 12.36, -16.32, 17.46, 202.39, '#9d6853'],
+  [parishBody, -6.503, 12.676, -16.272, 17.257, 202.62],
+  [parishAxis, -11.41, -4.71, -16.24, 15.98, 202.66],
   [hall, -9.873, 6.512, -7.302, 19.94, 198.946, '#91554a'],
   [hall, -10.109, 2.41, -19.68, -7.299, 197.557, '#894d42'],
   [hall, 2.338, 13.184, -20.41, -0.641, 200.589, '#a16754'],
@@ -37,6 +38,7 @@ export const contextFootprints = units.map(([a, u, v, w, z, t]) =>
 // Aerial views can also pass above the taller church gables and towers.
 export const contextRoofs = [
   ...contextFootprints,
+  volume(parishAxis, 'context', -10.427, -9.808, -7.174, -1.806, 202.08, 205.509),
   volume(house, 'context', -8.13, 8.34, -6.68, 6.85, 211.78, 213.85),
   volume(hall, 'context', -10.337, 6.969, -7.442, 20.12, 198.9, 204.008),
   volume(hall, 'context', -11.752, -5.114, 15.312, 22.177, 191.15, 210.91),
@@ -52,7 +54,7 @@ export function neighbors(art) {
     metal = '#4c5e5e',
     dark = '#343436'
   for (const [axis, a, b, c, d, h, color] of units) {
-    if (axis === westShed) continue
+    if (axis === westShed || axis === parishAxis || axis === parishBody) continue
     const { box, grade } = frame(art, axis)
     const base = Math.min(grade(a, c), grade(a, d), grade(b, c), grade(b, d)) - 1.4
     box(a, b, c, d, base, h - 0.21, color, axis === church && c < -10 ? art.fieldstone : masonry)
@@ -105,23 +107,7 @@ export function neighbors(art) {
   // limestone cross gable, round openings and two unequal castellated towers.
   const c = frame(art, church)
   firstPresbyterian(art, c, gable, arch)
-  const row = frame(art, block)
-  for (const [side, k, n, a, b] of [
-    ['x-', -10.71, 9, -15.8, 17.29],
-    ['z+', 17.46, 6, -9.94, 11.84],
-    ['z-', -16.32, 6, -9.94, 11.84],
-  ]) {
-    const wall = row.wall(side, k)
-    const mid = (a + b) * 0.5
-    range(a, b, n, (t) => {
-      wall.pane(t, 2.61, 192.89, 195.86, { columns: 2, trim: metal, tint: '#31584e' })
-      wall.pane(t, 1.85, 197.44, 200.47, { columns: 2, trim: metal, tint: '#3d5050' })
-      wall.panel(t, 2.29, 200.5, 200.79, 0.25, trim)
-    })
-    wall.panel(mid, b - a + 0.81, 196.05, 196.91, 0.31, '#567369')
-    wall.panel(mid, b - a + 0.81, 201.7, 202.31, 0.4, '#46655c')
-    span(a, b, n, (t) => wall.panel(t, 0.27, 191.8, 201.84, 0.16, '#9b624a', masonry))
-  }
+  parishHall(art)
   saintMary(art, gable)
   for (const [start, end] of [
     [-30.5, 0.18],

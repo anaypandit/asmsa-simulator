@@ -4,9 +4,18 @@ import {
   walkEdge,
   oldSite,
   avenueCurb,
+  placeFront,
+  placeBack,
+  placeFar,
   cornerLights,
+  placePoles,
+  placeMarkers,
+  placeSigns,
   signPosts,
   pinePole,
+  pineSign,
+  pineLimit,
+  churchPole,
   pineHydrant,
 } from './junction.js'
 import { frame, range, span, hydrant } from './construction.js'
@@ -182,7 +191,16 @@ export function junction(art, bush) {
     iron = '#343934'
   // Sample the crown at short intervals so the edges follow the survey
   // grade. Thin curbs slope continuously along each open street.
-  for (const line of [median, upperMedian, walkEdge, avenueCurb, oldSite]) {
+  for (const line of [
+    median,
+    upperMedian,
+    walkEdge,
+    placeFront,
+    placeBack,
+    placeFar,
+    avenueCurb,
+    oldSite,
+  ]) {
     const wall = line === oldSite,
       raised = line === median || line === upperMedian
     const radius = wall ? 0.34 : raised ? 0.211 : 0.137
@@ -230,14 +248,9 @@ export function junction(art, bush) {
   bar([px, pz - 1.27, postTop - 0.27], [px, pz + 1.42, postTop - 0.27], 0.143, '#7d6043')
   for (const dz of [-1.16, -0.3, 0.31, 1.29])
     part(px, pz + dz, postTop - 0.124, 0.126, 0.125, 0.228, '#504f49', art.simple, 0, 'cyl')
-  const corner = frame(art, { x: px, z: pz, a: 0.14 })
-  for (const [y, len, a] of [
-    [3.175, 0.944, 0],
-    [3.52, 1.21, 1.865],
-  ]) {
-    corner.part(0, 0, postBase + y, len, 0.091, 0.244, '#dedccc', art.simple, a)
-    corner.part(0, 0, postBase + y, len - 0.023, 0.103, 0.217, '#387160', art.simple, a)
-  }
+  streetSigns(art)
+  crossingWires(art, f)
+  islandFixtures(art, f, bush)
   hydrant(art, f, ...pineHydrant)
   const inlet = frame(art, { x: 141.348, z: 14.802, a: 0.122 })
   const floor = inlet.grade(0, 0)
@@ -247,7 +260,7 @@ export function junction(art, bush) {
   for (const [x, z, h] of signPosts) {
     const y = grade(x, z),
       wide = h > 6.3
-    const d = wide ? 0.183 : 0.078
+    const d = h > 10 ? 0.271 : wide ? 0.183 : 0.078
     part(x, z, y + h * 0.5, d, d, h + 0.18, wide ? '#7c7163' : iron, art.simple, 0, wide ? 'trunk' : 'cyl')
   }
   // Paired low brick piers on the gravel island. Inscription and type
@@ -441,5 +454,244 @@ export function firstPresbyterian(art, c, gable, arch) {
         })
     })
     if (!end) facade.panel((a + b) * 0.5, b - a, 196.073, 196.216, 0.148, light)
+  }
+}
+
+// Original low-poly symbols. The crossing, direction arrow and two
+// green blades sit on the narrow post, next to the wooden utility pole.
+function streetSigns(art) {
+  const [x, z] = pineSign
+  const paper = '#f4f3e9',
+    ink = '#1b2626',
+    metal = '#777872'
+  for (const [text, y, w, a] of [
+    ['Pine', 194.481, 0.945, 0.389],
+    ['Whittington Ave', 194.781, 1.249, -1.19],
+  ]) {
+    const f = frame(art, { x, z, a })
+    f.part(0, 0, y, w, 0.077, 0.246, paper)
+    f.part(0, 0, y, w - 0.023, 0.089, 0.214, '#247355')
+    for (const s of [-1, 1])
+      f.wall(s > 0 ? 'z+' : 'z-', 0.047 * s).letters(0, w - 0.085, y, 0.191, text, paper, 0.002)
+  }
+  // The stop panel faces eastbound traffic on Pine. Its rear is the
+  // pale octagon visible from Whittington.
+  const stop = frame(art, { x: x - 0.174, z: z + 0.088, a: -1.129 })
+  for (const level of [193.84, 194.17]) stop.bar([0, -0.26, level], [0, 0.07, level], 0.044, metal)
+  const vertices = (r, d) =>
+    Array.from({ length: 8 }, (_, i) => {
+      const a = (Math.PI * (i + 0.5)) / 4
+      return [r * Math.cos(a), d, 194.032 + r * Math.sin(a)]
+    })
+  stop.face(vertices(0.434, 0.064), metal)
+  stop.face(vertices(0.43, 0.071), paper)
+  stop.face(vertices(0.402, 0.075), '#b93330')
+  stop.wall('z+', 0.078).letters(0, 0.64, 194.032, 0.238, 'STOP', paper, 0.002)
+  const f = frame(art, { x, z, a: Math.PI - 0.149 })
+  const y = 193.723
+  const panel = [
+    [-0.395, -0.359],
+    [0.395, -0.359],
+    [0.395, 0.066],
+    [0, 0.435],
+    [-0.395, 0.066],
+  ]
+  const yellow = '#e5e963'
+  for (const [scale, d, c] of [
+    [1, 0.058, metal],
+    [0.985, 0.064, yellow],
+    [0.937, 0.071, ink],
+    [0.89, 0.076, yellow],
+  ])
+    f.face(
+      panel.map(([u, v]) => [u * scale, d, y + v * scale]),
+      c,
+    )
+  f.part(0, 0.058, y - 0.558, 0.752, 0.039, 0.313, metal)
+  f.part(0, 0.082, y - 0.558, 0.736, 0.016, 0.304, yellow)
+  const sign = f.wall('z+', 0.095)
+  const line = (a, b, c, d, w) => sign.rod(a, y + b, c, y + d, 0.006, w, ink)
+  line(0.131, -0.477, -0.114, -0.642, 0.055)
+  line(-0.114, -0.642, -0.077, -0.516, 0.049)
+  line(-0.114, -0.642, 0.018, -0.641, 0.049)
+  for (const [u, h] of [
+    [0.107, 0.499],
+    [-0.117, 0.381],
+  ]) {
+    const limb = (a, b, c, d, w) => line(u + a * h, b * h - 0.262, u + c * h, d * h - 0.262, w * h)
+    f.part(
+      u - 0.063 * h,
+      0.105,
+      y - 0.262 + 0.915 * h,
+      0.167 * h,
+      0.04,
+      0.168 * h,
+      ink,
+      art.simple,
+      0,
+      'ball',
+    )
+    limb(0, 0.391, -0.048, 0.78, 0.156)
+    limb(-0.03, 0.71, 0.172, 0.49, 0.082)
+    limb(-0.035, 0.72, -0.213, 0.505, 0.079)
+    limb(-0.213, 0.505, -0.251, 0.474, 0.079)
+    limb(-0.01, 0.469, -0.202, 0.029, 0.104)
+    limb(-0.017, 0.388, 0.192, 0.033, 0.105)
+  }
+  const limit = frame(art, { x: pineLimit[0], z: pineLimit[1], a: 2.559 })
+  limit.part(0, 0, 194.453, 0.622, 0.065, 0.837, metal)
+  limit.part(0, 0.045, 194.453, 0.595, 0.03, 0.814, paper)
+  limit.part(0, 0.065, 194.453, 0.565, 0.018, 0.779, ink)
+  limit.part(0, 0.081, 194.453, 0.544, 0.022, 0.756, paper)
+  const speed = limit.wall('z+', 0.093)
+  speed.letters(0, 0.476, 194.736, 0.127, 'SPEED', ink, 0.005)
+  speed.letters(0, 0.444, 194.587, 0.126, 'LIMIT', ink, 0.005)
+  speed.letters(0, 0.477, 194.308, 0.394, '25', ink, 0.005)
+  limit.part(0, 0, 194.991, 0.649, 0.052, 0.234, ink)
+  limit.part(0, 0.039, 194.991, 0.627, 0.033, 0.207, '#e7cf45')
+  speed.letters(0, 0.562, 194.989, 0.164, 'SCHOOL', ink, 0.003)
+}
+
+// The arm of the light at the church end of the crossing sits just over
+// 200.6 m. Each hanging wire is an estimated parabola between its supports.
+function crossingWires(art, { bar, part }) {
+  const [a, b] = pinePole
+  const [u, v] = churchPole
+  const wood = '#735746',
+    steel = '#838282',
+    dark = '#333536'
+  bar([u, v - 1.423, 202.33], [u, v + 1.217, 202.33], 0.137, wood)
+  bar([u - 1.088, v, 203.349], [u + 1.316, v, 203.349], 0.122, wood)
+  for (const sign of [-1, 1]) {
+    bar([u, v, 202.54], [u + sign * 0.87, v, 203.346], 0.05, steel)
+    bar([u, v, 201.7], [u, v + sign * 0.836, 202.33], 0.049, steel)
+  }
+  bar([u, v, 199.717], [151.872, 12.049, 200.57], 0.073, steel, 'cyl')
+  bar([u, v, 200.364], [151.928, 12.067, 200.69], 0.084, steel, 'cyl')
+  bar([151.928, 12.067, 200.69], [150.91, 12.01, 200.69], 0.087, steel, 'cyl')
+  part(150.682, 12.023, 200.661, 0.753, 0.383, 0.172, '#777974')
+  part(150.682, 12.023, 200.564, 0.619, 0.317, 0.047, '#ffedd5', art.light)
+  for (const [offset, level, sag] of [
+    [-1.16, 202.455, 0.427],
+    [-0.3, 202.438, 0.518],
+    [0.31, 202.53, 0.341],
+    [1.066, 202.425, 0.532],
+    [0, 199.145, 0.714],
+    [0.093, 197.94, 0.366],
+  ]) {
+    const x = level > 201
+    const start = [a, b + offset, x ? 203.227 : level]
+    const end = [u, v + offset, level]
+    if (x) part(u, v + offset, 202.433, 0.122, 0.123, 0.237, dark, art.simple, 0, 'cyl')
+    for (let j = 0; j < 8; j++)
+      bar(cable(start, end, sag, j / 8), cable(start, end, sag, (j + 1) / 8), x ? 0.018 : 0.027, dark)
+    if (level < 198) {
+      for (const t of [0.108, 0.861]) {
+        const [x, z, h] = cable(start, end, sag, t)
+        part(x, z, h, 0.563, 0.163, 0.209, dark, art.simple, 0.18)
+        part(x - 0.017, z - 0.087, h, 0.212, 0.023, 0.071, '#c67c32', art.simple, 0.18)
+      }
+    }
+  }
+}
+
+function cable(start, end, slack, t) {
+  const mix = (i) => start[i] * (1 - t) + end[i] * t
+  return [mix(0), mix(1), mix(2) - 4 * t * (1 - t) * slack]
+}
+
+function islandFixtures(art, { part, grade, bar }, bush) {
+  const pale = '#d1cbbd',
+    silver = '#8f938d',
+    wood = '#68503a',
+    wire = '#343638'
+  const levels = placePoles.map(([x, z, h]) => [x, z, grade(x, z) + h])
+  for (const [x, z, cap] of levels) {
+    bar([x - 1.416, z, cap - 0.361], [x + 1.303, z, cap - 0.361], 0.148, wood)
+    for (const s of [-1, 1]) bar([x, z, cap - 1.077], [x + s * 0.977, z, cap - 0.344], 0.052, silver)
+    for (const dx of [-1.16, -0.34, 0.986])
+      part(x + dx, z, cap - 0.206, 0.129, 0.124, 0.235, wire, art.simple, 0, 'cyl')
+    part(x, z, grade(x, z) + 0.445, 0.281, 0.28, 0.084, pale, art.simple, 0, 'cyl')
+  }
+  levels.push([churchPole[0], churchPole[1], 203.693])
+  for (let i = 0; i < 3; i++) {
+    const [x, z, h] = levels[i],
+      [a, b, top] = levels[i + 1]
+    for (const dx of [-1.16, -0.34, 0.986, 0]) {
+      const dy = dx === 0 ? -4.274 : -0.115
+      const sag = [0.052, 0.553, 0.921][i]
+      const at = (t) => cable([x + dx, z, h + dy], [a + dx, b, top + dy], sag, t)
+      for (let j = 0; j < 8; j++) bar(at(j / 8), at((j + 1) / 8), dx === 0 ? 0.033 : 0.019, wire)
+    }
+  }
+  // The two short spans carry a pair of cylinders above the walk.
+  for (const y of [195.183, 198.433]) {
+    bar([149.834, -50.684, y], [150.043, -46.412, y], 0.237, wood)
+    bar([149.56, -50.684, y], [149.767, -46.412, y], 0.174, wood)
+  }
+  for (const [x, z] of [
+    [149.887, -49.287],
+    [149.977, -47.838],
+  ]) {
+    part(x, z, 195.737, 0.643, 0.643, 1.001, '#968572', art.simple, 0, 'cyl')
+    for (const dy of [195.303, 195.841, 196.226])
+      part(x, z, dy, 0.676, 0.677, 0.037, silver, art.simple, 0, 'cyl')
+    bar([x, z, 196.244], [x, z, 198.569], 0.03, wire)
+  }
+  for (const [x, z] of placeMarkers) {
+    const y = grade(x, z)
+    const f = frame(art, { x, z, a: 0.068 })
+    f.part(0, 0, y + 0.59, 0.129, 0.129, 1.21, silver, art.simple, 0, 'cyl')
+    f.part(0, 0, y + 1.582, 0.103, 1.004, 0.595, '#182b25')
+    f.part(0, 0, y + 1.861, 0.315, 0.307, 0.103, '#182b25', art.simple, Math.PI / 2, 'cyl', Math.PI / 2)
+    f.part(0, 0, y + 1.281, 0.109, 0.825, 0.091, '#182b25')
+    const panel = f.wall('x-', -0.052)
+    const brass = '#bcaa68'
+    for (const dy of [1.318, 1.841]) panel.panel(0, 0.914, y + dy, y + dy + 0.021, 0.014, brass)
+    for (const dz of [-0.463, 0.463]) panel.panel(dz, 0.022, y + 1.323, y + 1.858, 0.014, brass)
+    // Indicate weathered lettering without inventing a transcription.
+    for (let i = 0; i < 7; i++) {
+      const h = y + 1.37 + i * 0.059
+      for (const s of [-1, 1])
+        panel.panel(0.183 * s, 0.293 + 0.038 * Math.sin(i * 3.7 + s), h, h + 0.018, 0.011, '#9e905a')
+    }
+  }
+  for (const [x, z, h] of placeSigns.slice(0, 2)) {
+    const y = grade(x, z) + h
+    part(x, z, y - 0.303, 0.356, 0.061, 0.64, '#adada4', art.simple, -0.177)
+    part(x - 0.01, z + 0.038, y - 0.303, 0.342, 0.021, 0.602, '#ebe9dc', art.simple, -0.177)
+    part(x - 0.013, z + 0.051, y - 0.14, 0.219, 0.026, 0.056, '#a25342', art.simple, -0.177)
+  }
+  const [x, z, h] = placeSigns[2]
+  const y = grade(x, z) + h
+  const sign = frame(art, { x, z, a: -2.45 })
+  sign.part(0, 0, y - 0.34, 0.659, 0.654, 0.084, pale, art.simple, 0, 'cyl', Math.PI / 2)
+  sign.part(0, 0.019, y - 0.34, 0.622, 0.622, 0.087, '#bf4231', art.simple, 0, 'cyl', Math.PI / 2)
+  sign.part(0, 0.071, y - 0.34, 0.508, 0.013, 0.127, '#fff9ec')
+  const pole = frame(art, { x: 154.972, z: -36.646, a: 0 })
+  const base = pole.grade(0, 0)
+  pole.part(0, 0, base + 0.054, 2.12, 2.112, 0.229, '#b5a17c', art.simple, 0, 'cyl')
+  pole.part(0, 0, base + 0.167, 1.794, 1.791, 0.022, '#684b39', art.simple, 0, 'cyl')
+  for (const [u, v, r] of [
+    [153.33, -50.337, 0.77],
+    [152.973, -47.812, 0.383],
+    [153.012, -43.367, 0.54],
+    [154.986, -43.812, 0.426],
+    [152.763, -49.226, 0.33],
+  ])
+    bush(u, v, r, 1.035)
+  for (const [x, z, a] of [
+    [156.883, -20.809, 0.334],
+    [162.677, -16.643, -0.51],
+  ]) {
+    const f = frame(art, { x, z, a })
+    const y = f.grade(0, 0)
+    for (let i = -2; i < 3; i++) f.part(i * 0.133, 0, y + 0.765, 0.123, 1.872, 0.074, '#827356')
+    for (const s of [-1, 1]) {
+      f.part(s * 0.619, 0, y + 0.451, 0.271, 1.881, 0.077, '#85765b')
+      for (const t of [-1, 1])
+        f.bar([s * 0.614, 0.65 * t, y - 0.108], [s * 0.106, 0.65 * t, y + 0.723], 0.096, wood)
+      f.part(0, s * 0.651, y + 0.374, 1.455, 0.117, 0.106, wood)
+    }
   }
 }

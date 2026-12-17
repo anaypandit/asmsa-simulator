@@ -1,3 +1,4 @@
+import { avenueView } from './junction.js'
 import { scanSource } from './scan.js'
 import { returnAt, spanBetween, reading } from './ranging.js'
 import { createGallery } from './gallery.js'
@@ -379,7 +380,7 @@ const atlas = campusAtlas(
       $('landmarkSelect').value = '-2'
       for (const key of ['locations', 'pins'])
         for (const b of $(key).children) b.setAttribute('aria-pressed', 'false')
-      $('description').textContent = 'Choose open ground within the campus, or select a numbered landmark.'
+      $('description').textContent = 'Choose open ground in the walking area or select a numbered landmark.'
       previewLine = []
       atlas.draw()
       return
@@ -395,15 +396,17 @@ function nearSite(x, z) {
 }
 function pinAt(x, z) {
   if (blocked(x, z, 0.8)) return null
-  const area = nearSite(x, z)
+  const avenue = avenueView(x, z)
+  const area = avenue ?? nearSite(x, z)
   const pin = {
+    pitch: avenue?.pitch,
     x,
     z,
     id: -1,
     name: 'Dropped pin',
-    area: 'Near ' + area.name,
+    area: avenue?.area ?? 'Near ' + area.name,
     info: 'Follow the gold trail or teleport to this point. Distances and terrain are approximate.',
-    yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z)),
+    yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z), !!avenue),
   }
   return navigatorTo(pin)(p).length ? pin : null
 }
@@ -797,19 +800,21 @@ function frame(now) {
         const distance = (s) => Math.min(dist(s, p), Math.hypot(s.tx - p.x, s.tz - p.z))
         const near = nearSite(p.x, p.z)
         const name =
-          p.x >= -83 && p.x < -11 && Math.abs(p.z) < 14.5
-            ? sites[9].name
-            : dist(p, home) < 8
-              ? 'Courtyard'
-              : distance(near) < 18
-                ? near.name
-                : p.z > 34 && p.x > 78
-                  ? 'Academic campus'
-                  : p.x < 0 && p.z < 28 && p.z > -30
-                    ? 'Student Center'
-                    : Math.abs(p.z - 53) < 7 && p.x < 38
-                      ? 'Pine Street'
-                      : 'Campus grounds'
+          p.x > 142.35 + 0.115 * p.z
+            ? 'Whittington Ave'
+            : p.x >= -83 && p.x < -11 && Math.abs(p.z) < 14.5
+              ? sites[9].name
+              : dist(p, home) < 8
+                ? 'Courtyard'
+                : distance(near) < 18
+                  ? near.name
+                  : p.z > 34 && p.x > 78
+                    ? 'Academic campus'
+                    : p.x < 0 && p.z < 28 && p.z > -30
+                      ? 'Student Center'
+                      : Math.abs(p.z - 53) < 7 && p.x < 38
+                        ? 'Pine Street'
+                        : 'Campus grounds'
         if ($('area').textContent !== name) $('area').textContent = name
         prevMap = time
       }

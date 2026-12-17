@@ -1822,10 +1822,13 @@ body[data-mode='aerial'] #notice {
     gap: 15px;
   }
   #locations button {
-    min-height: clamp(32px, 5dvh, 44px);
-    padding: 3px 6px;
+    min-height: 32px;
+    padding: 2px 6px;
   }
   #locations {
+    gap: 2px;
+    height: 56dvh;
+    grid-auto-rows: minmax(min-content, 1fr);
     max-height: 56dvh;
     overflow: auto;
   }

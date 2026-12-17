@@ -1,5 +1,6 @@
 import { steps, cornerPier, entranceV, halfFlight, returns, stoneWalls, posts } from './frontage.js'
 import { legacyAxis } from './layout.js'
+import { landingStone } from './pavers.js'
 import { frame } from './construction.js'
 import { random, PI } from './campus.js'
 import {
@@ -25,7 +26,9 @@ export function stairways(art) {
     return [x, y, z]
   }
   function tread(sample, inner, outer, start, end, y, shade = stone) {
-    const n = Math.max(8, Math.ceil((end - start) * outer * 3.4))
+    // Match chords on successive treads and face the top toward the sky.
+    // Backwards normals send the shadow bias into the stone in low sun.
+    const n = sample === round ? 108 : 13
     const p = (r, theta, top = y) => point(sample, r, theta, top)
     for (let j = 0; j < n; j++) {
       const a = start + ((end - start) * j) / n,
@@ -34,10 +37,23 @@ export function stairways(art) {
         B = p(outer, b),
         D = p(inner, a),
         E = p(inner, b)
-      poly([A, B, E, D], shade)
+      poly([D, E, B, A], shade)
       poly([A, B, p(outer, b, y - 0.57), p(outer, a, y - 0.57)], edge)
-      poly([D, E, p(inner, b, y - 0.48), p(inner, a, y - 0.48)], edge)
-      beam(A, B, 0.031, nosing)
+      if (inner < 7.33) poly([E, D, p(inner, a, y - 0.48), p(inner, b, y - 0.48)], edge)
+      // A continuous shallow bullnose avoids the twists at beam joints.
+      const rim = outer + 0.012
+      const lip = y - 0.022
+      poly([A, B, p(rim, b, lip), p(rim, a, lip)], nosing)
+      poly([p(rim, a, lip), p(rim, b, lip), p(rim, b, lip - 0.023), p(rim, a, lip - 0.023)], nosing)
+      poly(
+        [
+          p(rim, a, lip - 0.023),
+          p(rim, b, lip - 0.023),
+          p(outer, b, lip - 0.029),
+          p(outer, a, lip - 0.029),
+        ],
+        edge,
+      )
       if (j === 0) poly([A, D, p(inner, a, y - 0.42), p(outer, a, y - 0.42)], edge)
       if (j === n - 1) poly([B, E, p(inner, b, y - 0.42), p(outer, b, y - 0.42)], edge)
     }
@@ -47,28 +63,11 @@ export function stairways(art) {
   const half = PI / 2
   for (let i = 0; i < 3; i++)
     tread(round, courtRadii[i + 1] ?? 7.84, courtRadii[i], -half, half, courtHeights[i])
-  const pavement = ['#b4a697', '#b8ac9d', '#c5b7a2', '#c4b8a6', '#b8a890', '#cabbab', '#af9e8c']
+  const pavers = landingStone()
   const y = courtHeights[2]
-  for (let i = 0; i < 14; i++) {
-    const r = i * 0.56,
-      r2 = r + 0.56,
-      n = 15 + i * 2
-    for (let j = 0; j < n; j++) {
-      const a = -half + (PI * j) / n,
-        b = a + PI / n
-      const pts = [
-        point(round, r, a, y),
-        point(round, r2, a, y),
-        point(round, r2, b, y),
-        point(round, r, b, y),
-      ]
-      poly(pts, pavement[Math.floor(rnd() * pavement.length)])
-    }
-  }
-  // Close the tiny differences in chord length between paver courses.
-  const disk = Array.from({ length: 64 }, (_, i) => point(round, 7.87, -half + (PI * i) / 63, y - 0.006))
-  poly(disk, '#837667')
-  art.shape('box', -0.5, y - 0.11, 0, 1, 0.22, 16.32, '#c0ad95')
+  const rim = Array.from({ length: 109 }, (_, i) => point(round, 7.84, half - (PI * i) / 108, y))
+  poly(rim, '#ffffff', pavers)
+  art.shape('box', -0.405, y - 0.241, 0, 0.81, 0.482, 16.32, '#c6bfae')
   // Low curved seat beside the planting pocket, with the coping
   // just above the observed line of returns at the inside radius.
   const seat = plazaSeat

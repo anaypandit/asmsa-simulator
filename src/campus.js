@@ -1,4 +1,12 @@
-import { streetParking, cornerLights, signPosts, pinePole, pineHydrant } from './junction.js'
+import {
+  avenueLimit,
+  streetParking,
+  cornerLights,
+  signPosts,
+  placeMarkers,
+  pinePole,
+  pineHydrant,
+} from './junction.js'
 import { parkedCar } from './vehicles.js'
 import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
 import { alumniBarriers } from './alumni.js'
@@ -52,7 +60,7 @@ export function random(seed = 1701) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
-export const bounds = [-185, -93, 159, 119]
+export const bounds = [-185, -93, 166, 119]
 export const sites = [
   [
     'Student Center',
@@ -193,10 +201,19 @@ export const trees = [
   [-83.68, -47.324, 7.242, 2.911],
   [-115.1, -76.89, 13.48, 6.06],
   [-3.72, -30.58, 5.58, 1.83],
+  individualTree('island'),
+  [154.316, -45.835, 4.962, 2.28],
+  [157.84, -2.31, 6.964, 3.104],
+  [168.535, -6.843, 21.889, 6.215],
+  [155.463, -15.549, 7.112, 2.69],
+  [156.236, -29.079, 6.964, 2.27],
 ]
 // Filter representative peaks away from curbs and the individually placed trees.
 const detail = trees.slice()
 for (const [x, z, h, r] of canopy) {
+  // Overlapping peaks on the island include a broad continuous
+  // crown, a transformer bank and high wires above a clear walk.
+  if (x > 147.86 && x < 177.1 && z > -57.419 && z < 3.223) continue
   // At the uphill end of the Pine Wing, stacked returns in a vertical
   // line follow the roof and wall. There is no crown above the grass.
   if (Math.hypot(x - 41.75, z - 29.25) < 0.8) continue
@@ -273,8 +290,10 @@ export const lamps = [
     [-53.59, 9.61],
     [-44.303, 8.755],
   ].map(([x, z]) => [x, z, 0, 0, 'tube']),
-  [-1.34, -23, 0, 0],
-  [-1.65, 23.08, 0, 0],
+  // Heads and heights are approximate. One low fixture is visible
+  // above the planter in the upper campus panorama.
+  [-2.95, 9.41, 0, 0, 'planter'],
+  [-2.434, -28.885, 0, 0, 'disk'],
   ...[-7.304, 17.14].map((v) => [...world(cicAxis, -41.488, v), cicAxis.a, 0, 'lot']),
   [112.19, 69.93, 0, 0, 'disk'],
   [119.73, 66.02, 0, 0, 'disk'],
@@ -287,24 +306,27 @@ export const lamps = [
   [...world(cicAxis, -61.36, -23.94), cicAxis.a, 1, 'lot'],
 ]
 export const bins = [
-  [-1.39, 8.85],
-  [-1.39, -8.86],
+  [0.36, 4.619, 'square'],
   [27.87, -15.95],
   [106.42, 66.76],
 ]
 export const curbCars = streetParking.map(([x, z, a]) => parkedCar(x, z, a))
 export const props = [
   ...curbCars,
-  ...[...cornerLights, ...signPosts, pinePole].map(([x, z, h]) => ({
-    x,
-    z,
-    h,
-    w: 0.18,
-    d: 0.18,
-    a: 0,
-    y: ground(x, z),
-    kind: 'post',
-  })),
+  ...[...cornerLights, ...signPosts, pinePole].map((post) => {
+    const [x, z, h] = post
+    const plaque = placeMarkers.includes(post)
+    return {
+      x,
+      z,
+      h,
+      w: 0.18,
+      d: plaque ? 1.004 : 0.18,
+      a: plaque ? 0.068 : 0,
+      y: ground(x, z),
+      kind: 'post',
+    }
+  }),
   {
     x: pineHydrant[0],
     z: pineHydrant[1],
@@ -349,7 +371,15 @@ export const props = [
     y: ground(x, z),
     h: top - 206 - ground(x, z),
   })),
-  ...bins.map(([x, z]) => ({ x, z, w: 0.55, d: 0.55, a: 0, y: ground(x, z), h: 1.05 })),
+  ...bins.map(([x, z, type]) => ({
+    x,
+    z,
+    w: type === 'square' ? 0.68 : 0.55,
+    d: type === 'square' ? 0.68 : 0.55,
+    a: 0,
+    y: surface(x, z),
+    h: 1.05,
+  })),
   mast,
   ...yardWalls,
   ...pineSupports,
@@ -518,7 +548,8 @@ function conflict(x, z, pad) {
   const rim = Math.max(0, pad - 0.36)
   if (
     x < bounds[0] + rim ||
-    x > Math.min(bounds[2], 142.4 + 0.116 * z) - rim ||
+    x > bounds[2] - rim ||
+    (x > 151 - rim && x > avenueLimit(z) - rim) ||
     z > bounds[3] - rim ||
     z < Math.max(bounds[1], northLimit(x)) + rim
   )

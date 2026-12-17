@@ -19,7 +19,29 @@ export function avatar() {
   head.position.y = 1.51
   const r = random(),
     mats = {}
-  const material = (c) => (mats[c] ??= new T.MeshLambertMaterial({ color: choices[c]?.[0] || c }))
+  // A shared screen-space dissolve keeps overlapping clothes, limbs
+  // and the cap opaque to one another as the camera enters a tight space.
+  const coverage = { value: 1 }
+  function material(c) {
+    if (mats[c]) return mats[c]
+    const mat = new T.MeshLambertMaterial({ color: choices[c]?.[0] || c })
+    mat.onBeforeCompile = (s) => {
+      s.uniforms.avatarCoverage = coverage
+      s.fragmentShader =
+        'uniform float avatarCoverage;\n' +
+        s.fragmentShader.replace(
+          '#include <clipping_planes_fragment>',
+          `
+        #include <clipping_planes_fragment>
+        if(avatarCoverage < 1.){
+          float threshold = fract(52.982 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715))));
+          if(threshold >= avatarCoverage) discard;
+        }`,
+        )
+    }
+    mats[c] = mat
+    return mat
+  }
   function part(parent, x, y, z, w, h, d, c, rad = 0.02, round = false) {
     const mesh = new T.Mesh(
       round ? new T.SphereGeometry(0.5, 14, 10) : new RoundedBoxGeometry(w, h, d, 2, rad),
@@ -119,5 +141,5 @@ export function avatar() {
       knee.rotation.x = air ? 0.85 : Math.max(0, -s * Math.cos(phase)) * (0.67 + run * 0.6) * amount
     }
   }
-  return { root, animate, customize }
+  return { root, animate, customize, coverage }
 }

@@ -11,6 +11,10 @@ import {
 } from './parking.js'
 import {
   forecourt,
+  placeFront,
+  placeBack,
+  placeFar,
+  islandWalk,
   farStreet,
   eastWalk,
   median,
@@ -79,6 +83,8 @@ import {
   plazaCentre,
 } from './grounds.js'
 import { paint, stroke, circle, plot, blur } from './paint.js'
+import { slabJoints } from './joints.js'
+import { span, fadeStart, fadeEnd, windowOrigin, windowSize } from './ground-window.js'
 
 function area(g, line, color) {
   g.beginPath()
@@ -87,24 +93,22 @@ function area(g, line, color) {
   g.fillStyle = color
   g.fill()
 }
-function joints(g, line) {
-  let next = 1.04
-  for (let j = 1; j < line.length; j++) {
-    const [x, z] = line[j - 1],
-      [u, v] = line[j]
-    const len = Math.hypot(u - x, v - z)
-    for (; next < len; next += 2.66) {
-      plot(
-        g,
-        x + ((u - x) * next) / len,
-        z + ((v - z) * next) / len,
-        -Math.atan2(v - z, u - x),
-        0.051,
-        line.width - 0.03,
-        '#4b443973',
-      )
-    }
-    next -= len
+const visible = paths.filter((l) => l.width > 0)
+const cedarJoints = slabJoints([Object.assign(cedarSidewalk.slice(), { width: 1.441 })])
+const slabs = slabJoints(paths)
+const walkwayJoints = slabs.filter((s) => s.id !== 0)
+const ringJoints = slabs.filter((s) => s.id === 0)
+function joints(g, joints, near) {
+  for (const { x, z, angle, width } of joints) {
+    if (!near(x, z, width / 2)) continue
+    g.save()
+    g.translate(x, z)
+    g.rotate(-angle)
+    g.fillStyle = '#493c31a1'
+    g.fillRect(-0.012, -width / 2 + 0.016, 0.023, width - 0.032)
+    g.fillStyle = '#fffbe889'
+    g.fillRect(0.012, -width / 2 + 0.016, 0.014, width - 0.032)
+    g.restore()
   }
 }
 
@@ -189,7 +193,7 @@ function accessPaint(g, width, depth, pitch, count) {
 
 // Both the overview and the perspective ground material use these polygons.
 // Only the high-resolution material gets aggregate, joints and painted lines.
-export function paving(g, diagram = false) {
+export function paving(g, diagram = false, near = () => true) {
   g.lineJoin = g.lineCap = 'round'
   const asphalt = diagram ? '#c3cabc' : '#6a6c6b'
   const stone = diagram ? '#fff9e8' : '#dad3c5'
@@ -200,7 +204,7 @@ export function paving(g, diagram = false) {
   area(g, northAsphalt, asphalt)
   area(g, northLawn, diagram ? '#b5d395' : '#889a53')
   area(g, northRock, diagram ? '#c4bcae' : '#8a8379')
-  if (!diagram) {
+  if (!diagram && near(-39.51, -48.96, 25.31)) {
     const stone = random(1743)
     g.save()
     g.clip()
@@ -208,7 +212,8 @@ export function paving(g, diagram = false) {
       const x = -64.513 + stone() * 50
       const z = -54.641 + stone() * 11.38
       const r = 0.048 + 0.158 * stone()
-      circle(g, x, z, r, stone() > 0.48 ? '#453c3475' : '#e3dcc8ad')
+      const tint = stone() > 0.48 ? '#453c3475' : '#e3dcc8ad'
+      if (near(x, z, r)) circle(g, x, z, r, tint)
     }
     g.restore()
   }
@@ -246,13 +251,15 @@ export function paving(g, diagram = false) {
     [-61.695, 0.32],
   ].map((p) => world(cicAxis, ...p))
   area(g, fill, diagram ? '#bcb6a3' : '#787068')
-  if (!diagram) {
+  if (!diagram && near(...world(cicAxis, -58.32, 10.89), 18.96)) {
     const rock = random(938)
     g.save()
     g.clip()
     for (let i = 0; i < 2926; i++) {
       const [x, z] = world(cicAxis, -62 + rock() * 7.36, rock() * 35.47 - 6.836)
-      circle(g, x, z, 0.083 + rock() * 0.131, rock() > 0.42 ? '#aea8959d' : '#473e348b')
+      const r = 0.083 + rock() * 0.131,
+        tint = rock() > 0.42 ? '#aea8959d' : '#473e348b'
+      if (near(x, z, r)) circle(g, x, z, r, tint)
     }
     g.restore()
   }
@@ -269,6 +276,7 @@ export function paving(g, diagram = false) {
       accessible = 0,
       bay = 0,
     ] of parkingRows) {
+      if (!near(x, z, count * pitch * 0.5 + depth)) continue
       g.save()
       g.translate(x, z)
       g.rotate(-a)
@@ -297,6 +305,62 @@ export function paving(g, diagram = false) {
   }
   stroke(g, eastWalk, stone, 3.17)
   area(g, forecourt, concrete)
+  area(
+    g,
+    [
+      [157.924, -59.071],
+      [170.96, -58.85],
+      [173.404, -54.771],
+      [179.541, -53.953],
+      [182.162, -42.698],
+      [191.24, -25.256],
+      [190.462, -9.318],
+      [180.113, -7.62],
+      [162.413, -44.61],
+    ],
+    concrete,
+  )
+  area(
+    g,
+    [
+      [162.082, -53.221],
+      [171.181, -53.932],
+      [173.445, -39.86],
+      [166.151, -36.47],
+      [163.646, -42.962],
+    ],
+    diagram ? '#b5d395' : '#839954',
+  )
+  stroke(
+    g,
+    [
+      [161.25, -42.469],
+      [172.797, -46.915],
+      [179.845, -49.737],
+    ],
+    stone,
+    1.684,
+  )
+  stroke(
+    g,
+    [
+      [161.943, -52.861],
+      [169.124, -53.641],
+    ],
+    stone,
+    4.62,
+  )
+  area(
+    g,
+    [
+      [166.985, -38.081],
+      [173.892, -41.7],
+      [182.33, -22.614],
+      [186.035, -10.46],
+      [179.193, -8.532],
+    ],
+    concrete,
+  )
   area(g, farStreet, concrete)
   g.strokeStyle = concrete
   g.lineWidth = 4.47
@@ -307,6 +371,58 @@ export function paving(g, diagram = false) {
   g.stroke()
   stroke(g, walkEdge, stone, 5.1)
   stroke(g, avenueCurb, stone, 4.506)
+  area(g, [...placeFront, ...placeBack.slice().reverse()], diagram ? '#b5d395' : '#899e54')
+  stroke(g, islandWalk, stone, 1.587)
+  area(
+    g,
+    [
+      [151.256, -55.593],
+      [152.082, -52.841],
+      [152.491, -48.003],
+      [152.619, -43.093],
+      [155.383, -42.024],
+      [154.302, -47.899],
+      [153.181, -52.069],
+    ],
+    diagram ? '#aabf7e' : '#725239',
+  )
+  if (!diagram) {
+    stroke(
+      g,
+      [
+        [150.095, -46.439],
+        [152.295, -46.732],
+      ],
+      concrete,
+      1.288,
+    )
+    circle(g, 150.94, -48.226, 0.383, '#454542')
+    stroke(
+      g,
+      [
+        [152.108, -29.267],
+        [154.721, -29.383],
+      ],
+      stone,
+      1.411,
+    )
+    circle(g, 154.972, -36.646, 0.967, '#806044')
+  }
+  stroke(g, placeFar, concrete, 3.832)
+  if (!diagram) {
+    stroke(g, placeFront, '#adab99', 0.303)
+    stroke(g, placeBack, '#b2ad98', 0.238)
+    for (let i = 0; i < 37; i++)
+      plot(
+        g,
+        151.207 + Math.max(0, i - 7) * 0.067,
+        -54.97 + 1.518 * i,
+        i > 7 ? 0.051 : 0,
+        1.454,
+        0.021,
+        '#766f5e64',
+      )
+  }
   area(g, lowerVerge, diagram ? '#b5d395' : '#839954')
   area(
     g,
@@ -337,20 +453,22 @@ export function paving(g, diagram = false) {
   )
   stroke(g, cedarGrass.slice(0, 9), grassColor, 0.928)
   stroke(g, cedarSidewalk, stone, 1.441)
-  if (!diagram) joints(g, Object.assign(cedarSidewalk.slice(), { width: 1.441 }))
+  if (!diagram) joints(g, cedarJoints, near)
   for (const path of seligPaving) area(g, path, concrete)
   for (const deck of laneWalk) area(g, deck, concrete)
   for (const entry of cedarEntries) area(g, entry, diagram ? '#cdd1c2' : '#979287')
   area(g, courtTurn, asphalt)
   area(g, courtIsland, diagram ? '#b5d395' : '#83974d')
   for (const line of courtAprons) area(g, line, concrete)
+  // Paint path margins under all connecting aprons, never across them.
+  if (!diagram) for (const l of visible) stroke(g, l, '#51422f4a', l.width + 0.108)
   for (const [j, line] of hardscape.entries()) {
     area(g, line, concrete)
-    if (!diagram && j !== 9) {
+    if (!diagram && j !== 8) {
       g.save()
       g.clip()
       g.translate(...line[0])
-      g.rotate(j >= 7 ? -0.1165 : j === 5 ? -0.524 : 0)
+      g.rotate(j >= 6 ? -0.1165 : j === 5 ? -0.524 : 0)
       for (let k = -12; k <= 12; k++) {
         plot(g, k * 3.06, 0, 0, 0.045, 90, '#56483164')
         plot(g, 0, k * 3.06, 0, 90, 0.045, '#56483164')
@@ -373,20 +491,21 @@ export function paving(g, diagram = false) {
         z = Math.min(...zz),
         w = Math.max(...xx) - x,
         h = Math.max(...zz) - z
-      for (let j = 0; j < w * h * 12; j++)
-        circle(
-          g,
-          x + gravel() * w,
-          z + gravel() * h,
-          0.073 + gravel() * 0.05,
-          gravel() > 0.47 ? '#877b675e' : '#fff7e28c',
-        )
+      if (near(x + w / 2, z + h / 2, Math.max(w, h) * 0.5 + 0.125))
+        for (let j = 0; j < w * h * 12; j++)
+          circle(
+            g,
+            x + gravel() * w,
+            z + gravel() * h,
+            0.073 + gravel() * 0.05,
+            gravel() > 0.47 ? '#877b675e' : '#fff7e28c',
+          )
       g.restore()
     }
   }
   for (const [x, z, a] of tables) if (x > 0) plot(g, x, z, a, 2.39, 2.327, concrete)
   for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
-  if (!diagram) {
+  if (!diagram && near(-61.1, 0.97, 13)) {
     g.save()
     // Worn grass in the July aerial. Vary the edge, leaving the paths clear.
     const wear = random(271)
@@ -425,27 +544,13 @@ export function paving(g, diagram = false) {
     g.fillStyle = diagram ? '#b5d395' : '#91a855'
     g.fill()
   }
-  // Paint a shared border first so paths can meet without dark rings.
-  const visible = paths.filter((l) => l.width > 0)
-  if (!diagram) for (const l of visible) stroke(g, l, '#625c4266', l.width + 0.21)
   for (const l of visible) stroke(g, l, stone, l.width + (diagram ? 0.19 : 0))
-  if (!diagram) for (const l of visible) joints(g, l)
+  if (!diagram) joints(g, walkwayJoints, near)
   // Reconnect side streets over the curb stripes.
   for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
   for (const i of roads.keys()) roadStripe(g, i, asphalt)
   area(g, channel, asphalt)
   area(g, farStreet, asphalt)
-  stroke(
-    g,
-    [
-      [175.352, -18.812],
-      [182.336, -3.698],
-      [188.216, 14.263],
-      [198.633, 68.673],
-    ],
-    asphalt,
-    7.291,
-  )
   if (!diagram) {
     for (let j = 0; j < 17; j++)
       plot(g, 186.896 + j * 0.616, 9.151 + j * 3.038, 0.667, 5.671, 0.115, '#e9e3d799')
@@ -513,10 +618,82 @@ export function paving(g, diagram = false) {
         stroke(g, stripe, '#6a6965', 0.119)
       }
       if (i === 2 || i === 0) {
-        const stripe =
-          i === 2 ? [...turnLine, ...line.slice(7)] : line.slice(0, -1).concat([[135.783, 9.98]])
-        stroke(g, stripe, '#dbb759', 0.34)
-        stroke(g, stripe, '#676565', 0.128)
+        g.lineCap = 'butt'
+        const doubleYellow = (stripe) => {
+          stroke(g, stripe, '#dbb759', 0.34)
+          stroke(g, stripe, '#676565', 0.128)
+        }
+        if (i === 0) doubleYellow(line.slice(0, -1).concat([[135.783, 9.98]]))
+        else {
+          // The 2026 markings leave a break through the intersection.
+          // Taper the parking edges beside the former hospital toward Cedar.
+          doubleYellow(turnLine.slice(0, -1).concat([[145.26, 2.97]]))
+          doubleYellow([[146.892, 15.774], ...line.slice(7)])
+          const edge = '#dcdacde8'
+          for (const side of [-1, 1]) {
+            const head = 15.772 - side * 0.718
+            const offset = 3.443 * side
+            stroke(
+              g,
+              [
+                [146.824 + offset, head],
+                [149.07 + offset, 35],
+                [151.65 + offset, 57],
+                [154.37 + offset, 80],
+                [158.17 + offset, 112],
+                [162.75 + offset, 151],
+              ],
+              edge,
+              0.109,
+            )
+            stroke(
+              g,
+              [
+                [142.51 + offset, -34.9],
+                [142.91 + offset, -23.41],
+                [143.293 + offset, -17.786],
+                [144.33 + offset, -8.876],
+                [145.41 + offset, 2.94 - side * 0.26],
+              ],
+              edge,
+              0.114,
+            )
+          }
+          stroke(
+            g,
+            [
+              [139.074, -34.87],
+              [138.928, -39.48],
+              [138.616, -42.02],
+              [138.061, -44.28],
+              [137.257, -46.85],
+              [136.287, -49.32],
+              [135.723, -51.58],
+              [135.352, -53.78],
+              [135.066, -58.08],
+              [134.774, -63.32],
+              [134.573, -69.85],
+              [134.695, -74.33],
+              [135.11, -80.49],
+            ],
+            edge,
+            0.119,
+          )
+          stroke(
+            g,
+            [
+              [145.951, -34.892],
+              [145.637, -43.287],
+              [145.681, -55.247],
+              [145.617, -60.09],
+              [145.381, -65.468],
+              [145.541, -73.63],
+              [146.202, -81.393],
+            ],
+            edge,
+            0.111,
+          )
+        }
       }
       g.restore()
     }
@@ -533,11 +710,20 @@ export function paving(g, diagram = false) {
     g.save()
     area(g, median, '#ae9f90')
     g.clip()
-    for (let j = 0; j < 1600; j++) {
-      const x = 146.1 + gravel() * 8.02,
-        z = -114.96 + gravel() * 11.772
-      plot(g, x, z, gravel() * 3, 0.074 + gravel() * 0.14, 0.13, gravel() < 0.5 ? '#dacbb862' : '#756e6573')
-    }
+    if (near(150, -109, 6.46))
+      for (let j = 0; j < 1600; j++) {
+        const x = 146.1 + gravel() * 8.02,
+          z = -114.96 + gravel() * 11.772
+        plot(
+          g,
+          x,
+          z,
+          gravel() * 3,
+          0.074 + gravel() * 0.14,
+          0.13,
+          gravel() < 0.5 ? '#dacbb862' : '#756e6573',
+        )
+      }
     g.restore()
     stroke(g, median, '#e7deca', 0.258)
     stroke(
@@ -591,7 +777,7 @@ export function paving(g, diagram = false) {
       plot(
         g,
         0,
-        ((j + 0.5 - n * 0.5) * (paintSpan ?? span)) / n,
+        ((j + 0.5 - n * 0.5) * (paintSpan ?? span)) / (side ? n + 1 : n),
         0,
         width,
         bar ?? 0.47,
@@ -628,37 +814,76 @@ export function paving(g, diagram = false) {
         '#786d62',
       )
     }
-    for (let i = -8; i <= 8; i++) {
-      const theta = (i * TAU) / 32
-      plot(g, Math.cos(theta) * 9.37, Math.sin(theta) * 9.37, -theta, 1.01, 0.047, '#675e50a8')
-    }
+    joints(g, ringJoints, near)
     for (const [x, z, h, r, crown] of trees) {
-      blur(g, crown?.cx ?? x, crown?.cz ?? z, r * 1.29, '#142619a6')
+      const cx = crown?.cx ?? x,
+        cz = crown?.cz ?? z
+      if (near(cx, cz, r * 1.29)) blur(g, cx, cz, r * 1.29, '#142619a6')
+      if (!near(x, z, 0.928)) continue
       circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
       blur(g, x, z, 0.92, '#362827de')
     }
     for (const { x, z, w, d, a } of buildings) {
+      if (!near(x, z, Math.hypot(w + 5, d + 5) / 2)) continue
       for (let n = 20; n > 0; n--) plot(g, x, z, a, w + 0.012 * n * n, d + 0.012 * n * n, '#1f211d0c')
     }
     for (const { x, z, w, d, a } of [...cars, ...curbCars]) {
+      if (!near(x, z, Math.hypot(w + 1, d + 1) / 2)) continue
       for (let n = 9; n > 0; n--) plot(g, x, z, a, w + n * 0.11, d + n * 0.11, '#11111718')
     }
   }
 }
 
+// Keep one reusable texture, sized for a short walk. This also avoids
+// allocating an 18,000-pixel-wide surface for the whole campus.
+function detailMap(low, draw, edge) {
+  const offset = new T.Vector4(8192, 8192, 8192, 8192)
+  const tex = { value: null }
+  const size = windowSize(low),
+    scale = size / span
+  function focus(point) {
+    if (!point) {
+      offset.z = offset.w = 8192
+      return
+    }
+    const { x, z } = point
+    offset.z = x
+    offset.w = z
+    const center = windowOrigin(x, z, offset.x, offset.y)
+    if (!center) return
+    const [cx, cz] = center
+    offset.x = cx
+    offset.y = cz
+    tex.value ??= paint(size, size, () => {})
+    const g = tex.value.image.getContext('2d')
+    g.save()
+    g.setTransform(scale, 0, 0, scale, size / 2 - cx * scale, size / 2 - cz * scale)
+    const near = (a, b, r) =>
+      Math.abs(a - cx) < span / 2 + r + 0.18 && Math.abs(b - cz) < span / 2 + r + 0.18
+    draw(g, near)
+    if (cx + span / 2 > 155 || cx - span / 2 < -181 || cz - span / 2 < -93 || cz + span / 2 > 115)
+      g.drawImage(edge, -halfWidth, -halfDepth, halfWidth * 2, halfDepth * 2)
+    g.restore()
+    tex.value.needsUpdate = true
+  }
+  return { offset, tex, focus }
+}
+
 export function terrain(scene, low) {
   const city = district(scene, low)
   const rnd = random(498)
-  const map = paint(low ? 2048 : 4096, low ? 1472 : 2944, (g, w, h) => {
-    g.scale(w / (2 * halfWidth), h / (2 * halfDepth))
-    g.translate(halfWidth, halfDepth)
+  // Draw the full map once. A much smaller, more detailed window follows
+  // the walker. Use exactly the same paths, joints, slopes and grass colors.
+  const stains = Array.from({ length: 2600 }, () => [
+    (rnd() - 0.5) * halfWidth * 2,
+    (rnd() - 0.5) * halfDepth * 2,
+    2 + rnd() * 12,
+    rnd() < 0.49 ? '#eddf872b' : '#28553333',
+  ])
+  function paintArea(g, near) {
     g.fillStyle = '#829950'
     g.fillRect(-halfWidth, -halfDepth, halfWidth * 2, halfDepth * 2)
-    for (let i = 0; i < 2600; i++) {
-      const x = (rnd() - 0.5) * halfWidth * 2,
-        z = (rnd() - 0.5) * halfDepth * 2
-      blur(g, x, z, 2 + rnd() * 12, rnd() < 0.49 ? '#eddf872b' : '#28553333')
-    }
+    for (const [x, z, r, tint] of stains) if (!near || near(x, z, r)) blur(g, x, z, r, tint)
     g.save()
     g.rotate(0.09)
     for (let i = -99; i < 166; i += 4.9) {
@@ -666,9 +891,16 @@ export function terrain(scene, low) {
       g.fillRect(i, -47, 2.45, 107)
     }
     g.restore()
-    paving(g)
-    border(g, city)
+    paving(g, false, near)
+  }
+  let edge
+  const map = paint(low ? 2048 : 4096, low ? 1472 : 2944, (g, w, h) => {
+    g.scale(w / (2 * halfWidth), h / (2 * halfDepth))
+    g.translate(halfWidth, halfDepth)
+    paintArea(g)
+    edge = border(g, city)
   })
+  const windowMap = detailMap(low, paintArea, edge)
   const noise = paint(512, 512, (g, w) => {
     const data = g.createImageData(w, w)
     // Different scales of gravel, smaller grass and leaves. Mipmapping
@@ -689,12 +921,22 @@ export function terrain(scene, low) {
   const mat = new T.MeshLambertMaterial({ map })
   mat.onBeforeCompile = (s) => {
     s.uniforms.grit = { value: noise }
+    s.uniforms.nearPaving = windowMap.tex
+    s.uniforms.patchCenter = { value: windowMap.offset }
     s.fragmentShader =
-      'uniform sampler2D grit;\n' +
+      'uniform sampler2D grit,nearPaving; uniform vec4 patchCenter;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
         vec2 metre = vMapUv * vec2(416.,288.);
+        vec2 site = (metre-vec2(208.,144.))*vec2(1.,-1.);
+        vec2 patchUV = .5+(site-patchCenter.xy)*vec2(1.,-1.)/${span}.;
+        float closeUp = 1. - smoothstep(${fadeStart}.,${fadeEnd}.,length(site-patchCenter.zw));
+        vec2 du = dFdx(patchUV), dv = dFdy(patchUV);
+        if(closeUp>0.) {
+          vec3 detail = textureGrad(nearPaving,patchUV,du,dv).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, detail,closeUp);
+        }
         vec3 speck = texture2D(grit,metre*.226).rgb;
         vec3 dirt = texture2D(grit,metre*.037).rgb;
         float lawn = smoothstep(.02,.084,diffuseColor.g - diffuseColor.r);
@@ -708,7 +950,7 @@ export function terrain(scene, low) {
   plantingBank(scene, mat)
   exposedRock(scene, low)
   ridges(scene)
-  return map.image
+  return { image: map.image, focus: windowMap.focus }
 }
 
 // Carry the exact same albedo and granular surface over the top of the

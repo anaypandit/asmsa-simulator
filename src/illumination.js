@@ -39,8 +39,10 @@ function nightMap() {
   }
   for (const [x, z, , , kind] of lamps) {
     if (kind === 'lot') fixture(x + 0.83, z - 0.1, ground(x, z) + 3.81, 12.65, 2.01)
+    else if (kind === 'planter') fixture(x, z, ground(x, z) + 1.79, 5.16, 1.087)
     else fixture(x, z, ground(x, z) + (kind ? 2.22 : 2.72), kind ? 6.84 : 9.8, kind ? 1.25 : 1.63)
   }
+  fixture(150.68, 12.083, -10.62, 16.34, 1.695)
   for (const z of [-2.35, 0, 2.35]) fixture(-0.05, z, 2.35, 8.8, 0.59)
   for (const sign of [-1, 1]) {
     fixture(-4.89, sign * 8.62, 1.28, 3.98, 1.88)
@@ -153,8 +155,9 @@ export function evening(scene, compact) {
   for (const [x, z, , , compact] of lamps) {
     const flare = new T.Sprite(luminous)
     if (compact === 'lot') flare.position.set(x + 0.83, ground(x, z) + 6.091, z - 0.1)
+    else if (compact === 'planter') flare.position.set(x, ground(x, z) + 2.261, z)
     else flare.position.set(x, ground(x, z) + (compact === 'disk' ? 3.16 : compact ? 2.634 : 4.26), z)
-    flare.scale.setScalar(compact === 'tube' ? 1.822 : compact ? 3.18 : 5.37)
+    flare.scale.setScalar(compact === 'tube' || compact === 'planter' ? 1.822 : compact ? 3.18 : 5.37)
     lights.add(flare)
   }
   const white = luminous.clone()

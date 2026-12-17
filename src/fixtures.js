@@ -47,6 +47,16 @@ export function fixtures(art) {
   })
   for (const [x, z, a, s, kind] of lamps) {
     const y = ground(x, z)
+    if (kind === 'planter') {
+      const iron = '#423f37'
+      shape('cyl', x, y + 0.224, z, 0.169, 0.573, 0.169, iron)
+      shape('cyl', x, y + 1.311, z, 0.094, 1.904, 0.094, iron)
+      shape('cyl', x, y + 2.166, z, 0.166, 0.143, 0.166, iron)
+      shape('cyl', x, y + 2.261, z, 0.324, 0.121, 0.324, '#fff0c8', 0, light)
+      shape('cyl', x, y + 2.34, z, 0.45, 0.088, 0.45, iron)
+      shape('cone', x, y + 2.442, z, 0.451, 0.139, 0.451, iron)
+      continue
+    }
     if (kind === 'disk') {
       shape('cyl', x, y + 1.61, z, 0.083, 3.37, 0.083, '#394240')
       shape('cyl', x, y + 0.071, z, 0.153, 0.205, 0.153, metal)
@@ -127,8 +137,22 @@ export function fixtures(art) {
       }
     }
   }
-  for (const [x, z] of bins) {
+  for (const [x, z, kind] of bins) {
     const y = ground(x, z)
+    if (kind === 'square') {
+      const body = '#616568'
+      shape('box', x, y + 0.029, z, 0.61, 0.091, 0.604, '#2b2c2d')
+      shape('box', x, y + 0.415, z, 0.66, 0.707, 0.66, body)
+      shape('box', x, y + 0.864, z, 0.643, 0.215, 0.526, '#222728')
+      for (const side of [-1, 1]) {
+        shape('box', x + 0.296 * side, y + 0.866, z, 0.068, 0.227, 0.66, body)
+        shape('box', x, y + 0.861, z + 0.291 * side, 0.54, 0.184, 0.067, body)
+        shape('box', x + 0.329 * side, y + 0.871, z, 0.009, 0.15, 0.43, '#232727')
+      }
+      shape('box', x, y + 0.989, z, 0.684, 0.071, 0.684, '#797e7f')
+      shape('box', x, y + 1.037, z, 0.585, 0.034, 0.582, '#747879')
+      continue
+    }
     shape('cyl', x, y + 0.48, z, 0.574, 0.94, 0.574, '#525a55')
     shape('cyl', x, y + 0.982, z, 0.607, 0.113, 0.607, '#636665')
     shape('cyl', x, y + 1.04, z, 0.39, 0.023, 0.39, '#282a26')
