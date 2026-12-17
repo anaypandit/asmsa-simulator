@@ -1,3 +1,4 @@
+import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
 import { loungeProfile, loungeHeight } from './roofs.js'
 import { switchbacks } from './terraces.js'
@@ -6,7 +7,7 @@ import { blocks, loungeSides } from './layout.js'
 import { random } from './campus.js'
 
 const pale = '#efe0bf',
-  base = '#f4c785',
+  base = '#eabe82',
   band = '#996e49',
   trim = '#c7c6b7'
 const metal = '#687372',
@@ -14,7 +15,7 @@ const metal = '#687372',
   olive = '#889574'
 export function residences(art) {
   const { wall, box, bar, face, part, shed, grade } = frame(art)
-  const { glass, simple, masonry, buffBrick, flush } = art
+  const { glass, simple, buffBrick, flush } = art
   const rnd = random(220)
   const tint = () => ['#4f7680', '#799198', '#485e62', '#526f79', '#3e5762'][Math.floor(rnd() * 5)]
 
@@ -86,91 +87,7 @@ export function residences(art) {
   }
   flush()
 
-  // Glass tower. The lower masonry podium, projecting glazed bay and
-  // clerestory have different setbacks. The final roof is a butterfly.
-  const tower = blocks.tower.x + blocks.tower.w / 2
-  box(-9.58, tower, -5.44, 5.46, 205.24, 213.27, base, buffBrick)
-  box(-9.58, tower, -5.44, 5.46, 213.27, 225.46, pale, masonry)
-  box(-8.09, -0.83, -5.04, 5.04, 225.42, 227.54, blue, glass)
-  const entry = wall('x+', tower)
-  for (const s of [-1, 1]) {
-    entry.panel(s * 3.308, 4.376, 205.5, 207.39, 0.17, '#e5d8bf')
-    entry.panel(s * 3.308, 4.381, 207.36, 207.412, 0.195, '#c4aa8b')
-  }
-  for (const y of [207.84, 208.91, 209.98, 211.05, 212.12])
-    for (const s of [-1, 1]) entry.panel(s * 3.344, 4.283, y, y + 0.046, 0.063, band)
-  // The lower opening sits in a recess between a stone water table
-  // and the pair of light bands under the projecting curtain wall.
-  for (const d of [-1, 1]) {
-    entry.panel(d * 1.296, 0.41, 206.34, 209.515, 0.231, '#dfbd87', buffBrick)
-    entry.panel(d * 1.299, 0.409, 206.34, 207.403, 0.244, '#ddceb5')
-    entry.panel(d * 1.133, 0.103, 206.39, 209.547, 0.25, '#958974')
-    entry.panel(d * 1.74, 0.098, 206.49, 207.42, 0.012, '#c3b8a3', simple, 0.176)
-    entry.panel(d * 3.891, 0.019, 206.403, 207.37, 0.019, '#c2b7a5', simple, 0.171)
-    entry.panel(d * 5.288, 0.156, 213.39, 225.41, 0.118, '#e7d6b0', masonry)
-  }
-  entry.panel(0, 2.96, 209.81, 210.61, 0.07, base, buffBrick)
-  for (let i = 0; i < 26; i++)
-    entry.panel((i - 12.5) * 0.109, 0.103, 210.39, 210.63, 0.086, i % 3 === 0 ? '#c59959' : '#d5ab72')
-  entry.panel(0, 3.039, 209.525, 209.83, 0.387, C.limestone)
-  entry.panel(0, 3.013, 210.63, 210.76, 0.262, '#e1d5be')
-  entry.letters(-3.083, 2.236, 208.442, 0.283, 'STUDENT CENTER', '#947658', 0.105)
-  entry.letters(-3.056, 2.236, 208.474, 0.283, 'STUDENT CENTER', '#fffef9', 0.124)
-  entry.door(0, 2.136, 206.4, 3.113, 0.102, '#9da5a4')
-  entry.panel(0, 2.222, 208.547, 208.705, 0.17, '#abb1b0', simple, 0.082)
-  entry.pane(0, 2.428, 210.779, 212.92, { columns: 2, sill: false, trim: C.bronze, tint: '#3d5653' })
-  entry.panel(0, 3.04, 213.18, 225.41, 0.074, '#66665d')
-  entry.panel(0, 3.41, 212.889, 213.246, 1.371, '#81796b')
-  entry.panel(0, 3.026, 212.85, 212.96, 1.134, '#dbcdb8')
-  entry.panel(-1.57, 0.15, 207.784, 208.075, 0.072, '#4d5051')
-  entry.panel(-1.57, 0.091, 207.89, 207.939, 0.084, '#a89f81')
-  entry.panel(-1.586, 0.158, 208.41, 208.65, 0.061, '#b7bfc7')
-  entry.pane(0, 2.97, 220.48, 227.4, {
-    columns: 4,
-    offset: 0.08,
-    trim: metal,
-    rails: [223.73, 224.093, 224.813, 225.447],
-    tint: '#305766',
-    frame: 0.099,
-  })
-  entry.panel(0, 3.41, 213.22, 220.46, 1.44, blue, glass)
-  entry.pane(0, 3.37, 213.38, 220.32, {
-    columns: 4,
-    offset: 1.451,
-    rails: [215.807, 216.363, 217.08, 217.83, 219.71],
-    tint: '#4a6979',
-    trim,
-    frame: 0.074,
-  })
-  for (const y of [213.27, 220.48]) {
-    entry.panel(0, 3.56, y - 0.1, y + 0.119, 1.62, metal)
-    entry.panel(0, 3.61, y + 0.061, y + 0.141, 1.77, '#b6b8b0')
-  }
-  for (const s of [-1, 1]) {
-    const edge = wall(s === 1 ? 'z+' : 'z-', s * 5.46)
-    edge.panel(-5.01, 9.26, 205.86, 207.4, 0.04, '#e6d9bf')
-    for (const y of [207.84, 208.91, 209.98, 211.05, 212.12, 221.36])
-      edge.panel(-5.02, 9.26, y, y + 0.064, 0.075, y > 214 ? '#d3bb94' : band)
-    edge.panel(-4.9, 9.01, 225.29, 225.5, 0.134, '#d3c4a2')
-    edge.panel(-4.32, 7.8, 225.51, 228.27, 0.036, blue, glass, -0.44)
-    const crown = wall(s === 1 ? 'z+' : 'z-', 5.04 * s)
-    crown.pane(-4.37, 6.86, 225.56, 228.1, { columns: 7, trim, frame: 0.084, tint: blue, sill: false })
-    const side = wall(s === 1 ? 'z+' : 'z-', 1.705 * s)
-    side.pane(0.31, 1.41, 213.37, 220.34, {
-      columns: 2,
-      rails: [215.83, 217.08, 218.07],
-      trim,
-      sill: false,
-    })
-    entry.panel(s * 1.68, 0.156, 213.15, 220.58, 0.202, '#d6d8cf', simple, 1.522)
-    entry.panel(s * 3.39, 3.76, 221.14, 221.23, 0.101, '#cebc9a')
-    entry.panel(s * 3.41, 3.92, 225.36, 225.49, 0.118, '#e7dbbf')
-    // Sloping soffit and exposed roof ribs visible under the two eaves.
-    for (let x = -7.6; x < 0; x += 1.11) bar([x, 0, 227.34], [x, s * 5.99, 228.21], 0.112, '#805738')
-    bar([-0.69, 0, 227.31], [-0.69, s * 5.92, 228.18], 0.136, C.bronze)
-    for (let i = 0; i < 3; i++)
-      entry.panel(s * (1.78 + i * 1.52), 0.086, 225.43, 227.51 + 0.15 * i, 0.144, C.aluminum, simple, -0.35)
-  }
+  studentTower(art, { pale, base, band })
   flush()
 
   switchbacks(frame(art))

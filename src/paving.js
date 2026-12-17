@@ -1,3 +1,8 @@
+import { pineLine, pinePavement, pineRow, pineApron, pineStripes } from './pine-street.js'
+import { cabAxis as administrationAxis } from './layout.js'
+import { stairApron } from './grounds.js'
+import { bedEdge } from './office-stair.js'
+import { forestFloor } from './brush.js'
 import { shopAprons, shopHardstand } from './shops.js'
 import {
   upperLot,
@@ -42,6 +47,7 @@ import {
   tables,
   paths,
   roads,
+  widths,
   crossings,
   lots,
   buildings,
@@ -118,6 +124,19 @@ function joints(g, joints, near) {
 // Stroke consecutive portions at the widths shared with the route grid.
 function roadStripe(g, index, color, extra = 0, first = 0) {
   const line = roads[index]
+  if (index === 0) {
+    // Pine widens on one side of the double yellow line. Follow the two
+    // measured edges, including the sharpest bend below Administration.
+    stroke(g, line.slice(0, line.indexOf(pineLine[0]) + 1), color, widths[0] + extra)
+    stroke(g, line.slice(line.indexOf(pineLine.at(-1))), color, widths[0] + extra)
+    area(g, pinePavement, color)
+    if (extra > 0) {
+      g.lineWidth = extra
+      g.strokeStyle = color
+      g.stroke()
+    }
+    return
+  }
   let start = first
   for (let end = first + 1; end < line.length; end++) {
     const w = roadWidth(index, end)
@@ -482,6 +501,7 @@ export function paving(g, diagram = false, near = () => true) {
       g.restore()
     }
   }
+  area(g, stairApron, concrete)
   for (const line of [...medianIslands, ...entryBeds]) {
     area(g, line, diagram ? '#ede6d5' : entryBeds.includes(line) ? '#d7ceba' : '#bcb6af')
     g.strokeStyle = stone
@@ -555,6 +575,24 @@ export function paving(g, diagram = false, near = () => true) {
   // Reconnect side streets over the curb stripes.
   for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
   for (const i of roads.keys()) roadStripe(g, i, asphalt)
+  // Shaded pull-in parking directly off the uphill lane.
+  area(g, pineApron, diagram ? '#cdd1c2' : '#575757')
+  if (!diagram) {
+    if (near(-36, 46, 40)) {
+      g.save()
+      g.clip()
+      for (const stripe of pineStripes) plot(g, ...stripe, '#d5d3bfa8')
+      stroke(g, pineRow, '#473e35', 0.426)
+      const litter = random(5581)
+      for (let j = 0; j < 2009; j++) {
+        const x = litter() * 49 - 59
+        const z = 42.17 + Math.max(0, x + 40) * 0.115 + litter() ** 2 * 5.45
+        const size = 0.012 + 0.039 * litter()
+        if (near(x, z, size)) circle(g, x, z, size, j % 2 ? '#b5a07680' : '#46302080')
+      }
+      g.restore()
+    }
+  }
   area(g, channel, asphalt)
   area(g, farStreet, asphalt)
   if (!diagram) {
@@ -581,6 +619,18 @@ export function paving(g, diagram = false, near = () => true) {
       0.202,
     )
   }
+  if (!diagram) {
+    const slot = [
+      [12.749, -5.948],
+      [15.552, -5.957],
+      [16.278, -4.77],
+      [16.594, 0.64],
+      [16.69, 3.177],
+    ].map((p) => world(administrationAxis, ...p))
+    stroke(g, slot, '#665f59', 0.119)
+    stroke(g, slot, '#3f4040', 0.083)
+  }
+  area(g, bedEdge, diagram ? '#b1ae9d' : '#68615c')
   area(g, gutter, asphalt)
   // Fill the short concrete returns outside the painted crossings.
   area(
@@ -826,7 +876,9 @@ export function paving(g, diagram = false, near = () => true) {
         cz = crown?.cz ?? z
       if (near(cx, cz, r * 1.29)) blur(g, cx, cz, r * 1.29, '#142619a6')
       if (!near(x, z, 0.928) || lotClearing(x, z)) continue
-      circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
+      // The isolated ornamental trees have mulch rings. The woodland
+      // floor is continuous across the roots on the steep banks.
+      if (crown) circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
       blur(g, x, z, 0.92, '#362827de')
     }
     for (const { x, z, w, d, a } of buildings) {
@@ -887,8 +939,17 @@ export function terrain(scene, low) {
     rnd() < 0.49 ? '#eddf872b' : '#28553333',
   ])
   function paintArea(g, near) {
-    g.fillStyle = '#829950'
+    g.fillStyle = '#728a43'
     g.fillRect(hillLeft, -halfDepth, halfWidth - hillLeft, halfDepth * 2)
+    // A deeper green in the well-established turf below the Student
+    // Center. Draw under all the paths, wall outlines and worn patches.
+    if (!near || near(18, 0, 38)) {
+      const lawn = g.createRadialGradient(18, 0, 15, 18, 0, 38)
+      lawn.addColorStop(0, '#485f2b')
+      lawn.addColorStop(1, '#52682500')
+      circle(g, 18, 0, 38, lawn)
+    }
+    if (!near || near(-13, 66, 58)) forestFloor(g, near)
     if (!near || near(-310, 0, 112)) clearingTints(g)
     for (const [x, z, r, tint] of stains) if (!near || near(x, z, r)) blur(g, x, z, r, tint)
     g.save()

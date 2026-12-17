@@ -24,7 +24,8 @@ export function glazing(env, closed = false) {
                   mix(scale3.x,scale3.z,side),scale3.y);
     paneSeed=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.312,41.39,27.74)))*7762.33);
     #else
-    exteriorPoint=position;paneNormal=normal;paneSeed=.5;aperture=vec4(0.,0.,1.,1.);
+    exteriorPoint=position;paneNormal=normal;paneSeed=.37;
+    aperture=vec4(position.z*.116,(position.y-20.96)*.326,8.62,3.067);
     #endif`,
       )
     s.fragmentShader =
@@ -116,6 +117,58 @@ export function glazing(env, closed = false) {
       float power=mix(.065,1.23,atNight);
       vec3 transmit=daylight*mix(.64,.38,atNight)+glow*power;
       vec3 baseGlass=mix(transmit,outside,reflectivity*(1.-.36*atNight))+.007;
+      // The broad office panes in the December photographs are very
+      // bright above the sill. Generic screens, furniture silhouettes and
+      // suspended luminaires suggest depth through the glazing. They are
+      // procedural light masks, independent of any real interior layout.
+      if (office>.5) {
+        vec2 nearPlane=at+dir*1.083;
+        vec2 rear=at+dir*3.222;
+        float cell=nearPlane.x*(.389+.067*paneSeed)+paneSeed;
+        float cellNoise=fract(sin(floor(cell)*72.445+paneSeed*9.59)*124.64);
+        float u=abs(fract(cell)-.5);
+        float v=nearPlane.y;
+        float aa=clamp(fwidth(v)+fwidth(u),.012,.128);
+        float desk=(1.-smoothstep(.28,.28+aa,u))*(1.-smoothstep(.054,.054+aa,abs(v-.679)));
+        float support=(1.-smoothstep(.015,.015+aa,abs(u-.218)))*(1.-smoothstep(.645,.645+aa,v));
+        float bandHeight=.784+cellNoise*.368;
+        float panel=(1.-smoothstep(.061,.076+aa,u))*(1.-smoothstep(.091,.091+aa,abs(v-bandHeight)));
+        float post=(1.-smoothstep(.016,.016+aa,u))*(1.-smoothstep(.19,.19+aa,abs(v-.843)));
+        float shadow=max(max(panel,post)*step(.59,cellNoise),max(desk,support));
+        float wash=1.-.729*shadow*large*step(.292,cellNoise);
+        float shutter=step(.79,paneSeed)*smoothstep(.6,.78,at.y/span);
+        float bar=abs(fract(rear.x*.281+paneSeed)-.5);
+        float dividerTone=mix(.27,1.,smoothstep(.02,.052+aa,bar));
+        float glassy=.128+.533*smoothstep(-.25,.45,rear.y)+.279*sin(rear.x*2.38)*cos(rear.y*.5);
+        float backWall=glassy*dividerTone*(.716+.285*on);
+        float white=mix(backWall,.734+.067*cos(x*9.),ceiling)+fixture*1.86;
+        white=mix(white,.392+.033*cos(at.y*56.),shutter);
+        vec3 hall=mix(vec3(.956,.782,.506),vec3(1.,1.,.938),.339+.24*ceiling);
+        float backlit=atNight*atNight;
+        vec3 lamplit=hall*(white*wash+.086)*mix(1.723,1.365,large);
+        vec3 sheen=outside*mix(vec3(.27,.36,.384),vec3(.94),backlit);
+        vec3 dimLight=daylight*.196+.094*hall*backWall*wash;
+        vec3 window=mix(dimLight,lamplit,backlit);
+        float front=mix(.531,.201,backlit)+.353*fresnel;
+        baseGlass=mix(window,sheen,front)+vec3(.006);
+      }
+      // Smoked daylight glass in the Student Center tower. The recessed
+      // doors and single deep transom are in shade below the extended bay.
+      // Narrow spandrels line up with the rails on the projecting glass.
+      if (tower>.5) {
+        float h=exteriorPoint.y;
+        float door=1.-step(7.,h);
+        float bay=step(7.,h)*step(h,14.6);
+        float shade=mix(.54,.256,door);
+        float strip=abs(h-10.669);
+        float backing=1.-smoothstep(.22,.32,strip);
+        vec3 indoor=glow*mix(.044,1.088,atNight)+.086*daylight;
+        vec3 tint=mix(vec3(.52,.631,.677),vec3(.416,.46,.414),door);
+        float sheen=min(.93,.39+fresnel*.39+.121*sky-.177*atNight);
+        vec3 interior=mix(indoor, vec3(.024,.033,.041),backing*bay*.65);
+        vec3 surface=mix(interior, outside*tint, sheen*shade*1.41);
+        baseGlass=surface+.0033;
+      }
       // Upper court. The end bays have three visible floors, while the
       // high wall at the foot of the lawn glows through horizontal slats.
       // Generic light wells suggest depth without a view into any room.

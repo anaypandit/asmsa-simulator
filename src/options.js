@@ -2,7 +2,7 @@
 // A visitor can opt into remembering a short allowlist on this browser.
 const storageKey = 'asmsa-simulator.play.v1'
 const bools = ['eye', 'hints', 'walkers', 'cap', 'walk', 'reduced']
-const lighting = ['Day', 'Sunset', 'Dusk', 'Night', 'Local']
+export const lighting = ['Day', 'Sunset', 'Dusk', 'Night', 'Local', 'Cloudy']
 
 export const walkSpeed = 1.45
 export function travelSpeed(walking, sprinting, stick, following) {

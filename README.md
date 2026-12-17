@@ -10,7 +10,7 @@ To play offline, [download the standalone simulator](https://github.com/anaypand
 
 ## Explore
 
-Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from twelve destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, dusk, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
+Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from twelve destinations. Press **C** to stand at eye level. The light button cycles through day, sunset, dusk, night, Hot Springs time and cloudy skies. **Hot Springs time** estimates the sun’s position using the date, time and campus location. The clock tower shows Central Time as you walk.
 
 [Visit the greenhouse](https://anaypandit.github.io/asmsa-simulator/#visit/greenhouse) at its 2025 location just beyond the Student Center parking lot. Follow the gravel drive uphill to the [clearing](https://anaypandit.github.io/asmsa-simulator/#pin/-335/-11) or choose **Fit campus** on the map to see its full extent. The [New Charter Field concept](https://anaypandit.github.io/asmsa-simulator/#changes/field) shows how the school planned to use this ground.
 
@@ -34,7 +34,7 @@ In [Measure](https://anaypandit.github.io/asmsa-simulator/#measure) pick two col
 
 ### Compare a view with a photograph
 
-Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)** or press **P**. Eight camera angles match public photographs. Compare the [upper campus panorama](https://anaypandit.github.io/asmsa-simulator/#view/panorama) with ASMSA’s 2024 view or walk the [residence court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court). Select **Original photo** to open the source in a new tab. Change the light, zoom in, or step into the scene. The [alignment notes](docs/VIEWPOINTS.md) explain the reference dates and how closely the cameras match.
+Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)** or press **P**. Eight camera angles match public photographs. Compare the [upper campus panorama](https://anaypandit.github.io/asmsa-simulator/#view/panorama) with ASMSA’s 2024 view or walk the [residence court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court). Four views start with the sun and clock set to the photograph’s timestamp. Select **Original photo** to open the source in a new tab. Change the light, zoom in, or step into the scene. The [alignment notes](docs/VIEWPOINTS.md) explain the reference dates and how closely the cameras match.
 
 [![The modeled Student Center from the position of a September 2025 photograph](docs/viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
@@ -70,6 +70,8 @@ The default jog travels at about 3.85 metres per second. Press **Z** or set **Pa
 While exploring in 3D, double-click or double-tap nearby open ground to walk to the gold ring. The camera keeps looking in the same direction. Double-click a campus building to select its landmark on the map. A close tap beside a trunk or wall can move a short distance to a clear spot. Dragging, pinching, looking with a captured mouse and taking the guided tour disable this shortcut.
 
 On the [campus map](https://anaypandit.github.io/asmsa-simulator/#map), choose a landmark or drop a pin on open ground. **Show route** draws a gold trail and gives an approximate walking distance. **Auto-walk** follows the trail. Drag to look around or walk manually to take control. **Teleport** jumps directly to the destination. **Copy link** gives you a URL to that spot. Try the [garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden), [upper court](https://anaypandit.github.io/asmsa-simulator/#visit/residence-court) or [CIC](https://anaypandit.github.io/asmsa-simulator/#visit/cic).
+
+From the [Administration landing](https://anaypandit.github.io/asmsa-simulator/#pin/31.05/24.91), look across the lawn to the auditorium. Walk down the two flights of stairs, or visit the [Pine Street sidewalk](https://anaypandit.github.io/asmsa-simulator/#pin/-31/58.52) and the [stone building beside the parking strip](https://anaypandit.github.io/asmsa-simulator/#pin/-47.41/45.762).
 
 For the uphill end of campus, start at the [far end of the upper lot](https://anaypandit.github.io/asmsa-simulator/#pin/-199/-10), follow Alumni Lane down toward the residence court or turn toward the [two existing shops](https://anaypandit.github.io/asmsa-simulator/#pin/-170/10.6). The [new shop project](https://anaypandit.github.io/asmsa-simulator/#changes/woodshop) appears separately in Campus changes.
 

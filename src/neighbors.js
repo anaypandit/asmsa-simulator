@@ -1,3 +1,4 @@
+import { stoneBuilding, stoneRoof, pineStone } from './pine-stone.js'
 import { glasshouse } from './glasshouse.js'
 import { greenhouse, shelter } from './upland.js'
 import { upperShops, shopFootprints } from './shops.js'
@@ -33,6 +34,7 @@ const units = [
 ]
 export const contextFootprints = [
   ...shopFootprints,
+  stoneBuilding,
   greenhouse,
   shelter,
   ...units.map(([a, u, v, w, z, t]) => volume(a, 'context', u, v, w, z, t - 6, t)),
@@ -41,6 +43,7 @@ export const contextFootprints = [
 // Aerial views can also pass above the taller church gables and towers.
 export const contextRoofs = [
   ...contextFootprints,
+  stoneRoof,
   volume(parishAxis, 'context', -10.427, -9.808, -7.174, -1.806, 202.08, 205.509),
   volume(house, 'context', -8.13, 8.34, -6.68, 6.85, 211.78, 213.85),
   volume(hall, 'context', -10.337, 6.969, -7.442, 20.12, 198.9, 204.008),
@@ -113,6 +116,7 @@ export function neighbors(art) {
   parishHall(art)
   saintMary(art, gable)
   upperShops(art)
+  pineStone(art)
   flush()
   glasshouse(art)
   const f = frame(art, house)

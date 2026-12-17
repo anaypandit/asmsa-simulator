@@ -1,4 +1,5 @@
 import { previews } from './preview-data.js'
+import { localTime } from './sun.js'
 import { nextLight } from './daylight.js'
 import { viewpoints } from './viewpoints.js'
 import { viewpointLink } from './links.js'
@@ -52,9 +53,17 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
   }
   function exposure(value) {
     state.photoLight = value
-    $('photoLight').innerHTML = icon(value) + '<span>' + value + '</span>'
-    $('photoLight').setAttribute('aria-label', 'Lighting is ' + value + '. Change photo view lighting.')
-    $('photoLight').title = 'Cycle lighting · ' + value
+    const photo = value === 'Photo'
+    const label = photo ? localTime(new Date(shot.captured)).label : value
+    const description = photo ? 'Estimated light at photo time, ' + label : 'Lighting is ' + label
+    $('photoLight').innerHTML = icon(photo ? 'Local' : value) + '<span>' + label + '</span>'
+    $('photoLight').setAttribute('aria-label', description + '. Change photo view lighting.')
+    $('photoLight').title = description + ' · Cycle lighting'
+    $('photoMode').textContent = prefs.flat
+      ? 'Viewpoint on map'
+      : photo
+        ? '3D · ' + label + ' CT'
+        : '3D reconstruction'
   }
   function resetCopy() {
     clearTimeout(copied)
@@ -87,7 +96,6 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
       String(ordinal).padStart(2, '0') + ' / ' + String(viewpoints.length).padStart(2, '0')
     thumbs.forEach((el, i) => el.setAttribute('aria-pressed', i === ordinal - 1))
     $('photoName').textContent = shot.title
-    $('photoMode').textContent = prefs.flat ? 'Viewpoint on map' : '3D reconstruction'
     $('photoDescription').textContent = shot.text
     $('photoCredit').textContent = shot.credit + ' · ' + shot.date
     $('photoSource').href = shot.url
@@ -118,7 +126,8 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
   $('photoBack').onclick = leave
   $('photoPrev').onclick = () => step(-1)
   $('photoNext').onclick = () => step(1)
-  $('photoLight').onclick = () => exposure(nextLight(state.photoLight, false))
+  $('photoLight').onclick = () =>
+    exposure(shot.captured && state.photoLight === 'Cloudy' ? 'Photo' : nextLight(state.photoLight, false))
   $('photoWalk').onclick = () => {
     const [x, , z, yaw, el] = shot.pose
     const site = sites[shot.site]

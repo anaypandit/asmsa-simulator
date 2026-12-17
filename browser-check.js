@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { sites } from './src/campus.js'
 import { destinationLink, viewpointLink, measurementLink, sampleSpan } from './src/links.js'
 import { viewpoints } from './src/viewpoints.js'
+import { localTime } from './src/sun.js'
 
 const url = new URL('ASMSA-Simulator.html', import.meta.url).href
 const errors = []
@@ -341,6 +342,8 @@ try {
   await page.waitForSelector('#photoFrame')
   for (const shot of viewpoints) {
     assert.equal(await page.textContent('#photoName'), shot.title)
+    const label = shot.light === 'Photo' ? localTime(new Date(shot.captured)).label : shot.light
+    assert.equal(await page.textContent('#photoLight'), label)
     assert.equal(await page.getAttribute('#photoSource', 'href'), shot.url)
     const rect = await page.locator('#world').boundingBox()
     assert.ok(Math.abs(rect.width / rect.height - shot.lens[0] / shot.lens[1]) < 0.002)
@@ -377,7 +380,7 @@ try {
   await page.click('#airLight')
   await page.click('#shareAir')
   const angle = await page.evaluate(() => window.testLink)
-  assert.match(angle, /#orbit\/wellness\/.+~Day~outline~off$/)
+  assert.match(angle, /#orbit\/wellness\/.+~Cloudy~outline~off$/)
   await page.click('#compare')
   await page.focus('#divider')
   await page.keyboard.press('ArrowRight')

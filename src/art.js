@@ -1,4 +1,4 @@
-import { fieldstoneTexture } from './fieldstone.js'
+import { fieldstoneTexture, rubbleTexture } from './fieldstone.js'
 import { glazing } from './glass.js'
 import { reflectionMap } from './reflections.js'
 import * as T from 'three'
@@ -76,6 +76,8 @@ export function makeArt(scene, baking = false) {
   buffBrick.onBeforeCompile = masonry.onBeforeCompile
   const fieldstone = new T.MeshLambertMaterial({ map: fieldstoneTexture() })
   fieldstone.onBeforeCompile = masonry.onBeforeCompile
+  const rubble = new T.MeshLambertMaterial({ map: rubbleTexture() })
+  rubble.onBeforeCompile = masonry.onBeforeCompile
   // Horizontal metal flutes. Suppress bands narrower than a pixel
   // instead of letting the corrugation flicker on distant walls.
   const wave = new T.MeshLambertMaterial()
@@ -180,6 +182,12 @@ export function makeArt(scene, baking = false) {
         material.onBeforeCompile = mat.onBeforeCompile
         material.side = T.DoubleSide
         material.vertexColors = true
+        // Sloping glass panels use a double-sided mesh. Share the
+        // changing sky and light settings with the rectangular glazing.
+        if (mat === glass || mat === darkGlass) {
+          material.emissive = mat.emissive
+          Object.defineProperty(material, 'emissiveIntensity', { get: () => mat.emissiveIntensity })
+        }
         materials.set(mat.id, material)
       }
       const mesh = new T.Mesh(geometry, materials.get(mat.id))
@@ -219,6 +227,7 @@ export function makeArt(scene, baking = false) {
     masonry,
     buffBrick,
     fieldstone,
+    rubble,
     sign,
     wave,
   }

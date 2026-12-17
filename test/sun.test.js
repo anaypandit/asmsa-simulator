@@ -71,10 +71,11 @@ test('Lighting controls include dusk, with live time available outside the fixed
     ['Sunset', 'Dusk'],
     ['Dusk', 'Night'],
     ['Night', 'Local'],
-    ['Local', 'Day'],
+    ['Local', 'Cloudy'],
+    ['Cloudy', 'Day'],
   ]) {
     assert.equal(nextLight(a), b)
     if (a !== 'Local') assert.equal(daylight(a).name, a)
-    assert.equal(nextLight(a, false), b === 'Local' ? 'Day' : b)
+    assert.equal(nextLight(a, false), b === 'Local' ? 'Cloudy' : b)
   }
 })

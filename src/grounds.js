@@ -1,3 +1,4 @@
+import { pineBankWalk, pineLine, pineRoadEdge, officeCrossing } from './pine-street.js'
 import { crossover, pineLadder, avenueCurb, walkEdge, channelReturn } from './junction.js'
 import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
@@ -33,19 +34,7 @@ export const roads = [
     [-109, 61.48],
     [-96, 59.94],
     [-87.62, 58.55],
-    [-80.02, 56.53],
-    [-70, 53.12],
-    [-47, 52.42],
-    [-31, 52.8],
-    [-12, 54.4],
-    [4, 55.7],
-    [17, 57.55],
-    [24, 58.4],
-    [28.8, 58.25],
-    [34, 57.45],
-    [39, 56.22],
-    [46, 53.312],
-    [55, 49.025],
+    ...pineLine,
     [83, 35.421],
     [112, 21.424],
     [145.63, 5.305],
@@ -171,7 +160,7 @@ export function northLimit(x) {
 }
 // [centre x,z, yaw, span, width along road, optional count, bar width, painted span and side stripe]
 export const crossings = [
-  [-5.37, 54.96, -0.073, 10.37, 2.55],
+  officeCrossing,
   [52.15, 56.58, -1.137, 8.03, 2.4],
   [147.106, 14.287, 1.7888, 13.32, 1.975, 9, 0.342, 10.952],
   pineLadder,
@@ -404,21 +393,7 @@ export const paths = [
     [-3.393, 47.791],
     [-5.37, 48.78],
   ]),
-  // Pine Street sidewalk on the downhill side of the hill.
-  track(1.84, [
-    [-73.8, 58.8],
-    [-41.9, 58.23],
-    [-26, 58.9],
-    [-5.78, 60.66],
-    [5.2, 61.79],
-    [17.42, 63.13],
-    [24.1, 64.03],
-    [29, 64.1],
-    [34.4, 63.48],
-    [39.45, 62.1],
-    [43.76, 60.64],
-    [48.49, 58.3],
-  ]),
+  pineBankWalk,
   track(2.08, [
     [-5.37, 48.78],
     [-2.51, 47.52],
@@ -428,7 +403,7 @@ export const paths = [
     [0.2, 27.8],
   ]),
   track(1.75, [
-    [48.49, 58.3],
+    pineBankWalk.at(-1),
     [55.8, 54.88],
     [59.93, 53.45],
     [65.49, 50.96],
@@ -729,6 +704,27 @@ const shoulders = (side) =>
     return [x - Math.sin(t) * r, z + Math.cos(t) * r]
   })
 export const cedarLines = [shoulders(-1), shoulders(1)]
+// Paving wraps around the stair bed and joins the asphalt drive.
+// The dark linear feature near u = 16.5 is treated as a paving seam.
+export const stairApron = [
+  [10.903, -5.12],
+  [11.429, -7.478],
+  [12.644, -8.82],
+  [14.239, -8.216],
+  [17.974, -6.043],
+  [19.962, -1.035],
+  [20.375, 0.377],
+  [22.13, 1.824],
+  [21.715, 2.859],
+  [19.54, 3.132],
+  [18.194, 3.168],
+  [16.47, 3.257],
+  [15.181, 3.695],
+  [14.32, 4.52],
+  [13.176, 4.58],
+  [12.209, 4.017],
+  [12.298, -4.798],
+].map((p) => world(cabAxis, ...p))
 export const hardscape = [
   [
     [-17.75, 3.6],
@@ -804,7 +800,11 @@ export const hardscape = [
     [10.47, 49.583],
     [10.07, 52.06],
     [4.35, 51.221],
-    [-3.45, 50.756],
+    [-3.45, 51.587],
+    [-7.963, 51.177],
+    [-9.191, 49.951],
+    [-9.085, 46.651],
+    [-7.55, 45.768],
   ],
   [
     [91.3, 64.55],
@@ -1426,6 +1426,7 @@ export function roadWidth(i, end) {
   return 5.426
 }
 export function roadDistance(x, z, i) {
+  if (i === 0 && x >= pineLine[0][0] && x <= pineLine.at(-1)[0]) return pineRoadEdge(x, z)
   const l = roads[i]
   let best = Infinity
   for (let j = 1; j < l.length; j++) {

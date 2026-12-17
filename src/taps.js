@@ -1,3 +1,4 @@
+import { officeDeck } from './office-stair.js'
 import { blocked } from './campus.js'
 import { clear } from './route.js'
 
@@ -31,19 +32,25 @@ export function sceneTaps() {
   return { reset, release }
 }
 
+// Allow a standing point between the administration stair rails. The
+// centre of that landing is slightly less than 80 cm from each side.
+export function roomForPin(x, z) {
+  return !blocked(x, z, officeDeck(x, z) === null ? 0.8 : 0.508)
+}
+
 // Keep a shared destination clear of the camera and props. On a small
 // screen a few pixels may put a valid ground hit just inside a trunk's
 // extra margin. Try nearby points without crossing a solid or a ledge.
 export function walkSpot(hit, player) {
   if (!hit || hit.site || blocked(hit.x, hit.z, 0.4)) return null
-  if (!blocked(hit.x, hit.z, 0.8)) return hit
+  if (roomForPin(hit.x, hit.z)) return hit
   const away = Math.atan2(player.z - hit.z, player.x - hit.x)
   for (const r of [0.205, 0.414, 0.638]) {
     for (let i = 0; i < 12; i++) {
       const a = away + ((i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI) / 6
       const x = hit.x + r * Math.cos(a),
         z = hit.z + r * Math.sin(a)
-      if (!blocked(x, z, 0.8) && clear(hit, { x, z }, 0.4)) return { x, z }
+      if (roomForPin(x, z) && clear(hit, { x, z }, 0.4)) return { x, z }
     }
   }
   return null

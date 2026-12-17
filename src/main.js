@@ -1,4 +1,4 @@
-import { sceneTaps, walkSpot } from './taps.js'
+import { sceneTaps, walkSpot, roomForPin } from './taps.js'
 import { preferences, travelSpeed } from './options.js'
 import { setupSettings } from './settings.js'
 import { mouseLook } from './mouse.js'
@@ -14,7 +14,7 @@ import { localTime } from './sun.js'
 import { createAerial } from './aerial.js'
 import { arrivalHeading } from './camera.js'
 import { siteAt } from './orbit.js'
-import { home, sites, move, clamp, dist, PI, blocked } from './campus.js'
+import { home, sites, move, clamp, dist, PI } from './campus.js'
 import { navigatorTo } from './route.js'
 import { createView, tours } from './view.js'
 import { newStride, advanceStride } from './stride.js'
@@ -429,7 +429,7 @@ const atlas = campusAtlas(
   },
 )
 function pinAt(x, z) {
-  if (blocked(x, z, 0.8)) return null
+  if (!roomForPin(x, z)) return null
   const area = pinView(x, z)
   const pin = {
     pitch: area.pitch,

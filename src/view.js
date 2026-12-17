@@ -55,20 +55,35 @@ export function createView(canvas, opts, prepare = null) {
       upper: { value: new T.Color() },
       lower: { value: new T.Color() },
       dir: { value: sun.position.clone() },
+      deck: { value: 0 },
       moon: { value: 0 },
       solar: { value: 1 },
     },
     vertexShader:
       'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 lower,upper,dir,cloudTint;uniform sampler2D cloudMap;uniform float clock,moon,solar;varying vec3 v;
+    fragmentShader: `uniform vec3 lower,upper,dir,cloudTint;uniform sampler2D cloudMap;uniform float clock,moon,solar,deck;varying vec3 v;
   void main(){
    vec3 p=normalize(v);
    float s=max(0.,dot(p,normalize(dir)));
    vec3 col=mix(lower,upper,pow(clamp(p.y*1.6,0.,1.),.58));
-   vec2 uv=p.xz/(max(.02,p.y)+.03)*vec2(.132,.107)+vec2(.00085*clock,0.);
-   float noise=texture2D(cloudMap,uv).r;
-   float dense=smoothstep(.59,.82,noise)*smoothstep(.045,.21,p.y);
-   col=mix(col,cloudTint*(.82+noise*.21),dense*.88);
+   // Two drifting layers with different apparent altitudes. Blend into
+   // the horizon before projective stretching becomes distracting.
+   vec2 drift=vec2(.00061,.00019)*clock;
+   vec2 uv=p.xz/(max(.02,p.y)+.061)*vec2(.155,.132)+drift;
+   vec2 turn=mat2(.77,.638,-.638,.77)*uv;
+   float large=texture2D(cloudMap,uv).r;
+   float mid=texture2D(cloudMap,turn*2.936-drift*.711).r;
+   float fine=texture2D(cloudMap,uv*9.834+mid*.076).r;
+   float thread=texture2D(cloudMap,turn*21.4+fine*.12).r;
+   float n=large*.53+mid*.286+fine*.132+thread*.052;
+   float horizon=smoothstep(.022,.167,p.y);
+   float density=smoothstep(.545-.215*deck,.742-.172*deck,n)*horizon;
+   float sheen=smoothstep(.28,.93,s);
+   float high=smoothstep(.47,.807,mid*.54+fine*.3+thread*.16);
+   col=mix(col,cloudTint,(.112+.241*deck)*high*horizon);
+   vec3 shade=cloudTint*(.979-.203*deck-(.209+.126*deck)*smoothstep(.54,.827,n)
+                      +.103*(fine-.47)+.049*thread+.128*sheen);
+   col=mix(col,shade,density*.925);
    vec3 sunlight=vec3(1.,.81,.56)*(.46*pow(s,9.)+2.*pow(s,370.)+smoothstep(.99945,.9996,s));
    vec3 moonlight=vec3(.79,.88,1.)*(.05*pow(s,28.)+.19*pow(s,530.)+.84*smoothstep(.99971,.9998,s));
    col+=sunlight*solar+moonlight*moon;
@@ -171,6 +186,7 @@ export function createView(canvas, opts, prepare = null) {
   function lighting(now = new Date(), setting = opts.light) {
     profile = setting
     const env = daylight(setting, now)
+    tickClock(now, env.glow)
     currentLight = env.name
     const [up, down, direct, hemi, bounce, cloud, bulb, lit] = env.colors
     const sky = skyMat.uniforms
@@ -178,6 +194,7 @@ export function createView(canvas, opts, prepare = null) {
     sky.lower.value.copy(down)
     sky.dir.value.copy(env.direction)
     sky.cloudTint.value.copy(cloud)
+    sky.deck.value = setting === 'Cloudy' ? 1 : 0
     sky.moon.value = env.stars
     sky.solar.value = env.sun
     fogDensity = env.fog
@@ -215,13 +232,15 @@ export function createView(canvas, opts, prepare = null) {
   const target = new T.Vector3(),
     aim = new T.Vector3()
   function render(state, dt, time) {
-    const minute = Math.floor(Date.now() / 60000)
     const shot = state.mode === 'photo' ? state.photo : null
+    const photoTime = shot && state.photoLight === 'Photo'
     const light = shot ? state.photoLight : state.mode === 'aerial' ? state.airLight : opts.light
+    const instant = photoTime ? Date.parse(shot.captured) : Date.now()
+    const minute = Math.floor(instant / 60000)
     if (clockMinute !== minute || light !== profile) {
-      const now = new Date()
-      tickClock(now)
-      if (light !== profile || light === 'Local') lighting(now, light)
+      const now = new Date(instant)
+      if (light !== profile || light === 'Local' || photoTime) lighting(now, light)
+      else tickClock(now)
       clockMinute = minute
     }
     if (!shot && camera.view?.enabled) {

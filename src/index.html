@@ -93,7 +93,7 @@
 <section id="game" aria-label="Campus walk" hidden>
  <button id="mini" aria-label="Open campus map (M)"><canvas id="radar" width="384" height="384"></canvas><span data-icon="expand"></span><b class="flatOpen"><i data-icon="map"></i>Map</b></button>
  <div id="area" aria-live="polite"></div>
- <button id="light" class="glass" title="Change time of day"></button>
+ <button id="light" class="glass" title="Change lighting"></button>
  <div id="guidance" hidden><span id="direction" aria-hidden="true">↑</span><span id="distance"></span></div>
  <div id="progress" class="visuallyHidden" role="status"></div>
  <div id="trip" hidden><button id="follow" class="gold">Auto-walk</button><button id="stop" class="glass">End route</button></div>
@@ -199,7 +199,7 @@
  </div>
  <div id="playOptions" role="tabpanel" aria-labelledby="playTab" tabindex="0">
   <div class="prefLine">
-   <label for="lighting">Time of day</label><select id="lighting"><option>Day</option><option>Sunset</option><option>Dusk</option><option>Night</option><option value="Local">Hot Springs time</option></select>
+   <label for="lighting">Lighting</label><select id="lighting"><option>Day</option><option>Sunset</option><option>Dusk</option><option>Night</option><option value="Local">Hot Springs time</option><option>Cloudy</option></select>
   </div>
   <div class="prefLine">
    <label for="pace">Pace <kbd>Z</kbd></label><select id="pace"><option value="walk">Walk</option><option value="jog">Jog</option></select>
@@ -267,7 +267,7 @@
   <h3>Arkansas School for Mathematics, Sciences, and the Arts</h3>
   <p>This unofficial simulator shows the campus exteriors in Hot Springs, Arkansas. The lighting, characters and sounds are simulated. For a visit, use <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA’s directions</a>.</p>
   <p>The model uses a March 2025 laser scan. Open <b>Campus changes</b> in aerial view for recent developments. The former hospital and bridge are historical scenery. The Wellness Center appears only as a design preview.</p>
-  <p><b>Hot Springs time</b> estimates sunlight by time and season. The clock tower follows Central Time in every lighting mode.</p>
+  <p><b>Hot Springs time</b> estimates sunlight by time and season. The clock tower shows the current Central Time. In four Photo views, the time button lets you switch back to the original photo’s timestamp for the clock and sun.</p>
   <details id="rangeNotes" hidden><summary>Shared lidar measurement</summary><p id="rangeText"></p></details>
   <details><summary>Campus changes · December 2026</summary><div id="projectNotes"></div></details>
   <details><summary>Survey and map sources</summary>

@@ -1,3 +1,5 @@
+import { pineEdges } from './pine-stone.js'
+import { pineLine } from './pine-street.js'
 import { cedarParking } from './cedar-edges.js'
 import { pineTerrace } from './cut-faces.js'
 import { upperCurbs, studentCurbs } from './parking.js'
@@ -21,6 +23,7 @@ export function streetEdges(art) {
   const { beam, poly, masonry } = art
   const stone = roughStone()
   connector(art, stone)
+  pineEdges(art)
   upperFixtures(art)
   pineTerrace(art)
   cedarParking(art, stone)
@@ -214,6 +217,7 @@ export function streetEdges(art) {
   for (let i = 0; i < 3; i++) {
     const road = roads[i]
     for (let j = 1; j < road.length; j++) {
+      if (i === 0 && road[j][0] > pineLine[0][0] && road[j][0] <= pineLine.at(-1)[0]) continue
       const [ax, az] = road[j - 1],
         [bx, bz] = road[j]
       const d = Math.hypot(bx - ax, bz - az),

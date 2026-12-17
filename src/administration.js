@@ -1,24 +1,35 @@
+import { metalStairs } from './stair-metal.js'
 import { officeWalk } from './landings.js'
 import { localTime } from './sun.js'
 import * as T from 'three'
 import { TAU } from './campus.js'
-import { paint, circle, stroke } from './paint.js'
+import { paint, circle } from './paint.js'
 import { cabAxis, officeLights } from './layout.js'
-import { frame, span, range, colors as C } from './construction.js'
+import { frame, range, colors as C } from './construction.js'
 
 function clockFace() {
   return new T.MeshBasicMaterial({
     map: paint(512, 512, (g) => {
       g.translate(256, 256)
-      circle(g, 0, 0, 256, '#bbbbb3')
-      circle(g, 0, 0, 252, '#fcfbf2')
-      g.font = '58px Georgia,serif'
+      circle(g, 0, 0, 256, '#828689')
+      circle(g, 0, 0, 250, '#dededa')
+      circle(g, 0, 0, 243, '#f7f7f5')
+      const tint = g.createRadialGradient(245, 239, 59, 256, 256, 246)
+      tint.addColorStop(0, '#fff')
+      tint.addColorStop(0.9, '#f8f9fa')
+      tint.addColorStop(1, '#e1e2e4')
+      circle(g, 0, 0, 243, tint)
+      g.font = '68px Georgia,serif'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       g.fillStyle = '#272d34'
       for (let i = 0; i < 12; i++) {
-        if (i % 3 === 0) g.fillText(['XII', 'III', 'VI', 'IX'][i / 3], 0, -194)
-        else g.fillRect(-4.6, -218, 9.2, 49)
+        if (i % 3 === 0) {
+          g.save()
+          g.scale(0.61, 1.074)
+          g.fillText(['XII', 'III', 'VI', 'IX'][i / 3], 0, -169)
+          g.restore()
+        } else g.fillRect(-5.6, -215, 11.2, 57)
         g.rotate(TAU / 12)
       }
     }),
@@ -32,7 +43,9 @@ function clockHands(dial) {
   const ctx = map.image.getContext('2d')
   dial.map = map
   let last
-  return (now) => {
+  map.anisotropy = 4
+  return (now, glow) => {
+    if (glow != null) dial.color.set('#cfd7dd').lerp(new T.Color('#fffcf2'), glow)
     const t = Math.floor(now.getTime() / 60000)
     if (last === t) return
     last = t
@@ -42,21 +55,24 @@ function clockHands(dial) {
     ctx.translate(256, 256)
     ctx.lineCap = 'round'
     for (const [angle, len, w] of [
-      [((hour + minute / 60) * TAU) / 12, 128, 16],
-      [(minute * TAU) / 60, 178, 11],
+      [((hour + minute / 60) * TAU) / 12, 148, 18],
+      [(minute * TAU) / 60, 205, 13],
     ]) {
       ctx.save()
       ctx.rotate(angle)
-      stroke(
-        ctx,
-        [
-          [0, 39],
-          [0, -len],
-        ],
-        '#202a32',
-        w,
-      )
-      circle(ctx, 0, -len * 0.716, w * 0.72, '#202a32')
+      ctx.strokeStyle = '#232535'
+      ctx.fillStyle = '#232535'
+      ctx.beginPath()
+      ctx.moveTo(0, -len)
+      ctx.lineTo(w * 0.41, -len * 0.81)
+      ctx.lineTo(w * 0.55, -len * 0.42)
+      ctx.lineTo(w * 0.45, 38)
+      ctx.lineTo(-w * 0.45, 38)
+      ctx.lineTo(-w * 0.55, -len * 0.42)
+      ctx.lineTo(-w * 0.41, -len * 0.81)
+      ctx.closePath()
+      ctx.fill()
+      circle(ctx, 0, -len * 0.706, w * 0.72, '#232535')
       ctx.restore()
     }
     circle(ctx, 0, 0, 15, '#242934')
@@ -68,7 +84,7 @@ function clockHands(dial) {
 export function administration(art) {
   const F = frame(art, cabAxis),
     G = frame(art)
-  const { box, shed, part, wall, bar } = F
+  const { box, shed, wall, bar } = F
   const { masonry, simple, flush } = art
   const block = '#e3d2b3',
     tan = '#c29e75',
@@ -113,19 +129,56 @@ export function administration(art) {
     court.panel(u, 0.32, 205.64, 206.16, 0.28, '#a69276')
   }
   const upper = wall('x+', 12.46)
-  upper.pane(-3.61, 2.317, 205.83, 209.23, { columns: 2, offset: 0.084, rails: [208.27], trim: aluminum })
-  upper.pane(-3.61, 2.317, 210.02, 213.02, {
+  // Split the corner glazing into the clear, screened and opaque
+  // bands visible in the school's photograph looking along the stair.
+  const sideTrim = '#a4abb5'
+  upper.panel(-3.551, 2.733, 205.628, 213.241, 0.098, sideTrim)
+  for (const [lo, hi, pale, rail] of [
+    [205.71, 207.801, false, 0],
+    [207.874, 209.211, true, 208.654],
+    [210.039, 211.402, false, 0],
+    [211.453, 212.736, true, 212.313],
+  ]) {
+    upper.pane(-3.492, 2.317, lo, hi, {
+      columns: 2,
+      offset: 0.125,
+      rails: [rail],
+      trim: sideTrim,
+      sill: false,
+      tint: pale ? '#b4cdce' : '#3c474c',
+    })
+    if (pale)
+      for (const side of [-1, 1]) {
+        upper.panel(-3.492 + side * 0.574, 1.047, lo + 0.047, rail - 0.05, 0.018, '#afc9c8', simple, 0.172)
+        upper.panel(-3.492 + side * 0.574, 1.047, rail + 0.053, hi - 0.048, 0.018, '#96aba9', simple, 0.172)
+      }
+  }
+  upper.panel(-3.487, 2.384, 209.215, 210.038, 0.084, '#c0c4cb', simple, 0.126)
+  for (const y of [211.414, 212.742]) upper.shade(-3.493, 2.427, y, 0.748, '#a8b3ba')
+  upper.pane(2.908, 1.774, 205.734, 208.659, {
     columns: 2,
-    offset: 0.084,
-    rails: [211.512, 212.655],
-    trim: aluminum,
+    tint: '#688295',
+    rails: [207.873],
+    trim: reveal,
   })
-  upper.pane(2.81, 1.773, 205.69, 208.708, { columns: 2, tint: '#587486', rails: [208.22] })
-  upper.pane(2.82, 0.96, 210.02, 212.166, { tint: '#253744', trim: reveal })
-  upper.panel(2.82, 1.373, 210.015, 212.456, 0.066, '#776e65', simple, -0.046)
-  upper.panel(-3.6, 2.416, 209.228, 210.006, 0.091, aluminum)
-  for (const y of [208.3, 211.51, 212.68]) upper.shade(-3.615, 2.399, y, 0.701)
-  upper.panel(-0.49, 0.45, 212.83, 213.04, 0.21, aluminum)
+  for (const v of [2.462, 3.352]) {
+    upper.panel(v, 0.811, 205.781, 207.828, 0.018, '#6b8999', simple, 0.047)
+    upper.panel(v, 0.811, 207.926, 208.622, 0.018, '#6e8996', simple, 0.047)
+  }
+  upper.panel(2.979, 1.275, 210.005, 212.229, 0.069, '#686768')
+  upper.pane(2.979, 0.949, 210.04, 212.128, {
+    tint: '#263b45',
+    trim: '#45474e',
+    offset: 0.067,
+    sill: false,
+    frame: 0.084,
+  })
+  upper.panel(2.858, 0.768, 210.117, 212.043, 0.048, '#8c9694', simple, 0.114)
+  upper.panel(2.964, 0.603, 210.372, 211.94, 0.036, '#2d393f', art.darkGlass, 0.168)
+  upper.panel(2.963, 0.636, 210.96, 211.009, 0.037, '#373c3c', simple, 0.207)
+  upper.panel(2.519, 0.046, 210.871, 211.157, 0.079, reveal, simple, 0.191)
+  upper.panel(2.898, 1.105, 210.017, 210.055, 0.254, '#898d8e')
+  upper.panel(0.223, 0.382, 212.773, 213.039, 0.028, '#515459')
 
   // Downhill elevation. Each section recedes by a different amount.
   for (const [v, t, n] of [
@@ -274,48 +327,29 @@ export function administration(art) {
   ]) {
     const cl = wall(side, k)
     const mid = 218.922
+    // About three quarters of the width of the east wall in the
+    // November 2024 side photo. The four dials share a nominal diameter.
+    const diameter = 2.195
     cl.panel(t, 0.213, 214.33, mid - 0.927, 0.029, '#a68e67')
-    cl.panel(t, 2.063, mid - 1.0315, mid + 1.0315, 0.074, '#a9a89f', simple, 0.04, 'disk')
-    cl.panel(t, 1.963, mid - 0.9815, mid + 0.9815, 0.056, '#fff', clock, 0.11, 'disk')
+    cl.panel(
+      t,
+      diameter + 0.048,
+      mid - diameter / 2 - 0.024,
+      mid + diameter / 2 + 0.024,
+      0.074,
+      '#a9a89f',
+      simple,
+      0.04,
+      'disk',
+    )
+    cl.panel(t, diameter, mid - diameter / 2, mid + diameter / 2, 0.056, '#fff', clock, 0.11, 'disk')
     if (side[0] === 'z') {
       for (const q of [-1, 1]) cl.panel(t + q * 0.353, 0.09, 214.35, 217.056, 0.057, '#af9572')
       cl.panel(t, 1.171, 216.92, 217.203, 0.082, '#d9caa8')
     }
   }
   flush()
-  // Open metal stair with intermediate and top landings, facing the lawn.
-  const dark = '#5d6468'
-  for (const [start, y0, z1, y1, count] of [
-    [-5.32, 205.633, -2.213, 207.795, 12],
-    [-1.167, 207.795, 2.096, 210.01, 13],
-  ]) {
-    for (let j = 0; j < count; j++) {
-      const v = start + ((z1 - start) * (j + 0.5)) / count
-      part(13.347, v, y0 + ((y1 - y0) * (j + 1)) / count, 1.602, (z1 - start) / count + 0.019, 0.085, dark)
-    }
-    for (const u of [12.614, 14.174]) {
-      bar([u, start, y0], [u, z1, y1], 0.167, dark)
-      for (const height of [0.14, 0.51, 0.93, 1.04])
-        bar([u, start, y0 + height], [u, z1, y1 + height], 0.043, dark, 'cyl')
-      span(0, 1, 6, (t) =>
-        part(u, start + (z1 - start) * t, y0 + (y1 - y0) * t + 0.51, 0.035, 0.045, 1.073, dark),
-      )
-    }
-  }
-  for (const [z, y] of [
-    [-1.69, 207.795],
-    [2.967, 210.01],
-  ]) {
-    const depth = z < 0 ? 1.116 : 1.794
-    part(13.347, z, y - 0.073, 1.758, depth, 0.158, dark)
-    for (const h of [0.13, 0.51, 0.94, 1.04]) part(14.174, z, y + h, 0.045, depth, 0.045, dark)
-    for (const w of [-0.478, 0, 0.478]) part(14.174, z + w * depth, y + 0.519, 0.049, 0.053, 1.042, dark)
-    for (const k of [-1, 1]) part(13.31, z + k * depth * 0.434, y - 0.18, 1.836, 0.11, 0.21, reveal)
-  }
-  for (const h of [0.13, 0.52, 0.94, 1.041])
-    bar([12.45, 3.823, 210.01 + h], [14.174, 3.823, 210.01 + h], 0.046, dark)
-  for (const z of [-1.64, 2.82])
-    bar([12.491, z, z < 0 ? 206.92 : 209.14], [14.11, z, z < 0 ? 207.7 : 209.909], 0.106, dark)
+  metalStairs(art, F)
   flush()
   return clockHands(clock)
 }

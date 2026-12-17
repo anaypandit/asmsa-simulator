@@ -62,6 +62,7 @@ export function meadow(scene, canvas, low) {
       continue
     const base = ground(x, z) - 0.017
     green.setHSL(0.193 + rnd() * 0.035, 0.302 + rnd() * 0.14, 0.39 + rnd() * 0.124, T.SRGBColorSpace)
+    green.multiplyScalar(1 - 0.54 * (1 - clamp((Math.hypot(x - 18, z) - 15) / 23, 0, 1)))
     const { r, g, b } = green
     for (let k = -1; k <= 1; k++) {
       const offset = k * 0.031,

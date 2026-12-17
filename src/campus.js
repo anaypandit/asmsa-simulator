@@ -50,6 +50,9 @@ import {
   segmentBox,
   volume,
 } from './layout.js'
+import { officeRails, nextToStair } from './office-stair.js'
+import { pineStops } from './pine-stone.js'
+import { sidewalkOffset } from './pine-street.js'
 import { paths, parkingRows, streetDistance, wallsByStreet, northLimit } from './grounds.js'
 
 export { ground, gridNorth as north } from './elevation.js'
@@ -267,6 +270,14 @@ for (const [x, z, h, r] of canopy) {
     trees.push([x, edge, h + ground(x, z) - surface(x, edge), r])
     continue
   }
+  // Crown peaks overhang the line of parking on Pine. Preserve their
+  // absolute height when setting the stems behind the parking curb.
+  if (x > -55.1 && x < -9.47 && z > 41.23 && z < 47.91) {
+    const toe = 41.404 + Math.max(0, x + 40) * 0.109
+    const back = Math.min(z, toe)
+    trees.push([x, back, h + ground(x, z) - surface(x, back), r])
+    continue
+  }
   // Keep trunks on the far side of the CIC drive when a crown peak
   // overhangs the asphalt. The airborne data sees the tops of the trees.
   if (x > 83 && x < 153 && z > 103 && z < 130) {
@@ -406,6 +417,7 @@ export const props = [
   ...porchColumns,
   ...edgeWalls,
   ...pineBarriers,
+  ...pineStops,
   ...entranceBarriers,
   ...wallsByStreet.flatMap((line, j) =>
     line
@@ -418,7 +430,7 @@ export const props = [
   ...stairBlocks,
   ...gardenBlocks,
   ...rampBarriers,
-  volume(cabAxis, 'stair', 12.442, 14.264, -5.32, 3.94, 205.45, 211.09),
+  ...officeRails,
   volume(cabAxis, 'screen', -10.866, 4.164, -7.606, -4.9, 205.402, 207.52),
   cicSign,
   cicReturn,
@@ -555,7 +567,8 @@ for (let r = 0; r < rows; r++)
       !byCedarStair &&
       grade > 0.63 &&
       !besideReturns(x, z) &&
-      !besideFlight(x, z)
+      !besideFlight(x, z) &&
+      !nextToStair(x, z)
     )
       steep[r * cols + i] = 1
   }
@@ -588,14 +601,21 @@ function conflict(x, z, pad) {
   } else if (x < -94 + rim && (z > 26 - rim || (z < -45 + rim && x < -106 + rim))) return true
   if (
     (x < -98 + rim && z > 18.325 - (x + 133) * 0.06046 - rim && x > -165 - rim) ||
-    (z > 65 - rim && x < 42 + rim && z > 68 + x * 0.15 - rim)
+    (z > 65 - rim && x < 42 + rim && z > 68 + x * 0.15 - rim) ||
+    // The 2025 returns show dense growth at the lip of the cut bank.
+    (z > 56 && x > -54.8 && x < 41.3 && sidewalkOffset(x, z) > 0.975 - rim)
   )
     return true
   const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
   const guardedStair = x >= -16.97 && x <= -14.059 && z >= -74.683 && z <= -66.596
   if (
     steep[index] ||
-    (pad > 0.5 && risk[index] && !insideIncline(x, z) && !guardedStair && !besideReturns(x, z))
+    (pad > 0.5 &&
+      risk[index] &&
+      !insideIncline(x, z) &&
+      !guardedStair &&
+      !besideReturns(x, z) &&
+      !nextToStair(x, z))
   )
     return true
   const bucket = buckets.get(bucketKey(Math.floor(x / 10), Math.floor(z / 10)))
@@ -633,7 +653,11 @@ function access() {
       conflict(
         x,
         z,
-        besideReturns(x, z) || besideFlight(x, z) || shoulder ? 0.397 : atChapel ? 0.435 : 0.66,
+        besideReturns(x, z) || besideFlight(x, z) || nextToStair(x, z) || shoulder
+          ? 0.397
+          : atChapel
+            ? 0.435
+            : 0.66,
       )
     )
       return

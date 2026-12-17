@@ -127,10 +127,6 @@ export function garden(art, low) {
     const [x, z] = world(cabAxis, -10.453 + j * 1.271, -7.736)
     bush(x, z, 0.199 + rnd() * 0.224)
   }
-  for (let j = 0; j < 42; j++) {
-    const [x, z] = world(cabAxis, 13.62 + rnd() * 1.21, -4.38 + rnd() * 9.16)
-    rock(x, z, 0.42 + rnd() * 0.37)
-  }
   for (let j = 0; j < 13; j++) bush(29.72 + rnd() * 1.58, -23.51 + 0.66 * j, 0.47 + rnd() * 0.49)
   for (let j = 0; j < 14; j++) {
     const x = 30.91 + j * 1.19

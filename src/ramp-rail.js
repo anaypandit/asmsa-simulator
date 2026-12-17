@@ -1,10 +1,6 @@
 import { stations } from './plaza-walk.js'
 
-// Four panels between the stair planter and the bend. Another run
-// curves down to the sidewalk. Sample the ramp's actual outer edge, so
-// the base, infill, grab rail and walking surface share the same slopes.
-export function rampRail({ beam, poly, simple, masonry }) {
-  const sections = stations.filter((_, i) => i !== 6 && i !== 7 && i !== 8).map((row) => row[1])
+export function perforated(simple) {
   const screen = simple.clone()
   screen.transparent = true
   screen.forceSinglePass = true
@@ -34,6 +30,15 @@ export function rampRail({ beam, poly, simple, masonry }) {
   `,
       )
   }
+  return screen
+}
+
+// Four panels between the stair planter and the bend. Another run
+// curves down to the sidewalk. Sample the ramp's actual outer edge, so
+// the base, infill, grab rail and walking surface share the same slopes.
+export function rampRail({ beam, poly, simple, masonry }) {
+  const sections = stations.filter((_, i) => i !== 6 && i !== 7 && i !== 8).map((row) => row[1])
+  const screen = perforated(simple)
   const frame = '#535150',
     rail = '#88837a'
   for (let i = 1; i < sections.length; i++) {

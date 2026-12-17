@@ -21,6 +21,19 @@ Press **P** from the title or while exploring. Each view places the simulator’
 
 Dates come from the image files’ camera metadata where available. The Whittington Avenue and residence court images lack a capture date in the available copies. Their dates give the month of ASMSA’s upload. The plaza date comes from the [Building Enclosure version](https://www.buildingenclosureonline.com/ext/resources/ARWWCA/Project-Profiles-2021/CI_Complex1.jpg?height=635&t=1640200399&width=1200) of the [supplier’s aerial photograph](https://blog.mcelroymetal.com/metal-roofing-contractors/arkansas-college-campus-building-features-four-mcelroy-metal-products). Separate captures years apart can show different landscaping, neighboring buildings, parked cars or lighting. All photograph rights remain with the respective owners. The game includes links and original renderings.
 
+### Lighting at the time of the photograph
+
+The four references below include camera timestamps with a UTC−06 offset consistent with Central Standard Time. The initial view uses the timestamp for the clock tower and an estimate of the sun’s direction at the campus. The displayed time drops seconds. The camera clock could have been set incorrectly, and the exposure, artificial lights, sky and cloud cover are artistic approximations.
+
+| View | Recorded local time |
+| --- | --- |
+| Upper campus panorama | November 21, 2024 at 10:26:59 am |
+| Above the lawn | November 21, 2024 at 10:51:44 am |
+| Clock tower | December 10, 2024 at 6:16:37 pm |
+| Pine Street | December 10, 2024 at 7:53:26 pm |
+
+The September 30, 2025 courtyard image reports UTC−06 during daylight saving time in Arkansas (UTC−05). Its diffuse light is approximated with the Cloudy preset. The three other views also use presets. Changing the light returns the tower to the current time in Hot Springs. For dated views, keep cycling through the presets to get back to the original time.
+
 ## Using the views
 
 - **Browse** with the arrows, thumbnails or a horizontal swipe. Click a detail, pinch, scroll or press + or − to zoom. Drag or use W A S D to pan while enlarged. Use 0 or Home to see the whole frame again.

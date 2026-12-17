@@ -73,6 +73,27 @@ function nightMap() {
   }
   // Broad light pools on the lawn and walks in the school's evening views.
   for (const [x, z] of [
+    [16.03, 13.35],
+    [23.19, 9.352],
+    [29.588, 15.577],
+    [21.341, 15.539],
+  ])
+    fixture(x, z, ground(x, z) + 1.108, 12.336, 1.029)
+  // Lawn spilling down to Pine, the low stone return, and the foot
+  // of the crossing are visible in the school's second evening view.
+  for (const [u, v] of [
+    [9.133, 11.66],
+    [-4.75, 16.175],
+    [2.507, 12.786],
+    [14.63, 17.364],
+    [-4.43, 22.79],
+  ]) {
+    const [x, z] = world(cabAxis, u, v)
+    fixture(x, z, ground(x, z) + 1.369, 14.072, 1.154)
+  }
+  fixture(-5.2, 46.914, -2.227, 13.211, 1.858)
+  fixture(-16.5, 52.417, -1.479, 11.428, 1.139)
+  for (const [x, z] of [
     [12.43, 26.57],
     [18.17, 21.03],
     [23.2, 17.04],
@@ -183,11 +204,26 @@ export function evening(scene, compact, actor) {
       gradient.addColorStop(t, c)
     g.fillStyle = gradient
     g.fillRect(0, 0, w, w)
+    // A small radial star under the white eave lights in photographs.
+    g.translate(w / 2, w / 2)
+    for (let j = 0; j < 8; j++) {
+      const beam = g.createLinearGradient(0, 0, 58, 0)
+      beam.addColorStop(0, '#fff')
+      beam.addColorStop(0.29, '#c8e6ff65')
+      beam.addColorStop(1, '#bae1ff00')
+      g.fillStyle = beam
+      g.beginPath()
+      g.moveTo(4, -2.34)
+      g.lineTo(61, 0)
+      g.lineTo(4, 2.34)
+      g.fill()
+      g.rotate(Math.PI / 4)
+    }
   })
   for (const [x, z, y] of officeLights) {
     const flare = new T.Sprite(white)
-    flare.position.set(x, y - 0.078, z)
-    flare.scale.setScalar(4.92)
+    flare.position.set(x, y - 0.118, z)
+    flare.scale.setScalar(y > 3 ? 4.167 : 1.367)
     lights.add(flare)
   }
   const seen = new Set()
@@ -240,7 +276,11 @@ export function evening(scene, compact, actor) {
         float warm=mix(a,lit.b,smoothstep(4.,11.,storey))*(1.-smoothstep(11.,17.,storey));
         float office=(1.-smoothstep(21.,37.,length(footPoint.xz-vec2(14.,30.))));
         vec3 lamp=mix(vec3(1.27,.76,.334),vec3(1.11,.94,.67),office);
-        outgoingLight+=diffuseColor.rgb*warm*poolPower*lamp;
+        // Pavement and turf receive a broad pool of bounced light, while
+        // vertical brick and guardrails stay darker between the fixtures.
+        float groundFacing=smoothstep(.62,.934,worldFacing.y);
+        float directed=mix(1.,mix(.54,1.073,groundFacing),office);
+        outgoingLight+=diffuseColor.rgb*warm*poolPower*lamp*directed;
       }
       #include <opaque_fragment>`,
         )

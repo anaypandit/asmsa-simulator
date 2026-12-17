@@ -39,6 +39,10 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
   const foot = ground(x, z)
   const lawn = crown.name.startsWith('court')
   const small = crown.name === 'plazaBed'
+  // The reddish tree opposite the clock has a notably open crown in
+  // the September photo. Keep the surveyed branch ends but break up
+  // the foliage there into small sprays joined by thin rising twigs.
+  const fine = crown.name === 'court1'
   const shaft = Math.min(
     lawn ? 0.201 : crown.name === 'pineCorner' ? 0.68 : 0.49,
     h * (lawn ? 0.026 : 0.034),
@@ -61,6 +65,22 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
     const a = rng() * 6.283
     const end = [u, y, v]
     tips.push({ point: end, weight: 1 })
+    if (fine) {
+      const n = low ? 4 : 7
+      for (let i = 0; i < n; i++) {
+        const angle = a + i * 2.4
+        const reach = r * (0.41 + 0.75 * rng())
+        const up = r * (0.156 + 0.902 * rng())
+        const tip = [u + Math.cos(angle) * reach, y + up, v + Math.sin(angle) * reach]
+        const elbow = [0.42 * u + 0.58 * tip[0], y + 0.391 * up, 0.53 * v + 0.47 * tip[2]]
+        line(end, elbow, 0.014)
+        line(elbow, tip, 0.009)
+        const size = (0.385 + 0.446 * rng()) * (low ? 1.28 : 1)
+        fan(...tip, size, size * 0.84, angle, tint, low ? 2 : 3)
+        if (!low) fan(...elbow, size * 0.643, size * 0.591, angle + 0.72, tint, 2)
+      }
+      continue
+    }
     const reach = lawn ? 2.42 : 2.64
     fan(u, y, v, reach * r, 2.06 * r, a, tint, low ? 2 : 3)
     if (!low) {

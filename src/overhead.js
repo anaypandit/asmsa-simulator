@@ -44,6 +44,9 @@ const short = [
 ]
 const compact = new Map(sites.map((s, i) => [s.name, short[i]]))
 compact.set('Cedar Street parking', 'Cedar parking')
+compact.set('Pine Street parking', 'Pine parking')
+compact.set('Administration landing', 'CAB landing')
+compact.set('Administration stair', 'CAB stair')
 export function shortName(name) {
   return compact.get(name) ?? name
 }

@@ -17,6 +17,7 @@ export const probes = [
   [-49, 11.1, 35],
   [-99, 14, 0],
   [59, -1.3, -90],
+  [1.83, 1.8, 0],
 ]
 export const faceFov = 94
 export const directions = [
@@ -76,7 +77,8 @@ export function reflectedScene(shader, map) {
    // of the Student Center, Selig Hall and the administration building.
    vec3 v=p+normalize(n)*9.;
    int i=0;
-   if(v.x< -13. && v.z>24.)i=10;
+   if(abs(p.x)<.7 && abs(p.z)<1.38 && p.y<7.)i=13;
+   else if(v.x< -13. && v.z>24.)i=10;
    else if(v.x< -84.)i=11;
    else if(v.x< -18.&&v.z< -24.)i=8;
    else if(v.x< -13.)i=1;

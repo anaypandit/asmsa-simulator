@@ -6,6 +6,29 @@ import { previews } from '../src/preview-data.js'
 import { viewpointLink, readLink } from '../src/links.js'
 import { sites, blocked, surface } from '../src/campus.js'
 import { navigatorTo } from '../src/route.js'
+import { localTime, solarPosition } from '../src/sun.js'
+import { nextLight } from '../src/daylight.js'
+
+test('Photo time uses documented Central timestamps and daylight only for the two morning views', () => {
+  const expected = new Map([
+    ['clock', '6:16 PM'],
+    ['pine', '7:53 PM'],
+    ['stairs', '10:51 AM'],
+    ['panorama', '10:26 AM'],
+  ])
+  for (const shot of viewpoints) {
+    assert.equal(shot.light === 'Photo', expected.has(shot.code))
+    assert.equal(Boolean(shot.captured), expected.has(shot.code))
+    if (!shot.captured) continue
+    const date = new Date(shot.captured)
+    assert.equal(localTime(date).label, expected.get(shot.code))
+    assert.equal(solarPosition(date).elevation > 0, expected.get(shot.code).endsWith('AM'))
+    assert.equal(nextLight(shot.light, false), 'Day')
+    expected.delete(shot.code)
+  }
+  assert.equal(expected.size, 0)
+  assert.equal(viewpoints[0].light, 'Cloudy')
+})
 
 test('Every photo link identifies a static reference and a reachable place to walk', () => {
   assert.equal(new Set(viewpoints.map((v) => v.code)).size, 8)

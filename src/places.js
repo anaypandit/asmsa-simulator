@@ -1,3 +1,4 @@
+import { officeDeck } from './office-stair.js'
 import { sites, home } from './campus.js'
 import { avenueView } from './junction.js'
 import { stairAxis, stairPoint, middle, head, toe } from './cic-plaza.js'
@@ -14,6 +15,9 @@ function closest(x, z) {
   return sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
 }
 function areaAt(x, z) {
+  const deck = officeDeck(x, z)
+  if (deck !== null) return deck > 4 ? 'Administration landing' : 'Administration stair'
+  if (x > -73 && x < -9 && z >= 42.1 && z < 52 && roadDistance(x, z, 0) > 0.2) return 'Pine Street parking'
   if (x > 142.35 + 0.115 * z) return streets[2]
   if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9].name
   if (Math.hypot(x - home.x, z - home.z) < 8) return 'Courtyard'
@@ -51,6 +55,10 @@ export function pinView(x, z) {
   if (x > 138.66 && x < 144.4 && z > 41.83 && z < 51.39)
     return { area: 'Academic Building · east lawn', tx: 128.22, tz: 48.41, pitch: -0.12, framed: true }
   const area = areaAt(x, z)
+  if (officeDeck(x, z) !== null) return { area, tx: 36.34, tz: -9.374, pitch: 0.231, framed: true }
+  if (area === 'Pine Street parking') return { area, tx: -63.238, tz: 42.75, pitch: 0.071, framed: true }
+  if (area === 'Pine Street' && x < 38 && x > -73 && z > 48)
+    return { area, tx: 1.686, tz: 41.302, pitch: x > -12 && x < 18 ? -0.17 : -0.061, framed: true }
   if (x < -220) {
     const high = x < -253 && (z < 34 || x < -282)
     const facingWest = x > -258 && z < 20

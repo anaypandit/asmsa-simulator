@@ -30,6 +30,8 @@ const paths = {
   expand: '<path d="M4 13v7h7M13 4h7v7M4 20l6-6m10-10-6 6"/>',
   play: '<path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
   mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
+  Cloudy:
+    '<path d="M6.5 18.5a4.75 4.75 0 1 1 .33-9.49A6.25 6.25 0 0 1 19 10.95a3.82 3.82 0 0 1-.7 7.55H6.5Z"/><path d="M6.8 9.05a4.6 4.6 0 0 1 3.5 1.68"/>',
   Day: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
   Night: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
   Dusk: '<path d="M2 16h20M6 20h12M5 12a8 8 0 0 1 7-9 6 6 0 0 0 6 8M18 3v4m-2-2h4M9 12h11"/>',

@@ -1,9 +1,11 @@
+import { officeDeck } from './office-stair.js'
 import { serviceGrade, sideLevel } from './auditorium.js'
 import { laneGrade } from './alumni.js'
 import { bankHeight } from './bluff.js'
 import { cedarStair, cedarGrade } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
 import { academicGrade, entrySteps } from './pine-entry.js'
+import { bankZ } from './pine-street.js'
 import { pineGrade } from './pine-walls.js'
 import { lawnGrade } from './academic-lawn.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
@@ -249,11 +251,22 @@ function approach(x, z, base, deck = true) {
   base = terraceWall.grade(x, z, base, !deck)
   base = academicWell.grade(x, z, base, !deck)
   if (x > 134.8 && x < 138 && z > 43.32 && z < 49.47) base = lawnGrade(x, z, base, deck)
+  // Remove interpolation spill from the wooded bank into the concrete.
+  // The curb sits just inside the bright paving and rises towards the toe.
+  if (z > 54 && x >= -74 && x <= 48.9) {
+    const edge = bankZ(x)
+    const offset = z - edge
+    if (offset > 0.28 && offset < 2.65) {
+      const ref = ground(x, edge + 0.28) + 0.032 * (offset - 0.28)
+      const weight = Math.max(0, Math.min(1, (x + 74) / 2, 48.9 - x, (2.65 - offset) / 0.593))
+      base += (ref - base) * weight
+    }
+  }
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {
   if (x < -185) return hillSurface(x, z)
-  return stair(x, z) ?? approach(x, z, ground(x, z))
+  return officeDeck(x, z) ?? stair(x, z) ?? approach(x, z, ground(x, z))
 }
 export function terrainBed(x, z) {
   if (x < -185) return hillSurface(x, z)

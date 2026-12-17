@@ -14,6 +14,7 @@ import { upperRoutes } from './upland.js'
 import { centerFlight } from './auditorium.js'
 import { centerReturn } from './frontage.js'
 import { avenueDistance, placeDistance, placeGap } from './junction.js'
+import { pineLine, pineRoadEdge } from './pine-street.js'
 import { roadWidth } from './grounds.js'
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
@@ -30,7 +31,8 @@ const point = (i) => ({ x: (i % W) * 0.5 + left, z: Math.floor(i / W) * 0.5 + to
 // Precompute costs once, using the very same paths, road widths and crossings
 // painted on the landscape. Streets stay traversable for arbitrary dropped pins.
 const streets = roads.flatMap((line, i) =>
-  line.slice(1).map(([endX, endZ], j) => {
+  line.slice(1).flatMap(([endX, endZ], j) => {
+    if (!i && endX > pineLine[0][0] && endX <= pineLine.at(-1)[0]) return []
     const [x, z] = line[j],
       dx = endX - x,
       dz = endZ - z
@@ -39,6 +41,7 @@ const streets = roads.flatMap((line, i) =>
 )
 export function roadEdge(x, z) {
   let edge = Math.min(avenueDistance(x, z), placeDistance(x, z))
+  if (z > 33 && x >= pineLine[0][0] && x <= pineLine.at(-1)[0]) edge = Math.min(edge, pineRoadEdge(x, z))
   for (const b of streets) {
     const u = x - b.x,
       v = z - b.z

@@ -1,3 +1,4 @@
+import { lighting } from './options.js'
 import { projects } from './changes.js'
 import { viewpoints } from './viewpoints.js'
 import { sites, bounds } from './campus.js'
@@ -75,7 +76,7 @@ function readOrbit(place, values) {
   )
     return null
   const [light, layer, compare] = fields.slice(6)
-  if (!['Day', 'Sunset', 'Dusk', 'Night', 'Local'].includes(light)) return null
+  if (!lighting.includes(light)) return null
   const split = compare === 'off' ? null : Number(compare)
   if (split !== null && (!integer(compare) || split < 0 || split > 100)) return null
   const orbit = { pose: { x, y, z, yaw, pitch, d }, light, layer, split }

@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
 async function prepare({ renderer, scene, sun, sky }) {
-  const n = 144,
+  const n = 224,
     total = probes.length
   const album = document.createElement('canvas')
   album.width = n * 6
@@ -30,7 +30,7 @@ async function prepare({ renderer, scene, sun, sky }) {
     }
     await new Promise((resolve) => requestAnimationFrame(resolve))
   }
-  return album.toDataURL('image/webp', 0.84)
+  return album.toDataURL('image/webp', 0.805)
 }
 
 const src = await build({

@@ -1,4 +1,5 @@
 import { Color, MathUtils, Vector3 } from 'three'
+import { lighting } from './options.js'
 import { solarPosition } from './sun.js'
 
 // Artistic color and exposure at four elevations. The sun vector in
@@ -16,12 +17,12 @@ const keys = [
     0.82,
     1,
     0,
-    '#0b1641',
-    '#655e8f',
+    '#050d2a',
+    '#3b4473',
     '#94afff',
     '#7986ce',
     '#656e95',
-    '#30335d',
+    '#1e2444',
     '#fffaf3',
     '#ffd383',
   ],
@@ -100,14 +101,29 @@ const keys = [
 }))
 
 export function nextLight(value, local = true) {
-  return (
-    { Day: 'Sunset', Sunset: 'Dusk', Dusk: 'Night', Night: local ? 'Local' : 'Day', Local: 'Day' }[value] ??
-    'Day'
-  )
+  const next = lighting[(lighting.indexOf(value) + 1) % lighting.length]
+  return !local && next === 'Local' ? 'Cloudy' : next
 }
 
 export function daylight(setting, instant) {
-  const real = setting === 'Local'
+  // Diffuse daylight on the courtyard, inspired by ASMSA's September
+  // photograph. This is a fixed artistic preset, independent of solar time.
+  if (setting === 'Cloudy')
+    return {
+      name: 'Cloudy',
+      direction: new Vector3(21, 48, -29).setLength(66),
+      power: 0.67,
+      fill: 2.114,
+      fog: 0.00133,
+      glow: 0,
+      intensity: 0.438,
+      stars: 0,
+      sun: 0,
+      colors: ['#5084cc', '#e5e9f0', '#fff7ed', '#ebeeff', '#e2dacf', '#fbfdff', '#bbc2c5', '#1c2c3d'].map(
+        (v) => new Color(v),
+      ),
+    }
+  const real = setting === 'Local' || setting === 'Photo'
   const solar = real && solarPosition(instant)
   const k = real ? solar.elevation : (keys.find((v) => v.name === setting) ?? keys[3]).elevation
   let i = 1
@@ -125,7 +141,7 @@ export function daylight(setting, instant) {
       .lerp(direct.normalize(), 1 - blend('stars'))
       .normalize()
   } else dir.lerp(b.dir, t).normalize()
-  return {
+  const env = {
     name: t < 0.5 ? a.name : b.name,
     direction: dir.multiplyScalar(66),
     power: blend('direct'),
@@ -137,4 +153,27 @@ export function daylight(setting, instant) {
     sun: blend('sun'),
     colors: a.colors.map((v, j) => v.clone().lerp(b.colors[j], t)),
   }
+  if (setting === 'Photo') {
+    // Match the brighter daylight exposures and the dark sky behind the
+    // illuminated tower. This is an artistic white balance and exposure,
+    // independent of the calculated solar azimuth and altitude.
+    if (env.name === 'Day') {
+      env.power *= 1.438
+      env.fill *= 1.223
+      env.colors[2].set('#fff3e8')
+      env.colors[3].set('#e1e9ff')
+      env.colors[4].set('#ede0d0')
+    } else if (env.name === 'Night') {
+      env.colors[0].set('#100f12')
+      env.colors[1].set('#261e24')
+      env.colors[2].set('#bcbaad')
+      env.colors[3].set('#998577')
+      env.colors[4].set('#a99585')
+      env.colors[5].set('#251d1f')
+      env.fill = 0.931
+      env.power = 0.202
+      env.stars = 0
+    }
+  }
+  return env
 }

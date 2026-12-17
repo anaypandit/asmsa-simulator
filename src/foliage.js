@@ -1,4 +1,5 @@
 import { meadowClearance, buildingClearing } from './upland.js'
+import { hillsideBrush } from './brush.js'
 import { branches } from './branches.js'
 import { crownBrush } from './crowns.js'
 import * as T from 'three'
@@ -123,7 +124,7 @@ export function foliage(art, low) {
     const lawn = crown?.name.startsWith('court')
     leaves = lawn ? fineLeaves : fullLeaves
     let c = pick(oak)
-    if (index === 1) c = ['#543e2d', '#663b32', '#8d5340', '#c88153']
+    if (index === 1) c = ['#654334', '#8c4335', '#ad5946', '#cb855d']
     if (index === 2) c = ['#583d22', '#725630', '#998233', '#c39b3a']
     if (index === 4) c = ['#4d5522', '#59672f', '#78833c', '#adad50']
     if (crown?.name === 'planter') c = ['#29401f', '#445d28', '#618438', '#88a745']
@@ -256,6 +257,7 @@ export function foliage(art, low) {
     }
     art.flush(typeof region === 'string' ? region : null)
   }
+  hillsideBrush(art, fullLeaves, low)
   leaves = fullLeaves
   return fan
 }
