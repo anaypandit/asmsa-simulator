@@ -139,11 +139,10 @@ export function legacy(art) {
     [-30.78, -27.5, 6.51, 33.8, 209.73, 212.74],
     [-35.25, -29.95, -5.05, -1.15, 213.38, 217.78],
     [-35.25, -29.95, 0.49, 4.29, 213.38, 217.78],
-    [-33.95, -25.1, 4.59, 6.53, 213.14, 215.14],
+    [-33.95, -25.1, 4.59, 6.03, 213.14, 215.14],
     [-6.41, 1.83, 15.71, 19.33, 220.22, 224.62],
   ])
     old.box(a, b, c, d, y0, y1, sand, masonry)
-  for (const v of [-7.89, 2.25]) old.box(2.78, 6.86, v, v + 4.44, 220.41, 223.09, cream, masonry)
   const chimney = frame(art, chapelAxis)
   chimney.box(15.81, 18.07, -10.69, -8.59, 209.1, 224.96, '#d0b58e', masonry)
   chimney.part(16.93, -9.64, 225.27, 1.08, 1.08, 0.55, '#453f37', simple, 0, 'cyl')
@@ -156,7 +155,8 @@ export function legacy(art) {
     const spacing = (b - a) / n
     range(a, b, n, (t, i) => {
       const tower = mainEntry && i !== 1
-      const top = tower ? 223.1 : mainEntry ? 221.82 : 221.05
+      const flanking = u === 6.35 || u === 6.36
+      const top = tower ? 223.1 : mainEntry ? 221.82 : flanking ? 221.77 : 221.05
       const sides = spacing * 0.5 - 0.19
       main.panel(t, spacing - 0.04, 219.19, top - 0.19, 0.18, cream, masonry)
       for (const d of [-1, 1]) {

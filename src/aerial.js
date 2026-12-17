@@ -22,6 +22,66 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     back = 'title',
     show = true,
     fit = true
+  const slider = $('divider')
+  let savedMarkers = true
+  function split(at) {
+    state.split = clamp(Math.round(at), 0, 100)
+    slider.style.left = state.split + '%'
+    const clearance = innerWidth * (1 - state.split / 100)
+    slider.classList.toggle('nearTools', clearance < Math.max(95, innerWidth * 0.032 + 70))
+    slider.style.setProperty(
+      '--handle-x',
+      clamp(25 - (state.split / 100) * innerWidth, 0, 25) - clamp(25 - clearance, 0, 25) + 'px',
+    )
+    slider.setAttribute('aria-valuenow', state.split)
+    slider.setAttribute('aria-valuetext', state.split + '% model, ' + (100 - state.split) + '% lidar')
+  }
+  split(50)
+  function compare(on) {
+    if (on === !!state.compare) return
+    if (on && site?.project) choose(previousLandmark, true)
+    if (on) {
+      savedMarkers = show
+      show = false
+      split(50)
+    } else show = savedMarkers
+    state.compare = on
+    slider.hidden = $('scanKey').hidden = !on
+    $('compare').setAttribute('aria-pressed', on)
+    update()
+    redraw()
+  }
+  $('compare').onclick = () => compare(!state.compare)
+  let grabOffset = 0
+  slider.onpointerdown = (e) => {
+    if (e.button !== 0) return
+    slider.setPointerCapture(e.pointerId)
+    slider.focus({ preventScroll: true })
+    grabOffset = e.clientX - (state.split * innerWidth) / 100
+  }
+  slider.onpointermove = (e) => {
+    if (slider.hasPointerCapture(e.pointerId)) {
+      const at = e.clientX < 4 ? 0 : e.clientX > innerWidth - 4 ? innerWidth : e.clientX - grabOffset
+      split((100 * at) / innerWidth)
+    }
+  }
+  slider.onkeydown = (e) => {
+    const n = {
+      ArrowLeft: -2,
+      ArrowRight: 2,
+      ArrowDown: -2,
+      ArrowUp: 2,
+      PageUp: 10,
+      PageDown: -10,
+      Home: -100,
+      End: 100,
+    }[e.code]
+    if (n) {
+      e.preventDefault()
+      e.stopPropagation()
+      split(state.split + n)
+    }
+  }
   const labels = sites.map((s) => {
     const el = document.createElement('button')
     el.className = 'airPin'
@@ -60,7 +120,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
             : 'Landmark ' + (site.id + 1) + ' / ' + sites.length) + elevation
       : 'Aerial view · Choose a point'
     labels.forEach(({ el, id }) => el.setAttribute('aria-pressed', id === site?.id))
-    $('airHelp').hidden = project || !prefs.hints
+    $('airHelp').hidden = state.compare || project || !prefs.hints
     $('updates').setAttribute('aria-pressed', project)
     $('airCard').classList.toggle('reading', project)
     story.hidden = !project
@@ -99,7 +159,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     update()
     if (immediate) redraw()
   }
-  function enter(s = null) {
+  function enter(s = null, scan = false) {
     if (!s && state.mode === 'aerial') {
       leave()
       return
@@ -108,7 +168,9 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     $('notice').hidden = true
     mode('aerial')
     $('leaveAir').querySelector('span').textContent = back === 'play' ? 'Back to walk' : 'Back'
+    if (state.compare) compare(false)
     choose(s, true)
+    if (scan) compare(true)
     redraw()
   }
   function leave() {
@@ -117,7 +179,13 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
   }
   function resize() {
     if (state.mode !== 'aerial') return
-    if (fit) choose(site, true)
+    if (state.compare) split(state.split)
+    // Changing orientation should frame the same place without moving
+    // keyboard focus from the divider, toolbar or any open dialog.
+    if (fit) {
+      goal = framing(site, aspect(), innerHeight)
+      current = { ...goal }
+    }
     redraw()
   }
   function next(delta) {
@@ -172,6 +240,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     )
       e.preventDefault()
     if (k === 'Escape' && !e.repeat) leave()
+    if (k === 'KeyL' && !e.repeat) compare(!state.compare)
     if (k === 'Home') choose(null)
     if (k === 'Equal' || k === 'NumpadAdd') zoom(0.85)
     if (k === 'Minus' || k === 'NumpadSubtract') zoom(1 / 0.85)
@@ -273,6 +342,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     if (stepOrbit(current, goal, dt, prefs.reduced)) redraw()
   }
   $('updates').onclick = () => {
+    if (state.compare) compare(false)
     show = true
     choose(site?.project ? previousLandmark : projects[0])
   }

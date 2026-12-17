@@ -1,3 +1,5 @@
+import { northWalk } from './north-walk.js'
+import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
 import { foliage } from './foliage.js'
 import { random, ground, world, PI, TAU } from './campus.js'
@@ -136,49 +138,137 @@ export function garden(art, low) {
   }
   art.flush()
 
+  gardenWalls(art)
+  northWalk(art)
   // Shrub slope, rock lines, mixed native beds and a spiral herb bed.
+  // A broad line of boulders holds the foot of the shrub bed. At the
+  // higher levels the stone courses become smaller and more irregular.
+  function tuft(x, z, height) {
+    const y = ground(x, z)
+    for (let k = 0; k < (low ? 7 : 13); k++) {
+      const a = k * 2.4 + rnd() * 0.3,
+        s = Math.sin(a),
+        c = Math.cos(a)
+      const d = height * (0.18 + rnd() * 0.48)
+      const h = height * (0.56 + 0.54 * rnd())
+      const tip = [x + s * d, y + h * 0.76, z + c * d]
+      const bend = [x + s * d * 0.6, y + h * 0.91, z + c * d * 0.6]
+      const across = (pt, w) => [pt[0] + w * c, pt[1], pt[2] - w * s]
+      const base = [x + s * d * 0.29, y - 0.07, z + c * d * 0.29]
+      const tint = pick(['#567638', '#90a34a', '#5b7f42', '#6f8d36', '#315a27'])
+      art.poly([across(base, 0.033), across(base, -0.033), across(bend, -0.024), across(bend, 0.024)], tint)
+      art.poly([across(bend, 0.024), across(bend, -0.024), tip], tint)
+    }
+  }
+  for (let k = 0; k < 11; k++) {
+    const z = -29.48 + k * 0.79,
+      x = -3.23 - 0.09 * rnd() - 0.14 * Math.max(0, -z - 27)
+    rock(x, z, 0.94 + rnd() * 0.27)
+    tuft(x - 0.4, z + 0.13, 0.62 + rnd() * 0.31)
+    if (k % 2 === 1) flowers(x - 0.51, z - 0.12, 0.66, 8, '#f6e7ce')
+  }
   for (let j = 0; j < 3; j++) {
-    const x = -3.56 - 1.35 * j
-    for (let k = 0; k < 12; k++) rock(x + rnd() * 0.12, -31.54 + k * 0.85, 0.74 + rnd() * 0.49)
+    const x = -4.97 - j * 1.27
+    for (let i = 0; i < 22; i++) {
+      const z = -30.03 + i * 0.4
+      rock(x + rnd() * 0.17, z, 0.35 + rnd() * 0.31)
+      if (i % 3 === 1) tuft(x - 0.31, z, 0.47 + rnd() * 0.36)
+      if (i % 4 === 1) flowers(x - 0.24, z, 0.61, 7)
+    }
   }
-  for (let j = 0; j < 13; j++) {
-    const z = -31.09 + j * 0.68
-    bush(-4.45 - rnd() * 0.33, z, 0.52 + rnd() * 0.67)
-    bush(-6.32 - rnd() * 0.77, z, 0.83 + rnd() * 0.95)
-    flowers(-3.01, z, 0.52 + rnd() * 0.41)
-    flowers(-5.6, z, 0.43, 6)
+  for (let j = 0; j < 7; j++) {
+    const z = -29.38 + j * 1.27
+    bush(-5.81 - rnd() * 0.46, z, 0.68 + rnd() * 0.51)
+    if (j % 2 === 0) bush(-8.54 + rnd() * 0.38, z, 1.28 + rnd() * 0.69)
+    bush(-4.23, z, 0.46 + rnd() * 0.23)
+    flowers(-4.58, z + 0.28, 0.59)
   }
-  for (let j = 0; j < 14; j++) {
-    const x = -8.13 + j * 0.378
-    rock(x, -29.08, 0.55 + rnd() * 0.49)
-    if (j % 3 === 0) bush(x, -29.68, 0.62 + rnd() * 0.87)
-    if (j % 2 === 0) flowers(x, -30.66, 0.51)
+  for (let j = 0; j < 8; j++) {
+    const x = -7.74 + j * 0.64
+    rock(x, -29.83, 0.77 + rnd() * 0.39)
+    if (j % 3 === 0) bush(x, -30.31, 0.61 + rnd() * 0.64)
+    if (j % 2 === 0) flowers(x, -30.92, 0.59)
   }
-  for (let j = 0; j < 27; j++) {
-    const x = -6.9 + rnd() * 1.62,
-      z = -39.61 + rnd() * 6.98
-    if (j % 4 === 0) bush(x, z, 0.46 + rnd() * 0.63)
-    flowers(x, z, 0.45, 5)
+  // Low planting pockets along the wall behind the herb spiral.
+  for (let j = 0; j < 39; j++) {
+    const z = -39.51 + j * 0.209,
+      x = -6.72 + 0.73 * rnd()
+    rock(-5.79 + 0.34 * Math.sin(z * 1.2), z, 0.24 + 0.18 * rnd())
+    if (j % 5 === 1) bush(x, z, 0.58 + rnd() * 0.47)
+    else if (j % 2 === 0) tuft(x + 0.23, z, 0.38 + 0.38 * rnd())
+    else flowers(x, z, 0.55, 6)
   }
   const center = [-3.49, -34.6],
     base = ground(...center)
-  shape('cyl', center[0], base + 0.052, center[1], 2.46, 0.28, 2.46, '#594334')
-  for (let i = 0; i < 55; i++) {
-    const r = 0.185 + (1.14 * i) / 54,
-      a = 11.73 * Math.sqrt(i / 54)
-    const x = center[0] + r * Math.sin(a),
-      z = center[1] + r * Math.cos(a)
-    const y = base + 0.28 + 0.216 * (1 - i / 54)
-    const len = 0.12 + Math.sqrt(i / 54) * 0.14
-    shape('box', x, y - 0.199, z, len, 0.46, 0.161, pick(stone), a)
-    shape('box', x, y + 0.02, z, len * 1.08, 0.075, 0.202, '#b89f7c', a)
-    if (i % 3 === 0) flowers(x + 0.28 * Math.sin(a), z + 0.28 * Math.cos(a), 0.46, 5)
+  // Follow the actual curvature with the ends of the blocks. The
+  // spiral loses one course at a time from its centre to its open end.
+  const bricks = ['#b3946e', '#c1a887', '#8e8168', '#a7967a']
+  const twist = 11.82
+  function polar(angle, r, y) {
+    return [center[0] + r * Math.sin(angle), base + y, center[1] + r * Math.cos(angle)]
   }
+  function segment(a) {
+    const r = 0.211 + a / twist
+    return [a + 1.58, r, 0.091 + 0.27 * (1 - a / 12.58) ** 2]
+  }
+  function soil(a, inner) {
+    const [t, r, y] = segment(a)
+    const d = inner ? Math.max(0, r - 0.48) : r - 0.05
+    return polar(t, d, inner ? y + 0.031 : y)
+  }
+  const count = 9 * 34
+  for (let i = 0; i < count; i++) {
+    const a = (i * 12.58) / count,
+      b = ((i + 1) * 12.58) / count
+    const A = soil(a, 0),
+      B = soil(b, 0)
+    art.poly([A, B, soil(b, 1), soil(a, 1)], '#554337')
+    art.poly([A, B, [B[0], base - 0.094, B[2]], [A[0], base - 0.094, A[2]]], '#513d2b')
+  }
+  for (let j = 0; j < 5; j++) {
+    let a = j % 2 ? 0.31 : 0,
+      i = 0
+    while (a < 12.52) {
+      const [angle, r, y] = segment(a)
+      if (j * 0.096 > y + 0.052) break
+      const b = Math.min(12.66, a + 0.212 / Math.hypot(r + 0.008 / r, 1 / twist))
+      const [u, d] = segment(b)
+      const [x, , z] = polar(angle, r, 0),
+        [X, , Z] = polar(u, d, 0)
+      const direction = Math.atan2(z - Z, X - x)
+      shape(
+        'box',
+        (x + X) / 2,
+        base + 0.022 + j * 0.097,
+        (z + Z) / 2,
+        Math.hypot(x - X, z - Z) - 0.006,
+        0.095,
+        0.161,
+        pick(bricks),
+        direction,
+        simple,
+        0,
+        0.011 * rnd(),
+      )
+      if (j === 0) {
+        const [fx, , fz] = polar(angle, Math.max(0, r - 0.28), 0)
+        if (i % 4 === 2) tuft(fx, fz, 0.38 + 0.5 * y)
+        if (i % 5 === 1) flowers(fx, fz, 0.63 + y * 0.4, 7)
+        if (i % 4 === 0) fan(fx, base + y + 0.072, fz, 0.3, 0.33, angle, pick(colors), 3)
+      }
+      a = b
+      i++
+    }
+  }
+  // Low water dish next to the spiral.
+  shape('cyl', -4.13, base + 0.097, -35.92, 0.72, 0.201, 0.72, '#726154')
+  shape('cyl', -4.13, base + 0.201, -35.92, 0.65, 0.015, 0.65, '#496468', 0, art.glass)
   for (let i = 0; i < 34; i++) {
     const a = (i * TAU) / 34
     const x = center[0] + Math.sin(a) * 1.67,
       z = center[1] + Math.cos(a) * 1.67
-    shape('box', x, ground(x, z) + 0.01, z, 0.24, 0.107, 0.36, '#9d8c78', a)
+    if (z < -35.59 && x < -3.56) continue
+    shape('box', x, ground(x, z) - 0.003, z, 0.221, 0.098, 0.342, pick(bricks), a + 0.044 * rnd())
   }
   const label = art.sign('POLLINATOR GARDEN', '#305243', '#fff3d6', 5.5)
   const sx = -2.92,

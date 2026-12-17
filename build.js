@@ -14,6 +14,7 @@ const result = await build({
 const html = read('src/index.html')
   .replace('/*styles*/', () => read('src/style.css'))
   .replace('/*license*/', () => read('node_modules/three/LICENSE') + '\n' + read('docs/FFLATE-LICENSE.txt'))
+  .replace('/*scan*/', () => readFileSync('src/scan.bin').toString('base64'))
   .replace('/*script*/', () => result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'))
 writeFileSync('ASMSA-Simulator.html', html)
 writeFileSync('docs/index.html', html)

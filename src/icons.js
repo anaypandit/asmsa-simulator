@@ -1,4 +1,5 @@
 const paths = {
+  scan: '<path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4m8-13v18M2 12h5m9 0h.5M16 8h.5m-.5 8h.5m3-4h.5"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.1 0l3.5-3.5a5 5 0 0 0-7.1-7.1l-2 2m2.5 6.5a5 5 0 0 0-7.1 0l-3.5 3.5a5 5 0 0 0 7.1 7.1l2-2"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
   Local: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',

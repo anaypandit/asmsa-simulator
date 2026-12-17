@@ -1,3 +1,4 @@
+import { walkToRamp, walkToStair, walkToEnd } from './north-walk.js'
 import { returnWalk } from './terraces.js'
 import { formerEntrance, formerDrive } from './frontage.js'
 import { world, cicAxis, academicAxis, seligAxis } from './layout.js'
@@ -369,9 +370,10 @@ export const paths = [
     [-85.25, -26.9],
     [-82.29, -28.72],
     [-64.09, -28.93],
-    [-31, -28.97],
-    [-13.7, -29.11],
+    ...walkToRamp,
   ]),
+  track(1.75, walkToStair),
+  track(2.26, walkToEnd),
   track(1.63, [
     [-87.18, 9.36],
     [-86.6, 12.07],
@@ -386,7 +388,7 @@ export const paths = [
   ]),
   track(1.91, [
     [-5.58, -39.61],
-    [-4.82, -45.24],
+    [-5.59, -45.24],
     [-4.79, -49.72],
   ]),
   track(0, [
@@ -596,14 +598,17 @@ export const mulchBeds = [
     [-4.96, 20.91],
   ],
   [
-    [-10.21, -42.74],
+    [-7.72, -42.74],
     [-7.4, -43.39],
     [-6.75, -39.42],
-    [-2.22, -36.24],
+    [-2.2, -36.38],
+    [-1.61, -35.47],
+    [-1.51, -34.52],
+    [-1.68, -33.62],
     [-2.04, -29.58],
     [-2.87, -27.76],
     [-3.14, -21.02],
-    [-10.28, -21.06],
+    [-9.65, -21.06],
   ],
   [
     [-1.21, 28.39],

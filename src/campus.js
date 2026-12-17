@@ -1,3 +1,5 @@
+import { rampBarriers } from './north-walk.js'
+import { gardenBlocks } from './garden-walls.js'
 import { stairBlocks } from './terraces.js'
 import { edgeWalls } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
@@ -162,6 +164,8 @@ export const trees = [
   [-108.53, -68.11, 16.56, 6.22],
   [-100.4, -73.54, 17.88, 6.72],
   [-115.1, -76.89, 13.48, 6.06],
+  [-3.72, -30.58, 5.58, 1.83],
+  [-3.37, -45.86, 6.31, 1.97],
 ]
 // Filter representative peaks away from curbs and the individually placed trees.
 const detail = trees.slice()
@@ -215,6 +219,8 @@ export const props = [
   ),
   ...tables.map(([x, z, a]) => ({ x, z, a, w: 1.89, d: 1.89, h: 0.8, y: ground(x, z) })),
   ...stairBlocks,
+  ...gardenBlocks,
+  ...rampBarriers,
   volume(cabAxis, 'stair', 12.5, 14.57, -4.91, 4.95, 205.45, 210.46),
   volume(cabAxis, 'screen', -8.86, 5.76, -6.45, -4.9, 205.68, 207.21),
   segmentBox(world(cicAxis, 17.44, -10.89), world(cicAxis, 15.68, -15.02), 0.51, 2.05, -13.55),
@@ -286,7 +292,9 @@ for (let r = 0; r < rows; r++)
     // The switchbacks have solid side walls. Adjacent treads may differ
     // by an entire storey across a wall. Compare grades on the runs only.
     const terrace = x >= -9.97 && x <= -1.1 && Math.abs(z) >= 4.9 && Math.abs(z) <= 21.24
-    if (!terrace && grade > 0.63) steep[r * cols + i] = 1
+    const onRamp =
+      x >= -30 && x <= -9.5 && z >= -47.6 && z <= -25.46 && (z >= -32.23 || (x >= -18.69 && x <= -15.34))
+    if (!terrace && !onRamp && grade > 0.63) steep[r * cols + i] = 1
   }
 export function steepGround(x, z) {
   const a = Math.round((x - bounds[0]) * 2),

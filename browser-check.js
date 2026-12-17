@@ -57,6 +57,55 @@ try {
   await page.locator('#preferences .close').click()
   await page.keyboard.press('v')
   await checkPins(page)
+  // A real render check, including WebKit's drawing-buffer scale.
+  const sample = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => {
+            const canvas = document.createElement('canvas')
+            canvas.width = 64
+            canvas.height = 32
+            const ctx = canvas.getContext('2d')
+            ctx.drawImage(document.querySelector('#world'), 0, 0, 64, 32)
+            resolve([...ctx.getImageData(0, 0, 64, 32).data])
+          }),
+        ),
+    )
+  const model = await sample()
+  await page.click('#compare')
+  await page.waitForSelector('#scanKey')
+  assert.equal(await page.getAttribute('#divider', 'aria-valuenow'), '50')
+  assert.ok(await page.isHidden('#markers'))
+  const compare = await sample()
+  const changed = [0, 0]
+  for (let i = 0; i < model.length; i += 4) {
+    if (
+      Math.abs(compare[i] - model[i]) +
+        Math.abs(compare[i + 1] - model[i + 1]) +
+        Math.abs(compare[i + 2] - model[i + 2]) >
+      30
+    )
+      changed[Math.floor(i / 128) % 2]++
+  }
+  assert.ok(
+    changed[0] < 40 && changed[1] > 750,
+    'Expected lidar on the right only. Changed pixels ' + changed,
+  )
+  await page.mouse.move(640, 368)
+  await page.mouse.down()
+  await page.mouse.move(940, 375, { steps: 5 })
+  await page.mouse.up()
+  assert.equal(await page.getAttribute('#divider', 'aria-valuenow'), '73')
+  await page.locator('#divider').focus()
+  await page.keyboard.press('Home')
+  assert.equal(await page.getAttribute('#divider', 'aria-valuenow'), '0')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getAttribute('#divider', 'aria-valuenow'), '2')
+  await page.keyboard.press('End')
+  assert.equal(await page.getAttribute('#divider', 'aria-valuenow'), '100')
+  await page.keyboard.press('l')
+  await checkPins(page)
   await page.click('#updates')
   assert.ok(await page.isVisible('#changeArea'))
   assert.ok(await page.isHidden('#markers'))
@@ -205,6 +254,11 @@ try {
   await page.click('#copyPlace')
   await page.waitForSelector('#placeUrl')
   assert.equal(await page.inputValue('#placeUrl'), destinationLink(sites[5]))
+  await page.goto(url + '#scan/administration')
+  await page.waitForSelector('#scanKey')
+  assert.equal(await page.textContent('#airTitle'), sites[1].name)
+  await page.click('#updates')
+  assert.ok(await page.isHidden('#divider'))
   await page.goto(url + '#visit/academic-building')
   await page.waitForFunction(() =>
     document.querySelector('#notice').textContent.includes('Academic Building'),
@@ -218,6 +272,35 @@ try {
   const mobile = await load(browser, true)
   await mobile.tap('#overview')
   await checkPins(mobile)
+  await mobile.tap('#compare')
+  assert.ok(await mobile.isVisible('#divider'))
+  const portrait = mobile.viewportSize()
+  for (const viewport of [portrait, { width: 320, height: 568 }, { width: 568, height: 320 }]) {
+    await mobile.setViewportSize(viewport)
+    const handle = mobile.locator('#divider > span')
+    await mobile.locator('#divider').focus()
+    await mobile.keyboard.press('Home')
+    for (let steps = 0; steps <= 10; steps++) {
+      if (steps) await mobile.keyboard.press('PageUp')
+      const rect = await handle.boundingBox()
+      const cx = rect.x + rect.width * 0.5
+      const expected = Math.max(25, Math.min(viewport.width - 25, steps * 0.1 * viewport.width))
+      assert.ok(
+        Math.abs(cx - expected) < 1,
+        'Divider handle is detached at ' + viewport.width + ' / ' + steps,
+      )
+      assert.ok(
+        await handle.evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        }),
+        'Divider is covered on ' + viewport.width + ' / ' + steps,
+      )
+    }
+    for (let k = 0; k < 5; k++) await mobile.keyboard.press('PageDown')
+  }
+  await mobile.setViewportSize(portrait)
+  await mobile.tap('#compare')
   await mobile.locator('.airPin').nth(9).tap()
   assert.equal(await mobile.textContent('#airTitle'), sites[9].name)
   await mobile.tap('#leaveAir')
@@ -267,6 +350,10 @@ try {
   await mobile.waitForSelector('#direction')
   await mobile.setViewportSize({ width: 844, height: 390 })
   await mobile.tap('#stop')
+  await mobile.tap('#mini')
+  await mobile.selectOption('#landmarkSelect', '5')
+  assert.match(await mobile.textContent('#detail'), /Creativity/)
+  await mobile.locator('#map .close').tap()
   await mobile.tap('#fly')
   await checkPins(mobile)
   await mobile.tap('#leaveAir')
@@ -292,7 +379,7 @@ if (engine === 'chrome') {
     await page.locator('#locations button').nth(3).click()
     await page.click('#teleport')
     assert.ok((await page.textContent('#notice')).includes('Auditorium'))
-    await page.goto(url + '#aerial/cic')
+    await page.goto(url + '#scan/cic')
     await page.waitForSelector('#map[open]')
     assert.ok((await page.textContent('#detail')).includes(sites[5].name))
     await page.goto(url + '#changes')

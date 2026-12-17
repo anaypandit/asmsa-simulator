@@ -75,7 +75,11 @@
  <svg id="changeArea" aria-hidden="true" hidden><polygon/><polygon/></svg>
  <div id="airNav"><button class="glass" id="leaveAir" title="Return (Esc)"><i data-icon="back"></i><span>Back</span></button>
  <button id="airMap" class="glass circle" data-icon="map" aria-label="Open campus map (M)" title="Campus map (M)"></button>
- <button id="updates" class="glass" aria-label="Campus changes" title="Campus changes" aria-pressed="false"><i data-icon="history"></i><span>Campus changes</span></button></div>
+ <button id="updates" class="glass" aria-label="Campus changes" title="Campus changes" aria-pressed="false"><i data-icon="history"></i><span>Campus changes</span></button>
+ <button id="compare" class="glass" title="Compare with USGS lidar (L)" aria-label="Compare with 2025 lidar" aria-pressed="false"><i data-icon="scan"></i><span>Compare lidar</span></button></div>
+ <div id="divider" hidden role="slider" tabindex="0" aria-label="Model and lidar split" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+   <span class="glass"><i data-icon="left"></i><i data-icon="right"></i></span>
+ </div>
  <div id="airTools">
   <button id="faceNorth" class="glass circle" aria-label="Face north" title="Face north"><span id="needle"><span>N</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14 12 1l8 13-8-3Z" fill="#ffca5b"/><path d="M4 14l8-3 8 3-8 8Z" fill="white"/></svg></span></button>
   <div class="glass" id="airZoom">
@@ -86,6 +90,7 @@
   <button data-icon="pin" id="labels" class="glass circle" aria-label="Landmark markers" aria-pressed="true" title="Show or hide markers"></button>
  </div>
  <div id="airDock">
+ <div id="scanKey" hidden><span><b>Model</b> ↔ USGS lidar · Mar 2025</span><span aria-label="Elevation in metres">190 m <i></i> 229 m</span></div>
  <div id="airHelp"><span>Drag to orbit · Shift-drag to pan · Scroll to zoom</span><span>Swipe to orbit · Use two fingers to pan or zoom</span></div>
  <div id="airCard" class="glass">
   <button id="airPrev" data-icon="left" class="circle" aria-label="Previous landmark" title="Previous landmark"></button>
@@ -107,7 +112,9 @@
  <div id="atlasTools"><button data-icon="plus" title="Zoom in" aria-label="Zoom map in" id="atlasIn"></button><button data-icon="minus" title="Zoom out" aria-label="Zoom map out" id="atlasOut"></button><button data-icon="fit" title="Fit campus" aria-label="Fit campus on map" id="atlasFit"></button></div></div>
  <small>Choose a landmark or tap open ground. Zoom in to see the paths.</small>
  <div class="mapLegend"><span>Campus</span><span>Former hospital</span><span>Approximate layout</span></div></div>
- <div class="dest"><div id="locations"></div></div>
+ <div class="dest"><select id="landmarkSelect" aria-label="Choose a landmark">
+  <option disabled value="-2">Choose a landmark</option><option disabled value="-1">Dropped pin</option>
+ </select><div id="locations"></div></div>
  </div>
  <div id="detail">
    <button id="copyPlace" class="soft" aria-label="Copy link to this location" title="Copy link to this location"><i data-icon="link"></i><span>Copy link</span></button>
@@ -131,6 +138,7 @@
  <p>Walk with <b>WASD</b>. Hold <b>Shift</b> to sprint and press <b>Space</b> to jump. Drag to look around or use the arrow keys. Scroll or use + and − to zoom. Press <b>C</b> to switch between your character and an eye-level view.</p>
  <p>On touchscreens, move with the left stick, swipe to look, and pinch the scene to zoom. Tap sprint to toggle it. Use the arrow button to jump.</p>
  <p>Press <b>V</b> for the aerial view. Click a landmark, building or open ground, then choose <b>Walk here</b>. Drag or use the arrow keys to orbit. Shift-drag, drag with two fingers or use WASD to pan. Use the bracket keys to cycle landmarks, Home to fit the campus or Esc to return.</p>
+ <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b> for the March 22, 2025 scan. Drag the divider or focus it and use the arrow keys. Home shows the scan and End shows the model. Cool colors show lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal in an aerial scan. Tap the marker button to show landmarks.</p>
  <p>Press <b>M</b> for landmarks and routes. Use the link button to copy a destination URL. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Select <b>Take tour</b> on the map to walk to six landmarks with a pause at each stop. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, movement follows the map and left/right arrows turn your heading.</p>
  </details>
  <details><summary>Campus changes · December 2026</summary>
@@ -149,4 +157,5 @@
 <div id="notice" role="status" hidden></div>
 <noscript><style>body{overflow:auto;padding:2em}body > :not(noscript){display:none!important}noscript a{color:#ffe2a4}</style>This simulator needs JavaScript.  <a href="https://www.asmsa.org/campus-map-and-directions/">Open the school’s public campus map</a>.</noscript>
 <script>/*script*/</script>
+<script type="application/octet-stream" id="scanBytes">/*scan*/</script>
 </body></html>

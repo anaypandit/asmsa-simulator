@@ -10,10 +10,11 @@ test('A permanent link opens each distinct named landmark', () => {
     assert.equal(url.host, 'anaypandit.github.io')
     assert.equal(url.pathname, '/asmsa-simulator/')
     assert.deepEqual(readLink(url.hash), { mode: 'visit', site })
-    for (const mode of ['aerial', 'map'])
+    for (const mode of ['aerial', 'map', 'scan'])
       assert.deepEqual(readLink('#' + mode + '/' + destinations[site.id]), { mode, site })
   }
-  for (const mode of ['map', 'aerial', 'tour', 'changes']) assert.deepEqual(readLink('#' + mode), { mode })
+  for (const mode of ['map', 'aerial', 'tour', 'changes', 'scan'])
+    assert.deepEqual(readLink('#' + mode), { mode })
 })
 
 test('Dropped pin links preserve metre coordinates and reject malformed URLs', () => {

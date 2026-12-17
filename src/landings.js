@@ -1,3 +1,4 @@
+import { northLevel } from './north-walk.js'
 import { treadLevel } from './terraces.js'
 import { entryLevel } from './frontage.js'
 import { ground } from './elevation.js'
@@ -35,6 +36,7 @@ for (const [start, end] of plazaStairs)
     plazaSteps.push({ x, z, y, inner, outer, start, end })
   }
 function stair(x, z) {
+  if (x <= -9.6 && z <= -25.3) return northLevel(x, z)
   if (x < -0.8 && x >= -9.57 && Math.abs(z) <= 20.86) {
     const y = treadLevel(x, Math.abs(z))
     if (y !== null) return y

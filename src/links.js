@@ -25,8 +25,8 @@ export function readLink(hash) {
   if (hash.length > 88 || !hash.startsWith('#')) return null
   const [mode, a, b, rest] = hash.slice(1).split('/')
   if (rest !== undefined) return null
-  if (a === undefined && ['aerial', 'map', 'tour', 'changes'].includes(mode)) return { mode }
-  if (b === undefined && ['visit', 'aerial', 'map'].includes(mode)) {
+  if (a === undefined && ['aerial', 'map', 'tour', 'changes', 'scan'].includes(mode)) return { mode }
+  if (b === undefined && ['visit', 'aerial', 'map', 'scan'].includes(mode)) {
     const site = sites[destinations.indexOf(a)]
     return site ? { mode, site } : null
   }

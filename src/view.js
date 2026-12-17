@@ -1,3 +1,4 @@
+import { createComparison } from './scan.js'
 import { solarPosition } from './sun.js'
 import { evening } from './illumination.js'
 import * as T from 'three'
@@ -208,6 +209,7 @@ export function createView(canvas, opts, prepare = null) {
     player.root.visible = shadow.visible = false
     return prepare({ renderer, scene, sun, sky })
   }
+  let compare
   let zoom = 6,
     frames = 0,
     cost = 0,
@@ -330,6 +332,10 @@ export function createView(canvas, opts, prepare = null) {
     // Static light bake excludes the moving character. Use a soft contact shadow at runtime.
     if (renderer.shadowMap.needsUpdate) player.root.traverse((o) => (o.castShadow = false))
     renderer.render(scene, camera)
+    if (air && state.compare && document.readyState !== 'loading') {
+      compare ??= createComparison(document.getElementById('scanBytes').textContent)
+      compare(renderer, camera, state.split)
+    }
     if (dt < 0.15 && dt > 0) {
       frames++
       cost += dt

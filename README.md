@@ -1,6 +1,6 @@
 # ASMSA Simulator
 
-**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
+**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
 
 Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas. Start on the lawn below the Student Center, climb the switchback stairs, visit the pollinator garden or head downhill across Pine Street to the academic buildings on Whittington Avenue.
 
@@ -16,6 +16,14 @@ In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and t
 
 [![Interactive aerial view from the residence court down to Whittington Avenue](docs/aerial.jpg)](https://anaypandit.github.io/asmsa-simulator/#aerial)
 
+### Compare the model with the survey
+
+Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or press **L** in aerial view. Drag the divider across the same scene to compare the model on the left with the March 2025 USGS laser scan on the right. Orbit, pan and zoom to inspect a building from different angles. Try the [Student Center](https://anaypandit.github.io/asmsa-simulator/#scan/student-center) or [CIC](https://anaypandit.github.io/asmsa-simulator/#scan/cic). Cool colors mark lower ground, warm colors mark higher elevations and dark gaps indicate missing coverage.
+
+[![Drag the divider across the modeled campus and the measured point cloud](docs/scan.jpg)](https://anaypandit.github.io/asmsa-simulator/#scan)
+
+### Controls
+
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Walk | W A S D | Left stick |
@@ -27,6 +35,8 @@ In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and t
 | Map | M or click the minimap | Tap the map icon |
 | Aerial view | V | Tap the cube |
 | Pan in aerial view | Shift-drag or W A S D | Drag with two fingers |
+| Compare lidar in aerial view | L | Tap the split-view icon |
+| Move the comparison divider | Tab to it and use arrow keys, Home or End | Drag the handle |
 | Cycle aerial landmarks | [ and ] | Previous and next arrows |
 | Settings or exit aerial view | Escape | Gear or Back |
 | Return to courtyard | R | Settings → Back to courtyard |
@@ -62,7 +72,7 @@ npm start
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
 
-With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
+With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
 ```sh
 npx playwright-core install firefox webkit
@@ -70,14 +80,14 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, stair treads, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, stairs, the residence ramp, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
 - `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion.
-- `src/maps.js`, `atlas.js`, `orbit.js` and `aerial.js` implement the maps, aerial camera and selection. `main.js`, `index.html` and `style.css` handle controls and menus.
+- `src/maps.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `main.js`, `index.html` and `style.css` handle controls and menus.
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). Python is only needed to regenerate spatial data.
 
 ## Next accuracy checks

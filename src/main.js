@@ -101,7 +101,7 @@ function refresh() {
   document.body.classList.toggle('flatMode', prefs.flat)
   $('title').hidden = $('foot').hidden = state.mode !== 'title'
   $('air').hidden = state.mode !== 'aerial'
-  $('airHelp').hidden = !prefs.hints || !$('airStory').hidden
+  $('airHelp').hidden = state.compare || !prefs.hints || !$('airStory').hidden
   $('overview').hidden = $('fly').hidden = $('inspect').hidden = !view || prefs.flat
   $('world').setAttribute(
     'aria-label',
@@ -316,6 +316,7 @@ function selectSite(s, preview = navigatorTo(s)(p)) {
   previewLine = preview
   selected = s
   const id = s.id
+  $('landmarkSelect').value = String(id)
   $('inspect').disabled = $('path').disabled = $('teleport').disabled = false
   for (const key of ['pins', 'locations']) {
     Array.from($(key).children).forEach((b, i) => b.setAttribute('aria-pressed', id === i))
@@ -335,7 +336,9 @@ function selectSite(s, preview = navigatorTo(s)(p)) {
   atlas.reveal(s)
   atlas.draw()
 }
+$('landmarkSelect').onchange = () => selectSite(sites[Number($('landmarkSelect').value)])
 for (const s of sites) {
+  $('landmarkSelect').add(new Option(s.id + 1 + ' · ' + s.name, String(s.id)))
   for (const key of ['pins', 'locations']) {
     const btn = document.createElement('button')
     btn.innerHTML = '<span>' + (s.id + 1) + '</span>'
@@ -363,6 +366,9 @@ const atlas = campusAtlas(
       $('inspect').disabled = $('path').disabled = $('teleport').disabled = true
       refreshLink()
       $('copyPlace').hidden = true
+      $('landmarkSelect').value = '-2'
+      for (const key of ['locations', 'pins'])
+        for (const b of $(key).children) b.setAttribute('aria-pressed', 'false')
       $('description').textContent = 'Choose open ground within the campus, or select a numbered landmark.'
       previewLine = []
       atlas.draw()
@@ -851,9 +857,9 @@ function openLocation() {
     }
     return
   }
-  if (link.mode === 'aerial' && view && !prefs.flat) {
+  if ((link.mode === 'aerial' || link.mode === 'scan') && view && !prefs.flat) {
     if (!link.site && state.mode === 'aerial') aerial.leave()
-    aerial.enter(link.site)
+    aerial.enter(link.site, link.mode === 'scan')
   } else {
     if ($('preferences').open) $('preferences').close()
     if ($('map').open) selectSite(selected)

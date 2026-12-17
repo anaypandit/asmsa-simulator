@@ -2224,3 +2224,222 @@ body.firstPerson #cameraHint kbd {
     scroll-snap-align: start;
   }
 }
+
+/* The swipe comparison shares the aerial camera and one movable divider. */
+#compare {
+  gap: 7px;
+  padding: 0 15px;
+  font-size: 14px;
+  min-height: 46px;
+}
+#compare[aria-pressed='true'] {
+  color: #ffda84;
+  border-color: #ffdd8699;
+}
+#divider {
+  position: fixed;
+  width: 30px;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+}
+#divider::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  height: 100%;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 4px #07162577;
+}
+#divider span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 46%;
+  left: calc(50% + var(--handle-x));
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid white;
+  color: white;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 9px #05132144;
+}
+#divider svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.3;
+}
+#divider:focus-visible span {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+#scanKey {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #fff;
+  background: #08263dee;
+  padding: 7px 16px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#scanKey span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#scanKey i {
+  width: 78px;
+  height: 7px;
+  border-radius: 12px;
+  background: linear-gradient(to right, #2b72bc, #27c5ca 37%, #96e2a4 63%, #ffbb52 82%, #ffeac2);
+}
+#airNav,
+#airTools,
+#airDock {
+  z-index: 2;
+}
+#airNav button span {
+  white-space: nowrap;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #compare {
+    min-height: 41px;
+    height: 41px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  #scanKey {
+    font-size: 12px;
+    gap: 11px;
+    padding: 6px 10px;
+  }
+  #scanKey i {
+    width: 46px;
+  }
+}
+@media (max-width: 635px) {
+  #compare span {
+    display: none;
+  }
+  #compare {
+    width: 41px;
+    padding: 0;
+  }
+}
+@media (max-width: 390px) {
+  #scanKey {
+    font-size: 11px;
+    gap: 8px;
+    padding: 6px 11px;
+  }
+  #scanKey i {
+    width: 34px;
+  }
+  #scanKey span {
+    gap: 3px;
+  }
+}
+@media (max-width: 370px) {
+  #leaveAir span {
+    display: none;
+  }
+  #leaveAir {
+    width: 41px;
+    padding: 0;
+  }
+  #airNav {
+    gap: 4px;
+  }
+}
+@media (max-height: 450px) {
+  #scanKey {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  #divider span {
+    top: 43%;
+    width: 36px;
+    height: 36px;
+  }
+}
+
+#divider.nearTools span {
+  top: max(88px, calc(48% - 190px));
+}
+/* Keep a short screen's slider on its dividing line. Only swap the
+   tools to the free edge if the handle would cover those buttons. */
+@media (max-height: 650px) {
+  #divider.nearTools:not([hidden]) + #airTools {
+    left: var(--edge);
+    right: auto;
+  }
+  #divider.nearTools span {
+    top: 43%;
+  }
+}
+@media (min-width: 371px) and (max-width: 425px) {
+  #leaveAir span {
+    display: none;
+  }
+  #leaveAir {
+    width: 41px;
+    padding: 0;
+  }
+}
+
+/* A full-width native list keeps every landmark reachable when there is
+   too little space for complete rows beside the map and route details. */
+#landmarkSelect {
+  display: none;
+}
+@media (max-width: 740px) and (max-height: 795px), (max-height: 484px) {
+  #locations {
+    display: none;
+  }
+  #map .dest {
+    display: flex;
+    flex: none;
+    min-height: 0;
+    align-items: center;
+  }
+  #landmarkSelect {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 41px;
+    color: var(--ink);
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid #b5c4c9;
+    background-color: #f6f8f8;
+    text-overflow: ellipsis;
+  }
+  #detail {
+    max-height: 26dvh;
+  }
+}
+@media (max-width: 740px) and (max-height: 795px) and (orientation: portrait) {
+  #map .grid > div:first-child {
+    max-width: min(100%, 48dvh);
+  }
+}
+@media (orientation: landscape) and (max-height: 484px) {
+  #map .dest {
+    align-items: end;
+  }
+  #map #detail {
+    max-height: 44dvh;
+    margin: 0;
+  }
+}
