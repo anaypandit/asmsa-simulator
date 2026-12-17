@@ -1,5 +1,7 @@
 # ASMSA Simulator
 
+**[Play ASMSA Simulator in your browser](https://anaypandit.github.io/asmsa-simulator/)**
+
 Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas, in an unofficial third-person browser game. Start on the upper lawn, follow the curved paths around the Student Center, and head downhill across Pine Street to the academic buildings on Whittington Avenue.
 
 [Download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. It works offline. If GitHub shows a file preview, use **Download raw file**.
@@ -51,6 +53,8 @@ npm start
 ```
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and rebuilds once on startup. Use Ctrl+C to stop it. Run `npm run build` after edits and refresh. The output is the same standalone `ASMSA-Simulator.html` included in this repository. No API keys are needed.
+
+GitHub Pages serves `docs/index.html` from the `main` branch. The build writes identical copies of the game to that path and `ASMSA-Simulator.html`. Commit both generated files with any game changes to keep the live and offline versions in sync.
 
 With Google Chrome installed, run `npm run test:browser`. Playwright Core launches an isolated headless browser against the local file. The checks exercise keyboard, mouse and touch controls, the tour, landmarks, dropped pins, route following, time of day, and a browser with WebGL disabled. The test also checks for unexpected external requests.
 

@@ -16,6 +16,7 @@ const html = read('src/index.html')
   .replace('/*license*/', () => read('node_modules/three/LICENSE'))
   .replace('/*script*/', () => result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'))
 writeFileSync('ASMSA-Simulator.html', html)
+writeFileSync('docs/index.html', html)
 if (process.argv.includes('--serve')) {
   const port = Number(process.env.PORT || 4173)
   createServer((req, res) => {
