@@ -1,6 +1,6 @@
 import { contextRoofs } from './neighbors.js'
 import { valley } from './elevation.js'
-import { bounds, clamp, surface, PI, sites } from './campus.js'
+import { bounds, clamp, surface, PI, sites, obstacles } from './campus.js'
 import { buildings, inside, local, projections } from './layout.js'
 
 // Landmark heights in the same local frame as the roof geometry. Keep the
@@ -210,7 +210,27 @@ export function pick(l, x, y) {
   const a = (x - 0.5) * 2 * l.tan * l.aspect,
     b = (0.5 - y) * 2 * l.tan
   const dir = l.f.map((v, i) => v + l.r[i] * a + l.u[i] * b)
-  let length = Infinity,
+  return firstHit(l, dir, 850, 0.44)
+}
+
+// Use a finer step around paths, stairs, and close objects on foot.
+// A foreground trunk, wall or parked car must not send the player to
+// the road behind it. A distant skyline is only scenery.
+const foreground = obstacles.filter((item) => !boxes.includes(item))
+export function onFootRay(origin, dir, avatar) {
+  if (avatar && rayBox(origin, dir, avatar) < Infinity) return null
+  let range = 92
+  for (const item of foreground) {
+    if (Math.hypot(origin.x - item.x, origin.z - item.z) > range + Math.hypot(item.w, item.d)) continue
+    const box = item.y == null ? { ...item, y: surface(item.x, item.z) } : item
+    const contact = rayBox(origin, dir, box)
+    if (contact > 0.12 && contact < range) range = contact
+  }
+  return firstHit(origin, dir, range, 0.121)
+}
+
+function firstHit(l, dir, range, spacing) {
+  let length = range,
     block
   for (const box of boxes) {
     const d = rayBox(l, dir, box)
@@ -224,11 +244,12 @@ export function pick(l, x, y) {
     const v = sample(t)
     return l.y + dir[1] * t - surface(v.x, v.z)
   }
-  const limit = Math.min(850, length)
-  let t = 0
-  for (; t < limit; t += 0.44) {
-    if (above(t) > 0) continue
-    let lo = t - 0.44,
+  for (let t = 0; t <= length; t = Math.min(t + spacing, length)) {
+    if (above(t) > 0) {
+      if (t === length) break
+      continue
+    }
+    let lo = Math.max(0, t - spacing),
       hi = t
     for (let j = 0; j < 9; j++) {
       const mid = (hi + lo) / 2

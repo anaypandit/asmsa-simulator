@@ -38,8 +38,11 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Walk | W A S D | Left stick |
-| Look around | Drag or use arrow keys | Swipe the scene |
+| Move | W A S D | Left stick |
+| Walk or jog | Z | Settings → Pace |
+| Walk to visible ground | Double-click | Double-tap |
+| Locate a building in 3D | Double-click its exterior | Double-tap its exterior |
+| Look around | Drag or use arrow keys. F for mouse look, Esc to release | Swipe the scene |
 | Zoom | Scroll or + / − | Pinch |
 | Sprint | Hold Shift | Toggle the running icon |
 | Jump | Space | Up arrow |
@@ -55,7 +58,11 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 | Settings or exit aerial view | Escape | Gear or Back |
 | Return to courtyard | R | Settings → Back to courtyard |
 
+The default jog travels at about 3.85 metres per second. Press **Z** or set **Pace** to **Walk** for a slower look at the campus at 1.45 metres per second. This also changes auto-walk and the tour. Sprint overrides either pace. Adjust **Look sensitivity** for mouse or swipe control. On supported desktops, **F** captures the mouse until you press **F** or **Esc**, switch away, or open the map.
+
 ### Find your way
+
+While exploring in 3D, double-click or double-tap nearby open ground to walk to the gold ring. The camera keeps looking in the same direction. Double-click a campus building to select its landmark on the map. A close tap beside a trunk or wall can move a short distance to a clear spot. Dragging, pinching, looking with a captured mouse and taking the guided tour disable this shortcut.
 
 On the [campus map](https://anaypandit.github.io/asmsa-simulator/#map), choose a landmark or drop a pin on open ground. **Show route** draws a gold trail and gives an approximate walking distance. **Auto-walk** follows the trail. Drag to look around or walk manually to take control. **Teleport** jumps directly to the destination. **Copy link** gives you a URL to that spot. Try the [garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden), [upper court](https://anaypandit.github.io/asmsa-simulator/#visit/residence-court) or [CIC](https://anaypandit.github.io/asmsa-simulator/#visit/cic).
 
@@ -81,7 +88,9 @@ This independent, unofficial model is for exterior exploration. The terrain and 
 
 Gray footprints show the former hospital. Its buildings and bridge are historical scenery. The [Wellness Center and New Charter Field groundbreaking](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) is marked separately. The [Wellness Center preview](https://anaypandit.github.io/asmsa-simulator/#changes/wellness) uses the October 2026 bid set and revised grading sheet. Select **Outline** for the civil footprint. The [woodshop](https://anaypandit.github.io/asmsa-simulator/#changes/woodshop) shows a dashed outline because the final exterior is unverified. [Little Pine](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) and [New Charter Field](https://anaypandit.github.io/asmsa-simulator/#changes/field) show approximate areas. The [hospital highlight](https://anaypandit.github.io/asmsa-simulator/#changes/hospital) follows the modeled 2025 roofs. The gold proposal is a schematic overlay. It stays separate from the walkable terrain and measured points. There are no interiors. See [building status and sources](docs/SOURCES.md). For a real visit or accessibility information, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
 
-The game supports keyboard camera controls, reduced motion, optional sound, a landmark list and automatic walking. If WebGL 2 is unavailable, the game switches to the overhead 2D view with the same destinations and routes. You can also choose it under Settings. In overhead mode, tap a building, an open spot or a numbered marker to walk there. Use **Pause walk** to pause, or **End route** to clear the trail. The optional walkers are fictional. Reduced motion and nighttime turn them off.
+The game supports keyboard camera controls, reduced motion, optional sound, a landmark list and automatic walking. If WebGL 2 is unavailable, the game switches to the overhead 2D view with the same destinations and routes. You can also choose it under Settings. In overhead mode, tap a building, an open spot or a numbered marker to walk there. Use **Pause walk** to pause, or **End route** to clear the trail. If a browser temporarily loses the graphics context, the simulator keeps the player and route on the overhead map. It can resume 3D when the browser restores the context. The optional walkers are fictional. Reduced motion and nighttime turn them off.
+
+Open **Settings** for **Explore**, **Controls** and **About**. Saving is off by default. **Remember on this device** stores character colors, cap, pace, camera, look sensitivity, lighting preset, hints and motion settings in this browser’s local storage. Turn it off to clear those saved preferences. Location, routes, sound and overhead mode are never included. Private browsing or local file restrictions can prevent storage. The simulator works without it.
 
 ## Build and test
 
@@ -104,7 +113,7 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 132 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 132 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
@@ -112,7 +121,7 @@ The Node tests cover terrain, the scan decoder, every retained coordinate, ruler
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/parking.js`, `shops.js`, `cedar-lots.js`, `alumni.js` and `pine-terrace.js` describe the parking areas and changes in level. `retaining.js` defines the grade on each side of a wall. `vehicles.js` fits five original vehicle models to their parking spaces.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion. `stride.js` sets the pace from actual travel and solves the hip, knee and ankle positions against the walking surface. `player-shadow.js` projects the moving silhouette onto steps, pavement and walls without redrawing the campus shadow map.
-- `src/maps.js`, `overhead.js`, `places.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `changes.js` and `design.js` keep construction notes and the proposed exterior in a separate layer. `main.js`, `index.html` and `style.css` handle controls and menus.
+- `src/maps.js`, `overhead.js`, `places.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `changes.js` and `design.js` keep construction notes and the proposed exterior in a separate layer. `main.js`, `index.html` and `style.css` handle controls and menus. `options.js` and `settings.js` manage preferences, `mouse.js` handles optional mouse capture, and `taps.js` and `trail.js` connect walking gestures with the destination marker.
 - `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). The regular build does not need Python.
 

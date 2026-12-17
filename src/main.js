@@ -1,3 +1,7 @@
+import { sceneTaps, walkSpot } from './taps.js'
+import { preferences, travelSpeed } from './options.js'
+import { setupSettings } from './settings.js'
+import { mouseLook } from './mouse.js'
 import { shortName, targetAt } from './overhead.js'
 import { areaAt, pinView } from './places.js'
 import { scanSource } from './scan.js'
@@ -22,16 +26,8 @@ import { icon } from './icons.js'
 
 const $ = (id) => document.getElementById(id)
 const click = (id, fn) => ($(id).onclick = fn)
-const prefs = {
-  light: 'Day',
-  sound: false,
-  reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  flat: false,
-  eye: false,
-  hints: true,
-  walkers: true,
-  cap: false,
-}
+const { prefs, save } = preferences(choices, matchMedia('(prefers-reduced-motion: reduce)').matches)
+const settings = setupSettings($, prefs, save)
 const p = { ...home, gait: newStride(), face: home.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 }
 const state = { mode: 'title', tour: 0, p, zoom: 6, lensZoom: 1, rotation: 0 }
 let view,
@@ -53,6 +49,9 @@ let arrivalPitch = 0.025,
   trail = null,
   freeLook = false
 const pointers = new Map()
+const taps = sceneTaps()
+let tapHint,
+  explainedTap = false
 let sprinting = false,
   ctx
 const dialogs = [$('map'), $('preferences')]
@@ -90,13 +89,25 @@ function toggleSound() {
 }
 click('sound', toggleSound)
 $('audio').onchange = toggleSound
+function look(dx, dy) {
+  if (state.mode !== 'play' || prefs.flat || paused()) return
+  arrivalYaw = null
+  if (trail) freeLook = true
+  const gain = prefs.turn / 100
+  p.yaw -= dx * 0.006 * gain
+  p.pitch = clamp(p.pitch + dy * 0.004 * gain, prefs.eye ? -1.27 : -0.43, 1.23)
+}
+const mouse = mouseLook($, () => state.mode === 'play' && !prefs.flat && !paused(), look, notice)
 function resetInputs() {
+  mouse.release()
   arrivalYaw = null
   endWalk()
   keys.clear()
   stick.x = stick.y = 0
   stick.id = null
   pointers.clear()
+  taps.reset()
+  clearTimeout(tapHint)
   $('stick').firstElementChild.style.transform = ''
   sprinting = false
   $('run').setAttribute('aria-pressed', 'false')
@@ -105,6 +116,7 @@ function resetInputs() {
 }
 function refresh() {
   document.body.dataset.mode = state.mode
+  document.body.classList.toggle('reduceMotion', prefs.reduced)
   document.body.classList.toggle('flatMode', prefs.flat)
   $('title').hidden = $('foot').hidden = state.mode !== 'title'
   $('air').hidden = state.mode !== 'aerial'
@@ -145,8 +157,12 @@ function refresh() {
   $('reduce').checked = prefs.reduced
   $('walkers').disabled = prefs.reduced || prefs.flat
   $('walkers').checked = !prefs.reduced && !prefs.flat && prefs.walkers
+  $('turnSpeed').disabled = prefs.flat
+  $('menu').hidden = state.mode === 'title'
+  $('resume').textContent = state.mode === 'play' ? 'Resume' : 'Done'
 }
 function mode(name) {
+  if (prefs.flat && (name === 'aerial' || name === 'avatar')) name = 'title'
   $('notice').hidden = true
   resetInputs()
   dialogs.forEach((d) => d.close())
@@ -196,6 +212,7 @@ function dialog(id) {
     $(id).close()
     return
   }
+  if (id === 'preferences') settings.section('playTab')
   $(id).showModal()
   $(id).scrollTop = 0
 }
@@ -224,12 +241,14 @@ click('credits', (e) => {
 })
 function light(val) {
   prefs.light = val
+  settings.persist()
   view?.lighting()
   refresh()
 }
 click('light', () => light(nextLight(prefs.light)))
 function setCamera(eye) {
   prefs.eye = eye
+  settings.persist()
   state.lensZoom = 1
   p.pitch = clamp(p.pitch, -0.43, 1.23)
   view?.resetCamera(p, state.zoom)
@@ -239,9 +258,13 @@ $('eye').onchange = (e) => setCamera(e.target.checked)
 $('lighting').onchange = (e) => light(e.target.value)
 $('reduce').onchange = (e) => {
   prefs.reduced = e.target.checked
+  settings.persist()
   refresh()
 }
-$('walkers').onchange = (e) => (prefs.walkers = e.target.checked)
+$('walkers').onchange = (e) => {
+  prefs.walkers = e.target.checked
+  settings.persist()
+}
 $('overhead').onchange = (e) => {
   prefs.flat = e.target.checked
   if (prefs.flat && state.mode === 'aerial') {
@@ -252,6 +275,7 @@ $('overhead').onchange = (e) => {
 }
 $('hints').onchange = (e) => {
   prefs.hints = e.target.checked
+  settings.persist()
   refresh()
 }
 
@@ -267,6 +291,7 @@ click('rotate', () => (state.rotation += PI))
 click('done', () => mode(previous))
 $('cap').onchange = (e) => {
   prefs.cap = e.target.checked
+  settings.persist()
   view.customize(prefs)
 }
 for (const [name, colors] of Object.entries(choices)) {
@@ -284,10 +309,11 @@ for (const [name, colors] of Object.entries(choices)) {
     }
     btn.title = descriptions[name][i] + ' ' + name.toLowerCase()
     btn.setAttribute('aria-label', btn.title)
-    btn.setAttribute('aria-pressed', i === 0)
+    btn.setAttribute('aria-pressed', i === prefs[name])
     btn.onclick = () => {
       f.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === btn))
       prefs[name] = i
+      settings.persist()
       view.customize(prefs)
     }
     f.append(btn)
@@ -323,7 +349,17 @@ click('copyPlace', async () => {
     $('linkStatus').textContent = 'Copy the selected link'
   }
 })
-function selectSite(s, preview = navigatorTo(s)(p)) {
+// Validating a dropped pin, drawing a preview and starting the walk can
+// all reuse the same distance field. Retain only the latest selection.
+let planned, planner
+function routeFor(s) {
+  if (planned !== s) {
+    planned = s
+    planner = navigatorTo(s)
+  }
+  return planner
+}
+function selectSite(s, preview = routeFor(s)(p)) {
   refreshLink()
   previewLine = preview
   selected = s
@@ -403,7 +439,7 @@ function pinAt(x, z) {
     info: 'Follow the gold trail or teleport to this point. Distances and terrain are approximate.',
     yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z), !!area.framed),
   }
-  return navigatorTo(pin)(p).length ? pin : null
+  return routeFor(pin)(p).length ? pin : null
 }
 function openMap() {
   dialog('map')
@@ -519,7 +555,7 @@ function startRoute(s, stopIndex = -1) {
   $('notice').hidden = true
   visitIndex = stopIndex
   goal = selected = s
-  findRoute = navigatorTo(goal)
+  findRoute = routeFor(goal)
   mode('play')
   if (!prefs.reduced) p.pitch = prefs.eye ? 0.185 : Math.max(0.34, p.pitch)
   $('trip').hidden = $('guidance').hidden = false
@@ -592,6 +628,10 @@ addEventListener('keydown', (e) => {
   }
   if (k === 'Escape') {
     e.preventDefault()
+    if (mouse.active()) {
+      mouse.release()
+      return
+    }
     if (!e.repeat) dialog('preferences')
     return
   }
@@ -606,6 +646,16 @@ addEventListener('keydown', (e) => {
     }
     return
   }
+  if (k === 'KeyF' && !e.repeat && !prefs.flat) {
+    mouse.toggle()
+    return
+  }
+  if (k === 'KeyZ' && !e.repeat) {
+    settings.pace(!prefs.walk)
+    notice(prefs.walk ? 'Walking · Z to jog' : 'Jogging · Z to walk')
+    return
+  }
+  if (mouse.active() && k === 'Tab') mouse.release()
   if (k === 'Space' && e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible')) return
   if (['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'Space'].includes(k)) e.preventDefault()
   if (k === 'Space' && !e.repeat) jump()
@@ -622,6 +672,30 @@ addEventListener('keydown', (e) => {
 })
 addEventListener('keyup', (e) => keys.delete(e.code))
 addEventListener('blur', resetInputs)
+function walkToTap(c, e) {
+  const hit = view?.walkTarget(e.clientX / c.clientWidth, e.clientY / c.clientHeight)
+  if (hit?.site) {
+    selected = hit.site
+    openMap()
+    return
+  }
+  const spot = walkSpot(hit, p)
+  const next = spot && pinAt(spot.x, spot.z)
+  if (!next) {
+    notice('Choose open ground or a campus building')
+    return
+  }
+  if (dist(p, next) < 1.7) {
+    notice('You’re already here')
+    return
+  }
+  // Preserve the visitor's view as they walk to a nearby point.
+  startRoute(next)
+  if (goal) {
+    toggleWalk()
+    freeLook = true
+  }
+}
 for (const c of [$('world'), $('flat')]) {
   c.addEventListener(
     'wheel',
@@ -638,6 +712,28 @@ for (const c of [$('world'), $('flat')]) {
   c.onpointerup = (e) => {
     const press = pointers.get(e.pointerId)
     if (state.mode === 'aerial' && press && !press.moved && !e.button) aerial.hit(e.clientX, e.clientY)
+    if (!prefs.flat && state.mode === 'play' && visitIndex < 0 && !mouse.active()) {
+      clearTimeout(tapHint)
+      if (taps.release(e, press)) {
+        explainedTap = true
+        walkToTap(c, e)
+      } else if (!explainedTap && press && !press.moved && !e.button && e.timeStamp - press.down < 350) {
+        tapHint = setTimeout(() => {
+          if (
+            !prefs.hints ||
+            mouse.active() ||
+            paused() ||
+            p.speed > 0.1 ||
+            pointers.size ||
+            goal ||
+            !$('notice').hidden
+          )
+            return
+          explainedTap = true
+          notice((e.pointerType === 'mouse' ? 'Double-click' : 'Double-tap') + ' open ground to walk')
+        }, 430)
+      }
+    }
     if (prefs.flat && state.mode === 'play' && press && !press.moved && !e.button && visitIndex < 0) {
       const { x, z, site } = targetAt(c.clientWidth, c.clientHeight, e.clientX, e.clientY, p, state.zoom)
       const next = site ?? pinAt(x, z)
@@ -648,10 +744,22 @@ for (const c of [$('world'), $('flat')]) {
     }
     pointers.delete(e.pointerId)
   }
-  c.onpointercancel = (e) => pointers.delete(e.pointerId)
+  c.onpointercancel = (e) => {
+    taps.reset()
+    pointers.delete(e.pointerId)
+  }
   c.onpointerdown = (e) => {
+    if (mouse.active()) return
+    clearTimeout(tapHint)
     c.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, bx: e.clientX, by: e.clientY, moved: false })
+    pointers.set(e.pointerId, {
+      down: e.timeStamp,
+      x: e.clientX,
+      y: e.clientY,
+      bx: e.clientX,
+      by: e.clientY,
+      moved: false,
+    })
     if (pointers.size > 1) for (const v of pointers.values()) v.moved = true
   }
   c.onpointermove = (e) => {
@@ -679,11 +787,7 @@ for (const c of [$('world'), $('flat')]) {
     dragging.y = e.clientY
     if (air && dragging.moved) aerial.drag(dx, dy, e.shiftKey || e.buttons === 2)
     if (state.mode === 'avatar') state.rotation += dx * 0.012
-    if (state.mode !== 'play' || prefs.flat) return
-    arrivalYaw = null
-    if (trail) freeLook = true
-    p.yaw -= dx * 0.006
-    p.pitch = clamp(p.pitch + dy * 0.004, prefs.eye ? -1.27 : -0.43, 1.23)
+    if (dragging.moved && !mouse.active()) look(dx, dy)
   }
   c.onlostpointercapture = (e) => pointers.delete(e.pointerId)
 }
@@ -739,8 +843,7 @@ function tick(dt) {
   }
   if (trail && length > 0.05) endWalk()
   if (trail && (held('ArrowLeft') || held('ArrowRight'))) freeLook = true
-  const speed =
-    (sprinting || held('ShiftLeft') || held('ShiftRight') ? 8.3 : 3.85) * (trail ? 1 : Math.min(1, length))
+  const speed = travelSpeed(prefs.walk, sprinting || held('ShiftLeft') || held('ShiftRight'), length, trail)
   p.speed += (speed - p.speed) * (1 - Math.exp(-dt * 17))
   if (trail) {
     if (!follow(p, trail, p.speed * dt, dt, !freeLook && !prefs.reduced)) {
@@ -831,15 +934,54 @@ function frame(now) {
   }
   requestAnimationFrame(frame)
 }
+// The browser can discard a WebGL context when a tab is in the
+// background. Keep the scene and the current position for a restore,
+// and allow navigation in the overhead view while 3D is unavailable.
+let suspended = null
 function fallback() {
+  resetInputs()
   view = null
   prefs.flat = true
-  if (state.mode === 'aerial' || state.mode === 'avatar') mode('title')
+  if (state.mode === 'aerial') aerial.leave()
+  if (state.mode === 'avatar') mode(previous)
   refresh()
   if (state.mode === 'photo') gallery.show()
+  if (state.mode === 'play' && !paused()) $('flat').focus({ preventScroll: true })
   notice('3D unavailable · Overhead mode enabled')
 }
-$('world').addEventListener('webglcontextlost', fallback)
+$('world').addEventListener('webglcontextlost', (event) => {
+  event.preventDefault()
+  if (!view) return
+  suspended = { scene: view, flat: prefs.flat }
+  fallback()
+})
+$('world').addEventListener('webglcontextrestored', () => {
+  // Three.js reinitializes its resources in its own event handler.
+  // Wait for the dispatch to finish before restoring the route and light.
+  requestAnimationFrame(() => {
+    if (!suspended || $('world').getContext('webgl2')?.isContextLost()) return
+    const { scene, flat } = suspended
+    suspended = null
+    try {
+      view = scene
+      prefs.flat = flat
+      refresh()
+      view.customize(prefs)
+      view.resetCamera(p, state.zoom)
+      view.route(line)
+      view.lighting()
+      if (state.mode === 'photo') gallery.show()
+      else resize()
+      if (!prefs.flat) {
+        if (state.mode === 'play' && !paused()) $('world').focus({ preventScroll: true })
+        notice('3D view restored')
+      } else notice('3D available · Overhead mode still on')
+    } catch (error) {
+      console.warn('Keeping overhead mode', error)
+      fallback()
+    }
+  })
+})
 try {
   view = createView($('world'), prefs)
   view.customize(prefs)
@@ -891,6 +1033,7 @@ function openLocation() {
     else {
       if ($('map').open) $('map').close()
       if (!$('preferences').open) dialog('preferences')
+      settings.section('aboutTab')
       const notes = $('projectNotes').closest('details')
       notes.open = true
       const note = link.project ? $('note-' + link.project.code) : notes
@@ -912,6 +1055,7 @@ function openLocation() {
       '.'
     if ($('map').open) $('map').close()
     if (!$('preferences').open) dialog('preferences')
+    settings.section('aboutTab')
     $('rangeNotes').hidden = false
     $('rangeNotes').open = true
     $('rangeNotes').scrollIntoView({ block: 'center' })

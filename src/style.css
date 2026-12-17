@@ -538,19 +538,11 @@ a {
   gap: 12px;
   margin-top: 19px;
 }
-.actions button,
-#menu {
+.actions button {
   flex: 1;
   min-height: 48px;
   padding: 0 12px;
   font-size: 15px;
-}
-#preferences .actions {
-  margin-bottom: 8px;
-}
-#menu {
-  width: 100%;
-  margin-top: 15px;
 }
 #map {
   width: min(960px, 95vw);
@@ -925,11 +917,6 @@ body[data-mode='avatar'] header {
   #trip {
     bottom: auto;
     top: 118px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
   }
 }
 .school {
@@ -2474,10 +2461,6 @@ body.firstPerson #cameraHint kbd {
 #photoViews svg {
   color: #ffe197;
 }
-#showPhotos {
-  width: 100%;
-  margin-top: 10px;
-}
 body[data-mode='photo'] {
   background: radial-gradient(ellipse at 36% 33%, #19384a, #081b29 72%);
 }
@@ -3386,5 +3369,393 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
     text-overflow: ellipsis;
     padding: 5px 12px;
     font-size: 12px;
+  }
+}
+
+/* Settings. Keep focusable actions outside the scrolling panel. */
+#keys b {
+  font-weight: inherit;
+}
+#preferences[open] {
+  --gutter: clamp(16px, 3.2vw, 26px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: 0;
+  width: min(564px, calc(100vw - 28px));
+  max-width: calc(100vw - 24px);
+  height: min(680px, calc(100dvh - 38px));
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+}
+#preferences .heading {
+  padding: 18px var(--gutter) 12px;
+  margin: 0;
+}
+.prefTabs {
+  margin: 0 var(--gutter) 12px;
+  background: #e5edef;
+  padding: 4px;
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.prefTabs button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 6px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #455f6f;
+}
+.prefTabs [aria-selected='true'] {
+  color: #112e46;
+  background: white;
+  box-shadow: 0 2px 6px #122b441c;
+}
+.prefTabs [aria-selected='false']:hover {
+  background: #f2f6f7;
+}
+#preferences [role='tabpanel'] {
+  min-height: 0;
+  padding: 0 var(--gutter) 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #a4bbc0 transparent;
+  scrollbar-width: thin;
+  outline-offset: -3px;
+}
+#preferences [role='tabpanel']:focus-visible {
+  outline: 3px solid #007d98;
+}
+#preferences :is(input, button, a, select, summary):focus-visible {
+  outline-color: #007d98;
+  outline-offset: 2px;
+}
+#preferences kbd {
+  border-color: #c6d4d7;
+  background: #edf3f4;
+  color: #274457;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+.prefLine,
+.prefChoices label,
+.remember {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-height: 49px;
+  font-weight: 600;
+  font-size: 15px;
+  border-bottom: 1px solid #dbe4e5;
+}
+.prefLine select {
+  width: 172px;
+  padding: 7px 8px;
+  border: 1px solid #d8e3e6;
+  font-size: 14px;
+}
+.prefLine label {
+  cursor: pointer;
+}
+.sensitivity {
+  width: 172px;
+  display: flex;
+  gap: 7px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  align-items: center;
+}
+.sensitivity input {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  height: 40px;
+}
+.sensitivity output {
+  min-width: 43px;
+  text-align: right;
+}
+.prefChoices {
+  display: grid;
+  column-gap: 27px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#preferences label {
+  cursor: pointer;
+}
+#preferences input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 99px;
+  position: relative;
+  flex: none;
+  width: 39px;
+  height: 23px;
+  margin: 0;
+  border: 1px solid #607f89;
+  background: #a2b3bc;
+  transition: background 0.14s;
+}
+#preferences input[type='checkbox']:checked {
+  background: #087681;
+  border-color: #006570;
+}
+#preferences input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #00172750;
+  transition: transform 0.14s;
+}
+#preferences input[type='checkbox']:checked::before {
+  transform: translateX(16px);
+}
+#preferences :is(label, .prefLine):has(input:disabled) {
+  color: #586b75;
+}
+#preferences input:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+#preferences :is(label, .prefLine):has(input:disabled),
+#preferences label:has(+ select:disabled) {
+  cursor: default;
+}
+.remember {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  border: 0;
+  padding: 12px 0 8px;
+}
+.remember small,
+#saveProblem {
+  grid-column: 1/-1;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.42;
+}
+#saveProblem {
+  color: #8c3322;
+}
+.prefLinks,
+.prefEnd {
+  display: flex;
+  gap: 10px;
+}
+.prefLinks {
+  margin: 10px 0 0;
+}
+.prefLinks button {
+  min-width: 0;
+  flex: 1;
+  padding: 0 6px;
+  font-size: 14px;
+  gap: 7px;
+}
+.prefLinks svg {
+  width: 18px;
+  height: 18px;
+}
+.prefEnd {
+  align-items: center;
+  padding: 14px var(--gutter) 17px;
+  border-top: 1px solid #dce6e9;
+}
+.prefEnd button {
+  min-width: 0;
+  flex: 1;
+  min-height: 46px;
+  font-size: 15px;
+  padding: 0 9px;
+}
+#preferences h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 7px 0 8px;
+  letter-spacing: -0.014em;
+}
+#preferences details {
+  border-top: 1px solid #dce4e9;
+}
+#preferences summary {
+  position: relative;
+  padding: 13px 25px 13px 0;
+  list-style: none;
+}
+#preferences summary::-webkit-details-marker {
+  display: none;
+}
+#preferences summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  right: 6px;
+  top: 17px;
+  border: solid #526a78;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#preferences details[open] > summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+#preferences details p:first-of-type {
+  margin-top: 0;
+}
+.guideBlock dl {
+  margin: 6px 0 15px;
+  display: grid;
+  grid-template-columns: minmax(118px, 39%) 1fr;
+  gap: 9px 11px;
+  font-size: 14px;
+}
+.guideBlock dt {
+  font-weight: 600;
+}
+.guideBlock dd {
+  margin: 0;
+  color: #435965;
+}
+#aboutCampus {
+  user-select: text;
+  -webkit-user-select: text;
+}
+#aboutCampus p {
+  margin: 8px 0 14px;
+}
+#aboutCampus .sourceLinks {
+  display: flex;
+  gap: 7px 15px;
+  line-height: 1.7;
+  font-weight: 600;
+  flex-wrap: wrap;
+  margin: 11px 0 0;
+}
+@media (max-width: 540px) {
+  #preferences[open] {
+    height: min(774px, calc(100dvh - 24px));
+  }
+  #preferences .heading {
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+  .prefTabs {
+    margin-bottom: 5px;
+  }
+  .prefLine,
+  .prefChoices label,
+  .remember {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .prefLine select,
+  .sensitivity {
+    width: min(154px, 50%);
+  }
+  .prefChoices {
+    grid-template-columns: 1fr;
+  }
+  .prefLine kbd {
+    display: none;
+  }
+  .prefLinks {
+    gap: 6px;
+  }
+  .prefLinks button {
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1.2;
+    gap: 6px;
+    padding: 10px 4px;
+    min-height: 60px;
+    border-radius: 14px;
+  }
+  .prefEnd {
+    padding-block: 11px;
+  }
+  .guideBlock dl {
+    grid-template-columns: 36% 1fr;
+    font-size: 13px;
+  }
+}
+@media (max-width: 355px) {
+  #preferences[open] {
+    --gutter: 13px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+  .prefLine select {
+    font-size: 13px;
+    padding: 7px 3px;
+  }
+  .prefTabs button,
+  .prefEnd button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) {
+  #preferences[open] {
+    height: calc(100dvh - 14px);
+    max-height: calc(100dvh - 14px);
+    border-radius: 16px;
+  }
+  #preferences .heading {
+    padding-block: 5px 4px;
+  }
+  #settingsTitle {
+    font-size: 24px;
+  }
+  #preferences .close {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .prefTabs {
+    margin-bottom: 4px;
+    padding: 3px;
+  }
+  .prefTabs button {
+    min-height: 32px;
+  }
+  .prefEnd {
+    padding-block: 7px;
+  }
+  .prefEnd button {
+    min-height: 36px;
+  }
+}
+@media (forced-colors: active) {
+  #preferences input[type='checkbox'] {
+    appearance: auto;
+  }
+  #preferences input[type='checkbox']::before {
+    content: none;
+  }
+  .prefTabs button[aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+body.reduceMotion *,
+body.reduceMotion *::before,
+body.reduceMotion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

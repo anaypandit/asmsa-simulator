@@ -1,3 +1,5 @@
+import { destinationMarker } from './trail.js'
+import { onFootRay } from './orbit.js'
 import { setViewpoint } from './viewpoints.js'
 import { createComparison } from './scan.js'
 import { daylight } from './daylight.js'
@@ -127,15 +129,11 @@ export function createView(canvas, opts, prepare = null) {
   beads.count = 0
   beads.frustumCulled = false
   scene.add(beads)
-  const marker = new T.Mesh(new T.OctahedronGeometry(0.41), new T.MeshBasicMaterial({ color: '#ffbb29' }))
-  marker.visible = false
-  scene.add(marker)
+  const marker = destinationMarker(scene)
   function route(line) {
     beads.count = 0
-    marker.visible = line.length > 1
-    if (!marker.visible) return
-    const end = line[line.length - 1]
-    marker.position.set(end.x, ground(end.x, end.z) + 2.55, end.z)
+    marker.setTarget(line.length > 1 ? line.at(-1) : null)
+    if (line.length <= 1) return
     const m = new T.Matrix4()
     let t = 0.35
     for (let j = 1; j < line.length; j++) {
@@ -224,9 +222,9 @@ export function createView(canvas, opts, prepare = null) {
       camera.clearViewOffset()
       camera.aspect = (canvas.clientWidth || innerWidth) / (canvas.clientHeight || innerHeight)
     }
-    beads.visible = !shot
-    marker.visible = !shot && beads.count > 0
     const { p, mode, tour } = state
+    beads.visible = mode === 'play' || mode === 'aerial'
+    marker.update(p, beads.visible, opts.reduced ? 0 : time * 2)
     const air = mode === 'aerial',
       playing = mode === 'play',
       editing = mode === 'avatar'
@@ -253,7 +251,6 @@ export function createView(canvas, opts, prepare = null) {
     }
     if (!opts.reduced) {
       flags(time)
-      marker.rotation.y = time * 2
       skyMat.uniforms.clock.value = time
     }
     // Change focal length in first person without displacing the eye point.
@@ -388,5 +385,17 @@ export function createView(canvas, opts, prepare = null) {
     zoom = distance
     player.coverage.value = 1
   }
-  return { render, route, lighting, resize, resetCamera, customize: player.customize }
+  function walkTarget(u, v) {
+    const origin = camera.position
+    // Trace through the rendered frame, including first-person zoom, camera
+    // collision, jump offset and a partially retracted follow camera.
+    const ray = new T.Vector3(2 * u - 1, 1 - 2 * v, 0.5).unproject(camera).sub(origin).normalize()
+    const { x, y, z } = player.root.position
+    const avatar =
+      player.root.visible && player.coverage.value > 0.34
+        ? { x, y, z, a: player.root.rotation.y, w: 0.644, d: 0.717, h: 1.919 }
+        : null
+    return onFootRay(origin, ray.toArray(), avatar)
+  }
+  return { render, route, lighting, resize, resetCamera, walkTarget, customize: player.customize }
 }

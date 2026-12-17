@@ -103,7 +103,7 @@
   <button id="endTour" class="glass circle" data-icon="close" aria-label="End tour"></button>
  </section>
  <button id="fly" class="circle glass" data-icon="aerial" title="Aerial view (V)" aria-label="Open aerial view (V)"></button>
- <div id="keys" class="glass"><span><kbd>WASD</kbd> Move</span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> Drag to look</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span class="dragHint"><kbd>V</kbd> Aerial view</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
+ <div id="keys" class="glass"><span><kbd>WASD</kbd> <b id="paceHint">Move</b></span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> <b id="mouseHint">Drag to look</b></span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span class="dragHint"><kbd>V</kbd> Aerial view</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
  <button id="mapBtn" class="glass" data-icon="map" aria-label="Campus map"></button>
  <div id="touch"><div id="stick"><div></div></div><button class="glass circle" id="run" data-icon="run" aria-label="Sprint" aria-pressed="false"></button><button class="glass circle" id="jump" data-icon="up" aria-label="Jump"></button></div>
 </section>
@@ -189,37 +189,94 @@
 </dialog>
 <dialog id="preferences" aria-labelledby="settingsTitle" class="panel">
  <div class="heading"><h2 id="settingsTitle">Settings</h2><button class="close" data-icon="close" aria-label="Close settings"></button></div>
- <label class="row">Time of day<select id="lighting"><option>Day</option><option>Sunset</option><option>Dusk</option><option>Night</option><option value="Local">Hot Springs time</option></select></label>
- <label class="row">First-person camera <input type="checkbox" id="eye"></label>
- <label class="row">Sound effects<input type="checkbox" id="audio"></label>
- <label class="row">Reduced motion<input type="checkbox" id="reduce"></label>
- <label class="row">Campus walkers <input type="checkbox" id="walkers"></label>
- <label class="row">Overhead 2D view<input type="checkbox" id="overhead"></label>
- <label class="row">Show control hints<input type="checkbox" id="hints"></label>
- <div class="actions"><button class="soft" id="edit">Character</button><button class="soft" id="reset">Back to courtyard</button></div>
- <button id="showPhotos" class="soft"><i data-icon="camera"></i>Photo views</button>
- <details open><summary>Controls</summary>
- <p>Walk with <b>WASD</b>. Hold <b>Shift</b> to sprint and press <b>Space</b> to jump. Drag to look around or use the arrow keys. Scroll or use + and − to zoom. Press <b>C</b> to switch between your character and an eye-level view.</p>
- <p>On touchscreens, move with the left stick, swipe to look, and pinch the scene to zoom. Tap sprint to toggle it. Use the arrow button to jump.</p>
- <p>Press <b>V</b> for the aerial view. Click a landmark, building or open ground, then choose <b>Walk here</b>. Drag or use the arrow keys to orbit. Shift-drag, drag with two fingers or use WASD to pan. Use the bracket keys to cycle landmarks, Home to fit the campus or Esc to return.</p>
- <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b> for the March 22, 2025 scan. Drag the divider or focus it and use the arrow keys. Home shows the scan and End shows the model. Cool colors show lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal in an aerial scan. Tap the marker button to show landmarks.</p>
- <p>In aerial view, press <b>R</b> for the lidar ruler. Select two scan points or use WASD to pan and Enter to pick the center. Drag to orbit. The ruler estimates straight-line distance, horizontal separation and elevation change. Heights use NAVD88. The scan is sampled and can include trees or vehicles. Use <b>Model</b> to see the same points on the reconstruction, Backspace to undo, and Escape to finish.</p>
- <p>Press <b>P</b> for photo views. These approximate the cameras in the linked photographs. Use the left and right arrows or swipe to change views. Click a detail, scroll or pinch to zoom. Drag or use WASD to pan while zoomed in. Press 0 to fit the frame. In 2D, the map marks the viewpoint. Original photos open online in a new tab.</p>
- <p>Press <b>M</b> for landmarks and routes. Use the link button to copy a destination URL. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Select <b>Take tour</b> on the map to walk to six landmarks with a pause at each stop. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, tap a numbered marker, campus building or open ground to walk there. Movement follows the map. Left and right arrows turn your heading.</p>
- </details>
- <details id="rangeNotes" hidden><summary>Shared lidar measurement</summary><p id="rangeText"></p></details>
- <details><summary>Campus changes · December 2026</summary>
- <p>Choose <b>Campus changes</b> in aerial view to see the proposed Wellness Center, site outlines, approximate areas and former hospital roofs. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p><div id="projectNotes"></div></details>
- <details><summary>About &amp; sources</summary>
- <p>Explore an unofficial exterior model of the Arkansas School for Mathematics, Sciences, and the Arts. The lighting, characters and sounds are simulated. For a real visit, use <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA’s directions</a>.</p>
- <p>Ground heights and roof shapes come from <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Elevation/FeatureServer/7" target="_blank" rel="noopener">USGS 3DEP lidar</a> captured in March 2025. The landscape uses modified <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer" target="_blank" rel="noopener">Arkansas GIS Office elevations</a> and land cover derived from USDA NAIP imagery, July 2025. Paths, stairs, facades, trees and surroundings are approximate.</p>
- <p>The former hospital and its bridge are shown as historical scenery. In <b>Campus changes</b> you can see where construction is planned or underway. The proposed Wellness Center appears only in this view. Select <b>2025 site</b> to see the earlier terrain.</p>
- <p>The <b>Hot Springs time</b> setting estimates sunlight using local time and the season. The tower clock follows Central Time in every lighting mode.</p>
- <p><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SURVEY.md" target="_blank" rel="noopener">Measurements and accuracy</a> · <a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SOURCES.md" target="_blank" rel="noopener">Sources and credits</a> · <a href="https://github.com/anaypandit/asmsa-simulator" target="_blank" rel="noopener">GitHub</a></p>
- <p>Original artwork and procedural models. Built with Three.js and fflate. <a id="credits" href="#license" aria-controls="license" aria-expanded="false">View licenses</a></p>
- <pre id="license" hidden>/*license*/</pre>
- </details>
- <button id="menu" class="gold">Title screen</button>
+ <div class="prefTabs" role="tablist" aria-label="Settings sections">
+  <button role="tab" id="playTab" aria-controls="playOptions" aria-selected="true">Explore</button>
+  <button role="tab" id="controlTab" aria-controls="controlGuide" aria-selected="false" tabindex="-1">Controls</button>
+  <button role="tab" id="aboutTab" aria-controls="aboutCampus" aria-selected="false" tabindex="-1">About</button>
+ </div>
+ <div id="playOptions" role="tabpanel" aria-labelledby="playTab" tabindex="0">
+  <div class="prefLine">
+   <label for="lighting">Time of day</label><select id="lighting"><option>Day</option><option>Sunset</option><option>Dusk</option><option>Night</option><option value="Local">Hot Springs time</option></select>
+  </div>
+  <div class="prefLine">
+   <label for="pace">Pace <kbd>Z</kbd></label><select id="pace"><option value="walk">Walk</option><option value="jog">Jog</option></select>
+  </div>
+  <div class="prefLine">
+   <label for="turnSpeed">Look sensitivity</label><div class="sensitivity"><input type="range" min="40" max="180" step="5" value="100" id="turnSpeed"><output for="turnSpeed" id="turnValue">100%</output></div>
+  </div>
+  <div class="prefChoices">
+   <label>First-person camera<input type="checkbox" id="eye"></label>
+   <label>Sound effects<input type="checkbox" id="audio"></label>
+   <label>Reduced motion<input type="checkbox" id="reduce"></label>
+   <label>Campus walkers<input type="checkbox" id="walkers"></label>
+   <label>Overhead 2D view<input type="checkbox" id="overhead"></label>
+   <label>Control hints<input type="checkbox" id="hints"></label>
+  </div>
+  <div class="remember">
+   <label for="remember">Remember on this device</label><input type="checkbox" id="remember" aria-describedby="rememberDetail">
+   <small id="rememberDetail">Save your character and preferences in this browser. Sound, location and 2D mode stay in this session.</small>
+   <span id="saveProblem" role="status" hidden></span>
+  </div>
+  <div class="prefLinks">
+   <button class="soft" id="edit"><i data-icon="user"></i>Character</button>
+   <button id="showPhotos" class="soft"><i data-icon="camera"></i>Photo views</button>
+   <button class="soft" id="reset" aria-label="Back to courtyard"><i data-icon="pin"></i>Courtyard</button>
+  </div>
+ </div>
+ <div id="controlGuide" role="tabpanel" aria-labelledby="controlTab" tabindex="0" hidden>
+  <div class="guideBlock">
+   <h3>On foot</h3>
+   <dl>
+    <dt>Move</dt><dd><kbd>WASD</kbd> or left stick</dd>
+    <dt>Look around</dt><dd>Drag, swipe or use arrow keys</dd>
+    <dt>Walk to a point</dt><dd>Double-click or double-tap open ground</dd>
+    <dt>Find a building</dt><dd>Double-click or double-tap it in 3D</dd>
+    <dt>Show the map</dt><dd><kbd>M</kbd> or tap the map</dd>
+    <dt>Walk or jog</dt><dd><kbd>Z</kbd> or change Pace</dd>
+    <dt>Sprint</dt><dd>Hold <kbd>Shift</kbd> or tap the runner</dd>
+    <dt>Jump</dt><dd><kbd>Space</kbd> or tap the up arrow</dd>
+    <dt>Zoom</dt><dd>Scroll, pinch or <kbd>+</kbd> <kbd>−</kbd></dd>
+    <dt>Change camera</dt><dd><kbd>C</kbd> or First-person camera</dd>
+    <dt id="captureLabel">Mouse look</dt><dd id="captureKey"><kbd>F</kbd> to capture the mouse. <kbd>Esc</kbd> to release it.</dd>
+    <dt>Courtyard</dt><dd><kbd>R</kbd> in walk mode</dd>
+    <dt>Settings</dt><dd><kbd>Esc</kbd> or the gear icon</dd>
+   </dl>
+  </div>
+  <details><summary>Map, routes and tour</summary>
+   <p>Pick a landmark or open ground. Choose <b>Show route</b>, then <b>Auto-walk</b> to follow the gold trail. Move manually to take over, or choose <b>Teleport</b> on the map to jump there. <b>Copy link</b> saves a link to the destination.</p>
+   <p><b>Take tour</b> walks to six stops with a pause at each. In overhead mode, tap a marker, building or open ground to walk. Movement follows the map. The left and right arrows turn your heading.</p>
+  </details>
+  <details><summary>Aerial view and campus changes</summary>
+   <p>Press <b>V</b> or tap the cube. Drag or use arrow keys to orbit. Shift-drag, drag with two fingers or use WASD to pan. Click a place, then choose <b>Walk here</b>. Use the bracket keys to cycle landmarks, Home to fit the campus or Esc to return.</p>
+   <p><b>Campus changes</b> shows the Wellness Center design, project outlines and the former hospital. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p>
+  </details>
+  <details><summary>Compare lidar and measure</summary>
+   <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b>. Drag the divider or focus it and use arrow keys. Home shows the scan and End shows the model. Cool colors indicate lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal.</p>
+   <p>Press <b>R</b> in aerial view for the ruler. Select two scan points or use WASD to pan and Enter to pick the center. Distances are straight-line estimates. The scan is sampled and may include trees or vehicles. Heights use NAVD88.</p>
+   <p>Use <b>Model</b> to see the same points on the reconstruction, Backspace to undo or Esc to finish.</p>
+  </details>
+  <details><summary>Photo views</summary>
+   <p>Press <b>P</b> to see the simulator from the viewpoints of public photographs. Use arrow keys or swipe to browse. Click, scroll or pinch to zoom. Drag or use WASD to pan, then press 0 to fit the frame. In 2D, the map marks the viewpoint. Original photos open online in a new tab.</p>
+  </details>
+ </div>
+ <div id="aboutCampus" role="tabpanel" aria-labelledby="aboutTab" tabindex="0" hidden>
+  <h3>Arkansas School for Mathematics, Sciences, and the Arts</h3>
+  <p>This unofficial simulator shows the campus exteriors in Hot Springs, Arkansas. The lighting, characters and sounds are simulated. For a visit, use <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA’s directions</a>.</p>
+  <p>The model uses a March 2025 laser scan. Open <b>Campus changes</b> in aerial view for recent developments. The former hospital and bridge are historical scenery. The Wellness Center appears only as a design preview.</p>
+  <p><b>Hot Springs time</b> estimates sunlight by time and season. The clock tower follows Central Time in every lighting mode.</p>
+  <details id="rangeNotes" hidden><summary>Shared lidar measurement</summary><p id="rangeText"></p></details>
+  <details><summary>Campus changes · December 2026</summary><div id="projectNotes"></div></details>
+  <details><summary>Survey and map sources</summary>
+   <p>Ground heights and roof shapes come from <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Elevation/FeatureServer/7" target="_blank" rel="noopener">USGS 3DEP lidar</a> captured on March 22, 2025. The landscape uses modified <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer" target="_blank" rel="noopener">Arkansas GIS Office elevations</a> and land cover derived from USDA NAIP imagery, July 2025.</p>
+   <p>Paths, stairs, facades, trees and surroundings are approximate. The survey does not establish inch-level accuracy.</p>
+  </details>
+  <details><summary>Software and licenses</summary>
+   <p>Original artwork and procedural models. Built with Three.js and fflate. <a id="credits" href="#license" aria-controls="license" aria-expanded="false">View licenses</a></p>
+   <pre id="license" hidden>/*license*/</pre>
+  </details>
+  <p class="sourceLinks"><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SURVEY.md" target="_blank" rel="noopener">Measurements and accuracy</a><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SOURCES.md" target="_blank" rel="noopener">Sources and credits</a><a href="https://github.com/anaypandit/asmsa-simulator" target="_blank" rel="noopener">GitHub</a></p>
+ </div>
+ <div class="prefEnd"><button id="menu" class="soft">Title screen</button><button id="resume" class="gold">Done</button></div>
 </dialog>
 <div id="notice" role="status" hidden></div>
 <noscript><style>body{overflow:auto;padding:2em}body > :not(noscript){display:none!important}noscript a{color:#ffe2a4}</style>This simulator needs JavaScript.  <a href="https://www.asmsa.org/campus-map-and-directions/">Open the school’s public campus map</a>.</noscript>
