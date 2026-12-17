@@ -100,14 +100,14 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 132 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 132 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
 - `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/parking.js`, `cedar-lots.js`, `alumni.js` and `pine-terrace.js` describe the parking areas and changes in level. `retaining.js` defines the grade on each side of a wall. `vehicles.js` fits five original vehicle models to their parking spaces.
-- `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion.
+- `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion. `stride.js` sets the pace from actual travel and solves the hip, knee and ankle positions against the walking surface. `player-shadow.js` projects the moving silhouette onto steps, pavement and walls without redrawing the campus shadow map.
 - `src/maps.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `main.js`, `index.html` and `style.css` handle controls and menus.
 - `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). The regular build does not need Python.

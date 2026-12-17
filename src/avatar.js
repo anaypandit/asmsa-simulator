@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { newStride, stridePose } from './stride.js'
 import { TAU, random } from './campus.js'
 
 export const choices = {
@@ -60,14 +61,18 @@ export function avatar() {
     const arm = new T.Group(),
       leg = new T.Group(),
       knee = new T.Group(),
+      foot = new T.Group(),
       elbow = new T.Group()
     arm.position.set(0.254 * s, 1.235, 0)
     leg.position.set(0.12 * s, 0.785, 0)
     knee.position.y = -0.34
     elbow.position.y = -0.28
-    body.add(arm, leg)
+    body.add(arm)
+    root.add(leg)
     arm.add(elbow)
     leg.add(knee)
+    knee.add(foot)
+    foot.position.y = -0.34
     arm.rotation.z = s * 0.098
     part(arm, 0, -0.093, 0, 0.184, 0.355, 0.232, 'Jacket', 0.078)
     part(elbow, 0, -0.102, 0, 0.161, 0.286, 0.19, 'Jacket', 0.054)
@@ -76,10 +81,10 @@ export function avatar() {
     part(leg, 0, -0.144, 0, 0.215, 0.455, 0.251, ink, 0.062)
     part(knee, 0, -0.115, 0, 0.18, 0.344, 0.21, '#293d56', 0.048)
     part(knee, 0, -0.285, 0, 0.164, 0.117, 0.174, white)
-    part(knee, 0, -0.357, 0.041, 0.213, 0.145, 0.33, 'Jacket', 0.048)
-    part(knee, 0, -0.407, 0.047, 0.22, 0.085, 0.351, white, 0.028)
-    part(knee, 0, -0.36, 0.149, 0.214, 0.094, 0.15, white, 0.035)
-    limbs.push({ s, arm, leg, knee, elbow })
+    part(foot, 0, -0.017, 0.041, 0.213, 0.145, 0.33, 'Jacket', 0.048)
+    part(foot, 0, -0.067, 0.047, 0.22, 0.085, 0.351, white, 0.028)
+    part(foot, 0, -0.02, 0.149, 0.214, 0.094, 0.15, white, 0.035)
+    limbs.push({ s, arm, leg, knee, foot, elbow })
     part(head, 0.239 * s, 0.04, 0, 0.092, 0.135, 0.108, 'Skin', 0, true)
     part(head, 0.098 * s, 0.077, 0.215, 0.043, 0.064, 0.024, '#272333', 0, true)
     part(head, 0.1 * s, 0.142, 0.218, 0.078, 0.019, 0.02, 'Hair')
@@ -119,27 +124,35 @@ export function avatar() {
   part(cap, 0, 0.391, 0, 0.645, 0.241, 0.608, 'Jacket', 0.118)
   part(cap, 0, 0.302, 0.287, 0.567, 0.058, 0.341, 'Jacket', 0.029)
   part(cap, 0, 0.404, 0.302, 0.079, 0.079, 0.023, white).rotation.z = 0.785
-  let phase = 0
+  const idle = newStride()
   function customize(opts) {
     cap.visible = !!opts.cap
     for (const key of Object.keys(choices)) material(key).color.set(choices[key][opts[key] || 0])
   }
-  function animate(dt, time, speed, air, reduced) {
-    phase += dt * Math.min(14, speed * 2.45)
-    const amount = Math.min(1, speed / 3)
-    const run = Math.max(0, (speed - 4) / 4.5)
-    body.position.y =
-      (reduced ? 0 : Math.sin(time * 2) * 0.006) + Math.abs(Math.sin(phase)) * 0.046 * amount
-    body.rotation.x = 0.085 * amount + 0.066 * run
-    body.position.z = -0.08 * amount
-    head.rotation.y = reduced ? 0 : Math.sin(time * 0.81) * 0.084 * (1 - amount)
-    for (const { s, arm, leg, knee, elbow } of limbs) {
-      const swing = Math.sin(phase) * s * amount
-      arm.rotation.x = air ? s * 1.12 : swing * (0.65 + run * 0.42)
-      elbow.rotation.x = -0.16 - 0.77 * amount
-      leg.rotation.x = air ? -0.42 + s * 0.5 : -swing * (0.67 + run * 0.4)
-      knee.rotation.x = air ? 0.85 : Math.max(0, -s * Math.cos(phase)) * (0.67 + run * 0.6) * amount
+  function animate(time, gait, jump, reduced, level) {
+    const pose = stridePose(gait || idle, level, jump, reduced)
+    const { hip, lean, amount, run, sprint, air, stride, legs } = pose
+    // Lean the torso around the pelvis without displacing the feet.
+    const breathe = reduced ? 0 : Math.sin(time * 2) * 0.005 * (1 - amount)
+    body.position.y = hip - 0.785 * Math.cos(lean) + breathe
+    body.position.z = -0.785 * Math.sin(lean)
+    body.rotation.x = lean
+    body.rotation.y = reduced ? 0 : stride * (0.029 + 0.055 * run)
+    head.rotation.x = -lean * 0.68
+    head.rotation.y = reduced ? 0 : Math.sin(time * 0.81) * 0.084 * (1 - amount) - body.rotation.y * 0.76
+    for (let i = 0; i < limbs.length; i++) {
+      const { s, arm, leg, knee, foot, elbow } = limbs[i]
+      const target = legs[i]
+      const swing = -stride * s * (0.443 + 0.319 * run + 0.309 * sprint)
+      arm.rotation.x = (0.159 * amount + 0.312 * run + swing) * (1 - air) - air * s * 0.83
+      arm.rotation.z = s * (0.098 + air * 0.342)
+      elbow.rotation.x = -(0.152 + 0.345 * amount + 0.732 * run + 0.167 * sprint + air * 0.195)
+      leg.position.y = hip
+      leg.rotation.x = target.upper
+      knee.rotation.x = target.knee
+      foot.rotation.set(target.ankle, 0, target.roll)
     }
+    return pose
   }
   return { root, animate, customize, coverage }
 }

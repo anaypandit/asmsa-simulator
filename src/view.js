@@ -12,6 +12,7 @@ import { garden } from './garden.js'
 import { clouds, meadow } from './atmosphere.js'
 import { createWalkers } from './walkers.js'
 import { avatar } from './avatar.js'
+import { playerShadow } from './player-shadow.js'
 
 export const tours = [
   ['Student Center', [43, 15, -3], [-5, 8, 1]],
@@ -104,24 +105,19 @@ export function createView(canvas, opts, prepare = null) {
   const flags = courtFlags(scene, art)
   garden(art, low)
   const player = avatar()
-  scene.add(player.root)
-  const shadow = new T.Mesh(
-    new T.PlaneGeometry(1.54, 1.11),
-    new T.MeshBasicMaterial({
-      map: paint(64, 64, (g) => {
-        const fill = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-        fill.addColorStop(0, '#151422b0')
-        fill.addColorStop(1, '#15142200')
-        g.fillStyle = fill
-        g.fillRect(0, 0, 64, 64)
-      }),
-      depthWrite: false,
-      transparent: true,
+  const actorLight = prepare ? null : playerShadow(renderer, scene, player.root, low)
+  const walkerShade = new T.MeshBasicMaterial({
+    map: paint(64, 64, (g) => {
+      const fill = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+      fill.addColorStop(0, '#151422b0')
+      fill.addColorStop(1, '#15142200')
+      g.fillStyle = fill
+      g.fillRect(0, 0, 64, 64)
     }),
-  )
-  shadow.rotation.x = -PI / 2
-  scene.add(shadow)
-  const animateWalkers = createWalkers(scene, shadow.material)
+    depthWrite: false,
+    transparent: true,
+  })
+  const animateWalkers = createWalkers(scene, walkerShade)
   const beads = new T.InstancedMesh(
     new T.CylinderGeometry(0.12, 0.12, 0.075, 12),
     new T.MeshBasicMaterial({ color: '#ffbb29' }),
@@ -166,7 +162,7 @@ export function createView(canvas, opts, prepare = null) {
   resize()
   let lastX = Infinity,
     lastZ = Infinity
-  const glow = evening(scene, low || context.getParameter(context.MAX_3D_TEXTURE_SIZE) < 480)
+  const glow = evening(scene, low || context.getParameter(context.MAX_3D_TEXTURE_SIZE) < 480, actorLight)
   let currentLight = 'Day',
     clockMinute = -1
   let fogDensity = 0.00104,
@@ -203,7 +199,7 @@ export function createView(canvas, opts, prepare = null) {
   lighting()
   if (prepare) {
     tickClock(new Date('2026-06-21T15:10:00Z'))
-    player.root.visible = shadow.visible = false
+    player.root.visible = false
     return prepare({ renderer, scene, sun, sky })
   }
   let compare
@@ -236,19 +232,24 @@ export function createView(canvas, opts, prepare = null) {
     const aspect = camera.aspect,
       small = aspect < 0.86
     const firstPerson = playing && opts.eye
-    player.root.visible = shadow.visible = (playing && !firstPerson) || editing
+    player.root.visible = (playing && !firstPerson) || editing
     const { x, z } = p,
       y = ground(x, z)
     player.root.position.set(x, y + p.jump, z)
     player.root.rotation.y = editing ? state.rotation : p.face
-    player.animate(dt, time, playing ? p.speed : 0, p.jump > 0.01, opts.reduced)
-    shadow.position.set(x, y + 0.041, z)
-    shadow.rotation.set(
-      -PI / 2 - Math.atan((ground(x, z + 0.15) - ground(x, z - 0.15)) / 0.3),
-      Math.atan((ground(x + 0.15, z) - ground(x - 0.15, z)) / 0.3),
-      0,
-    )
-    shadow.material.opacity = 1 - p.jump * 0.44
+    let pose = null
+    if (playing || editing) {
+      const c = Math.cos(p.face),
+        s = Math.sin(p.face)
+      const level = (u, v) => ground(x + c * u + s * v, z - s * u + c * v) - y
+      pose = player.animate(
+        time,
+        playing ? p.gait : null,
+        playing ? p.jump : 0,
+        opts.reduced,
+        playing ? level : undefined,
+      )
+    }
     if (!opts.reduced) {
       flags(time)
       marker.rotation.y = time * 2
@@ -313,8 +314,7 @@ export function createView(canvas, opts, prepare = null) {
         const shift = opts.reduced || zoom < 1.7 ? 1 : dt * 8.9
         const fade = player.coverage
         fade.value = zoom < 2.55 ? Math.max(0, fade.value - shift) : Math.min(1, fade.value + shift)
-        if (!fade.value) player.root.visible = shadow.visible = false
-        shadow.material.opacity *= fade.value
+        if (!fade.value) player.root.visible = false
         camera.position.copy(target).addScaledVector(delta, zoom * clearance)
         camera.position.y += (0.35 + p.jump * 0.32) * (1 - clearance)
         camera.rotation.set(-angle + 0.119 + Math.min(0.05, Math.max(0, -angle - 0.13)), yaw + PI, 0, 'YXZ')
@@ -322,8 +322,6 @@ export function createView(canvas, opts, prepare = null) {
     } else if (editing) {
       const base = ground(15, 0)
       player.root.position.set(15, base, 0)
-      shadow.position.set(15, base + 0.045, 0)
-      shadow.rotation.set(-PI / 2, 0, 0)
       camera.position.set(15, base + 1.56, small ? (innerHeight < 749 ? 7.75 : 6.85) : 4.6)
       camera.lookAt(
         15 + (small ? 0 : 0.64 * aspect),
@@ -362,8 +360,7 @@ export function createView(canvas, opts, prepare = null) {
       lastX = sx
       lastZ = sz
     }
-    // Static light bake excludes the moving character. Use a soft contact shadow at runtime.
-    if (renderer.shadowMap.needsUpdate) player.root.traverse((o) => (o.castShadow = false))
+    actorLight?.update(pose, skyMat.uniforms.dir.value, skyMat.uniforms.solar.value)
     renderer.render(scene, camera)
     if (air && !state.measuring && state.compare && document.readyState !== 'loading') {
       compare ??= createComparison()

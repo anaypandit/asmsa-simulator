@@ -12,6 +12,7 @@ import { siteAt } from './orbit.js'
 import { home, sites, move, clamp, dist, PI, blocked } from './campus.js'
 import { navigatorTo } from './route.js'
 import { createView, tours } from './view.js'
+import { newStride, advanceStride } from './stride.js'
 import { choices } from './avatar.js'
 import { maps } from './maps.js'
 import { campusAtlas } from './atlas.js'
@@ -30,7 +31,7 @@ const prefs = {
   walkers: true,
   cap: false,
 }
-const p = { ...home, face: home.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 }
+const p = { ...home, gait: newStride(), face: home.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 }
 const state = { mode: 'title', tour: 0, p, zoom: 6, lensZoom: 1, rotation: 0 }
 let view,
   selected = sites[0],
@@ -52,8 +53,7 @@ let arrivalPitch = 0.025,
   freeLook = false
 const pointers = new Map()
 let sprinting = false,
-  ctx,
-  lastStep = 0
+  ctx
 const dialogs = [$('map'), $('preferences')]
 const paused = () => dialogs.some((d) => d.open)
 document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
@@ -100,6 +100,7 @@ function resetInputs() {
   sprinting = false
   $('run').setAttribute('aria-pressed', 'false')
   p.speed = 0
+  p.gait = newStride()
 }
 function refresh() {
   document.body.dataset.mode = state.mode
@@ -714,7 +715,7 @@ click('jump', (e) => {
   if (!e.detail) jump()
 })
 const held = (k) => Number(keys.has(k))
-function tick(dt, time) {
+function tick(dt) {
   const fromX = p.x,
     fromZ = p.z
   p.yaw += dt * 2.25 * (held('ArrowLeft') - held('ArrowRight'))
@@ -751,13 +752,11 @@ function tick(dt, time) {
     if (prefs.flat) p.yaw = p.face
     move(p, Math.sin(angle) * p.speed * dt, Math.cos(angle) * p.speed * dt)
   }
-  if (trail || length > 0.05) {
-    if (!p.jump && time - lastStep > (speed > 5 ? 0.24 : 0.37)) {
-      note(107, 0.105, 0.027, 42)
-      lastStep = time
-    }
-  }
   gravity(p, dt, fromX, fromZ)
+  const travel = Math.hypot(p.x - fromX, p.z - fromZ)
+  if (advanceStride(p.gait, dt, travel, p.jump > 0.001)) {
+    note(107, 0.105, 0.027, 42)
+  }
   trace()
   if (goal && line.length) {
     const next = line.find((q) => dist(p, q) > 2) || goal
@@ -794,7 +793,7 @@ function frame(now) {
     }
     time += dt
     if (state.mode === 'play') {
-      tick(dt, time)
+      tick(dt)
       if (time - prevMap > 0.048) {
         maps($('radar'), p, line, 'mini')
         const distance = (s) => Math.min(dist(s, p), Math.hypot(s.tx - p.x, s.tz - p.z))

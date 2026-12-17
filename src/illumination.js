@@ -125,7 +125,7 @@ function nightMap() {
   return map
 }
 
-export function evening(scene, compact) {
+export function evening(scene, compact, actor) {
   const mass = { value: shadeVolume(compact) }
   const visibility = ambientShader(compact)
   const strength = { value: 0 },
@@ -235,6 +235,7 @@ export function evening(scene, compact) {
       }
       #include <opaque_fragment>`,
         )
+      if (!m.userData.avatar) actor?.install(shader)
     }
   })
   return (value) => {
