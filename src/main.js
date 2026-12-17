@@ -14,12 +14,14 @@ const prefs = {
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   flat: false,
   hints: true,
+  walkers: true,
   cap: false,
 }
 const p = { ...home, face: home.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 }
 const state = { mode: 'title', tour: 0, p, zoom: 6, rotation: 0 }
 let view,
   selected = sites[0],
+  previewLine = [],
   goal,
   findRoute,
   line = [],
@@ -28,11 +30,14 @@ let view,
   toastTimer
 const keys = new Set(),
   stick = { x: 0, y: 0 }
+// Tour order keeps the six present-day stops separate from the legacy wings.
+const itinerary = [0, 2, 3, 1, 4, 5].map((i) => sites[i])
+let visitIndex = -1
 let arrivalYaw = null,
   trail = null,
   freeLook = false
-let dragging,
-  sprinting = false,
+const pointers = new Map()
+let sprinting = false,
   ctx,
   lastStep = 0
 const dialogs = [$('map'), $('preferences')]
@@ -76,7 +81,7 @@ function resetInputs() {
   keys.clear()
   stick.x = stick.y = 0
   stick.id = null
-  dragging = null
+  pointers.clear()
   $('stick').firstElementChild.style.transform = ''
   sprinting = false
   $('run').setAttribute('aria-pressed', 'false')
@@ -91,6 +96,10 @@ function refresh() {
   $('keys').hidden = !prefs.hints
   $('flat').hidden = !prefs.flat
   $('world').hidden = prefs.flat
+  for (const id of ['world', 'flat']) {
+    $(id).tabIndex = state.mode === 'play' ? 0 : -1
+    $(id).setAttribute('aria-hidden', state.mode !== 'play')
+  }
   $('custom').disabled = $('edit').disabled = !view || prefs.flat
   $('lighting').disabled = $('light').disabled = prefs.flat
   $('overhead').checked = prefs.flat
@@ -101,6 +110,8 @@ function refresh() {
   $('lighting').value = prefs.light
   $('hints').checked = prefs.hints
   $('reduce').checked = prefs.reduced
+  $('walkers').disabled = prefs.reduced || prefs.flat
+  $('walkers').checked = !prefs.reduced && !prefs.flat && prefs.walkers
 }
 function mode(name) {
   resetInputs()
@@ -114,6 +125,7 @@ function mode(name) {
 function arrive(s) {
   Object.assign(p, { x: s.x, z: s.z, face: s.yaw, yaw: s.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 })
   state.zoom = 6
+  view?.resetCamera(p, state.zoom)
   $('notice').hidden = true
   clearPath()
   mode('play')
@@ -167,7 +179,11 @@ function light(val) {
 }
 click('light', () => light({ Day: 'Sunset', Sunset: 'Night', Night: 'Day' }[prefs.light]))
 $('lighting').onchange = (e) => light(e.target.value)
-$('reduce').onchange = (e) => (prefs.reduced = e.target.checked)
+$('reduce').onchange = (e) => {
+  prefs.reduced = e.target.checked
+  refresh()
+}
+$('walkers').onchange = (e) => (prefs.walkers = e.target.checked)
 $('overhead').onchange = (e) => {
   prefs.flat = e.target.checked
   refresh()
@@ -217,7 +233,8 @@ for (const [name, colors] of Object.entries(choices)) {
   $('options').append(f)
 }
 
-function selectSite(s) {
+function selectSite(s, preview = navigatorTo(s)(p)) {
+  previewLine = preview
   selected = s
   const id = s.id
   $('path').disabled = $('teleport').disabled = false
@@ -225,13 +242,15 @@ function selectSite(s) {
     Array.from($(key).children).forEach((b, i) => b.setAttribute('aria-pressed', id === i))
   }
   $('detail').innerHTML = '<b>' + s.name + ' · ' + s.area + '</b>' + s.info
-  maps($('atlas'), p, navigatorTo(s)(p), 'atlas')
+  maps($('atlas'), p, previewLine, 'atlas')
 }
 for (const s of sites) {
   for (const key of ['pins', 'locations']) {
     const btn = document.createElement('button')
     btn.innerHTML = '<span>' + (s.id + 1) + '</span>'
     if (key === 'pins') {
+      // The adjacent list is the keyboard equivalent of the map pins.
+      btn.tabIndex = -1
       btn.style.left = 50 + ((s.tx - full.x) / full.width) * 100 + '%'
       btn.style.top = 50 + ((s.tz - full.z) / ((full.width * 960) / 1320)) * 100 + '%'
       btn.setAttribute('aria-label', s.name)
@@ -265,12 +284,13 @@ click('atlas', (e) => {
     info: 'Follow the gold trail or teleport to this point. Distances and terrain are approximate.',
     yaw: Math.atan2(area.tx - x, area.tz - z),
   }
-  if (!navigatorTo(pin)(p).length) {
+  const preview = navigatorTo(pin)(p)
+  if (!preview.length) {
     $('path').disabled = $('teleport').disabled = true
     $('detail').textContent = 'No clear route here. Pick another spot on open ground.'
     return
   }
-  selectSite(pin)
+  selectSite(pin, preview)
 })
 function openMap() {
   dialog('map')
@@ -278,8 +298,16 @@ function openMap() {
 }
 for (const id of ['mini', 'mapBtn', 'openMap']) click(id, openMap)
 click('teleport', () => arrive(selected))
-function clearPath() {
+function finishTour() {
+  visitIndex = -1
+  $('visit').hidden = true
+  $('stop').textContent = 'End route'
+}
+function clearPath(leaveTour = true) {
+  if (leaveTour) finishTour()
   goal = findRoute = lastTrace = null
+  lastAnnouncement = null
+  $('progress').textContent = ''
   line = []
   view?.route([])
   endWalk()
@@ -290,7 +318,7 @@ function endWalk() {
   freeLook = false
   $('follow').textContent = 'Auto-walk'
 }
-click('follow', () => {
+function toggleWalk() {
   if (trail) {
     endWalk()
     return
@@ -303,16 +331,25 @@ click('follow', () => {
   }
   $('follow').textContent = 'Pause walk'
   $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
-})
-click('stop', clearPath)
+}
+click('follow', toggleWalk)
+click('stop', () => clearPath())
+let lastAnnouncement = null
 function trace() {
   if (!goal) return
   if (dist(p, goal) < (trail ? 0.15 : 1.7)) {
-    if (trail && !freeLook && !prefs.reduced) arrivalYaw = goal.yaw
-    notice('Arrived · ' + goal.name)
+    const reached = goal
+    if (trail && !freeLook) {
+      if (prefs.reduced) {
+        p.yaw = p.face = reached.yaw
+        p.pitch = 0.025
+      } else arrivalYaw = reached.yaw
+    }
     note(659, 0.54)
     note(988, 0.72)
-    clearPath()
+    clearPath(false)
+    if (visitIndex >= 0) showStop(reached)
+    else notice('Arrived · ' + reached.name)
     return
   }
   if (lastTrace && dist(lastTrace, p) < 0.6) return
@@ -320,20 +357,56 @@ function trace() {
   lastTrace = { x: p.x, z: p.z }
   view?.route(line)
   const length = line.slice(1).reduce((n, b, i) => n + dist(line[i], b), 0)
-  $('guidance').innerHTML =
-    '<span id="direction" aria-hidden="true">↑</span>' +
-    goal.name +
-    ' · ' +
-    (length ? '~' + Math.round(length) + ' m' : 'Return to the path')
+  const status = goal.name + ' · ' + (length ? '~' + Math.round(length) + ' m' : 'Return to the path')
+  if ($('distance').textContent !== status) $('distance').textContent = status
+  // Keep live announcements sparse while the visual readout tracks each metre.
+  if (
+    lastAnnouncement === null ||
+    Math.abs(length - lastAnnouncement) >= 25 ||
+    !!length !== !!lastAnnouncement
+  ) {
+    $('progress').textContent = length
+      ? goal.name + ', about ' + Math.round(length) + ' metres away'
+      : status
+    lastAnnouncement = length
+  }
 }
-click('path', () => {
+function showStop(s) {
+  const last = visitIndex === itinerary.length - 1
+  $('visitCount').textContent = 'Campus tour  ·  ' + (visitIndex + 1) + ' / ' + itinerary.length
+  $('visitName').textContent = s.name
+  $('visitInfo').textContent = s.info
+  $('continueTour').textContent = last ? 'Finish' : 'Next stop'
+  $('visit').hidden = false
+  $('continueTour').focus({ preventScroll: true })
+}
+function startRoute(s, stopIndex = -1) {
   clearPath()
-  goal = selected
+  $('notice').hidden = true
+  visitIndex = stopIndex
+  goal = selected = s
   findRoute = navigatorTo(goal)
   mode('play')
   if (!prefs.reduced) p.pitch = Math.max(0.34, p.pitch)
   $('trip').hidden = $('guidance').hidden = false
+  if (visitIndex >= 0) $('stop').textContent = 'End tour'
   trace()
+  if (visitIndex >= 0 && goal) toggleWalk()
+}
+click('path', () => startRoute(selected))
+click('startTour', () => startRoute(itinerary[0], 0))
+click('continueTour', () => {
+  const next = visitIndex + 1
+  if (next < itinerary.length) startRoute(itinerary[next], next)
+  else {
+    finishTour()
+    notice('Campus tour complete · 6 stops')
+    $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
+  }
+})
+click('endTour', () => {
+  finishTour()
+  $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
 })
 function jump() {
   if (p.jump <= 0 && p.vy === 0) {
@@ -393,10 +466,20 @@ for (const c of [$('world'), $('flat')]) {
   )
   c.onpointerdown = (e) => {
     c.setPointerCapture(e.pointerId)
-    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   }
   c.onpointermove = (e) => {
-    if (!dragging || dragging.id !== e.pointerId) return
+    const dragging = pointers.get(e.pointerId)
+    if (!dragging) return
+    if (pointers.size >= 2 && state.mode === 'play') {
+      const other = [...pointers.values()].find((v) => v !== dragging)
+      const before = Math.hypot(other.x - dragging.x, other.y - dragging.y)
+      const after = Math.hypot(other.x - e.clientX, other.y - e.clientY)
+      if (before > 12 && after > 12) zoom(state.zoom * (before / after - 1))
+      dragging.x = e.clientX
+      dragging.y = e.clientY
+      return
+    }
     const dx = e.clientX - dragging.x,
       dy = e.clientY - dragging.y
     dragging.x = e.clientX
@@ -408,7 +491,7 @@ for (const c of [$('world'), $('flat')]) {
     p.yaw -= dx * 0.006
     p.pitch = clamp(p.pitch + dy * 0.004, -0.43, 1.23)
   }
-  c.onlostpointercapture = () => (dragging = null)
+  c.onlostpointercapture = (e) => pointers.delete(e.pointerId)
 }
 $('stick').onpointerdown = (e) => {
   stick.id = e.pointerId
@@ -447,8 +530,10 @@ function tick(dt, time) {
     r = held('KeyD') - held('KeyA') + stick.x
   const length = Math.hypot(f, r),
     yaw = prefs.flat ? PI : p.yaw
-  if (length > 0.05 || held('ArrowLeft') || held('ArrowRight')) arrivalYaw = null
+  if (length > 0.05 || held('ArrowLeft') || held('ArrowRight') || held('ArrowUp') || held('ArrowDown'))
+    arrivalYaw = null
   if (arrivalYaw !== null) {
+    p.pitch += (0.025 - p.pitch) * (1 - Math.exp(-dt * 5))
     p.yaw = turn(p.yaw, arrivalYaw, 5, dt)
     p.face = turn(p.face, arrivalYaw, 8, dt)
   }
@@ -466,6 +551,7 @@ function tick(dt, time) {
   } else if (length > 0.05) {
     const angle = yaw - Math.atan2(r, f)
     p.face = turn(p.face, angle, 19, dt)
+    if (prefs.flat) p.yaw = p.face
     move(p, Math.sin(angle) * p.speed * dt, Math.cos(angle) * p.speed * dt)
   }
   if (trail || length > 0.05) {
@@ -489,8 +575,10 @@ function tick(dt, time) {
 }
 function resize() {
   view?.resize()
-  $('flat').width = innerWidth * 1.5
-  $('flat').height = innerHeight * 1.5
+  const scale = Math.min(1.5, Math.sqrt(4000000 / (innerWidth * innerHeight)))
+  $('flat').width = innerWidth * scale
+  $('flat').height = innerHeight * scale
+  if ($('map').open) maps($('atlas'), p, previewLine, 'atlas')
 }
 addEventListener('resize', resize)
 let last = 0,

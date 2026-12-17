@@ -8,14 +8,12 @@
 <style>/*styles*/</style>
 </head>
 <body data-mode="title">
+<section id="simulation" aria-label="Campus simulation">
 <canvas id="world" tabindex="0" aria-label="3D campus. Use WASD to move, drag to look, M for the map, Escape for settings."></canvas>
-<canvas id="flat" tabindex="0" hidden aria-label="Overhead campus view"></canvas>
+<canvas id="flat" tabindex="0" hidden aria-label="Overhead campus. Use WASD to move, M for the map, Escape for settings."></canvas>
 <div id="splash" role="status">Building campus…</div>
+</section>
 <div id="shade"></div>
-<header>
- <button class="circle glass" id="sound" data-icon="muted" aria-label="Enable sound" title="Sound"></button>
- <button class="circle glass" id="settings" data-icon="settings" aria-label="Settings and controls" title="Settings (Esc)"></button>
-</header>
 <main id="title">
  <div class="brand">
   <svg viewBox="0 0 108 60" aria-hidden="true" class="emblem">
@@ -33,6 +31,10 @@
   <button id="openMap" class="glass"><i data-icon="map"></i>Campus map</button>
  </nav>
 </main>
+<header>
+ <button class="circle glass" id="sound" data-icon="muted" aria-label="Enable sound" title="Sound"></button>
+ <button class="circle glass" id="settings" data-icon="settings" aria-label="Settings and controls" title="Settings (Esc)"></button>
+</header>
 <footer id="foot">
  <div id="place"><i data-icon="pin"></i>Hot Springs, Arkansas</div>
  <div id="views"><span id="viewName"></span><button id="prev" data-icon="left" class="glass circle" aria-label="Previous view"></button><button id="next" data-icon="right" class="glass circle" aria-label="Next view"></button></div>
@@ -41,8 +43,14 @@
  <button id="mini" aria-label="Open campus map (M)"><canvas id="radar" width="384" height="384"></canvas><span data-icon="expand"></span></button>
  <div id="area" aria-live="polite"></div>
  <button id="light" class="glass" title="Change time of day"></button>
- <div id="guidance" role="status" hidden></div>
+ <div id="guidance" hidden><span id="direction" aria-hidden="true">↑</span><span id="distance"></span></div>
+ <div id="progress" class="visuallyHidden" role="status"></div>
  <div id="trip" hidden><button id="follow" class="gold">Auto-walk</button><button id="stop" class="glass">End route</button></div>
+ <section id="visit" aria-label="Tour stop" hidden>
+  <div id="visitText" role="status" aria-atomic="true"><span id="visitCount"></span><strong id="visitName"></strong><span id="visitInfo"></span></div>
+  <button class="gold" id="continueTour">Next stop</button>
+  <button id="endTour" class="glass circle" data-icon="close" aria-label="End tour"></button>
+ </section>
  <div id="keys" class="glass"><span><kbd>WASD</kbd> Move</span><span class="dragHint"><i data-icon="mouse"></i> Drag to look</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span></div>
  <button id="mapBtn" class="glass" data-icon="map" aria-label="Campus map"></button>
  <div id="touch"><div id="stick"><div></div></div><button class="glass circle" id="run" data-icon="run" aria-label="Sprint" aria-pressed="false"></button><button class="glass circle" id="jump" data-icon="up" aria-label="Jump"></button></div>
@@ -53,10 +61,11 @@
  <div class="actions"><button class="soft" id="rotate">Turn around</button><button class="gold" id="done">Done</button></div>
 </section>
 <dialog id="map" aria-labelledby="mapTitle" class="panel">
- <div class="heading"><h2 id="mapTitle">Campus map</h2><button class="close" data-icon="close" aria-label="Close map"></button></div>
+ <div class="heading"><h2 id="mapTitle">Campus map</h2><button id="startTour" class="soft" aria-label="Take tour of six landmarks"><i data-icon="route"></i>Take tour</button><button class="close" data-icon="close" aria-label="Close map"></button></div>
  <div class="grid">
  <div><div id="mapWrap"><canvas id="atlas" width="1320" height="960" aria-label="Campus and selected destination"></canvas><div id="pins"></div></div>
- <small>Approximate layout · Choose a landmark or tap open ground to drop a pin.</small></div>
+ <small>Approximate layout · Choose a landmark or tap open ground to drop a pin.</small>
+ <div class="mapLegend"><span>Campus building</span><span>Former hospital</span></div></div>
  <div class="dest"><div id="locations"></div></div>
  </div>
  <div id="detail" role="status"></div>
@@ -67,19 +76,21 @@
  <label class="row">Time of day<select id="lighting"><option>Day</option><option>Sunset</option><option>Night</option></select></label>
  <label class="row">Sound effects<input type="checkbox" id="audio"></label>
  <label class="row">Reduced motion<input type="checkbox" id="reduce"></label>
+ <label class="row">Campus walkers <input type="checkbox" id="walkers"></label>
  <label class="row">Overhead 2D view<input type="checkbox" id="overhead"></label>
  <label class="row">Show control hints<input type="checkbox" id="hints"></label>
  <div class="actions"><button class="soft" id="edit">Character</button><button class="soft" id="reset">Back to courtyard</button></div>
  <details open><summary>Controls</summary>
  <p>Walk with <b>WASD</b>. Hold <b>Shift</b> to sprint and press <b>Space</b> to jump. Drag to look around or use the arrow keys. Scroll or use + and − to zoom.</p>
- <p>On touchscreens, move with the left stick and swipe to look. Tap sprint to toggle it. Use the arrow button to jump.</p>
- <p>Press <b>M</b> for landmarks and routes. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, movement follows the map and left/right arrows turn your heading.</p>
+ <p>On touchscreens, move with the left stick, swipe to look, and pinch the scene to zoom. Tap sprint to toggle it. Use the arrow button to jump.</p>
+ <p>Press <b>M</b> for landmarks and routes. Select <b>Show route</b> and then <b>Auto-walk</b> to follow the trail. Walking manually cancels auto-walk. Select <b>Take tour</b> on the map to walk to six landmarks with a pause at each stop. Press <b>R</b> to reset, <b>Esc</b> for settings. In overhead mode, movement follows the map and left/right arrows turn your heading.</p>
  </details>
  <details><summary>About &amp; sources</summary>
  <p>Independent, approximate exterior model of the Arkansas School for Mathematics, Sciences, and the Arts. Unofficial. Paths, gradients, heights, surfaces and scenery are artistic estimates. For real visits, follow <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA directions</a>.</p>
- <p>The former hospital wings are legacy landmarks. The <a href="https://www.hotspringsar.gov/ArchiveCenter/ViewFile/Item/806#page=38" target="_blank" rel="noopener">city budget</a> describes planned demolition. Future facilities such as Alumni Hall and the arts buildings in the <a href="https://www.asmsa.org/about-us/facilities/" target="_blank" rel="noopener">2033 plan</a> are excluded.</p>
- <p>Campus scale follows <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/IMAGERY_9IN_2023/ImageServer" target="_blank" rel="noopener">Arkansas aerial photography</a> and a smoothed <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer" target="_blank" rel="noopener">elevation model</a>. The Student Center design draws on the <a href="https://www.polkstanleywilcox.com/project/arkansas-school-for-mathematics-sciences-the-arts/" target="_blank" rel="noopener">architects’ project page</a>. The campus model omits structures whose completion or shape could not be verified.</p>
- <p>Original models and generated art. Powered by Three.js. <a id="credits" href="#license">View license</a></p>
+ <p>The former hospital wings and connector are legacy scenery. The <a href="https://www.hotspringsar.gov/ArchiveCenter/ViewFile/Item/806#page=38" target="_blank" rel="noopener">city budget</a> describes planned demolition. The exact current condition is unverified.</p>
+ <p>ASMSA <a href="https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/" target="_blank" rel="noopener">broke ground</a> on the Wellness Center and New Charter Field in December 2026. Those projects and future buildings in the <a href="https://www.asmsa.org/about-us/facilities/" target="_blank" rel="noopener">2033 plan</a> are omitted.</p>
+ <p>Campus scale follows <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/IMAGERY_9IN_2023/ImageServer" target="_blank" rel="noopener">Arkansas aerial photography</a> and a smoothed <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer" target="_blank" rel="noopener">elevation model</a>. The Student Center design draws on the <a href="https://www.polkstanleywilcox.com/project/arkansas-school-for-mathematics-sciences-the-arts/" target="_blank" rel="noopener">architects’ project page</a>. The CIC exterior uses <a href="https://www.metalconstructionnews.com/projects/creativity-and-innovation-complex-at-arkansas-school-hot-springs-ark/" target="_blank" rel="noopener">construction references</a>.</p>
+ <p>The optional walkers are fictional, locally animated characters. Reduced motion hides them. Original models and generated art. Powered by Three.js. <a id="credits" href="#license">View license</a></p>
  <pre id="license" hidden>/*license*/</pre>
  </details>
  <button id="menu" class="gold">Title screen</button>

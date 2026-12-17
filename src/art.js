@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { PI, TAU, random, buildings, roads, paths, lots, trees, ground } from './campus.js'
+import { PI, TAU, random, buildings, roads, crossings, paths, lots, trees, ground } from './campus.js'
 
 export function paint(w, h, draw) {
   const canvas = document.createElement('canvas')
@@ -111,11 +111,7 @@ export function terrain(scene, low) {
       stroke(g, line, '#f5cc6b', 0.34)
       stroke(g, line, '#76777a', 0.13)
     }
-    for (const [x, z, a] of [
-      [43, 50, 0.38],
-      [70, 36, 0.49],
-      [146, 26, 1.71],
-    ]) {
+    for (const [x, z, a] of crossings) {
       g.save()
       g.translate(x, z)
       g.rotate(-a)

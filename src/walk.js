@@ -23,7 +23,13 @@ export function follow(p, trail, distance, dt, steer = true) {
     distance -= step
     if (distance < 0.001) {
       p.face = turn(p.face, yaw, 15, dt)
-      if (steer) p.yaw = turn(p.yaw, yaw, 4.5, dt)
+      if (steer) {
+        // Look several steps ahead, so one-metre bends at crossings
+        // don't make the camera swing back and forth.
+        const ahead = trail.find((q) => dist(p, q) > 3.4) ?? trail.at(-1)
+        const heading = Math.atan2(ahead.x - p.x, ahead.z - p.z)
+        p.yaw = turn(p.yaw, heading, 4.5, dt)
+      }
       break
     }
   }

@@ -1,11 +1,16 @@
 // Runs against the actual offline build. No dev server or external assets.
-import { chromium } from 'playwright-core'
+import { chromium, firefox, webkit } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { sites } from './src/campus.js'
 
 const url = new URL('ASMSA-Simulator.html', import.meta.url).href
 const errors = []
+const engine = process.argv[2] ?? 'chrome'
+assert.ok(['chrome', 'firefox', 'webkit'].includes(engine), 'Expected chrome, firefox or webkit')
+console.log('Checking ' + engine)
 async function launch(flat = false) {
+  if (!flat && engine === 'firefox') return firefox.launch()
+  if (!flat && engine === 'webkit') return webkit.launch()
   return chromium.launch({ channel: 'chrome', args: flat ? ['--disable-webgl'] : [] })
 }
 async function load(browser, phone = false) {
@@ -13,7 +18,7 @@ async function load(browser, phone = false) {
     viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
     hasTouch: phone,
   })
-  page.setDefaultTimeout(8000)
+  page.setDefaultTimeout(14000)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('creating WebGL context')) errors.push(m.text())
@@ -29,13 +34,32 @@ const browser = await launch()
 try {
   const page = await load(browser)
   assert.ok(await page.isVisible('#world'), 'Expected WebGL2')
+  // macOS WebKit uses Option–Tab for all controls under default keyboard navigation.
+  await page.keyboard.press(engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'play')
+  await page.keyboard.press('Enter')
+  assert.ok(await page.isVisible('#mini'))
+  await page.keyboard.press('Escape')
+  await page.check('#reduce')
+  assert.ok(await page.isDisabled('#walkers'))
+  await page.uncheck('#reduce')
+  await page.uncheck('#walkers')
+  await page.check('#walkers')
+  await page.click('#menu')
   for (let i = 0; i < 4; i++) await page.click('#next')
   await page.click('#custom')
   await page.locator('.swatch').nth(1).click()
   await page.check('#cap')
   await page.click('#rotate')
   await page.click('#done')
-  await page.click('#play')
+  await page.click('#openMap')
+  await page.click('#startTour')
+  await page.waitForSelector('#visit')
+  assert.equal(await page.textContent('#visitName'), sites[0].name)
+  await page.click('#continueTour')
+  assert.ok((await page.textContent('#guidance')).includes('Selig Hall'))
+  await page.click('#stop')
+  await page.keyboard.press('r')
   const radar = () => page.locator('#radar').evaluate((c) => c.toDataURL())
   const before = await radar()
   await page.keyboard.down('Shift')
@@ -93,6 +117,42 @@ try {
   console.log('Desktop, presets, pin, route, lighting and overhead passed')
   const mobile = await load(browser, true)
   await mobile.tap('#play')
+  if (engine === 'chrome') {
+    const device = await mobile.context().newCDPSession(mobile)
+    const gesture = (type, touchPoints) => device.send('Input.dispatchTouchEvent', { type, touchPoints })
+    const position = () => mobile.locator('#radar').evaluate((c) => c.toDataURL())
+    await mobile.waitForTimeout(120)
+    const initial = await position()
+    const pad = await mobile.locator('#stick').boundingBox()
+    const x = pad.x + pad.width / 2,
+      y = pad.y + pad.height / 2
+    await gesture('touchStart', [{ x, y, id: 1 }])
+    await gesture('touchMove', [{ x, y: y - 42, id: 1 }])
+    await mobile.waitForTimeout(430)
+    await gesture('touchEnd', [])
+    assert.notEqual((await position()) === initial, true, 'Dragging the joystick moves the player')
+    await mobile.tap('#settings')
+    await mobile.check('#overhead')
+    await mobile.locator('#preferences .close').tap()
+    const overhead = () => mobile.locator('#flat').evaluate((c) => c.toDataURL())
+    await mobile.waitForTimeout(280)
+    const before = await overhead()
+    await gesture('touchStart', [
+      { x: 140, y: 390, id: 1 },
+      { x: 230, y: 390, id: 2 },
+    ])
+    await gesture('touchMove', [
+      { x: 95, y: 390, id: 1 },
+      { x: 275, y: 390, id: 2 },
+    ])
+    await gesture('touchEnd', [])
+    await mobile.waitForTimeout(160)
+    assert.notEqual(before === (await overhead()), true, 'Pinch to zoom')
+    await mobile.tap('#settings')
+    await mobile.uncheck('#overhead')
+    await mobile.locator('#preferences .close').tap()
+    await device.detach()
+  }
   await mobile.tap('#run')
   assert.equal(await mobile.getAttribute('#run', 'aria-pressed'), 'true')
   await mobile.tap('#jump')
@@ -109,17 +169,24 @@ try {
 } finally {
   await browser.close()
 }
-const fallback = await launch(true)
-try {
-  const page = await load(fallback)
-  assert.ok(await page.isVisible('#flat'))
-  await page.click('#play')
-  await page.keyboard.press('m')
-  await page.locator('#locations button').nth(3).click()
-  await page.click('#teleport')
-  assert.ok((await page.textContent('#notice')).includes('Auditorium'))
-  console.log('No-WebGL fallback passed')
-} finally {
-  await fallback.close()
+if (engine === 'chrome') {
+  const fallback = await launch(true)
+  try {
+    const page = await load(fallback)
+    assert.ok(await page.isVisible('#flat'))
+    await page.click('#play')
+    await page.keyboard.press('m')
+    await page.click('#startTour')
+    await page.waitForSelector('#visit')
+    await page.click('#endTour')
+    assert.ok(await page.isHidden('#visit'))
+    await page.keyboard.press('m')
+    await page.locator('#locations button').nth(3).click()
+    await page.click('#teleport')
+    assert.ok((await page.textContent('#notice')).includes('Auditorium'))
+    console.log('No-WebGL fallback passed')
+  } finally {
+    await fallback.close()
+  }
 }
 assert.deepEqual(errors, [])

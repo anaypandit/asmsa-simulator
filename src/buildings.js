@@ -42,7 +42,6 @@ export function architecture(art) {
     center: 'STUDENT CENTER',
     cab: 'CAMPUS ADMINISTRATION',
     academic: 'ACADEMIC BUILDING',
-    cic: 'CREATIVITY + INNOVATION',
     selig: 'HELEN SELIG HALL',
     chapel: 'SELIG AUDITORIUM',
   }
@@ -220,9 +219,12 @@ export function architecture(art) {
       }
     }
     if (k === 'cic') {
-      box(-1, h + 1.22, 1, w - 4, 2.13, d - 7, '#675456')
-      box(-1, h + 2.39, 1, w - 3.42, 0.24, d - 6.5, '#677782')
-      for (let j = -14; j < 14; j += 0.58) box(j, h + 2.57, 1, 0.06, 0.12, d - 6.6, '#92a2a6')
+      // Slate-gray upper volume, inset from the patina-green perimeter roof.
+      box(0, h + 0.32, 0, w + 0.84, 0.19, d + 0.77, '#629487')
+      for (let j = -16; j <= 16; j += 0.62) box(j, h + 0.45, 0, 0.046, 0.095, d + 0.73, '#83ada0')
+      box(-0.5, h + 1.17, -2.6, w - 6.8, 2.06, d - 1.1, '#505760')
+      box(-0.5, h + 2.26, -2.6, w - 6.2, 0.24, d - 0.78, '#696f80')
+      for (let j = -14; j < 13; j += 0.58) box(j, h + 2.43, -2.6, 0.052, 0.1, d - 0.76, '#868fa0')
     }
     if (k === 'old' && d > 90) {
       for (let i = -2; i <= 2; i++) {
@@ -327,25 +329,73 @@ export function architecture(art) {
         }
         face(0, h - 0.43, 0.09, L, 0.93, 0.22, palette, masonry)
       } else if (cic) {
+        const patina = '#577b71',
+          slate = '#4a505b'
         if (i === 2) {
-          face(0, 7.7, 0.47, L * 0.82, 6.62, 1.68, '#604941', masonry)
-          pane(0, 7.84, L * 0.67, 4.71, 1.39, 10)
-          face(0, 4.32, 0.83, L * 0.84, 0.24, 2.24, frame)
-          for (let s of [-1, 1]) {
-            face(s * L * 0.441, 5.7, 0.18, 0.68, 10.71, 0.65, steel)
-            face(s * L * 0.429, 6, 0.43, 0.09, 10.4, 0.16, '#ffeab6', light)
+          // Cantilever facing the academic plaza. The tall pane field is
+          // surrounded by horizontal ribs, with recessed glazing below.
+          face(0.5, 8.72, 1.27, 27.2, 8.83, 2.55, slate)
+          for (let n = 0; n < 67; n++) face(0.5, 4.45 + n * 0.13, 2.555, 27.16, 0.035, 0.048, '#636871')
+          face(0.5, 8.65, 2.61, 21.4, 6.45, 0.17, '#202e37')
+          pane(0.5, 8.65, 20.99, 6.13, 2.76, 10)
+          for (const side of [-1, 1]) {
+            face(0.5 + side * 10.61, 8.65, 2.83, 0.23, 6.4, 0.29, patina)
+            face(0.5 + side * 13.53, 8.73, 1.27, 0.13, 8.86, 2.53, '#434a52')
           }
-          pane(0, 2.36, L * 0.66, 3.21, 0.14, 9)
+          for (let n = -4; n <= 4; n += 2) face(0.5 + 2.1 * n, 7.48, 2.97, 2.05, 0.09, 0.1, frame)
+          face(0.5, 4.29, 1.28, 27.27, 0.16, 2.59, slate)
+          face(0.5, 4.19, 2.43, 27.15, 0.045, 0.09, '#ffe4a8', light)
+          for (let n = -5; n <= 5; n++)
+            face(0.5 + n * 2.51, 4.18, 1.39, 0.18, 0.038, 0.19, '#ffeeaf', light)
+          for (let n = -2; n <= 2; n++) {
+            pane(3.08 * n, 2.91, 2.01, 0.81, 0.08, 2)
+            face(3.08 * n - 1.53, 1.82, 0.14, 0.14, 3.66, 0.21, trim)
+          }
+          for (const side of [-1, 1]) {
+            pane(side * 11.46, 1.98, 6.18, 3.68, 0.16, 5)
+            face(side * 15.61, 5.2, 0.29, 1.61, 10.63, 0.72, patina)
+            face(side * 14.86, 5.17, 0.72, 0.1, 10.41, 0.13, '#ffe6a0', light)
+            for (let n = 0; n < 7; n++)
+              face(side * (15 + 0.208 * n), 5.25, 0.68, 0.046, 10.16, 0.12, '#78998c')
+          }
         } else {
           if (i === 1) face(0, -1.9, 0.01, L, 4, 0.15, palette, masonry)
-          face(0, 8.8, 0.14, L, 4.2, 0.27, '#475855')
-          for (let j = 0; j < 5; j++) {
-            const u = ((j - 2) * (L - 2)) / 5
-            pane(u, 7.44, (L - 4) / 5, 3.94, 0.32, 4)
-            face(u - 2.84, 6.4, 0.37, 0.38, 8.95, 0.35, steel)
-            face(u, 4.18, 0.24, 3.74, 0.63, 0.57, trim)
+          face(0, 8.17, 0.11, L, 5.62, 0.31, patina)
+          face(0, 10.91, 0.42, L + 0.36, 0.46, 1.09, patina)
+          const bay = (L - 4) / 4
+          for (let n = 0; n < 4; n++) {
+            const u = (n - 1.5) * bay
+            pane(u, 8.07, bay - 1.15, 4.52, 0.31, 3)
+            face(u, 5.69, 0.71, bay - 1, 0.2, 1.44, patina)
+            for (let bar = 0; bar < 4; bar++)
+              face(u, 5.84 + 0.29 * bar, 1.33, bay - 0.76, 0.042, 0.059, frame)
+            for (let post = -2; post <= 2; post++)
+              face(u + (post * (bay - 0.88)) / 4, 6.18, 1.32, 0.052, 1.06, 0.07, steel)
+            face(u, 4.42, 0.23, 3.37, 0.57, 0.52, '#cfba94')
+            face(u, 10.49, 0.75, bay - 0.82, 0.075, 0.14, '#ffeeb9', light)
+          }
+          for (let n = -2; n <= 2; n++) {
+            const u = n * bay
+            face(u, 8.06, 0.57, 1.05, 5.34, 1.3, patina)
+            for (let rib = -2; rib <= 2; rib++)
+              face(u + rib * 0.21, 8.08, 1.24, 0.052, 5.35, 0.12, '#3a5b56')
+            face(u, 3.07, 0.26, 0.41, 5.42, 0.54, patina)
+            if (n !== -2) face(u - 0.94, 3.54, 0.31, 0.14, 2.53, 0.39, '#d7c39a')
           }
         }
+      } else if (k === 'wing' && i === 3) {
+        // Glazed end bays and folded metal caps on the high residential court.
+        const side = b.z > 0 ? -1 : 1
+        face(0, h - 0.71, 0.18, L + 0.84, 1.2, 0.61, '#566161')
+        face(side * 2.97, 6.04, 0.28, 6.38, 12.1, 0.71, '#444e51')
+        for (let n = 0; n < 3; n++) {
+          pane(side * 2.97, 2.09 + n * 3.98, 5.57, 3.59, 0.76, 4)
+          pane(-side * 4.06, 2.22 + n * 3.98, 1.51, 1.76, 0.16, 2)
+        }
+        for (const u of [-0.49, 6.39]) face(side * u, 6.1, 0.57, 0.47, 12.46, 1.34, palette, masonry)
+        face(side * 2.97, 12.4, 0.74, 7.44, 0.27, 1.98, steel)
+        for (let n = 0; n < 7; n++)
+          face(-side * (5.8 + n * 0.28), 6.18, 0.14, 0.26, 11.95, 0.32, n % 2 ? '#5c6264' : '#51585d')
       } else if (k === 'old' && d > 90 && i === 1) {
         for (let j = -10; j <= 10; j++) {
           const u = j * 4.32
@@ -433,7 +483,7 @@ export function architecture(art) {
         }
         if (res || office) face(0, h - 0.51, 0.19, L + 0.52, 0.47, 0.6, steel)
       }
-      const entrance = { tower: 1, cab: 2, academic: 0, cic: 2, selig: 0, link: 0 }
+      const entrance = { tower: 1, cab: 2, academic: 0, selig: 0, link: 0 }
       if (tower && i === 1) {
         pane(0, 1.88, 2.28, 3.08, 0.18, 2)
         face(0, 3.53, 0.5, 2.91, 0.15, 1.32, trim)
@@ -441,6 +491,9 @@ export function architecture(art) {
       } else if (k === 'cab' && i === 2) {
         pane(11.19, 1.62, 3.34, 3.13, 0.56, 4)
         face(11.19, 3.48, 1.12, 5.92, 0.15, 2.35, steel)
+      } else if (cic && i === 2) {
+        pane(11.46, 1.58, 3.04, 3.06, 0.38, 4)
+        for (const side of [-1, 1]) face(11.46 + side * 0.16, 1.6, 0.56, 0.048, 0.78, 0.08, trim)
       } else if (i === entrance[k]) {
         const width = k === 'link' ? 3.2 : 4.8
         pane(0, 1.58, width, 3, 0.24, 4)

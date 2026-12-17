@@ -284,20 +284,35 @@ export function garden(art) {
       shape('plane', X, y + 2.56, Z, 0.86, 1.88, 1, 'white', a, flag)
     }
   }
-  // Campus monument by the lower plaza
-  shape('box', 141.6, ground(141.6, 68) + 0.72, 68, 7, 1.6, 0.86, '#e5bf88', -1.44, art.masonry)
-  shape(
-    'plane',
-    142.05,
-    ground(141.6, 68) + 0.8,
-    68,
-    6.8,
-    1.25,
-    1,
-    'white',
-    1.7,
-    sign('ASMSA', '#dbbb8a', '#173451', 4.6),
-  )
+  // Approximate inscription on the CIC's street-facing stone wall.
+  const base = ground(141.6, 68)
+  shape('box', 141.6, base + 0.95, 68, 7, 2.05, 0.86, '#dcc29b', -1.44, art.masonry)
+  const monument = new T.MeshLambertMaterial({
+    map: paint(1536, 416, (g, w, h) => {
+      g.fillStyle = '#e7d2ae'
+      g.fillRect(0, 0, w, h)
+      g.strokeStyle = '#b7a282'
+      g.lineWidth = 1.7
+      for (let i = 0; i < 9; i++) {
+        g.strokeRect(-1, 52 * i, w + 2, 52)
+        for (let u = 0; u < 10; u++) g.strokeRect(u * 214 - (i % 2) * 101, i * 52, 214, 52)
+      }
+      g.fillStyle = '#344958'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      g.font = '600 119px sans-serif'
+      g.fillText('ARKANSAS SCHOOL', w / 2, 160, w * 0.93)
+      g.font = '600 61px sans-serif'
+      g.fillText('FOR MATHEMATICS, SCIENCES, AND THE ARTS', w / 2, 264, w * 0.93)
+    }),
+  })
+  shape('plane', 142.05, base + 0.95, 68, 6.85, 1.93, 1, 'white', 1.7, monument)
+  for (let i = -2; i <= 2; i++) {
+    const z = 68 + i * 1.3,
+      x = 142.26 + i * 0.169
+    shape('box', x, base + 0.08, z, 0.21, 0.24, 0.24, metal, 1.7)
+    shape('plane', x, base + 0.21, z, 0.14, 0.11, 1, '#ffecc0', 1.7, light, -PI / 2)
+  }
   for (const { x: X, z: Z, a, y } of cars) {
     for (const s of [-1, 1])
       for (const t of [-1, 1]) {

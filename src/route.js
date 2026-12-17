@@ -1,4 +1,4 @@
-import { bounds, blocked, paths, dist } from './campus.js'
+import { bounds, blocked, paths, roads, crossings, dist, clamp } from './campus.js'
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
 // so walking off-route needs only a fresh downhill trace, not a new search.
@@ -7,23 +7,66 @@ const [left, top, right, bottom] = bounds,
   N = W * (bottom - top + 1)
 const index = (x, z) => Math.round(x) - left + (Math.round(z) - top) * W
 const point = (i) => ({ x: (i % W) + left, z: Math.floor(i / W) + top })
+// Precompute costs once, using the very same paths, road widths and crossings
+// painted on the landscape. Streets stay traversable for arbitrary dropped pins.
+const streets = roads.flatMap((line, i) =>
+  line.slice(1).map(([endX, endZ], j) => {
+    const [x, z] = line[j],
+      dx = endX - x,
+      dz = endZ - z
+    return { x, z, dx, dz, inv: 1 / (dx * dx + dz * dz), halfWidth: i === 3 ? 2.6 : 3.65 }
+  }),
+)
+export function roadEdge(x, z) {
+  let edge = Infinity
+  for (const b of streets) {
+    const u = x - b.x,
+      v = z - b.z
+    const t = clamp((u * b.dx + v * b.dz) * b.inv, 0, 1)
+    const d2 = (u - t * b.dx) ** 2 + (v - t * b.dz) ** 2
+    if (d2 < 49) edge = Math.min(edge, Math.sqrt(d2) - b.halfWidth)
+  }
+  return edge
+}
+const zones = crossings.map(([x, z, a]) => ({ x, z, c: Math.cos(a), s: Math.sin(a) }))
+export function crossingAt(x, z, margin = 0) {
+  return zones.some((b) => {
+    const u = x - b.x,
+      v = z - b.z
+    return Math.abs(u * b.c - v * b.s) <= 1.5 - margin && Math.abs(u * b.s + v * b.c) <= 4.3
+  })
+}
+const streetCost = 36
 let walk
 function init() {
   walk = new Uint8Array(N)
   for (let i = 0; i < N; i++) {
     const { x, z } = point(i)
-    walk[i] = blocked(x, z, 0.73) ? 0 : 3
+    if (blocked(x, z, 0.73)) continue
+    const edge = roadEdge(x, z)
+    walk[i] = crossingAt(x, z, 0.4) ? 2 : edge < 0.1 ? streetCost : edge < 1.65 ? 4 : 9
   }
   for (const line of paths)
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
         [a, b] = line[i]
-      const n = Math.ceil(2 * Math.hypot(a - x, b - z))
+      const n = Math.ceil(3 * Math.hypot(a - x, b - z))
       for (let t = 0; t <= n; t++) {
         const k = index(x + ((a - x) * t) / n, z + ((b - z) * t) / n)
-        if (walk[k]) walk[k] = 2
+        if (walk[k] && walk[k] !== streetCost) walk[k] = 2
       }
     }
+}
+// Avoid rounding a corner across a roadway when smoothing the grid path.
+function shortcut(a, b) {
+  const n = Math.ceil(dist(a, b) * 3)
+  const start = walk[index(a.x, a.z)]
+  for (let i = 1; i < n; i++) {
+    const x = a.x + ((b.x - a.x) * i) / n,
+      z = a.z + ((b.z - a.z) * i) / n
+    if (start !== streetCost && roadEdge(x, z) < 0.18 && !crossingAt(x, z, 0.24)) return false
+  }
+  return clear(a, b, 0.61)
 }
 export function clear(a, b, pad = 0.36) {
   const n = Math.ceil(dist(a, b) * 5)
@@ -84,7 +127,7 @@ export function navigatorTo(goal) {
     const route = [raw[0]]
     for (let a = 0; a < raw.length - 1; ) {
       let b = Math.min(a + 9, raw.length - 1)
-      while (b > a + 1 && !clear(raw[a], raw[b], 0.61)) b--
+      while (b > a + 1 && !shortcut(raw[a], raw[b])) b--
       route.push(raw[b])
       a = b
     }

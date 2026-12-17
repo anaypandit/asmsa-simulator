@@ -1,20 +1,11 @@
 import * as T from 'three'
-import {
-  surface as ground,
-  PI,
-  TAU,
-  clamp,
-  buildings,
-  inside,
-  trees,
-  lamps,
-  random,
-  dist,
-} from './campus.js'
+import { surface as ground, PI, TAU, random, dist } from './campus.js'
+import { cameraDistance, cameraRay } from './camera.js'
 import { paint, makeArt, terrain } from './art.js'
 import { architecture } from './buildings.js'
 import { garden } from './garden.js'
 import { clouds, meadow } from './atmosphere.js'
+import { createWalkers } from './walkers.js'
 import { avatar } from './avatar.js'
 
 export const tours = [
@@ -117,6 +108,7 @@ export function createView(canvas, opts) {
   )
   shadow.rotation.x = -PI / 2
   scene.add(shadow)
+  const animateWalkers = createWalkers(scene, shadow.material)
   const beads = new T.InstancedMesh(
     new T.CylinderGeometry(0.12, 0.12, 0.075, 12),
     new T.MeshBasicMaterial({ color: '#ffbb29' }),
@@ -226,37 +218,8 @@ export function createView(canvas, opts) {
       cameraY =
         Math.abs(y - cameraY) > 1 || opts.reduced ? y : cameraY + (y - cameraY) * (1 - Math.exp(-dt * 20))
       target.set(x, cameraY + 1.27 + p.jump * 0.68, z)
-      const delta = aim.set(
-        -Math.sin(yaw) * Math.cos(angle),
-        Math.sin(angle),
-        -Math.cos(yaw) * Math.cos(angle),
-      )
-      let length = state.zoom
-      for (let i = 0.26; i <= length + 0.22; i += 0.13) {
-        desired.copy(target).addScaledVector(delta, i)
-        const { x: X, y: Y, z: Z } = desired
-        if (
-          Y < ground(X, Z) + 0.28 ||
-          buildings.some((b) => Y < b.y + b.h + 0.5 && inside(b, X, Z, 0.19)) ||
-          trees.some(
-            ([a, b, h]) =>
-              Math.abs(a - X) < h &&
-              Math.abs(b - Z) < h &&
-              Y < ground(a, b) + h * 1.2 &&
-              Math.hypot(a - X, b - Z) < (Y > ground(a, b) + h * 0.47 ? h * 0.4 : 0.29),
-          ) ||
-          lamps.some(
-            ([a, b, , flag]) =>
-              Math.abs(a - X) < 1.4 &&
-              Math.abs(b - Z) < 1.4 &&
-              Y < ground(a, b) + 5 &&
-              Math.hypot(a - X, b - Z) < (flag && Y > ground(a, b) + 1.65 ? 0.8 : 0.22),
-          )
-        ) {
-          length = Math.max(0.17, i - 0.23)
-          break
-        }
-      }
+      const delta = cameraRay(yaw, angle, aim)
+      const length = cameraDistance(target, delta, state.zoom)
       zoom = Math.min(length, zoom + dt * 7)
       if (zoom < 1.24) player.root.visible = false
       camera.position.copy(target).addScaledVector(delta, zoom)
@@ -279,6 +242,7 @@ export function createView(canvas, opts) {
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
       if (small) camera.rotateX(0.14)
     }
+    animateWalkers(state, opts, camera.position, dt)
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)
     const sx = playing ? x : editing ? 12 : tours[tour][2][0],
@@ -305,5 +269,9 @@ export function createView(canvas, opts) {
       }
     }
   }
-  return { render, route, lighting, resize, customize: player.customize }
+  function resetCamera(p, distance) {
+    cameraY = ground(p.x, p.z)
+    zoom = distance
+  }
+  return { render, route, lighting, resize, resetCamera, customize: player.customize }
 }

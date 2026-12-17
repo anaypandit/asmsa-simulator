@@ -1,4 +1,4 @@
-import { buildings, roads, lots, paths, trees, sites, north, PI, TAU, random } from './campus.js'
+import { buildings, roads, crossings, lots, paths, trees, sites, north, PI, TAU, random } from './campus.js'
 import { circle, plot, stroke } from './art.js'
 const chart = document.createElement('canvas')
 chart.width = 2400
@@ -22,6 +22,13 @@ for (const l of roads) {
   stroke(g, l, '#fffcee', 10)
   stroke(g, l, '#c0c7bd', 6)
 }
+for (const [x, z, a] of crossings) {
+  g.save()
+  g.translate(x, z)
+  g.rotate(-a)
+  for (let j = -3; j <= 3; j++) plot(g, 0, j, 0, 3, 0.55, '#fdfcf5')
+  g.restore()
+}
 for (const [x, z, h] of trees) {
   circle(g, x + 1, z + 1, h * 0.39, '#6c986d')
   circle(g, x, z, h * 0.39, '#85b370')
@@ -32,21 +39,50 @@ for (const { x, z, w, d, a, kind } of buildings) {
   plot(g, x, z, a, w + 0.85, d + 0.85, '#fffcf1')
   plot(g, x, z, a, w, d, kind === 'old' ? '#adaba3' : '#7293a6')
 }
-function label(text, x, z, a) {
-  g.save()
-  g.translate(x, z)
-  g.rotate(a)
-  g.fillStyle = '#344b4c'
-  g.font = 'bold 3.25px sans-serif'
-  g.textAlign = 'center'
-  g.fillText(text, 0, 1)
-  g.restore()
+const streetLabels = [
+  ['Pine Street', -41, 54.5, 0.032],
+  ['Whittington Ave', 149.7, 53, 1.43],
+  ['Cedar Street', 73, -97, -0.06],
+  ['Alumni Lane', -42, -50.1, -0.08],
+  ['Pine Terrace', 73.5, 87, 1.43],
+]
+function streets(ctx, atlas) {
+  // Draw once at view resolution so labels stay legible on a small map.
+  const size = atlas ? (innerWidth <= 740 ? 7.3 : 5.5) : 2.15
+  ctx.save()
+  ctx.fillStyle = '#273f44'
+  ctx.strokeStyle = '#fffdf2'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = size * 0.33
+  ctx.font = '600 ' + size + 'px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const [name, x, z, a] of streetLabels) {
+    ctx.save()
+    ctx.translate(x, z)
+    ctx.rotate(a)
+    ctx.strokeText(name, 0, 0)
+    ctx.fillText(name, 0, 0)
+    ctx.restore()
+  }
+  ctx.restore()
 }
-label('Pine Street', -36, 54, 0)
-label('Whittington Ave', 148, 43, 1.43)
-label('Cedar Street', 72, -97, -0.06)
-label('Alumni Lane', -43, -48, -0.06)
-label('Pine Terrace', 74, 88, 1.43)
+function scaleBar(ctx) {
+  ctx.save()
+  ctx.translate(-129, 104)
+  ctx.fillStyle = '#163347'
+  ctx.fillRect(-2, -1, 54, 2.5)
+  ctx.fillRect(-2, -5, 2, 5)
+  ctx.fillRect(50, -5, 2, 5)
+  ctx.fillStyle = '#143247'
+  ctx.strokeStyle = '#fffdf5'
+  ctx.lineWidth = 1.96
+  ctx.font = 'bold 7px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.strokeText('~50 m', 25, -4)
+  ctx.fillText('~50 m', 25, -4)
+  ctx.restore()
+}
 export const full = { x: 16, z: 6, width: 310 }
 export function maps(canvas, p, line, mode, scale = 1) {
   const ctx = canvas.getContext('2d'),
@@ -58,7 +94,7 @@ export function maps(canvas, p, line, mode, scale = 1) {
   const { x, z } = atlas ? full : p
   const rot = mini ? PI + p.yaw : 0
   ctx.save()
-  ctx.fillStyle = '#aac893'
+  ctx.fillStyle = '#bfd7a0'
   ctx.fillRect(0, 0, w, h)
   ctx.translate(w / 2, h / 2)
   ctx.rotate(rot)
@@ -66,6 +102,8 @@ export function maps(canvas, p, line, mode, scale = 1) {
   ctx.translate(-x, -z)
   ctx.drawImage(chart, -200, -160, 400, 2000 / 6)
   ctx.lineCap = ctx.lineJoin = 'round'
+  if (!mini) streets(ctx, atlas)
+  if (atlas) scaleBar(ctx)
   if (line.length) {
     const coords = line.map((a) => [a.x, a.z])
     stroke(ctx, coords, '#fff7de', 2.7)

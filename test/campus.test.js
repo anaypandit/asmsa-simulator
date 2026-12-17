@@ -2,6 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   home,
+  random,
+  bounds,
+  surface,
+  plazaSteps,
+  paths,
   sites,
   move,
   dist,
@@ -14,7 +19,9 @@ import {
   lamps,
   roads,
 } from '../src/campus.js'
-import { navigatorTo, clear } from '../src/route.js'
+import { navigatorTo, clear, roadEdge, crossingAt } from '../src/route.js'
+import { follow } from '../src/walk.js'
+import { cameraDistance, cameraRay } from '../src/camera.js'
 
 test('Every preset and the free-walk spawn have clearance', () => {
   assert.equal(sites.length, 8)
@@ -80,8 +87,6 @@ test('No foreground tree trunks or lamp posts in streets', () => {
       }
     }
 })
-import { follow } from '../src/walk.js'
-import { surface, plazaSteps } from '../src/campus.js'
 test('Automatic walks finish without clipping at variable frame rates', () => {
   for (const end of sites) {
     const path = navigatorTo(end)
@@ -104,4 +109,79 @@ test('Automatic walks finish without clipping at variable frame rates', () => {
 test('Student Center and CIC plaza treads agree with the walking surface', () => {
   for (const step of plazaSteps) assert.ok(Math.abs(surface(step.x, step.z) - step.y) < 0.002)
   for (let i = 0; i < 3; i++) assert.ok(Math.abs(surface(7.9 - i * 0.45, 0) - 0.13 * (i + 1)) < 0.002)
+})
+
+test('Every landmark opens with a clear third-person camera', () => {
+  for (const p of [home, ...sites]) {
+    const pivot = { x: p.x, z: p.z, y: surface(p.x, p.z) + 1.27 }
+    for (const pitch of [0.095, 0.34]) {
+      const d = cameraDistance(pivot, cameraRay(p.yaw, pitch), 6)
+      assert.equal(d, 6, (p.name || 'Courtyard') + ' at ' + pitch + ' radians, ' + d + ' m clear')
+    }
+  }
+})
+test('The overhead connector blocks a high camera, leaving the street clear', () => {
+  const start = { x: 87, y: -1.5, z: 30 }
+  assert.ok(cameraDistance(start, { x: 1, y: 0, z: 0 }, 10) < 6)
+  assert.equal(cameraDistance({ ...start, y: -5 }, { x: 1, y: 0, z: 0 }, 10), 10)
+})
+test('Marked paths have clearance from trunks, posts and walls', () => {
+  for (const [id, line] of paths.entries()) {
+    for (let j = 1; j < line.length; j++) {
+      const [x, z] = line[j - 1],
+        [u, v] = line[j]
+      assert.ok(clear({ x, z }, { x: u, z: v }, 0.6), 'Path ' + id + ' segment ' + j)
+    }
+  }
+})
+test('Landmark routes cross the painted roads within crosswalks', () => {
+  for (const end of sites) {
+    const route = navigatorTo(end)
+    for (const start of [home, ...sites]) {
+      const path = route(start)
+      for (let j = 1; j < path.length; j++) {
+        const a = path[j - 1],
+          b = path[j],
+          n = Math.ceil(dist(a, b) * 12)
+        for (let i = 0; i < n; i++) {
+          const x = a.x + ((b.x - a.x) * i) / n,
+            z = a.z + ((b.z - a.z) * i) / n
+          if (roadEdge(x, z) < 0)
+            assert.ok(crossingAt(x, z), [start.name || 'Home', end.name, x, z].join(' '))
+        }
+      }
+    }
+  }
+})
+
+test('Random starting points with variable sprint frame times remain navigable', () => {
+  const r = random(893)
+  let starts = 0
+  for (const end of sites) {
+    const route = navigatorTo(end)
+    for (let i = 0; i < 400; i++) {
+      const p = {
+        x: bounds[0] + r() * (bounds[2] - bounds[0]),
+        z: bounds[1] + r() * (bounds[3] - bounds[1]),
+        yaw: 1.3,
+        face: 0,
+      }
+      if (blocked(p.x, p.z)) continue
+      starts++
+      const name = 'From ' + p.x + ', ' + p.z + ' to ' + end.name
+      const trail = route(p).slice(1)
+      assert.ok(trail.length, name)
+      let prior = p
+      for (const b of trail) {
+        assert.ok(clear(prior, b), name)
+        prior = b
+      }
+      for (let frame = 0; dist(p, end) > 0.14 && frame < 2000; frame++) {
+        const dt = 0.064 + r() * 0.026
+        assert.ok(follow(p, trail, 8.3 * dt, dt), name)
+      }
+      assert.ok(dist(p, end) <= 0.14, name)
+    }
+  }
+  assert.ok(starts > 2000)
 })

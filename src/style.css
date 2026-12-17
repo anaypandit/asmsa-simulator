@@ -25,6 +25,14 @@ body {
 [hidden] {
   display: none !important;
 }
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 button,
 select,
 input {
@@ -1045,5 +1053,151 @@ h1 {
   }
   #creator .actions button {
     min-height: 35px;
+  }
+}
+
+/* The optional walking tour shares the normal camera and route controls. */
+#startTour {
+  margin: 0 12px 0 auto;
+  font-size: 14px;
+  gap: 7px;
+  padding: 0 16px;
+}
+#visit {
+  position: fixed;
+  left: 50%;
+  bottom: var(--edge);
+  transform: translateX(-50%);
+  width: min(640px, 94vw);
+  padding: 18px 16px 18px 22px;
+  color: #f7fbff;
+  background: #0e2941f2;
+  box-shadow: 0 6px 25px #122b4b30;
+  border: 1px solid #e2f0fb40;
+  border-radius: 21px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#visitText {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.38;
+}
+#visitCount {
+  display: block;
+  color: #ffd786;
+  font-weight: 650;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#visitName {
+  display: block;
+  font:
+    23px/1.16 Georgia,
+    serif;
+  margin: 4px 0;
+}
+#visit:not([hidden]) ~ #keys,
+#visit:not([hidden]) ~ #touch {
+  display: none;
+}
+#visit button {
+  font-size: 14px;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #visit {
+    bottom: var(--edge);
+    padding: 13px 15px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px;
+  }
+  #visitText {
+    grid-column: span 2;
+    font-size: 13px;
+  }
+  #visitName {
+    font-size: 21px;
+  }
+  #visitCount {
+    font-size: 10px;
+  }
+}
+@media (max-width: 500px) {
+  #startTour {
+    padding: 0 11px;
+    margin-right: 6px;
+    font-size: 12px;
+    min-height: 39px;
+  }
+  #startTour svg {
+    width: 16px;
+  }
+  #mapTitle {
+    font-size: clamp(21px, 6.8vw, 26px);
+  }
+}
+@media (max-width: 355px) {
+  #startTour i {
+    display: none;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #visit {
+    bottom: 8px;
+    max-height: 51vh;
+    overflow: auto;
+    width: min(94vw, 620px);
+    display: flex;
+    padding: 10px 13px;
+  }
+  #visitName {
+    font-size: 18px;
+  }
+  #visitText {
+    font-size: 12px;
+  }
+  #visit button {
+    min-height: 35px;
+    height: 35px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 670px) and (orientation: portrait) {
+  #visit {
+    padding: 10px 12px;
+    bottom: 9px;
+    max-height: 43dvh;
+    overflow: auto;
+  }
+}
+
+.mapLegend {
+  display: flex;
+  gap: 17px;
+  margin-top: 7px;
+  font-weight: 500;
+  font-size: 12px;
+  color: #41596a;
+}
+.mapLegend span::before {
+  display: inline-block;
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: #7293a6;
+}
+.mapLegend span:last-child::before {
+  background: #adaba3;
+}
+@media (max-width: 740px) {
+  .mapLegend {
+    font-size: 11px;
+    gap: 12px;
+    margin-top: 5px;
   }
 }
