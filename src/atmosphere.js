@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { random, ground, clamp } from './campus.js'
+import { random, surface as ground, clamp } from './campus.js'
 import { paint } from './art.js'
 
 // Seamless cloud field built once, then sampled on a moving sky dome.

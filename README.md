@@ -80,12 +80,12 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, stairs, the residence ramp, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, stairs, both inclined walks, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
 - `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
-- `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
+- `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion.
 - `src/maps.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `main.js`, `index.html` and `style.css` handle controls and menus.
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). Python is only needed to regenerate spatial data.

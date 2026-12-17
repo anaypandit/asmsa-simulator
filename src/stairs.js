@@ -2,7 +2,7 @@ import { steps, entranceV, halfFlight } from './frontage.js'
 import { legacyAxis } from './layout.js'
 import { frame } from './construction.js'
 import { random, PI } from './campus.js'
-import { courtRadii, courtHeights, plazaSteps, plazaPoint, beds } from './landings.js'
+import { courtRadii, courtHeights, plazaSteps, plazaPoint, beds, plazaRails } from './landings.js'
 
 export function stairways(art) {
   const { poly, beam } = art
@@ -94,7 +94,7 @@ export function stairways(art) {
       beam(pt(front, t, 0.13), pt(back, t, 0.13), 0.16, stone)
     }
   }
-  for (const angle of [-1.13, 0.403]) {
+  for (const angle of plazaRails) {
     const pos = (r, y) => point(plazaPoint, r, angle, y)
     beam(pos(7.22, -11.24), pos(10.11, -12.57), 0.048, '#424345', 'cyl')
     for (const r of [7.29, 8.68, 10]) {

@@ -1,5 +1,6 @@
 import { ground, random, roads, widths } from './campus.js'
 import { plazaPoint } from './landings.js'
+import { stations, slab } from './plaza-walk.js'
 import { wallsByStreet } from './grounds.js'
 
 export function streetEdges(art) {
@@ -47,6 +48,16 @@ export function streetEdges(art) {
   // CIC planting pockets and the sloping return to the Whittington sidewalk.
   for (const [i, line] of wallsByStreet.entries())
     retaining(line, '#b89572', '#d8c6aa', i === 1 ? 'rail' : '')
+  for (const { vertices } of slab) poly(vertices, '#d2cbbb')
+  const lower = ([x, h, z]) => [x, h - 0.43, z]
+  const fascia = (a, b) => poly([a, b, lower(b), lower(a)], '#b8a389')
+  for (let i = 0; i < stations.length; i++) {
+    const [a, b] = stations[i]
+    if (i === 0 || i === stations.length - 1) fascia(a, b)
+    if (i > 10) fascia(stations[i - 1][0], a)
+    if (i === 6 || i === 8) continue
+    beam(a, b, 0.015, '#978e7e')
+  }
   const curb = []
   for (let i = 0; i < 15; i++) {
     const a = -1.12 + (1.53 * i) / 14

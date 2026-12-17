@@ -1,3 +1,4 @@
+import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
 import { gardenBlocks } from './garden-walls.js'
 import { stairBlocks } from './terraces.js'
@@ -5,7 +6,7 @@ import { edgeWalls } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
-import { surface, plazaPoint, beds } from './landings.js'
+import { surface, plazaPoint, beds, cicSign, cicReturn, plazaRails } from './landings.js'
 import {
   buildings,
   inside,
@@ -13,6 +14,7 @@ import {
   seligAxis,
   cabAxis,
   cicAxis,
+  chapelAxis,
   porchColumns,
   supports,
   segmentBox,
@@ -138,11 +140,6 @@ export const sites = [
   yaw: Math.atan2(tx - x, tz - z),
 }))
 export const home = { x: 33.38, z: 0, yaw: -PI / 2 }
-export const benches = [
-  [-50.2, -7.74, 0],
-  [-61.9, 7.74, 0],
-  [117.35, 70.53, 0.52],
-]
 export const trees = [
   [15.98, -21.05, 6.88, 2.28],
   [24.06, -10.38, 6.56, 2.1],
@@ -180,13 +177,36 @@ for (const [x, z, h, r] of canopy) {
   trees.push([x, z, h, r])
 }
 const rng = random(562)
-export const tables = [-7.5, -3.46, 3.65, 7.82].map((t) => [...world(seligAxis, t, 9.28), seligAxis.a])
+export const tables = [
+  ...[-7.5, -3.46, 3.65, 7.82].map((t) => [...world(seligAxis, t, 9.28), seligAxis.a]),
+  // Low clusters sit on the grass side of the lounge walk in the scan.
+  [-44.55, -3.98, 0.072],
+  [-44.51, 0.87, -0.134],
+  [-44.57, 5.46, 0.018],
+]
+// The three upright clusters beside the CAB have unequal top elevations.
+// Pole heights include an allowance for the finials above the fabric.
+export const flagpoles = [
+  [-2.51, 31.38, 212.26],
+  [-2.55, 33.25, 213.81],
+  [-2.57, 35.12, 212.22],
+]
+// [x, z, angle, banner, fixture type]. Only one residence court lamp
+// has a likely return. The other spacings follow the upper lawn photo.
 export const lamps = [
+  ...[-1, 1].flatMap((side) =>
+    [
+      [-76.5, 10.98],
+      [-65.1, 10.37],
+      [-53.51, 9.76],
+      [-44.03, 9.33],
+    ].map(([x, z]) => [x, z * side, 0, 0, 'tube']),
+  ),
   [-1.34, -23, 0, 0],
   [-1.65, 23.08, 0, 0],
-  [118.85, 65.87, 0, 0],
-  [130.02, 60.78, 0, 0],
-  [140.07, 54.9, 0, 1],
+  [112.19, 69.93, 0, 0, 'disk'],
+  [119.73, 66.02, 0, 0, 'disk'],
+  [140.17, 53.07, 0, 0, 'disk'],
   [91.38, 70.02, 0, 1],
   [-87.54, -27.78, 0, 1],
   [-86.41, -42.89, 0, 1],
@@ -202,10 +222,24 @@ export const bins = [
   [-1.39, 8.85],
   [-1.39, -8.86],
   [27.87, -15.95],
-  [-81.7, -11.7],
-  [107.86, 67.54],
+  [106.42, 66.76],
 ]
 export const props = [
+  ...[-1.51, 1.09].map((t) =>
+    volume(chapelAxis, 'post', t - 0.053, t + 0.053, 17.46, 17.58, 206.4, 209.19),
+  ),
+  ...[-1, 1].map((s) =>
+    volume(chapelAxis, 'planter', -0.415 + s * 0.964, -0.005 + s * 0.964, 19.37, 19.78, 206.31, 206.76),
+  ),
+  ...flagpoles.map(([x, z, top]) => ({
+    x,
+    z,
+    w: 0.16,
+    d: 0.16,
+    a: 0,
+    y: ground(x, z),
+    h: top - 206 - ground(x, z),
+  })),
   ...bins.map(([x, z]) => ({ x, z, w: 0.55, d: 0.55, a: 0, y: ground(x, z), h: 1.05 })),
   ...supports,
   ...porchColumns,
@@ -223,7 +257,10 @@ export const props = [
   ...rampBarriers,
   volume(cabAxis, 'stair', 12.5, 14.57, -4.91, 4.95, 205.45, 210.46),
   volume(cabAxis, 'screen', -8.86, 5.76, -6.45, -4.9, 205.68, 207.21),
-  segmentBox(world(cicAxis, 17.44, -10.89), world(cicAxis, 15.68, -15.02), 0.51, 2.05, -13.55),
+  cicSign,
+  cicReturn,
+  volume(cicAxis, 'return', 17.12, 19.59, -10.63, -9.76, 192.15, 195.04),
+  ...plazaRails.map((a) => segmentBox(plazaPoint(7.22, a), plazaPoint(10.11, a), 0.061, 2.42, -13.58)),
   ...beds.map(([a, b]) =>
     segmentBox(plazaPoint(7.56, (a + b) / 2), plazaPoint(9.8, (a + b) / 2), 2.42, 1.4, -13.4),
   ),
@@ -246,7 +283,6 @@ export const obstacles = [
   ...buildings,
   ...props,
   ...cars,
-  ...benches.map(([x, z, a]) => ({ x, z, w: 2.14, d: 0.63, a, h: 0.92, y: ground(x, z) })),
   ...[...trees, ...lamps].map(([x, z, h]) => ({
     x,
     z,
@@ -324,7 +360,7 @@ function conflict(x, z, pad) {
   )
     return true
   const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
-  if ((pad > 0.5 ? risk : steep)[index]) return true
+  if (steep[index] || (pad > 0.5 && risk[index] && !insideIncline(x, z))) return true
   const bucket = buckets.get(bucketKey(Math.floor(x / 10), Math.floor(z / 10)))
   if (bucket)
     for (const b of bucket) {

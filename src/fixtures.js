@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { PI, random, tables, bins, benches, surface as ground, world, cars, lamps } from './campus.js'
+import { PI, random, tables, bins, surface as ground, world, cars, lamps } from './campus.js'
 import { paint, circle, stroke } from './art.js'
 
 export function fixtures(art) {
@@ -7,22 +7,6 @@ export function fixtures(art) {
     r = random(821)
   const pick = (arr) => arr[Math.floor(r() * arr.length)]
   const metal = '#273d49'
-  for (const [x, z, a] of benches) {
-    const y = ground(x, z)
-    function plank(u, v, d, w, h, l, col) {
-      const [X, Z] = world({ x, z, a }, u, d)
-      shape('box', X, y + v, Z, w, h, l, col, a)
-    }
-    for (let i = 0; i < 4; i++) plank(0, 0.52, -0.24 + 0.155 * i, 2.15, 0.085, 0.13, '#b87640')
-    for (let i = 0; i < 3; i++) plank(0, 0.68 + i * 0.144, 0.26, 2.15, 0.112, 0.08, '#bd7740')
-    for (let s of [-1, 1]) {
-      plank(s * 0.84, 0.48, 0.26, 0.08, 1.12, 0.08, metal)
-      plank(s * 0.84, 0.18, -0.23, 0.08, 0.56, 0.08, metal)
-      plank(s * 0.84, 0.45, 0, 0.1, 0.11, 0.61, metal)
-      plank(s * 0.96, 0.72, 0, 0.072, 0.063, 0.61, metal)
-    }
-  }
-  flush()
   const flag = new T.MeshBasicMaterial({
     map: paint(256, 560, (g, w, h) => {
       g.fillStyle = '#103858'
@@ -62,8 +46,23 @@ export function fixtures(art) {
     }),
     side: T.DoubleSide,
   })
-  for (const [x, z, a, s] of lamps) {
+  for (const [x, z, a, s, kind] of lamps) {
     const y = ground(x, z)
+    if (kind === 'disk') {
+      shape('cyl', x, y + 1.61, z, 0.083, 3.37, 0.083, '#394240')
+      shape('cyl', x, y + 0.071, z, 0.153, 0.205, 0.153, metal)
+      shape('cyl', x, y + 3.16, z, 0.183, 0.192, 0.183, '#fff3d3', 0, light)
+      shape('cyl', x, y + 3.29, z, 0.442, 0.097, 0.442, '#353331')
+      shape('cone', x, y + 3.356, z, 0.404, 0.062, 0.404, '#3c403e')
+      continue
+    }
+    if (kind === 'tube') {
+      shape('cyl', x, y + 1.28, z, 0.095, 2.75, 0.095, '#a7afb1')
+      shape('cyl', x, y + 0.065, z, 0.185, 0.19, 0.185, '#758084')
+      shape('cyl', x, y + 2.91, z, 0.181, 0.605, 0.181, '#fff5d2', 0, light)
+      for (const k of [2.604, 3.22]) shape('cyl', x, y + k, z, 0.193, 0.047, 0.193, '#b8bfc2')
+      continue
+    }
     shape('cyl', x, y + 2.14, z, 0.106, 4.32, 0.106, metal)
     shape('cyl', x, y + 0.37, z, 0.23, 0.76, 0.23, metal)
     shape('cyl', x, y + 4.26, z, 0.43, 0.6, 0.43, '#fff0c3', 0, light)
@@ -78,7 +77,7 @@ export function fixtures(art) {
     }
   }
 
-  // Gray metal courtyard tables sit on the narrow lawn by Selig Hall.
+  // Square metal tables in the two residential courtyards.
   for (const [x, z, a] of tables) {
     const y = ground(x, z)
     shape('box', x, y + 0.758, z, 1.07, 0.079, 1.07, '#797b77', a)

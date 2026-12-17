@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { chapelFlight } from './landings.js'
 import { seligAxis, chapelAxis } from './layout.js'
 import { paint, stroke, circle } from './paint.js'
 import { frame, colors as C } from './construction.js'
@@ -196,8 +197,44 @@ export function selig(art) {
   const lobby = wall('z+', 16.59)
   for (const t of [-7.51, -5.49, 7.14])
     lobby.pane(t, 1.27, 207.57, 209.06, { trim: '#897c67', tint: '#58615b' })
-  lobby.door(-0.25, 1.78, 206.48, 2.52, 0.057, C.bronze)
-  lobby.panel(-0.22, 2.86, 209.07, 209.16, 1.01, C.limestone)
-  for (const x of [-1.51, 1.09]) box(x - 0.037, x + 0.037, 17.47, 17.56, 206.39, 209.06, dark)
+  for (const [a, b, y, width] of chapelFlight) {
+    box(-0.21 - width, -0.21 + width, a, b, 205.74, 206 + y - 0.028, '#b4a993')
+    box(-0.21 - width, -0.21 + width, a, b + 0.016, 206 + y - 0.028, 206 + y, '#e4d9c6')
+  }
+  // A single dark door and canopy under the rose window.
+  lobby.panel(-0.21, 1.42, 206.46, 208.84, 0.11, '#483625')
+  lobby.panel(-0.21, 1.2, 206.52, 208.72, 0.116, '#584132')
+  for (let j = 0; j < 4; j++)
+    lobby.panel(-0.21, 0.99, 207.43 + 0.295 * j, 207.68 + 0.295 * j, 0.134, '#324239', glass)
+  lobby.panel(-0.67, 0.049, 207.23, 207.54, 0.19, C.aluminum)
+  lobby.panel(-0.21, 1.51, 206.45, 206.54, 0.28, C.limestone)
+  lobby.panel(-0.22, 2.86, 209.07, 209.22, 1.13, dark)
+  for (const x of [-1.51, 1.09]) {
+    for (const v of [17.39, 17.56]) box(x - 0.033, x + 0.033, v - 0.033, v + 0.033, 206.4, 209.11, dark)
+    box(x - 0.063, x + 0.063, 16.57, 17.72, 208.97, 209.09, dark)
+  }
+  for (const s of [-1, 1]) {
+    const x = -0.21 + s * 0.964
+    G.part(x, 19.57, 206.55, 0.44, 0.44, 0.29, '#d9c5a1', simple, 0, 'trunk', Math.PI)
+    G.part(x, 19.57, 206.69, 0.47, 0.47, 0.056, '#ead7ba', simple, 0, 'cyl')
+    G.part(x, 19.57, 206.72, 0.386, 0.386, 0.013, '#69503c', simple, 0, 'cyl')
+    for (let j = 0; j < 13; j++) {
+      const t = j * 2.4,
+        d = j * 0.016
+      G.part(
+        x + Math.sin(t) * d,
+        19.57 + Math.cos(t) * d,
+        206.852 - d * 0.51,
+        0.178,
+        0.127,
+        0.186,
+        j % 2 ? '#647734' : '#8f9a44',
+        simple,
+        t,
+        'bud',
+        0.3,
+      )
+    }
+  }
   flush()
 }

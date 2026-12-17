@@ -48,6 +48,9 @@ export function createWalkers(scene, shadowMaterial) {
   shade.opacity = 0.7
   const shadows = new T.InstancedMesh(new T.PlaneGeometry(1.22, 0.88), shade, actors.length)
   for (const mesh of [pieces, shadows]) {
+    // Reflection previews render the static scene before the first step.
+    // Empty instance buffers must not draw at the origin by the tower.
+    mesh.count = 0
     mesh.frustumCulled = false
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     scene.add(mesh)

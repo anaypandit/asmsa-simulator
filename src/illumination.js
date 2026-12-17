@@ -1,7 +1,9 @@
 import * as T from 'three'
-import { ground, lamps } from './campus.js'
+import { shadeVolume, ambientShader } from './occlusion.js'
+import { surface as ground, lamps } from './campus.js'
 import { world, cabAxis, cicAxis } from './layout.js'
 import { paint } from './paint.js'
+import { cicSign } from './landings.js'
 
 // Soft pools of light for the paths, entrance recesses and roof overhangs.
 // A single texture stores illumination at three heights and the local grade.
@@ -35,13 +37,23 @@ function nightMap() {
       }
     }
   }
-  for (const [x, z] of lamps) fixture(x, z, ground(x, z) + 2.72, 9.8, 1.63)
-  for (const z of [-2.35, 0, 2.35]) fixture(-0.05, z, 2.35, 9.4, 1.14)
+  for (const [x, z, , , compact] of lamps)
+    fixture(x, z, ground(x, z) + (compact ? 2.22 : 2.72), compact ? 6.84 : 9.8, compact ? 1.25 : 1.63)
+  for (const z of [-2.35, 0, 2.35]) fixture(-0.05, z, 2.35, 8.8, 0.59)
+  for (const sign of [-1, 1]) {
+    fixture(-4.89, sign * 8.62, 1.28, 3.98, 1.88)
+    fixture(-6.28, sign * 14.68, 5.24, 5.09, 1.09)
+    fixture(-4.83, sign * 17.81, 3.11, 4.46, 1.45)
+    fixture(-81.2, sign * 16.74, 9.23, 5.78, 0.99)
+    for (const z of [2.5, 5.4]) fixture(-41.63, sign * z, 11.36, 9.48, 1.17)
+  }
   for (const z of [-19, -12, -6, 6, 12, 19]) fixture(-2.45, z, 1.8, 6.61, 0.85)
   for (const x of [-14.9, -33, -59, -72]) {
     for (const z of [-11, 11]) fixture(x, z, 9, 9.6, 0.77)
   }
   for (const z of [-4, 4]) fixture(-42.54, z, 9.5, 8, 0.77)
+  fixture(-2.62, 33.2, 5.42, 5.61, 0.79)
+  fixture(39.4, -6.8, 2.23, 5.14, 0.68)
   for (const u of [-12.6, -7.1, -2.6, 2.5, 7.8, 12.4]) {
     for (const side of [-1, 1]) {
       const [x, z] = world(cabAxis, u, side * 6.06)
@@ -70,13 +82,24 @@ function nightMap() {
     const [x, z] = world(cicAxis, u, -18)
     fixture(x, z, -10.8, 9.4, 1.86)
   }
+  for (const v of [-5.51, 1.11, 6.26, 13.59, 18.7]) {
+    const [x, z] = world(cicAxis, 18.73, v)
+    fixture(x, z, -5.56, 4.46, 2.04)
+    fixture(x, z, -8.51, 3.62, 1.08)
+  }
+  for (const offset of [-2.12, -0.74, 0.74, 2.12]) {
+    const [x, z] = world(cicSign, offset, 0.57)
+    fixture(x, z, -13.12, 2.58, 1.66)
+  }
   const map = new T.DataTexture(bytes, w, h, T.RGBAFormat)
   map.magFilter = map.minFilter = T.LinearFilter
   map.needsUpdate = true
   return map
 }
 
-export function evening(scene) {
+export function evening(scene, compact) {
+  const mass = { value: shadeVolume(compact) }
+  const visibility = ambientShader(compact)
   const strength = { value: 0 },
     field = { value: null }
   const lights = new T.Group()
@@ -101,10 +124,10 @@ export function evening(scene) {
     blending: T.AdditiveBlending,
     fog: true,
   })
-  for (const [x, z] of lamps) {
+  for (const [x, z, , , compact] of lamps) {
     const flare = new T.Sprite(luminous)
-    flare.position.set(x, ground(x, z) + 4.26, z)
-    flare.scale.setScalar(5.37)
+    flare.position.set(x, ground(x, z) + (compact === 'disk' ? 3.16 : compact ? 2.91 : 4.26), z)
+    flare.scale.setScalar(compact ? 3.18 : 5.37)
     lights.add(flare)
   }
   const seen = new Set()
@@ -121,9 +144,10 @@ export function evening(scene) {
     seen.add(m)
     const install = m.onBeforeCompile,
       key = m.customProgramCacheKey()
-    m.customProgramCacheKey = () => key + '-light-field'
+    m.customProgramCacheKey = () => key + '-light-field-' + Number(compact)
     m.onBeforeCompile = (shader) => {
       install.call(m, shader)
+      shader.uniforms.massMap = mass
       shader.uniforms.poolPower = strength
       shader.uniforms.poolMap = field
       const pos = 'varying vec3 footPoint;\n'
@@ -141,10 +165,14 @@ export function evening(scene) {
         )
       shader.fragmentShader =
         pos +
+        visibility +
         'uniform float poolPower; uniform sampler2D poolMap;\n' +
         shader.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
+      vec3 worldFacing=inverseTransformDirection(normal,viewMatrix);
+      float available=visibility(footPoint,worldFacing);
+      outgoingLight*=mix(vec3(.96,.98,1.02),vec3(1.),available)*available;
       if(poolPower>.001) {
         vec4 lit=texture2D(poolMap,footPoint.xz/vec2(416.,288.)+.5);
         float storey=footPoint.y-(lit.a*255.-128.)*.2;

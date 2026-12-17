@@ -22,7 +22,13 @@ for (const t of foliage) {
       nearby.get(k).push(t)
     }
 }
-const fixtures = lamps.map(([x, z, , flag]) => ({ x, z, flag, y: surface(x, z) }))
+const fixtures = lamps.map(([x, z, , flag, compact]) => ({
+  x,
+  z,
+  flag,
+  y: surface(x, z),
+  h: compact ? 3.34 : 5,
+}))
 
 export function cameraDistance(target, delta, distance) {
   const grove = nearby.get(key(target.x, target.z))
@@ -51,7 +57,7 @@ export function cameraDistance(target, delta, distance) {
         (f) =>
           Math.abs(f.x - x) < 1.4 &&
           Math.abs(f.z - z) < 1.4 &&
-          y < f.y + 5 &&
+          y < f.y + f.h &&
           Math.hypot(f.x - x, f.z - z) < (f.flag && y > f.y + 1.65 ? 0.8 : 0.22),
       )
     )

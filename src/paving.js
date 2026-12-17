@@ -2,9 +2,19 @@ import { district, border } from './valley.js'
 import * as T from 'three'
 import { TAU, random, trees, cars, paths, roads, crossings, widths, lots, buildings } from './campus.js'
 import { halfWidth, halfDepth } from './elevation.js'
-import { terrainBed } from './landings.js'
+import { plazaPoint, terrainBed } from './landings.js'
+import { cicAxis } from './layout.js'
 import { landscape, ridges } from './relief.js'
-import { drives, channel, mulchBeds, hardscape, parkingRows, rings, plazaCentre } from './grounds.js'
+import {
+  drives,
+  channel,
+  lawnPanels,
+  mulchBeds,
+  hardscape,
+  parkingRows,
+  rings,
+  plazaCentre,
+} from './grounds.js'
 import { paint, stroke, circle, plot, blur } from './paint.js'
 
 function area(g, line, color) {
@@ -113,6 +123,20 @@ export function paving(g, diagram = false) {
     ])
       plot(g, x, z, 1.69, 1.72, 0.64, '#e9b955')
   }
+  for (const [j, panel] of lawnPanels.entries()) {
+    // The inner turf island has a rounded edge. Leave the wall-side
+    // corners on the other panel square.
+    if (j) {
+      area(g, panel, diagram ? '#b5d395' : '#91a855')
+      continue
+    }
+    const mid = ([a, b], [x, z]) => [(a + x) * 0.5, (b + z) * 0.5]
+    g.beginPath()
+    g.moveTo(...mid(panel[0], panel.at(-1)))
+    for (const [k, p] of panel.entries()) g.quadraticCurveTo(...p, ...mid(p, panel[(k + 1) % panel.length]))
+    g.fillStyle = diagram ? '#b5d395' : '#91a855'
+    g.fill()
+  }
   // Paint a shared border first so paths can meet without dark rings.
   const visible = paths.filter((l) => l.width > 0)
   if (!diagram) for (const l of visible) stroke(g, l, '#625c4266', l.width + 0.21)
@@ -158,6 +182,11 @@ export function paving(g, diagram = false) {
   circle(g, ...plazaCentre, 4.44, diagram ? stone : '#b0a18f')
   circle(g, ...plazaCentre, 4.01, concrete)
   if (!diagram) {
+    // A second arc of square pavers marks the head of the stairs.
+    for (let i = 0; i <= 13; i++) {
+      const a = -1.17 + i * 0.139
+      plot(g, ...plazaPoint(6.409, a), cicAxis.a - a, 0.569, 0.587, '#a3988d')
+    }
     for (let i = 0; i < 22; i++) {
       const theta = (i * TAU) / 22
       plot(

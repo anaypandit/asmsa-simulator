@@ -1,4 +1,5 @@
-import { reflectionMap, reflectedScene } from './reflections.js'
+import { glazing } from './glass.js'
+import { reflectionMap } from './reflections.js'
 import * as T from 'three'
 import { random } from './campus.js'
 import { paint } from './paint.js'
@@ -35,62 +36,6 @@ function brickTexture(rnd) {
   })
   tex.wrapS = tex.wrapT = T.RepeatWrapping
   return tex
-}
-function glazing(env, closed = false) {
-  const glass = new T.MeshLambertMaterial({ emissive: 0x192a36, emissiveIntensity: 0.54 })
-  glass.defines = closed ? { UNLIT_BLOCK: 1 } : {}
-  glass.onBeforeCompile = (s) => {
-    const vary = 'varying vec3 exteriorPoint; varying vec3 paneNormal; varying float paneSeed;\n'
-    s.vertexShader =
-      vary +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-    #include <begin_vertex>
-    #ifdef USE_INSTANCING
-    exteriorPoint=(instanceMatrix*vec4(position,1.)).xyz;
-    paneNormal=normalize(mat3(instanceMatrix)*normal);
-    paneSeed=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.312,41.39,27.74)))*7762.33);
-    #else
-    exteriorPoint=position;paneNormal=normal;paneSeed=.5;
-    #endif`,
-      )
-    s.fragmentShader =
-      vary +
-      s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-    vec3 sight=normalize(exteriorPoint-cameraPosition);
-    vec3 ray=reflect(sight,normalize(paneNormal));
-    float azimuth=ray.x*5.5+ray.z*6.7;
-    float ridge=.11+.038*sin(azimuth)+.017*sin(3.2*azimuth)+.013*cos(12.*azimuth);
-    float sky=smoothstep(ridge-.083,ridge+.083,ray.y);
-    float sunlit=smoothstep(.04,.91,ray.y);
-    float hue=fract(sin(dot(floor(exteriorPoint.xz*.6),vec2(111.1,93.7)))*315.2);
-    float warp=sin(ray.z*6.6+ray.x*14.+ray.y*21.)+.15*cos(ray.y*77.+azimuth);
-    float cloud=smoothstep(.48,.97,warp)*smoothstep(.24,.69,ray.y);
-    vec3 blue=mix(vec3(.47,.66,.71),vec3(.063,.22,.42),sunlit);
-    blue=mix(blue,vec3(.74,.76,.74),cloud*.28);
-    vec3 reflection=mix(vec3(.026,.073,.067)*(1.+.16*warp),blue,sky);
-    // Exterior reflection
-    float blind=1.-.05*smoothstep(.5,.86,sin(exteriorPoint.y*64.));
-    float atNight=smoothstep(.39,.76,emissive.r);
-    float fresnel=pow(1.-abs(dot(sight,normalize(paneNormal))),3.);
-    float variation=.66+.25*hue+.07*sin(exteriorPoint.y*1.35);
-    outgoingLight*=variation*blind;
-    outgoingLight=mix(outgoingLight,reflection*(1.-.93*atNight),.35+.18*sky+.29*fresnel);
-    #ifdef UNLIT_BLOCK
-      outgoingLight=mix(outgoingLight,reflection*.07+.004,atNight);
-    #else
-      float lit=paneSeed+.13*hue;
-      vec3 indoor=mix(vec3(.084,.118,.155),vec3(1.25,1.10,.91),smoothstep(.25,.43,lit));
-      outgoingLight*=mix(vec3(1.),indoor,atNight);
-    #endif
-    #include <opaque_fragment>`,
-      )
-    reflectedScene(s, env)
-  }
-  return glass
 }
 export function makeArt(scene, baking = false) {
   const batch = new Map(),

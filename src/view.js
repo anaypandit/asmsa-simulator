@@ -6,6 +6,7 @@ import { surface as ground, PI, TAU, random, dist } from './campus.js'
 import { cameraDistance, cameraRay } from './camera.js'
 import { paint, makeArt, terrain } from './art.js'
 import { architecture } from './buildings.js'
+import { courtFlags } from './flags.js'
 import { garden } from './garden.js'
 import { clouds, meadow } from './atmosphere.js'
 import { createWalkers } from './walkers.js'
@@ -96,6 +97,7 @@ export function createView(canvas, opts, prepare = null) {
   const art = makeArt(scene, !!prepare)
   meadow(scene, terrain(scene, low), low)
   const tickClock = architecture(art)
+  const flags = courtFlags(scene, art)
   garden(art, low)
   const player = avatar()
   scene.add(player.root)
@@ -160,7 +162,7 @@ export function createView(canvas, opts, prepare = null) {
   resize()
   let lastX = Infinity,
     lastZ = Infinity
-  const glow = evening(scene)
+  const glow = evening(scene, low || context.getParameter(context.MAX_3D_TEXTURE_SIZE) < 480)
   let currentLight = 'Day',
     clockMinute = -1
   function lighting(now = new Date()) {
@@ -197,6 +199,7 @@ export function createView(canvas, opts, prepare = null) {
     )
     skyMat.uniforms.moon.value = stars.visible ? 1 : 0
     glow(stars.visible ? 1 : currentLight === 'Sunset' ? 0.31 : 0)
+    art.light.color.set(stars.visible ? '#fffaf3' : currentLight === 'Sunset' ? '#fff2de' : '#c5c4c3')
     art.glass.emissive.set(stars.visible ? '#ffd383' : currentLight === 'Sunset' ? '#ea9b4e' : '#1c303d')
     art.glass.emissiveIntensity = stars.visible ? 0.82 : currentLight === 'Sunset' ? 0.37 : 0.48
     art.darkGlass.emissive.copy(art.glass.emissive)
@@ -245,6 +248,7 @@ export function createView(canvas, opts, prepare = null) {
     )
     shadow.material.opacity = 1 - p.jump * 0.44
     if (!opts.reduced) {
+      flags(time)
       marker.rotation.y = time * 2
       skyMat.uniforms.clock.value = time
     }
