@@ -1,9 +1,11 @@
+import { academicLawn } from './academic-lawn.js'
 import { junction } from './whittington.js'
 import { seligBeds } from './alumni.js'
 import { northSlope } from './parking.js'
 import { bluffs, bankZ, sectionAt } from './bluff.js'
 import { northWalk } from './north-walk.js'
 import { cicSign } from './landings.js'
+import { plazaPlanters, stairPoint, curveOut, curveIn, plazaPoint, bayCuts } from './cic-plaza.js'
 import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
 import { foliage } from './foliage.js'
@@ -38,8 +40,7 @@ export function garden(art, low) {
       rnd() * 0.51,
     )
   }
-  function bush(x, z, h, d = h * 1.25, tall = false) {
-    const y = ground(x, z)
+  function bush(x, z, h, d = h * 1.25, tall = false, y = ground(x, z)) {
     const col = pick(colors)
     if (tall) {
       shape('cone', x, y + h * 0.44, z, d * 0.91, h, d * 0.87, '#2f4935', rnd() * PI)
@@ -423,5 +424,39 @@ export function garden(art, low) {
   }
   streetEdges(art)
   junction(art, bush)
+  // Two sloped planting pockets between the stepped recesses at the CIC.
+  for (const i of [0, 2]) {
+    for (const [u, v] of [
+      [0.201, 0.264],
+      [0.157, 0.723],
+      [0.481, 0.518],
+      [0.741, 0.262],
+      [0.806, 0.739],
+    ]) {
+      const a = bayCuts[i] + (bayCuts[i + 1] - bayCuts[i]) * v
+      const [x, z] = plazaPoint(curveIn + (curveOut(a) - 0.197 - curveIn) * u, a)
+      bush(x, z, 0.325 + 0.167 * rnd(), 0.428 + 0.255 * rnd(), false, -12.076 - 1.086 * u)
+    }
+  }
+  for (const [inner, back, front, start, end] of plazaPlanters) {
+    for (let j = 0; j < 5; j++) {
+      const f = 0.2 + j * 0.153
+      const v = (inner + back + (front - back) * f) * 0.5
+      const [x, z] = stairPoint(start + (end - start) * f, v)
+      const y = -12.126,
+        d = 0.28 + 0.31 * f
+      bush(x, z, 0.35, d, false, y)
+      for (let k = 0; k < 5; k++) {
+        const angle = rnd() * TAU,
+          r = d * 0.39 * rnd()
+        const a = x + Math.cos(angle) * r,
+          b = z + Math.sin(angle) * r
+        const t = y + 0.315 + 0.128 * rnd()
+        beam([a, y, b], [a, t, b], 0.013, '#426127')
+        shape('bud', a, t, b, 0.092, 0.083, 0.11, k % 2 ? '#ac3540' : '#d85849', angle)
+      }
+    }
+  }
+  academicLawn(art, bush, rnd, fan)
   fixtures(art)
 }

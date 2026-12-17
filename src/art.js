@@ -182,7 +182,8 @@ export function makeArt(scene, baking = false) {
         materials.set(mat.id, material)
       }
       const mesh = new T.Mesh(geometry, materials.get(mat.id))
-      mesh.castShadow = mesh.receiveShadow = true
+      mesh.castShadow = !mat.userData.skipShadow
+      mesh.receiveShadow = true
       scene.add(mesh)
     }
     surfaces.clear()

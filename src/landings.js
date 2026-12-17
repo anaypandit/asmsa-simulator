@@ -5,6 +5,7 @@ import { cedarStair, cedarGrade } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
 import { academicGrade, entrySteps } from './pine-entry.js'
 import { pineGrade } from './pine-walls.js'
+import { lawnGrade } from './academic-lawn.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel } from './north-walk.js'
 import { treadLevel } from './terraces.js'
@@ -12,26 +13,12 @@ import { entryLevel, entryGrade, returnLevel } from './frontage.js'
 import { ground } from './elevation.js'
 import { legacyAxis, cicAxis, chapelAxis, seligAxis, world, local, segmentBox } from './layout.js'
 
-// Student Center semicircular entrance and the three separate fan-shaped
-// flights at the CIC. Risers, plant beds and radii are estimates from the
-// height profiles and an overhead photograph. All heights are local metres.
+import { centreU, centreV, curveEnd, curveIn, curveOut, stairSurface, entrySurface } from './cic-plaza.js'
+export { centreU, centreV, circleOrigin, plazaPoint, plazaSteps } from './cic-plaza.js'
+
 export const courtRadii = [8.95, 8.56, 8.17]
 export const courtHeights = [0.092, 0.241, 0.39]
-export const plazaSteps = []
-export const centreU = 6.79,
-  centreV = -17.69
-export const circleOrigin = world(cicAxis, centreU, centreV)
-export const plazaStairs = [
-  [-1.127, -0.82],
-  [-0.496, -0.208],
-  [0.114, 0.398],
-]
-export const beds = [
-  [-0.82, -0.496],
-  [-0.208, 0.114],
-]
-export const plazaPoint = (r, a) => world(cicAxis, centreU + r * Math.cos(a), centreV + r * Math.sin(a))
-// Curved seat and planting pocket just above the fan stairs. The cap
+// Curved seat and planting pocket just above the street stair. The cap
 // near 194.16 m is distinct from the flatter paving either side of it.
 export const plazaSeat = {
   start: -0.932,
@@ -41,18 +28,8 @@ export const plazaSeat = {
   outside: 4.242,
   cap: -11.838,
 }
-export const landing = -12.13,
-  street = -13.48,
-  outerRadius = 10.02,
-  innerRadius = 7.32
-for (const [start, end] of plazaStairs)
-  for (let i = 0; i < 8; i++) {
-    const outer = outerRadius - (i * (outerRadius - innerRadius)) / 8
-    const inner = outerRadius - ((i + 1) * (outerRadius - innerRadius)) / 8
-    const y = street + ((i + 1) * (landing - street)) / 8
-    const [x, z] = plazaPoint((inner + outer) / 2, (start + end) / 2)
-    plazaSteps.push({ x, z, y, inner, outer, start, end })
-  }
+const landing = -12.13,
+  street = -13.48
 // Pine Street lobby. A 0.62 m drop across the front walk and a shorter
 // return toward the drive. The public evening view suggests four treads.
 export const officeWalk = [
@@ -93,8 +70,8 @@ export const chapelFlight = [
 // obscured by the projecting gallery. Share the alignment between
 // render, collision, ground and illumination.
 export const signEdge = (u) => -9.79 + 0.535 * (u - 20.47)
-export const signStart = centreU + outerRadius * Math.cos(plazaStairs[2][1])
-export const signReturn = centreV + (signStart - centreU) * Math.tan(plazaStairs[2][1])
+export const signStart = centreU + curveOut(curveEnd) * Math.cos(curveEnd)
+export const signReturn = centreV + (signStart - centreU) * Math.tan(curveEnd)
 // Camera alignment with the Whittington photograph places the far
 // end beneath the cantilever. The low planter return meets the wall
 // before this end. The hidden extent remains an estimate.
@@ -113,10 +90,9 @@ export const cicReturn = segmentBox(
   1.94,
   -13.84,
 )
-export const plazaRails = [-1.13, 0.368]
-export const signHead = centreU + innerRadius * Math.cos(plazaStairs[2][1])
-export const signRim = (u) => centreV + (u - centreU) * Math.tan(plazaStairs[2][1])
-// The side return slopes down beside the final run. Interpolate one
+export const signHead = centreU + curveIn * Math.cos(curveEnd)
+export const signRim = (u) => centreV + (u - centreU) * Math.tan(curveEnd)
+// The side return slopes down beside the final bay. Interpolate one
 // planar wedge from the landing edge to the outer tread.
 function signApron(u, v) {
   if (u >= signStart) return landing
@@ -155,14 +131,7 @@ function stair(x, z) {
       for (let i = 2; i >= 0; i--) if (r2 <= courtRadii[i] ** 2) return courtHeights[i]
     }
   }
-  if (x > 125 && x < 145 && z > 55 && z < 77) {
-    const [u, v] = local(cicAxis, x, z)
-    const r = Math.hypot(u - centreU, v - centreV)
-    if (r >= innerRadius && r <= outerRadius) {
-      const a = Math.atan2(v - centreV, u - centreU)
-      for (const s of plazaSteps) if (r >= s.inner && r < s.outer && a >= s.start && a <= s.end) return s.y
-    }
-  }
+  if (x > 130 && x < 137 && z > 59 && z < 65) return stairSurface(x, z)
   return null
 }
 
@@ -240,7 +209,7 @@ function approach(x, z, base, deck = true) {
   if (deck && x > 134 && x < 142.8 && z > 69.4 && z < 78.6) {
     const [u, v] = local(cicAxis, x, z)
     // The raised corner of the CIC plaza is supported by the freestanding
-    // name wall. Stop the level area at the radial edge of the last stair.
+    // name wall. Stop the level area at the radial edge of the last bay.
     const border = u < signStart ? signRim(u) : signEdge(u)
     if (u > 11.62 && u < 17.25 && v > border - 0.042 && v < -10.48) {
       const t = Math.min(1, (u - 11.62) / 1.5)
@@ -270,21 +239,7 @@ function approach(x, z, base, deck = true) {
       base += (low - base) * f * (1 - t)
     }
   }
-  if (x > 123 && x < 146 && z > 54 && z < 78) {
-    const [u, v] = local(cicAxis, x, z)
-    const r = Math.hypot(u - centreU, v - centreV)
-    const a = Math.atan2(v - centreV, u - centreU)
-    const delta = Math.hypot(
-      Math.max(0, innerRadius - r, r - outerRadius),
-      Math.max(0, -1.127 - a, a - 0.398) * r,
-    )
-    if (delta < 1.4) {
-      const target =
-        street +
-        (landing - street) * Math.max(0, Math.min(1, (outerRadius - r) / (outerRadius - innerRadius)))
-      base = target + ((base - target) * delta) / 1.4
-    }
-  }
+  if (x > 129 && x < 143 && z > 58 && z < 75) base = entrySurface(x, z, base, deck)
   if (x > 43 && x < 61 && z > -11 && z < 16) base = serviceGrade(x, z, base, !deck)
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
   if (x > 96 && z < -21) base = entryGrade(x, z, base)
@@ -293,6 +248,7 @@ function approach(x, z, base, deck = true) {
   if (z < -64) base = cedarGrade(x, z, base, !deck)
   base = terraceWall.grade(x, z, base, !deck)
   base = academicWell.grade(x, z, base, !deck)
+  if (x > 134.8 && x < 138 && z > 43.32 && z < 49.47) base = lawnGrade(x, z, base, deck)
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {

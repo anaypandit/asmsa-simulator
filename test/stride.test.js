@@ -65,7 +65,7 @@ test('A blocked key stops footsteps and jumping gives one landing', () => {
   }
 })
 
-test('Both soles clear the surveyed hillside and the fan stairs on the way to the CIC', () => {
+test('Both soles clear the surveyed hillside and the path to the CIC', () => {
   const to = navigatorTo(sites[5])
   for (const start of [home, sites[4], sites[10]]) {
     for (const speed of [3.85, 8.3])

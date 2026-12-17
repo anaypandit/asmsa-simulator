@@ -25,7 +25,9 @@ import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
 import { individualTree } from './branches.js'
-import { surface, plazaPoint, beds, cicSign, cicReturn, plazaRails, plazaSeat } from './landings.js'
+import { lawnBarriers } from './academic-lawn.js'
+import { plazaBarriers } from './cic-plaza.js'
+import { surface, plazaPoint, cicSign, cicReturn, plazaSeat } from './landings.js'
 import {
   buildings,
   inside,
@@ -114,7 +116,7 @@ export const sites = [
     58.15,
     125.8,
     83.4,
-    'The CIC opened in 2019. Its upper glass wall projects over the stepped plaza. The green metal wraps around the corner toward Whittington Avenue.',
+    'The CIC opened in 2019. Its upper glass wall projects over the stepped plaza. The staircase and ramp sit beside two stepped bays behind a low curved wall.',
   ],
   [
     'Pine Wing',
@@ -177,9 +179,8 @@ export const home = { x: 33.38, z: 0, yaw: -PI / 2 }
 export const trees = [
   ...Array.from({ length: 5 }, (_, i) => individualTree('court' + i)),
   [...world(academicAxis, -6.127, -15.069), 5.583, 1.954],
-  [136.68, 46.49, 14.25, 4.25],
-  [132.16, 27.65, 17.7, 6.13],
-  [125.85, 31.77, 13.25, 4.7],
+  individualTree('planter'),
+  individualTree('pineCorner'),
   individualTree('plaza'),
   individualTree('plazaSide'),
   individualTree('service'),
@@ -295,9 +296,9 @@ export const lamps = [
   [-2.95, 9.41, 0, 0, 'planter'],
   [-2.434, -28.885, 0, 0, 'disk'],
   ...[-7.304, 17.14].map((v) => [...world(cicAxis, -41.488, v), cicAxis.a, 0, 'lot']),
-  [112.19, 69.93, 0, 0, 'disk'],
-  [119.73, 66.02, 0, 0, 'disk'],
-  [140.17, 53.07, 0, 0, 'disk'],
+  [112.19, 69.93, 0, 0, 'flare'],
+  [119.73, 66.02, 0, 0, 'flare'],
+  [140.558, 52.666, 0, 0, 'flare'],
   [91.38, 70.02, 0, 1],
   [-87.54, -27.78, 0, 1],
   [-77.754, -43.673, -1.57, 0, 'lot'],
@@ -409,10 +410,8 @@ export const props = [
     const centre = (t) => plazaPoint((inside + outside) / 2, start + ((end - start) * t) / 10)
     return segmentBox(centre(i), centre(i + 1), outside - inside, 0.755, -12.427)
   }),
-  ...plazaRails.map((a) => segmentBox(plazaPoint(7.22, a), plazaPoint(10.11, a), 0.061, 2.42, -13.58)),
-  ...beds.map(([a, b]) =>
-    segmentBox(plazaPoint(7.56, (a + b) / 2), plazaPoint(9.8, (a + b) / 2), 2.42, 1.4, -13.4),
-  ),
+  ...plazaBarriers,
+  ...lawnBarriers,
   { x: -5.72, z: -30.32, a: 0, w: 5.8, d: 2.52, h: 1.45 },
   { x: -3.49, z: -34.6, a: 0, w: 2.73, d: 2.65, h: 0.64 },
 ]

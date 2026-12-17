@@ -6,7 +6,7 @@ import { connector } from './connector.js'
 import { wallFaces } from './pine-walls.js'
 import { roughStone } from './stone.js'
 import { ground, roads, surface, widths } from './campus.js'
-import { plazaPoint } from './landings.js'
+import { rampRail } from './ramp-rail.js'
 import { stations, slab, coping } from './plaza-walk.js'
 import {
   wallsByStreet,
@@ -53,11 +53,6 @@ export function streetEdges(art) {
         poly([offset(top, 1), offset(top, -1), offset(btm, -1), offset(btm, 1)], color, masonry)
       beam(A, B, 0.232, cap)
       if (i >= 8 && step !== null) beam(A, v(x, z, coping[i - 8]), 0.158, cap)
-      if (style === 'rail') {
-        beam(v(x, z, a + 0.79), v(u, w, b + 0.79), 0.043, '#474640', 'cyl')
-        beam(A, v(x, z, a + 0.8), 0.048, '#474640', 'cyl')
-        if (i === line.length - 1) beam(B, v(u, w, b + 0.8), 0.048, '#474640', 'cyl')
-      }
     }
   }
   // The distinct cuts visible from Pine Street. Both surfaces, their
@@ -103,7 +98,8 @@ export function streetEdges(art) {
   }
   // CIC planting pockets and the sloping return to the Whittington sidewalk.
   for (const [i, line] of wallsByStreet.entries())
-    retaining(line, '#b89572', '#d8c6aa', i === 1 ? 'rail' : i === 2 ? 'step' : '')
+    if (i === 1) rampRail(art)
+    else retaining(line, i === 2 ? '#c4a981' : '#b89572', '#decfb9', i === 2 ? 'step' : '')
   for (const { vertices } of slab) poly(vertices, '#d2cbbb')
   const lower = ([x, h, z]) => [x, h - 0.43, z]
   const fascia = (a, b) => poly([a, b, lower(b), lower(a)], '#b8a389')
@@ -156,16 +152,6 @@ export function streetEdges(art) {
   for (let i = 0; i < 3; i++) {
     const x = -91.585 + i * 0.146
     beam(pad(x, -11.746), pad(x, -10.128), 0.027, '#f1c150')
-  }
-  const curb = []
-  for (let i = 0; i < 15; i++) {
-    const a = -1.12 + (1.53 * i) / 14
-    const [x, z] = plazaPoint(10.1, a)
-    if ((a > -0.8 && a < -0.5) || (a > -0.2 && a < 0.11)) curb.push([x, z, -13.052])
-    else if (curb.length > 1) {
-      retaining(curb, '#a3927f', '#dbc9b4')
-      curb.length = 0
-    }
   }
   // The two runs of painted curb drop to the paved cut at the yellow pad.
   for (let i = 0; i < apronEdge.length - 1; i++) {

@@ -39,7 +39,10 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
   const foot = ground(x, z)
   const lawn = crown.name.startsWith('court')
   const small = crown.name === 'plazaBed'
-  const shaft = Math.min(lawn ? 0.201 : 0.49, h * (lawn ? 0.026 : 0.034))
+  const shaft = Math.min(
+    lawn ? 0.201 : crown.name === 'pineCorner' ? 0.68 : 0.49,
+    h * (lawn ? 0.026 : 0.034),
+  )
   const fork = [x, foot + Math.min((crown.low - foot) * 0.71, h * (small ? 0.13 : 0.217)), z]
   const line = (a, b, w) => beam(a, b, w, bark, 'trunk')
   line([x, foot - 0.49, z], fork, shaft * 1.16)

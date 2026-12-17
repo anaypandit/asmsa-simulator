@@ -1,5 +1,7 @@
 import { sites, home } from './campus.js'
 import { avenueView } from './junction.js'
+import { stairAxis, stairPoint, middle, head, toe } from './cic-plaza.js'
+import { local } from './layout.js'
 import { roadDistance } from './grounds.js'
 
 // A distant point on Alumni Lane can be much closer to a street or
@@ -23,6 +25,7 @@ function areaAt(x, z) {
   if (z >= -23 && roadDistance(x, z, 0) < 1.72) return streets[0]
   if (x < 40 && z < 1 && roadDistance(x, z, 3) < 1.9) return streets[3]
   if (z > 51 && roadDistance(x, z, 4) < 1.6) return streets[4]
+  if (x > 121.4 && z > 25.2 && z < 51.38 && x < 142.35 + 0.115 * z) return sites[4].name
   if (d < 18) return q.name
   if (x < 29 && x >= -95 && z < -65) return 'Cedar Street parking'
   if (z > 34 && x > 78) return 'Academic campus'
@@ -34,6 +37,14 @@ export { areaAt }
 export function pinView(x, z) {
   const street = avenueView(x, z)
   if (street) return { ...street, framed: true }
+  // Along the public approach, face the opening between the planters.
+  const [u, v] = local(stairAxis, x, z)
+  if (u >= head && u < toe + 6.8 && Math.abs(v - middle) < 2.79) {
+    const [tx, tz] = stairPoint(5.46, middle)
+    return { area: 'CIC · Whittington stair', tx, tz, pitch: 0.055, framed: true }
+  }
+  if (x > 138.66 && x < 144.4 && z > 41.83 && z < 51.39)
+    return { area: 'Academic Building · east lawn', tx: 128.22, tz: 48.41, pitch: -0.12, framed: true }
   const area = areaAt(x, z)
   if (area === 'Upper parking lot') {
     // Beside the two sheds look across the apron. At the head of the

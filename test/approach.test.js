@@ -12,7 +12,9 @@ import {
 import { incline, slab, stations, planted, plantedLevel, soilStations, coping } from '../src/plaza-walk.js'
 import { navigatorTo, clear } from '../src/route.js'
 import { follow } from '../src/walk.js'
-import { blocked, bounds, dist, flagpoles, surface } from '../src/campus.js'
+import { areaAt, pinView } from '../src/places.js'
+import { lawnBarriers } from '../src/academic-lawn.js'
+import { blocked, bounds, dist, flagpoles, surface, home } from '../src/campus.js'
 import { datum } from '../src/elevation.js'
 import {
   academicAxis,
@@ -23,7 +25,21 @@ import {
   pinePiers,
   world,
 } from '../src/layout.js'
-import { plazaPoint, plazaStairs, chapelFlight } from '../src/landings.js'
+import {
+  head,
+  toe,
+  middle,
+  high,
+  low,
+  pitch,
+  stairPoint,
+  plazaPoint,
+  plazaSteps,
+  stepLights,
+  rise,
+  plazaPlanters,
+} from '../src/cic-plaza.js'
+import { chapelFlight } from '../src/landings.js'
 
 // These are regression checks for the junction of two modeled surfaces.
 // They measure agreement with our geometry, not real door-sill heights.
@@ -70,10 +86,47 @@ test('The five Pine Wing bays are open up to the set-back glazing and the six pi
     assert.ok(blocked(...world(pineAxis, mid, 6.596)))
   }
 })
-test('The outside CIC rails close the sides of the stair and leave three clear runs', () => {
-  for (const r of [7.65, 8.53, 9.16, 9.86]) {
-    for (const a of [-1.13, 0.403]) assert.ok(blocked(...plazaPoint(r, a)))
-    for (const [lo, hi] of plazaStairs) assert.equal(blocked(...plazaPoint(r, (lo + hi) / 2)), false)
+test('The CIC entrance has one open stair between planters and a continuous low wall beside it', () => {
+  assert.equal(plazaSteps.length, 8)
+  assert.equal(stepLights.length, 6)
+  for (const [i, step] of plazaSteps.entries()) {
+    const pair = stepLights.filter((l) => l.u === step.outer)
+    assert.equal(pair.length, [0, 3, 6].includes(i) ? 2 : 0)
+    for (const lamp of pair) {
+      assert.ok(lamp.y < step.y && lamp.y > step.y - rise)
+      assert.ok(Math.abs(lamp.v - middle) < 0.91)
+    }
+  }
+  for (const r of [7.49, 8.32, 9.19, 9.61]) {
+    for (const a of [-0.61, -0.35, -0.061, 0.235, 0.371])
+      assert.ok(blocked(...plazaPoint(r, a)), 'Closed bed ' + [r, a])
+    for (const [edge] of plazaPlanters) assert.ok(blocked(...stairPoint(r, edge)))
+  }
+  for (const side of [-0.56, 0, 0.56]) {
+    let steps = 0,
+      prev
+    for (let u = head - 0.4; u <= toe + 0.5; u += 0.047) {
+      const coords = stairPoint(u, middle + side)
+      assert.ok(!blocked(...coords), 'Stair open at ' + coords)
+      const y = surface(...coords)
+      if (prev !== undefined && y < prev - 0.08) steps++
+      prev = y
+    }
+    assert.equal(steps, 8)
+  }
+  assert.ok(Math.abs(surface(...stairPoint(toe + 0.06, middle)) - low) < 0.005)
+  assert.ok(Math.abs(surface(...stairPoint(head - 0.25 * pitch, middle)) - high) < 0.005)
+  const end = (u) => {
+    const [x, z] = stairPoint(u, middle)
+    return { x, z }
+  }
+  for (const [a, b] of [
+    [head - 1, toe + 1.5],
+    [toe + 1.5, head - 1],
+  ]) {
+    const path = navigatorTo(end(b))(end(a))
+    assert.ok(path.length >= 2)
+    assert.ok(path.slice(1).reduce((sum, next, i) => sum + dist(next, path[i]), 0) < 5.45)
   }
   for (const [x, z] of flagpoles) assert.ok(blocked(x, z))
 })
@@ -225,4 +278,23 @@ test('The west brick blades separate two reachable thresholds in each wing', () 
       assert.ok(blocked(-79.916, z, 0.015))
     }
   }
+})
+
+test('The Whittington pins face the CIC opening and east lawn, keeping the hedge and planter solid', () => {
+  for (const barrier of lawnBarriers) assert.ok(blocked(barrier.x, barrier.z))
+  for (const [x, z, area, detail] of [
+    [137.8, 56.2, 'Creativity & Innovation Complex', 'Whittington stair'],
+    [142, 47, 'Academic Building', 'east lawn'],
+  ]) {
+    const pin = pinView(x, z)
+    assert.ok(pin.framed)
+    assert.ok(pin.area.endsWith(detail))
+    assert.equal(areaAt(x, z), area)
+    assert.equal(blocked(x, z, 0.8), false)
+    const path = navigatorTo({ x, z })(home)
+    assert.ok(path.length >= 2)
+    assert.ok(dist(path.at(-1), { x, z }) < 0.05)
+  }
+  const delta = surface(136.6, 46.4) - surface(137.23, 46.4)
+  assert.ok(delta > 0.44 && delta < 0.72)
 })

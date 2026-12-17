@@ -124,6 +124,7 @@ export function foliage(art, low) {
     if (index === 1) c = ['#543e2d', '#663b32', '#8d5340', '#c88153']
     if (index === 2) c = ['#583d22', '#725630', '#998233', '#c39b3a']
     if (index === 4) c = ['#4d5522', '#59672f', '#78833c', '#adad50']
+    if (crown?.name === 'planter') c = ['#29401f', '#445d28', '#618438', '#88a745']
     if (crown?.name === 'island') c = ['#1c311b', '#284121', '#41592f', '#607d3e']
     if (crown) return branches(art, data, c, pick(bark), fan, rng, low)
     const trunk = pick(bark)

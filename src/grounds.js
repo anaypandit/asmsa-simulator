@@ -16,6 +16,7 @@ import {
   pineAxis,
   cabAxis,
 } from './layout.js'
+import { plazaPath } from './cic-plaza.js'
 import { centreU, centreV, plazaPoint, cicSign } from './landings.js'
 
 // Centre lines estimated from the March 2025 return intensity and the July
@@ -500,10 +501,9 @@ export const paths = [
     plazaPoint(2.11, -1.461),
     plazaPoint(4.715, -1.392),
     plazaPoint(5.445, -1.103),
-    plazaPoint(5.787, -0.759),
-    plazaPoint(5.849, -0.516),
-    plazaPoint(6.38, -0.35),
-    plazaPoint(10.69, -0.35),
+    ...plazaPath,
+    [136.598, 60.973],
+    [139.533, 62.12],
     [143.3, 64.28],
     inPlaza(22.16, -20.32),
   ]),

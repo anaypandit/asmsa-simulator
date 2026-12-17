@@ -14,8 +14,8 @@ Press **P** from the title or while exploring. Each view places the simulator’
 | [Clock tower](https://anaypandit.github.io/asmsa-simulator/#view/clock) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-C.jpg), Dec 10, 2024 | The bend between the two wings, clock faces, light bands and courtyard stairs. |
 | [Above the lawn](https://anaypandit.github.io/asmsa-simulator/#view/stairs) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-D.jpg), Nov 21, 2024 | The outside stair landings, screens and two rooflines. |
 | [Pine Street](https://anaypandit.github.io/asmsa-simulator/#view/pine) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-A.jpg), Dec 10, 2024 | The lower lobby, canopies, window bays, retaining walls and changing ground level. |
-| [Whittington Avenue](https://anaypandit.github.io/asmsa-simulator/#view/cic) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/IMG_2869.jpg), published Feb 2019 | The overhanging upper room, open side gallery, sign and lower stair flights. |
-| [The CIC plaza](https://anaypandit.github.io/asmsa-simulator/#view/plaza) | [McElroy Metal](https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487), Nov 5, 2020 | The different roof pitches, curving walk around the plaza, three curved stair flights and parking islands. |
+| [Whittington Avenue](https://anaypandit.github.io/asmsa-simulator/#view/cic) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/IMG_2869.jpg), published Feb 2019 | The overhanging upper room, open side gallery, sign and the stepped recesses behind the curved wall. |
+| [The CIC plaza](https://anaypandit.github.io/asmsa-simulator/#view/plaza) | [McElroy Metal](https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487), Nov 5, 2020 | The different roof pitches, curving walk around the plaza, a straight stair between tapered planters and the parking islands. |
 | [Upper campus](https://anaypandit.github.io/asmsa-simulator/#view/panorama) | [ASMSA panorama](https://www.asmsa.org/wp-content/uploads/2024/12/Upper-ASMSA-Campus-Panorama-scaled.jpg), November 21, 2024 | The clock, the crease of the folded Student Center roof, the two auditorium gables, the cross and the round window. |
 | [Residence court](https://anaypandit.github.io/asmsa-simulator/#view/court) | [Timothy Hursley, via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0295_EDIT.jpg), uploaded February 2019 | The projecting brick pier, the three floors of glass and the shaded lounge at dusk. The lawn and movable furniture have changed. |
 
@@ -30,7 +30,9 @@ Dates come from the image files’ camera metadata where available. The Whitting
 
 ## How close is the framing?
 
-The [control table](view-control.csv) pairs 222 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the eight fitted cameras is **0.421% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.521%**. The 90th percentile is **1.165%** and the largest miss is **1.950%**.
+The [control table](view-control.csv) pairs 222 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the eight fitted cameras is **0.420% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.519%**. The 90th percentile is **1.165%** and the largest miss is **1.950%**.
+
+For the CIC plaza, points 20–27 mark the four top corners of each tapered planter. These correspond to two bands of returns at about 193.96 m NAVD88. The continuous low wall along the other bays is clearer in the school's Whittington photograph.
 
 The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wide frame is 0.5% of its width.
 
@@ -41,7 +43,7 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | Above the lawn | 930 | 25 | 4.86 | 9.73 | 16.38 | 5.72 |
 | Pine Street | 980 | 29 | 4.75 | 9.04 | 13.83 | 5.85 |
 | Whittington Avenue | 800 | 20 | 3.23 | 4.86 | 7.33 | 4.32 |
-| The CIC plaza | 910 | 27 | 3.23 | 5.50 | 11.78 | 4.22 |
+| The CIC plaza | 910 | 27 | 3.01 | 5.36 | 11.54 | 4.10 |
 | Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
 | Residence court | 881 | 32 | 3.22 | 5.53 | 15.44 | 3.88 |
 

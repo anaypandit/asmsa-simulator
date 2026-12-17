@@ -119,7 +119,12 @@ export function academic(art) {
         ]
     bays('z-', c, pattern, east)
     bays('z+', d, pattern, east)
-    if (east)
+    if (east) {
+      // Light metal letters, just below the lower ventilation grille,
+      // on the Whittington side of the southeastern corner.
+      const address = wall('x+', b)
+      address.letters(3.266, 4.732, 198.126, 0.464, 'ACADEMIC BUILDING', '#806e56', 0.113)
+      address.letters(3.291, 4.732, 198.153, 0.464, 'ACADEMIC BUILDING', '#d2cfc7', 0.138)
       bays(
         'x+',
         b,
@@ -129,7 +134,7 @@ export function academic(art) {
         ],
         true,
       )
-    else
+    } else
       bays('x-', a, [
         [-5.971, 1.022],
         [4.236, 11.221],
@@ -256,7 +261,7 @@ export function creativity(art) {
   main.pane(14.08, 6, 193.9, 198.16, { columns: 5, trim, rails: [196.88], tint: '#4c696a' })
   main.door(14.77, 2.04, 193.895, 2.96, 0.19, trim)
   main.panel(14.77, 2.17, 193.76, 193.878, 0.44, C.cap)
-  // The concrete landing beside the last stair wraps to the name wall.
+  // The concrete landing beside the last stepped bay wraps to the name wall.
   const A = [12.02, signRim(12.02), 193.87],
     Q = [signHead, signRim(signHead), 193.87]
   const B = [signStart, signReturn, 192.571]

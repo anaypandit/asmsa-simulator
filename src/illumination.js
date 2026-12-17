@@ -3,7 +3,8 @@ import { shadeVolume, ambientShader } from './occlusion.js'
 import { surface as ground, lamps } from './campus.js'
 import { world, cabAxis, cicAxis, officeLights } from './layout.js'
 import { paint } from './paint.js'
-import { cicSign, plazaPoint, plazaStairs } from './landings.js'
+import { stairPoint, stepLights, plazaPoint } from './cic-plaza.js'
+import { cicSign } from './landings.js'
 
 // Soft pools of light for the paths, entrance recesses and roof overhangs.
 // A single texture stores illumination at three heights and the local grade.
@@ -103,13 +104,16 @@ function nightMap() {
     const [x, z] = world(cicAxis, u, -18)
     fixture(x, z, -10.8, 9.4, 1.86)
   }
-  for (const [lo, hi] of plazaStairs)
-    for (const angle of [lo, hi]) {
-      for (const r of [7.76, 8.97, 9.74]) {
-        const [x, z] = plazaPoint(r, angle)
-        fixture(x, z, -12.02 - (r - 7.39) * 0.477, 1.41, 1.36)
-      }
+  for (const l of stepLights) {
+    const [x, z] = stairPoint(l.u + 0.19, l.v)
+    fixture(x, z, l.y, 0.958, 1.74)
+  }
+  for (const angle of [-0.421, 0.135]) {
+    for (const r of [7.69, 8.44, 9.18]) {
+      const [x, z] = plazaPoint(r, angle)
+      fixture(x, z, -12.147 - (r - 7.39) * 0.427, 0.977, 1.83)
     }
+  }
   for (const v of [-5.51, 1.11, 6.26, 13.59, 18.7]) {
     const [x, z] = world(cicAxis, 18.73, v)
     fixture(x, z, -5.56, 4.94, 2.62)
@@ -156,7 +160,12 @@ export function evening(scene, compact, actor) {
     const flare = new T.Sprite(luminous)
     if (compact === 'lot') flare.position.set(x + 0.83, ground(x, z) + 6.091, z - 0.1)
     else if (compact === 'planter') flare.position.set(x, ground(x, z) + 2.261, z)
-    else flare.position.set(x, ground(x, z) + (compact === 'disk' ? 3.16 : compact ? 2.634 : 4.26), z)
+    else
+      flare.position.set(
+        x,
+        ground(x, z) + (compact === 'flare' ? 3.346 : compact === 'disk' ? 3.16 : compact ? 2.634 : 4.26),
+        z,
+      )
     flare.scale.setScalar(compact === 'tube' || compact === 'planter' ? 1.822 : compact ? 3.18 : 5.37)
     lights.add(flare)
   }
