@@ -1,5 +1,6 @@
 import { valley, datum } from './elevation.js'
 import { lotBoundary, lotPoint, walks } from './little-pine.js'
+import { fieldOutline } from './field.js'
 import { facets } from './roofs.js'
 
 // Annotations never become walking destinations, obstacles or routes.
@@ -62,14 +63,15 @@ export const projects = [
     status: 'Ground broken',
     source: update,
     credit: 'ASMSA',
-    x: -305,
-    z: 13,
-    yaw: -1.95,
-    pitch: 1.02,
-    d: 208,
-    w: 52,
-    r: 55,
-    text: 'The new field is part of the same wellness project. The original Charter Field occupied the site of today’s Student Center and parking lot.',
+    plan: 'https://www.asmsa.org/wp-content/uploads/2025/11/2033-Facilities-Plan-Booklet.pdf#page=17',
+    planLabel: 'Concept',
+    concept: true,
+    outline: fieldOutline,
+    x: -321.14,
+    z: 10.49,
+    text: 'ASMSA’s 2025 concept shows 118,122 sq ft for topsoil and seed. The final field boundary is unverified.',
+    before:
+      'The earlier clearing lies uphill of the parking lot. The original Charter Field was farther downhill, at today’s Student Center and lot.',
   },
   {
     code: 'woodshop',
@@ -136,19 +138,12 @@ export const projects = [
 ].map((p, i) => {
   const y = p.y ?? (p.floor ? p.floor * (1200 / 3937) - datum : (p.roof ?? valley(p.x, p.z) + 1))
   // Keep three distinct levels of evidence visually and textually separate.
-  const kind = p.outline ? 'Plan outline' : p.roof ? 'Modeled roofs' : 'Approximate area'
+  const kind = p.concept ? 'Approximate planting area' : p.roof ? 'Modeled roofs' : 'Plan outline'
   const shapes = p.roof
     ? facets
         .filter((f) => f.group.startsWith('Former '))
         .map((f) => f.vertices.map(([x, h, z]) => ({ x, y: h - datum, z })))
-    : p.outline
-      ? [p.outline.map((point) => (Array.isArray(point) ? { x: point[0], y, z: point[1] } : point))]
-      : [
-          Array.from({ length: 80 }, (_, j) => {
-            const a = (j * Math.PI) / 40
-            return { x: p.x + Math.cos(a) * p.w, z: p.z + Math.sin(a) * p.r, y }
-          }),
-        ]
+    : [p.outline.map((point) => (Array.isArray(point) ? { x: point[0], y, z: point[1] } : point))]
   return { ...p, id: -2 - i, project: true, y, kind, shapes }
 })
 
@@ -167,7 +162,7 @@ export function projectNotes(container) {
     if (p.plan) {
       const drawing = source.cloneNode()
       drawing.href = p.plan
-      drawing.textContent = 'Site plan (PDF)'
+      drawing.textContent = (p.planLabel ?? 'Site plan') + ' (PDF)'
       line.append(' · ', drawing)
     }
     if (p.preview) {
@@ -177,6 +172,7 @@ export function projectNotes(container) {
       line.append(' ' + p.description + ' ', drawing)
     }
     if (p.planText) line.append(' ' + p.planText)
+    if (p.before) line.append(' ' + p.before)
     container.append(line)
   }
 }

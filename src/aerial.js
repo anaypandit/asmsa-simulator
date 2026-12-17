@@ -2,7 +2,18 @@ import { createRuler } from './ruler.js'
 import { projects, projectNotes } from './changes.js'
 import { PI, clamp, surface, north, sites } from './campus.js'
 import { datum } from './elevation.js'
-import { anchor, framing, lens, pan, pick, planExtent, project, rotate, stepOrbit } from './orbit.js'
+import {
+  anchor,
+  framing,
+  lens,
+  pan,
+  pick,
+  planExtent,
+  project,
+  projectOutline,
+  rotate,
+  stepOrbit,
+} from './orbit.js'
 
 const $ = (id) => document.getElementById(id)
 const aspect = () => innerWidth / innerHeight
@@ -143,14 +154,21 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     slider.hidden = $('scanKey').hidden = !comparing
     $('compare').setAttribute('aria-pressed', comparing)
     $('airCard').hidden = measuring
-    $('labels').hidden = measuring || !!site?.preview
     const project = !!site?.project
+    $('labels').hidden = measuring || project
     const proposed = !!site?.preview
     const model = proposed && show && drawing
     state.planPreview = model ? site : null
-    layers.hidden = !proposed
-    if (proposed) {
-      versions[1].textContent = site.walks ? 'Full plan' : 'Outline'
+    layers.hidden = !project
+    if (project) {
+      versions[0].hidden = !proposed
+      versions[1].textContent = site.walks
+        ? 'Full plan'
+        : site.concept
+          ? 'Seed area'
+          : site.roof
+            ? 'Roofs'
+            : 'Outline'
       layers.setAttribute('aria-label', site.name + ' layers')
       versions.forEach((b, i) => b.setAttribute('aria-pressed', i === (!show ? 2 : model ? 0 : 1)))
     }
@@ -190,16 +208,19 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
         site.status + ' · ' + (projects.indexOf(site) + 1) + ' / ' + projects.length
       story.querySelector('b').textContent = model
         ? 'Approximate design.'
-        : proposed && !show
-          ? 'Before construction.'
+        : !show
+          ? site.roof
+            ? '2025 site.'
+            : 'Before construction.'
           : site.kind + '.'
-      story.querySelector('span').textContent = site.walks && show && !model ? site.planText : site.text
+      story.querySelector('span').textContent =
+        !show && site.before ? site.before : site.walks && show && !model ? site.planText : site.text
       area.classList.toggle('roofs', !!site.roof)
       $('airPlan').hidden = !site.plan
       if (site.plan) {
         const link = $('airPlan').querySelector('a')
         link.href = model ? site.preview : site.plan
-        link.textContent = model ? site.previewLabel + ' (PDF)' : 'Site plan (PDF)'
+        link.textContent = (model ? site.previewLabel : (site.planLabel ?? 'Site plan')) + ' (PDF)'
       }
       const link = story.querySelector('a')
       link.textContent = site.credit
@@ -212,7 +233,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     $('labels').setAttribute('aria-pressed', show)
   }
   function choose(s, instant = false) {
-    if ((site?.preview || s?.preview) && site !== s) {
+    if ((site?.project || s?.project) && site !== s) {
       show = true
       drawing = true
     }
@@ -351,8 +372,8 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       const pathData = (polygons) => {
         let shape = ''
         for (const polygon of polygons) {
-          const points = polygon.map((p) => project(camera, p))
-          if (points.some((p) => !p)) continue
+          const points = projectOutline(camera, polygon)
+          if (points.length < 3) continue
           // Consistent winding keeps overlapping roof faces filled together.
           const signed = points.reduce((sum, p, i) => {
             const q = points[(i + 1) % points.length]

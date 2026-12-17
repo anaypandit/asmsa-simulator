@@ -1,5 +1,5 @@
 import { contextRoofs } from './neighbors.js'
-import { valley } from './elevation.js'
+import { valley, gridNorth } from './elevation.js'
 import { bounds, clamp, surface, PI, sites, obstacles } from './campus.js'
 import { buildings, inside, local, projections } from './layout.js'
 
@@ -57,6 +57,7 @@ export function framing(s, aspect, h = 800) {
   }
   if (s.project) {
     const w = aspect * h
+    if (s.concept) return planExtent(s, w, h)
     const foot = w <= 520 ? 218 : h <= 500 ? (s.preview ? 135 : 119) : s.preview ? 224 : 188
     const header = w <= 760 || h <= 500 ? 64 : 91
     const top = header + (s.preview && w < 850 && h > 500 ? 45 : 0)
@@ -115,7 +116,7 @@ export function stepOrbit(current, goal, dt, reduced = false) {
 export function pan(goal, right, forward, project = false) {
   const c = Math.cos(goal.yaw),
     s = Math.sin(goal.yaw)
-  const x = clamp(goal.x - c * right + s * forward, project ? -371 : bounds[0], bounds[2])
+  const x = clamp(goal.x - c * right + s * forward, project ? -412 : bounds[0], bounds[2])
   const z = clamp(goal.z + s * right + c * forward, bounds[1], project ? 156 : bounds[3])
   goal.x = x
   goal.z = z
@@ -180,6 +181,32 @@ export function project(l, p) {
     y: 0.5 - (0.5 * dot(l.u)) / (depth * l.tan),
     depth,
   }
+}
+// Clip in world coordinates before projection. At high zoom the camera
+// can pass over a corner while the rest of a proposal is still in view.
+export function projectOutline(l, polygon) {
+  const near = 0.21
+  const distance = (p) => (p.x - l.x) * l.f[0] + (p.y - l.y) * l.f[1] + (p.z - l.z) * l.f[2]
+  const result = []
+  let first = polygon.at(-1),
+    a = distance(first)
+  for (const second of polygon) {
+    const b = distance(second)
+    if (a < near !== b < near) {
+      const t = (near - a) / (b - a)
+      result.push(
+        project(l, {
+          x: first.x + (second.x - first.x) * t,
+          y: first.y + (second.y - first.y) * t,
+          z: first.z + (second.z - first.z) * t,
+        }),
+      )
+    }
+    if (b >= near) result.push(project(l, second))
+    first = second
+    a = b
+  }
+  return result
 }
 function rayBox(origin, dir, b) {
   const [u, v] = local(b, origin.x, origin.z),
@@ -268,7 +295,7 @@ function firstHit(l, dir, range, spacing) {
 // Fit every vertex, including the two ends of a narrow sidewalk. Work in
 // camera coordinates so a tall screen can use the other long axis.
 export function planExtent(site, w, h) {
-  const points = [...site.shapes, ...site.walks].flat()
+  const points = [...site.shapes, ...(site.walks ?? [])].flat()
   const narrow = w <= 760 || h <= 500,
     short = w > 520 && h <= 500
   const top = short ? 64 : narrow ? 105 : 141,
@@ -276,7 +303,7 @@ export function planExtent(site, w, h) {
     right = narrow ? 54 : 88,
     bottom = short ? 119 : w <= 520 ? 206 : 186
   const f = (0.5 * h) / Math.tan(((w < h ? 60 : 51) * PI) / 360)
-  const pitch = 1.348
+  const pitch = site.concept ? 1.096 : 1.348
   const pose = (yaw) => {
     const S = Math.sin(yaw),
       C = Math.cos(yaw),
@@ -313,6 +340,13 @@ export function planExtent(site, w, h) {
       pitch,
       yaw,
     }
+  }
+  if (site.concept) {
+    // Start with Pine on the left like the published north-up diagram.
+    const north = Math.atan2(...gridNorth)
+    const upright = pose(north),
+      wide = pose(north - Math.PI * 0.5)
+    return wide.d < upright.d * 0.9 ? wide : upright
   }
   const a = pose(-2.46),
     b = pose(-0.88)
