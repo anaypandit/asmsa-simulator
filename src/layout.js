@@ -75,7 +75,9 @@ export const blocks = {
   cabB: volume(cabAxis, 'cab', -3.376, 5.748, -4.92, 6.43, 201.7, 214.76),
   cabC: volume(cabAxis, 'cab', 5.728, 12.46, -4.92, 4.032, 201.7, 214.54),
 
-  selig: volume(seligAxis, 'selig', -16.96, 16.96, -4.9, 5.01, 206.32, 216.04),
+  selig: volume(seligAxis, 'selig', -16.96, 16.96, -4.9, 5.01, 204.11, 216.04),
+  seligBay: volume(seligAxis, 'selig', -1.743, 1.741, -6.191, -4.86, 204.633, 217.157),
+  seligStair: volume(seligAxis, 'selig', -22.483, -16.93, -1.763, 1.738, 206.196, 213.615),
   chapel: volume(chapelAxis, 'chapel', -5.23, 5.48, -9.08, 11.48, 206.1, 213.54),
   lobby: volume(chapelAxis, 'link', -9.19, 9.24, 11.47, 16.59, 205.94, 209.8),
   lobbyAnnex: volume(chapelAxis, 'link', -9.19, -5.21, 9.38, 11.49, 205.94, 209.15),
@@ -136,21 +138,25 @@ export const supports = [
   volume(academicAxis, 'column', -7.03, -6.26, 22.65, 23.8, 195.39, 199.2),
   volume(academicAxis, 'column', 0.64, 1.53, 22.65, 23.8, 195.28, 199.2),
 ]
+// Several buildings share a canopy type. Retain ownership when a user
+// taps the overhang outside the footprint on the map or in the 3D view.
+const cover = (landmark, ...args) => ({ ...volume(...args), landmark })
 export const projections = [
-  volume(origin, 'canopy', 0.764, 8.159, 45.766, 47.761, 204.269, 204.705),
-  volume(origin, 'canopy', 0.263, 5.689, 27.517, 29.672, 208.436, 208.916),
-  volume(seligAxis, 'canopy', -16.91, -13.17, 5.01, 7.148, 208.88, 209.24),
-  volume(seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
-  volume(chapelAxis, 'canopy', -1.65, 1.21, 16.59, 17.72, 209.07, 209.22),
+  cover(1, origin, 'canopy', 0.764, 8.159, 45.766, 47.761, 204.269, 204.705),
+  cover(1, origin, 'canopy', 0.263, 5.689, 27.517, 29.672, 208.436, 208.916),
+  cover(2, seligAxis, 'canopy', -16.91, -13.17, 5.01, 7.148, 208.88, 209.24),
+  cover(2, seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
+  cover(2, seligAxis, 'canopy', -1.66, 1.665, -8.173, -6.14, 207.267, 207.769),
+  cover(3, chapelAxis, 'canopy', -1.65, 1.21, 16.59, 17.72, 209.07, 209.22),
   bridge,
-  volume(pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
-  volume(academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
-  volume(cicAxis, 'overhang', 19.37, 20.54, 17.31, 20.13, 197.98, 203.1),
-  volume(cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
-  volume(origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
-  volume(cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
-  volume(legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
-  volume(legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.676, 199.02),
+  cover(6, pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
+  cover(4, academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
+  cover(5, cicAxis, 'overhang', 19.37, 20.54, 17.31, 20.13, 197.98, 203.1),
+  cover(5, cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
+  cover(0, origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
+  cover(1, cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
+  cover(7, legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
+  cover(7, legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.676, 199.02),
 ]
 export function segmentBox([x, z], [a, b], width, height, y = undefined) {
   return {

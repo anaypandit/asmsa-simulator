@@ -141,6 +141,17 @@ roof(
   'metal',
   0.157,
 )
+// The shallow central bay breaks the line of the back eave. A
+// separate small rectangle falls toward the downhill path below.
+roof(selig, seligAxis, rect(-1.815, 1.837, -6.415, -3.28), 217.145, 'flat', 0.173)
+roof(
+  selig,
+  seligAxis,
+  rect(-1.683, 1.692, -8.192, -6.112),
+  (_, v) => 207.697 + 0.0824 * (v + 6.552),
+  'metal',
+  0.163,
+)
 const ridgeA = -12.04,
   ridgeB = 12.16
 for (const d of [-1, 1]) {

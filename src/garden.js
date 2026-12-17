@@ -1,10 +1,13 @@
+import { seligBeds } from './alumni.js'
+import { northSlope } from './parking.js'
+import { bluffs, bankZ, sectionAt } from './bluff.js'
 import { northWalk } from './north-walk.js'
 import { cicSign } from './landings.js'
 import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
 import { foliage } from './foliage.js'
 import { random, surface as ground, world, PI, TAU } from './campus.js'
-import { academicAxis, cabAxis, legacyAxis, pineAxis } from './layout.js'
+import { academicAxis, cicAxis, cabAxis, legacyAxis, pineAxis, seligAxis } from './layout.js'
 import { fixtures } from './fixtures.js'
 import { streetEdges } from './edges.js'
 
@@ -337,6 +340,84 @@ export function garden(art, low) {
   for (let i = 0; i < 5; i++) {
     const [x, z] = world(pineAxis, 9.944 + i * 0.564, 8.411 + rnd() * 0.654)
     bush(x, z, 0.978 + rnd() * 0.762, 1.158)
+  }
+  // Foundations beside the southwest light well and the rock apron
+  // between the Pine Terrace parking wall and the upper verge.
+  for (let j = 0; j < 7; j++)
+    bush(...world(cicAxis, -42.29, -30.396 + 0.697 * j), 1.47 + rnd() * 0.57, 1.806)
+  for (let j = 0; j < 14; j++) bush(...world(cicAxis, -39.248 + 0.61 * j, -24.606), 0.57 - 0.019 * j, 0.632)
+  for (let j = 0; j < 4; j++) bush(...world(cicAxis, -46.112 + 0.631 * j, -33.018), 0.684, 0.932)
+  const fill = ['#87807c', '#756e63', '#928777', '#615a54', '#a09a8c', '#726459']
+  for (let j = 0; j < 43; j++)
+    for (let k = 0; k < 8; k++) {
+      const [x, z] = world(cicAxis, -55.617 - k * 0.737 + rnd() * 0.439, -4.819 + j * 0.754 + rnd() * 0.59)
+      const w = 0.478 + rnd() * 0.434
+      shape(
+        'bud',
+        x,
+        ground(x, z) + w * 0.116,
+        z,
+        w * 1.277,
+        w * 0.87,
+        w * 1.024,
+        pick(fill),
+        rnd() * PI,
+        simple,
+        rnd() * 0.694,
+        rnd() * 0.736,
+      )
+    }
+  // Irregular pockets where turf and brush reach the brow of the cut.
+  for (const line of bluffs) {
+    const limit = line === bluffs[0] ? 48 : 9
+    for (let i = 0; i < limit; i++) {
+      const x = line[0][0] + rnd() * (line.at(-1)[0] - line[0][0])
+      const row = sectionAt(line, x)
+      const z = bankZ(row, row[7]) + 0.352 + rnd() * 0.849
+      bush(x, z, 0.34 + rnd() * 0.616, 0.72 + rnd() * 0.825)
+      if (i % 2) tuft(x + 0.29, z - 0.212, 0.51)
+    }
+  }
+  // The stone bank runs alongside Alumni Lane below the loading court.
+  // Set the lower and upper limits separately at each station.
+  const grey = ['#8a867f', '#b8b2a7', '#8b847b', '#c5beb0', '#a69f8f', '#716d68']
+  for (let i = 1; i < northSlope.length; i++) {
+    const [a, l, h] = northSlope[i - 1],
+      [b, m, n] = northSlope[i]
+    const nx = Math.ceil((b - a) / 0.676)
+    for (let k = 0; k < nx; k++) {
+      const t = (k + 0.22 + 0.53 * rnd()) / nx
+      const x = a + (b - a) * t
+      const lo = l + (m - l) * t,
+        hi = h + (n - h) * t
+      const nz = Math.ceil((hi - lo) / 0.611)
+      for (let j = 0; j < nz; j++) {
+        const z = lo + 0.318 + ((hi - lo - 0.67) * (j + 0.14 + rnd() * 0.72)) / nz
+        const w = 0.429 + rnd() * 0.443
+        shape(
+          'bud',
+          x + 0.23 * rnd() - 0.115,
+          ground(x, z) + 0.079,
+          z,
+          w * 1.337,
+          w * 0.789,
+          w,
+          pick(grey),
+          rnd() * PI,
+          simple,
+          rnd() * 0.562,
+          rnd() * 0.765,
+        )
+      }
+    }
+  }
+  for (const [a, b, v] of seligBeds) {
+    for (let u = a + 0.412; u < b - 0.164; u += 0.797) {
+      const [x, z] = world(seligAxis, u, v + 0.742 + rnd() * 0.137)
+      const top = a < 0 ? 207.521 : 206.004
+      const height = Math.min(1.795, Math.max(0.461, top - 206 - ground(x, z))) + 0.194 * rnd()
+      bush(x, z, height, 1.294 + 0.219 * rnd())
+    }
   }
   streetEdges(art)
   fixtures(art)

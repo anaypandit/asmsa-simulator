@@ -3,7 +3,8 @@ import { surface, inside, trees, lamps, buildings, cars, props } from './campus.
 // The line from the shoulder pivot to the desired camera can hit overhangs
 // that don't obstruct the player's feet, notably the elevated connector.
 import { projections } from './layout.js'
-const solids = [...buildings, ...cars, ...props].map((b) => ({
+import { contextRoofs } from './neighbors.js'
+const solids = [...buildings, ...contextRoofs, ...cars, ...props].map((b) => ({
   ...b,
   top: (b.y ?? surface(b.x, b.z)) + b.h + 0.5,
   radius: Math.hypot(b.w, b.d) / 2 + 0.3,

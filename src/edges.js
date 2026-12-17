@@ -1,15 +1,29 @@
+import { cedarParking } from './cedar-edges.js'
+import { pineTerrace } from './cut-faces.js'
+import { upperCurbs, studentCurbs } from './parking.js'
+import { upperFixtures } from './upper-lot.js'
 import { connector } from './connector.js'
 import { wallFaces } from './pine-walls.js'
 import { roughStone } from './stone.js'
 import { ground, roads, surface, widths } from './campus.js'
 import { plazaPoint } from './landings.js'
 import { stations, slab, coping } from './plaza-walk.js'
-import { wallsByStreet, warningPads, apronEdge, lotBoundary, medianIslands } from './grounds.js'
+import {
+  wallsByStreet,
+  terraceCurb,
+  warningPads,
+  apronEdge,
+  lotBoundary,
+  medianIslands,
+} from './grounds.js'
 
 export function streetEdges(art) {
   const { beam, poly, masonry } = art
   const stone = roughStone()
   connector(art, stone)
+  upperFixtures(art)
+  pineTerrace(art)
+  cedarParking(art, stone)
   function retaining(line, color, cap, style) {
     const v = (x, z, y) => [x, y, z]
     for (let i = 1; i < line.length; i++) {
@@ -102,7 +116,13 @@ export function streetEdges(art) {
   }
   // Low curbs follow the grade of the CIC drive and its gravel islands.
   // Break the long runs into short pieces so they hug the actual terrain.
-  for (const line of [lotBoundary, ...medianIslands.map((p) => [...p, p[0]])]) {
+  for (const line of [
+    lotBoundary,
+    terraceCurb,
+    ...upperCurbs,
+    ...studentCurbs,
+    ...medianIslands.map((p) => [...p, p[0]]),
+  ]) {
     const width = line === lotBoundary ? 0.177 : 0.142
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
@@ -115,6 +135,20 @@ export function streetEdges(art) {
       const count = Math.ceil(Math.hypot(u - x, v - z) / 0.754)
       for (let j = 0; j < count; j++) beam(edge(j / count), edge((j + 1) / count), width, '#bcb2a2')
     }
+  }
+  // Red curb and yellow approach pad in the school's upper court view.
+  const lip = (x, z) => [x, surface(x, z) + 0.032, z]
+  const red = [
+    [-90.852, -24.14],
+    [-90.79, -18.06],
+    [-91.14, -13.456],
+    [-91.364, -11.998],
+  ]
+  for (let i = 1; i < red.length; i++) beam(lip(...red[i - 1]), lip(...red[i]), 0.162, '#ad4e4e')
+  for (let j = 0; j < 6; j++) {
+    const z = -10.427 + j * 0.219
+    const p = (x, t) => [x, ground(x, t) + 0.027, t]
+    poly([p(-89.324, z), p(-88.724, z), p(-88.724, z + 0.22), p(-89.324, z + 0.22)], '#eac460')
   }
   const curb = []
   for (let i = 0; i < 15; i++) {
@@ -172,7 +206,9 @@ export function streetEdges(art) {
     ],
     [
       [-204, -190],
-      [27, 38],
+      [-62, -54],
+      [-16.4, -8.61],
+      [19.24, 38],
       [110, 150],
     ],
     [

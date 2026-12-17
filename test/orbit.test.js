@@ -1,3 +1,5 @@
+import { projections, world } from '../src/layout.js'
+import { contextFootprints, contextRoofs } from '../src/neighbors.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { anchor, project, lens, framing, pick, pan, rotate, stepOrbit, siteAt } from '../src/orbit.js'
@@ -45,6 +47,31 @@ test('Aerial picks select the building or the same position on open ground', () 
   assert.equal(siteAt(11, -37).id, 2)
   assert.equal(siteAt(125, 88).id, 5)
   assert.equal(siteAt(14, 0), null)
+})
+test('Selecting an entrance canopy or projecting bay on either map goes to its own landmark', () => {
+  const overhead = (x, z) =>
+    pick({ x, z, y: 90, f: [0, -1, 0], u: [0, 0, 1], r: [1, 0, 0], aspect: 1, tan: 0.5 }, 0.5, 0.5)
+  const owners = [1, 1, 2, 2, 2, 3, 6, 6, 4, 5, 5, 0, 1, 7, 7]
+  assert.equal(projections.length, owners.length)
+  projections.forEach(({ x, z, kind }, i) => {
+    assert.equal(siteAt(x, z)?.id, owners[i], kind)
+    assert.equal(overhead(x, z)?.site?.id, owners[i], kind)
+  })
+  for (const { x, z } of contextFootprints) {
+    assert.equal(siteAt(x, z), null)
+    assert.equal(overhead(x, z), null)
+  }
+})
+test('The walk boundary and the camera respect the outer shops, houses and church towers', () => {
+  for (const b of contextFootprints)
+    for (const u of [-0.5, 0, 0.5])
+      for (const v of [-0.5, 0, 0.5]) assert.ok(blocked(...world(b, b.w * u, b.d * v)))
+  for (const b of contextRoofs) {
+    const pitch = 0.19
+    const d = 26
+    const l = lens({ x: b.x, z: b.z + Math.cos(pitch) * d, y: b.y - 2, pitch, yaw: 0, d }, 1)
+    assert.ok(l.y > b.y + b.h)
+  }
 })
 test('Aerial navigation preserves limits, clears buildings and respects reduced motion', () => {
   const rng = random(3338)

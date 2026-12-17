@@ -1,11 +1,10 @@
+import { vehicles } from './vehicles.js'
 import * as T from 'three'
-import { PI, random, tables, bins, surface as ground, world, cars, lamps } from './campus.js'
+import { PI, tables, bins, surface as ground, world, cars, lamps } from './campus.js'
 import { paint, circle, stroke } from './art.js'
 
 export function fixtures(art) {
-  const { shape, beam, light, flush } = art,
-    r = random(821)
-  const pick = (arr) => arr[Math.floor(r() * arr.length)]
+  const { shape, beam, light, flush } = art
   const metal = '#273d49'
   const flag = new T.MeshBasicMaterial({
     map: paint(256, 560, (g, w, h) => {
@@ -57,6 +56,12 @@ export function fixtures(art) {
       continue
     }
     if (kind === 'lot') {
+      if (s) {
+        const X = x + Math.cos(a) * 0.538,
+          Z = z - Math.sin(a) * 0.538
+        for (const h of [3.018, 4.957]) shape('box', X, y + h, Z, 1.096, 0.039, 0.054, metal, a)
+        shape('plane', X, y + 3.988, Z, 0.87, 1.92, 1, 'white', a, flag)
+      }
       shape('cyl', x, y + 3.076, z, 0.124, 6.267, 0.124, '#4e4c47')
       shape('cyl', x, y + 0.248, z, 0.461, 0.631, 0.461, '#9e9687')
       for (const [u, dy, w, h, c, mat] of [
@@ -129,75 +134,5 @@ export function fixtures(art) {
     shape('cyl', x, y + 1.04, z, 0.39, 0.023, 0.39, '#282a26')
   }
   flush()
-  const paintwork = [
-    '#c45d4c',
-    '#e0e1df',
-    '#43667b',
-    '#42484b',
-    '#ededdf',
-    '#869ca0',
-    '#465a74',
-    '#eae6df',
-    '#344657',
-    '#939491',
-  ]
-  for (const { x, z, a, y } of cars) {
-    const shade = pick(paintwork)
-    const roof = r() > 0.57 ? 1.58 : 1.39
-    const h = (u, v) => ground(...world({ x, z, a }, u, v))
-    const slope = (h(0, 1.4) - h(0, -1.4)) / 2.8
-    const bank = (h(0.83, 0) - h(-0.83, 0)) / 1.66
-    function car(u, v, level, w, d, size, color, type = 'box', turn = 0, mat, tilt = 0) {
-      const [X, Z] = world({ x, z, a }, u - bank * level, v - slope * level)
-      shape(
-        type,
-        X,
-        y + level + bank * u + slope * v,
-        Z,
-        w,
-        size,
-        d,
-        color,
-        a + turn,
-        mat,
-        -slope + tilt,
-        bank,
-      )
-    }
-    for (const s of [-1, 1]) {
-      for (const t of [-1, 1]) {
-        const [X, Z] = world({ x, z, a }, s * 0.844, t * 1.363)
-        const level = ground(X, Z)
-        shape('cyl', X, level + 0.314, Z, 0.659, 0.24, 0.659, '#282b2c', a, undefined, 0, PI / 2)
-        const [U, V] = world({ x, z, a }, s * 0.973, t * 1.362)
-        shape('cyl', U, level + 0.314, V, 0.406, 0.029, 0.406, '#a7aaa6', a, undefined, 0, PI / 2)
-      }
-      car(s * 0.63, -2.177, 0.73, 0.42, 0.062, 0.152, '#b83423')
-      car(s * 0.64, 2.177, 0.7, 0.43, 0.063, 0.161, '#dce9ea')
-      car(s * 0.843, -0.09, 1.1, 0.077, 0.18, 0.68, shade)
-      car(s * 0.984, 0.91, 1.08, 0.24, 0.199, 0.127, shade)
-    }
-    car(0, 0, 0.699, 1.843, 4.334, 0.564, shade)
-    car(0, 0, 0.424, 1.847, 4.391, 0.157, '#43484a')
-    car(0, -0.155, (roof + 0.93) * 0.5, 1.686, 2.157, roof - 0.926, '#354654')
-    car(0, -0.155, roof + 0.014, 1.744, 2.205, 0.112, shade)
-    for (const t of [-1, 1]) {
-      const length = Math.hypot(0.42, roof - 0.915)
-      car(
-        0,
-        -0.155 + t * 1.283,
-        (roof + 0.915) * 0.5,
-        1.7,
-        length,
-        0.074,
-        '#43565e',
-        'box',
-        0,
-        undefined,
-        t * Math.atan2(roof - 0.915, 0.42),
-      )
-      car(0, t * 2.188, 0.621, 0.43, 0.021, 0.161, '#c4c7be')
-    }
-  }
-  flush()
+  vehicles(art, cars)
 }

@@ -1,3 +1,7 @@
+import { laneGrade } from './alumni.js'
+import { bankHeight } from './bluff.js'
+import { cedarStair, cedarGrade } from './cedar-lots.js'
+import { terraceWall, academicWell } from './pine-terrace.js'
 import { academicGrade, entrySteps } from './pine-entry.js'
 import { pineGrade } from './pine-walls.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
@@ -121,6 +125,7 @@ function signApron(u, v) {
 }
 
 function stair(x, z) {
+  if (x > -16 && x < -14 && z < -66) return cedarStair(x, z)
   if (x > 97 && x < 103 && z > 33 && z < 46) return entrySteps(x, z)
   if (x >= -2.62 && x < 8.79 && z >= 45.73 && z < 50.02)
     for (const [l, r, a, b, y] of officeWalk) if (x >= l && x < r && z >= a && z < b) return y
@@ -178,6 +183,16 @@ function approach(x, z, base, deck = true) {
     const across = Math.min(1, Math.max(0, (3.9 - Math.abs(z - center)) / 2.4))
     const depth = Math.min(1, Math.max(0, (x + 85.16) / 3.54))
     base += ((south ? 7.106 : 7.003) - base) * across * depth
+  }
+  if (x > 10 && x < 22 && z > -51 && z < -39) {
+    // The DEM rounds a short change of level into the low porch.
+    // Grade the last two metres into the threshold below the awning.
+    const [u, v] = local(seligAxis, x, z)
+    const weight = Math.max(
+      0,
+      Math.min(1, (3.64 - Math.abs(u)) / 1.47, (v + 9.6) / 1.085, (-v - 4.49) / 1.08),
+    )
+    base += weight * (-0.952 + 0.014 * (v + 6.22) - base)
   }
   if (x > 19 && x < 30 && z > -30 && z < -18) {
     const [u, v] = local(seligAxis, x, z)
@@ -256,6 +271,11 @@ function approach(x, z, base, deck = true) {
     }
   }
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
+  if (z < -34.48 && z > -55.65) base = laneGrade(x, z, base, !deck)
+  if (z < -61.59) base = bankHeight(x, z, base, !deck)
+  if (z < -64) base = cedarGrade(x, z, base, !deck)
+  base = terraceWall.grade(x, z, base, !deck)
+  base = academicWell.grade(x, z, base, !deck)
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {

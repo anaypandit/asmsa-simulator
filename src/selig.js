@@ -14,48 +14,41 @@ export function selig(art) {
   F.box(-17.02, 17.02, -4.97, 5.09, 206.25, 206.68, '#d3c0a0')
   F.box(-2.48, 0.59, -1.27, 5.21, 215.88, 219.91, buff, masonry)
   F.part(-0.72, 3.1, 220.41, 1.09, 0.86, 0.93, '#9c9c92')
-  for (const s of [-1, 1]) {
-    const side = F.wall(s > 0 ? 'z+' : 'z-', s > 0 ? 5.01 : -4.9)
+  rearElevation(F, art, pale, dark)
+  westStair(F, art)
+  {
+    const side = F.wall('z+', 5.01)
     for (const y of [209.53, 212.65]) side.panel(0, 34.06, y, y + 0.12, 0.087, pale)
     for (const t of [-15.21, 15.18]) {
-      const sill = s < 0 ? 206.71 : t < 0 ? 209.31 : 208.247
+      const sill = t < 0 ? 209.31 : 208.247
       side.panel(t, 2.38, sill, 215.73, 0.129, pale)
       side.pane(t, 1.65, sill + 0.13, 215.42, {
         offset: 0.132,
         tint: '#374547',
         trim: C.graphite,
-        rows: s < 0 ? 3 : 2,
+        rows: 2,
         rails: [207.85, 210.63, 213.81].filter((y) => y > sill + 0.2),
       })
       side.panel(t, 1.8, 209.37, 209.85, 0.31, C.cap)
       side.panel(t, 1.8, 212.58, 213.01, 0.31, C.cap)
     }
     // Spacing of the window bays varies along the lawn elevation.
-    const bays =
-      s < 0
-        ? [-12.14, -9.1, -5.96, -2.85, 0.18, 3.27, 6.34, 9.45, 12.44]
-        : [-12.27, -9.19, -6.28, -3.47, -0.82, 1.958, 5.607, 8.95, 11.801]
+    const bays = [-12.27, -9.19, -6.28, -3.47, -0.82, 1.958, 5.607, 8.95, 11.801]
     for (const [index, t] of bays.entries()) {
       for (const y of [207.08, 210.28, 213.44]) {
         const tint = ['#393b36', '#545850', '#374042', '#48483f'][(index + Math.round(y)) % 4]
-        side.pane(
-          t,
-          s > 0 && t < 10 && t > 0 ? 1.057 : 1.18,
-          y,
-          y + (s > 0 && y > 209 && t < 10 && t > 0 ? 1.387 : 1.57),
-          {
-            rails: [y + 1.12],
-            trim: dark,
-            tint,
-            frame: 0.055,
-            reveal: 0.051,
-          },
-        )
+        side.pane(t, t < 10 && t > 0 ? 1.057 : 1.18, y, y + (y > 209 && t < 10 && t > 0 ? 1.387 : 1.57), {
+          rails: [y + 1.12],
+          trim: dark,
+          tint,
+          frame: 0.055,
+          reveal: 0.051,
+        })
       }
     }
     for (const t of [-16.76, -7.48, 0.636, 7.69, 13.05, 16.74])
       side.panel(t, 0.1, 206.58, 215.79, 0.15, '#817359')
-    const hip = F.wall(s > 0 ? 'x+' : 'x-', s * 16.96)
+    const hip = F.wall('x+', 16.96)
     for (const t of [-3.09, 0, 3.09])
       for (const y of [207.06, 210.34, 213.42]) {
         hip.pane(t, 1.24, y, y + 1.6, { rails: [y + 1.16], trim: dark, tint: '#485151' })
@@ -319,4 +312,147 @@ export function selig(art) {
     }
   }
   flush()
+}
+
+// The Cedar side steps down along the hill. The center window stack
+// stands proud of the wall and has its own low porch under the eave.
+// Window spacing is an interpretation of the oblique street view.
+function rearElevation({ wall, box, part, bar }, art, pale, dark) {
+  const rear = wall('z-', -4.9)
+  for (const s of [-1, 1]) {
+    for (const t of [4.134, 7.486, 10.81, 14.19]) {
+      for (const y of [207.047, 210.275, 213.407]) {
+        rear.pane(s * t, 1.208, y, y + 1.592, {
+          rails: [y + 1.086],
+          trim: dark,
+          tint: y > 212 ? '#405153' : '#404341',
+          frame: 0.053,
+          reveal: 0.056,
+        })
+      }
+    }
+    rear.panel(s * 16.718, 0.119, 205.04, 215.85, 0.136, '#625743')
+    bar([s * 16.718, -4.966, 215.713], [s * 16.718, -5.306, 216.052], 0.133, '#766854')
+  }
+  box(-1.743, 1.741, -6.191, -4.87, 204.254, 217.094, pale, art.masonry)
+  box(-1.829, 1.821, -6.394, -4.876, 216.688, 217.016, '#c8bda7')
+  box(-1.819, 1.808, -6.375, -4.888, 216.584, 216.702, '#ece3cf')
+  const panel = wall('z-', -6.191)
+  for (const s of [-1, 1]) {
+    panel.panel(s * 1.525, 0.317, 205.114, 216.662, 0.112, '#d3c9b0')
+    panel.panel(s * 1.519, 0.439, 216.29, 216.533, 0.161, pale)
+    panel.panel(s * 1.523, 0.441, 207.508, 207.727, 0.157, '#ece3d5')
+  }
+  for (const [i, y] of [208.426, 211.543, 214.604].entries()) {
+    const high = y + 1.491
+    panel.panel(0, 1.836, y - 0.152, high + 0.143, 0.056, '#b5ad9c')
+    panel.pane(0, 1.525, y, high, {
+      offset: 0.06,
+      trim: '#393c38',
+      tint: i === 1 ? '#404746' : '#364043',
+      columns: 2,
+      rails: [y + 1.086],
+      frame: 0.059,
+    })
+    panel.panel(0, 1.902, high + 0.098, high + 0.201, 0.184, pale)
+  }
+  // Four isolated returns above the shallow bay agree with the
+  // masonry cross visible from the Cedar Street side of the hall.
+  part(0.007, -6.035, 217.919, 0.22, 0.23, 1.586, '#e7e1d4')
+  part(0.007, -6.035, 218.282, 0.921, 0.235, 0.189, '#e8e1d5')
+  part(0.007, -6.022, 217.242, 0.448, 0.438, 0.234, '#b2a58d')
+  panel.door(0.005, 1.795, 205.072, 2.206, 0.028, '#433f36')
+  panel.panel(0.005, 2.17, 205.019, 205.093, 0.309, '#d1c2a9')
+  for (const u of [-1.452, 1.451]) {
+    part(u, -7.949, 206.18, 0.118, 0.133, 2.431, '#474940')
+    part(u, -7.949, 205.167, 0.22, 0.224, 0.329, '#beb39f')
+    bar([u, -7.94, 206.877], [u, -7.424, 207.403], 0.058, '#4c4d42')
+  }
+  part(0, -8.099, 207.391, 3.267, 0.135, 0.145, '#655d4d')
+  box(1.631, 3.086, -8.347, -5.124, 204.509, 206.455, '#aea896', art.masonry)
+  box(1.593, 3.121, -8.362, -5.087, 206.454, 206.562, '#cbc3af')
+}
+
+// The upper two sloped bands alternate over the same two lower ones.
+// Each level is surveyed separately. Riser counts, pickets and column
+// sections are representative. The stair is part of the exterior model.
+function westStair({ wall, box, bar, part }, art) {
+  const west = wall('x-', -16.96)
+  const steel = '#292e2d',
+    tread = '#616461'
+  const inside = -18.276,
+    outside = -21.001,
+    end = -22.381
+  const landings = [206.377, 209.493, 212.478]
+  const turns = [208.072, 211.048]
+  const near = -1.641,
+    far = 1.603
+  function rail(p, q, free = true) {
+    const up = (pt, y) => [pt[0], pt[1], pt[2] + y]
+    const n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.151)
+    for (const y of [0.163, 1.059]) bar(up(p, y), up(q, y), 0.046, steel)
+    for (let j = 0; j <= n; j++) {
+      const a = p.map((c, k) => c + ((q[k] - c) * j) / n)
+      const post = j === 0 || j === n || j === Math.floor(n / 2)
+      bar(up(a, post ? -0.081 : 0.163), up(a, 1.056), post ? 0.045 : 0.019, steel)
+    }
+    if (free) bar(up(p, -0.094), up(q, -0.094), 0.161, '#353b38')
+  }
+  for (const z of [near, far]) {
+    for (const [x, top] of [
+      [end, 211.071],
+      [outside, 211.048],
+      [inside, 212.48],
+    ]) {
+      part(x, z, 206.23, 0.346, 0.351, 0.179, '#998b74')
+      bar([x, z, 206.167], [x, z, top], 0.126, steel)
+      part(x, z, 206.337, 0.231, 0.241, 0.048, tread)
+    }
+    for (const y of [208.072, 211.048]) {
+      bar([end, z, y - 0.818], [end + 0.609, z, y - 0.151], 0.076, steel)
+      bar([outside, z, y - 0.818], [outside - 0.614, z, y - 0.151], 0.076, steel)
+    }
+  }
+  for (const [i, y] of landings.entries()) {
+    west.panel(-0.012, 1.391, y, y + 2.29, 0.104, '#67665d')
+    west.pane(-0.01, 1.162, y + 0.046, y + 2.18, {
+      offset: 0.11,
+      frame: 0.064,
+      trim: '#302e29',
+      tint: '#303e41',
+      rails: [y + 0.759],
+      sill: false,
+    })
+    west.panel(0.428, 0.063, y + 0.823, y + 1.211, 0.09, '#b8beb7', art.simple, 0.23)
+    west.panel(-0.012, 1.517, y + 2.262, y + 2.364, 0.198, '#d1c8b2')
+    box(inside, -16.934, near, far, y - (i === 0 ? 0.262 : 0.137), y, tread)
+    for (const z of [near, far]) if (i || z === near) rail([inside, z, y], [-17.033, z, y])
+    if (i === 2) rail([inside, -0.012, y], [inside, far, y])
+    if (i === 0) rail([inside, near, y], [inside, -0.012, y])
+    if (i === 0) continue
+    const h = turns[i - 1]
+    box(end, outside, near, far, h - 0.154, h, tread)
+    rail([end, near, h], [end, far, h])
+    for (const z of [near, far]) rail([end, z, h], [outside, z, h])
+    for (const [a, b, start, finish, n] of [
+      [near, -0.077, h, y, 9],
+      [0.046, far, h, landings[i - 1], i === 1 ? 10 : 9],
+    ]) {
+      const run = (inside - outside) / n
+      const rise = (finish - start) / n
+      for (const z of [a, b]) {
+        rail([outside, z, start], [inside, z, finish])
+        bar([outside, z, start - 0.216], [inside, z, finish - 0.216], 0.142, '#3a3d3a')
+      }
+      for (let j = 0; j < n; j++) {
+        const u = outside + j * run
+        const level = start + rise * (j + 0.5)
+        box(u - 0.015, u + run + 0.014, a, b, level - 0.071, level, tread)
+        const lip = rise > 0 ? u : u + run
+        part(lip, (a + b) * 0.5, level - 0.036, 0.048, b - a, 0.074, '#868983')
+      }
+    }
+  }
+  for (const y of [207.067, 210.283, 213.408])
+    west.pane(-3.164, 1.178, y, y + 1.578, { rails: [y + 1.139], tint: '#3d4545', trim: '#4d493e' })
 }

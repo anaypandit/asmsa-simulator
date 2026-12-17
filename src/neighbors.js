@@ -1,13 +1,14 @@
 import { frame, range, span } from './construction.js'
 import { volume } from './layout.js'
 
-// Context beyond the walk limit. Roof extents come from the 2025 returns.
+// Buildings near the walk limit. Roof extents come from the 2025 returns.
 // These are simple exterior silhouettes and window patterns, with no interiors.
 const church = { x: 170, z: 42, a: 0.1165 }
 const block = { x: 184, z: -28, a: 0.338 }
 const hall = { x: 178, z: -76, a: 0.12 }
 const upper = { x: -133, z: 19, a: 0.043 }
 const outbuildings = { x: -133, z: -61, a: 0.01 }
+const westShed = { x: -96, z: -78, a: -0.128 }
 const house = { x: -63, z: 73, a: 0 }
 const units = [
   [church, -9.52, 8.73, -27.12, -6.01, 201.63, '#b6a991'],
@@ -21,11 +22,24 @@ const units = [
   [upper, 1.45, 29.26, -3.07, 7.8, 222.62, '#bdb4a6'],
   [outbuildings, -14.64, 13.06, -17.7, 17.23, 214.25, '#b1a796'],
   [outbuildings, -49.24, -14.61, 7.28, 17.29, 213.75, '#b0a597'],
+  [westShed, -3.612, 4.351, -7.59, 11.16, 203.66, '#966c52'],
+  [westShed, 4.353, 9.28, 1.701, 5.718, 203.014, '#886146'],
   [house, -8.04, 8.21, -6.66, 6.85, 211.84, '#bb8965'],
 ]
 export const contextFootprints = units.map(([a, u, v, w, z, t]) =>
   volume(a, 'context', u, v, w, z, t - 6, t),
 )
+
+// Aerial views can also pass above the taller church gables and towers.
+export const contextRoofs = [
+  ...contextFootprints,
+  volume(house, 'context', -8.13, 8.34, -6.68, 6.85, 211.78, 213.85),
+  volume(hall, 'context', -9.94, 6.89, -8.08, 20.92, 199.08, 204.19),
+  volume(hall, 'context', -12.14, -5.87, 15.71, 21.86, 191.15, 210.03),
+  volume(church, 'context', -9.58, 8.76, -24.88, -5.96, 201.59, 206.72),
+  volume(church, 'context', -9.78, -4.52, -27.71, -22.45, 201.63, 211.84),
+  volume(church, 'context', 2.055, 7.365, -27.845, -22.535, 201.63, 203.09),
+]
 
 export function neighbors(art) {
   const { masonry, flush } = art
@@ -35,6 +49,7 @@ export function neighbors(art) {
     metal = '#4c5e5e',
     dark = '#343436'
   for (const [axis, a, b, c, d, h, color] of units) {
+    if (axis === westShed) continue
     const { box, grade } = frame(art, axis)
     const base = Math.min(grade(a, c), grade(a, d), grade(b, c), grade(b, d)) - 1.4
     box(a, b, c, d, base, h - 0.21, color, masonry)
@@ -42,6 +57,7 @@ export function neighbors(art) {
     box(a - 0.09, b + 0.09, c - 0.09, d + 0.09, h - 0.23, h, col)
     box(a - 0.15, b + 0.15, c - 0.16, d + 0.16, h - 0.31, h - 0.16, trim)
   }
+  cedarShed(art)
   const arch = (section, side, k, t, w, y0, height, shade = '#485a64') => {
     const face = section.wall(side, k)
     const r = w / 2,
@@ -197,4 +213,39 @@ export function neighbors(art) {
   gable(f, -8.13, 8.34, -6.68, 6.85, 211.79, 213.85, '#9c6147', '#a88060', true)
   range(-7.97, 7.97, 4, (t) => f.wall('z-', -6.66).pane(t, 1.19, 208.28, 210.34, { trim }))
   flush()
+}
+
+// Cedar Street. The western shed has a nearly flat roof over a stepped
+// concrete plinth. Siding, window frames and colors are visual estimates.
+function cedarShed(art) {
+  const { box, part, wall } = frame(art, westShed)
+  const trim = '#625e55',
+    siding = '#514e44'
+  box(-3.612, 4.355, -7.59, 11.16, 198.46, 200.682, '#908674')
+  box(-3.61, 4.354, -7.59, 11.16, 200.668, 203.523, siding)
+  box(-3.839, 4.611, -7.746, 11.38, 203.513, 203.663, '#58564c')
+  box(-3.701, 4.436, -7.671, 11.23, 203.416, 203.543, '#403f3d')
+  box(4.353, 9.28, 1.701, 5.718, 199.483, 202.931, '#8e8e84')
+  box(4.209, 9.427, 1.58, 5.85, 202.84, 203.021, '#644f41')
+  box(5.515, 6.671, 1.614, 1.686, 200.13, 202.427, '#c0b8a7')
+  const front = wall('x+', 4.354),
+    end = wall('z-', -7.59)
+  span(-7.523, 1.56, 27, (t) => {
+    if (Math.abs(t + 5.884) < 0.937 || Math.abs(t + 3.382) < 1.121 || Math.abs(t - 0.312) < 0.575) return
+    front.panel(t, 0.041, 200.669, 203.386, 0.06, trim)
+  })
+  front.pane(-5.991, 1.747, 201.542, 202.834, {
+    columns: 2,
+    tint: '#2d3636',
+    trim: '#96968b',
+    offset: 0.084,
+  })
+  for (const v of [-3.866, -2.845, 0.362]) front.panel(v, 0.977, 200.669, 202.917, 0.049, '#bbb197')
+  for (const t of [-2.101, 1.859])
+    end.pane(t, 1.923, 201.51, 202.826, { columns: 2, tint: '#3d4642', trim: '#989b97' })
+  for (const t of [-0.297, -2.972]) end.panel(t, 0.567, 201.887, 202.373, 0.354, '#999385')
+  box(4.342, 5.806, -4.648, -2.164, 199.578, 200.673, '#918774')
+  box(4.342, 5.635, -0.318, 1.593, 199.664, 200.673, '#968978')
+  for (let j = 0; j < 3; j++)
+    part(5.704 + j * 0.296, 0.702, 200.17 - j * 0.072, 0.314, 1.308, 0.608 - j * 0.183, '#968979')
 }

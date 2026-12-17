@@ -51,7 +51,7 @@ export function academic(art) {
       side.panel(upper, width, head, 216.719, 0.481, tan, masonry)
       side.panel(upper, width, head - 0.032, head + 0.081, 0.525, '#beaa8b')
       side.pane(mid, w - 0.151, sill - 0.107, head + 0.024, {
-        columns: 5,
+        columns: direction === 'x-' ? 4 : 5,
         tint: '#241f24',
         trim: '#4d453b',
         offset: 0.058,

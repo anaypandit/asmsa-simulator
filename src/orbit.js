@@ -1,3 +1,4 @@
+import { contextRoofs } from './neighbors.js'
 import { valley } from './elevation.js'
 import { bounds, clamp, surface, PI, sites } from './campus.js'
 import { buildings, inside, local, projections } from './layout.js'
@@ -6,7 +7,7 @@ import { buildings, inside, local, projections } from './layout.js'
 // marker slightly above the modeled feature to avoid obscuring its outline.
 const tops = [22.91, 15.56, 14.03, 15.72, 13.08, 1.31, 15.1, 12.84, 3.46, 11.61]
 const sizes = [81, 66, 69, 56, 86, 73, 88, 85, 38, 71]
-const boxes = [...buildings, ...projections]
+const boxes = [...buildings, ...projections, ...contextRoofs]
 const nearField = {
   center: 0,
   tower: 0,
@@ -20,16 +21,18 @@ const nearField = {
   chapel: 3,
   link: 3,
   academic: 4,
-  canopy: 4,
   cic: 5,
-  overhang: 5,
   bridge: 6,
 }
+function siteOf(b, z) {
+  if (!b || b.kind === 'context') return null
+  return sites[b.landmark ?? nearField[b.kind] ?? (z < -22 ? 7 : 6)]
+}
 export function siteAt(x, z) {
-  const b = boxes.find((b) => inside(b, x, z))
-  if (!b) return null
-  const id = nearField[b.kind] ?? (z < -22 ? 7 : 6)
-  return sites[id]
+  return siteOf(
+    boxes.find((b) => inside(b, x, z)),
+    z,
+  )
 }
 export function anchor(s) {
   return { x: s.tx ?? s.x, z: s.tz ?? s.z, y: tops[s.id] ?? surface(s.x, s.z) + 0.3 }
@@ -216,7 +219,8 @@ export function pick(l, x, y) {
   }
   if (block) {
     const pos = sample(length + 0.002)
-    return { site: sites[nearField[block.kind] ?? (pos.z < -22 ? 7 : 6)] }
+    const site = siteOf(block, pos.z)
+    return site ? { site } : null
   }
   return null
 }

@@ -4,13 +4,13 @@ import {
   hitsObstacles,
   paths,
   roads,
-  widths,
   crossings,
   dist,
   clamp,
   surface,
   connected,
 } from './campus.js'
+import { roadWidth } from './grounds.js'
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
 // so walking off-route needs only a fresh downhill trace, not a new search.
@@ -30,7 +30,7 @@ const streets = roads.flatMap((line, i) =>
     const [x, z] = line[j],
       dx = endX - x,
       dz = endZ - z
-    return { x, z, dx, dz, inv: 1 / (dx * dx + dz * dz), halfWidth: widths[i] / 2 }
+    return { x, z, dx, dz, inv: 1 / (dx * dx + dz * dz), halfWidth: roadWidth(i, j + 1) / 2 }
   }),
 )
 export function roadEdge(x, z) {
@@ -62,7 +62,10 @@ export function crossingAt(x, z, margin = 0) {
     )
   })
 }
-const streetCost = 125
+// The long accessible approach between the two elevations can be
+// farther than walking across the unmarked bends of Alumni Lane.
+// Prefer marked crossings while still allowing dropped street pins.
+const streetCost = 209
 let walk
 function init() {
   walk = new Uint8Array(N)

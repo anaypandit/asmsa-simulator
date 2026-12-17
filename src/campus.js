@@ -1,4 +1,10 @@
+import { parkedCar } from './vehicles.js'
+import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
+import { alumniBarriers } from './alumni.js'
+import { cedarBarriers } from './cedar-lots.js'
+import { mast, yardBlock, yardWalls } from './parking.js'
 import { entranceBarriers } from './pine-entry.js'
+import { terraceBarriers } from './pine-terrace.js'
 import { pineBarriers } from './pine-walls.js'
 import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
@@ -28,7 +34,7 @@ import {
   segmentBox,
   volume,
 } from './layout.js'
-import { paths, parkingRows, streetDistance, wallsByStreet } from './grounds.js'
+import { paths, parkingRows, streetDistance, wallsByStreet, northLimit } from './grounds.js'
 
 export { ground, gridNorth as north } from './elevation.js'
 export { surface, plazaSteps } from './landings.js'
@@ -155,8 +161,6 @@ export const trees = [
   [26.21, 3.57, 6.54, 2.97],
   [23.64, 10.8, 6.6, 2.73],
   [...world(academicAxis, -6.127, -15.069), 5.583, 1.954],
-  // A crown peak over the sidewalk, with the stem displaced into the turf.
-  [58.551, 55.71, 11.3, 4.1],
   [136.68, 46.49, 14.25, 4.25],
   [132.16, 27.65, 17.7, 6.13],
   [125.85, 31.77, 13.25, 4.7],
@@ -174,10 +178,10 @@ export const trees = [
   [-103.21, -28.91, 17.35, 6.42],
   [-112.16, -27.26, 13.11, 5.82],
   [-108.53, -68.11, 16.56, 6.22],
-  [-100.4, -73.54, 17.88, 6.72],
+  [-102.145, -73.614, 20.6, 6.72],
+  [-83.68, -47.324, 7.242, 2.911],
   [-115.1, -76.89, 13.48, 6.06],
   [-3.72, -30.58, 5.58, 1.83],
-  [-3.37, -45.86, 6.31, 1.97],
 ]
 // Filter representative peaks away from curbs and the individually placed trees.
 const detail = trees.slice()
@@ -189,6 +193,26 @@ for (const [x, z, h, r] of canopy) {
     continue
   if (buildings.some((b) => inside(b, x, z, 1.3)) || contextFootprints.some((b) => inside(b, x, z, 1.85)))
     continue
+  if (x >= -90.29 && x < -15.68 && z > -69.1 && z < -60.481) {
+    const row = sectionAt(bluffs[0], x)
+    const back = bankZ(row, row[7]) + 0.324
+    if (z < back) {
+      const height = h + ground(x, z) - surface(x, back)
+      trees.push([x, back, Math.max(3.16, height), Math.min(r, Math.max(1.64, height * 0.542))])
+      continue
+    }
+  }
+  if (x > 52 && x < 68 && z > 52 && z < 93) {
+    const [u, v] = local(cicAxis, x, z)
+    // The narrow peak at the street corner is a pole. Three taller
+    // canopies overhang the retaining wall from the high side.
+    if (Math.hypot(u + 62.28, v + 40.36) < 2.46) continue
+    if (u > -61.58 && u < -59.18 && v < -4.31 && v > -21.5) {
+      const stem = world(cicAxis, -62.06, v)
+      trees.push([...stem, h + ground(x, z) - surface(...stem), r])
+      continue
+    }
+  }
   // Keep trunks on the far side of the CIC drive when a crown peak
   // overhangs the asphalt. The airborne data sees the tops of the trees.
   if (x > 83 && x < 153 && z > 103 && z < 130) {
@@ -237,13 +261,11 @@ export const lamps = [
   [140.17, 53.07, 0, 0, 'disk'],
   [91.38, 70.02, 0, 1],
   [-87.54, -27.78, 0, 1],
-  [-86.41, -42.89, 0, 1],
-  [65.63, 52.58, 0, 1],
+  [-77.754, -43.673, -1.57, 0, 'lot'],
+  [-49.377, -45.989, -1.57, 0, 'lot'],
+  [-20.084, -47.162, -1.57, 0, 'lot'],
+  [...world(cicAxis, -61.36, -23.94), cicAxis.a, 1, 'lot'],
   [128.8, -31.88, 0, 1],
-  [-101.1, -0.35, 0, 1],
-  [-125.61, 1.52, 0, 1],
-  [-157.2, 1.65, 0, 1],
-  [-60.44, -42.94, 0, 1],
 ]
 export const bins = [
   [-1.39, 8.85],
@@ -252,6 +274,10 @@ export const bins = [
   [106.42, 66.76],
 ]
 export const props = [
+  ...rockBarrier,
+  ...cedarBarriers,
+  ...alumniBarriers,
+  ...terraceBarriers,
   ...driveEnclosure,
   volume(cicAxis, 'wall', 19.39, 20.54, 19.88, 20.14, 192.68, 198.32),
   volume(cicAxis, 'box', -21.31, -19.37, 20.223, 21.73, 197.027, 199.16),
@@ -261,6 +287,11 @@ export const props = [
   ...[14.304, 17.227].map((t) => volume(seligAxis, 'wall', t - 0.12, t + 0.12, 4.96, 9.18, 204.94, 207.34)),
   ...[14.077, 17.281].map((t) =>
     volume(seligAxis, 'wall', t - 0.052, t + 0.052, 4.96, 7.157, 206.412, 207.784),
+  ),
+  // Low plinths beside the rear porch are visible in the two laser swaths.
+  volume(seligAxis, 'base', 1.574, 3.097, -8.36, -5.09, 204.635, 206.598),
+  ...[-1.452, 1.451].map((t) =>
+    volume(seligAxis, 'post', t - 0.064, t + 0.064, -8.031, -7.868, 204.926, 207.496),
   ),
   volume(seligAxis, 'return', 16.92, 17.353, 4.56, 5.136, 204.94, 206.64),
   ...[-1.51, 1.09].map((t) =>
@@ -279,6 +310,8 @@ export const props = [
     h: top - 206 - ground(x, z),
   })),
   ...bins.map(([x, z]) => ({ x, z, w: 0.55, d: 0.55, a: 0, y: ground(x, z), h: 1.05 })),
+  mast,
+  ...yardWalls,
   ...pineSupports,
   ...supports,
   ...porchColumns,
@@ -314,23 +347,25 @@ export const props = [
   { x: -3.49, z: -34.6, a: 0, w: 2.73, d: 2.65, h: 0.64 },
 ]
 export const cars = []
-for (const [x, z, count, a, pitch = 2.83] of parkingRows) {
-  for (let j = 0; j < count; j++) {
+for (const [x, z, count, a, pitch = 2.83, , , accessible = 0, bay = 0] of parkingRows) {
+  for (let j = 0; j < count - accessible; j++) {
     const [X, Z] = world({ x, z, a }, (j - (count - 1) / 2) * pitch, 0)
     if (rng() < 0.64 || streetDistance(X, Z) < 2.45 || buildings.some((b) => inside(b, X, Z, 2.5))) continue
+    if (inside(yardBlock, X, Z, 2.5) || contextFootprints.some((b) => inside(b, X, Z, 2.5))) continue
     if (paths.some((line) => line.some(([u, v]) => Math.hypot(u - X, v - Z) < 3.28))) continue
     const y = ground(X, Z)
-    const strip = [-2, 2].map((v) => ground(...world({ x: X, z: Z, a }, 0, v)))
+    const strip = [-2, 2].map((v) => ground(...world({ x: X, z: Z, a: a + bay }, 0, v)))
     if (Math.abs(strip[1] - strip[0]) > 0.44 || Math.abs(strip[0] - y) > 0.3) continue
-    const heading = a + (rng() < 0.5 ? PI : 0)
+    const heading = a + bay + (rng() < 0.5 ? PI : 0)
     // A car just outside the camera ray can still fill half the arrival
     // frame. Keep the first bays around all landing points empty.
     if (sites.some((s) => Math.hypot(s.x - X, s.z - Z) < 8)) continue
-    cars.push({ x: X, z: Z, a: heading, y, w: 1.91, d: 4.41, h: 1.54 })
+    cars.push(parkedCar(X, Z, heading))
   }
 }
 export const obstacles = [
   ...buildings,
+  ...contextFootprints,
   ...props,
   ...cars,
   ...[...trees, ...lamps].map(([x, z, h]) => ({
@@ -415,7 +450,8 @@ for (let r = 0; r < rows; r++)
       x >= -30 && x <= -9.5 && z >= -47.6 && z <= -25.46 && (z >= -32.23 || (x >= -18.69 && x <= -15.34))
     // Both edges of the Selig entrance cut have collision walls too.
     const sunkenLanding = x > 21.1 && x < 27.81 && z > -28.1 && z < -20.65
-    if (!terrace && !onRamp && !sunkenLanding && grade > 0.63) steep[r * cols + i] = 1
+    const byCedarStair = x >= -16.47 && x <= -14.04 && z >= -74.75 && z <= -66.56
+    if (!terrace && !onRamp && !sunkenLanding && !byCedarStair && grade > 0.63) steep[r * cols + i] = 1
   }
 export function steepGround(x, z) {
   const a = Math.round((x - bounds[0]) * 2),
@@ -435,7 +471,7 @@ function conflict(x, z, pad) {
     x < bounds[0] + rim ||
     x > Math.min(bounds[2], 142.4 + 0.116 * z) - rim ||
     z > bounds[3] - rim ||
-    z < Math.max(bounds[1], -84.72 - x * 0.053) + rim
+    z < Math.max(bounds[1], northLimit(x)) + rim
   )
     return true
   if (x < -94 + rim && (z > 24 - rim || (z < -45 + rim && x < -106 + rim))) return true
@@ -445,7 +481,8 @@ function conflict(x, z, pad) {
   )
     return true
   const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
-  if (steep[index] || (pad > 0.5 && risk[index] && !insideIncline(x, z))) return true
+  const guardedStair = x >= -16.97 && x <= -14.059 && z >= -74.683 && z <= -66.596
+  if (steep[index] || (pad > 0.5 && risk[index] && !insideIncline(x, z) && !guardedStair)) return true
   const bucket = buckets.get(bucketKey(Math.floor(x / 10), Math.floor(z / 10)))
   if (bucket)
     for (const b of bucket) {
