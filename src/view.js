@@ -286,6 +286,17 @@ export function createView(canvas, opts, prepare = null) {
       const l = state.lens
       camera.position.set(l.x, l.y, l.z)
       camera.rotation.set(-l.pitch, l.yaw + PI, 0, 'YXZ')
+      if (
+        (state.measuring ? !state.rulerModel : state.compare && state.split === 0) &&
+        document.readyState !== 'loading'
+      ) {
+        // Full-screen scan has no visible model. Avoid drawing the campus
+        // and its shadow map underneath it while taking a measurement.
+        camera.updateMatrixWorld()
+        compare ??= createComparison()
+        compare(renderer, camera, 0)
+        return
+      }
     } else if (playing) {
       const yaw = p.yaw,
         angle = p.pitch
@@ -353,8 +364,8 @@ export function createView(canvas, opts, prepare = null) {
     // Static light bake excludes the moving character. Use a soft contact shadow at runtime.
     if (renderer.shadowMap.needsUpdate) player.root.traverse((o) => (o.castShadow = false))
     renderer.render(scene, camera)
-    if (air && state.compare && document.readyState !== 'loading') {
-      compare ??= createComparison(document.getElementById('scanBytes').textContent)
+    if (air && !state.measuring && state.compare && document.readyState !== 'loading') {
+      compare ??= createComparison()
       compare(renderer, camera, state.split)
     }
     if (dt < 0.15 && dt > 0) {

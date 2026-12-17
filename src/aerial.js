@@ -1,3 +1,4 @@
+import { createRuler } from './ruler.js'
 import { projects, projectNotes } from './changes.js'
 import { PI, clamp, surface, north, sites } from './campus.js'
 import { datum } from './elevation.js'
@@ -10,6 +11,12 @@ const poise = (el, x, y) => {
 }
 
 export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice, location, select }) {
+  const ruler = createRuler(state, notice, () => {
+    fit = 'span'
+    goal = ruler.fit()
+    current = { ...goal }
+    redraw()
+  })
   const markers = $('markers')
   const area = $('changeArea'),
     story = $('airStory')
@@ -37,7 +44,22 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     slider.setAttribute('aria-valuetext', state.split + '% model, ' + (100 - state.split) + '% lidar')
   }
   split(50)
+  function measure(on) {
+    if (on === !!state.measuring) return
+    if (on && site?.project) choose(previousLandmark, true)
+    ruler.active(on)
+    if (!on && fit === 'span') fit = false
+    if (state.mode === 'aerial') $('world').focus({ preventScroll: true })
+    update()
+    redraw()
+  }
+  $('measure').onclick = () => measure(!state.measuring)
+  $('rulerDone').onclick = () => measure(false)
   function compare(on) {
+    if (state.measuring) {
+      measure(false)
+      on = true
+    }
     if (on === !!state.compare) return
     if (on && site?.project) choose(previousLandmark, true)
     if (on) {
@@ -46,8 +68,6 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       split(50)
     } else show = savedMarkers
     state.compare = on
-    slider.hidden = $('scanKey').hidden = !on
-    $('compare').setAttribute('aria-pressed', on)
     update()
     redraw()
   }
@@ -101,6 +121,11 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
   extra.hidden = true
   markers.append(extra)
   function update() {
+    const measuring = !!state.measuring
+    const comparing = !!state.compare && !measuring
+    slider.hidden = $('scanKey').hidden = !comparing
+    $('compare').setAttribute('aria-pressed', comparing)
+    $('airCard').hidden = $('labels').hidden = measuring
     const project = !!site?.project
     const placed = site?.id === -1
     extra.hidden = !placed
@@ -120,7 +145,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
             : 'Landmark ' + (site.id + 1) + ' / ' + sites.length) + elevation
       : 'Aerial view · Choose a point'
     labels.forEach(({ el, id }) => el.setAttribute('aria-pressed', id === site?.id))
-    $('airHelp').hidden = state.compare || project || !prefs.hints
+    $('airHelp').hidden = measuring || state.compare || project || !prefs.hints
     $('updates').setAttribute('aria-pressed', project)
     $('airCard').classList.toggle('reading', project)
     story.hidden = !project
@@ -136,15 +161,19 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     if (project) {
       $('airCategory').textContent =
         site.status + ' · ' + (projects.indexOf(site) + 1) + ' / ' + projects.length
+      story.querySelector('b').textContent = site.kind + '.'
       story.querySelector('span').textContent = site.text
+      area.classList.toggle('roofs', !!site.roof)
+      $('airPlan').hidden = !site.plan
+      if (site.plan) $('airPlan').querySelector('a').href = site.plan
       const link = story.querySelector('a')
       link.textContent = site.credit
       link.href = site.source
       $('land').querySelector('span').textContent = 'Landmarks'
     }
-    markers.hidden = project || !show
+    markers.hidden = measuring || project || !show
     area.toggleAttribute('hidden', !project || !show)
-    $('labels').setAttribute('aria-label', project ? 'Approximate project location' : 'Landmark markers')
+    $('labels').setAttribute('aria-label', project ? site.kind : 'Landmark markers')
     $('labels').setAttribute('aria-pressed', show)
   }
   function choose(s, instant = false) {
@@ -159,7 +188,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     update()
     if (immediate) redraw()
   }
-  function enter(s = null, scan = false) {
+  function enter(s = null, scan = false, measuring = false, measurement) {
     if (!s && state.mode === 'aerial') {
       leave()
       return
@@ -168,9 +197,15 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     $('notice').hidden = true
     mode('aerial')
     $('leaveAir').querySelector('span').textContent = back === 'play' ? 'Back to walk' : 'Back'
+    if (state.measuring) measure(false)
     if (state.compare) compare(false)
+    if (s?.project) show = true
     choose(s, true)
     if (scan) compare(true)
+    if (measuring) {
+      measure(true)
+      ruler.load(measurement)
+    }
     redraw()
   }
   function leave() {
@@ -183,7 +218,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     // Changing orientation should frame the same place without moving
     // keyboard focus from the divider, toolbar or any open dialog.
     if (fit) {
-      goal = framing(site, aspect(), innerHeight)
+      goal = (fit === 'span' && ruler.fit()) || framing(site, aspect(), innerHeight)
       current = { ...goal }
     }
     redraw()
@@ -203,7 +238,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
   }
   function zoom(factor) {
     fit = false
-    goal.d = clamp(goal.d * factor, 26, 590)
+    goal.d = clamp(goal.d * factor, 26, state.measuring ? 1600 : 590)
   }
   function drag(dx, dy, shift) {
     fit = false
@@ -213,6 +248,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     } else rotate(goal, -dx * 0.006, dy * 0.004)
   }
   function hit(x, y) {
+    if (state.measuring) return ruler.hit(camera, x, y)
     const point = pick(camera, x / innerWidth, y / innerHeight)
     const result = point?.site ?? (point && location(point.x, point.z))
     if (!result) {
@@ -239,7 +275,16 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       ].includes(k)
     )
       e.preventDefault()
-    if (k === 'Escape' && !e.repeat) leave()
+    if (k === 'Escape' && !e.repeat) {
+      if (state.measuring) measure(false)
+      else leave()
+      return
+    }
+    if (k === 'KeyR' && !e.repeat) measure(!state.measuring)
+    if (k === 'Backspace' && state.measuring) {
+      e.preventDefault()
+      if (!e.repeat) ruler.undo()
+    }
     if (k === 'KeyL' && !e.repeat) compare(!state.compare)
     if (k === 'Home') choose(null)
     if (k === 'Equal' || k === 'NumpadAdd') zoom(0.85)
@@ -253,20 +298,24 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     camera = state.lens = lens(current, aspect())
     const dir = Math.atan2(north[0], north[1])
     $('needle').style.transform = 'rotate(' + (camera.yaw - dir) + 'rad)'
+    if (state.measuring) return ruler.draw(camera)
     if (!show) return
     const w = innerWidth,
       h = innerHeight
     if (site?.project) {
-      const ring = []
-      for (let i = 0; i < 80; i++) {
-        const a = (i * PI) / 40
-        const x = site.x + Math.cos(a) * site.w,
-          z = site.z + Math.sin(a) * site.r
-        const p = project(camera, { x, z, y: site.y })
-        if (p) ring.push([p.x * w, p.y * h])
+      let shape = ''
+      for (const polygon of site.shapes) {
+        const points = polygon.map((p) => project(camera, p))
+        if (points.some((p) => !p)) continue
+        // Consistent winding keeps overlapping roof faces filled together.
+        const signed = points.reduce((sum, p, i) => {
+          const q = points[(i + 1) % points.length]
+          return sum + p.x * q.y - p.y * q.x
+        }, 0)
+        if (signed < 0) points.reverse()
+        shape += 'M' + points.map((p) => (p.x * w).toFixed(1) + ',' + (p.y * h).toFixed(1)).join('L') + 'Z'
       }
-      const shape = ring.length === 80 ? ring.map((p) => p.join(',')).join(' ') : ''
-      for (const el of area.children) el.setAttribute('points', shape)
+      for (const el of area.children) el.setAttribute('d', shape)
       return
     }
     const list = labels.map((item) => ({ ...item, pos: project(camera, item.pos) })).filter((q) => q.pos)
@@ -342,6 +391,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     if (stepOrbit(current, goal, dt, prefs.reduced)) redraw()
   }
   $('updates').onclick = () => {
+    if (state.measuring) measure(false)
     if (state.compare) compare(false)
     show = true
     choose(site?.project ? previousLandmark : projects[0])
@@ -363,5 +413,5 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     update()
     redraw()
   }
-  return { enter, leave, tick, resize, key, drag, zoom, hit }
+  return { enter, leave, tick, resize, key, drag, zoom, hit, stopRuler: () => measure(false) }
 }

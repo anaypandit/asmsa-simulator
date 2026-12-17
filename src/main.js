@@ -1,3 +1,5 @@
+import { scanSource } from './scan.js'
+import { returnAt, spanBetween, reading } from './ranging.js'
 import { createGallery } from './gallery.js'
 import { destinationLink, readLink } from './links.js'
 import { projects } from './changes.js'
@@ -104,12 +106,12 @@ function refresh() {
   $('air').hidden = state.mode !== 'aerial'
   $('photos').hidden = state.mode !== 'photo'
   $('photoViews').hidden = state.mode !== 'title'
-  $('airHelp').hidden = state.compare || !prefs.hints || !$('airStory').hidden
+  $('airHelp').hidden = state.measuring || state.compare || !prefs.hints || !$('airStory').hidden
   $('overview').hidden = $('fly').hidden = $('inspect').hidden = !view || prefs.flat
   $('world').setAttribute(
     'aria-label',
     state.mode === 'aerial'
-      ? 'Aerial campus. Use arrow keys to orbit, WASD to pan, plus and minus to zoom, brackets for landmarks and Escape to return.'
+      ? 'Aerial campus. Use arrow keys to orbit, WASD to pan, plus and minus to zoom, brackets for landmarks, R to measure the laser scan and Escape to return.'
       : '3D campus. Use WASD to move, drag to look, M for map, V for aerial view, Escape for settings.',
   )
   $('game').hidden = state.mode !== 'play'
@@ -144,6 +146,7 @@ function mode(name) {
   $('notice').hidden = true
   resetInputs()
   dialogs.forEach((d) => d.close())
+  if (state.mode === 'aerial' && name !== 'aerial' && state.measuring) aerial.stopRuler()
   const restore = state.mode === 'photo' && name !== 'photo'
   state.mode = name
   refresh()
@@ -555,6 +558,14 @@ function zoom(by) {
 addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey) return
   const k = e.code
+  if (e.target === $('rulerUrl')) {
+    if (k === 'Escape') {
+      e.preventDefault()
+      $('rulerUrl').hidden = true
+      $('world').focus({ preventScroll: true })
+    }
+    return
+  }
   if (paused()) {
     if (k === 'KeyM' && $('map').open) $('map').close()
     return
@@ -851,6 +862,10 @@ requestAnimationFrame(frame)
 function openLocation() {
   const link = readLink(location.hash)
   if (!link) return
+  if (link.measurement && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', openLocation, { once: true })
+    return
+  }
   if (link.mode === 'view') {
     gallery.enter(link.shot)
     return
@@ -877,19 +892,39 @@ function openLocation() {
     return
   }
   if (link.mode === 'changes') {
-    if (view && !prefs.flat) aerial.enter(projects[0])
+    if (view && !prefs.flat) aerial.enter(link.project ?? projects[0])
     else {
       if ($('map').open) $('map').close()
       if (!$('preferences').open) dialog('preferences')
       const notes = $('projectNotes').closest('details')
       notes.open = true
-      notes.scrollIntoView({ block: 'start' })
+      const note = link.project ? $('note-' + link.project.code) : notes
+      note.scrollIntoView({ block: 'start' })
     }
     return
   }
-  if ((link.mode === 'aerial' || link.mode === 'scan') && view && !prefs.flat) {
+  if (link.measurement && (!view || prefs.flat)) {
+    const { indices, feet } = link.measurement
+    const [a, b] = indices.map((i) => returnAt(scanSource(), i))
+    const { direct, horizontal, rise } = spanBetween(a, b)
+    $('rangeText').textContent =
+      'USGS lidar estimate from March 2025. Straight line ' +
+      reading(direct, feet) +
+      ', horizontal ' +
+      reading(horizontal, feet) +
+      ', elevation change ' +
+      reading(rise, feet) +
+      '.'
+    if ($('map').open) $('map').close()
+    if (!$('preferences').open) dialog('preferences')
+    $('rangeNotes').hidden = false
+    $('rangeNotes').open = true
+    $('rangeNotes').scrollIntoView({ block: 'center' })
+    return
+  }
+  if (['aerial', 'scan', 'measure'].includes(link.mode) && view && !prefs.flat) {
     if (!link.site && state.mode === 'aerial') aerial.leave()
-    aerial.enter(link.site, link.mode === 'scan')
+    aerial.enter(link.site, link.mode === 'scan', link.mode === 'measure', link.measurement)
   } else {
     if ($('preferences').open) $('preferences').close()
     if ($('map').open) selectSite(selected)

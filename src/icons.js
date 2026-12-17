@@ -1,4 +1,6 @@
 const paths = {
+  ruler: '<path d="M3 15 15 3l6 6L9 21l-6-6Zm3-3 3 3m0-6 1.7 1.7M12 6l3 3"/>',
+  clear: '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
   camera:
     '<path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9M10 5H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5"/>',

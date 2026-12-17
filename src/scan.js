@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { halfWidth, halfDepth, inflate } from './elevation.js'
+import { halfWidth, halfDepth, inflate, gridCos as c, gridSin as s } from './elevation.js'
 
 // Keep measured returns independent of the game geometry. A column has
 // zero to three samples in high, low, intermediate order. The scan is
@@ -8,7 +8,7 @@ export function readScan(base64) {
   const bytes = inflate(base64)
   const width = 4 * halfWidth,
     cells = width * 4 * halfDepth
-  const count = (bytes.length - cells) / 3
+  const count = (bytes.length - cells) / 4
   if (!Number.isSafeInteger(count) || count < 1 || count > cells * 3) throw Error('Invalid scan payload')
   const positions = new Float32Array(count * 3)
   const tones = new Uint8Array(count)
@@ -18,11 +18,20 @@ export function readScan(base64) {
     for (let j = 0; j < cells; j++) {
       if (bytes[j] <= layer) continue
       const off = cells + i
-      const packed = bytes[off + count * 2]
+      const packed = bytes[off + count * 3]
       y += bytes[off] | ((bytes[off + count] << 24) >> 16)
-      positions[i * 3] = (j % width) * 0.5 - halfWidth + ((packed & 3) + 0.5) / 8
-      positions[i * 3 + 1] = y / 20
-      positions[i * 3 + 2] = Math.floor(j / width) * 0.5 - halfDepth + (((packed >> 2) & 3) + 0.5) / 8
+      // Undo prepare-scan.py's parity packing. First recover the UTM
+      // centimetres relative to the campus origin, then rotate for WebGL.
+      const code = bytes[off + count * 2] | ((packed & 15) << 8)
+      const u = Math.floor(code / 43) - 42
+      const v = (code % 43) * 2 + (u & 1) - 42
+      const x = (j % width) * 0.5 - halfWidth + 0.25
+      const z = Math.floor(j / width) * 0.5 - halfDepth + 0.25
+      const e = (Math.round((c * x - s * z) * 100) + (u + v) * 0.5) / 100
+      const n = (Math.round((-s * x - c * z) * 100) + (u - v) * 0.5) / 100
+      positions[i * 3] = c * e - s * n
+      positions[i * 3 + 1] = y / 100
+      positions[i * 3 + 2] = -s * e - c * n
       tones[i] = (packed >> 4) * 16 + layer
       i++
     }
@@ -31,10 +40,24 @@ export function readScan(base64) {
   return { positions, tones }
 }
 
+let scan
+export function scanSource() {
+  return (scan ??= readScan(document.getElementById('scanBytes').textContent))
+}
+
+// Keep the selectable discs and the rendered scan in the same pixel grid.
+export function scanResolution(w, h, pixels) {
+  return Math.min(pixels, Math.sqrt(1900000 / (w * h)))
+}
+export const primaryWidth = 0.87,
+  secondaryWidth = 0.68,
+  minSize = 1.4,
+  maxSize = 32.0
+
 // Circular splats and screen-space depth shading reveal the relief without
 // inventing surfaces in gaps. Camera transforms are shared with the game.
-export function createComparison(data) {
-  const { positions, tones } = readScan(data)
+export function createComparison() {
+  const { positions, tones } = scanSource()
   const scene = new T.Scene()
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.BufferAttribute(positions, 3))
@@ -57,7 +80,7 @@ export function createComparison(data) {
         float layer=mod(tone,16.);
         float brightness=floor(tone/16.)/15.;
         tint=col*(.55+.59*brightness)*mix(1.,.92,step(.5,layer));
-        gl_PointSize=clamp(size*(layer<.5?.87:.68)/max(.01,-p.z),1.4,32.);
+        gl_PointSize=clamp(size*(layer<.5?${primaryWidth}:${secondaryWidth})/max(.01,-p.z),${minSize},${maxSize.toFixed(1)});
       }`,
     fragmentShader: `
       varying vec3 tint;
@@ -122,7 +145,7 @@ export function createComparison(data) {
     lastSize = ''
   return function compare(renderer, camera, percent) {
     const { x: w, y: h } = renderer.getSize(dim)
-    const scale = Math.min(renderer.getPixelRatio(), Math.sqrt(1900000 / (w * h)))
+    const scale = scanResolution(w, h, renderer.getPixelRatio())
     const W = Math.round(w * scale),
       H = Math.round(h * scale)
     const left = Math.round((w * percent) / 100)

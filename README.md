@@ -1,6 +1,6 @@
 # ASMSA Simulator
 
-**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
+**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Measure the slope](https://anaypandit.github.io/asmsa-simulator/#measure/f37e00a1/332803-237457ft) · [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
 
 Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas. Start on the lawn below the Student Center, climb the switchback stairs, visit the pollinator garden or head downhill across Pine Street to the academic buildings on Whittington Avenue.
 
@@ -21,6 +21,12 @@ In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and t
 Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or press **L** in aerial view. Drag the divider across the same scene to compare the model on the left with the March 2025 USGS laser scan on the right. Orbit, pan and zoom to inspect a building from different angles. Try the [Student Center](https://anaypandit.github.io/asmsa-simulator/#scan/student-center) or [CIC](https://anaypandit.github.io/asmsa-simulator/#scan/cic). Cool colors mark lower ground, warm colors mark higher elevations and dark gaps indicate missing coverage.
 
 [![Drag the divider across the modeled campus and the measured point cloud](docs/scan.jpg)](https://anaypandit.github.io/asmsa-simulator/#scan)
+
+### Measure the hillside
+
+[Try the CIC to upper residence court example](https://anaypandit.github.io/asmsa-simulator/#measure/f37e00a1/332803-237457ft). The endpoints differ in elevation by about **70.5 feet**. Choose **Model** to see where they land in the simulation.
+
+In [Measure](https://anaypandit.github.io/asmsa-simulator/#measure) pick two colored points, or pan with **WASD** and press **Enter** to select the center. The ruler estimates straight-line distance, horizontal separation and rise or drop from the March 2025 lidar. A third click moves the second point. Switch units with **ft** or **m**, copy the reading with the link icon, undo with **Backspace** or close with **Esc**. See [sampling and accuracy](docs/SURVEY.md#measure-a-pair-of-returns).
 
 ### Compare a view with a photograph
 
@@ -43,6 +49,7 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 | Aerial view | V | Tap the cube |
 | Pan in aerial view | Shift-drag or W A S D | Drag with two fingers |
 | Compare lidar in aerial view | L | Tap the split-view icon |
+| Measure in aerial view | R, then click or press Enter | Tap the ruler and choose two points |
 | Move the comparison divider | Tab to it and use arrow keys, Home or End | Drag the handle |
 | Cycle aerial landmarks | [ and ] | Previous and next arrows |
 | Settings or exit aerial view | Escape | Gear or Back |
@@ -64,7 +71,7 @@ For a close look at the hillside, start at the [landing behind the Academic Buil
 
 This independent, unofficial model is for exterior exploration. The terrain and major roofs use USGS lidar captured in March 2025. Aerial photography, school publications and public records help identify landscaping and changes through December 2026. The [measurement report](docs/SURVEY.md) includes a roof comparison, data provenance and reproducible checks. The available data cannot substantiate inch-level accuracy. Facades, paths, stairs, trees, scenery, lighting and route distances are approximate.
 
-Gray footprints show the former hospital. Its buildings and bridge are historical scenery. The [Wellness Center and New Charter Field groundbreaking](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) is marked separately. Unverified projects retain the earlier terrain. There are no interiors. See [building status and sources](docs/SOURCES.md). For a real visit or accessibility information, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
+Gray footprints show the former hospital. Its buildings and bridge are historical scenery. The [Wellness Center and New Charter Field groundbreaking](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) is marked separately. Open the [Wellness Center](https://anaypandit.github.io/asmsa-simulator/#changes/wellness) and [woodshop](https://anaypandit.github.io/asmsa-simulator/#changes/woodshop) for dashed outlines from the civil plans. [Little Pine](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) and [New Charter Field](https://anaypandit.github.io/asmsa-simulator/#changes/field) show approximate areas. The [hospital highlight](https://anaypandit.github.io/asmsa-simulator/#changes/hospital) follows the modeled 2025 roofs. All construction annotations keep the earlier terrain visible. There are no interiors. See [building status and sources](docs/SOURCES.md). For a real visit or accessibility information, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
 
 The game supports keyboard camera controls, reduced motion, optional sound, a landmark list and automatic walking. If WebGL 2 is unavailable, the game switches to the overhead 2D view with the same destinations and routes. You can also choose it under Settings. The optional walkers are fictional. Reduced motion and nighttime turn them off.
 
@@ -89,7 +96,7 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, stairs, both inclined walks, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
@@ -97,7 +104,7 @@ The Node tests cover terrain, the scan decoder, stairs, both inclined walks, doo
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/parking.js`, `cedar-lots.js`, `alumni.js` and `pine-terrace.js` describe the parking areas and changes in level. `retaining.js` defines the grade on each side of a wall. `vehicles.js` fits five original vehicle models to their parking spaces.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion.
-- `src/maps.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `main.js`, `index.html` and `style.css` handle controls and menus.
+- `src/maps.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `main.js`, `index.html` and `style.css` handle controls and menus.
 - `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). The regular build does not need Python.
 

@@ -1,3 +1,4 @@
+import { projects } from './changes.js'
 import { viewpoints } from './viewpoints.js'
 import { sites, bounds } from './campus.js'
 
@@ -22,18 +23,38 @@ export function destinationLink(site) {
   return live + '#pin/' + site.x.toFixed(4) + '/' + site.z.toFixed(4)
 }
 
+// Only indices from this exact point-cloud revision may be linked. Never
+// silently interpret an old pair in a differently sampled scan.
+export const scanRevision = 'f37e00a1'
+export const sampleSpan = { indices: [332803, 237457], feet: true }
+export function measurementLink({ indices, feet }) {
+  return live + '#measure/' + scanRevision + '/' + indices.join('-') + (feet ? 'ft' : 'm')
+}
+
 export const viewpointLink = (shot) => live + '#view/' + shot.code
 
 export function readLink(hash) {
   if (hash.length > 88 || !hash.startsWith('#')) return null
   const [mode, a, b, rest] = hash.slice(1).split('/')
   if (rest !== undefined) return null
+  if (mode === 'measure' && a === scanRevision && b) {
+    const pair = /^(0|[1-9]\d{0,5})-(0|[1-9]\d{0,5})(ft|m)$/.exec(b)
+    if (!pair || pair[1] === pair[2]) return null
+    const indices = [Number(pair[1]), Number(pair[2])]
+    if (indices.some((i) => i >= 733677)) return null
+    return { mode, measurement: { indices, feet: pair[3] === 'ft' } }
+  }
+  if (mode === 'changes' && a !== undefined && b === undefined) {
+    const project = projects.find((p) => p.code === a)
+    return project ? { mode, project } : null
+  }
   if (mode === 'view' && b === undefined) {
     const shot = a === undefined ? viewpoints[0] : viewpoints.find((s) => s.code === a)
     return shot ? { mode, shot } : null
   }
-  if (a === undefined && ['aerial', 'map', 'tour', 'changes', 'scan'].includes(mode)) return { mode }
-  if (b === undefined && ['visit', 'aerial', 'map', 'scan'].includes(mode)) {
+  if (a === undefined && ['aerial', 'map', 'tour', 'changes', 'scan', 'measure'].includes(mode))
+    return { mode }
+  if (b === undefined && ['visit', 'aerial', 'map', 'scan', 'measure'].includes(mode)) {
     const site = sites[destinations.indexOf(a)]
     return site ? { mode, site } : null
   }

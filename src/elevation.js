@@ -21,6 +21,7 @@ export const across = (2 * halfWidth) / cell + 1
 export const down = (2 * halfDepth) / cell + 1
 const sin = Math.sqrt(1 - cos * cos)
 export const gridNorth = [-sin, -cos]
+export { cos as gridCos, sin as gridSin }
 
 export function toUTM(x, z) {
   return [east + cos * x - sin * z, north - sin * x - cos * z]

@@ -121,9 +121,8 @@ test('Change annotations stay above the caption and cannot be confused with dest
     for (const s of projects) {
       const a = width / h,
         l = lens(framing(s, a, h), a)
-      for (let i = 0; i < 80; i++) {
-        const theta = (i * Math.PI) / 40
-        const p = project(l, { x: s.x + s.w * Math.cos(theta), z: s.z + s.r * Math.sin(theta), y: s.y })
+      for (const v of s.shapes.flat()) {
+        const p = project(l, v)
         assert.ok(
           p.x > 0.055 &&
             p.x < 0.918 &&

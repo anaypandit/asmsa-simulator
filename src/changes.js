@@ -1,27 +1,57 @@
-import { valley } from './elevation.js'
+import { valley, datum } from './elevation.js'
+import { facets } from './roofs.js'
 
-// Approximate centers of interest only. These are separate from the
-// walking destinations, collision geometry and routes.
+// Annotations never become walking destinations, obstacles or routes.
+// Plan outlines use the C401 sheet registration in docs/SOURCES.md.
+// Coordinates retain working precision for alignment, not survey accuracy.
 const update = 'https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/'
-const facilities = 'https://www.asmsa.org/about-us/facilities/'
+const contract =
+  'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F010%2F27951%2FE2.Services+Contract+Amendments+Without+a+Material+Change+Report.pdf#page=5'
+const plan =
+  'https://www.asmsa.org/wp-content/uploads/2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=11'
 const parking =
   'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F024%2F27836%2FN.8.+Report+-+Contracts+with+No+Material+Change+Report.pdf#page=2'
 export const projects = [
   {
+    code: 'wellness',
     name: 'Wellness Center',
+    plan,
+    floor: 721.75,
+    outline: [
+      [-249.13, 4.8],
+      [-244.69, -6.93],
+      [-238.86, -4.66],
+      [-238.39, -5.83],
+      [-220.75, 0.87],
+      [-220.23, 9.45],
+      [-223.6, 9.7],
+      [-223.33, 14.23],
+      [-219.75, 15.62],
+      [-224.09, 27.01],
+      [-227.46, 25.7],
+      [-232.4, 38.24],
+      [-235.69, 36.91],
+      [-236.33, 38.51],
+      [-241.59, 36.5],
+      [-240.96, 34.9],
+      [-244.14, 33.72],
+      [-237.07, 15.25],
+      [-237.55, 9.35],
+    ],
     status: 'Ground broken',
     source: update,
     credit: 'ASMSA',
-    x: -233,
-    z: 8,
+    x: -233.34,
+    z: 13.87,
     yaw: -1.68,
     pitch: 0.91,
     d: 107,
-    w: 21,
-    r: 22,
-    text: 'ASMSA broke ground on Dec. 10, 2026, beside the upper parking lot. The school expects completion in mid-2028.',
+    w: 16,
+    r: 25,
+    text: 'ASMSA broke ground on Dec. 10, 2026. The school expects the 7,200 sq ft center to be complete in mid-2028.',
   },
   {
+    code: 'field',
     name: 'New Charter Field',
     status: 'Ground broken',
     source: update,
@@ -36,20 +66,30 @@ export const projects = [
     text: 'The new field is part of the same wellness project. The original Charter Field occupied the site of today’s Student Center and parking lot.',
   },
   {
+    code: 'woodshop',
     name: 'Maintenance & Woodshop',
-    status: '2026 project',
-    source: facilities,
-    credit: 'Facilities plan',
-    x: -180.05,
-    z: 22.66,
+    plan,
+    floor: 718.25,
+    outline: [
+      [-198.57, 33.62],
+      [-199.3, 21.37],
+      [-168.83, 19.67],
+      [-168.18, 31.91],
+    ],
+    status: 'Opening unverified',
+    source: contract,
+    credit: 'State report',
+    x: -183.72,
+    z: 26.64,
     yaw: 0.44,
     pitch: 0.93,
     d: 85,
     w: 19,
     r: 9,
-    text: 'The plan places a 4,000 sq ft building beside two existing shops. The survey predates construction. Its final appearance and opening are unverified.',
+    text: 'A state report extended work on this 4,000 sq ft project to October 2026. The scan shows the earlier site.',
   },
   {
+    code: 'little-pine',
     name: 'Little Pine parking',
     status: 'Reported near completion',
     source: parking,
@@ -64,21 +104,39 @@ export const projects = [
     text: 'A 2026 state report describes remaining sidewalk work. The terrain shows the earlier tree cover. The finished layout is unverified.',
   },
   {
+    code: 'hospital',
     name: 'Former St. Joseph’s Hospital',
     status: 'Legacy buildings',
     source: update,
     credit: 'ASMSA',
-    x: 69,
-    z: -26,
+    x: 79,
+    z: -19,
     yaw: -2.04,
     pitch: 0.88,
     d: 206,
-    w: 39,
-    r: 56,
-    roof: 15,
+    w: 40,
+    r: 66,
+    roof: 6,
     text: 'ASMSA returned this complex to the city in 2025. In December 2026 the school still described demolition as a future step.',
   },
-].map((p, i) => ({ ...p, id: -2 - i, project: true, y: p.roof ?? valley(p.x, p.z) + 1 }))
+].map((p, i) => {
+  const y = p.floor ? p.floor * (1200 / 3937) - datum : (p.roof ?? valley(p.x, p.z) + 1)
+  // Keep three distinct levels of evidence visually and textually separate.
+  const kind = p.outline ? 'Plan outline' : p.roof ? 'Modeled roofs' : 'Approximate area'
+  const shapes = p.roof
+    ? facets
+        .filter((f) => f.group.startsWith('Former '))
+        .map((f) => f.vertices.map(([x, h, z]) => ({ x, y: h - datum, z })))
+    : p.outline
+      ? [p.outline.map(([x, z]) => ({ x, y, z }))]
+      : [
+          Array.from({ length: 80 }, (_, j) => {
+            const a = (j * Math.PI) / 40
+            return { x: p.x + Math.cos(a) * p.w, z: p.z + Math.sin(a) * p.r, y }
+          }),
+        ]
+  return { ...p, id: -2 - i, project: true, y, kind, shapes }
+})
 
 export function projectNotes(container) {
   for (const p of projects) {
@@ -90,7 +148,14 @@ export function projectNotes(container) {
     source.href = p.source
     source.target = '_blank'
     source.rel = 'noopener'
-    line.append(title, document.createElement('br'), p.text + ' ', source)
+    line.id = 'note-' + p.code
+    line.append(title, document.createElement('br'), p.kind + '. ' + p.text + ' ', source)
+    if (p.plan) {
+      const drawing = source.cloneNode()
+      drawing.href = p.plan
+      drawing.textContent = 'Site plan (PDF)'
+      line.append(' · ', drawing)
+    }
     container.append(line)
   }
 }

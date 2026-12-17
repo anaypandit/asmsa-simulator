@@ -10,10 +10,10 @@ test('A permanent link opens each distinct named landmark', () => {
     assert.equal(url.host, 'anaypandit.github.io')
     assert.equal(url.pathname, '/asmsa-simulator/')
     assert.deepEqual(readLink(url.hash), { mode: 'visit', site })
-    for (const mode of ['aerial', 'map', 'scan'])
+    for (const mode of ['aerial', 'map', 'scan', 'measure'])
       assert.deepEqual(readLink('#' + mode + '/' + destinations[site.id]), { mode, site })
   }
-  for (const mode of ['map', 'aerial', 'tour', 'changes', 'scan'])
+  for (const mode of ['map', 'aerial', 'tour', 'changes', 'scan', 'measure'])
     assert.deepEqual(readLink('#' + mode), { mode })
 })
 
@@ -53,4 +53,42 @@ test('A pin on either upper stair landing opens toward the quad, clear of the cl
     assert.ok(cameraDistance(eye, cameraRay(look + Math.PI, 0.035), 7) > 5)
   }
   assert.equal(arrivalHeading(33.38, 0, -Math.PI / 2), -Math.PI / 2)
+})
+
+import { projects } from '../src/changes.js'
+import { datum } from '../src/elevation.js'
+import { facets } from '../src/roofs.js'
+
+test('Construction links keep plans, estimated areas and legacy roofs out of the walk list', () => {
+  assert.equal(new Set(projects.map((p) => p.code)).size, projects.length)
+  for (const project of projects) {
+    const hash = '#changes/' + project.code
+    assert.deepEqual(readLink(hash), { mode: 'changes', project })
+    assert.equal(readLink(hash + '/unexpected'), null)
+    assert.equal(readLink('#visit/' + project.code), null)
+    assert.ok(!sites.includes(project))
+  }
+  assert.equal(readLink('#changes/no-such-project'), null)
+  const hospital = readLink('#changes/hospital').project
+  assert.deepEqual(
+    hospital.shapes,
+    facets
+      .filter((f) => f.group.startsWith('Former '))
+      .map((f) => f.vertices.map(([x, y, z]) => ({ x, y: y - datum, z }))),
+  )
+  for (const [name, n, elevation, sqft] of [
+    ['wellness', 19, 721.75, 8002],
+    ['woodshop', 4, 718.25, 4023],
+  ]) {
+    const p = readLink('#changes/' + name).project
+    const [polygon] = p.shapes
+    assert.equal(p.kind, 'Plan outline')
+    assert.equal(polygon.length, n)
+    assert.ok(polygon.every((v) => Math.abs(((v.y + datum) * 3937) / 1200 - elevation) < 0.001))
+    const area = polygon.reduce((sum, v, i) => {
+      const q = polygon[(i + 1) % n]
+      return sum + v.x * q.z - v.z * q.x
+    }, 0)
+    assert.ok(Math.abs((Math.abs(area) / 2) * (3937 / 1200) ** 2 - sqft) < 5)
+  }
 })
