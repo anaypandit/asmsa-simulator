@@ -13,7 +13,7 @@ const feet = 3937 / 1200
 test('Roof plan registration uses the civil frame, floor height and inch-to-foot drawing scale', () => {
   assert.deepEqual(
     projects.filter((p) => p.preview).map((p) => p.code),
-    ['wellness'],
+    ['wellness', 'little-pine'],
   )
   assert.ok(!sites.includes(wellness))
   const approx = [

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { parkingGeometry } from './parking-design.js'
 
 // An isolated architectural illustration. No part of the proposed design
 // participates in the campus data, lighting, scan, collisions or destinations.
@@ -317,14 +318,15 @@ export function designGeometry(level) {
   return g
 }
 
-export function createDesign(level) {
+export function createDesign(project) {
+  const lot = project.code === 'little-pine'
   const scene = new T.Scene()
-  const geometry = designGeometry(level)
+  const geometry = lot ? parkingGeometry() : designGeometry(project.y)
   geometry.computeVertexNormals()
   const mesh = new T.Mesh(geometry, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   mesh.castShadow = mesh.receiveShadow = true
   const lamp = new T.DirectionalLight(0xfff9ed, 1.91)
-  lamp.target.position.set(-234, level + 2, 15)
+  lamp.target.position.set(project.x, project.y + (lot ? 0 : 2), project.z)
   lamp.position.copy(lamp.target.position).add(new T.Vector3(37, 56, -47))
   lamp.castShadow = true
   lamp.shadow.mapSize.setScalar(1024)

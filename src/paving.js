@@ -28,6 +28,7 @@ import {
 import { serviceApron } from './auditorium.js'
 import { formerPaving } from './frontage.js'
 import { planted, soilStations } from './plaza-walk.js'
+import { lotClearing } from './little-pine.js'
 import { entryBeds } from './pine-entry.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
@@ -822,7 +823,7 @@ export function paving(g, diagram = false, near = () => true) {
       const cx = crown?.cx ?? x,
         cz = crown?.cz ?? z
       if (near(cx, cz, r * 1.29)) blur(g, cx, cz, r * 1.29, '#142619a6')
-      if (!near(x, z, 0.928)) continue
+      if (!near(x, z, 0.928) || lotClearing(x, z)) continue
       circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
       blur(g, x, z, 0.92, '#362827de')
     }

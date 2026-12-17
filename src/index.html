@@ -109,13 +109,13 @@
 </section>
 <section id="air" hidden aria-label="Aerial exploration">
  <div id="markers"></div>
- <svg id="changeArea" aria-hidden="true" hidden><path/><path/></svg>
+ <svg id="changeArea" aria-hidden="true" hidden><path/><path/><path id="planWalks"/></svg>
  <div id="airNav"><button class="glass" id="leaveAir" title="Return (Esc)"><i data-icon="back"></i><span>Back</span></button>
  <button id="airMap" class="glass circle" data-icon="map" aria-label="Open campus map (M)" title="Campus map (M)"></button>
  <button id="updates" class="glass" aria-label="Campus changes" title="Campus changes" aria-pressed="false"><i data-icon="history"></i><span>Campus changes</span></button>
  <button id="compare" class="glass" title="Compare with USGS lidar (L)" aria-label="Compare with 2025 lidar" aria-pressed="false"><i data-icon="scan"></i><span>Compare lidar</span></button>
  <button id="measure" class="glass" title="Measure lidar (R)" aria-label="Measure lidar" aria-pressed="false"><i data-icon="ruler"></i><span>Measure</span></button></div>
- <div id="planMode" role="group" class="glass" aria-label="Wellness Center layers" hidden>
+ <div id="planMode" role="group" class="glass" aria-label="Design layers" hidden>
   <button id="planDesign" aria-pressed="true">3D plan</button>
   <button id="planShape" aria-pressed="false">Outline</button>
   <button id="planBase" aria-pressed="false">2025 site</button>
@@ -248,7 +248,7 @@
   </details>
   <details><summary>Aerial view and campus changes</summary>
    <p>Press <b>V</b> or tap the cube. Drag or use arrow keys to orbit. Shift-drag, drag with two fingers or use WASD to pan. Click a place, then choose <b>Walk here</b>. Use the bracket keys to cycle landmarks, Home to fit the campus or Esc to return.</p>
-   <p><b>Campus changes</b> shows the Wellness Center design, project outlines and the former hospital. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p>
+   <p><b>Campus changes</b> shows the Wellness Center and Little Pine designs, project outlines and the former hospital. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p>
   </details>
   <details><summary>Compare lidar and measure</summary>
    <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b>. Drag the divider or focus it and use arrow keys. Home shows the scan and End shows the model. Cool colors indicate lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal.</p>

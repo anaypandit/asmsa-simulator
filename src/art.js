@@ -156,7 +156,7 @@ export function makeArt(scene, baking = false) {
       colors.push(r, g, b, r, g, b, r, g, b)
     }
   }
-  function flush() {
+  function flush(preview = null) {
     for (const { geo, mat, items } of batch.values()) {
       const mesh = new T.InstancedMesh(geo, mat, items.length)
       items.forEach(([matrix, color], i) => {
@@ -165,6 +165,7 @@ export function makeArt(scene, baking = false) {
       })
       mesh.castShadow = !mat.isMeshBasicMaterial && !mat.userData.skipShadow
       mesh.receiveShadow = !mat.isMeshBasicMaterial
+      if (preview) mesh.userData.existing = preview
       scene.add(mesh)
     }
     batch.clear()
@@ -184,6 +185,7 @@ export function makeArt(scene, baking = false) {
       const mesh = new T.Mesh(geometry, materials.get(mat.id))
       mesh.castShadow = !mat.userData.skipShadow
       mesh.receiveShadow = true
+      if (preview) mesh.userData.existing = preview
       scene.add(mesh)
     }
     surfaces.clear()

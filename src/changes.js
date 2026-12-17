@@ -1,8 +1,9 @@
 import { valley, datum } from './elevation.js'
+import { lotBoundary, lotPoint, walks } from './little-pine.js'
 import { facets } from './roofs.js'
 
 // Annotations never become walking destinations, obstacles or routes.
-// Plan outlines use the C401 sheet registration in docs/SOURCES.md.
+// Footprints use the sheet registrations in docs/SOURCES.md.
 // Coordinates retain working precision for alignment, not survey accuracy.
 const update = 'https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/'
 const contract =
@@ -11,11 +12,15 @@ const plan =
   'https://www.asmsa.org/wp-content/uploads/2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=11'
 const parking =
   'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F024%2F27836%2FN.8.+Report+-+Contracts+with+No+Material+Change+Report.pdf#page=2'
+const littlePine =
+  'https://ualr.edu/procurement/wp-content/uploads/sites/238/2025/06/ASMSA-FB-25-005-LittlePine_QuestionsAnswers-06.06.2025.pdf'
 export const projects = [
   {
     code: 'wellness',
     name: 'Wellness Center',
     preview: plan.replace('#page=11', '#page=34'),
+    previewLabel: 'Elevations',
+    description: 'The proposed building has two low wings and a raised entry with a sloping metal roof.',
     plan,
     floor: 721.75,
     outline: [
@@ -95,14 +100,22 @@ export const projects = [
     status: 'Reported near completion',
     source: parking,
     credit: 'State report',
-    x: -89.5,
-    z: 122,
-    yaw: -0.45,
-    pitch: 1.16,
-    d: 127,
-    w: 20,
-    r: 21,
-    text: 'A 2026 state report describes remaining sidewalk work. The terrain shows the earlier tree cover. The finished layout is unverified.',
+    plan: littlePine + '#page=2',
+    preview: littlePine + '#page=3',
+    previewLabel: 'Grading plan',
+    walks,
+    planText:
+      'The 2025 drawings show a sidewalk and crossing toward Pine Street. An alternate would omit the Little Pine sidewalk. The final route is unverified.',
+    description:
+      'The design shows a loop around two short rows with lights and chargers between them. The driveway faces Little Pine.',
+    outline: lotBoundary.map(([u, v]) => lotPoint(u, v)),
+    ...lotPoint(54, 53),
+    yaw: -1.4455,
+    pitch: 1.12,
+    d: 66,
+    w: 22,
+    r: 20,
+    text: 'The June 2025 design shows 33 spaces and two chargers. A 2026 report noted unfinished sidewalk work. The final layout is unverified.',
   },
   {
     code: 'hospital',
@@ -121,7 +134,7 @@ export const projects = [
     text: 'ASMSA returned this complex to the city in 2025. In December 2026 the school still described demolition as a future step.',
   },
 ].map((p, i) => {
-  const y = p.floor ? p.floor * (1200 / 3937) - datum : (p.roof ?? valley(p.x, p.z) + 1)
+  const y = p.y ?? (p.floor ? p.floor * (1200 / 3937) - datum : (p.roof ?? valley(p.x, p.z) + 1))
   // Keep three distinct levels of evidence visually and textually separate.
   const kind = p.outline ? 'Plan outline' : p.roof ? 'Modeled roofs' : 'Approximate area'
   const shapes = p.roof
@@ -129,7 +142,7 @@ export const projects = [
         .filter((f) => f.group.startsWith('Former '))
         .map((f) => f.vertices.map(([x, h, z]) => ({ x, y: h - datum, z })))
     : p.outline
-      ? [p.outline.map(([x, z]) => ({ x, y, z }))]
+      ? [p.outline.map((point) => (Array.isArray(point) ? { x: point[0], y, z: point[1] } : point))]
       : [
           Array.from({ length: 80 }, (_, j) => {
             const a = (j * Math.PI) / 40
@@ -160,12 +173,10 @@ export function projectNotes(container) {
     if (p.preview) {
       const drawing = source.cloneNode()
       drawing.href = p.preview
-      drawing.textContent = 'Elevations (PDF)'
-      line.append(
-        ' The proposed building has two low wings and a raised entry with a sloping metal roof. ',
-        drawing,
-      )
+      drawing.textContent = p.previewLabel + ' (PDF)'
+      line.append(' ' + p.description + ' ', drawing)
     }
+    if (p.planText) line.append(' ' + p.planText)
     container.append(line)
   }
 }

@@ -201,7 +201,11 @@ export function createView(canvas, opts, prepare = null) {
     player.root.visible = false
     return prepare({ renderer, scene, sun, sky })
   }
-  let compare, design
+  let compare
+  const designs = new Map()
+  // Keep the preconstruction canopy in its own batches. A schematic
+  // overlay temporarily opens just enough space to see the driveway.
+  const existing = scene.children.filter((mesh) => mesh.userData.existing)
   let zoom = 6,
     frames = 0,
     cost = 0,
@@ -359,10 +363,19 @@ export function createView(canvas, opts, prepare = null) {
       lastZ = sz
     }
     actorLight?.update(pose, skyMat.uniforms.dir.value, skyMat.uniforms.solar.value)
+    const project = air && !state.compare && !state.measuring ? state.planPreview : null
+    for (const mesh of existing) {
+      const visible = project?.code !== mesh.userData.existing
+      if (mesh.visible !== visible) {
+        mesh.visible = visible
+        renderer.shadowMap.needsUpdate = true
+      }
+    }
     renderer.render(scene, camera)
-    if (air && state.planLevel != null && !state.compare && !state.measuring) {
-      design ??= createDesign(state.planLevel)
-      design(renderer, camera)
+    if (project) {
+      if (!designs.has(project)) designs.set(project, createDesign(project))
+      const renderDesign = designs.get(project)
+      renderDesign(renderer, camera)
     }
     if (air && !state.measuring && state.compare && document.readyState !== 'loading') {
       compare ??= createComparison()

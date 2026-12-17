@@ -2031,6 +2031,13 @@ body[data-mode='aerial'] #notice {
   stroke-width: 3;
   stroke-dasharray: 8 4;
 }
+#changeArea #planWalks {
+  stroke: #ffecae;
+  stroke-width: 1.25;
+  stroke-dasharray: none;
+  fill: #ffcb63c7;
+  filter: drop-shadow(0 1px 2px #092334c4);
+}
 #airStory {
   font-size: 13px;
   color: #f2f4f7;

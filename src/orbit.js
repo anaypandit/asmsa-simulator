@@ -264,3 +264,57 @@ function firstHit(l, dir, range, spacing) {
   }
   return null
 }
+
+// Fit every vertex, including the two ends of a narrow sidewalk. Work in
+// camera coordinates so a tall screen can use the other long axis.
+export function planExtent(site, w, h) {
+  const points = [...site.shapes, ...site.walks].flat()
+  const narrow = w <= 760 || h <= 500,
+    short = w > 520 && h <= 500
+  const top = short ? 64 : narrow ? 105 : 141,
+    left = short ? 112 : 20,
+    right = narrow ? 54 : 88,
+    bottom = short ? 119 : w <= 520 ? 206 : 186
+  const f = (0.5 * h) / Math.tan(((w < h ? 60 : 51) * PI) / 360)
+  const pitch = 1.348
+  const pose = (yaw) => {
+    const S = Math.sin(yaw),
+      C = Math.cos(yaw),
+      s = Math.sin(pitch),
+      c = Math.cos(pitch)
+    const horizontal = [],
+      vertical = [],
+      depth = []
+    for (const { x, y, z } of points) {
+      const a = S * x + C * z
+      horizontal.push(-C * x + S * z)
+      vertical.push(a * s + c * y)
+      depth.push(a * c - s * y)
+    }
+    const center = (values) => (Math.min(...values) + Math.max(...values)) * 0.5
+    const extent = (values) => Math.max(...values) - Math.min(...values)
+    const d =
+      f *
+        1.065 *
+        Math.max(
+          extent(horizontal) / Math.max(120, w - left - right),
+          extent(vertical) / Math.max(94, h - top - bottom),
+        ) +
+      extent(depth) * 0.5
+    const sideways = center(horizontal) + ((right - left) * 0.5 * d) / f
+    const up = center(vertical) + ((top - bottom) * 0.5 * d) / f
+    const ahead = center(depth)
+    const along = up * s + ahead * c
+    return {
+      x: S * along - C * sideways,
+      z: C * along + S * sideways,
+      y: c * up - s * ahead,
+      d,
+      pitch,
+      yaw,
+    }
+  }
+  const a = pose(-2.46),
+    b = pose(-0.88)
+  return a.d < b.d ? a : b
+}

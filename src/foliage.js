@@ -2,6 +2,7 @@ import { branches } from './branches.js'
 import { crownBrush } from './crowns.js'
 import * as T from 'three'
 import { PI, TAU, trees, ground, random, clamp } from './campus.js'
+import { lotClearing } from './little-pine.js'
 import { paint } from './paint.js'
 
 // Make a spray of leaves at several scales. Stems stay opaque and the
@@ -234,18 +235,18 @@ export function foliage(art, low) {
   const rows = new Map()
   for (let i = 0; i < trees.length; i++) {
     const [x, z] = trees[i]
-    const region = Math.floor(x / 88) + Math.floor(z / 66) * 16
+    const region = lotClearing(x, z) ? 'little-pine' : Math.floor(x / 88) + Math.floor(z / 66) * 16
     if (!rows.has(region)) rows.set(region, [])
     rows.get(region).push(i)
   }
-  for (const indices of rows.values()) {
+  for (const [region, indices] of rows) {
     for (const i of indices) {
       const [x, z] = trees[i]
       const near = (x > -100 && x < 148 && Math.abs(z) < 48) || (x > -10 && x < 60 && z < 85 && z > 50)
       const level = i < 14 ? 2 : near ? 1 : 0
       tree(trees[i], level, i)
     }
-    art.flush()
+    art.flush(typeof region === 'string' ? region : null)
   }
   leaves = fullLeaves
   return fan
