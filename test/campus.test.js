@@ -27,7 +27,7 @@ import { follow } from '../src/walk.js'
 import { cameraDistance, cameraRay } from '../src/camera.js'
 
 test('Every preset and the free-walk spawn have clearance', () => {
-  assert.equal(sites.length, 11)
+  assert.equal(sites.length, 12)
   for (const p of [home, ...sites]) assert.ok(!blocked(p.x, p.z, 0.8), p.name)
 })
 test('All destinations are connected by traversable routes', () => {

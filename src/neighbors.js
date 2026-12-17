@@ -1,3 +1,5 @@
+import { glasshouse } from './glasshouse.js'
+import { greenhouse, shelter } from './upland.js'
 import { upperShops, shopFootprints } from './shops.js'
 import { saintMary, hall, firstPresbyterian } from './whittington.js'
 import { frame, range, span } from './construction.js'
@@ -31,6 +33,8 @@ const units = [
 ]
 export const contextFootprints = [
   ...shopFootprints,
+  greenhouse,
+  shelter,
   ...units.map(([a, u, v, w, z, t]) => volume(a, 'context', u, v, w, z, t - 6, t)),
 ]
 
@@ -109,6 +113,8 @@ export function neighbors(art) {
   parishHall(art)
   saintMary(art, gable)
   upperShops(art)
+  flush()
+  glasshouse(art)
   const f = frame(art, house)
   gable(f, -8.13, 8.34, -6.68, 6.85, 211.79, 213.85, '#9c6147', '#a88060', true)
   range(-7.97, 7.97, 4, (t) => f.wall('z-', -6.66).pane(t, 1.19, 208.28, 210.34, { trim }))

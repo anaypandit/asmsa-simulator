@@ -1665,9 +1665,21 @@ body[data-mode='aerial'] #notice {
 }
 #pinLines i {
   position: absolute;
+  box-shadow: 0 0 0 1px #ffffffe0;
   background: #163953;
   height: 2px;
   transform-origin: 0 50%;
+}
+#pinLines i::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -1px;
+  width: 4px;
+  height: 4px;
+  background: #163953;
+  box-shadow: 0 0 0 1px #fff;
+  border-radius: 50%;
 }
 #atlasTools {
   position: absolute;
@@ -1788,6 +1800,22 @@ body[data-mode='aerial'] #notice {
 }
 #map .actions button {
   margin: 0;
+}
+@media (min-width: 741px) and (min-height: 841px) {
+  #locations {
+    height: min(56dvh, 508px);
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: 2px;
+    overflow: auto;
+  }
+  #locations button {
+    min-height: 38px;
+    padding: 4px 6px;
+  }
+  #detail {
+    max-height: 146px;
+    overflow: auto;
+  }
 }
 @media (min-width: 741px) and (max-height: 840px) {
   #map {

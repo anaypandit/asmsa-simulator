@@ -444,7 +444,7 @@ function pinAt(x, z) {
 function openMap() {
   dialog('map')
   if ($('map').open) {
-    atlas.reset()
+    atlas.reset(false)
     selectSite(selected)
   }
 }

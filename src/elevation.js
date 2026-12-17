@@ -1,5 +1,6 @@
 import { valleyX, valleyZ, quarter, cover } from './valley-data.js'
-export { valleyX, valleyZ }
+import { hillGrid, hillLeft, hillTop, spoils } from './hillside-data.js'
+export { valleyX, valleyZ, hillLeft, hillTop }
 import { unzlibSync } from 'three/addons/libs/fflate.module.js'
 import {
   halfWidth,
@@ -68,22 +69,47 @@ export function valley(x, z) {
   )
 }
 const heights = unpack(centimetres, across, down, 0.01)
+const hillCols = (-halfWidth - hillLeft) / cell + 1,
+  hillRows = (-2 * hillTop) / cell + 1
+const upland = unpack(hillGrid, hillCols, hillRows, 0.01)
+const raised = unpack(spoils, 41, 74, 0.01)
 const hills = unpack(decimetres, rayCount, ringCount, 0.1)
 
 // Sample the half-metre grid that also underlies walking, navigation and the
 // camera. Exterior architecture and explicit stair treads are separate.
-export function ground(x, z) {
-  const u = Math.max(0, Math.min(across - 1, (x + halfWidth) / cell))
-  const v = Math.max(0, Math.min(down - 1, (z + halfDepth) / cell))
-  const i = Math.min(across - 2, Math.floor(u)),
-    j = Math.min(down - 2, Math.floor(v))
-  const m = i + j * across
-  const a = heights[m],
-    b = heights[m + across]
+function interpolate(grid, width, height, x, z) {
+  const u = Math.max(0, Math.min(width - 1, x / cell))
+  const v = Math.max(0, Math.min(height - 1, z / cell))
+  const i = Math.min(width - 2, Math.floor(u)),
+    j = Math.min(height - 2, Math.floor(v))
+  const m = i + j * width
+  const a = grid[m],
+    b = grid[m + width]
   return (
-    (a + (heights[m + 1] - a) * (u - i)) * (1 - (v - j)) +
-    (b + (heights[m + across + 1] - b) * (u - i)) * (v - j)
+    (a + (grid[m + 1] - a) * (u - i)) * (1 - (v - j)) + (b + (grid[m + width + 1] - b) * (u - i)) * (v - j)
   )
+}
+export function hillGround(x, z) {
+  return interpolate(upland, hillCols, hillRows, x - hillLeft, z - hillTop)
+}
+export function ground(x, z) {
+  if (x < -halfWidth) return x >= hillLeft && Math.abs(z) <= -hillTop ? hillGround(x, z) : valley(x, z)
+  return interpolate(heights, across, down, x + halfWidth, z + halfDepth)
+}
+
+// The DEM remains separate from two irregular stockpiles present in
+// the March scan. The walking mesh and each planted foot share this height.
+export function hillSurface(x, z) {
+  const base = ground(x, z)
+  if (x < -326 || x > -280 || z < -15 || z > 19) return base
+  const upper = x < -305
+  const a = x + (upper ? 326 : 300),
+    b = z + (upper ? -1 : 15)
+  const rim = Math.min(a, 20 - a, b, 18 - b)
+  if (rim <= 0.5) return base
+  const top = interpolate(raised, 41, 74, a, b + (upper ? 18.5 : 0))
+  const rise = top - base
+  return base + Math.max(0, rise) * Math.min(1, rim - 0.5, Math.max(0, (rise - 0.045) * 7))
 }
 
 export function ridgePoint(column, row) {

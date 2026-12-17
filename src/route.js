@@ -10,6 +10,7 @@ import {
   surface,
   connected,
 } from './campus.js'
+import { upperRoutes } from './upland.js'
 import { centerFlight } from './auditorium.js'
 import { centerReturn } from './frontage.js'
 import { avenueDistance, placeDistance, placeGap } from './junction.js'
@@ -98,7 +99,7 @@ function init() {
             ? 7
             : 9 + Math.min(22, Math.floor(rise * rise * 60))
   }
-  for (const line of paths)
+  for (const line of [...paths, ...upperRoutes])
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
         [a, b] = line[i]

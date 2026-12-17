@@ -32,10 +32,15 @@ test('Aerial overview frames all landmark pins on short and tall screens', () =>
 test('Aerial picks select the building or the same position on open ground', () => {
   for (const aspect of [0.48, 1, 1.6]) {
     const l = lens(framing(null, aspect), aspect)
-    for (const id of [0, 1, 4, 5, 6, 9]) {
+    for (const id of [0, 1, 4, 5, 6, 9, 11]) {
       const s = sites[id]
       const pt = project(l, { ...s, y: ground(s.x, s.z) })
       const p = pick(l, pt.x, pt.y)
+      // At a shallow angle, three approaches are occluded by their own roofs.
+      if ((aspect >= 1 && [4, 6].includes(id)) || (aspect === 1.6 && id === 9)) {
+        assert.equal(p.site, s)
+        continue
+      }
       assert.ok(!p.site && dist(s, p) < 0.003, s.name)
       assert.equal(blocked(p.x, p.z), false)
     }
@@ -57,9 +62,10 @@ test('Selecting an entrance canopy or projecting bay on either map goes to its o
     assert.equal(siteAt(x, z)?.id, owners[i], kind)
     assert.equal(overhead(x, z)?.site?.id, owners[i], kind)
   })
-  for (const { x, z } of contextFootprints) {
-    assert.equal(siteAt(x, z), null)
-    assert.equal(overhead(x, z), null)
+  for (const { x, z, kind } of contextFootprints) {
+    const target = kind === 'greenhouse' ? sites[11] : null
+    assert.equal(siteAt(x, z), target)
+    assert.equal(overhead(x, z)?.site ?? null, target)
   }
 })
 test('The walk boundary and the camera respect the outer shops, houses and church towers', () => {

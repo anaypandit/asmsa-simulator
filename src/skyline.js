@@ -1,3 +1,4 @@
+import { inGrove, replacesRoof, nearLine, driveExit } from './upland.js'
 import { crownBrush, crownGeometry } from './crowns.js'
 import * as T from 'three'
 import { random } from './campus.js'
@@ -53,6 +54,7 @@ function neighborhood(scene, ctx) {
   }
   for (const [eave, peak, angle, offset, half, refl, foot] of outlines) {
     const wall = new T.Color(wallColors[Math.floor(rnd() * wallColors.length)])
+    if (replacesRoof(foot)) continue // Replaced by the measured greenhouse.
     const roof = new T.Color(roofs[refl])
     const slope = peak - eave
     const ridge = ([x, z]) => x * Math.cos(angle) + z * Math.sin(angle) - offset
@@ -190,6 +192,8 @@ function woodedSlopes(scene, ctx, low) {
       T.SRGBColorSpace,
     )
     if (low && rnd() < 0.28 && h > 10) continue
+    if (inGrove(x, z) || (x < -210 && x > -281 && z < 0 && z > -108 && nearLine(driveExit, x, z, 3.21)))
+      continue
     groups.get(key).push([obj.matrix.clone(), shade.clone()])
     const nearEdge = !(source[i - 1] && source[i + 1] && source[i - W / 2] && source[i + W / 2])
     if (nearEdge || (!low && i % 3 === 2)) {

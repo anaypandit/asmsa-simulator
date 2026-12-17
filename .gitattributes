@@ -6,4 +6,6 @@ src/canopy.js linguist-generated=true
 src/skyline-data.js linguist-generated=true
 src/reflections-data.js linguist-generated=true -diff
 src/scan.bin binary linguist-generated=true
+src/hill.bin binary linguist-generated=true
+src/hillside-data.js linguist-generated=true -diff
 src/preview-data.js linguist-generated=true -diff

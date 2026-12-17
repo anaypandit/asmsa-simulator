@@ -1,6 +1,7 @@
 import { planScale, obstaclesOnPlan, planMarkers } from './overhead.js'
-import { inflate, land, valley, valleyX, valleyZ } from './elevation.js'
+import { inflate, land, valley, valleyX, valleyZ, hillLeft as start } from './elevation.js'
 import { outlines, woodland } from './skyline-data.js'
+import { meadowClearance } from './upland.js'
 import { mapApproaches } from './avenues.js'
 import { contextFootprints } from './neighbors.js'
 import { random, buildings, trees, sites, north, PI, ground, bounds, connected } from './campus.js'
@@ -9,17 +10,18 @@ import { circle, plot, stroke } from './paint.js'
 import { paving } from './paving.js'
 
 const chart = document.createElement('canvas')
-chart.width = 2496
+const span = 208 - start
+chart.width = span * 6
 chart.height = 1728
 const g = chart.getContext('2d')
 g.scale(6, 6)
-g.translate(208, 144)
+g.translate(-start, 144)
 g.fillStyle = '#b5d395'
-g.fillRect(-208, -144, 416, 288)
+g.fillRect(start, -144, span, 288)
 // Subdued two-metre contours help distinguish the upper residential terrace
 // from the academic campus. Derive them from the same grid as the terrain.
 g.fillStyle = '#466b5a23'
-for (let x = -208; x < 208; x += 0.5) {
+for (let x = start; x < 208; x += 0.5) {
   let previous
   for (let z = -144; z < 144; z += 0.5) {
     const band = Math.floor(ground(x, z) / 2)
@@ -30,25 +32,25 @@ for (let x = -208; x < 208; x += 0.5) {
 }
 paving(g, true)
 const mask = document.createElement('canvas')
-mask.width = 833
+mask.width = span * 2 + 1
 mask.height = 577
 const brush = mask.getContext('2d')
 brush.fillStyle = '#56675d48'
-brush.fillRect(0, 0, 833, 577)
+brush.fillRect(0, 0, mask.width, mask.height)
 const cols = (bounds[2] - bounds[0]) * 2 + 1
 for (let i = 0; i < connected.length; i++) {
   if (!connected[i]) continue
   let k = i
   while (connected[k + 1] && (k + 1) % cols) k++
   brush.clearRect(
-    (bounds[0] + 208) * 2 + (i % cols) - 1,
+    (bounds[0] - start) * 2 + (i % cols) - 1,
     (bounds[1] + 144) * 2 + Math.floor(i / cols) - 1,
     k - i + 3,
     3,
   )
   i = k
 }
-g.drawImage(mask, -208, -144, 416.5, 288.5)
+g.drawImage(mask, start, -144, span + 0.5, 288.5)
 for (const [x, z, , r, crown] of trees) {
   if (crown) {
     for (const [u, , v, radius] of crown.clumps) circle(g, u + 0.48, v + 0.43, radius * 1.14, '#719873')
@@ -58,7 +60,8 @@ for (const [x, z, , r, crown] of trees) {
     circle(g, x, z, r, '#86ae6a')
   }
 }
-for (const { x, z, w, d, a } of contextFootprints) plot(g, x, z, a, w, d, '#a5ae9d')
+for (const { x, z, w, d, a, kind } of contextFootprints)
+  plot(g, x, z, a, w, d, kind === 'greenhouse' ? '#7293a6' : '#a5ae9d')
 plot(g, bridge.x, bridge.z, bridge.a, bridge.w, bridge.d, '#9c9c97')
 for (const { x, z, w, d, a } of buildings) plot(g, x + 0.81, z + 0.85, a, w + 1, d + 1, '#839385')
 for (const { x, z, w, d, a } of buildings) plot(g, x, z, a, w + 0.74, d + 0.74, '#fffcf1')
@@ -72,8 +75,21 @@ for (const { x, z, w, d, a, kind } of buildings)
 // boundary. Three metre tree crowns otherwise end abruptly at a tile edge.
 g.save()
 g.globalCompositeOperation = 'destination-out'
+// The added survey strip is deliberately narrow. Let the adjacent
+// streets and wooded slopes show through around the edges of the glade.
+const feather = brush.createImageData(mask.width, mask.height)
+for (let i = 0; i <= -182 - start; i++) {
+  const x = i + start
+  for (let j = 0; j < 288; j++) {
+    const z = j - 143.5
+    const t = Math.min(1, (-182 - x) / 20, Math.max(0, (-meadowClearance(x + 0.5, z) - 3) / 12))
+    feather.data[(j * mask.width + i) * 4 + 3] = 255 * t * t * (3 - 2 * t)
+  }
+}
+brush.putImageData(feather, 0, 0)
+g.drawImage(mask, 0, 0, -182 - start, 288, start, -144, -182 - start, 288)
 for (const [x, z, u, v] of [
-  [-208, 0, -202, 0],
+  [start, 0, start + 22, 0],
   [208, 0, 187, 0],
   [0, -144, 0, -127],
   [0, 144, 0, 127],
@@ -82,7 +98,7 @@ for (const [x, z, u, v] of [
   fade.addColorStop(0, '#fff')
   fade.addColorStop(1, '#fff0')
   g.fillStyle = fade
-  g.fillRect(-208, -144, 416, 288)
+  g.fillRect(start, -144, span, 288)
 }
 g.restore()
 let surroundings
@@ -132,7 +148,7 @@ function backdrop() {
     if (height < 3.5) continue
     const x = 4 * (i % (valleyX / 2)) - valleyX + 2 + (rnd() - 0.5) * 3.2
     const z = 4 * Math.floor(i / (valleyX / 2)) - valleyZ + 2 + (rnd() - 0.5) * 3.2
-    if (Math.abs(x) < 200 && Math.abs(z) < 136) continue
+    if ((Math.abs(x) < 198 && Math.abs(z) < 136) || (x < -198 && meadowClearance(x, z) > -11)) continue
     const radius = Math.min(5.7, height * 0.21 + 1.45) * (0.81 + 0.31 * rnd())
     circle(ctx, x + 0.55, z + 0.48, radius, '#739574')
     circle(ctx, x, z, radius, '#8daf77')
@@ -158,7 +174,36 @@ const streetLabels = [
   ['Alumni Lane', -46, -54.6, -0.08],
   ['Pine Terrace', 57.48, 97, 1.46],
 ]
-function streets(ctx, atlas, unit) {
+const alternateLabels = [
+  [
+    [-90, 58.93, -0.153],
+    [-128, 63.53, -0.113],
+    [-171, 68.91, -0.146],
+    [-257, 82.6, -0.12],
+    [82, 35.9, -0.448],
+  ],
+  [
+    [142.2, -25.85, 1.51],
+    [148.52, 26.38, 1.465],
+    [156.43, 94.5, 1.43],
+  ],
+  [
+    [5, -88.99, 0.001],
+    [-46.5, -91.61, 0.106],
+    [-111, -97.1, 0.122],
+    [-169, -103.39, 0.093],
+  ],
+  [
+    [-30, -56.859, -0.052],
+    [-60.4, -55.62, -0.047],
+    [-173.2, -10.3, -0.009],
+  ],
+  [
+    [59.48, 113.59, 1.48],
+    [55.97, 83.76, 1.45],
+  ],
+]
+function streets(ctx, atlas, unit, layout, view, width) {
   // Draw once at view resolution so labels stay legible on a small map.
   const size = atlas ? 10.7 * unit : Math.min(14.5 * unit, Math.max(2.15, 11.4 * unit))
   ctx.save()
@@ -169,7 +214,44 @@ function streets(ctx, atlas, unit) {
   ctx.font = '600 ' + size + 'px sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  for (const [name, x, z, a] of streetLabels) {
+  const other = []
+  function available(x, z, a, r) {
+    if (!layout) return true
+    const { pins, radius, pad, walker, bar } = layout
+    const X = width * 0.5 + (x - view.x) / unit,
+      Y = (width * 480) / 1320 + (z - view.z) / unit
+    const segments = Math.ceil((2 * r) / 6),
+      c = Math.cos(a),
+      s = Math.sin(a)
+    for (let k = 0; k <= segments; k++) {
+      const u = r * ((2 * k) / segments - 1)
+      const xx = X + c * u,
+        yy = Y + s * u
+      if (
+        xx < 8 ||
+        xx > width - 8 ||
+        yy < 10 ||
+        yy > (width * 960) / 1320 - 8 ||
+        (xx < bar + 4 && yy < 34) ||
+        (xx > width - 44 && yy < 43) ||
+        (xx < pad.x + 8 && yy > pad.y - 8)
+      )
+        return false
+      if (
+        Math.hypot(xx - walker.x, yy - walker.y) < 18 ||
+        pins.some((p) => Math.hypot(xx - p.x, yy - p.y) < radius + 8) ||
+        other.some((p) => Math.hypot(xx - p[0], yy - p[1]) < 15)
+      )
+        return false
+    }
+    for (let k = -r; k <= r; k += 6) other.push([X + c * k, Y + s * k])
+    return true
+  }
+  for (const [i, [name, ...base]] of streetLabels.entries()) {
+    const r = layout ? ctx.measureText(name).width / (unit * 2) : 0
+    const position = [base, ...alternateLabels[i]].find(([x, z, a]) => available(x, z, a, r))
+    if (!position) continue
+    const [x, z, a] = position
     ctx.save()
     ctx.translate(x, z)
     ctx.rotate(a)
@@ -179,8 +261,9 @@ function streets(ctx, atlas, unit) {
   }
   ctx.restore()
 }
+export const scaleDistance = (range) => (range < 138 ? 10 : range < 285 ? 20 : 50)
 function scaleBar(ctx, w, range, cssWidth) {
-  const dist = range < 138 ? 10 : range < 285 ? 20 : 50
+  const dist = scaleDistance(range)
   const scale = w / cssWidth
   ctx.save()
   ctx.scale(scale, scale)
@@ -199,8 +282,9 @@ function scaleBar(ctx, w, range, cssWidth) {
   ctx.fillText('~' + dist + ' m', l * 0.5, -4)
   ctx.restore()
 }
-export const full = { x: -14, z: 4, width: 384 }
-export function maps(canvas, p, line, mode, scale = 1, viewport = full) {
+export const campusView = { x: -49, z: 4, width: 463 }
+export const full = { x: -115, z: 4, width: 596 }
+export function maps(canvas, p, line, mode, scale = 1, viewport = full, layout = null) {
   const ctx = canvas.getContext('2d'),
     w = canvas.width,
     h = canvas.height
@@ -224,10 +308,10 @@ export function maps(canvas, p, line, mode, scale = 1, viewport = full) {
     Math.abs(z) + (mini ? 58 : h / zoom / 2) > 126
   )
     ctx.drawImage(backdrop(), -valleyX, -valleyZ, 2 * valleyX, 2 * valleyZ)
-  ctx.drawImage(chart, -208, -144, 416, 288)
+  ctx.drawImage(chart, start, -144, span, 288)
   ctx.lineCap = ctx.lineJoin = 'round'
   if (!atlas && !mini) obstaclesOnPlan(ctx, x, z, w / zoom, h / zoom)
-  if (!mini) streets(ctx, atlas, unit)
+  if (!mini) streets(ctx, atlas, unit, layout, viewport, cssWidth)
   if (line.length) {
     const coords = line.map((a) => [a.x, a.z])
     stroke(ctx, coords, '#fff7de', atlas ? 4.2 * unit : 2.7)

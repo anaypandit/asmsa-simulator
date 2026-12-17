@@ -32,7 +32,7 @@ test('Dropped pin links preserve metre coordinates and reject malformed URLs', (
     '#pin//0',
     '#pin/0/NaN',
     '#pin/1e08/-4',
-    '#pin/-201.01/1',
+    '#pin/-398.01/1',
     '#pin/5/401',
     '#visit/0',
     '#visit/<script>',

@@ -46,7 +46,8 @@ import {
   lots,
   buildings,
 } from './campus.js'
-import { halfWidth, halfDepth } from './elevation.js'
+import { clearingPaving, clearingTints } from './meadow.js'
+import { halfWidth, halfDepth, hillLeft, hillTop } from './elevation.js'
 import { bluffs } from './bluff.js'
 import { exposedRock } from './outcrop.js'
 import { laneCuts, seligPaving } from './alumni.js'
@@ -203,6 +204,7 @@ export function paving(g, diagram = false, near = () => true) {
   for (const [x, z, w, d, a] of lots) plot(g, x, z, a, w, d, diagram ? '#cdd1c2' : '#777774')
   for (const line of drives) stroke(g, line, asphalt, line.width)
   area(g, upperLot, asphalt)
+  clearingPaving(g, diagram, area, near)
   area(g, shopHardstand, asphalt)
   for (const p of shopAprons) area(g, p, concrete)
   area(g, northAsphalt, asphalt)
@@ -866,7 +868,7 @@ function detailMap(low, draw, edge) {
       Math.abs(a - cx) < span / 2 + r + 0.18 && Math.abs(b - cz) < span / 2 + r + 0.18
     draw(g, near)
     if (cx + span / 2 > 155 || cx - span / 2 < -181 || cz - span / 2 < -93 || cz + span / 2 > 115)
-      g.drawImage(edge, -halfWidth, -halfDepth, halfWidth * 2, halfDepth * 2)
+      g.drawImage(edge, hillLeft, -halfDepth, halfWidth - hillLeft, halfDepth * 2)
     g.restore()
     tex.value.needsUpdate = true
   }
@@ -886,7 +888,8 @@ export function terrain(scene, low) {
   ])
   function paintArea(g, near) {
     g.fillStyle = '#829950'
-    g.fillRect(-halfWidth, -halfDepth, halfWidth * 2, halfDepth * 2)
+    g.fillRect(hillLeft, -halfDepth, halfWidth - hillLeft, halfDepth * 2)
+    if (!near || near(-310, 0, 112)) clearingTints(g)
     for (const [x, z, r, tint] of stains) if (!near || near(x, z, r)) blur(g, x, z, r, tint)
     g.save()
     g.rotate(0.09)
@@ -903,6 +906,15 @@ export function terrain(scene, low) {
     g.translate(halfWidth, halfDepth)
     paintArea(g)
     edge = border(g, city)
+  })
+  // Keep the core campus texel density unchanged. The companion material
+  // uses the same world-space detail window across the -208 m seam.
+  const west = -hillLeft - halfWidth
+  const upper = paint(low ? 672 : 1344, low ? 480 : 960, (g, w, h) => {
+    g.scale(w / west, h / (-hillTop * 2))
+    g.translate(-hillLeft, -hillTop)
+    paintArea(g, (x, z, r) => x - r <= -halfWidth + 0.5)
+    g.drawImage(edge, hillLeft, -halfDepth, halfWidth - hillLeft, 2 * halfDepth)
   })
   const windowMap = detailMap(low, paintArea, edge)
   const noise = paint(512, 512, (g, w) => {
@@ -922,18 +934,20 @@ export function terrain(scene, low) {
   })
   noise.colorSpace = T.NoColorSpace
   noise.wrapS = noise.wrapT = T.RepeatWrapping
-  const mat = new T.MeshLambertMaterial({ map })
-  mat.onBeforeCompile = (s) => {
-    s.uniforms.grit = { value: noise }
-    s.uniforms.nearPaving = windowMap.tex
-    s.uniforms.patchCenter = { value: windowMap.offset }
-    s.fragmentShader =
-      'uniform sampler2D grit,nearPaving; uniform vec4 patchCenter;\n' +
-      s.fragmentShader.replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-        vec2 metre = vMapUv * vec2(416.,288.);
-        vec2 site = (metre-vec2(208.,144.))*vec2(1.,-1.);
+  function groundMaterial(map, bounds) {
+    const mat = new T.MeshLambertMaterial({ map })
+    mat.onBeforeCompile = (s) => {
+      s.uniforms.groundBounds = { value: bounds }
+      s.uniforms.grit = { value: noise }
+      s.uniforms.nearPaving = windowMap.tex
+      s.uniforms.patchCenter = { value: windowMap.offset }
+      s.fragmentShader =
+        'uniform sampler2D grit,nearPaving; uniform vec4 patchCenter,groundBounds;\n' +
+        s.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+        vec2 site = (vMapUv * groundBounds.xy + groundBounds.zw)*vec2(1.,-1.);
+        vec2 metre = site*vec2(1.,-1.)+vec2(208.,144.);
         vec2 patchUV = .5+(site-patchCenter.xy)*vec2(1.,-1.)/${span}.;
         float closeUp = 1. - smoothstep(${fadeStart}.,${fadeEnd}.,length(site-patchCenter.zw));
         vec2 du = dFdx(patchUV), dv = dFdy(patchUV);
@@ -946,11 +960,17 @@ export function terrain(scene, low) {
         float lawn = smoothstep(.02,.084,diffuseColor.g - diffuseColor.r);
         float tone = 1. + (speck.r-.875)*1.18 + (dirt.r-.875)*.5;
         tone += (speck.b-.5)*.5;
+        float clearing=1.-smoothstep(-261.,-246.,site.x);
+        tone += clearing*((speck.r-.875)*.83+(dirt.g-.5)*.176);
         tone += lawn*((dirt.g-.5)*.27+(speck.g-.5)*.54);
         diffuseColor.rgb *= tone;`,
-      )
+        )
+    }
+    return mat
   }
-  landscape(scene, mat, terrainBed, low)
+  const mat = groundMaterial(map, new T.Vector4(halfWidth * 2, halfDepth * 2, -halfWidth, -halfDepth))
+  const hill = groundMaterial(upper, new T.Vector4(west, -hillTop * 2, hillLeft, hillTop))
+  landscape(scene, mat, terrainBed, low, hill)
   plantingBank(scene, mat)
   exposedRock(scene, low)
   ridges(scene)

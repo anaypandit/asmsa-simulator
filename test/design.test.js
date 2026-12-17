@@ -54,7 +54,9 @@ test('Isolated proposal mesh has finite faces, stepped parapets, sloping entranc
   const levels = new Set()
   for (let i = 0; i < position.count; i += 3) {
     const [a, b, c] = [0, 1, 2].map((k) => new Vector3().fromBufferAttribute(position, i + k))
-    assert.ok([a, b, c].every((p) => p.x < bounds[0]))
+    assert.ok(
+      [a, b, c].every((p) => p.x > Math.max(bounds[0], -250.1) && p.x < -212.6 && p.z > -7 && p.z < 40.4),
+    )
     for (const p of [a, b, c]) levels.add(Math.round((p.y - wellness.y) * feet * 100))
     assert.ok(b.sub(a).cross(c.sub(a)).length() > 1e-6)
   }

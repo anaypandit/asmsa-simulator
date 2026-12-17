@@ -10,7 +10,7 @@ import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel } from './north-walk.js'
 import { treadLevel } from './terraces.js'
 import { entryLevel, entryGrade, returnLevel } from './frontage.js'
-import { ground } from './elevation.js'
+import { ground, hillSurface } from './elevation.js'
 import { legacyAxis, cicAxis, chapelAxis, seligAxis, world, local, segmentBox } from './layout.js'
 
 import { centreU, centreV, curveEnd, curveIn, curveOut, stairSurface, entrySurface } from './cic-plaza.js'
@@ -252,9 +252,11 @@ function approach(x, z, base, deck = true) {
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {
+  if (x < -185) return hillSurface(x, z)
   return stair(x, z) ?? approach(x, z, ground(x, z))
 }
 export function terrainBed(x, z) {
+  if (x < -185) return hillSurface(x, z)
   if (x >= -2.8 && x < 5.31 && z > 45.6 && z <= 50.16) return -4.686 - 0.45 * Math.max(0, z - 48.42)
   if (x >= 5.31 && x < 8.973 && z > 45.6 && z <= 49.17) return -4.676 - 0.265 * Math.max(0, x - 7.36)
   if (x > 20 && x < 29 && z > -29 && z < -20) {

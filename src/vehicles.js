@@ -34,9 +34,9 @@ const finishes = [
   '#6e7174',
   '#d3c4ae',
 ]
-export function parkedCar(x, z, a) {
+export function parkedCar(x, z, a, profile) {
   const code = Math.imul(Math.round(x * 937), 139879) ^ Math.imul(Math.round(z * 716), -458789)
-  const type = [0, 0, 1, 1, 2, 0, 3, 1, 4, 3][(code >>> 3) % 10]
+  const type = profile ?? [0, 0, 1, 1, 2, 0, 3, 1, 4, 3][(code >>> 3) % 10]
   const [w, d, h] = profiles[type]
   return {
     x,

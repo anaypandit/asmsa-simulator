@@ -1,13 +1,22 @@
 import * as T from 'three'
-import { halfWidth, halfDepth, inflate, gridCos as c, gridSin as s } from './elevation.js'
+import {
+  halfWidth,
+  halfDepth,
+  hillLeft,
+  hillTop,
+  inflate,
+  gridCos as c,
+  gridSin as s,
+} from './elevation.js'
 
 // Keep measured returns independent of the game geometry. A column has
 // zero to three samples in high, low, intermediate order. The scan is
 // stored after the main script so the simulator can start before decoding.
-export function readScan(base64) {
+export const uphillGrid = { left: hillLeft, top: hillTop, right: -halfWidth }
+export function readScan(base64, { left = -halfWidth, top = -halfDepth, right = halfWidth } = {}) {
   const bytes = inflate(base64)
-  const width = 4 * halfWidth,
-    cells = width * 4 * halfDepth
+  const width = 2 * (right - left),
+    cells = width * -4 * top
   const count = (bytes.length - cells) / 4
   if (!Number.isSafeInteger(count) || count < 1 || count > cells * 3) throw Error('Invalid scan payload')
   const positions = new Float32Array(count * 3)
@@ -25,8 +34,8 @@ export function readScan(base64) {
       const code = bytes[off + count * 2] | ((packed & 15) << 8)
       const u = Math.floor(code / 43) - 42
       const v = (code % 43) * 2 + (u & 1) - 42
-      const x = (j % width) * 0.5 - halfWidth + 0.25
-      const z = Math.floor(j / width) * 0.5 - halfDepth + 0.25
+      const x = (j % width) * 0.5 + left + 0.25
+      const z = Math.floor(j / width) * 0.5 + top + 0.25
       const e = (Math.round((c * x - s * z) * 100) + (u + v) * 0.5) / 100
       const n = (Math.round((-s * x - c * z) * 100) + (u - v) * 0.5) / 100
       positions[i * 3] = c * e - s * n
@@ -40,9 +49,25 @@ export function readScan(base64) {
   return { positions, tones }
 }
 
+// Preserve the exact ordering of the first release for shared measurements.
+// The uphill strip begins at the next half-metre column, with no overlap.
+export function combinedScan(campus, hill) {
+  const base = readScan(campus),
+    extra = readScan(hill, uphillGrid)
+  const tones = new Uint8Array(base.tones.length + extra.tones.length)
+  const positions = new Float32Array(tones.length * 3)
+  tones.set(base.tones)
+  tones.set(extra.tones, base.tones.length)
+  positions.set(base.positions)
+  positions.set(extra.positions, base.positions.length)
+  return { positions, tones }
+}
 let scan
 export function scanSource() {
-  return (scan ??= readScan(document.getElementById('scanBytes').textContent))
+  return (scan ??= combinedScan(
+    document.getElementById('scanBytes').textContent,
+    document.getElementById('hillBytes').textContent,
+  ))
 }
 
 // Keep the selectable discs and the rendered scan in the same pixel grid.

@@ -7,11 +7,13 @@ import {
   pinePole,
   pineHydrant,
 } from './junction.js'
+import { upperCrowns } from './hillside-data.js'
+import { meadowClearance, grove } from './upland.js'
 import { parkedCar } from './vehicles.js'
 import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
 import { alumniBarriers } from './alumni.js'
 import { cedarBarriers } from './cedar-lots.js'
-import { mast, yardBlock, yardWalls } from './parking.js'
+import { mast, yardBlock, yardWalls, observedBays } from './parking.js'
 import { loadingEdge, stairBank, besideFlight } from './auditorium.js'
 import { entranceBarriers } from './pine-entry.js'
 import { terraceBarriers } from './pine-terrace.js'
@@ -62,7 +64,7 @@ export function random(seed = 1701) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
-export const bounds = [-201, -93, 166, 119]
+export const bounds = [-398, -93, 166, 119]
 export const sites = [
   [
     'Student Center',
@@ -161,6 +163,15 @@ export const sites = [
     ...world(legacyAxis, 1.46, -0.652),
     'The 1927 hospital later housed ASMSA. Look up the stone steps toward the canopy and the crosses high on the parapet. The city took ownership in 2025 and plans to demolish the complex.',
   ],
+  [
+    'Greenhouse · 2025',
+    'Upper hill',
+    -230.42,
+    39.49,
+    -240.91,
+    44.24,
+    'This greenhouse stood above the Student Center lot in 2025. Follow the gravel track to the old clearing. Later plans call for moving the greenhouse as part of the wellness project.',
+  ],
 ].map(([name, area, x, z, tx, tz, info], id) => ({
   legacy: [6, 7, 10].includes(id),
   id,
@@ -171,8 +182,8 @@ export const sites = [
   tx,
   tz,
   info,
-  zoom: id === 10 ? 7.26 : [6, 7].includes(id) ? 9.9 : id === 8 ? 4.16 : 6,
-  pitch: [-0.125, 0.038, 0.028, 0.026, -0.106, 0.034, -0.197, -0.179, 0.248, 0.06, -0.203][id],
+  zoom: id === 11 ? 4.6 : id === 10 ? 7.26 : [6, 7].includes(id) ? 9.9 : id === 8 ? 4.16 : 6,
+  pitch: [-0.125, 0.038, 0.028, 0.026, -0.106, 0.034, -0.197, -0.179, 0.248, 0.06, -0.203, 0.063][id],
   yaw: Math.atan2(tx - x, tz - z),
 }))
 export const home = { x: 33.38, z: 0, yaw: -PI / 2 }
@@ -249,6 +260,13 @@ for (const [x, z, h, r] of canopy) {
       continue
     }
   }
+  // The crowns over the uphill car row extend several metres past
+  // its curb. The low branch returns are on the wooded bank behind it.
+  if (x > -195 && x < -182 && z >= 30 && z < 35.5) {
+    const edge = 35.19 - 0.055 * (x + 188)
+    trees.push([x, edge, h + ground(x, z) - surface(x, edge), r])
+    continue
+  }
   // Keep trunks on the far side of the CIC drive when a crown peak
   // overhangs the asphalt. The airborne data sees the tops of the trees.
   if (x > 83 && x < 153 && z > 103 && z < 130) {
@@ -261,7 +279,7 @@ for (const [x, z, h, r] of canopy) {
   }
   trees.push([x, z, h, r])
 }
-const rng = random(562)
+trees.push(...grove(upperCrowns, trees, ground))
 export const tables = [
   // Movable furniture. Approximate positions by the four pale pads
   // between the Selig wall and the curved walk.
@@ -416,20 +434,30 @@ export const props = [
   { x: -3.49, z: -34.6, a: 0, w: 2.73, d: 2.65, h: 0.64 },
 ]
 export const cars = []
-for (const [x, z, count, a, pitch = 2.83, , , accessible = 0, bay = 0] of parkingRows) {
+const northCars = random(562),
+  plazaCars = random(759158455)
+for (const row of parkingRows) {
+  const [x, z, count, a, pitch = 2.83, , , accessible = 0, bay = 0] = row
+  const observed = observedBays.get(row)
+  const rng = x > 40 ? plazaCars : northCars
   for (let j = 0; j < count - accessible; j++) {
     const [X, Z] = world({ x, z, a }, (j - (count - 1) / 2) * pitch, 0)
-    if (rng() < 0.64 || streetDistance(X, Z) < 2.45 || buildings.some((b) => inside(b, X, Z, 2.5))) continue
+    if (
+      (observed ? !observed.has(j) : rng() < 0.64) ||
+      streetDistance(X, Z) < 2.45 ||
+      buildings.some((b) => inside(b, X, Z, 2.5))
+    )
+      continue
     if (inside(yardBlock, X, Z, 2.5) || contextFootprints.some((b) => inside(b, X, Z, 2.5))) continue
     if (paths.some((line) => line.some(([u, v]) => Math.hypot(u - X, v - Z) < 3.28))) continue
     const y = ground(X, Z)
     const strip = [-2, 2].map((v) => ground(...world({ x: X, z: Z, a: a + bay }, 0, v)))
     if (Math.abs(strip[1] - strip[0]) > 0.44 || Math.abs(strip[0] - y) > 0.3) continue
-    const heading = a + bay + (rng() < 0.5 ? PI : 0)
+    const heading = a + bay + ((observed ? row[6] < 0 : rng() < 0.5) ? PI : 0)
     // A car just outside the camera ray can still fill half the arrival
     // frame. Keep the first bays around all landing points empty.
     if (sites.some((s) => Math.hypot(s.x - X, s.z - Z) < 8)) continue
-    cars.push(parkedCar(X, Z, heading))
+    cars.push(parkedCar(X, Z, heading, observed?.get(j)))
   }
 }
 export const obstacles = [
@@ -553,10 +581,11 @@ function conflict(x, z, pad) {
     z < Math.max(bounds[1], northLimit(x)) + rim
   )
     return true
-  // The edge at the head of Alumni Lane follows the last parking bays.
-  // The new shop site is shown separately in the dated project view.
-  if (x < -185 + rim && z < -21.22 + rim) return true
-  if (x < -94 + rim && (z > 26 - rim || (z < -45 + rim && x < -106 + rim))) return true
+  // The 2025 walk extends over the overgrown terrace, independent of the
+  // proposed field, shop and wellness center in the design layers.
+  if (x < -182 + rim) {
+    if (meadowClearance(x, z) < rim) return true
+  } else if (x < -94 + rim && (z > 26 - rim || (z < -45 + rim && x < -106 + rim))) return true
   if (
     (x < -98 + rim && z > 18.325 - (x + 133) * 0.06046 - rim && x > -165 - rim) ||
     (z > 65 - rim && x < 42 + rim && z > 68 + x * 0.15 - rim)

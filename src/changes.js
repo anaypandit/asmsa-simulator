@@ -48,6 +48,7 @@ export const projects = [
     status: 'Ground broken',
     source: update,
     credit: 'ASMSA',
+    before: 'The bid calls for moving the greenhouse. Its new location is unconfirmed.',
     x: -233.34,
     z: 13.87,
     yaw: -1.42,

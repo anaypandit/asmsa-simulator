@@ -11,6 +11,7 @@ import { paint, makeArt, terrain } from './art.js'
 import { architecture } from './buildings.js'
 import { courtFlags } from './flags.js'
 import { garden } from './garden.js'
+import { clearingDetail } from './understory.js'
 import { clouds, meadow } from './atmosphere.js'
 import { createWalkers } from './walkers.js'
 import { avatar } from './avatar.js'
@@ -104,6 +105,7 @@ export function createView(canvas, opts, prepare = null) {
   const art = makeArt(scene, !!prepare)
   const floor = terrain(scene, low)
   meadow(scene, floor.image, low)
+  clearingDetail(scene, low)
   const tickClock = architecture(art)
   const flags = courtFlags(scene, art)
   garden(art, low)

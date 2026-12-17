@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { projects } from '../src/changes.js'
 import { sites } from '../src/campus.js'
 import { seeding, fieldOutline } from '../src/field.js'
-import { valley } from '../src/elevation.js'
+import { hillSurface as ground } from '../src/elevation.js'
 import { lens, project, framing, projectOutline } from '../src/orbit.js'
 
 const field = projects.find((p) => p.code === 'field')
@@ -24,7 +24,7 @@ test('Charter Field uses the 2025 planting concept and follows the measured hill
     const next = fieldOutline[(i + 1) % fieldOutline.length]
     assert.ok(Math.hypot(next.x - x, next.z - z) <= 1.901)
     assert.ok(x >= -394 && x <= -249 && z > -50 && z < 66)
-    assert.ok(Math.abs(y - valley(x, z) - 0.16) < 1e-6)
+    assert.ok(Math.abs(y - ground(x, z) - 0.16) < 1e-6)
   }
 })
 

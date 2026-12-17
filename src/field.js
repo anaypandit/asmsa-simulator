@@ -1,4 +1,4 @@
-import { valley } from './elevation.js'
+import { hillSurface as ground } from './elevation.js'
 
 // Approximate 2025 topsoil and seed area, ASMSA 2033 Facilities Plan p. 17.
 // Its labeled area sets the scale. Registration is described in SOURCES.md.
@@ -50,6 +50,6 @@ export const fieldOutline = seeding.flatMap(([a, b], i) => {
   return Array.from({ length: count }, (_, j) => {
     const x = a + ((u - a) * j) / count
     const z = b + ((v - b) * j) / count
-    return { x, z, y: valley(x, z) + 0.16 }
+    return { x, z, y: ground(x, z) + 0.16 }
   })
 })

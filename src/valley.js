@@ -1,3 +1,4 @@
+import { meadowClearance } from './upland.js'
 import { approaches } from './avenues.js'
 import { skyline } from './skyline.js'
 import * as T from 'three'
@@ -9,6 +10,8 @@ import {
   valleyZ as D,
   halfWidth as A,
   halfDepth as B,
+  hillTop as T0,
+  hillLeft as L,
   cell,
 } from './elevation.js'
 import { paint } from './paint.js'
@@ -76,7 +79,9 @@ export function district(scene, low) {
       uv.push(0.5 + x / (2 * W), 0.5 - z / (2 * D))
       return index
     }
-    const sample = (x, z) => (Math.abs(x) <= A && Math.abs(z) <= B ? ground(x, z) : valley(x, z))
+    const detailed = (x, z) =>
+      (Math.abs(x) <= A && Math.abs(z) <= B) || (x >= L && x <= -A && Math.abs(z) <= -T0)
+    const sample = (x, z) => (detailed(x, z) ? ground(x, z) : valley(x, z))
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < cols; i++) {
         const x = x0 + i * step,
@@ -105,11 +110,32 @@ export function district(scene, low) {
           b = k - 1,
           c = k,
           d = k - cols
-        if (x - step === A && z > -B && z <= B) fan(a, b, c)
-        else if (z === -B && x > -A && x <= A) fan(b, c, a)
+        const left = detailed(x - step, z - step / 2)
+        const bottom = detailed(x - step / 2, z)
+        const right = detailed(x, z - step / 2)
+        const top = detailed(x - step / 2, z - step)
+        // At an inside corner two edges of the same triangle would
+        // require a fan. Join the cell to its center in that case.
+        if ((left && bottom) || (right && top)) {
+          const xMid = x - step / 2,
+            zMid = z - step / 2
+          const m = vertex(xMid, zMid, valley(xMid, zMid))
+          for (const [edge, u, v] of [
+            [left, a, b],
+            [bottom, b, c],
+            [right, c, d],
+            [top, d, a],
+          ]) {
+            if (edge) fan(u, v, m)
+            else indices.push(u, v, m)
+          }
+          continue
+        }
+        if (left) fan(a, b, c)
+        else if (bottom) fan(b, c, a)
         else indices.push(a, b, c)
-        if (x === -A && z > -B && z <= B) fan(c, d, a)
-        else if (z - step === B && x > -A && x <= A) fan(d, a, c)
+        if (right) fan(c, d, a)
+        else if (top) fan(d, a, c)
         else indices.push(a, c, d)
       }
     // Only the irregular outer perimeter where the ridges begin needs
@@ -138,7 +164,9 @@ export function district(scene, low) {
     const mesh = new T.Mesh(geo, material)
     scene.add(mesh)
   }
-  tile(-W, -A, -D, D)
+  tile(-W, L, -D, D)
+  tile(L, -A, -D, T0)
+  tile(L, -A, -T0, D)
   tile(A, W, -D, D)
   tile(-A, A, -D, -B)
   tile(-A, A, B, D)
@@ -150,24 +178,25 @@ export function district(scene, low) {
 export function border(g, img) {
   const layer = document.createElement('canvas')
   const k = img.width / (2 * W),
-    w = 2 * A * k,
+    w = (A - L) * k,
     h = 2 * B * k
   layer.width = w
   layer.height = h
   const c = layer.getContext('2d')
-  c.drawImage(img, (W - A) * k, (D - B) * k, w, h, 0, 0, w, h)
+  c.drawImage(img, (W + L) * k, (D - B) * k, w, h, 0, 0, w, h)
   const data = c.getImageData(0, 0, w, h)
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
-      const x = i / k - A,
+      const x = i / k + L,
         z = j / k - B
-      const lot = clamp((z + 35) / 11) * clamp((39 - z) / 11)
-      const west = -181 - 20 * lot
-      const outer = Math.max((x - 155) / 34, (west - x) / (22 - 15 * lot), (-z - 93) / 34, (z - 115) / 27)
+      const outer = Math.min(
+        Math.max((x - 155) / 34, (-181 - x) / 22, (-z - 93) / 34, (z - 115) / 27),
+        Math.max((x + 182) / 6, (-meadowClearance(x, z) - 2) / 9),
+      )
       const t = clamp(outer)
       data.data[4 * (j * w + i) + 3] = 255 * t * t * (3 - 2 * t)
     }
   c.putImageData(data, 0, 0)
-  g.drawImage(layer, -A, -B, 2 * A, 2 * B)
+  g.drawImage(layer, L, -B, A - L, 2 * B)
   return layer
 }

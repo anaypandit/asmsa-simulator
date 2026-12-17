@@ -1,5 +1,7 @@
+import { hillLeft } from './elevation.js'
 import { sites, clamp } from './campus.js'
-import { maps, full } from './maps.js'
+import { arrangePins } from './pin-layout.js'
+import { maps, full, campusView, scaleDistance } from './maps.js'
 
 const $ = (id) => document.getElementById(id)
 const height = (width) => (width * 960) / 1320
@@ -11,11 +13,6 @@ export function campusAtlas(p, getLine, select) {
     tools = $('atlasTools')
   const center = { ...full },
     fingers = new Map()
-  const offsets = [[0, 0]]
-  for (const r of [7, 13, 19, 26, 33, 40]) {
-    for (const a of [Math.PI, 0, -Math.PI / 2, Math.PI / 2, -2.35, -0.785, 2.35, 0.785])
-      offsets.push([Math.cos(a) * r, Math.sin(a) * r])
-  }
   const lines = sites.map(() => {
     const mark = document.createElement('i')
     $('pinLines').append(mark)
@@ -27,38 +24,35 @@ export function campusAtlas(p, getLine, select) {
       h = el.clientHeight,
       unit = w / center.width
     if (!w) return
-    center.x = clamp(center.x, -208 + center.width * 0.5, 208 - center.width * 0.5)
-    center.z = clamp(center.z, -144 + height(center.width) * 0.5, 144 - height(center.width) * 0.5)
-    maps(el, p, getLine(), 'atlas', 1, center)
+    center.x = clamp(center.x, hillLeft + center.width * 0.5, 208 - center.width * 0.5)
+    const limit = Math.max(0, 144 - height(center.width) * 0.5)
+    center.z = 4 + clamp(center.z - 4, -limit, limit)
     const buttons = $('pins').children
-    const hits = [],
-      radius = w < 406 ? 13 : 15
-    const left = tools.offsetLeft + tools.offsetWidth + radius,
-      bottom = tools.offsetTop - radius
+    const radius = w < 406 ? 13 : 15
+    const anchors = sites.map((s) => ({
+      id: s.id,
+      X: w * 0.5 + (s.tx - center.x) * unit,
+      Y: h * 0.5 + (s.tz - center.z) * unit,
+    }))
+    const pad = { x: tools.offsetLeft + tools.offsetWidth, y: tools.offsetTop }
+    const walker = { x: w * 0.5 + (p.x - center.x) * unit, y: h * 0.5 + (p.z - center.z) * unit }
+    const bar = 20 + scaleDistance(center.width) * unit
+    const pins = arrangePins(anchors, w, h, radius, pad, walker, bar)
+    maps(el, p, getLine(), 'atlas', 1, center, { pins, radius, pad, walker, bar })
     for (const s of sites) {
       const pin = buttons[s.id],
         lead = lines[s.id]
-      const X = w * 0.5 + (s.tx - center.x) * unit,
-        Y = h * 0.5 + (s.tz - center.z) * unit
-      const offset = offsets.find(([dx, dy]) => {
-        const x = X + dx,
-          y = Y + dy
-        return (
-          x >= radius &&
-          x <= w - radius &&
-          y >= radius &&
-          y <= h - radius &&
-          !(x < left && y > bottom) &&
-          !(x > w - 40 && y < 35) &&
-          !hits.some(([u, v]) => Math.hypot(x - u, y - v) < radius * 2 + 1)
-        )
-      })
-      pin.hidden = lead.hidden = !offset || X < 0 || X > w || Y < 0 || Y > h
-      if (pin.hidden) continue
-      const [dx, dy] = offset
-      hits.push([X + dx, Y + dy])
-      pin.style.left = X + dx + 'px'
-      pin.style.top = Y + dy + 'px'
+      const placed = pins.find((a) => a.id === s.id)
+      pin.hidden = !placed
+      if (!placed) {
+        lead.hidden = true
+        continue
+      }
+      const { x, y, X, Y } = placed
+      const dx = x - X,
+        dy = y - Y
+      pin.style.left = x + 'px'
+      pin.style.top = y + 'px'
       lead.hidden = Math.hypot(dx, dy) < radius * 0.88
       if (!lead.hidden) {
         lead.style.left = X + 'px'
@@ -71,13 +65,20 @@ export function campusAtlas(p, getLine, select) {
     $('atlasOut').disabled = center.width >= full.width
     el.classList.toggle('zoomed', center.width < full.width)
   }
-  function reset() {
-    Object.assign(center, full)
+  function reset(fitAll = true) {
+    Object.assign(center, fitAll || p.x < -268 ? full : campusView)
     fingers.clear()
     draw()
   }
   function reveal(s) {
     if (center.width === full.width) return
+    // Keep all landmark buttons visible when opening the standard map,
+    // including when the last visited place was the greenhouse.
+    if (center.width === campusView.width && center.x === campusView.x && center.z === campusView.z) {
+      if (s.x >= -265 && s.x <= 166) return
+      Object.assign(center, full)
+      return
+    }
     const x = s.tx ?? s.x,
       z = s.tz ?? s.z
     if (
@@ -165,7 +166,7 @@ export function campusAtlas(p, getLine, select) {
   el.onlostpointercapture = el.onpointercancel = (e) => fingers.delete(e.pointerId)
   $('atlasIn').onclick = () => zoom(0.676)
   $('atlasOut').onclick = () => zoom(1 / 0.676)
-  $('atlasFit').onclick = reset
+  $('atlasFit').onclick = () => reset()
   new ResizeObserver(draw).observe(el)
   return { draw, reset, reveal }
 }

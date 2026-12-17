@@ -143,15 +143,55 @@ export const yardWalls = [
   volume(origin, 'yard', -131.001, -115.696, -11.011, -8.18, 215.44, 218.325),
   segmentBox(yard[3], yard[4], 0.127, 2.24, 10.173),
 ]
+// In the upper lot, fit the periodic paint reflectance against ground
+// returns, independently for each side. The long rows are nearly parallel,
+// with slight offsets in the angles of the individual stripes. The short,
+// worn rows and the last bay at the turn use estimated widths and ends.
 export const westRows = [
-  // Two opposing rows split at the bend. The July image resolves a
-  // repeating spacing around 2.84 m on both sides of the centre line.
-  [-170.03, -17.758, 24, 0.002, 2.852, 5.461, -1],
-  [-169.449, -1.064, 24, 0.0127, 2.834, 5.314, -1],
-  [-160.987, 4.62, 30, 0.0127, 2.836, 5.335, 1],
-  [-192.321, 17.313, 8, 0.022, 2.901, 5.25, -1],
-  [-192.186, 22.683, 8, 0.022, 2.901, 5.176, 1],
+  [-170.62, -17.754, 26, 0.002, 2.741, 5.461, -1, 0, 0.058],
+  [-170.896, -1.046, 25, 0.0127, 2.841, 5.314, -1, 0, 0.0304],
+  [-162.187, 4.633, 31, 0.0127, 2.847, 5.335, 1, 0, 0.0207],
+  [-193.107, 17.31, 9, 0.022, 2.873, 5.25, -1, 0, 0.051],
+  [-192.939, 22.654, 9, 0.022, 2.887, 5.176, 1, 0, 0.048],
+  [-194.917, 31.819, 7, 0.1, 2.89, 5.37, 1, 0, 0.018],
 ]
+
+// Vehicle-sized groups of March returns above the asphalt. In this
+// lot only, place generic cars in the corresponding stalls. Inferred
+// orientation and body profiles are approximate. A dark roof can give
+// few returns. The pairs below are stall number (from zero) and model.
+export const observedBays = new Map(
+  westRows.map((row, i) => [
+    row,
+    new Map(
+      [
+        [
+          [6, 1],
+          [16, 4],
+        ],
+        [
+          [14, 1],
+          [21, 0],
+          [23, 3],
+        ],
+        [
+          [8, 0],
+          [20, 4],
+          [29, 0],
+        ],
+        [[5, 1]],
+        [],
+        [
+          [0, 1],
+          [1, 3],
+          [2, 1],
+          [3, 4],
+          [6, 0],
+        ],
+      ][i],
+    ),
+  ]),
+)
 
 // The service apron opens from the inside of the hairpin on Alumni Lane.
 // Survey intensity resolves the concrete surface and the thin upper curb.

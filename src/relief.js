@@ -1,5 +1,15 @@
 import * as T from 'three'
-import { cell, ground, halfDepth, halfWidth, rayCount, ringCount, ridgePoint } from './elevation.js'
+import {
+  cell,
+  ground,
+  halfDepth,
+  halfWidth,
+  hillLeft,
+  hillTop,
+  rayCount,
+  ringCount,
+  ridgePoint,
+} from './elevation.js'
 
 // Adaptive right triangles on a 32 m patch. Both triangles sharing a split
 // point consult the same error. Force the full sample set at patch edges so
@@ -48,7 +58,8 @@ export function patch(x0, z0, sample, tolerance) {
       z = z0 + Math.floor(k / stride) * cell
     id[k] = coords.length / 3 + 1
     coords.push(x, height[k], z)
-    uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
+    if (x0 < -halfWidth) uv.push((x - hillLeft) / (-hillLeft - halfWidth), 0.5 + z / (2 * hillTop))
+    else uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
     const dx = sample(x - cell, z) - sample(x + cell, z),
       dz = sample(x, z - cell) - sample(x, z + cell)
     const len = Math.sqrt(dx * dx + 1 + dz * dz)
@@ -72,7 +83,16 @@ export function patch(x0, z0, sample, tolerance) {
   return geometry
 }
 
-export function landscape(scene, material, sample = ground, low = false) {
+export function landscape(scene, material, sample = ground, low = false, upper) {
+  if (upper) {
+    for (let x = hillLeft; x < -halfWidth; x += n * cell)
+      for (let z = hillTop; z < -hillTop; z += n * cell) {
+        const geometry = patch(x, z, sample, low ? 0.068 : 0.027)
+        const tile = new T.Mesh(geometry, upper)
+        tile.receiveShadow = true
+        scene.add(tile)
+      }
+  }
   for (let x = -halfWidth; x < halfWidth; x += n * cell)
     for (let z = -halfDepth; z < halfDepth; z += n * cell) {
       const geometry = patch(x, z, sample, low ? 0.06 : 0.024)

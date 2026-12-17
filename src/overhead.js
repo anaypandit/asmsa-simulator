@@ -40,6 +40,7 @@ const short = [
   'Native garden',
   'Upper court',
   'Former hospital',
+  'Greenhouse',
 ]
 const compact = new Map(sites.map((s, i) => [s.name, short[i]]))
 compact.set('Cedar Street parking', 'Cedar parking')

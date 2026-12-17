@@ -5,8 +5,8 @@ import { buildings, inside, local, projections } from './layout.js'
 
 // Landmark heights in the same local frame as the roof geometry. Keep the
 // marker slightly above the modeled feature to avoid obscuring its outline.
-const tops = [22.91, 15.56, 14.03, 15.72, 13.08, 1.31, 15.1, 12.84, 3.46, 11.61, 19.14]
-const sizes = [81, 66, 69, 56, 86, 73, 88, 85, 38, 71, 112]
+const tops = [22.91, 15.56, 14.03, 15.72, 13.08, 1.31, 15.1, 12.84, 3.46, 11.61, 19.14, 18.04]
+const sizes = [81, 66, 69, 56, 86, 73, 88, 85, 38, 71, 112, 54]
 const boxes = [...buildings, ...projections, ...contextRoofs]
 // An overhead click should choose the same roof as a downward ray.
 // The projecting Pine connector overlaps the low annex behind the hospital.
@@ -26,6 +26,7 @@ const nearField = {
   academic: 4,
   cic: 5,
   bridge: 6,
+  greenhouse: 11,
 }
 function siteOf(b) {
   if (!b || b.kind === 'context') return null
@@ -38,22 +39,30 @@ export function anchor(s) {
   return { x: s.tx ?? s.x, z: s.tz ?? s.z, y: tops[s.id] ?? surface(s.x, s.z) + 0.3 }
 }
 export function framing(s, aspect, h = 800) {
-  // The campus spans a diagonal hillside. An oblique azimuth keeps both
-  // courtyards, Whittington and the connector in the same introductory view.
+  // Look up the long hill, with the academic campus in the foreground.
+  // On a short screen keep the far marker under the toolbar.
   if (!s) {
     if (aspect < 1) {
-      // Leave room beside the Whittington façade for the zoom rail.
-      const shift = clamp((0.692 - aspect) / 0.19, 0, 1)
+      const t = clamp((aspect - 0.46) / 0.48, 0, 1)
       return {
-        x: 63 + 10 * shift,
-        z: 32 - 11 * shift,
+        x: 68,
+        z: 10,
         y: 6,
-        yaw: -2.32,
-        pitch: 0.806,
-        d: Math.min(584, Math.max(253, 136 / aspect)),
+        yaw: -1.33 + 0.23 * t,
+        pitch: 0.777 - 0.218 * t,
+        d: Math.min(589, Math.max(223, 197 / aspect)),
       }
     }
-    return { x: 34, y: 6, z: 20, pitch: 0.797, d: Math.max(185, 281 / aspect), yaw: -3.96 }
+    const t = clamp((aspect - 1) / 0.65, 0, 1),
+      low = clamp((580 - h) / 210, 0, 1)
+    return {
+      x: 49 - 18 * t,
+      z: -12,
+      y: 6,
+      yaw: -0.864 + 0.318 * t,
+      pitch: 0.543 - 0.022 * t - 0.073 * low,
+      d: Math.max(181 + 30 * low, (288 + 27 * low) / aspect),
+    }
   }
   if (s.project) {
     const w = aspect * h
@@ -139,7 +148,7 @@ export function lens(q, aspect) {
     y += (Math.max(y, top) - y) * weight
   }
   raise(valley(x, z) + 6.4, 1)
-  if (Math.abs(x) < 210 && Math.abs(z) < 148) {
+  if (x > -406 && x < 210 && Math.abs(z) < 148) {
     raise(surface(x, z) + 6.1, 1)
     for (const b of boxes) {
       if (!inside(b, x, z, 10)) continue

@@ -10,10 +10,12 @@ import numpy as np
 
 terrain = import_module('prepare-terrain')
 W, D = terrain.HALF_WIDTH, terrain.HALF_DEPTH
-COUNT = 16*W*D
+CAMPUS = (-W,-D,W,D)
+HILL = (-432,-80,-W,80)
 
 
-def read(path):
+def read(path, bounds=CAMPUS):
+    left,top,right,bottom = bounds
     points = []
     c, s = terrain.C, terrain.S
     with laspy.open(path) as f:
@@ -26,7 +28,7 @@ def read(path):
             e = np.asarray(block.x)-terrain.EAST
             n = np.asarray(block.y)-terrain.NORTH
             x, z = c*e-s*n, -s*e-c*n
-            ok = ((x >= -W) & (x < W) & (z >= -D) & (z < D)
+            ok = ((x >= left) & (x < right) & (z >= top) & (z < bottom)
                   & ~np.isin(np.asarray(block.classification), [7, 18])
                   & ~np.asarray(block.withheld, dtype=bool))
             if ok.any():
@@ -34,27 +36,32 @@ def read(path):
                                         block.intensity[ok]], axis=1))
         if total != f.header.point_count:
             raise ValueError('Incomplete file')
-    return np.concatenate(points)
+    return np.concatenate(points) if points else np.empty((0,4))
 
 
-def layers(data):
+def layers(data, bounds=CAMPUS):
+    left,top,right,bottom = bounds
+    columns = 2*(right-left)
+    cells = columns*2*(bottom-top)
+    if not len(data):
+        raise ValueError('No returns in the selected rectangle')
     # Select real points throughout the depth of a half-metre column.
     # Do not interpolate missing cells or fit the points to the game.
     x, z, h, intensity = data.T
-    xq = np.floor((x+W)*8).astype(int)
-    zq = np.floor((z+D)*8).astype(int)
-    k = (xq >> 2) + (zq >> 2)*4*W
+    xq = np.floor((x-left)*8).astype(int)
+    zq = np.floor((z-top)*8).astype(int)
+    k = (xq >> 2) + (zq >> 2)*columns
     order = np.lexsort((-intensity, -h, k))
     start = np.r_[0, np.flatnonzero(np.diff(k[order]))+1]
     high = order[start]
     low = order[np.r_[start[1:]-1, len(k)-1]]
     deep = h[high]-h[low] >= .60
-    midlevel = np.zeros(COUNT)
+    midlevel = np.zeros(cells)
     midlevel[k[high]] = .5*(h[high]+h[low])
     center = np.lexsort((abs(h-midlevel[k]), k))[start]
     between = (h[center] > h[low]+1.2) & (h[center] < h[high]-1.2)
     parts = [high, low[deep], center[between]]
-    mask = np.zeros(COUNT, 'uint8')
+    mask = np.zeros(cells, 'uint8')
     for p in parts:
         mask[k[p]] += 1
     # Store the selected LAS coordinates at the tile's native 1 cm step.
@@ -62,8 +69,8 @@ def layers(data):
     # E+N and E-N differ from their predictions by at most 2*S*25+1
     # centimetres and have equal parity, fitting both into 12 bits.
     ids = np.concatenate(parts)
-    cx = (k[ids] % (4*W))*.5-W+.25
-    cz = (k[ids] // (4*W))*.5-D+.25
+    cx = (k[ids] % columns)*.5+left+.25
+    cz = (k[ids] // columns)*.5+top+.25
     e, n = terrain.positions(x[ids], z[ids])
     E = np.rint(e*100).astype('int32')
     N = np.rint(n*100).astype('int32')
@@ -98,10 +105,15 @@ def layers(data):
 def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument('source', type=Path)
-    p.add_argument('--out', type=Path, default=Path('src/scan.bin'))
+    p.add_argument('--hill', type=Path, help='Adjacent tile. Prepare uphill supplement only.')
+    p.add_argument('--out', type=Path)
     args = p.parse_args()
-    stream = layers(read(args.source))
-    args.out.write_bytes(stream)
+    if args.hill:
+        stream = layers(np.concatenate([read(f, HILL) for f in (args.source,args.hill)]), HILL)
+    else:
+        stream = layers(read(args.source))
+    destination = args.out or Path('src/hill.bin' if args.hill else 'src/scan.bin')
+    destination.write_bytes(stream)
     print(f'{len(stream):,} compressed bytes')
 
 

@@ -10,15 +10,17 @@ To play offline, [download the standalone simulator](https://github.com/anaypand
 
 ## Explore
 
-Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from eleven destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, dusk, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
+Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from twelve destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, dusk, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
+
+[Visit the greenhouse](https://anaypandit.github.io/asmsa-simulator/#visit/greenhouse) at its 2025 location just beyond the Student Center parking lot. Follow the gravel drive uphill to the [clearing](https://anaypandit.github.io/asmsa-simulator/#pin/-335/-11) or choose **Fit campus** on the map to see its full extent. The [New Charter Field concept](https://anaypandit.github.io/asmsa-simulator/#changes/field) shows how the school planned to use this ground.
 
 In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and tap a roof or a patch of open ground. **Walk here** brings you to the selected place. **Campus changes** shows five areas with dated sources, including the wellness project and the former hospital. At the [proposed Wellness Center](https://anaypandit.github.io/asmsa-simulator/#changes/wellness), switch between **3D plan**, **Outline** and **2025 site** to see how the design fits the hillside. Drag or zoom to inspect the sloped entrance roof. Open [Little Pine parking](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) to see the proposed 33 spaces. Choose **Full plan** to follow the sidewalks to Pine Street.
 
-[![Interactive aerial view from the residence court down to Whittington Avenue](docs/aerial.jpg)](https://anaypandit.github.io/asmsa-simulator/#aerial)
+[![Interactive aerial view uphill from Whittington Avenue toward the residential campus](docs/aerial.jpg)](https://anaypandit.github.io/asmsa-simulator/#aerial)
 
 ### Compare the model with the survey
 
-Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or press **L** in aerial view. Drag the divider across the same scene to compare the model on the left with the March 2025 USGS laser scan on the right. Orbit, pan and zoom to inspect a building from different angles. Try the [Student Center](https://anaypandit.github.io/asmsa-simulator/#scan/student-center) or [CIC](https://anaypandit.github.io/asmsa-simulator/#scan/cic). Cool colors mark lower ground, warm colors mark higher elevations and dark gaps indicate missing coverage.
+Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or press **L** in aerial view. Drag the divider across the same scene to compare the model on the left with the March 2025 USGS laser scan on the right. Orbit, pan and zoom to inspect a building from different angles. Try the [Student Center](https://anaypandit.github.io/asmsa-simulator/#scan/student-center), [CIC](https://anaypandit.github.io/asmsa-simulator/#scan/cic) or [greenhouse](https://anaypandit.github.io/asmsa-simulator/#scan/greenhouse). Cool colors mark lower ground, warm colors mark higher elevations and dark gaps indicate missing coverage.
 
 [![Drag the divider across the modeled campus and the measured point cloud](docs/scan.jpg)](https://anaypandit.github.io/asmsa-simulator/#scan)
 
@@ -113,15 +115,16 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 132 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
 - `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
+- `src/upland.js`, `glasshouse.js`, `meadow.js` and `understory.js` model the greenhouse, gravel road and hillside in the 2025 walking layer.
 - `src/parking.js`, `shops.js`, `cedar-lots.js`, `alumni.js` and `pine-terrace.js` describe the parking areas and changes in level. `retaining.js` defines the grade on each side of a wall. `vehicles.js` fits five original vehicle models to their parking spaces.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion. `stride.js` sets the pace from actual travel and solves the hip, knee and ankle positions against the walking surface. `player-shadow.js` projects the moving silhouette onto steps, pavement and walls without redrawing the campus shadow map.
-- `src/maps.js`, `overhead.js`, `places.js`, `atlas.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `changes.js` and `design.js` keep construction notes and the proposed exterior in a separate layer. `main.js`, `index.html` and `style.css` handle controls and menus. `options.js` and `settings.js` manage preferences, `mouse.js` handles optional mouse capture, and `taps.js` and `trail.js` connect walking gestures with the destination marker.
+- `src/maps.js`, `overhead.js`, `places.js`, `atlas.js`, `pin-layout.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `changes.js` and `design.js` keep construction notes and the proposed exterior in a separate layer. `main.js`, `index.html` and `style.css` handle controls and menus. `options.js` and `settings.js` manage preferences, `mouse.js` handles optional mouse capture, and `taps.js` and `trail.js` connect walking gestures with the destination marker.
 - `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). The regular build does not need Python.
 

@@ -17,6 +17,11 @@ function areaAt(x, z) {
   if (x > 142.35 + 0.115 * z) return streets[2]
   if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9].name
   if (Math.hypot(x - home.x, z - home.z) < 8) return 'Courtyard'
+  if (x < -220) {
+    if (x < -253 && (z < 34 || x < -282)) return 'Hilltop clearing · 2025'
+    if (z < 21 || x < -250) return 'Gravel road · 2025'
+    return 'Greenhouse · 2025'
+  }
   if (x <= -99 && z >= -22 && z <= 26.5) return 'Upper parking lot'
   const q = closest(x, z),
     d = distance(x, z, q)
@@ -46,6 +51,13 @@ export function pinView(x, z) {
   if (x > 138.66 && x < 144.4 && z > 41.83 && z < 51.39)
     return { area: 'Academic Building · east lawn', tx: 128.22, tz: 48.41, pitch: -0.12, framed: true }
   const area = areaAt(x, z)
+  if (x < -220) {
+    const high = x < -253 && (z < 34 || x < -282)
+    const facingWest = x > -258 && z < 20
+    const tx = high ? (x < -300 ? -287 : -324) : facingWest ? -248 : -240.91
+    const tz = high ? (x < -300 ? -4 : 5) : facingWest ? 28 : 44.24
+    return { area, tx, tz, pitch: high ? 0.045 : 0.057, framed: true }
+  }
   if (area === 'Upper parking lot') {
     // Beside the two sheds look across the apron. At the head of the
     // lot the downhill view opens toward the two residence wings.
