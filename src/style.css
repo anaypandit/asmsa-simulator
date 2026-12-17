@@ -2051,6 +2051,7 @@ body[data-mode='aerial'] #notice {
   margin-top: 7px;
 }
 #airStory a {
+  white-space: nowrap;
   color: #ffe4a2;
   font-weight: 600;
 }
@@ -3224,5 +3225,51 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
   }
   #rulerActions #rulerExample i {
     display: none;
+  }
+}
+
+#planMode {
+  display: flex;
+  position: fixed;
+  top: calc(var(--edge) + 56px);
+  left: var(--edge);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 28px;
+  z-index: 2;
+}
+#planMode button {
+  transition-property: transform;
+  min-height: 34px;
+  font-size: 13px;
+  padding: 0 13px;
+}
+#air #planMode button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #ffca67;
+  text-shadow: none;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #planMode {
+    top: calc(var(--edge) + 47px);
+    padding: 3px;
+  }
+  #planMode button {
+    min-height: 34px;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+}
+@media (min-width: 521px) and (max-height: 500px) {
+  #planMode {
+    top: 76px;
+    flex-direction: column;
+    border-radius: 18px;
+    left: 10px;
+  }
+  #planMode button {
+    min-height: 32px;
+    font-size: 12px;
+    padding: 0 7px;
   }
 }

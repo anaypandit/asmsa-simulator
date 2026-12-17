@@ -30,6 +30,18 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     show = true,
     fit = true
   const slider = $('divider')
+  let drawing = true
+  const layers = $('planMode')
+  const versions = ['planDesign', 'planShape', 'planBase'].map($)
+  versions.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        show = i !== 2
+        drawing = i === 0
+        update()
+        redraw()
+      }),
+  )
   let savedMarkers = true
   function split(at) {
     state.split = clamp(Math.round(at), 0, 100)
@@ -125,8 +137,16 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     const comparing = !!state.compare && !measuring
     slider.hidden = $('scanKey').hidden = !comparing
     $('compare').setAttribute('aria-pressed', comparing)
-    $('airCard').hidden = $('labels').hidden = measuring
+    $('airCard').hidden = measuring
+    $('labels').hidden = measuring || !!site?.preview
     const project = !!site?.project
+    const proposed = !!site?.preview
+    const model = proposed && show && drawing
+    state.planLevel = model ? site.y : null
+    layers.hidden = !proposed
+    if (proposed) {
+      versions.forEach((b, i) => b.setAttribute('aria-pressed', i === (!show ? 2 : model ? 0 : 1)))
+    }
     const placed = site?.id === -1
     extra.hidden = !placed
     $('land').querySelector('span').textContent = site
@@ -161,22 +181,34 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     if (project) {
       $('airCategory').textContent =
         site.status + ' · ' + (projects.indexOf(site) + 1) + ' / ' + projects.length
-      story.querySelector('b').textContent = site.kind + '.'
+      story.querySelector('b').textContent = model
+        ? 'Approximate design.'
+        : proposed && !show
+          ? 'Before construction.'
+          : site.kind + '.'
       story.querySelector('span').textContent = site.text
       area.classList.toggle('roofs', !!site.roof)
       $('airPlan').hidden = !site.plan
-      if (site.plan) $('airPlan').querySelector('a').href = site.plan
+      if (site.plan) {
+        const link = $('airPlan').querySelector('a')
+        link.href = model ? site.preview : site.plan
+        link.textContent = model ? 'Elevations (PDF)' : 'Site plan (PDF)'
+      }
       const link = story.querySelector('a')
       link.textContent = site.credit
       link.href = site.source
       $('land').querySelector('span').textContent = 'Landmarks'
     }
     markers.hidden = measuring || project || !show
-    area.toggleAttribute('hidden', !project || !show)
+    area.toggleAttribute('hidden', !project || !show || model)
     $('labels').setAttribute('aria-label', project ? site.kind : 'Landmark markers')
     $('labels').setAttribute('aria-pressed', show)
   }
   function choose(s, instant = false) {
+    if ((site?.preview || s?.preview) && site !== s) {
+      show = true
+      drawing = true
+    }
     site = s
     if (site && !site.project) select(site)
     if (!site?.project) previousLandmark = site
@@ -199,7 +231,10 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     $('leaveAir').querySelector('span').textContent = back === 'play' ? 'Back to walk' : 'Back'
     if (state.measuring) measure(false)
     if (state.compare) compare(false)
-    if (s?.project) show = true
+    if (s?.project) {
+      show = true
+      drawing = true
+    }
     choose(s, true)
     if (scan) compare(true)
     if (measuring) {
@@ -299,7 +334,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     const dir = Math.atan2(north[0], north[1])
     $('needle').style.transform = 'rotate(' + (camera.yaw - dir) + 'rad)'
     if (state.measuring) return ruler.draw(camera)
-    if (!show) return
+    if (!show || state.planLevel != null) return
     const w = innerWidth,
       h = innerHeight
     if (site?.project) {

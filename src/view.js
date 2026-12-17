@@ -12,6 +12,7 @@ import { garden } from './garden.js'
 import { clouds, meadow } from './atmosphere.js'
 import { createWalkers } from './walkers.js'
 import { avatar } from './avatar.js'
+import { createDesign } from './design.js'
 import { playerShadow } from './player-shadow.js'
 
 export const tours = [
@@ -202,7 +203,7 @@ export function createView(canvas, opts, prepare = null) {
     player.root.visible = false
     return prepare({ renderer, scene, sun, sky })
   }
-  let compare
+  let compare, design
   let zoom = 6,
     frames = 0,
     cost = 0,
@@ -362,6 +363,10 @@ export function createView(canvas, opts, prepare = null) {
     }
     actorLight?.update(pose, skyMat.uniforms.dir.value, skyMat.uniforms.solar.value)
     renderer.render(scene, camera)
+    if (air && state.planLevel != null && !state.compare && !state.measuring) {
+      design ??= createDesign(state.planLevel)
+      design(renderer, camera)
+    }
     if (air && !state.measuring && state.compare && document.readyState !== 'loading') {
       compare ??= createComparison()
       compare(renderer, camera, state.split)

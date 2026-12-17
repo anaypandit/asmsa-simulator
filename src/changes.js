@@ -15,6 +15,7 @@ export const projects = [
   {
     code: 'wellness',
     name: 'Wellness Center',
+    preview: plan.replace('#page=11', '#page=34'),
     plan,
     floor: 721.75,
     outline: [
@@ -43,12 +44,12 @@ export const projects = [
     credit: 'ASMSA',
     x: -233.34,
     z: 13.87,
-    yaw: -1.68,
-    pitch: 0.91,
-    d: 107,
+    yaw: -1.42,
+    pitch: 0.54,
+    d: 52,
     w: 16,
     r: 25,
-    text: 'ASMSA broke ground on Dec. 10, 2026. The school expects the 7,200 sq ft center to be complete in mid-2028.',
+    text: 'ASMSA broke ground on Dec. 10, 2026 and expects to finish in mid-2028.',
   },
   {
     code: 'field',
@@ -155,6 +156,15 @@ export function projectNotes(container) {
       drawing.href = p.plan
       drawing.textContent = 'Site plan (PDF)'
       line.append(' · ', drawing)
+    }
+    if (p.preview) {
+      const drawing = source.cloneNode()
+      drawing.href = p.preview
+      drawing.textContent = 'Elevations (PDF)'
+      line.append(
+        ' The proposed building has two low wings and a raised entry with a sloping metal roof. ',
+        drawing,
+      )
     }
     container.append(line)
   }

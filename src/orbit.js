@@ -57,23 +57,32 @@ export function framing(s, aspect, h = 800) {
   }
   if (s.project) {
     const w = aspect * h
-    const foot = w <= 520 ? 218 : h <= 500 ? 119 : 188
+    const foot = w <= 520 ? 218 : h <= 500 ? (s.preview ? 135 : 119) : s.preview ? 224 : 188
     const header = w <= 760 || h <= 500 ? 64 : 91
-    const available = Math.max(110, h - foot - header)
+    const top = header + (s.preview && w < 850 && h > 500 ? 45 : 0)
+    const available = Math.max(110, h - foot - top)
     const factor = 2 * Math.tan(((aspect < 1 ? 60 : 51) * PI) / 360)
     const radius = Math.max(s.w, s.r)
     const d = Math.min(
       540,
-      Math.max(s.d, radius * (h / (factor * Math.min(w * 0.295, available * 0.44)) + Math.cos(s.pitch))),
+      Math.max(
+        s.d,
+        s.preview
+          ? Math.max(
+              (22 * h) / (factor * Math.max(80, w * 0.5 - 61)),
+              (13.6 * h) / (factor * available * 0.448),
+            ) + 8
+          : radius * (h / (factor * Math.min(w * 0.295, available * 0.44)) + Math.cos(s.pitch)),
+      ),
     )
     // Shift along the image's vertical axis. The area of interest stays
     // centered between the navigation bar and the source caption.
-    const shift = (((foot - header) * 0.5) / h) * d * factor
+    const shift = (((foot - top) * 0.5) / h) * d * factor
     const flat = shift * Math.sin(s.pitch)
     return {
       x: s.x - flat * Math.sin(s.yaw),
       z: s.z - flat * Math.cos(s.yaw),
-      y: s.y - shift * Math.cos(s.pitch),
+      y: s.y + (s.preview ? 0.84 : 0) - shift * Math.cos(s.pitch),
       yaw: s.yaw,
       pitch: s.pitch,
       d,

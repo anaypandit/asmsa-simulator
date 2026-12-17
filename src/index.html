@@ -115,6 +115,11 @@
  <button id="updates" class="glass" aria-label="Campus changes" title="Campus changes" aria-pressed="false"><i data-icon="history"></i><span>Campus changes</span></button>
  <button id="compare" class="glass" title="Compare with USGS lidar (L)" aria-label="Compare with 2025 lidar" aria-pressed="false"><i data-icon="scan"></i><span>Compare lidar</span></button>
  <button id="measure" class="glass" title="Measure lidar (R)" aria-label="Measure lidar" aria-pressed="false"><i data-icon="ruler"></i><span>Measure</span></button></div>
+ <div id="planMode" role="group" class="glass" aria-label="Wellness Center layers" hidden>
+  <button id="planDesign" aria-pressed="true">3D plan</button>
+  <button id="planShape" aria-pressed="false">Outline</button>
+  <button id="planBase" aria-pressed="false">2025 site</button>
+ </div>
  <div id="rulerLayer" aria-hidden="true" hidden>
    <svg><path/><path/><path/></svg>
    <div class="reticle"></div>
@@ -204,11 +209,11 @@
  </details>
  <details id="rangeNotes" hidden><summary>Shared lidar measurement</summary><p id="rangeText"></p></details>
  <details><summary>Campus changes · December 2026</summary>
- <p>Choose <b>Campus changes</b> in aerial view to see estimated plan outlines, approximate areas and the former hospital roofs. The model preserves the earlier surveyed landscape at these sites.</p><div id="projectNotes"></div></details>
+ <p>Choose <b>Campus changes</b> in aerial view to see the proposed Wellness Center, site outlines, approximate areas and former hospital roofs. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p><div id="projectNotes"></div></details>
  <details><summary>About &amp; sources</summary>
  <p>Explore an unofficial exterior model of the Arkansas School for Mathematics, Sciences, and the Arts. The lighting, characters and sounds are simulated. For a real visit, use <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA’s directions</a>.</p>
  <p>Ground heights and roof shapes come from <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Elevation/FeatureServer/7" target="_blank" rel="noopener">USGS 3DEP lidar</a> captured in March 2025. The landscape uses modified <a href="https://gis.arkansas.gov/arcgis/rest/services/ImageServices/DEM_HALF_METER_2026/ImageServer" target="_blank" rel="noopener">Arkansas GIS Office elevations</a> and land cover derived from USDA NAIP imagery, July 2025. Paths, stairs, facades, trees and surroundings are approximate.</p>
- <p>The former hospital and its bridge are shown as historical scenery. In <b>Campus changes</b> you can see where construction is planned or underway. The earlier terrain remains visible at those sites.</p>
+ <p>The former hospital and its bridge are shown as historical scenery. In <b>Campus changes</b> you can see where construction is planned or underway. The proposed Wellness Center appears only in this view. Select <b>2025 site</b> to see the earlier terrain.</p>
  <p>The <b>Hot Springs time</b> setting estimates sunlight using local time and the season. The tower clock follows Central Time in every lighting mode.</p>
  <p><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SURVEY.md" target="_blank" rel="noopener">Measurements and accuracy</a> · <a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SOURCES.md" target="_blank" rel="noopener">Sources and credits</a> · <a href="https://github.com/anaypandit/asmsa-simulator" target="_blank" rel="noopener">GitHub</a></p>
  <p>Original artwork and procedural models. Built with Three.js and fflate. <a id="credits" href="#license" aria-controls="license" aria-expanded="false">View licenses</a></p>
