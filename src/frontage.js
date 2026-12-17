@@ -109,6 +109,7 @@ export const posts = [
   [-3.742, 193.275],
   [2.2, 193.34],
 ]
+export const cornerPier = [39.17, 39.193, 193.327]
 export const edgeWalls = [
   ...[-3.94, 2.739].map((v) =>
     volume(legacyAxis, 'column', 7.86, 9.32, v - 0.59, v + 0.59, 195.51, 202.56),
@@ -129,7 +130,8 @@ export const edgeWalls = [
     ),
   ),
   volume(legacyAxis, 'retaining', 39.24, 39.49, -38.66, entranceV - halfFlight, 190.81, 192.81),
-  volume(legacyAxis, 'retaining', 39.24, 39.49, entranceV + halfFlight, 27.86, 190.81, 192.81),
+  volume(legacyAxis, 'retaining', 39.24, 39.49, entranceV + halfFlight, cornerPier[1], 190.81, 192.81),
+  volume(legacyAxis, 'retaining', 38.754, 39.586, 38.733, 39.653, 190.79, cornerPier[2]),
   ...plantings.map(([a, b, c, d]) =>
     volume(legacyAxis, 'hedge', a - 0.61, c + 0.61, b - 0.61, d + 0.61, 191.81, 195.31),
   ),

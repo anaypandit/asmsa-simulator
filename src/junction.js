@@ -102,7 +102,7 @@ export const streetParking = [
   [133.329, -63.246, 0.058],
   [133.636, -57.04, 0.089],
   [134.391, -50.413, 0.113],
-  [135.921, -37.98, 0.136],
+  [135.208, -43.26, 0.136],
   [137.632, -25.669, 0.114],
   [138.477, -19.347, 0.12],
   [153.21, -74.388, 1.99],
@@ -127,10 +127,16 @@ export const turnArrow = [
   [141.982, -73.053],
   [141.741, -71.537],
 ]
+// Both landings are present in the March returns. A more recent
+// (August 2026) street view shows a ladder crossing between them.
+// Approximate the paint within that measured gap.
+export const pineLadder = [138.208, 8.891, 0.147, 11.478, 2.354, 10, 0.251, 10.136, 0.254]
 export const crossover = [144.84, -83.454, 1.6022, 23.084, 2.017, 19, 0.586]
 
 // Sparse vertical clusters resolve the posts. The shapes of the fixtures,
 // service fittings and sign panels are visual approximations.
+export const pinePole = [140.262, 14.34, 11.873]
+export const pineHydrant = [140.918, 18.714]
 export const cornerLights = [
   [131.956, -84.623, 8.782, 3.26, -0.011],
   [158.226, -86.24, 9.226, 3.344, 2.642],

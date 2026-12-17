@@ -1,4 +1,4 @@
-import { streetParking, cornerLights, signPosts } from './junction.js'
+import { streetParking, cornerLights, signPosts, pinePole, pineHydrant } from './junction.js'
 import { parkedCar } from './vehicles.js'
 import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
 import { alumniBarriers } from './alumni.js'
@@ -12,7 +12,7 @@ import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
 import { gardenBlocks } from './garden-walls.js'
 import { stairBlocks } from './terraces.js'
-import { edgeWalls, besideReturns } from './frontage.js'
+import { edgeWalls, besideReturns, formerWalks } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
@@ -144,7 +144,15 @@ export const sites = [
     0,
     'About seven metres above the main lawn, two residence wings frame a grass court and the glazed lounge. Behind the court, ASMSA broke ground on the wellness project in December 2026.',
   ],
+  [
+    'Former St. Joseph’s Hospital',
+    'Whittington Avenue · legacy',
+    ...formerWalks[1][0],
+    ...world(legacyAxis, 1.46, -0.652),
+    'The 1927 hospital later housed ASMSA. Look up the stone steps toward the canopy and the crosses high on the parapet. The city took ownership in 2025 and plans to demolish the complex.',
+  ],
 ].map(([name, area, x, z, tx, tz, info], id) => ({
+  legacy: [6, 7, 10].includes(id),
   id,
   name,
   area,
@@ -153,8 +161,8 @@ export const sites = [
   tx,
   tz,
   info,
-  zoom: id === 6 || id === 7 ? 9.9 : id === 8 ? 4.16 : 6,
-  pitch: [-0.125, 0.038, 0.028, 0.026, -0.106, 0.034, -0.197, -0.179, 0.248, 0.06][id],
+  zoom: id === 10 ? 7.26 : [6, 7].includes(id) ? 9.9 : id === 8 ? 4.16 : 6,
+  pitch: [-0.125, 0.038, 0.028, 0.026, -0.106, 0.034, -0.197, -0.179, 0.248, 0.06, -0.203][id],
   yaw: Math.atan2(tx - x, tz - z),
 }))
 export const home = { x: 33.38, z: 0, yaw: -PI / 2 }
@@ -287,7 +295,7 @@ export const bins = [
 export const curbCars = streetParking.map(([x, z, a]) => parkedCar(x, z, a))
 export const props = [
   ...curbCars,
-  ...[...cornerLights, ...signPosts].map(([x, z, h]) => ({
+  ...[...cornerLights, ...signPosts, pinePole].map(([x, z, h]) => ({
     x,
     z,
     h,
@@ -297,6 +305,16 @@ export const props = [
     y: ground(x, z),
     kind: 'post',
   })),
+  {
+    x: pineHydrant[0],
+    z: pineHydrant[1],
+    y: ground(...pineHydrant),
+    a: 0.116,
+    kind: 'hydrant',
+    w: 0.34,
+    d: 0.34,
+    h: 0.96,
+  },
   ...rockBarrier,
   ...cedarBarriers,
   ...alumniBarriers,

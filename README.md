@@ -10,7 +10,7 @@ To play offline, [download the standalone simulator](https://github.com/anaypand
 
 ## Explore
 
-Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from ten destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, dusk, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
+Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from eleven destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, dusk, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
 
 In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and tap a roof or a patch of open ground. **Walk here** brings you to the selected place. **Campus changes** shows five areas with dated sources, including the wellness project and the former hospital. The highlights indicate approximate locations.
 
@@ -59,6 +59,8 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 
 On the [campus map](https://anaypandit.github.io/asmsa-simulator/#map), choose a landmark or drop a pin on open ground. **Show route** draws a gold trail and gives an approximate walking distance. **Auto-walk** follows the trail. Drag to look around or walk manually to take control. **Teleport** jumps directly to the destination. **Copy link** gives you a URL to that spot. Try the [garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden), [upper court](https://anaypandit.github.io/asmsa-simulator/#visit/residence-court) or [CIC](https://anaypandit.github.io/asmsa-simulator/#visit/cic).
 
+To see the historic entrance, open the [Whittington sidewalk opposite the steps](https://anaypandit.github.io/asmsa-simulator/#visit/hospital-steps) or the [former hospital in aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial/hospital-steps). The route from the CIC uses the ladder crossing seen in [August 2026](https://www.google.com/maps/@?api=1&map_action=pano&pano=doPEUAgYZRdJt3RnCBluZw&viewpoint=34.5180741,-93.0572333&heading=264&pitch=-10&fov=82). The game can take shortcuts across lawns and on steps. Use the school's [visitor directions](https://www.asmsa.org/campus-map-and-directions/) to plan a real trip.
+
 For a close look at the hillside, start at the [landing behind the Academic Building](https://anaypandit.github.io/asmsa-simulator/#pin/100.23/38.35). Find the five steps down to Pine Street and look up at the enclosed connector. Walk uphill toward the Pine Wing. The two levels of the drive beside Administration are separated by a steep bank.
 
 **Take tour** walks to six stops in sequence. The tour pauses at each for a short description. Choose **Next stop** to continue, or close the tour to explore freely. The menus pause movement.
@@ -96,7 +98,7 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 110 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 132 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 

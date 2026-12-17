@@ -582,6 +582,11 @@ a {
   font-size: 13px;
   box-shadow: 0 2px 6px #0817274d;
 }
+#pins button.legacy:not([aria-pressed='true']),
+#locations button.legacy:not([aria-pressed='true']) span {
+  background: #565955;
+  color: white;
+}
 #pins button[aria-pressed='true'],
 #locations button[aria-pressed='true'] span {
   background: #ffbe4d;

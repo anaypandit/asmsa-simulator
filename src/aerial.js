@@ -106,7 +106,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     const el = document.createElement('button')
     el.className = 'airPin'
     el.textContent = s.id + 1
-    if (s.id === 6 || s.id === 7) el.classList.add('legacy')
+    if (s.legacy) el.classList.add('legacy')
     const name = document.createElement('span')
     name.textContent = s.name
     el.append(name)
@@ -136,7 +136,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
         : 'Start walk'
     $('airTitle').textContent = site?.name ?? 'ASMSA campus'
     const elevation = site ? ' · ~' + Math.round(surface(site.x, site.z) + datum) + ' m elevation' : ''
-    const legacy = [6, 7].includes(site?.id)
+    const legacy = site?.legacy
     $('airCategory').textContent = site
       ? (placed
           ? 'Custom point'

@@ -120,6 +120,10 @@ export const blocks = {
   service: volume(legacyAxis, 'old', -36.82, -24.85, -7.82, 6.63, 197.31, 213.73),
   entry: volume(legacyAxis, 'old', 6.01, 8.71, -4.434, 3.228, 195.06, 200.53),
 }
+// The three historic façades have distinct viewpoints. Classify by volume,
+// so one long wing never changes ownership partway down its roof.
+for (const [name, b] of Object.entries(blocks))
+  if (b.kind === 'old') b.landmark = name.startsWith('pine') ? 6 : name.startsWith('cedar') ? 7 : 10
 // The glazed west ends are recessed. The large brick blades project
 // through the glazing, between two separate paved approaches.
 export const endPiers = [-1, 1].map((side) => {
@@ -178,8 +182,8 @@ export const projections = [
   cover(5, cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
   cover(0, origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
   cover(1, cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
-  cover(7, legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
-  cover(7, legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.676, 199.02),
+  cover(10, legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
+  cover(10, legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.676, 199.02),
 ]
 export function segmentBox([x, z], [a, b], width, height, y = undefined) {
   return {

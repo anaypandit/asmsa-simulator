@@ -5,9 +5,12 @@ import { buildings, inside, local, projections } from './layout.js'
 
 // Landmark heights in the same local frame as the roof geometry. Keep the
 // marker slightly above the modeled feature to avoid obscuring its outline.
-const tops = [22.91, 15.56, 14.03, 15.72, 13.08, 1.31, 15.1, 12.84, 3.46, 11.61]
-const sizes = [81, 66, 69, 56, 86, 73, 88, 85, 38, 71]
+const tops = [22.91, 15.56, 14.03, 15.72, 13.08, 1.31, 15.1, 12.84, 3.46, 11.61, 19.14]
+const sizes = [81, 66, 69, 56, 86, 73, 88, 85, 38, 71, 112]
 const boxes = [...buildings, ...projections, ...contextRoofs]
+// An overhead click should choose the same roof as a downward ray.
+// The projecting Pine connector overlaps the low annex behind the hospital.
+const overhead = [...boxes].sort((a, b) => b.y + b.h - (a.y + a.h))
 const nearField = {
   center: 0,
   tower: 0,
@@ -24,15 +27,12 @@ const nearField = {
   cic: 5,
   bridge: 6,
 }
-function siteOf(b, z) {
+function siteOf(b) {
   if (!b || b.kind === 'context') return null
-  return sites[b.landmark ?? nearField[b.kind] ?? (z < -22 ? 7 : 6)]
+  return sites[b.landmark ?? nearField[b.kind]]
 }
 export function siteAt(x, z) {
-  return siteOf(
-    boxes.find((b) => inside(b, x, z)),
-    z,
-  )
+  return siteOf(overhead.find((b) => inside(b, x, z)))
 }
 export function anchor(s) {
   return { x: s.tx ?? s.x, z: s.tz ?? s.z, y: tops[s.id] ?? surface(s.x, s.z) + 0.3 }
@@ -40,10 +40,21 @@ export function anchor(s) {
 export function framing(s, aspect, h = 800) {
   // The campus spans a diagonal hillside. An oblique azimuth keeps both
   // courtyards, Whittington and the connector in the same introductory view.
-  if (!s)
-    return aspect < 1
-      ? { x: 63, z: 32, y: 6, yaw: -2.32, pitch: 0.806, d: Math.min(584, Math.max(253, 128 / aspect)) }
-      : { x: 34, y: 6, z: 20, pitch: 0.797, d: Math.max(185, 281 / aspect), yaw: -3.96 }
+  if (!s) {
+    if (aspect < 1) {
+      // Leave room beside the Whittington façade for the zoom rail.
+      const shift = clamp((0.692 - aspect) / 0.19, 0, 1)
+      return {
+        x: 63 + 10 * shift,
+        z: 32 - 11 * shift,
+        y: 6,
+        yaw: -2.32,
+        pitch: 0.806,
+        d: Math.min(584, Math.max(253, 136 / aspect)),
+      }
+    }
+    return { x: 34, y: 6, z: 20, pitch: 0.797, d: Math.max(185, 281 / aspect), yaw: -3.96 }
+  }
   if (s.project) {
     const w = aspect * h
     const foot = w <= 520 ? 218 : h <= 500 ? 119 : 188
@@ -218,8 +229,7 @@ export function pick(l, x, y) {
     return sample(hi)
   }
   if (block) {
-    const pos = sample(length + 0.002)
-    const site = siteOf(block, pos.z)
+    const site = siteOf(block)
     return site ? { site } : null
   }
   return null

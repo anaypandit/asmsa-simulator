@@ -1,4 +1,4 @@
-import { steps, entranceV, halfFlight, returns, stoneWalls, posts } from './frontage.js'
+import { steps, cornerPier, entranceV, halfFlight, returns, stoneWalls, posts } from './frontage.js'
 import { legacyAxis } from './layout.js'
 import { frame } from './construction.js'
 import { random, PI } from './campus.js'
@@ -229,15 +229,18 @@ export function stairways(art) {
       last = p
     }
   }
-  // Street wall and capped stone piers. A short run of ironwork flanks
-  // the steps. Beyond the lawn, the extent of the metalwork is uncertain.
+  // Street wall and capped stone piers. The connection to Pine is
+  // visible in 2026. The extent towards Cedar remains uncertain.
+  const [uCorner, vCorner, yCorner] = cornerPier
+  F.part(uCorner, vCorner, yCorner - 1.423, 0.832, 0.92, 2.48, '#a99883', art.fieldstone)
+  F.part(uCorner, vCorner, yCorner - 0.104, 1.028, 1.052, 0.203, '#c7bba6')
   for (const [v, y] of posts) {
     F.box(38.851, 39.698, v - 0.401, v + 0.401, 190.58, y - 0.19, '#b8a69a', art.fieldstone)
     F.part(39.275, v, y - 0.193, 0.902, 0.893, 0.107, '#a49785')
     F.part(39.275, v, y - 0.102, 0.956, 0.943, 0.111, '#d8d0bb')
     F.part(39.275, v, y - 0.027, 0.831, 0.82, 0.054, '#cac3b1')
     const dir = Math.sign(v)
-    const end = dir === 1 ? 27.86 : -38.66
+    const end = dir === 1 ? vCorner : -38.66
     const n = Math.ceil(Math.abs(end - v) / 1.92)
     const high = (x) =>
       dir < 0
@@ -270,7 +273,7 @@ export function stairways(art) {
         '#bcb6ac',
       )
       F.bar([39.536, a, h0 - 0.041], [39.536, b, h1 - 0.041], 0.085, '#bcb6ac')
-      if (j >= 3) continue
+      if (dir < 0 && j >= 3) continue
       for (const rise of [0.138, 0.788, 0.91])
         F.bar([39.331, a, h0 + rise], [39.331, b, h1 + rise], 0.036, iron)
       F.part(39.331, b, h1 + 0.49, 0.069, 0.069, 1.006, iron)

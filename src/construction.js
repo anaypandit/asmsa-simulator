@@ -226,3 +226,20 @@ export function roofs(art) {
   }
   art.flush()
 }
+
+export function hydrant(art, { part, grade, bar }, u, v) {
+  const base = grade(u, v)
+  for (const [y, d, h, col] of [
+    [0.37, 0.234, 0.79],
+    [0.104, 0.31, 0.047],
+    [0.692, 0.274, 0.053, '#a6a29a'],
+    [0.795, 0.225, 0.092],
+    [0.886, 0.088, 0.09, '#888177'],
+  ])
+    part(u, v, base + y, d, d, h, col ?? '#b02922', art.simple, 0, 'cyl')
+  part(u, v, base + 0.81, 0.261, 0.261, 0.126, '#c74735', art.simple, 0, 'crown')
+  const y = base + 0.461
+  bar([u, v - 0.222, y], [u, v + 0.227, y], 0.148, '#ac3021', 'cyl')
+  bar([u - 0.012, v, y], [u + 0.204, v, y], 0.162, '#a92921', 'cyl')
+  for (const s of [-1, 1]) bar([u, v + s * 0.193, y], [u, v + s * 0.242, y], 0.177, '#98979a', 'cyl')
+}

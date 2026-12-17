@@ -1,4 +1,4 @@
-import { projections, world } from '../src/layout.js'
+import { blocks, projections, world } from '../src/layout.js'
 import { contextFootprints, contextRoofs } from '../src/neighbors.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,7 +15,7 @@ import {
   ringCount,
 } from '../src/elevation.js'
 
-test('Aerial overview frames all ten landmark pins on short and tall screens', () => {
+test('Aerial overview frames all landmark pins on short and tall screens', () => {
   for (const aspect of [0.38, 0.46, 0.55, 0.83, 0.97, 1, 1.28, 1.6, 1.92, 2.16, 2.55, 3]) {
     const l = lens(framing(null, aspect), aspect)
     for (const s of sites) {
@@ -51,7 +51,7 @@ test('Aerial picks select the building or the same position on open ground', () 
 test('Selecting an entrance canopy or projecting bay on either map goes to its own landmark', () => {
   const overhead = (x, z) =>
     pick({ x, z, y: 90, f: [0, -1, 0], u: [0, 0, 1], r: [1, 0, 0], aspect: 1, tan: 0.5 }, 0.5, 0.5)
-  const owners = [1, 1, 2, 2, 2, 3, 3, 6, 6, 4, 5, 5, 0, 1, 7, 7]
+  const owners = [1, 1, 2, 2, 2, 3, 3, 6, 6, 4, 5, 5, 0, 1, 10, 10]
   assert.equal(projections.length, owners.length)
   projections.forEach(({ x, z, kind }, i) => {
     assert.equal(siteAt(x, z)?.id, owners[i], kind)
@@ -133,4 +133,25 @@ test('Change annotations stay above the caption and cannot be confused with dest
       }
     }
   }
+})
+
+test('The former hospital roof selects the exterior steps at both ends and through the middle', () => {
+  for (const [name, b] of Object.entries(blocks)) {
+    if (b.kind !== 'old') continue
+    const expected = name.startsWith('cedar') ? 7 : name.startsWith('pine') ? 6 : 10
+    for (const t of [-0.41, 0, 0.41]) {
+      const [x, z] = world(b, 0, t * b.d)
+      const s = siteAt(x, z)
+      const fromAbove = pick(
+        { x, z, y: 90, f: [0, -1, 0], u: [0, 0, 1], r: [1, 0, 0], aspect: 1, tan: 0.5 },
+        0.5,
+        0.5,
+      )
+      assert.equal(s, fromAbove.site, name)
+      const behindConnector = name === 'hospitalLow' && inside(blocks.pineLink, x, z)
+      assert.equal(s?.id, behindConnector ? 6 : expected, name)
+      assert.ok(s.legacy)
+    }
+  }
+  assert.equal(sites.filter((s) => s.legacy).length, 3)
 })

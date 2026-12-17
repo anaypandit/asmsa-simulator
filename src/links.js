@@ -14,6 +14,7 @@ export const destinations = [
   'cedar-wing',
   'pollinator-garden',
   'residence-court',
+  'hospital-steps',
 ]
 const live = 'https://anaypandit.github.io/asmsa-simulator/'
 

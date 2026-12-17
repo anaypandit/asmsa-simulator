@@ -471,6 +471,29 @@ export function paving(g, diagram = false) {
     )
   }
   area(g, gutter, asphalt)
+  // Fill the short concrete returns outside the painted crossings.
+  area(
+    g,
+    [
+      [138.661, 14.82],
+      [140.758, 14.063],
+      [141.336, 14.219],
+      [141.709, 16.141],
+      [139.512, 16.856],
+    ],
+    stone,
+  )
+  area(
+    g,
+    [
+      [136.15, 3.703],
+      [135.998, 2.082],
+      [138.43, 1.973],
+      [138.733, 3.551],
+      [137.273, 4.244],
+    ],
+    stone,
+  )
   area(g, lotApron, stone)
   for (const lawn of [bankGrass, verge, ...boulevardGrass]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
   if (!diagram) {
@@ -491,7 +514,7 @@ export function paving(g, diagram = false) {
       }
       if (i === 2 || i === 0) {
         const stripe =
-          i === 2 ? [...turnLine, ...line.slice(7)] : line.slice(0, -1).concat([[139.65, 8.69]])
+          i === 2 ? [...turnLine, ...line.slice(7)] : line.slice(0, -1).concat([[135.783, 9.98]])
         stroke(g, stripe, '#dbb759', 0.34)
         stroke(g, stripe, '#676565', 0.128)
       }
@@ -550,11 +573,20 @@ export function paving(g, diagram = false) {
     plot(g, 131.875, -83.348, 1.603, 1.92, 0.722, '#e5b548')
     plot(g, 157.298, -83.99, 1.603, 1.926, 0.699, '#e5b548')
   }
-  for (const [x, z, a, span, width, count, bar, paintSpan] of crossings) {
+  // The Pine stop line and yellow warning surface at the Whittington corner.
+  if (!diagram) {
+    plot(g, 136.101, 12.08, 1.718, 4.39, 0.52, '#e9e5d8')
+    plot(g, 137.43, 3.535, 0.147, 2.19, 0.607, '#e8b444')
+  }
+  for (const [x, z, a, span, width, count, bar, paintSpan, side] of crossings) {
     g.save()
     g.translate(x, z)
     g.rotate(-a)
     const n = count ?? Math.floor(span / 0.92)
+    if (side) {
+      for (const sign of [-1, 1])
+        plot(g, sign * (width - side) * 0.5, 0, 0, side, paintSpan, diagram ? '#fdfcf5' : '#eeeadd')
+    }
     for (let j = 0; j < n; j++)
       plot(
         g,
@@ -569,12 +601,7 @@ export function paving(g, diagram = false) {
   }
   if (!diagram) {
     stroke(g, apronEdge, '#d19a39', 0.163)
-    for (const pad of [
-      ...warningPads,
-      [141.37, 15.57, 1.7888, 1.72, 0.64],
-      [152.426, 13.047, 1.7888, 1.72, 0.64],
-      [141.16, 20.63, 1.69, 1.72, 0.64],
-    ]) {
+    for (const pad of [...warningPads, [152.426, 13.047, 1.7888, 1.72, 0.64]]) {
       plot(g, ...pad, '#e9b955')
     }
   }

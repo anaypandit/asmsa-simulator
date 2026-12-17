@@ -350,6 +350,7 @@ for (const s of sites) {
   $('landmarkSelect').add(new Option(s.id + 1 + ' · ' + s.name, String(s.id)))
   for (const key of ['pins', 'locations']) {
     const btn = document.createElement('button')
+    if (s.legacy) btn.classList.add('legacy')
     btn.innerHTML = '<span>' + (s.id + 1) + '</span>'
     if (key === 'pins') {
       // The adjacent list is the keyboard equivalent of the map pins.

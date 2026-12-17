@@ -1,7 +1,7 @@
 import { lowerCic } from './roofs.js'
 import { cicSign, signEdge, signStart, signReturn, signRim, signHead } from './landings.js'
 import { academicAxis, cicAxis, blocks, local, driveEnclosure } from './layout.js'
-import { frame, colors as C, range, span } from './construction.js'
+import { frame, hydrant, colors as C, range, span } from './construction.js'
 
 export function academic(art) {
   const { wall, box, part } = frame(art, academicAxis)
@@ -334,19 +334,7 @@ export function creativity(art) {
     }
   }
   // The red hydrant and yellow pad appear in both street and aerial views.
-  const hydrant = grade(23.582, 16.715)
-  for (const [y, d, h] of [
-    [0.37, 0.234, 0.79],
-    [0.104, 0.31, 0.047],
-    [0.692, 0.274, 0.053],
-    [0.795, 0.225, 0.092],
-    [0.886, 0.088, 0.09],
-  ]) {
-    part(23.582, 16.715, hydrant + y, d, d, h, '#b02922', simple, 0, 'cyl')
-  }
-  part(23.582, 16.715, hydrant + 0.81, 0.261, 0.261, 0.126, '#d64a32', simple, 0, 'crown')
-  bar([23.585, 16.493, hydrant + 0.461], [23.585, 16.942, hydrant + 0.461], 0.148, '#ac3021', 'cyl')
-  bar([23.57, 16.715, hydrant + 0.461], [23.786, 16.715, hydrant + 0.461], 0.162, '#a92921', 'cyl')
+  hydrant(art, frame(art, cicAxis), 23.582, 16.715)
   box(9.25, 17.2, 17.64, 20.15, 191.41, 202.92, green)
   shed(17.1, 20.47, -9.79, 20.14, 202.14, (u) => 204.85 - 0.0887 * u, green, simple)
   const street = wall('x+', 20.47)

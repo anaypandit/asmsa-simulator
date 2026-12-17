@@ -1,4 +1,4 @@
-import { crossover, avenueCurb, walkEdge } from './junction.js'
+import { crossover, pineLadder, avenueCurb, walkEdge } from './junction.js'
 import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
 import { entryPaving, stairX } from './pine-entry.js'
@@ -168,11 +168,12 @@ export function northLimit(x) {
   const { a, b, slope } = curb.find((end) => x <= end.x) ?? curb.at(-1)
   return b + (x - a) * slope + widths[1] * 0.5 + 0.052
 }
-// [centre x,z, yaw, span, width along road, optional count, bar width and painted span]
+// [centre x,z, yaw, span, width along road, optional count, bar width, painted span and side stripe]
 export const crossings = [
   [-5.37, 54.96, -0.073, 10.37, 2.55],
   [52.15, 56.58, -1.137, 8.03, 2.4],
   [147.106, 14.287, 1.7888, 11.66, 1.975, 7, 0.602, 8.496],
+  pineLadder,
   crossover,
 ]
 
@@ -586,7 +587,6 @@ export const paths = [
     [132.14, -47],
     [134.61, -23],
     [136.18, -5.12],
-    [133.79, 3.29],
   ]),
   track(0, [
     [11.8, -30.76],
@@ -634,7 +634,15 @@ export const paths = [
     track(2.42, [base, turn]),
     track(1.38, [turn, top, drive]),
   ]),
-  track(1.95, [[126.81, -81.12], [128.86, -64.52], formerEntrance, [134.37, -19.53], [136.16, -4.9]]),
+  track(1.95, [
+    [126.81, -81.12],
+    [128.86, -64.52],
+    formerEntrance,
+    [134.37, -19.53],
+    [136.16, -4.9],
+    [136.941, 0.48],
+    [137.47, 3.76],
+  ]),
   track(0, [
     [39.35, 20.61],
     [38.29, 25.04],
@@ -1048,11 +1056,11 @@ export const boulevardGrass = [
     [23.57, -11.01],
   ],
   [
-    [23.36, -66.14],
+    [23.36, -68.24],
     [23.31, -29.63],
     [23.72, -28.64],
     [24.41, -27.85],
-    [24.42, -66.14],
+    [24.42, -68.24],
   ],
   [
     [23.27, 26.52],

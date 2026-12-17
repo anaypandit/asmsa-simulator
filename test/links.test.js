@@ -69,6 +69,8 @@ test('Construction links keep plans, estimated areas and legacy roofs out of the
     assert.ok(!sites.includes(project))
   }
   assert.equal(readLink('#changes/no-such-project'), null)
+  assert.equal(readLink('#visit/hospital-steps').site, sites[10])
+  assert.ok(readLink('#visit/hospital-steps').site.legacy)
   const hospital = readLink('#changes/hospital').project
   assert.deepEqual(
     hospital.shapes,

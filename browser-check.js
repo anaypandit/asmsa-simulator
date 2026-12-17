@@ -41,7 +41,7 @@ async function checkPins(page) {
       })
       .map((el) => el.title),
   )
-  assert.deepEqual(covered, [], 'All ten markers should be available')
+  assert.deepEqual(covered, [], 'All landmark markers should be available')
 }
 const browser = await launch()
 try {

@@ -27,7 +27,7 @@ import { follow } from '../src/walk.js'
 import { cameraDistance, cameraRay } from '../src/camera.js'
 
 test('Every preset and the free-walk spawn have clearance', () => {
-  assert.equal(sites.length, 10)
+  assert.equal(sites.length, 11)
   for (const p of [home, ...sites]) assert.ok(!blocked(p.x, p.z, 0.8), p.name)
 })
 test('All destinations are connected by traversable routes', () => {
@@ -238,4 +238,38 @@ test('A route starting beside the chapel avoids grazing the corner of a post', (
 
 test('Parked cars stay clear of the foreground at every arrival point', () => {
   for (const s of sites) for (const car of cars) assert.ok(dist(s, car) >= 8, s.name)
+})
+
+test('The Pine crossing connects the CIC sidewalk to the former hospital steps without a campus loop', () => {
+  for (const [start, end, maxLength] of [
+    [5, 10, 101],
+    [4, 10, 180],
+    [6, 7, 205],
+    [0, 9, 173],
+    [5, 9, 327],
+  ]) {
+    for (const [a, b] of [
+      [start, end],
+      [end, start],
+    ]) {
+      const line = navigatorTo(sites[b])(sites[a])
+      const length = line.slice(1).reduce((total, p, i) => total + dist(p, line[i]), 0)
+      assert.ok(
+        line.length > 1 && length >= dist(sites[a], sites[b]) - 0.001 && length < maxLength,
+        [sites[a].name, sites[b].name, length].join(' '),
+      )
+      if (start === 5 && end === 10) {
+        let crossed = false
+        for (let i = 1; i < line.length; i++) {
+          const p = line[i - 1],
+            q = line[i]
+          if ((p.z - 9) * (q.z - 9) > 0 || p.z === q.z) continue
+          const x = p.x + ((q.x - p.x) * (9 - p.z)) / (q.z - p.z)
+          assert.ok(Math.abs(x - 138.21) < 1.18 && crossingAt(x, 9))
+          crossed = true
+        }
+        assert.ok(crossed)
+      }
+    }
+  }
 })

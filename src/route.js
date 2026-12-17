@@ -67,7 +67,11 @@ export function crossingAt(x, z, margin = 0) {
 // The long accessible approach between the two elevations can be
 // farther than walking across the unmarked bends of Alumni Lane.
 // Prefer marked crossings while still allowing dropped street pins.
-const streetCost = 209
+// Balance off-path travel against distance. A five-to-nine ratio keeps
+// walkers on the pavement without sending them hundreds of metres out
+// of their way to avoid a short lawn. Crossings retain sidewalk priority.
+const streetCost = 209,
+  pathWeight = 5
 let walk
 function init() {
   walk = new Uint8Array(N)
@@ -83,14 +87,14 @@ function init() {
     // Keep the grade signal on marked walks too. At the same distance
     // a gently sloping walk should beat a flight of treads. Still permit
     // stairs where a longer detour would take the walker far off course.
-    pathCost[i] = 2 + Math.min(7, Math.floor(24 * rise * rise))
+    pathCost[i] = pathWeight + Math.min(15, Math.floor(52 * rise * rise))
     walk[i] = crossingAt(x, z, 0.38)
-      ? 2
+      ? pathWeight
       : edge < 0.1
         ? streetCost
         : edge < 1.66
-          ? 4
-          : 9 + Math.min(53, Math.floor(rise * rise * 155))
+          ? 7
+          : 9 + Math.min(22, Math.floor(rise * rise * 60))
   }
   for (const line of paths)
     for (let i = 1; i < line.length; i++) {

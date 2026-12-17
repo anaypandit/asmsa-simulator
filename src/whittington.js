@@ -1,5 +1,15 @@
-import { median, upperMedian, walkEdge, oldSite, avenueCurb, cornerLights, signPosts } from './junction.js'
-import { frame, range, span } from './construction.js'
+import {
+  median,
+  upperMedian,
+  walkEdge,
+  oldSite,
+  avenueCurb,
+  cornerLights,
+  signPosts,
+  pinePole,
+  pineHydrant,
+} from './junction.js'
+import { frame, range, span, hydrant } from './construction.js'
 
 export const hall = { x: 178, z: -76, a: 0.081 }
 
@@ -208,6 +218,32 @@ export function junction(art, bush) {
     F.part(reach, 0, top - 0.088, 0.82, 0.324, 0.211, '#515654')
     F.part(reach, 0, top - 0.19, 0.587, 0.284, 0.072, '#ece4cd', art.light)
   }
+  // The tall, narrow cluster sits between the two crossings. The
+  // hydrant position in the adjacent verge is estimated.
+  const [px, pz, height] = pinePole
+  const postBase = grade(px, pz)
+  const postTop = postBase + height
+  part(px, pz, postBase + height * 0.5, 0.284, 0.284, height + 0.2, '#705339', art.simple, 0, 'trunk')
+  part(px - 0.128, pz + 0.136, postBase + 3.412, 0.091, 0.091, 6.934, '#c1bcb1', art.simple, 0, 'cyl')
+  for (const h of [3.87, 6.18, 8.55])
+    part(px, pz, postBase + h, 0.263, 0.263, 0.108, metal, art.simple, 0, 'cyl')
+  bar([px, pz - 1.27, postTop - 0.27], [px, pz + 1.42, postTop - 0.27], 0.143, '#7d6043')
+  for (const dz of [-1.16, -0.3, 0.31, 1.29])
+    part(px, pz + dz, postTop - 0.124, 0.126, 0.125, 0.228, '#504f49', art.simple, 0, 'cyl')
+  const corner = frame(art, { x: px, z: pz, a: 0.14 })
+  for (const [y, len, a] of [
+    [3.175, 0.944, 0],
+    [3.52, 1.21, 1.865],
+  ]) {
+    corner.part(0, 0, postBase + y, len, 0.091, 0.244, '#dedccc', art.simple, a)
+    corner.part(0, 0, postBase + y, len - 0.023, 0.103, 0.217, '#387160', art.simple, a)
+  }
+  hydrant(art, f, ...pineHydrant)
+  const inlet = frame(art, { x: 141.348, z: 14.802, a: 0.122 })
+  const floor = inlet.grade(0, 0)
+  inlet.part(0, 0, floor + 0.011, 0.803, 1.254, 0.041, '#282729')
+  for (let i = -8; i <= 8; i++) inlet.part(0, i * 0.07, floor + 0.046, 0.821, 0.031, 0.032, '#635f58')
+  for (const u of [-0.4, 0, 0.4]) inlet.part(u, 0, floor + 0.048, 0.045, 1.283, 0.045, '#5c5852')
   for (const [x, z, h] of signPosts) {
     const y = grade(x, z),
       wide = h > 6.3
