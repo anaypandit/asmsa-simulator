@@ -51,7 +51,7 @@ test('Aerial picks select the building or the same position on open ground', () 
 test('Selecting an entrance canopy or projecting bay on either map goes to its own landmark', () => {
   const overhead = (x, z) =>
     pick({ x, z, y: 90, f: [0, -1, 0], u: [0, 0, 1], r: [1, 0, 0], aspect: 1, tan: 0.5 }, 0.5, 0.5)
-  const owners = [1, 1, 2, 2, 2, 3, 6, 6, 4, 5, 5, 0, 1, 7, 7]
+  const owners = [1, 1, 2, 2, 2, 3, 3, 6, 6, 4, 5, 5, 0, 1, 7, 7]
   assert.equal(projections.length, owners.length)
   projections.forEach(({ x, z, kind }, i) => {
     assert.equal(siteAt(x, z)?.id, owners[i], kind)

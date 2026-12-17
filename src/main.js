@@ -3,6 +3,7 @@ import { returnAt, spanBetween, reading } from './ranging.js'
 import { createGallery } from './gallery.js'
 import { destinationLink, readLink } from './links.js'
 import { projects } from './changes.js'
+import { nextLight } from './daylight.js'
 import { localTime } from './sun.js'
 import { createAerial } from './aerial.js'
 import { arrivalHeading } from './camera.js'
@@ -223,7 +224,7 @@ function light(val) {
   view?.lighting()
   refresh()
 }
-click('light', () => light({ Day: 'Sunset', Sunset: 'Night', Night: 'Day', Local: 'Day' }[prefs.light]))
+click('light', () => light(nextLight(prefs.light)))
 function setCamera(eye) {
   prefs.eye = eye
   state.lensZoom = 1

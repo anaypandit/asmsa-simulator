@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { solarPosition, localTime } from '../src/sun.js'
+import { daylight, nextLight } from '../src/daylight.js'
 import { gridNorth } from '../src/elevation.js'
 
 test('The tower uses Hot Springs civil time through both daylight saving transitions', () => {
@@ -34,4 +35,46 @@ test('The sun travels from east to west and casts shadows north at local solar n
   assert.ok(morning.east > 0.999 && evening.east < -0.999)
   assert.ok(Math.abs(morning.elevation) < 0.5 && Math.abs(evening.elevation) < 0.5)
   assert.ok(sample('2028-02-29T06:12Z').elevation < -60)
+})
+
+test('The sky and illuminated windows fade continuously through both twilights', () => {
+  for (const month of [2, 5, 8, 11]) {
+    const start = Date.UTC(2026, month, 21, 6)
+    let prev
+    const seen = new Set()
+    for (let minute = 0; minute < 1440; minute++) {
+      const now = new Date(start + minute * 60000)
+      const e = daylight('Local', now)
+      assert.ok(Math.abs(e.direction.length() - 66) < 0.00001)
+      if (solarPosition(now).elevation > 2) {
+        const actual = e.direction.clone().normalize().toArray()
+        solarPosition(now).dir.forEach((v, j) => assert.ok(Math.abs(v - actual[j]) < 0.00001))
+      }
+      seen.add(e.name)
+      if (prev) {
+        for (const channel of ['stars', 'glow', 'sun', 'intensity'])
+          assert.ok(Math.abs(e[channel] - prev[channel]) < 0.061)
+        assert.ok(
+          e.colors.every((c, j) =>
+            c.toArray().every((v, i) => Math.abs(v - prev.colors[j].toArray()[i]) < 0.08),
+          ),
+        )
+      }
+      prev = e
+    }
+    assert.equal(seen.size, 4)
+  }
+})
+test('Lighting controls include dusk, with live time available outside the fixed photos', () => {
+  for (const [a, b] of [
+    ['Day', 'Sunset'],
+    ['Sunset', 'Dusk'],
+    ['Dusk', 'Night'],
+    ['Night', 'Local'],
+    ['Local', 'Day'],
+  ]) {
+    assert.equal(nextLight(a), b)
+    if (a !== 'Local') assert.equal(daylight(a).name, a)
+    assert.equal(nextLight(a, false), b === 'Local' ? 'Day' : b)
+  }
 })

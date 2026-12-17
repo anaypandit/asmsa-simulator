@@ -2832,7 +2832,7 @@ body[data-mode='photo'] :is(#world, #flat) {
 
 #contactSheet {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 7px;
 }
 #contactSheet button {
@@ -2864,11 +2864,11 @@ body[data-mode='photo'] :is(#world, #flat) {
 }
 @media (min-aspect-ratio: 31/20) and (min-height: 760px) and (min-width: 1000px) {
   #contactSheet {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 9px;
   }
   #contactSheet button {
-    aspect-ratio: 1.64;
+    aspect-ratio: 1.37;
   }
   .photoInfo {
     gap: clamp(20px, 3.24vh, 45px);

@@ -60,7 +60,16 @@ export function reflectedScene(shader, map) {
    }
    // Each face contains a two-degree gutter to avoid edge bleeding.
    vec2 uv=(vec2(f,float(${probes.length}-1-row))+.5+p*${0.5 / Math.tan((faceFov * Math.PI) / 360)})/vec2(6.,${probes.length}.);
-   return texture2D(gallery,uv,.43).rgb;
+   // Atlas coordinates jump between cube faces. Implicit texture
+   // derivatives would average unrelated tiles along the seam.
+   // Measure the ray footprint before addressing a face and limit
+   // the mip level to the two-degree guard band on each tile.
+   vec3 dx=dFdx(dir),dy=dFdy(dir);
+   float extent=max(max(m.x,m.z),m.y);
+   float texels=float(textureSize(gallery,0).x)*${0.5 / Math.tan((faceFov * Math.PI) / 360) / 6};
+   float size=max(dot(dx,dx),dot(dy,dy))*texels*texels/(extent*extent);
+   float lod=clamp(.5*log2(max(.12,size))+.43,0.,3.);
+   return textureLod(gallery,uv,lod).rgb;
  }
  vec3 environment(vec3 p,vec3 n,vec3 ray){
    // Select the exterior side of the building, which matters at corners

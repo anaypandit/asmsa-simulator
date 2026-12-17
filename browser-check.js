@@ -264,6 +264,8 @@ try {
   assert.ok(!(await page.isChecked('#eye')))
   await page.click('#light')
   await page.click('#light')
+  assert.equal(await page.textContent('#light'), 'Dusk')
+  await page.click('#light')
   assert.equal(await page.textContent('#light'), 'Night')
   await page.keyboard.press('p')
   await page.waitForSelector('#photoFrame')

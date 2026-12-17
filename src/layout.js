@@ -38,11 +38,10 @@ officeLights.push([0.856, 46.147, 7.406], [7.841, 29.303, 6.467], [0.713, 29.315
 export const seligAxis = { x: 13.27, z: -37.48, a: -0.434 }
 export const chapelAxis = { x: 38.94, z: -24, a: 0.038 }
 // March 2025 roof returns and the three-step landing in ASMSA’s lawn photo.
-// Paired uprights and plantings below the canopy remain estimates.
+// The paired uprights below the canopy are estimates.
 export const chapelCanopy = {
   edges: [-1.265, 1.312, 16.59, 18.426],
   posts: [-1.135, 1.048],
-  pots: [-1.043, 0.623],
 }
 export const pineAxis = { x: 61, z: 21, a: 0.477 }
 export const cedarAxis = { x: 56, z: -60, a: 0.1165 }
@@ -68,9 +67,9 @@ export const blocks = {
   student: volume(origin, 'center', -23.65, -9.56, -25.52, 25.58, 206.2, 224.83),
   tower: volume(origin, 'tower', -9.56, -0.44, -5.44, 5.46, 206.44, 227.58),
   // Halfway along the lawn both wings jog outward below continuous eaves.
-  north: volume(origin, 'wing', -80.57, -51.83, -26.85, -13.55, 213.22, 224.85),
+  north: volume(origin, 'wing', -79.94, -51.83, -26.85, -13.55, 213.22, 224.85),
   northFront: volume(origin, 'wing', -51.84, -23.61, -25.42, -12.09, 213.22, 224.85),
-  south: volume(origin, 'wing', -80.57, -51.83, 13.67, 26.98, 213.22, 224.85),
+  south: volume(origin, 'wing', -79.94, -51.83, 13.67, 26.98, 213.22, 224.85),
   southFront: volume(origin, 'wing', -51.84, -23.61, 12.24, 25.57, 213.22, 224.85),
   lounge: volume(origin, 'lounge', -41.44, -23.62, -5.68, 5.84, 213.23, 221.86),
   loungeNorth: sideFill(loungeSides[0]),
@@ -121,7 +120,23 @@ export const blocks = {
   service: volume(legacyAxis, 'old', -36.82, -24.85, -7.82, 6.63, 197.31, 213.73),
   entry: volume(legacyAxis, 'old', 6.01, 8.71, -4.434, 3.228, 195.06, 200.53),
 }
-export const buildings = Object.values(blocks)
+// The glazed west ends are recessed. The large brick blades project
+// through the glazing, between two separate paved approaches.
+export const endPiers = [-1, 1].map((side) => {
+  const fill = (x, z1, z2, top) =>
+    volume(origin, 'wing', x, -79.902, side < 0 ? -z2 : z1, side < 0 ? -z1 : z2, 212.79, top)
+  return {
+    side,
+    blade: fill(-81.464, side < 0 ? 21.064 : 20.931, side < 0 ? 21.617 : 21.49, 223.657),
+    corner: fill(-79.993, side < 0 ? 13.073 : 13.2, side < 0 ? 14.719 : 14.83, 223.13),
+    metal: fill(-80.566, side < 0 ? 23.08 : 22.992, side < 0 ? 26.85 : 26.98, 224.411),
+    stair: fill(-80.314, side < 0 ? 21.607 : 21.486, side < 0 ? 23.081 : 22.993, 223.442),
+  }
+})
+export const buildings = [
+  ...Object.values(blocks),
+  ...endPiers.flatMap(({ blade, corner, metal, stair }) => [blade, corner, metal, stair]),
+]
 export const bridge = volume(academicAxis, 'bridge', -3.88, -0.67, -33.14, -7.15, 199.235, 204.38)
 export const porchColumns = [13.11, 23.68].flatMap((u) =>
   [-6.43, 5.01].map((v) =>
@@ -155,6 +170,7 @@ export const projections = [
   cover(2, seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
   cover(2, seligAxis, 'canopy', -1.66, 1.665, -8.173, -6.14, 207.267, 207.769),
   cover(3, chapelAxis, 'canopy', ...chapelCanopy.edges, 209.06, 209.3),
+  cover(3, chapelAxis, 'deck', 10.868, 12.481, 16.581, 19.314, 206.273, 206.506),
   bridge,
   cover(6, pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
   cover(4, academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),

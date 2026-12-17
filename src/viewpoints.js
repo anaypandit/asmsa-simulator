@@ -82,6 +82,31 @@ export const viewpoints = [
     pose: [188.91955, 53.5484, 76.20213, -1.39861, -0.79759, -0.05334],
     lens: [910.0, 614.9142, 907.00346, 442.45489, 321.30214],
   },
+  {
+    code: 'panorama',
+    title: 'Upper campus',
+    site: 3,
+    text: 'Follow the curve of the lawn from the clock tower to the round window of Selig Auditorium. Selig Hall stands behind it.',
+    credit: 'ASMSA',
+    date: 'Nov 21, 2024',
+    url: school + '2024/12/Upper-ASMSA-Campus-Panorama-scaled.jpg',
+    light: 'Day',
+    pose: [41.92102, 17.36426, 30.66515, -2.20354, -0.19536, 0.00634],
+    lens: [1024, 410.4, 315.47127, 509.27132, 149.59463],
+  },
+  {
+    code: 'court',
+    title: 'Residence court',
+    site: 9,
+    walk: true,
+    text: 'The wings frame a tapering lawn. Look past the brick pier to the horizontal shades on the glass lounge at the far end.',
+    credit: 'Timothy Hursley · ASMSA',
+    date: 'Uploaded Feb 2019',
+    url: school + '2019/02/TH140519_PSW_ASMSA_P0295_EDIT.jpg',
+    light: 'Dusk',
+    pose: [-99.58979, 10.04551, -13.21883, 1.53216, 0.03951, -0.01399],
+    lens: [881, 536.37024, 663.44906, 444.28629, 322.78446],
+  },
 ]
 
 export function setViewpoint(camera, shot, { scale = 1, u = 0.5, v = 0.5 } = {}) {

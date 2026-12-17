@@ -1,6 +1,6 @@
 import { setViewpoint } from './viewpoints.js'
 import { createComparison } from './scan.js'
-import { solarPosition } from './sun.js'
+import { daylight } from './daylight.js'
 import { evening } from './illumination.js'
 import * as T from 'three'
 import { surface as ground, PI, TAU, random, dist } from './campus.js'
@@ -19,11 +19,6 @@ export const tours = [
   ['Selig Auditorium', [13, 10, 8], [37, 6, -15]],
   ['Academic campus', [159, 1, 42], [123, -5, 78]],
 ]
-const lights = {
-  Day: ['#217cd1', '#e7eced', '#ffedd1', '#e3efff', '#f1d1b5', 2.56, 1.82, [41, 48, 22]],
-  Sunset: ['#696ebf', '#ffac68', '#ffa455', '#ffc8bd', '#a999b2', 2.45, 1.34, [52, 19, -22]],
-  Night: ['#0b1641', '#655e8f', '#94afff', '#7986ce', '#656e95', 0.58, 1.02, [40, 53, 40]],
-}
 export function createView(canvas, opts, prepare = null) {
   const low = matchMedia('(pointer:coarse)').matches
   const context = canvas.getContext('webgl2', {
@@ -56,10 +51,11 @@ export function createView(canvas, opts, prepare = null) {
       lower: { value: new T.Color() },
       dir: { value: sun.position.clone() },
       moon: { value: 0 },
+      solar: { value: 1 },
     },
     vertexShader:
       'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 lower,upper,dir,cloudTint;uniform sampler2D cloudMap;uniform float clock,moon;varying vec3 v;
+    fragmentShader: `uniform vec3 lower,upper,dir,cloudTint;uniform sampler2D cloudMap;uniform float clock,moon,solar;varying vec3 v;
   void main(){
    vec3 p=normalize(v);
    float s=max(0.,dot(p,normalize(dir)));
@@ -70,7 +66,7 @@ export function createView(canvas, opts, prepare = null) {
    col=mix(col,cloudTint*(.82+noise*.21),dense*.88);
    vec3 sunlight=vec3(1.,.81,.56)*(.46*pow(s,9.)+2.*pow(s,370.)+smoothstep(.99945,.9996,s));
    vec3 moonlight=vec3(.79,.88,1.)*(.05*pow(s,28.)+.19*pow(s,530.)+.84*smoothstep(.99971,.9998,s));
-   col+=mix(sunlight,moonlight,moon);
+   col+=sunlight*solar+moonlight*moon;
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
   }`,
@@ -91,7 +87,13 @@ export function createView(canvas, opts, prepare = null) {
   starsGeo.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   const stars = new T.Points(
     starsGeo,
-    new T.PointsMaterial({ depthWrite: false, size: 1.5, sizeAttenuation: false, fog: false }),
+    new T.PointsMaterial({
+      depthWrite: false,
+      size: 1.5,
+      sizeAttenuation: false,
+      fog: false,
+      transparent: true,
+    }),
   )
   stars.renderOrder = -0.5
   scene.add(stars)
@@ -166,45 +168,33 @@ export function createView(canvas, opts, prepare = null) {
   const glow = evening(scene, low || context.getParameter(context.MAX_3D_TEXTURE_SIZE) < 480)
   let currentLight = 'Day',
     clockMinute = -1
-  let profile
+  let fogDensity = 0.00104,
+    profile
   function lighting(now = new Date(), setting = opts.light) {
     profile = setting
-    const local = setting === 'Local'
-    const sunPosition = local && solarPosition(now)
-    currentLight = local
-      ? sunPosition.elevation < -6
-        ? 'Night'
-        : sunPosition.elevation < 12
-          ? 'Sunset'
-          : 'Day'
-      : setting
-    const [up, down, direct, hemi, bounce, power, fill, dir] = lights[currentLight]
-    skyMat.uniforms.upper.value.set(up)
-    skyMat.uniforms.lower.value.set(down)
-    const direction = skyMat.uniforms.dir.value
-    direction.set(...dir)
-    if (local && currentLight !== 'Night') {
-      direction.set(...sunPosition.dir)
-      direction.y = Math.max(0.037, direction.y)
-      direction.setLength(66)
-    }
-    scene.fog = new T.FogExp2(down, currentLight === 'Night' ? 0.00232 : 0.00104)
-    ambient.color.set(hemi)
-    ambient.groundColor.set(bounce)
-    ambient.intensity = fill
-    sun.color.set(direct)
-    sun.intensity = power
-    if (local && currentLight === 'Sunset')
-      sun.intensity *= 0.22 + 0.78 * T.MathUtils.smoothstep(sunPosition.elevation, -6, 9)
-    stars.visible = currentLight === 'Night'
-    skyMat.uniforms.cloudTint.value.set(
-      currentLight === 'Day' ? '#fff9ee' : currentLight === 'Sunset' ? '#ffbc96' : '#30335d',
-    )
-    skyMat.uniforms.moon.value = stars.visible ? 1 : 0
-    glow(stars.visible ? 1 : currentLight === 'Sunset' ? 0.31 : 0)
-    art.light.color.set(stars.visible ? '#fffaf3' : currentLight === 'Sunset' ? '#fff2de' : '#c5c4c3')
-    art.glass.emissive.set(stars.visible ? '#ffd383' : currentLight === 'Sunset' ? '#ea9b4e' : '#1c303d')
-    art.glass.emissiveIntensity = stars.visible ? 0.82 : currentLight === 'Sunset' ? 0.37 : 0.48
+    const env = daylight(setting, now)
+    currentLight = env.name
+    const [up, down, direct, hemi, bounce, cloud, bulb, lit] = env.colors
+    const sky = skyMat.uniforms
+    sky.upper.value.copy(up)
+    sky.lower.value.copy(down)
+    sky.dir.value.copy(env.direction)
+    sky.cloudTint.value.copy(cloud)
+    sky.moon.value = env.stars
+    sky.solar.value = env.sun
+    fogDensity = env.fog
+    scene.fog = new T.FogExp2(down, fogDensity)
+    ambient.color.copy(hemi)
+    ambient.groundColor.copy(bounce)
+    ambient.intensity = env.fill
+    sun.color.copy(direct)
+    sun.intensity = env.power
+    stars.visible = env.stars > 0.005
+    stars.material.opacity = env.stars
+    glow(env.glow)
+    art.light.color.copy(bulb)
+    art.glass.emissive.copy(lit)
+    art.glass.emissiveIntensity = env.intensity
     art.darkGlass.emissive.copy(art.glass.emissive)
     art.darkGlass.emissiveIntensity = art.glass.emissiveIntensity
     lastX = Infinity
@@ -342,7 +332,7 @@ export function createView(canvas, opts, prepare = null) {
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
       if (small) camera.rotateX(0.14)
     }
-    scene.fog.density = (currentLight === 'Night' ? 0.00232 : 0.00104) * (air ? 0.75 : 1)
+    scene.fog.density = fogDensity * (air ? 0.75 : 1)
     animateWalkers(state, opts, camera.position, dt, currentLight)
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)

@@ -116,6 +116,55 @@ export function glazing(env, closed = false) {
       float power=mix(.065,1.23,atNight);
       vec3 transmit=daylight*mix(.64,.38,atNight)+glow*power;
       vec3 baseGlass=mix(transmit,outside,reflectivity*(1.-.36*atNight))+.007;
+      // Upper court. The end bays have three visible floors, while the
+      // high wall at the foot of the lawn glows through horizontal slats.
+      // Generic light wells suggest depth without a view into any room.
+      bool endBay=exteriorPoint.x < -79.6 && abs(exteriorPoint.z)<23.3;
+      bool loungeBay=exteriorPoint.x > -42.1 && exteriorPoint.x < -40.81 && abs(exteriorPoint.z)<8.1;
+      if((endBay || loungeBay) && paneNormal.x<-.8){
+        float h=exteriorPoint.y-7.16;
+        float level=loungeBay?0.:step(4.145,h)+step(7.14,h);
+        float baseY=level<.5?0.:(level<1.5?4.145:7.14);
+        float high=loungeBay?8.45:(level<.5?4.145:3.02);
+        vec2 local=vec2(exteriorPoint.z,h-baseY);
+        float depth=loungeBay?6.34:3.82;
+        vec2 rear=local+depth*dir;
+        float distTop=(high-local.y)/max(.018,dir.y);
+        float upper=smoothstep(high-.029,high+.028,rear.y);
+        float lower=1.-smoothstep(-.013,.035,rear.y);
+        float lateral=local.x+dir.x*min(depth,distTop);
+        float part=fract((rear.x+.38)/(loungeBay?2.61:3.45));
+        float vertical=smoothstep(.018,.055,part)*(1.-smoothstep(.943,.985,part));
+        float bottom=mix(.36,.83,smoothstep(.24,1.91,rear.y));
+        float panel=step(.53+.136*cos(level*4.7),part)*step(.19,rear.y)*step(rear.y,2.36);
+        float wall=mix(.115,.869,vertical)*mix(1.,.21,panel)*bottom;
+        float spread=1.-smoothstep(.08,.494,abs(fract(lateral/3.22)-.5));
+        float strip=1.-smoothstep(.038,.055,abs(fract(lateral/1.66)-.5));
+        float track=1.-smoothstep(.16,.18,abs(fract(distTop/1.43)-.5));
+        float overhead=mix(.17,.58,spread)+strip*(.21+track*1.68);
+        float deck=.057+.188*(1.-smoothstep(.22,.99,-rear.y));
+        float field=mix(mix(wall,deck,lower),overhead,upper);
+        // Dark horizontal edges and a wash of bounced light just
+        // above the floor. Vary the fixed lamp positions by floor.
+        vec2 mid=local+dir*1.309;
+        float rim=abs(fract((mid.x+level*.533)*.482)-.5);
+        float shade=(1.-smoothstep(.21,.25,rim))*smoothstep(.18,.26,mid.y)*(1.-smoothstep(.78,.96,mid.y));
+        field*=1.-.78*shade;
+        float reveal=smoothstep(.025,.121,local.y)*smoothstep(.084,.173,high-local.y);
+        float edgeLight=smoothstep(.19,.68,abs(exteriorPoint.z)-19.14);
+        float strength=loungeBay?.865+.94*(1.-smoothstep(.24,2.97,abs(h-4.1))):.575+.51*edgeLight;
+        vec3 warmth=mix(vec3(1.,.878,.572),vec3(1.14,1.02,.472),loungeBay?.74:edgeLight);
+        float falloff=1.-.32*smoothstep(2.4,high,rear.y);
+        float leftLight=loungeBay?.85+.15*cos((lateral-.67)*1.076):.71+.27*cos(1.24*lateral+2.11);
+        vec3 well=strength*warmth*mix(.061,1.293,atNight)*field*reveal*falloff*leftLight;
+        if(!loungeBay){
+          float stripLight=(1.-smoothstep(.035,.066,abs(fract(rear.x*.421)-.5)))*smoothstep(.74,1.,rear.y)*(1.-smoothstep(2.18,2.44,rear.y));
+          well+=stripLight*edgeLight*atNight*vec3(1.18,.973,.683);
+        }
+        float sheen=mix(.54,loungeBay?.105:.20,atNight)+.48*fresnel;
+        vec3 sheenColor=reflection*mix(vec3(.92,.986,1.08),vec3(.371,.543,.813),atNight);
+        baseGlass=mix(well+.17*daylight,sheenColor,min(.94,sheen))+.004;
+      }
       // The Academic Building's tall, narrow lites appear nearly
       // black in the daytime plaza view. Keep subtle interior light.
       float slot=step(7.,height)*(1.-step(.64,width));

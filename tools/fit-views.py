@@ -37,6 +37,17 @@ SETTINGS = {
         [157, -11.95, 54, -0.645, 0.012, 0, 642, 400, 800 / 3],
         [13, 0.19, 15, 0.42, 0.12, 0.015, 123, 9, 76], 3,
     ),
+    # Keep the panorama near the open corner of the old wing so the
+    # nearby parapet does not eclipse the court. This is a framing
+    # constraint only. Its scale says nothing about survey precision.
+    "panorama": (
+        [41.9, 17.46, 30.66, -2.21, -0.19, 0, 324, 512, 162],
+        [0.04, 0.048, 0.04, 0.12, 0.12, 0.02, 24, 17, 66], 4,
+    ),
+    "court": (
+        [-99, 9.95, -13.5, 1.535, 0.038, 0, 671, 440.5, 309],
+        [9, 0.5, 10, 0.34, 0.12, 0.023, 98, 23, 84], 4,
+    ),
     "plaza": (
         [187, 51, 78, -1.42, -0.76, -0.04, 919, 455, 307.5],
         [20, 22, 21, 0.21, 0.15, 0.04, 202, 42, 52], 3,

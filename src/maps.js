@@ -45,9 +45,14 @@ for (let i = 0; i < connected.length; i++) {
   i = k
 }
 g.drawImage(mask, -208, -144, 416.5, 288.5)
-for (const [x, z, , r] of trees) {
-  circle(g, x + 0.65, z + 0.57, r, '#719873')
-  circle(g, x, z, r, '#86ae6a')
+for (const [x, z, , r, crown] of trees) {
+  if (crown) {
+    for (const [u, , v, radius] of crown.clumps) circle(g, u + 0.48, v + 0.43, radius * 1.14, '#719873')
+    for (const [u, , v, radius] of crown.clumps) circle(g, u, v, radius * 1.14, '#86ae6a')
+  } else {
+    circle(g, x + 0.65, z + 0.57, r, '#719873')
+    circle(g, x, z, r, '#86ae6a')
+  }
 }
 for (const { x, z, w, d, a } of contextFootprints) plot(g, x, z, a, w, d, '#a5ae9d')
 plot(g, bridge.x, bridge.z, bridge.a, bridge.w, bridge.d, '#9c9c97')

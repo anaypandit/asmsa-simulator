@@ -30,8 +30,10 @@ import { plazaPoint, plazaStairs, chapelFlight } from '../src/landings.js'
 test('The entrance aprons and their thresholds agree across the opening', () => {
   const frame = { x: 0, z: 0, a: 0 }
   for (const [name, axis, u, v, top] of [
-    ['North wing', frame, -81.08, -16.41, 213.03],
-    ['South wing', frame, -81.08, 16.53, 213.13],
+    ['North wing', frame, -80.51, -20.17, 213.181],
+    ['North stair', frame, -80.97, -22.354, 213.214],
+    ['South wing', frame, -80.51, 20.043, 213.204],
+    ['South stair', frame, -80.97, 22.24, 213.239],
     ['Lounge', frame, -41.98, -4.36, 213.15],
     ['CIC main', cicAxis, 14.77, -11.32, 193.895],
     ['CIC rear', cicAxis, 12.11, 20.61, 194.12],
@@ -43,13 +45,13 @@ test('The entrance aprons and their thresholds agree across the opening', () => 
     }
   }
 })
-test('Three separate risers lead up to the chapel landing and both pots are solid', () => {
+test('Three risers lead to an open chapel landing, with room behind the two pairs of supports', () => {
   for (const [a, b, y] of chapelFlight) {
     const [x, z] = world(chapelAxis, -0.21, (a + b) / 2)
     assert.equal(surface(x, z), y)
     assert.equal(blocked(x, z), false)
   }
-  for (const u of [-1.043, 0.623]) assert.ok(blocked(...world(chapelAxis, u, 19.6)))
+  for (const u of [-1.043, 0.623]) assert.equal(blocked(...world(chapelAxis, u, 19.6)), false)
   for (const u of [-1.135, 1.048]) {
     assert.ok(blocked(...world(chapelAxis, u, 18.2)))
     assert.equal(blocked(...world(chapelAxis, u, 17.33), 0.6), false)
@@ -205,4 +207,22 @@ test('The retained planting bank meets the last two pavement edges and the three
     assert.ok(Math.abs(plantedLevel(x, z) - y) < 0.00001)
   }
   for (const i of [11, 12]) assert.deepEqual(soilStations[i][0], stations[i][0])
+})
+
+test('The west brick blades separate two reachable thresholds in each wing', () => {
+  for (const side of [-1, 1]) {
+    const shift = side < 0 ? 0 : -0.116
+    const at = (t) => side * (t + shift)
+    assert.ok(blocked(-81.37, at(21.346), 0.03))
+    for (const z of [at(20.165), at(22.321)]) {
+      let y = surface(-83, z)
+      for (let x = -83; x < -80.872; x += 0.041) {
+        assert.ok(!blocked(x, z, 0.465))
+        const next = surface(x, z)
+        assert.ok(Math.abs(next - y) < 0.035)
+        y = next
+      }
+      assert.ok(blocked(-79.916, z, 0.015))
+    }
+  }
 })

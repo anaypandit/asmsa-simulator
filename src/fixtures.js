@@ -85,10 +85,10 @@ export function fixtures(art) {
       continue
     }
     if (kind === 'tube') {
-      shape('cyl', x, y + 1.28, z, 0.095, 2.75, 0.095, '#a7afb1')
+      shape('cyl', x, y + 1.16, z, 0.095, 2.536, 0.095, '#a7afb1')
       shape('cyl', x, y + 0.065, z, 0.185, 0.19, 0.185, '#758084')
-      shape('cyl', x, y + 2.91, z, 0.181, 0.605, 0.181, '#fff5d2', 0, light)
-      for (const k of [2.604, 3.22]) shape('cyl', x, y + k, z, 0.193, 0.047, 0.193, '#b8bfc2')
+      shape('cyl', x, y + 2.634, z, 0.184, 0.637, 0.181, '#fff5d2', 0, light)
+      for (const k of [2.313, 2.963]) shape('cyl', x, y + k, z, 0.193, 0.047, 0.193, '#b8bfc2')
       continue
     }
     shape('cyl', x, y + 2.14, z, 0.106, 4.32, 0.106, metal)

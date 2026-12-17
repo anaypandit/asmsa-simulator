@@ -1,3 +1,13 @@
+import {
+  loadingEdge,
+  sideSteps,
+  stairLeft,
+  stairRight,
+  stairBank,
+  yardTreads,
+  yardFlight,
+} from './auditorium.js'
+import { drawCut } from './cut-faces.js'
 import { chapelFlight, seligSteps } from './landings.js'
 import { seligAxis, chapelAxis, chapelCanopy } from './layout.js'
 import { frame, colors as C } from './construction.js'
@@ -174,8 +184,13 @@ export function selig(art) {
         pale,
       )
     }
-    box(-0.065, 0.127, outer - 0.09, outer + 0.09, 221.01, 222.39, pale)
-    box(-0.45, 0.51, outer - 0.095, outer + 0.095, 221.83, 222.02, pale)
+    // The cross is above the far gable. The nearer ridge ends in a
+    // short stone block in the November 2024 panorama and in the scan.
+    if (v < 0) {
+      box(-0.213, 0.275, -9.214, -8.796, 221.02, 221.438, pale)
+      box(-0.065, 0.127, -9.117, -8.912, 221.328, 222.553, pale)
+      box(-0.45, 0.51, -9.127, -8.903, 222.17, 222.344, pale)
+    } else box(-0.157, 0.221, 11.225, 11.921, 221.005, 221.391, pale)
   }
   gable(15.4, 0.07, 213.69, 3.68, 218.52, 0.213)
   for (const s of [-1, 1]) {
@@ -257,16 +272,16 @@ export function selig(art) {
   const lobby = wall('z+', 16.59)
   lobby.panel(0, 18.47, 205.63, 206.214, 0.142, '#d6d0c1')
   lobby.panel(0, 18.53, 209.51, 209.717, 0.217, '#574d41')
-  for (const t of [-7.614, -5.415, 7.14]) {
+  for (const t of [-7.614, -5.415, 5.225]) {
     lobby.panel(t, 1.639, 207.383, 209.032, 0.137, pale)
     for (const d of [-1, 1])
       for (const y of [207.524, 208.15, 208.777])
         lobby.panel(t + d * 0.806, 0.318, y, y + 0.251, 0.152, '#e6d6bf')
     lobby.pane(t, 1.224, 207.453, 208.895, {
       trim: '#403a37',
-      tint: '#3e504a',
-      columns: 2,
-      rows: 3,
+      tint: '#485047',
+      columns: 1,
+      rows: 1,
       offset: 0.12,
       frame: 0.042,
     })
@@ -276,41 +291,63 @@ export function selig(art) {
     box(-0.21 - width, -0.21 + width, a, b, 205.74, 206 + y - 0.028, '#b4a993')
     box(-0.21 - width, -0.21 + width, a, b + 0.016, 206 + y - 0.028, 206 + y, '#e4d9c6')
   }
-  // A single dark door and canopy under the round window.
-  lobby.panel(-0.21, 1.42, 206.46, 208.84, 0.11, '#483625')
-  lobby.panel(-0.21, 1.2, 206.52, 208.72, 0.116, '#584132')
-  for (let j = 0; j < 4; j++)
-    lobby.panel(-0.21, 0.99, 207.43 + 0.295 * j, 207.68 + 0.295 * j, 0.134, '#324239', glass)
-  lobby.panel(-0.67, 0.049, 207.23, 207.54, 0.19, C.aluminum)
-  lobby.panel(-0.21, 1.51, 206.45, 206.54, 0.28, C.limestone)
+  drawCut(art, loadingEdge, { wall: '#ab9e87', cap: '#d3cabb', edge: '#887868' })
+  drawCut(art, stairBank, { wall: '#aca18d', cap: '#d3cabb', edge: '#887868' })
+  const { left, right, start, high } = yardFlight
+  for (const [a, b, level] of [[10.875, start, high], ...yardTreads]) {
+    const startV = a < start ? 25.601 : left
+    box(a, b, startV, right, 203.201, 206 + level - 0.037, '#aea18b')
+    box(a, b + 0.012, startV, right, 206 + level - 0.038, 206 + level, '#e2d5bf')
+  }
+  box(10.868, 12.481, 16.581, 19.314, 206.273, 206.458, '#979083')
+  box(10.869, 12.482, 16.579, 19.314, 206.458, 206.506, '#b1b1a5')
+  box(12.401, 12.496, 16.579, 19.314, 206.495, 206.599, '#c5bcaa')
+  for (const v of [16.59, 17.94, 19.29]) {
+    box(10.961, 12.411, v, v + 0.013, 206.505, 206.511, '#7e786e')
+  }
+  for (const v of [16.79, 19.055]) bar([11.027, v, 204.758], [12.364, v, 206.308], 0.132, '#686962')
+  for (const [a, b, y0, y1] of sideSteps) {
+    const l = stairLeft,
+      r = stairRight
+    const A = [l, a, 206 + y0],
+      B = [r, a, 206 + y0],
+      C = [r, b, 206 + y1],
+      D = [l, b, 206 + y1]
+    face([A, B, C, D], '#dcd5c2')
+    face([D, C, [r, b, 205.581], [l, b, 205.581]], '#b1a592')
+    for (const [p, q] of [
+      [A, D],
+      [B, C],
+    ])
+      face([p, q, [q[0], b, 205.581], [p[0], a, 205.581]], '#b2ac9b')
+    bar(D, C, 0.023, '#e1d8c8')
+  }
+  // Full-height glazing, dark side trim and an open landing after the
+  // preservation work. The dark ribs run out from the lobby wall.
+  lobby.panel(-0.21, 1.31, 206.46, 208.84, 0.11, '#514339')
+  lobby.panel(-0.252, 1.116, 206.52, 208.765, 0.116, '#3c382d')
+  lobby.pane(-0.279, 0.934, 206.65, 208.683, {
+    trim: '#383630',
+    tint: '#696962',
+    frame: 0.067,
+    offset: 0.123,
+    sill: false,
+  })
+  lobby.panel(-0.279, 1.012, 206.79, 206.812, 0.218, '#85857d')
+  lobby.panel(0.187, 0.049, 207.19, 207.536, 0.258, C.aluminum)
+  lobby.panel(0.664, 0.117, 207.55, 207.66, 0.044, dark)
+  lobby.panel(-0.21, 1.376, 206.452, 206.54, 0.267, C.limestone)
+  for (let i = 0; i <= 7; i++) {
+    const x = -1.223 + i * 0.356
+    const upper = (v) => 209.236 + 0.013 * x - 0.047 * (v - 17.66) + 0.037
+    bar([x, 16.614, upper(16.614)], [x, 18.426, upper(18.426)], 0.076, '#4a4941')
+  }
   for (const x of chapelCanopy.posts) {
     for (const v of [18.094, 18.316]) {
       box(x - 0.036, x + 0.036, v - 0.036, v + 0.036, 206.44, 209.036, '#34362f')
       box(x - 0.047, x + 0.047, v - 0.047, v + 0.047, 206.459, 206.531, dark)
     }
     box(x - 0.064, x + 0.064, 16.57, 18.382, 208.978, 209.14, dark)
-  }
-  for (const x of chapelCanopy.pots) {
-    G.part(x, 19.6, 206.519, 0.336, 0.336, 0.257, '#d9c5a1', simple, 0, 'trunk', Math.PI)
-    G.part(x, 19.6, 206.646, 0.361, 0.361, 0.04, '#ead7ba', simple, 0, 'cyl')
-    G.part(x, 19.6, 206.669, 0.32, 0.32, 0.013, '#69503c', simple, 0, 'cyl')
-    for (let j = 0; j < 13; j++) {
-      const t = j * 2.4,
-        d = j * 0.0128
-      G.part(
-        x + Math.sin(t) * d,
-        19.6 + Math.cos(t) * d,
-        206.785 - d * 0.51,
-        0.142,
-        0.128,
-        0.153,
-        j % 6 === 1 ? '#f4c55a' : j % 2 ? '#647734' : '#8f9a44',
-        simple,
-        t,
-        'bud',
-        0.3,
-      )
-    }
   }
   flush()
 }

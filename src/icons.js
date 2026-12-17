@@ -32,6 +32,7 @@ const paths = {
   mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
   Day: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
   Night: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
+  Dusk: '<path d="M2 16h20M6 20h12M5 12a8 8 0 0 1 7-9 6 6 0 0 0 6 8M18 3v4m-2-2h4M9 12h11"/>',
   Sunset: '<path d="M2 17h20m-17 4h14M6 14a6 6 0 0 1 12 0M2 8l2 1m16 0 2-1M12 2v3"/>',
   run: '<circle cx="16" cy="4" r="2"/><path d="m6 11 3-4 5 1 3 4h4m-8-4-3 6 5 2v6m-5-8-3 5H2"/>',
   route:

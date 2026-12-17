@@ -10,7 +10,7 @@ To play offline, [download the standalone simulator](https://github.com/anaypand
 
 ## Explore
 
-Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from ten destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
+Choose **Play** to walk, **Customize character** to change your outfit, or **Campus map** to choose from ten destinations. Press **C** to stand at eye level. The time button cycles through day, sunset, dusk, night and Hot Springs time. The last option estimates the sun’s position using the date, time and campus location. The clock tower always shows Central Time.
 
 In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and tap a roof or a patch of open ground. **Walk here** brings you to the selected place. **Campus changes** shows five areas with dated sources, including the wellness project and the former hospital. The highlights indicate approximate locations.
 
@@ -30,7 +30,7 @@ In [Measure](https://anaypandit.github.io/asmsa-simulator/#measure) pick two col
 
 ### Compare a view with a photograph
 
-Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)** or press **P**. Six camera angles match public photographs of the courtyard, clock tower, Pine Street and CIC. Select **Original photo** to open the source in a new tab. Change the light, zoom in, or step into the scene. The [alignment notes](docs/VIEWPOINTS.md) explain the reference dates and how closely the cameras match.
+Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)** or press **P**. Eight camera angles match public photographs. Compare the [upper campus panorama](https://anaypandit.github.io/asmsa-simulator/#view/panorama) with ASMSA’s 2024 view or walk the [residence court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court). Select **Original photo** to open the source in a new tab. Change the light, zoom in, or step into the scene. The [alignment notes](docs/VIEWPOINTS.md) explain the reference dates and how closely the cameras match.
 
 [![The modeled Student Center from the position of a September 2025 photograph](docs/viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
@@ -88,7 +88,7 @@ npm start
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
 
-With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, six photo views, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
+With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, eight photo views, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
 ```sh
 npx playwright-core install firefox webkit

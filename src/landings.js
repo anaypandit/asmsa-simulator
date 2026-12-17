@@ -1,3 +1,4 @@
+import { serviceGrade, sideLevel } from './auditorium.js'
 import { laneGrade } from './alumni.js'
 import { bankHeight } from './bluff.js'
 import { cedarStair, cedarGrade } from './cedar-lots.js'
@@ -133,6 +134,7 @@ function stair(x, z) {
     const [u, v] = local(seligAxis, x, z)
     if (u >= 14.285 && u <= 17.265) for (const [a, b, y] of seligSteps) if (v >= a && v < b) return y
   }
+  if (x > 44 && x < 47 && z > -6.34 && z < -2.78) return sideLevel(x, z)
   if (x > 37 && x < 42 && z > -7.58 && z < -3.02) {
     const [u, v] = local(chapelAxis, x, z)
     for (const [a, b, y, w] of chapelFlight) if (v >= a && v < b && Math.abs(u + 0.21) < w) return y
@@ -177,12 +179,12 @@ function approach(x, z, base, deck = true) {
   }
   // Approximated entrance aprons connecting the observed grades. The
   // visible terrain is built from this same profile below the doors.
-  if (x >= -86 && x < -79.25 && Math.abs(z) < 20.8) {
-    const south = z > 0,
-      center = south ? 16.53 : -16.41
-    const across = Math.min(1, Math.max(0, (3.9 - Math.abs(z - center)) / 2.4))
-    const depth = Math.min(1, Math.max(0, (x + 85.16) / 3.54))
-    base += ((south ? 7.106 : 7.003) - base) * across * depth
+  if (x >= -85.5 && x < -79.05 && Math.abs(z) < 25) {
+    const center = z > 0 ? 21.14 : -21.268
+    const across = Math.min(1, Math.max(0, (3.652 - Math.abs(z - center)) / 1.75))
+    const depth = Math.min(1, Math.max(0, (x + 85.21) / 3.68))
+    const threshold = (z > 0 ? 7.178 : 7.155) + 0.016 * (Math.abs(z) - 20.23)
+    base += (threshold - base) * across * depth
   }
   if (x > 10 && x < 22 && z > -51 && z < -39) {
     // The DEM rounds a short change of level into the low porch.
@@ -270,6 +272,7 @@ function approach(x, z, base, deck = true) {
       base = target + ((base - target) * delta) / 1.4
     }
   }
+  if (x > 43 && x < 61 && z > -11 && z < 16) base = serviceGrade(x, z, base, !deck)
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
   if (x > 96 && z < -21) base = entryGrade(x, z, base)
   if (z < -34.48 && z > -55.65) base = laneGrade(x, z, base, !deck)

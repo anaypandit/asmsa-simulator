@@ -1,4 +1,4 @@
-# Comparing six campus photographs with the model
+# Comparing eight campus photographs with the model
 
 [Open Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Roof and terrain measurements](SURVEY.md) · [Building sources](SOURCES.md)
 
@@ -16,19 +16,21 @@ Press **P** from the title or while exploring. Each view places the simulator’
 | [Pine Street](https://anaypandit.github.io/asmsa-simulator/#view/pine) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-A.jpg), Dec 10, 2024 | The lower lobby, canopies, window bays, retaining walls and changing ground level. |
 | [Whittington Avenue](https://anaypandit.github.io/asmsa-simulator/#view/cic) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/IMG_2869.jpg), published Feb 2019 | The overhanging upper room, open side gallery, sign and lower stair flights. |
 | [The CIC plaza](https://anaypandit.github.io/asmsa-simulator/#view/plaza) | [McElroy Metal](https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487), Nov 5, 2020 | The different roof pitches, curving walk around the plaza, three curved stair flights and parking islands. |
+| [Upper campus](https://anaypandit.github.io/asmsa-simulator/#view/panorama) | [ASMSA panorama](https://www.asmsa.org/wp-content/uploads/2024/12/Upper-ASMSA-Campus-Panorama-scaled.jpg), November 21, 2024 | The clock, the crease of the folded Student Center roof, the two auditorium gables, the cross and the round window. |
+| [Residence court](https://anaypandit.github.io/asmsa-simulator/#view/court) | [Timothy Hursley, via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0295_EDIT.jpg), uploaded February 2019 | The projecting brick pier, the three floors of glass and the shaded lounge at dusk. The lawn and movable furniture have changed. |
 
-Dates come from the image files’ camera metadata where available. The Whittington Avenue image has no capture date in the available copy. Its date is the month of ASMSA’s upload. The plaza date comes from the [Building Enclosure version](https://www.buildingenclosureonline.com/ext/resources/ARWWCA/Project-Profiles-2021/CI_Complex1.jpg?height=635&t=1640200399&width=1200) of the [supplier’s aerial photograph](https://blog.mcelroymetal.com/metal-roofing-contractors/arkansas-college-campus-building-features-four-mcelroy-metal-products). Separate captures years apart can show different landscaping, neighboring buildings, parked cars or lighting. All photograph rights remain with the respective owners. The game includes links and original renderings.
+Dates come from the image files’ camera metadata where available. The Whittington Avenue and residence court images lack a capture date in the available copies. Their dates give the month of ASMSA’s upload. The plaza date comes from the [Building Enclosure version](https://www.buildingenclosureonline.com/ext/resources/ARWWCA/Project-Profiles-2021/CI_Complex1.jpg?height=635&t=1640200399&width=1200) of the [supplier’s aerial photograph](https://blog.mcelroymetal.com/metal-roofing-contractors/arkansas-college-campus-building-features-four-mcelroy-metal-products). Separate captures years apart can show different landscaping, neighboring buildings, parked cars or lighting. All photograph rights remain with the respective owners. The game includes links and original renderings.
 
 ## Using the views
 
 - **Browse** with the arrows, thumbnails or a horizontal swipe. Click a detail, pinch, scroll or press + or − to zoom. Drag or use W A S D to pan while enlarged. Use 0 or Home to see the whole frame again.
 - **Change the light** to inspect details in a shadow. This affects only the photo view. Use the link icon to share the camera position. It opens with the full frame and its initial light.
-- **Walk here** starts on the ground at one of three walkable camera positions. For elevated or off-route viewpoints use **Visit tower** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
+- **Walk here** starts on the ground at one of four walkable camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
 - **Back**, Escape or P leaves the gallery. In the 2D fallback you can locate the viewpoint on the map and open the same source.
 
 ## How close is the framing?
 
-The [control table](view-control.csv) pairs 145 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the six fitted cameras is **0.460% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.574%**. The 90th percentile is **1.191%** and the largest miss is **1.950%**.
+The [control table](view-control.csv) pairs 222 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the eight fitted cameras is **0.421% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.521%**. The 90th percentile is **1.165%** and the largest miss is **1.950%**.
 
 The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wide frame is 0.5% of its width.
 
@@ -40,6 +42,8 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | Pine Street | 980 | 29 | 4.75 | 9.04 | 13.83 | 5.85 |
 | Whittington Avenue | 800 | 20 | 3.23 | 4.86 | 7.33 | 4.32 |
 | The CIC plaza | 910 | 27 | 3.23 | 5.50 | 11.78 | 4.22 |
+| Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
+| Residence court | 881 | 32 | 3.22 | 5.53 | 15.44 | 3.88 |
 
 **Limits.** These tests measure camera alignment at the annotated points. The same photographs helped shape the model, and neighboring points on a facade are correlated. The annotations are estimates saved during modeling. They do not follow changes to individual vertices automatically. Holding out a point tests its projection using the other points in that photograph. It does not independently validate the site geometry. Depth, occlusion, lens distortion, seasons, night exposure and unknown postprocessing can all affect a comparison. A small pixel error cannot be converted to inch-level accuracy.
 
@@ -47,7 +51,7 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 
 The reference system uses the [campus coordinates](SURVEY.md#coordinates-and-processing). Heights in the CSV are metres above the simulator datum of 206 m NAVD88. Image coordinates start in the upper left with y increasing down. The Whittington reference was initially marked on a centered 800 × 500 crop. Restoring the original 3:2 frame adds 16⅔ pixels to each vertical image coordinate and to the principal point at this scale.
 
-[fit-views.py](../tools/fit-views.py) estimates each pinhole camera’s position, yaw, tilt, roll, focal length and optical center with nonlinear least squares. It uses a soft L1 loss with a scale of 3 pixels and a penalty for extreme changes from an initial camera estimate. It also repeats the fit for each withheld point. No lens distortion term is fitted. Rounding the CSV and camera values can change the last few digits.
+[fit-views.py](../tools/fit-views.py) estimates each pinhole camera’s position, yaw, tilt, roll, focal length and optical center with nonlinear least squares. It uses a soft L1 loss with a scale of 3 pixels and a penalty for extreme changes from an initial camera estimate. For the panorama a tighter position constraint keeps the roof parapet out of the foreground. It limits the camera to a plausible view near the corner of the former Pine Wing. The exact camera location is unknown. The script also repeats the fit for each withheld point. No lens distortion term is fitted. Rounding the CSV and camera values can change the last few digits.
 
 [check-views.js](../tools/check-views.js) uses the actual Three.js camera code from [viewpoints.js](../src/viewpoints.js). It projects each 3D control to the image and computes the Euclidean distance to the marked pixel. Run it after `npm ci`. The optional Python refit uses NumPy and SciPy from the [survey environment](SURVEY.md#reproduce-the-checks).
 

@@ -328,12 +328,13 @@ export function garden(art, low) {
   for (const side of [-1, 1]) {
     for (let j = 0; j < 32; j++) {
       const x = -79.68 + 1.17 * j
-      const z = side * ((x < -51.8 ? 12.56 : 11.17) - 0.22 * rnd())
+      const z = side * Math.max((x < -51.8 ? 12.56 : 11.17) - 0.22 * rnd(), 3.82 - 0.116 * x)
       bush(x, z, 0.47 + rnd() * 0.42, 1.02 + rnd() * 0.48)
       if (j % 3 === 2) tuft(x - 0.44, z - side * 0.56, 0.4 + rnd() * 0.32)
     }
-    bush(-81.24, 13.56 * side, 1.46, 1.12, true)
-    for (let j = 0; j < 11; j++) tuft(-81.73 + rnd() * 0.81, (11.15 + j * 0.29) * side, 0.38 + rnd() * 0.31)
+    bush(-80.862, 13.877 * side, 1.508, 1.12, true)
+    for (let j = 0; j < 11; j++)
+      tuft(-81.631 + rnd() * 0.792, (14.279 + j * 0.442) * side, 0.38 + rnd() * 0.31)
   }
   art.flush()
   // Small mixed bed at the recessed bay. Plant species and treatment

@@ -4,6 +4,7 @@ import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
 import { alumniBarriers } from './alumni.js'
 import { cedarBarriers } from './cedar-lots.js'
 import { mast, yardBlock, yardWalls } from './parking.js'
+import { loadingEdge, stairBank, besideFlight } from './auditorium.js'
 import { entranceBarriers } from './pine-entry.js'
 import { terraceBarriers } from './pine-terrace.js'
 import { pineBarriers } from './pine-walls.js'
@@ -15,6 +16,7 @@ import { edgeWalls, besideReturns } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
+import { individualTree } from './branches.js'
 import { surface, plazaPoint, beds, cicSign, cicReturn, plazaRails, plazaSeat } from './landings.js'
 import {
   buildings,
@@ -157,18 +159,15 @@ export const sites = [
 }))
 export const home = { x: 33.38, z: 0, yaw: -PI / 2 }
 export const trees = [
-  [15.98, -21.05, 6.88, 2.28],
-  [24.06, -10.38, 6.56, 2.1],
-  [25.92, -4.38, 6.23, 2.13],
-  [26.21, 3.57, 6.54, 2.97],
-  [23.64, 10.8, 6.6, 2.73],
+  ...Array.from({ length: 5 }, (_, i) => individualTree('court' + i)),
   [...world(academicAxis, -6.127, -15.069), 5.583, 1.954],
   [136.68, 46.49, 14.25, 4.25],
   [132.16, 27.65, 17.7, 6.13],
   [125.85, 31.77, 13.25, 4.7],
-  [113.54, 62.22, 8.55, 3.4],
-  [109.66, 64.24, 6.48, 2.66],
-  [51.3, -0.61, 5.36, 2.29],
+  individualTree('plaza'),
+  individualTree('plazaSide'),
+  individualTree('service'),
+  individualTree('plazaBed'),
   // Four distinct crowns on the Whittington lawn. Place trunks on
   // grass, away from the historic drive and its overhanging branches.
   [...world(legacyAxis, 33.167, 35.23), 17.294, 6.79],
@@ -176,9 +175,11 @@ export const trees = [
   [...world(legacyAxis, 33.938, -42.474), 11.938, 4.347],
   [...world(legacyAxis, 11.794, -47.973), 18.507, 6.529],
   [...world(pineAxis, -15.283, 9.445), 7.524, 1.737],
-  [-107.16, -37.1, 13.82, 5.7],
-  [-103.21, -28.91, 17.35, 6.42],
-  [-112.16, -27.26, 13.11, 5.82],
+  // Grass climbs behind the upper lot. These local crowns reach
+  // about 220.3, 221.6 and 220.8 m, respectively.
+  [-107.16, -37.1, 10.28, 4.18],
+  [-103.21, -28.91, 7.965, 4.32],
+  [-112.16, -27.26, 6.011, 3.65],
   [-108.53, -68.11, 16.56, 6.22],
   [-102.145, -73.614, 20.6, 6.72],
   [-83.68, -47.324, 7.242, 2.911],
@@ -188,6 +189,9 @@ export const trees = [
 // Filter representative peaks away from curbs and the individually placed trees.
 const detail = trees.slice()
 for (const [x, z, h, r] of canopy) {
+  // At the uphill end of the Pine Wing, stacked returns in a vertical
+  // line follow the roof and wall. There is no crown above the grass.
+  if (Math.hypot(x - 41.75, z - 29.25) < 0.8) continue
   // Near Whittington a lamp arm, two suspended lines and the top
   // of the bell tower also generate multiple returns. The July image
   // shows an open sidewalk and stone forecourt under those peaks.
@@ -251,14 +255,16 @@ export const flagpoles = [
 // [x, z, angle, banner, fixture type]. Only one residence court lamp
 // has a likely return. The other spacings follow the upper lawn photo.
 export const lamps = [
-  ...[-1, 1].flatMap((side) =>
-    [
-      [-76.5, 10.98],
-      [-65.1, 10.37],
-      [-53.51, 9.76],
-      [-44.03, 9.33],
-    ].map(([x, z]) => [x, z * side, 0, 0, 'tube']),
-  ),
+  ...[
+    [-74.592, -12.153],
+    [-64.941, -11.051],
+    [-55.616, -9.963],
+    [-46.628, -8.957],
+    [-72.451, 11.966],
+    [-62.958, 10.781],
+    [-53.59, 9.61],
+    [-44.303, 8.755],
+  ].map(([x, z]) => [x, z, 0, 0, 'tube']),
   [-1.34, -23, 0, 0],
   [-1.65, 23.08, 0, 0],
   ...[-7.304, 17.14].map((v) => [...world(cicAxis, -41.488, v), cicAxis.a, 0, 'lot']),
@@ -294,6 +300,8 @@ export const props = [
   ...rockBarrier,
   ...cedarBarriers,
   ...alumniBarriers,
+  ...loadingEdge.barriers,
+  ...stairBank.barriers,
   ...terraceBarriers,
   ...driveEnclosure,
   volume(cicAxis, 'wall', 19.39, 20.54, 19.88, 20.14, 192.68, 198.32),
@@ -313,9 +321,6 @@ export const props = [
   volume(seligAxis, 'return', 16.92, 17.353, 4.56, 5.136, 204.94, 206.64),
   ...chapelCanopy.posts.map((t) =>
     volume(chapelAxis, 'post', t - 0.046, t + 0.046, 18.053, 18.355, 206.4, 209.13),
-  ),
-  ...chapelCanopy.pots.map((t) =>
-    volume(chapelAxis, 'planter', t - 0.161, t + 0.161, 19.438, 19.762, 206.31, 206.765),
   ),
   ...flagpoles.map(([x, z, top]) => ({
     x,
@@ -468,7 +473,15 @@ for (let r = 0; r < rows; r++)
     // Both edges of the Selig entrance cut have collision walls too.
     const sunkenLanding = x > 21.1 && x < 27.81 && z > -28.1 && z < -20.65
     const byCedarStair = x >= -16.47 && x <= -14.04 && z >= -74.75 && z <= -66.56
-    if (!terrace && !onRamp && !sunkenLanding && !byCedarStair && grade > 0.63 && !besideReturns(x, z))
+    if (
+      !terrace &&
+      !onRamp &&
+      !sunkenLanding &&
+      !byCedarStair &&
+      grade > 0.63 &&
+      !besideReturns(x, z) &&
+      !besideFlight(x, z)
+    )
       steep[r * cols + i] = 1
   }
 export function steepGround(x, z) {
@@ -533,7 +546,17 @@ function access() {
     // rotated off the .5 m grid. A .66 m buffer would close both routes.
     // Allow the avatar radius plus a smaller margin at these passages.
     const atChapel = x > 37.5 && x < 41.5 && z > -7.5 && z < -3.4
-    if (conflict(x, z, besideReturns(x, z) ? 0.397 : atChapel ? 0.435 : 0.66)) return
+    // On the narrow shoulder of Alumni Lane, z = -54.5 brushes the
+    // asphalt. The next row is clear of the wall for a single walker.
+    const shoulder = z === -54 && x >= -14 && x <= 20
+    if (
+      conflict(
+        x,
+        z,
+        besideReturns(x, z) || besideFlight(x, z) || shoulder ? 0.397 : atChapel ? 0.435 : 0.66,
+      )
+    )
+      return
     connected[i] = 1
     q[tail++] = i
   }

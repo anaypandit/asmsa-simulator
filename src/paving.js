@@ -20,6 +20,7 @@ import {
   turnArrow,
   avenueCurb,
 } from './junction.js'
+import { serviceApron } from './auditorium.js'
 import { formerPaving } from './frontage.js'
 import { planted, soilStations } from './plaza-walk.js'
 import { entryBeds } from './pine-entry.js'
@@ -228,6 +229,7 @@ export function paving(g, diagram = false) {
       stroke(g, toe, '#352e2e77', 0.423)
     }
   }
+  area(g, serviceApron, concrete)
   area(g, yard, diagram ? '#a7ada1' : '#ada594')
   area(g, formerPaving, asphalt)
   area(g, lowerPavement, diagram ? '#c3cabc' : '#626568')
@@ -603,8 +605,8 @@ export function paving(g, diagram = false) {
       const theta = (i * TAU) / 32
       plot(g, Math.cos(theta) * 9.37, Math.sin(theta) * 9.37, -theta, 1.01, 0.047, '#675e50a8')
     }
-    for (const [x, z, h, r] of trees) {
-      blur(g, x, z, r * 1.29, '#142619a6')
+    for (const [x, z, h, r, crown] of trees) {
+      blur(g, crown?.cx ?? x, crown?.cz ?? z, r * 1.29, '#142619a6')
       circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
       blur(g, x, z, 0.92, '#362827de')
     }

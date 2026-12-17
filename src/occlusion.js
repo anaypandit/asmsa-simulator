@@ -85,17 +85,22 @@ export function shadeVolume(compact) {
         }
     }
   }
-  // Canopies scatter some light, as opposed to solid columns.
-  for (const [x, z, h, r] of trees) {
-    if (x + r < left || z + r < near || x - r >= left + width || z - r >= near + depth) continue
-    const y = surface(x, z) + h * 0.71
+  // Air and sky are visible through tree crowns. Give the individual
+  // overhanging branches shade where they extend across the path.
+  function shadeCrown(x, y, z, r, halfHeight) {
+    if (x + r < left || z + r < near || x - r >= left + width || z - r >= near + depth) return
     for (let j = beginZ(z - r); j <= beginZ(z + r); j++)
       for (let i = beginX(x - r); i <= beginX(x + r); i++) {
         const k = 1 - ((atX(i) - x) ** 2 + (atZ(j) - z) ** 2) / (r * r)
         if (k <= 0) continue
-        const d = h * 0.32 * Math.sqrt(k)
+        const d = halfHeight * Math.sqrt(k)
         column(i + nx * j, y - d, y + d, 106)
       }
+  }
+  for (const [x, z, h, r, crown] of trees) {
+    if (crown) {
+      for (const [u, y, v, radius] of crown.clumps) shadeCrown(u, y, v, radius * 1.21, radius)
+    } else shadeCrown(x, surface(x, z) + h * 0.71, z, r, h * 0.32)
   }
   const tex = new T.Data3DTexture(data, nx, nz, ny)
   tex.format = T.RedFormat

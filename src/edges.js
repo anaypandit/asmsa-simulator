@@ -141,14 +141,21 @@ export function streetEdges(art) {
   const red = [
     [-90.852, -24.14],
     [-90.79, -18.06],
-    [-91.14, -13.456],
-    [-91.364, -11.998],
+    [-91.19, -13.673],
   ]
   for (let i = 1; i < red.length; i++) beam(lip(...red[i - 1]), lip(...red[i]), 0.162, '#ad4e4e')
-  for (let j = 0; j < 6; j++) {
-    const z = -10.427 + j * 0.219
-    const p = (x, t) => [x, ground(x, t) + 0.027, t]
-    poly([p(-89.324, z), p(-88.724, z), p(-88.724, z + 0.22), p(-89.324, z + 0.22)], '#eac460')
+  const pad = (x, z) => [x, surface(x, z) + 0.034, z]
+  for (let j = 0; j < 10; j++) {
+    const a = -12.21 + 0.21 * j,
+      b = a + 0.211
+    poly(
+      [pad(-91.721, a), pad(-91.143, a), pad(-91.143, b), pad(-91.721, b)],
+      j < 2 ? '#33373b' : '#cf9e30',
+    )
+  }
+  for (let i = 0; i < 3; i++) {
+    const x = -91.585 + i * 0.146
+    beam(pad(x, -11.746), pad(x, -10.128), 0.027, '#f1c150')
   }
   const curb = []
   for (let i = 0; i < 15; i++) {

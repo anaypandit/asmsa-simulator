@@ -10,6 +10,7 @@ import {
   surface,
   connected,
 } from './campus.js'
+import { centerFlight } from './auditorium.js'
 import { centerReturn } from './frontage.js'
 import { roadWidth } from './grounds.js'
 
@@ -188,7 +189,7 @@ export function navigatorTo(goal) {
     const raw = [{ x: p.x, z: p.z }]
     while (i !== -1) {
       const cell = point(i)
-      const centered = centerReturn(cell)
+      const centered = centerFlight(centerReturn(cell))
       // Preserve the end connections at pins near the corners.
       raw.push(
         centered !== cell &&

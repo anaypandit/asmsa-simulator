@@ -1,4 +1,5 @@
 import { previews } from './preview-data.js'
+import { nextLight } from './daylight.js'
 import { viewpoints } from './viewpoints.js'
 import { viewpointLink } from './links.js'
 import { sites, clamp, blocked } from './campus.js'
@@ -90,11 +91,10 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
     $('photoDescription').textContent = shot.text
     $('photoCredit').textContent = shot.credit + ' · ' + shot.date
     $('photoSource').href = shot.url
+    const destinations = { 1: 'Visit tower', 3: 'Visit auditorium', 5: 'Visit CIC' }
     $('photoWalk').querySelector('span').textContent = shot.walk
       ? 'Walk here'
-      : shot.site === 5
-        ? 'Visit CIC'
-        : 'Visit tower'
+      : (destinations[shot.site] ?? 'Visit landmark')
     const [x, , z, yaw] = shot.pose
     state.photoPin = { x, z, yaw, jump: 0 }
     fit()
@@ -118,8 +118,7 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
   $('photoBack').onclick = leave
   $('photoPrev').onclick = () => step(-1)
   $('photoNext').onclick = () => step(1)
-  $('photoLight').onclick = () =>
-    exposure({ Day: 'Sunset', Sunset: 'Night', Night: 'Day' }[state.photoLight])
+  $('photoLight').onclick = () => exposure(nextLight(state.photoLight, false))
   $('photoWalk').onclick = () => {
     const [x, , z, yaw, el] = shot.pose
     const site = sites[shot.site]

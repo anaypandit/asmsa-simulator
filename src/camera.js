@@ -9,7 +9,19 @@ const solids = [...buildings, ...contextRoofs, ...cars, ...props].map((b) => ({
   top: (b.y ?? surface(b.x, b.z)) + b.h + 0.5,
   radius: Math.hypot(b.w, b.d) / 2 + 0.3,
 }))
-const foliage = trees.map(([x, z, h, r]) => ({ x, z, h, r, y: surface(x, z) }))
+const foliage = trees.map(([x, z, h, r, crown]) => ({ x, z, h, r, y: surface(x, z), crown }))
+function inTree(t, x, y, z) {
+  if (Math.abs(t.x - x) >= t.h || Math.abs(t.z - z) >= t.h || y >= t.y + t.h * 1.2) return false
+  const d2 = (t.x - x) ** 2 + (t.z - z) ** 2
+  if (!t.crown) return d2 < (y > t.y + t.h * 0.47 ? t.r * 0.81 : 0.26) ** 2
+  // Keep the view open beneath and beside an asymmetric tree. The
+  // columns at the trunk and the denser leaf clusters block the camera.
+  if (d2 < 0.26 ** 2 && y <= t.y + t.h * 0.68) return true
+  if (y < t.crown.low - 0.21 || y > t.crown.peak + 0.21) return false
+  for (const [a, b, c, r] of t.crown.clumps)
+    if ((x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2 < (0.87 * r) ** 2) return true
+  return false
+}
 // A ray can move no more than ten metres from the pivot. Restrict
 // canopy checks to the neighboring trees for the entire sweep.
 const nearby = new Map()
@@ -47,13 +59,7 @@ export function cameraDistance(target, delta, distance) {
           Math.abs(b.z - z) < b.radius &&
           inside(b, x, z, 0.19),
       ) ||
-      grove?.some(
-        (t) =>
-          Math.abs(t.x - x) < t.h &&
-          Math.abs(t.z - z) < t.h &&
-          y < t.y + t.h * 1.2 &&
-          Math.hypot(t.x - x, t.z - z) < (y > t.y + t.h * 0.47 ? t.r * 0.81 : 0.26),
-      ) ||
+      grove?.some((t) => inTree(t, x, y, z)) ||
       fixtures.some(
         (f) =>
           Math.abs(f.x - x) < 1.4 &&

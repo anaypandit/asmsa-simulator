@@ -8,7 +8,7 @@ import { sites, blocked, surface } from '../src/campus.js'
 import { navigatorTo } from '../src/route.js'
 
 test('Every photo link identifies a static reference and a reachable place to walk', () => {
-  assert.equal(new Set(viewpoints.map((v) => v.code)).size, 6)
+  assert.equal(new Set(viewpoints.map((v) => v.code)).size, 8)
   assert.deepEqual(Object.keys(previews).sort(), viewpoints.map((v) => v.code).sort())
   assert.equal(readLink('#view').shot, viewpoints[0])
   for (const hash of [
