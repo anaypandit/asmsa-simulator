@@ -39,10 +39,69 @@ export function measurementLink({ indices, feet }) {
 
 export const viewpointLink = (shot) => live + '#view/' + shot.code
 
+// Keep these units stable across releases. Millimetres and microradians
+// describe the virtual camera, independent of the physical survey accuracy.
+const orbitUnits = [1000, 1000, 1000, 1e6, 1e6, 1000]
+const pointCode = (v) => Math.round(v * 1e6)
+export function orbitLink({ site, pose, light, layer, split }) {
+  const place = !site
+    ? 'campus'
+    : site.project
+      ? site.code
+      : (destinations[site.id] ?? ['pin', pointCode(site.x), pointCode(site.z)].join('~'))
+  const { x, y, z, yaw, pitch, d } = pose
+  const heading = Math.atan2(Math.sin(yaw), Math.cos(yaw))
+  const view = [x, y, z, heading, pitch, d].map((v, i) => Math.round(v * orbitUnits[i]))
+  return live + '#orbit/' + place + '/' + [...view, light, layer, split ?? 'off'].join('~')
+}
+const integer = (v) => /^-?\d{1,9}$/.test(v)
+function readOrbit(place, values) {
+  if (!place || !values) return null
+  const fields = values.split('~')
+  if (fields.length !== 9 || !fields.slice(0, 6).every(integer)) return null
+  const [x, y, z, yaw, pitch, d] = fields.slice(0, 6).map((v, i) => Number(v) / orbitUnits[i])
+  if (
+    x < -550 ||
+    x > 350 ||
+    y < -210 ||
+    y > 150 ||
+    z < -320 ||
+    z > 365 ||
+    Math.abs(yaw) > 3.141594 ||
+    pitch < 0.19 ||
+    pitch > 1.54 ||
+    d < 12 ||
+    d > 2200
+  )
+    return null
+  const [light, layer, compare] = fields.slice(6)
+  if (!['Day', 'Sunset', 'Dusk', 'Night', 'Local'].includes(light)) return null
+  const split = compare === 'off' ? null : Number(compare)
+  if (split !== null && (!integer(compare) || split < 0 || split > 100)) return null
+  const orbit = { pose: { x, y, z, yaw, pitch, d }, light, layer, split }
+  const project = projects.find((p) => p.code === place)
+  if (project) {
+    if (!['base', 'outline'].includes(layer) && !(project.preview && layer === 'design')) return null
+    return { mode: 'changes', project, orbit }
+  }
+  if (!['labels', 'clean'].includes(layer)) return null
+  const mode = split === null ? 'aerial' : 'scan'
+  if (place === 'campus') return { mode, orbit }
+  const site = sites[destinations.indexOf(place)]
+  if (site) return { mode, site, orbit }
+  const pin = place.split('~')
+  if (pin.length !== 3 || pin[0] !== 'pin' || !pin.slice(1).every(integer)) return null
+  const px = Number(pin[1]) / 1e6,
+    pz = Number(pin[2]) / 1e6
+  if (px < bounds[0] || px > bounds[2] || pz < bounds[1] || pz > bounds[3]) return null
+  return { mode, orbit, pin: { x: px, z: pz } }
+}
+
 export function readLink(hash) {
-  if (hash.length > 88 || !hash.startsWith('#')) return null
+  if (hash.length > 128 || !hash.startsWith('#')) return null
   const [mode, a, b, rest] = hash.slice(1).split('/')
   if (rest !== undefined) return null
+  if (mode === 'orbit') return readOrbit(a, b)
   if (mode === 'measure' && (a === scanRevision || a === extendedRevision) && b) {
     const pair = /^(0|[1-9]\d{0,5})-(0|[1-9]\d{0,5})(ft|m)$/.exec(b)
     if (!pair || pair[1] === pair[2]) return null

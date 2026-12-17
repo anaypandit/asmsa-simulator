@@ -1489,7 +1489,33 @@ body[data-mode='aerial'] #shade {
   background: linear-gradient(0deg, #06203377, transparent 22%, transparent 76%, #1326335e);
 }
 body[data-mode='aerial'] #notice {
-  bottom: max(175px, 25%);
+  top: auto;
+  bottom: min(48dvh, max(186px, 25%));
+}
+@media (min-aspect-ratio: 86/100) {
+  body[data-mode='play']:not(.flatMode):has(#notice.arrival:not([hidden])) #area {
+    visibility: hidden;
+  }
+  body[data-mode='play']:not(.flatMode) #notice.arrival {
+    top: calc(var(--edge) + var(--radar) + 9px);
+    left: var(--edge);
+    bottom: auto;
+    transform: none;
+    border-radius: 17px;
+    max-width: min(305px, 37vw);
+    font-size: 13px;
+    line-height: 1.33;
+    padding: 8px 13px;
+    text-align: left;
+  }
+}
+@media (max-height: 490px) and (min-aspect-ratio: 86/100) {
+  body[data-mode='play']:not(.flatMode) #notice.arrival {
+    top: calc(var(--edge) + 55px);
+    left: calc(var(--edge) + var(--radar) + 10px);
+    max-width: min(45vw, 320px);
+    font-size: 12px;
+  }
 }
 @media (pointer: coarse), (max-width: 760px) {
   #fly {
@@ -2368,15 +2394,6 @@ body.firstPerson #cameraHint kbd {
     width: 46px;
   }
 }
-@media (max-width: 635px) {
-  #compare span {
-    display: none;
-  }
-  #compare {
-    width: 41px;
-    padding: 0;
-  }
-}
 @media (max-width: 390px) {
   #scanKey {
     font-size: 11px;
@@ -2388,18 +2405,6 @@ body.firstPerson #cameraHint kbd {
   }
   #scanKey span {
     gap: 3px;
-  }
-}
-@media (max-width: 370px) {
-  #leaveAir span {
-    display: none;
-  }
-  #leaveAir {
-    width: 41px;
-    padding: 0;
-  }
-  #airNav {
-    gap: 4px;
   }
 }
 @media (max-height: 450px) {
@@ -3090,7 +3095,7 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
   width: 18px;
   height: 18px;
 }
-@media (max-width: 815px), (max-height: 500px) {
+@media (max-width: 998px), (max-height: 500px) {
   #measure {
     min-height: 41px;
     height: 41px;
@@ -3101,7 +3106,7 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
     display: none;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 920px) {
   #compare span {
     display: none;
   }
@@ -3111,7 +3116,7 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
     padding: 0;
   }
 }
-@media (max-width: 580px) {
+@media (max-width: 704px) {
   #updates span {
     display: none;
   }
@@ -3138,7 +3143,10 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
     font-size: 12px;
   }
 }
-@media (max-width: 454px) {
+/* Sound remains available in Settings. Reserve space for settings
+   and the seven aerial controls on phones down to a 320px viewport. */
+@media (max-width: 560px) {
+  body[data-mode='aerial'] #sound,
   #leaveAir span {
     display: none;
   }
@@ -3147,15 +3155,17 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
     padding: 0;
   }
 }
-@media (max-width: 354px) {
-  #airNav button,
-  #airNav #updates,
-  #airNav #compare,
-  #measure {
-    width: 36px;
-    min-width: 36px;
+@media (max-width: 420px) {
+  #airNav {
+    gap: 4px;
+  }
+  body[data-mode='aerial'] #airNav button,
+  body[data-mode='aerial'] #settings {
+    width: min(41px, calc((100vw - 62px) / 8));
+    min-width: 0;
     height: 38px;
     min-height: 38px;
+    flex-shrink: 0;
   }
 }
 @media (max-height: 500px) {
@@ -3207,6 +3217,7 @@ body[data-mode='aerial']:has(#rulerLayer:not([hidden], .onModel)) #world:not(:ac
   }
 }
 
+#airUrl,
 #rulerUrl {
   width: min(97%, 460px);
   height: 38px;

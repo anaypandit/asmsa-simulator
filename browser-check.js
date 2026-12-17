@@ -33,6 +33,12 @@ async function load(browser, phone = false) {
   return page
 }
 async function checkPins(page) {
+  const gap = await page.evaluate(
+    () =>
+      document.querySelector('header').getBoundingClientRect().left -
+      document.querySelector('#airNav').getBoundingClientRect().right,
+  )
+  assert.ok(gap >= 2, 'Keep the aerial controls clear of Settings')
   const covered = await page.locator('.airPin').evaluateAll((els) =>
     els
       .filter((el) => {
@@ -368,6 +374,28 @@ try {
   await page.click('#planShape')
   assert.equal(await page.textContent('#airStory b'), 'Plan outline.')
   assert.match(await page.getAttribute('#airPlan a', 'href'), /#page=11$/)
+  await page.click('#airLight')
+  await page.click('#shareAir')
+  const angle = await page.evaluate(() => window.testLink)
+  assert.match(angle, /#orbit\/wellness\/.+~Day~outline~off$/)
+  await page.click('#compare')
+  await page.focus('#divider')
+  await page.keyboard.press('ArrowRight')
+  await page.click('#shareAir')
+  const comparison = await page.evaluate(() => window.testLink)
+  assert.equal(comparison, angle.replace('~off', '~52'))
+  await page.goto(url + '#aerial')
+  await page.goto(url + '#scan')
+  await page.waitForSelector('#divider')
+  await page.goto(url + '#measure')
+  await page.waitForSelector('#rulerCard')
+  await page.goto(url + new URL(comparison).hash)
+  await page.waitForSelector('#divider')
+  assert.equal(await page.getAttribute('#divider', 'aria-valuenow'), '52')
+  await page.click('#land')
+  await page.click('#shareAir')
+  assert.equal(await page.evaluate(() => window.testLink), angle)
+  assert.equal(await page.getAttribute('#planShape', 'aria-pressed'), 'true')
   await page.goto(url + '#changes/woodshop')
   await page.waitForFunction(() => document.getElementById('airTitle').textContent.includes('Woodshop'))
   assert.ok((await page.getAttribute('#changeArea path', 'd')).split('L').length === 4)

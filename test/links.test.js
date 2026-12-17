@@ -95,3 +95,62 @@ test('Construction links keep plans, estimated areas and legacy roofs out of the
     assert.ok(Math.abs((Math.abs(area) / 2) * (3937 / 1200) ** 2 - sqft) < 5)
   }
 })
+
+import { orbitLink } from '../src/links.js'
+import { framing, lens } from '../src/orbit.js'
+test('Shared aerial angles keep the place, facing, layer and scan divider', () => {
+  const pin = { id: -1, x: -166.2, z: 34.312, yaw: 0.682 }
+  for (const site of [null, ...sites, ...projects, pin]) {
+    for (const [width, h] of [
+      [320, 568],
+      [2560, 1080],
+      [780, 360],
+      [390, 844],
+    ]) {
+      const pose = framing(site, width / h, h)
+      pose.yaw += Math.PI * 44
+      const layer = site?.preview ? 'design' : site?.project ? 'outline' : 'clean'
+      const light = 'Dusk'
+      for (const split of [null, 0, 57, 100]) {
+        const link = orbitLink({ site, pose, layer, light, split })
+        const saved = readLink(new URL(link).hash)
+        assert.ok(saved?.orbit, link)
+        if (site === pin) assert.deepEqual(saved.pin, { x: pin.x, z: pin.z })
+        else assert.equal(saved.site ?? saved.project ?? null, site)
+        assert.equal(saved.mode, site?.project ? 'changes' : split == null ? 'aerial' : 'scan')
+        assert.equal(saved.orbit.light, light)
+        assert.equal(saved.orbit.layer, layer)
+        assert.equal(saved.orbit.split, split)
+        const l = lens(pose, width / h),
+          fromLink = lens(saved.orbit.pose, width / h)
+        assert.ok(Math.hypot(l.x - fromLink.x, l.y - fromLink.y, l.z - fromLink.z) < 0.002)
+        assert.equal(orbitLink({ site, ...saved.orbit }), link)
+      }
+    }
+  }
+})
+test('Unknown orbit targets, layers, camera values and URLs fail closed', () => {
+  const valid = '#orbit/campus/0~0~0~0~528000~83000~Day~labels~off'
+  assert.ok(readLink(valid))
+  for (const [from, to] of [
+    ['campus', 'no'],
+    ['campus', 'wellness'],
+    ['campus', 'pin~10~999999999'],
+    ['campus', 'pin~10'],
+    ['528000', '-3200'],
+    ['528000', '999999999'],
+    ['83000', '0'],
+    ['83000', '3e5'],
+    ['83000', '1.6'],
+    ['83000', '99999999999'],
+    ['Day', 'today'],
+    ['labels', 'outline'],
+    ['off', '-1'],
+    ['off', '101'],
+    ['off', ''],
+    ['off', 'off~0'],
+    ['off', 'off/b'],
+  ]) {
+    assert.equal(readLink(valid.replace(from, to)), null)
+  }
+})

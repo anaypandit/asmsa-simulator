@@ -2,7 +2,19 @@ import { blocks, projections, world } from '../src/layout.js'
 import { contextFootprints, contextRoofs } from '../src/neighbors.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { anchor, project, lens, framing, pick, pan, rotate, stepOrbit, siteAt } from '../src/orbit.js'
+import {
+  anchor,
+  project,
+  lens,
+  framing,
+  pick,
+  pan,
+  rotate,
+  stepOrbit,
+  siteAt,
+  aerialTarget,
+  steerOrbit,
+} from '../src/orbit.js'
 import { ground, bounds, sites, blocked, dist, random, buildings, inside } from '../src/campus.js'
 import {
   valley,
@@ -160,4 +172,41 @@ test('The former hospital roof selects the exterior steps at both ends and throu
     }
   }
   assert.equal(sites.filter((s) => s.legacy).length, 3)
+})
+
+test('Pointer zoom holds the visible surface under the cursor while clearing nearby roofs', () => {
+  for (const aspect of [0.55, 1.6])
+    for (const site of [null, ...sites])
+      for (const [x, y] of [
+        [0.38, 0.6],
+        [0.57, 0.541],
+        [0.54, 0.437],
+        [0.317, 0.497],
+      ]) {
+        const q = framing(site, aspect)
+        for (let step = 0; step < 7; step++) {
+          const hit = aerialTarget(lens(q, aspect), x, y)
+          assert.ok(hit)
+          steerOrbit(q, aspect, 0.77, { x, y })
+          const viewed = lens(q, aspect)
+          const end = project(viewed, hit)
+          assert.ok(Math.hypot((end.x - x) * aspect, end.y - y) < 0.0012)
+          assert.ok(q.d >= 12)
+          if (Math.abs(viewed.x) < 208 && Math.abs(viewed.z) < 144)
+            assert.ok(viewed.y > ground(viewed.x, viewed.z) + 4)
+        }
+      }
+})
+test('Two fingers can zoom and translate a terrain anchor at the same time', () => {
+  for (const aspect of [0.47, 1.4, 2.2]) {
+    const q = framing(sites[0], aspect)
+    const p = { x: 0.472, y: 0.55, toX: 0.515, toY: 0.593 }
+    const hit = aerialTarget(lens(q, aspect), p.x, p.y)
+    steerOrbit(q, aspect, 0.75, p)
+    const end = project(lens(q, aspect), hit)
+    assert.ok(Math.hypot(end.x - p.toX, end.y - p.toY) < 1e-5)
+    const start = { ...q }
+    steerOrbit(q, aspect, 0.82)
+    assert.deepEqual(q, { ...start, d: start.d * 0.82 })
+  }
 })

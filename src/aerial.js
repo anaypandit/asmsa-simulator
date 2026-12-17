@@ -1,6 +1,9 @@
+import { nextLight } from './daylight.js'
+import { icon } from './icons.js'
+import { orbitLink } from './links.js'
 import { createRuler } from './ruler.js'
 import { projects, projectNotes } from './changes.js'
-import { PI, clamp, surface, north, sites } from './campus.js'
+import { clamp, surface, north, sites } from './campus.js'
 import { datum } from './elevation.js'
 import {
   anchor,
@@ -13,6 +16,7 @@ import {
   projectOutline,
   rotate,
   stepOrbit,
+  steerOrbit,
 } from './orbit.js'
 
 const $ = (id) => document.getElementById(id)
@@ -59,6 +63,68 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       }),
   )
   let savedMarkers = true
+  let copyTimer,
+    copyId = 0
+  const copy = $('shareAir'),
+    url = $('airUrl')
+  function resetCopy() {
+    copyId++
+    clearTimeout(copyTimer)
+    copy.innerHTML = icon('link')
+    url.hidden = true
+  }
+  function exposure(value) {
+    state.airLight = value
+    const button = $('airLight')
+    button.innerHTML = icon(value)
+    button.title = 'Cycle lighting · ' + value
+    button.setAttribute('aria-label', 'Aerial lighting is ' + value + '. Change lighting.')
+  }
+  $('airLight').onclick = () => {
+    exposure(nextLight(state.airLight))
+    resetCopy()
+    notice(state.airLight === 'Local' ? 'Live Hot Springs lighting' : state.airLight + ' lighting')
+  }
+  function shareLink() {
+    const visible = state.compare && site?.project ? savedMarkers : show
+    const layer = site?.project
+      ? !visible
+        ? 'base'
+        : drawing && site.preview
+          ? 'design'
+          : 'outline'
+      : visible
+        ? 'labels'
+        : 'clean'
+    return orbitLink({
+      site,
+      pose: current,
+      light: state.airLight,
+      layer,
+      split: state.compare ? state.split : null,
+    })
+  }
+  copy.onclick = async () => {
+    resetCopy()
+    const link = shareLink(),
+      request = copyId
+    const valid = () => request === copyId && state.mode === 'aerial' && !state.measuring
+    try {
+      await navigator.clipboard.writeText(link)
+      if (!valid()) return
+      copy.innerHTML = icon('check')
+      notice('Aerial view link copied')
+      copyTimer = setTimeout(resetCopy, 2400)
+    } catch {
+      if (!valid()) return
+      url.value = link
+      url.hidden = false
+      url.focus()
+      url.select()
+      notice('Copy the selected link')
+    }
+  }
+  url.onblur = () => (url.hidden = true)
   function split(at) {
     state.split = clamp(Math.round(at), 0, 100)
     slider.style.left = state.split + '%'
@@ -74,7 +140,6 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
   split(50)
   function measure(on) {
     if (on === !!state.measuring) return
-    if (on && site?.project) choose(previousLandmark, true)
     ruler.active(on)
     if (!on && fit === 'span') fit = false
     if (state.mode === 'aerial') $('world').focus({ preventScroll: true })
@@ -89,7 +154,6 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       on = true
     }
     if (on === !!state.compare) return
-    if (on && site?.project) choose(previousLandmark, true)
     if (on) {
       savedMarkers = show
       show = false
@@ -154,12 +218,16 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     slider.hidden = $('scanKey').hidden = !comparing
     $('compare').setAttribute('aria-pressed', comparing)
     $('airCard').hidden = measuring
+    copy.hidden = measuring
+    $('airLight').hidden = measuring
+    resetCopy()
     const project = !!site?.project
     $('labels').hidden = measuring || project
     const proposed = !!site?.preview
-    const model = proposed && show && drawing
+    const preview = project && !comparing && !measuring
+    const model = preview && proposed && show && drawing
     state.planPreview = model ? site : null
-    layers.hidden = !project
+    layers.hidden = !preview
     if (project) {
       versions[0].hidden = !proposed
       versions[1].textContent = site.walks
@@ -192,8 +260,8 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     labels.forEach(({ el, id }) => el.setAttribute('aria-pressed', id === site?.id))
     $('airHelp').hidden = measuring || state.compare || project || !prefs.hints
     $('updates').setAttribute('aria-pressed', project)
-    $('airCard').classList.toggle('reading', project)
-    story.hidden = !project
+    $('airCard').classList.toggle('reading', preview)
+    story.hidden = !preview
     $('land').querySelector('i').hidden = project
     for (const [id, label] of [
       ['airNext', 'Next'],
@@ -225,10 +293,11 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       const link = story.querySelector('a')
       link.textContent = site.credit
       link.href = site.source
-      $('land').querySelector('span').textContent = 'Landmarks'
+      if (comparing) $('airCategory').textContent = 'Project site · March 2025'
+      $('land').querySelector('span').textContent = comparing ? 'Back to plan' : 'Landmarks'
     }
     markers.hidden = measuring || project || !show
-    area.toggleAttribute('hidden', !project || !show || model)
+    area.toggleAttribute('hidden', !preview || !show || model)
     $('labels').setAttribute('aria-label', project ? site.kind : 'Landmark markers')
     $('labels').setAttribute('aria-pressed', show)
   }
@@ -248,11 +317,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     update()
     if (immediate) redraw()
   }
-  function enter(s = null, scan = false, measuring = false, measurement) {
-    if (!s && state.mode === 'aerial') {
-      leave()
-      return
-    }
+  function enter(s = null, scan = false, measuring = false, measurement, orbit) {
     if (state.mode !== 'aerial') back = state.mode === 'play' ? 'play' : 'title'
     $('notice').hidden = true
     mode('aerial')
@@ -263,8 +328,24 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       show = true
       drawing = true
     }
+    exposure(orbit?.light ?? prefs.light)
     choose(s, true)
-    if (scan) compare(true)
+    if (orbit) {
+      show = !['clean', 'base'].includes(orbit.layer)
+      drawing = orbit.layer === 'design'
+      fit = false
+      goal = { ...orbit.pose }
+      current = { ...goal }
+      update()
+    }
+    if (scan || orbit?.split != null) compare(true)
+    if (orbit?.split != null) {
+      split(orbit.split)
+      if (!s?.project) {
+        show = orbit.layer === 'labels'
+        update()
+      }
+    }
     if (measuring) {
       measure(true)
       ruler.load(measurement)
@@ -298,20 +379,27 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     choose(sites[(i + delta + sites.length) % sites.length])
   }
   function land() {
-    if (site?.project) choose(previousLandmark)
+    if (site?.project && state.compare) compare(false)
+    else if (site?.project) choose(previousLandmark)
     else if (site) arrive(site)
     else mode('play')
   }
-  function zoom(factor) {
+  function zoom(factor, x, y, toX = x, toY = y) {
     fit = false
-    goal.d = clamp(goal.d * factor, 26, state.measuring ? 1600 : 590)
+    const cursor =
+      x === undefined
+        ? null
+        : {
+            x: x / innerWidth,
+            y: y / innerHeight,
+            toX: toX / innerWidth,
+            toY: toY / innerHeight,
+          }
+    steerOrbit(goal, aspect(), factor, cursor, site?.project, state.measuring)
   }
-  function drag(dx, dy, shift) {
+  function drag(dx, dy) {
     fit = false
-    if (shift) {
-      const scale = (goal.d * 2 * Math.tan((camera.fov * PI) / 360)) / innerHeight
-      pan(goal, -dx * scale, (dy * scale) / Math.max(0.42, Math.sin(goal.pitch)), site?.project)
-    } else rotate(goal, -dx * 0.006, dy * 0.004)
+    rotate(goal, -dx * 0.006, dy * 0.004)
   }
   function hit(x, y) {
     if (state.measuring) return ruler.hit(camera, x, y)
@@ -365,7 +453,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     const dir = Math.atan2(north[0], north[1])
     $('needle').style.transform = 'rotate(' + (camera.yaw - dir) + 'rad)'
     if (state.measuring) return ruler.draw(camera)
-    if (!show || state.planPreview) return
+    if (!show || state.planPreview || (site?.project && state.compare)) return
     const w = innerWidth,
       h = innerHeight
     if (site?.project) {
@@ -486,5 +574,5 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
     update()
     redraw()
   }
-  return { enter, leave, tick, resize, key, drag, zoom, hit, stopRuler: () => measure(false) }
+  return { enter, leave, tick, resize, key, drag, zoom, hit, exposure, stopRuler: () => measure(false) }
 }

@@ -127,9 +127,11 @@ export function pan(goal, right, forward, project = false) {
     s = Math.sin(goal.yaw)
   const x = clamp(goal.x - c * right + s * forward, project ? -412 : bounds[0], bounds[2])
   const z = clamp(goal.z + s * right + c * forward, bounds[1], project ? 156 : bounds[3])
+  // Preserve the height above the terrain when panning a framed roof or
+  // a pair of lidar points. The coarser grid smooths individual steps.
+  goal.y += valley(x, z) - valley(goal.x, goal.z)
   goal.x = x
   goal.z = z
-  goal.y = (project ? valley : surface)(x, z) + 5.8
 }
 export function rotate(goal, turn, rise) {
   goal.yaw += turn
@@ -172,6 +174,7 @@ export function lens(q, aspect) {
     pitch,
     fov,
     aspect,
+    focus: { x: q.x, y: q.y, z: q.z, d: q.d },
     f: [S * c, -s, C * c],
     r: [-C, 0, S],
     u: [S * s, c, C * s],
@@ -242,11 +245,79 @@ function rayBox(origin, dir, b) {
 }
 // Use the same camera basis used to lay out labels. Building hits select
 // their public viewpoint. Ground hits never place the player on a roof.
-export function pick(l, x, y) {
+function sightline(l, x, y) {
   const a = (x - 0.5) * 2 * l.tan * l.aspect,
     b = (0.5 - y) * 2 * l.tan
-  const dir = l.f.map((v, i) => v + l.r[i] * a + l.u[i] * b)
-  return firstHit(l, dir, 850, 0.44)
+  return l.f.map((v, i) => v + l.r[i] * a + l.u[i] * b)
+}
+export function pick(l, x, y) {
+  return firstHit(l, sightline(l, x, y), 850, 0.44)
+}
+
+export function aerialTarget(l, x, y) {
+  const dir = sightline(l, x, y)
+  if (dir[1] >= -0.032) return null
+  const depth = firstHit(l, dir, l.focus.d * 3, 0.61, true)
+  if (!depth) return null
+  return { x: l.x + dir[0] * depth, y: l.y + dir[1] * depth, z: l.z + dir[2] * depth, depth }
+}
+
+// The ray parameter is forward depth, not Euclidean length. A hit keeps
+// its projected pixel if both the eye and the orbit center scale about
+// that hit by the same ratio. A moving midpoint also translates them on
+// the hit's horizontal plane, without changing the orbit's heading.
+export function steerOrbit(q, aspect, factor, cursor, projectSite = false, measuring = false) {
+  const d = clamp(q.d * factor, 12, measuring ? 1600 : Math.max(620, q.d))
+  if (!cursor) {
+    q.d = d
+    return
+  }
+  const { x, y, toX = x, toY = y } = cursor
+  if (d === q.d && toX === x && toY === y) return
+  const l = lens(q, aspect)
+  const dir = sightline(l, x, y)
+  const hit = aerialTarget(l, x, y)
+  const depth = hit?.depth ?? q.d
+  const mid = hit && [hit.x, hit.y, hit.z]
+  const ratio = d / q.d
+  const to = sightline(l, toX, toY)
+  // Do not chase a near-horizontal ray toward the horizon. At grazing
+  // angles translate along the screen plane at the original depth.
+  const along = dir[1] < -0.225 && to[1] < -0.225 ? dir[1] / to[1] : 1
+  const move = (v, i) =>
+    v + (hit ? (mid[i] - v) * (1 - ratio) : 0) + ratio * depth * (dir[i] - to[i] * along)
+  const limitX = (x) => clamp(x, projectSite ? -412 : bounds[0], bounds[2])
+  const limitZ = (z) => clamp(z, bounds[1], projectSite ? 156 : bounds[3])
+  q.x = limitX(move(q.x, 0))
+  q.z = limitZ(move(q.z, 2))
+  const g = valley(q.x, q.z)
+  q.y = clamp(move(q.y, 1), g - d * 0.12, g + 32 + d * 0.06)
+  q.d = d
+  if (!hit) return
+  // Close to a roof or bank the boom can lift. Intersect the raised
+  // lens with the original plane again. Keep a correction only when it
+  // reduces the screen error and stay clear of the horizon.
+  let eye = lens(q, aspect)
+  const error = (camera) => {
+    const p = project(camera, hit)
+    return p ? Math.hypot((p.x - toX) * aspect, p.y - toY) : Infinity
+  }
+  let residual = error(eye)
+  for (let i = 0; i < 5 && residual > 0.00003; i++) {
+    const ray = sightline(eye, toX, toY)
+    if (ray[1] > -0.15 || eye.y <= hit.y) break
+    const t = (hit.y - eye.y) / ray[1]
+    const dx = hit.x - eye.x - t * ray[0],
+      dz = hit.z - eye.z - t * ray[2]
+    if (Math.hypot(dx, dz) > d * 0.24) break
+    const moved = { ...q, x: limitX(q.x + dx), z: limitZ(q.z + dz) }
+    eye = lens(moved, aspect)
+    const next = error(eye)
+    if (next >= residual) break
+    residual = next
+    q.x = moved.x
+    q.z = moved.z
+  }
 }
 
 // Use a finer step around paths, stairs, and close objects on foot.
@@ -265,7 +336,7 @@ export function onFootRay(origin, dir, avatar) {
   return firstHit(origin, dir, range, 0.121)
 }
 
-function firstHit(l, dir, range, spacing) {
+function firstHit(l, dir, range, spacing, raw = false) {
   let length = range,
     block
   for (const box of boxes) {
@@ -280,7 +351,10 @@ function firstHit(l, dir, range, spacing) {
     const v = sample(t)
     return l.y + dir[1] * t - surface(v.x, v.z)
   }
-  for (let t = 0; t <= length; t = Math.min(t + spacing, length)) {
+  // While zooming we only need the ray depth. Skip empty air above the
+  // campus and reserve the detailed surface intersection for the ground.
+  const start = raw && dir[1] < 0 ? clamp((60 - l.y) / dir[1], 0, length) : 0
+  for (let t = start; t <= length; t = Math.min(t + spacing, length)) {
     if (above(t) > 0) {
       if (t === length) break
       continue
@@ -292,9 +366,10 @@ function firstHit(l, dir, range, spacing) {
       if (above(mid) > 0) lo = mid
       else hi = mid
     }
-    return sample(hi)
+    return raw ? hi : sample(hi)
   }
   if (block) {
+    if (raw) return length
     const site = siteOf(block)
     return site ? { site } : null
   }

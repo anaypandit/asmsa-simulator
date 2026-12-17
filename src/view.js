@@ -217,7 +217,7 @@ export function createView(canvas, opts, prepare = null) {
   function render(state, dt, time) {
     const minute = Math.floor(Date.now() / 60000)
     const shot = state.mode === 'photo' ? state.photo : null
-    const light = shot ? state.photoLight : opts.light
+    const light = shot ? state.photoLight : state.mode === 'aerial' ? state.airLight : opts.light
     if (clockMinute !== minute || light !== profile) {
       const now = new Date()
       tickClock(now)
@@ -344,22 +344,26 @@ export function createView(canvas, opts, prepare = null) {
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
       if (small) camera.rotateX(0.14)
     }
-    floor.focus(playing ? p : shot || editing ? camera.position : null)
+    const focus = air && state.lens.focus
+    floor.focus(playing ? p : shot || editing ? camera.position : focus && focus.d < 36 ? focus : null)
     scene.fog.density = fogDensity * (air ? 0.75 : 1)
     animateWalkers(state, opts, camera.position, dt, currentLight)
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)
-    const sx = shot ? target.x : air ? 35 : playing ? x : editing ? 12 : tours[tour][2][0],
-      sz = shot ? target.z : air ? 10 : playing ? z : editing ? 0 : tours[tour][2][2]
-    if (sun.shadow.camera.right !== (air ? 183 : 72)) {
-      const v = air ? 183 : 72
-      Object.assign(sun.shadow.camera, { left: -v, right: v, top: v, bottom: -v, far: air ? 460 : 199 })
+    // Small aerial details need the same shadow resolution as a walk.
+    // Follow the orbit across the hill. Quantized extents keep the map
+    // cached during small pans, rotation and gradual changes of scale.
+    const sx = shot ? target.x : air ? focus.x : playing ? x : editing ? 12 : tours[tour][2][0],
+      sz = shot ? target.z : air ? focus.z : playing ? z : editing ? 0 : tours[tour][2][2]
+    const v = !air || focus.d < 56 ? 72 : focus.d < 124 ? 124 : focus.d < 292 ? 204 : 356
+    if (sun.shadow.camera.right !== v) {
+      Object.assign(sun.shadow.camera, { left: -v, right: v, top: v, bottom: -v, far: 2 * v + 55 })
       sun.shadow.camera.updateProjectionMatrix()
       lastX = Infinity
     }
-    if (Math.hypot(sx - lastX, sz - lastZ) > 26) {
+    if (Math.hypot(sx - lastX, sz - lastZ) > (air ? v * 0.21 : 26)) {
       sun.target.position.set(sx, 0, sz)
-      sun.position.copy(sun.target.position).addScaledVector(skyMat.uniforms.dir.value, air ? 3.5 : 1.4)
+      sun.position.copy(sun.target.position).addScaledVector(skyMat.uniforms.dir.value, (v + 20.4) / 66)
       renderer.shadowMap.needsUpdate = true
       lastX = sx
       lastZ = sz

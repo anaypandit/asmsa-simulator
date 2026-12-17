@@ -57,8 +57,9 @@ let sprinting = false,
 const dialogs = [$('map'), $('preferences')]
 const paused = () => dialogs.some((d) => d.open)
 document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
-function notice(s) {
+function notice(s, arrival = false) {
   clearTimeout(toastTimer)
+  $('notice').classList.toggle('arrival', arrival)
   $('notice').hidden = false
   $('notice').textContent = s
   toastTimer = setTimeout(() => ($('notice').hidden = true), 3450)
@@ -194,7 +195,7 @@ function arrive(s) {
   mode('play')
   note(392, 0.36)
   note(587, 0.64)
-  if (s.name) notice(s.name + ' · ' + s.area)
+  if (s.name) notice(s.name + ' · ' + s.area, true)
 }
 click('play', () => mode('play'))
 click('next', () => {
@@ -241,6 +242,7 @@ click('credits', (e) => {
 })
 function light(val) {
   prefs.light = val
+  if (state.mode === 'aerial') aerial.exposure(val)
   settings.persist()
   view?.lighting()
   refresh()
@@ -519,7 +521,7 @@ function trace() {
     note(988, 0.72)
     clearPath(false)
     if (visitIndex >= 0) showStop(reached)
-    else notice('Arrived · ' + reached.name)
+    else notice('Arrived · ' + reached.name, true)
     return
   }
   if (lastTrace && dist(lastTrace, p) < 0.6) return
@@ -594,10 +596,10 @@ function zoom(by) {
 addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey) return
   const k = e.code
-  if (e.target === $('rulerUrl')) {
+  if (e.target === $('rulerUrl') || e.target === $('airUrl')) {
     if (k === 'Escape') {
       e.preventDefault()
-      $('rulerUrl').hidden = true
+      e.target.hidden = true
       $('world').focus({ preventScroll: true })
     }
     return
@@ -619,7 +621,10 @@ addEventListener('keydown', (e) => {
     return
   }
   if (k === 'KeyV' && !prefs.flat && view) {
-    if (!e.repeat) aerial.enter()
+    if (!e.repeat) {
+      if (state.mode === 'aerial') aerial.leave()
+      else aerial.enter()
+    }
     return
   }
   if (state.mode === 'aerial' && k !== 'KeyM') {
@@ -701,7 +706,11 @@ for (const c of [$('world'), $('flat')]) {
     'wheel',
     (e) => {
       if (state.mode === 'aerial')
-        aerial.zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.04 : 0.0016), -0.65, 0.65)))
+        aerial.zoom(
+          Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.04 : 0.0016), -0.65, 0.65)),
+          e.clientX,
+          e.clientY,
+        )
       else if (state.mode === 'play') zoom(e.deltaY * 0.006)
     },
     { passive: true },
@@ -773,8 +782,13 @@ for (const c of [$('world'), $('flat')]) {
       const after = Math.hypot(other.x - e.clientX, other.y - e.clientY)
       if (before > 12 && after > 12) {
         if (air) {
-          aerial.zoom(before / after)
-          aerial.drag((e.clientX - dragging.x) * 0.5, (e.clientY - dragging.y) * 0.5, true)
+          aerial.zoom(
+            before / after,
+            (other.x + dragging.x) / 2,
+            (other.y + dragging.y) / 2,
+            (other.x + e.clientX) / 2,
+            (other.y + e.clientY) / 2,
+          )
         } else zoom(state.zoom * (before / after - 1))
       }
       dragging.x = e.clientX
@@ -785,7 +799,11 @@ for (const c of [$('world'), $('flat')]) {
       dy = e.clientY - dragging.y
     dragging.x = e.clientX
     dragging.y = e.clientY
-    if (air && dragging.moved) aerial.drag(dx, dy, e.shiftKey || e.buttons === 2)
+    if (air && dragging.moved) {
+      if (e.shiftKey || e.buttons === 2)
+        aerial.zoom(1, e.clientX - dx, e.clientY - dy, e.clientX, e.clientY)
+      else aerial.drag(dx, dy)
+    }
     if (state.mode === 'avatar') state.rotation += dx * 0.012
     if (dragging.moved && !mouse.active()) look(dx, dy)
   }
@@ -1018,6 +1036,7 @@ function openLocation() {
     arrive(destination)
     return
   }
+  if (link.pin) link.site = pinAt(link.pin.x, link.pin.z)
   if (link.site) selected = link.site
   if (link.mode === 'visit') {
     arrive(link.site)
@@ -1029,7 +1048,7 @@ function openLocation() {
     return
   }
   if (link.mode === 'changes') {
-    if (view && !prefs.flat) aerial.enter(link.project ?? projects[0])
+    if (view && !prefs.flat) aerial.enter(link.project ?? projects[0], false, false, null, link.orbit)
     else {
       if ($('map').open) $('map').close()
       if (!$('preferences').open) dialog('preferences')
@@ -1062,8 +1081,7 @@ function openLocation() {
     return
   }
   if (['aerial', 'scan', 'measure'].includes(link.mode) && view && !prefs.flat) {
-    if (!link.site && state.mode === 'aerial') aerial.leave()
-    aerial.enter(link.site, link.mode === 'scan', link.mode === 'measure', link.measurement)
+    aerial.enter(link.site, link.mode === 'scan', link.mode === 'measure', link.measurement, link.orbit)
   } else {
     if ($('preferences').open) $('preferences').close()
     if ($('map').open) selectSite(selected)

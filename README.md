@@ -20,6 +20,8 @@ In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and t
 
 ### Compare the model with the survey
 
+To revisit a particular angle, select the **link icon** in the aerial toolbar. A [close-up of the greenhouse](https://anaypandit.github.io/asmsa-simulator/#orbit/greenhouse/-239100~17058~45579~-1145606~528000~28190~Day~clean~off) and the [Wellness Center hillside beside the scan](https://anaypandit.github.io/asmsa-simulator/#orbit/wellness/-231035~11278~14334~-1420000~540000~48017~Sunset~outline~52) are two examples. Each link saves the camera position, selected landmark or project, visible layer, lighting preset and comparison slider. Local lighting follows the current time in Hot Springs. The visible edges of the scene change with the screen shape.
+
 Open [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) or press **L** in aerial view. Drag the divider across the same scene to compare the model on the left with the March 2025 USGS laser scan on the right. Orbit, pan and zoom to inspect a building from different angles. Try the [Student Center](https://anaypandit.github.io/asmsa-simulator/#scan/student-center), [CIC](https://anaypandit.github.io/asmsa-simulator/#scan/cic) or [greenhouse](https://anaypandit.github.io/asmsa-simulator/#scan/greenhouse). Cool colors mark lower ground, warm colors mark higher elevations and dark gaps indicate missing coverage.
 
 [![Drag the divider across the modeled campus and the measured point cloud](docs/scan.jpg)](https://anaypandit.github.io/asmsa-simulator/#scan)
@@ -52,7 +54,8 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 | Map | M or click the minimap | Tap the map icon |
 | Photo views | P, then ← or → to browse | Tap the camera, then swipe |
 | Aerial view | V | Tap the cube |
-| Pan in aerial view | Shift-drag or W A S D | Drag with two fingers |
+| Pan in aerial view | Shift-drag, right-drag or W A S D | Drag with two fingers |
+| Zoom toward a detail | Scroll over it | Pinch around it |
 | Compare lidar in aerial view | L | Tap the split-view icon |
 | Measure in aerial view | R, then click or press Enter | Tap the ruler and choose two points |
 | Move the comparison divider | Tab to it and use arrow keys, Home or End | Drag the handle |
