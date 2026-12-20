@@ -361,7 +361,8 @@ export function createView(canvas, opts, prepare = null) {
       if (small) camera.position.y += 3
       camera.lookAt(target)
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
-      if (small) camera.rotateX(0.14)
+      // Frame the building above the bottom-aligned controls on phones.
+      if (small) camera.rotateX(-0.108)
     }
     const focus = air && state.lens.focus
     floor.focus(playing ? p : shot || editing ? camera.position : focus && focus.d < 36 ? focus : null)

@@ -115,6 +115,7 @@ function resetInputs() {
   p.speed = 0
   p.gait = newStride()
 }
+const slides = tours.map(() => $('viewProgress').appendChild(document.createElement('i')))
 function refresh() {
   document.body.dataset.mode = state.mode
   document.body.classList.toggle('reduceMotion', prefs.reduced)
@@ -149,7 +150,8 @@ function refresh() {
   $('overhead').checked = prefs.flat
   $('overhead').disabled = !view
   $('viewName').textContent = prefs.flat ? 'Overhead view' : tours[state.tour][0]
-  $('prev').hidden = $('next').hidden = prefs.flat
+  $('viewProgress').hidden = $('prev').hidden = $('next').hidden = prefs.flat
+  slides.forEach((marker, i) => marker.classList.toggle('current', i === state.tour))
   $('light').innerHTML = prefs.flat
     ? '2D map'
     : icon(prefs.light) + (prefs.light === 'Local' ? localTime(new Date()).label : prefs.light)
@@ -566,7 +568,7 @@ function startRoute(s, stopIndex = -1) {
   if (visitIndex >= 0 && goal) toggleWalk()
 }
 click('path', () => startRoute(selected))
-click('startTour', () => startRoute(itinerary[0], 0))
+for (const id of ['startTour', 'quickTour']) click(id, () => startRoute(itinerary[0], 0))
 click('continueTour', () => {
   const next = visitIndex + 1
   if (next < itinerary.length) startRoute(itinerary[next], next)

@@ -1,10 +1,13 @@
+import { courtStair, stairBank, northBank, northSteps } from './path-stairs.js'
+import { walkGrade } from './path-grades.js'
+import { driveGrade } from './office-drive.js'
 import { officeDeck } from './office-stair.js'
 import { serviceGrade, sideLevel } from './auditorium.js'
 import { laneGrade } from './alumni.js'
 import { bankHeight } from './bluff.js'
 import { cedarStair, cedarGrade } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
-import { academicGrade, entrySteps } from './pine-entry.js'
+import { academicGrade, entrySteps, entryFloor, entryEnd } from './pine-entry.js'
 import { bankZ } from './pine-street.js'
 import { pineGrade } from './pine-walls.js'
 import { lawnGrade } from './academic-lawn.js'
@@ -13,10 +16,32 @@ import { northLevel } from './north-walk.js'
 import { treadLevel } from './terraces.js'
 import { entryLevel, entryGrade, returnLevel } from './frontage.js'
 import { ground, hillSurface } from './elevation.js'
-import { legacyAxis, cicAxis, chapelAxis, seligAxis, world, local, segmentBox } from './layout.js'
+import { legacyAxis, cicAxis, academicAxis, chapelAxis, seligAxis, local } from './layout.js'
 
-import { centreU, centreV, curveEnd, curveIn, curveOut, stairSurface, entrySurface } from './cic-plaza.js'
-export { centreU, centreV, circleOrigin, plazaPoint, plazaSteps } from './cic-plaza.js'
+import {
+  signEdge,
+  signStart,
+  signReturn,
+  signHead,
+  signRim,
+  stairSurface,
+  entrySurface,
+} from './cic-plaza.js'
+export {
+  signEdge,
+  signStart,
+  signReturn,
+  signTip,
+  cicSign,
+  cicReturn,
+  signHead,
+  signRim,
+  centreU,
+  centreV,
+  circleOrigin,
+  plazaPoint,
+  plazaSteps,
+} from './cic-plaza.js'
 
 export const courtRadii = [8.95, 8.56, 8.17]
 export const courtHeights = [0.092, 0.241, 0.39]
@@ -67,33 +92,6 @@ export const chapelFlight = [
   [20.194, 20.546, 0.266, 0.839],
   [20.546, 20.905, 0.134, 0.839],
 ]
-// The line of high returns (about 195.3 m) extends diagonally from
-// the Whittington corner toward the last stair. Its inner end is
-// obscured by the projecting gallery. Share the alignment between
-// render, collision, ground and illumination.
-export const signEdge = (u) => -9.79 + 0.535 * (u - 20.47)
-export const signStart = centreU + curveOut(curveEnd) * Math.cos(curveEnd)
-export const signReturn = centreV + (signStart - centreU) * Math.tan(curveEnd)
-// Camera alignment with the Whittington photograph places the far
-// end beneath the cantilever. The low planter return meets the wall
-// before this end. The hidden extent remains an estimate.
-export const signTip = 13.24
-export const cicSign = segmentBox(
-  world(cicAxis, 20.47, -9.79),
-  world(cicAxis, signTip, signEdge(signTip)),
-  0.51,
-  3.16,
-  -13.84,
-)
-export const cicReturn = segmentBox(
-  world(cicAxis, signStart, signReturn),
-  world(cicAxis, signStart, signEdge(signStart)),
-  0.258,
-  1.94,
-  -13.84,
-)
-export const signHead = centreU + curveIn * Math.cos(curveEnd)
-export const signRim = (u) => centreV + (u - centreU) * Math.tan(curveEnd)
 // The side return slopes down beside the final bay. Interpolate one
 // planar wedge from the landing edge to the outer tread.
 function signApron(u, v) {
@@ -104,6 +102,7 @@ function signApron(u, v) {
 }
 
 function stair(x, z) {
+  if (x >= -2.9 && x <= -0.79 && z >= 34.94 && z < 45.731) return courtStair(x, z)
   if (x > -16 && x < -14 && z < -66) return cedarStair(x, z)
   if (x > 97 && x < 103 && z > 33 && z < 46) return entrySteps(x, z)
   if (x >= -2.62 && x < 8.79 && z >= 45.73 && z < 50.02)
@@ -116,6 +115,10 @@ function stair(x, z) {
   if (x > 37 && x < 42 && z > -7.58 && z < -3.02) {
     const [u, v] = local(chapelAxis, x, z)
     for (const [a, b, y, w] of chapelFlight) if (v >= a && v < b && Math.abs(u + 0.21) < w) return y
+  }
+  if (x > -86 && x < -81 && z > -28 && z < -22) {
+    const y = northSteps(x, z)
+    if (y !== null) return y
   }
   if (x <= -9.6 && z <= -25.3) return northLevel(x, z)
   if (x < -0.8 && x >= -9.57 && Math.abs(z) <= 20.86) {
@@ -140,6 +143,7 @@ function stair(x, z) {
 // The bare-earth DEM interpolates through stair risers. Blend the adjacent
 // pavement into the reconstructed flights over a narrow transition strip.
 function approach(x, z, base, deck = true) {
+  base = walkGrade(x, z, base)
   if (x > -4 && x < 10 && z > 44.53 && z < 51.41) {
     const atLeft = x < -2.612
     const atBase = z > 50
@@ -163,6 +167,7 @@ function approach(x, z, base, deck = true) {
     const threshold = (z > 0 ? 7.178 : 7.155) + 0.016 * (Math.abs(z) - 20.23)
     base += (threshold - base) * across * depth
   }
+  if (x > -87 && x < -80 && z > -29 && z < -21) base = northBank(x, z, base, deck)
   if (x > 10 && x < 22 && z > -51 && z < -39) {
     // The DEM rounds a short change of level into the low porch.
     // Grade the last two metres into the threshold below the awning.
@@ -262,6 +267,8 @@ function approach(x, z, base, deck = true) {
       base += (ref - base) * weight
     }
   }
+  base = driveGrade(x, z, base, !deck)
+  if (x > -4.2 && x < 0.5 && z > 33 && z < 46.96) base = stairBank(x, z, base, deck)
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {
@@ -294,5 +301,12 @@ export function terrainBed(x, z) {
   }
   const q = stair(x, z),
     base = approach(x, z, ground(x, z), false)
+  // At the side of the Academic Building landing people walk onto
+  // the slab from level pavement. Recess the ground by only enough
+  // to prevent depth conflicts here, reserving the full cut for steps.
+  if (q === entryFloor && x > 97 && x < 103 && z > 33 && z < 46) {
+    const [, v] = local(academicAxis, x, z)
+    if (v > entryEnd + 0.68) return Math.min(base, q - 0.008)
+  }
   return underWalk(x, z, q === null ? base : Math.min(base, q - 0.15))
 }

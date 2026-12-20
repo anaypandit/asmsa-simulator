@@ -625,7 +625,39 @@ try {
   await mobile.tap('#settings')
   await mobile.tap('#menu')
   assert.ok(await mobile.isVisible('#play'))
-  console.log('Touch and orientation change passed')
+  for (const [width, height] of [
+    [844, 390],
+    [568, 320],
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+  ]) {
+    await mobile.setViewportSize({ width, height })
+    const missed = await mobile
+      .locator('#title button,header button,#views button')
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((button) => {
+            const { left, top, width, height, right, bottom } = button.getBoundingClientRect()
+            return (
+              left < 0 ||
+              top < 0 ||
+              right > innerWidth ||
+              bottom > innerHeight ||
+              button.scrollWidth > button.clientWidth + 2 ||
+              !button.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+            )
+          })
+          .map((button) => button.id),
+      )
+    assert.deepEqual(missed, [], 'Title controls stay tappable at ' + width + ' × ' + height)
+  }
+  await mobile.tap('#quickTour')
+  await mobile.waitForSelector('#visit')
+  assert.equal(await mobile.textContent('#visitName'), sites[0].name)
+  await mobile.tap('#endTour')
+  assert.ok(await mobile.isHidden('#visit'))
+  console.log('Touch, orientation changes and direct tour passed')
 } finally {
   await browser.close()
 }

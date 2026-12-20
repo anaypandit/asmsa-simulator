@@ -8,7 +8,7 @@ The school’s [visitor map](https://www.asmsa.org/campus-map-and-directions/) a
 
 The terrain, [interactive laser comparison](https://anaypandit.github.io/asmsa-simulator/#scan), roof planes and neighborhood use USGS 3DEP lidar, Arkansas GIS Office elevation data and USDA NAIP land cover. [Measurements and accuracy](SURVEY.md) describes the input files, dates, coordinate conversion and discrepancies. Walking routes and road crossings are for exploration in the game. The model does not establish property boundaries, public access or safe walking routes.
 
-Eight [photo views](VIEWPOINTS.md) align the simulator’s cameras with specific public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
+Ten [photo views](VIEWPOINTS.md) align the simulator’s cameras with specific public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
 
 ## What is represented
 
@@ -28,6 +28,8 @@ Eight [photo views](VIEWPOINTS.md) align the simulator’s cameras with specific
 
 - ASMSA’s [September 2025 courtyard photograph](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-B.jpg) shows the Student Center’s glazed entry, narrower side panes, sloping roof seams, stone base and divisions across the clerestory. Their placement uses the fitted camera and measured roof crease. The door hardware and glazing depths remain estimates.
 - Compare ASMSA’s [November 2024 aerial view](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-D.jpg) with its December views of the [stair](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-C.jpg) and [Pine Street side](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-A.jpg). The model uses the two flights, handrail profile, perforated panels, dark planting bed and upper door visible in these views. The clock face is estimated at 2.2 m in diameter. The hands move in the simulation. Visible light behind glass is generated and provides no information about the rooms.
+- [Harris Architecture’s project page](https://khr.ayr.mybluehost.me/website_cb59781a/campus-administration-building/), linked from its [portfolio](https://harrisarchitecture.com/projects/), shows the building from Pine Street in daylight. Three receding wall faces, green metal panels and projecting window shades informed the exterior. The model omits the temporary rails and older crossing visible in that photo. It follows the March 2025 paving marks.
+- [Mike Kemp’s October 2024 photograph, via ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-E.jpg) shows the clock tower in relation to the auditorium, roofs and hillside. Shrubs, tree stems and small equipment are approximate. The [walk profile notes](SURVEY.md#walking-surfaces) distinguish the estimated connections from the exterior metal stair.
 
 ### CIC and parking details
 

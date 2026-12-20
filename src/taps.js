@@ -45,7 +45,7 @@ export function walkSpot(hit, player) {
   if (!hit || hit.site || blocked(hit.x, hit.z, 0.4)) return null
   if (roomForPin(hit.x, hit.z)) return hit
   const away = Math.atan2(player.z - hit.z, player.x - hit.x)
-  for (const r of [0.205, 0.414, 0.638]) {
+  for (const r of [0.085, 0.16, 0.23, 0.294, 0.414, 0.638]) {
     for (let i = 0; i < 12; i++) {
       const a = away + ((i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI) / 6
       const x = hit.x + r * Math.cos(a),

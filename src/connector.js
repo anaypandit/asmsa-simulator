@@ -114,7 +114,7 @@ export function connector(art, stone) {
   // Short metal rail along the curved return from the uphill walk.
   for (let j = 0; j < hillRail.length; j++) {
     const [u, v, h] = hillRail[j]
-    bar([u, v, h - 0.23], [u, v, h + 0.986], 0.049, steel, 'cyl')
+    bar([u, v, h - 0.73], [u, v, h + 0.986], 0.049, steel, 'cyl')
     if (j === 0) continue
     const [a, b, level] = hillRail[j - 1]
     for (const d of [0.534, 0.981]) bar([a, b, level + d], [u, v, h + d], 0.044, steel, 'cyl')
@@ -167,8 +167,8 @@ export function connector(art, stone) {
     for (const u of [-6.262, -5.106]) part(u, v, 195.605, 0.176, 0.249, 0.521, '#ad9d89')
   }
   for (const [u, v, y, w, d, h] of [
-    [-10.621, -11.063, 196.284, 2.164, 1.681, 1.972],
-    [-16.632, -8.086, 195.872, 1.888, 1.024, 1.133],
+    [-10.621, -8.572, 195.905, 1.778, 1.233, 1.248],
+    [-16.632, -8.086, 196.189, 1.718, 1.024, 1.17],
     [3.225, -14.727, 195.692, 1.175, 1.358, 0.93],
   ]) {
     part(u, v, y, w, d, h, '#52723b', leaves, 0.35, 'crown')

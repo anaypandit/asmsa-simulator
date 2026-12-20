@@ -76,8 +76,10 @@ export const blocks = {
   loungeSouth: sideFill(loungeSides[1]),
 
   // The CAB steps back twice on Pine. The courtyard is a storey above the low approach.
-  cabEnd: volume(origin, 'cabEnd', -0.16, 8.56, 29.67, 45.79, 201.7, 215.45),
-  cabA: volume(cabAxis, 'cab', -13.1, -3.356, -4.87, 8.65, 201.7, 214.88),
+  cabEnd: volume(origin, 'cabEnd', -0.16, 8.213, 29.67, 45.79, 201.7, 215.45),
+  // The darker three-column joint sits back from both street faces.
+  cabJoint: volume(origin, 'cabEnd', 8.09, 10.811, 34.033, 39.281, 201.46, 214.54),
+  cabA: volume(cabAxis, 'cab', -11.406, -3.356, -4.87, 8.65, 201.7, 214.88),
   cabB: volume(cabAxis, 'cab', -3.376, 5.748, -4.92, 6.43, 201.7, 214.76),
   cabC: volume(cabAxis, 'cab', 5.728, 12.46, -4.92, 4.032, 201.7, 214.54),
 

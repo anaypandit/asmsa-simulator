@@ -62,7 +62,7 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
     $('photoMode').textContent = prefs.flat
       ? 'Viewpoint on map'
       : photo
-        ? '3D · ' + label + ' CT'
+        ? (shot.estimated ? '3D · About ' : '3D · ') + label + ' CT'
         : '3D reconstruction'
   }
   function resetCopy() {
@@ -71,6 +71,8 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
     $('photoUrl').hidden = true
     $('photoStatus').textContent = ''
   }
+  $('contactSheet').style.setProperty('--views', viewpoints.length)
+  $('contactSheet').style.setProperty('--row', Math.ceil(viewpoints.length / 2))
   const thumbs = viewpoints.map((v, i) => {
     const button = document.createElement('button')
     button.title = v.title

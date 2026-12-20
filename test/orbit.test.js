@@ -15,7 +15,7 @@ import {
   aerialTarget,
   steerOrbit,
 } from '../src/orbit.js'
-import { ground, bounds, sites, blocked, dist, random, buildings, inside } from '../src/campus.js'
+import { ground, surface, bounds, sites, blocked, dist, random, buildings, inside } from '../src/campus.js'
 import {
   valley,
   valleyX,
@@ -46,7 +46,7 @@ test('Aerial picks select the building or the same position on open ground', () 
     const l = lens(framing(null, aspect), aspect)
     for (const id of [0, 1, 4, 5, 6, 9, 11]) {
       const s = sites[id]
-      const pt = project(l, { ...s, y: ground(s.x, s.z) })
+      const pt = project(l, { ...s, y: surface(s.x, s.z) })
       const p = pick(l, pt.x, pt.y)
       // At a shallow angle, three approaches are occluded by their own roofs.
       if ((aspect >= 1 && [4, 6].includes(id)) || (aspect === 1.6 && id === 9)) {

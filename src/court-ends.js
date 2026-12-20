@@ -20,6 +20,18 @@ export function courtEnd(art, side) {
     sandstone = '#dac8a4'
   panel(blade, sandstone, art.masonry)
   panel(corner, sandstone, art.masonry)
+  // Extend the recessed masonry below the metal down to the
+  // lower parking-lot walk, where the ground falls away sharply.
+  box(
+    metal.x - metal.w / 2 + 0.043,
+    metal.x + metal.w / 2,
+    metal.z - metal.d / 2 + 0.035,
+    metal.z + metal.d / 2 - 0.035,
+    210.61,
+    212.69,
+    '#b48a63',
+    art.buffBrick,
+  )
   panel(metal, zinc)
   panel(stair, seal)
   box(-81.502, -79.965, blade.z - 0.301, blade.z + 0.301, 223.65, 223.738, '#8a8880')

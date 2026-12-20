@@ -9,12 +9,13 @@ import { navigatorTo } from '../src/route.js'
 import { localTime, solarPosition } from '../src/sun.js'
 import { nextLight } from '../src/daylight.js'
 
-test('Photo time uses documented Central timestamps and daylight only for the two morning views', () => {
+test('Photo time uses Central timestamps and keeps the October offset correction explicit', () => {
   const expected = new Map([
     ['clock', '6:16 PM'],
     ['pine', '7:53 PM'],
     ['stairs', '10:51 AM'],
     ['panorama', '10:26 AM'],
+    ['overlook', '1:23 PM'],
   ])
   for (const shot of viewpoints) {
     assert.equal(shot.light === 'Photo', expected.has(shot.code))
@@ -22,7 +23,11 @@ test('Photo time uses documented Central timestamps and daylight only for the tw
     if (!shot.captured) continue
     const date = new Date(shot.captured)
     assert.equal(localTime(date).label, expected.get(shot.code))
-    assert.equal(solarPosition(date).elevation > 0, expected.get(shot.code).endsWith('AM'))
+    assert.equal(
+      solarPosition(date).elevation > 0,
+      expected.get(shot.code).endsWith('AM') || shot.code === 'overlook',
+    )
+    assert.equal(!!shot.estimated, shot.code === 'overlook')
     assert.equal(nextLight(shot.light, false), 'Day')
     expected.delete(shot.code)
   }
@@ -31,7 +36,7 @@ test('Photo time uses documented Central timestamps and daylight only for the tw
 })
 
 test('Every photo link identifies a static reference and a reachable place to walk', () => {
-  assert.equal(new Set(viewpoints.map((v) => v.code)).size, 8)
+  assert.equal(new Set(viewpoints.map((v) => v.code)).size, 10)
   assert.deepEqual(Object.keys(previews).sort(), viewpoints.map((v) => v.code).sort())
   assert.equal(readLink('#view').shot, viewpoints[0])
   for (const hash of [
@@ -46,7 +51,7 @@ test('Every photo link identifies a static reference and a reachable place to wa
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
     const source = new URL(shot.url)
     assert.equal(source.protocol, 'https:')
-    assert.ok(['www.asmsa.org', 'blog.mcelroymetal.com'].includes(source.host))
+    assert.ok(['www.asmsa.org', 'blog.mcelroymetal.com', 'i0.wp.com'].includes(source.host))
     const bytes = Buffer.from(previews[shot.code], 'base64')
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     const [x, y, z] = shot.pose

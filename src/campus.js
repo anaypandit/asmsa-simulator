@@ -17,6 +17,7 @@ import { mast, yardBlock, yardWalls, observedBays } from './parking.js'
 import { loadingEdge, stairBank, besideFlight } from './auditorium.js'
 import { entranceBarriers } from './pine-entry.js'
 import { terraceBarriers } from './pine-terrace.js'
+import { driveObstacles } from './office-drive.js'
 import { pineBarriers } from './pine-walls.js'
 import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
@@ -50,6 +51,7 @@ import {
   segmentBox,
   volume,
 } from './layout.js'
+import { courtHandrails, northHandrails } from './path-stairs.js'
 import { officeRails, nextToStair } from './office-stair.js'
 import { pineStops } from './pine-stone.js'
 import { sidewalkOffset } from './pine-street.js'
@@ -217,6 +219,9 @@ export const trees = [
   [-115.1, -76.89, 13.48, 6.06],
   [-3.72, -30.58, 5.58, 1.83],
   individualTree('island'),
+  ...Array.from({ length: 4 }, (_, i) => individualTree('stand' + i)),
+  individualTree('overlook'),
+  individualTree('overlookSide'),
   [154.316, -45.835, 4.962, 2.28],
   [157.84, -2.31, 6.964, 3.104],
   [168.535, -6.843, 21.889, 6.215],
@@ -232,6 +237,9 @@ for (const [x, z, h, r] of canopy) {
   // At the uphill end of the Pine Wing, stacked returns in a vertical
   // line follow the roof and wall. There is no crown above the grass.
   if (Math.hypot(x - 41.75, z - 29.25) < 0.8) continue
+  // A lower local maximum on the high side of the Pine Street
+  // stand belongs to the same overhanging bough as the measured crown.
+  if (Math.hypot(x + 6.25, z - 35.25) < 0.4) continue
   // Near Whittington a lamp arm, two suspended lines and the top
   // of the bell tower also generate multiple returns. The July image
   // shows an open sidewalk and stone forecourt under those peaks.
@@ -417,6 +425,7 @@ export const props = [
   ...porchColumns,
   ...edgeWalls,
   ...pineBarriers,
+  ...driveObstacles,
   ...pineStops,
   ...entranceBarriers,
   ...wallsByStreet.flatMap((line, j) =>
@@ -431,6 +440,8 @@ export const props = [
   ...gardenBlocks,
   ...rampBarriers,
   ...officeRails,
+  ...courtHandrails,
+  ...northHandrails,
   volume(cabAxis, 'screen', -10.866, 4.164, -7.606, -4.9, 205.402, 207.52),
   cicSign,
   cicReturn,
@@ -645,6 +656,7 @@ function access() {
     // The 1.38 m returns and the passage beneath Selig’s canopy are
     // rotated off the .5 m grid. A .66 m buffer would close both routes.
     // Allow the avatar radius plus a smaller margin at these passages.
+    const atNorthSteps = x > -86 && x < -81 && z > -28 && z < -22
     const atChapel = x > 37.5 && x < 41.5 && z > -7.5 && z < -3.4
     // On the narrow shoulder of Alumni Lane, z = -54.5 brushes the
     // asphalt. The next row is clear of the wall for a single walker.
@@ -655,7 +667,7 @@ function access() {
         z,
         besideReturns(x, z) || besideFlight(x, z) || nextToStair(x, z) || shoulder
           ? 0.397
-          : atChapel
+          : atChapel || atNorthSteps
             ? 0.435
             : 0.66,
       )

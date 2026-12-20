@@ -1,5 +1,6 @@
 import { perforated } from './ramp-rail.js'
 import { officeRuns, stairLandings, officeDecks, stairBed } from './office-stair.js'
+import { driveEnd, rockToe, rockHeight } from './office-drive.js'
 import { random } from './campus.js'
 
 // Reuse the exact tread heights from the walker. The stair remains open
@@ -110,12 +111,7 @@ export function metalStairs(art, F) {
     }
     return inside
   }
-  for (let i = 0; i < 1373; i++) {
-    const u = 12.434 + rng() * 3.294,
-      v = -5.645 + 10.426 * rng()
-    if (!within(u, v) || (u < 14.26 && v < -4.975)) continue
-    const w = 0.167 + 0.246 * rng()
-    const y = F.grade(u, v) + w * 0.054
+  function stone(i, u, v, y, w) {
     part(
       u,
       v,
@@ -130,6 +126,28 @@ export function metalStairs(art, F) {
       rng() * 1.66,
       rng() * 1.11,
     )
+  }
+  for (let i = 0; i < 1373; i++) {
+    const u = 12.434 + rng() * 3.294,
+      v = -5.645 + 10.426 * rng()
+    if (!within(u, v) || (u < 14.26 && v < -4.975)) continue
+    const w = 0.167 + 0.246 * rng()
+    stone(i, u, v, F.grade(u, v) + w * 0.054, w)
+  }
+  for (let i = 0; i < 920; i++) {
+    const u = driveEnd + 0.084 + rng() * 8.671,
+      v = 4.14 + 3.215 * rng()
+    if (v > rockToe(u) - 0.096 || within(u, v)) continue
+    const w = 0.149 + 0.223 * rng()
+    stone(i, u, v, rockHeight(u, v) + w * 0.068, w)
+  }
+  for (let j = 0; j < 25; j++) {
+    const toe = (f) => {
+      const u = driveEnd + ((14.6 - driveEnd) * f) / 25
+      const v = rockToe(u)
+      return [u, v, rockHeight(u, v) + 0.066]
+    }
+    bar(toe(j), toe(j + 1), 0.14, '#aba699')
   }
   for (let i = 1; i < stairBed.length; i++) {
     const [a, b] = stairBed[i - 1],

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pathClearance } from './path-grades.js'
 import {
   cell,
   ground,
@@ -28,6 +29,14 @@ function define(a, b, c, depth = 0) {
 define(0, square - 1, n)
 define(square - 1, 0, n * stride)
 
+// Use the grade on the same side of a retaining wall for lighting.
+// Averaging vertices from different decks tilts a whole strip of flat
+// asphalt into the wall, making sawtooth-shaped shadows along the rim.
+function difference(a, y, b) {
+  if (Math.abs(a - y) > 0.45 && Math.abs(y - b) < 0.21) return 2 * (y - b)
+  if (Math.abs(b - y) > 0.45 && Math.abs(a - y) < 0.21) return 2 * (a - y)
+  return a - b
+}
 export function patch(x0, z0, sample, tolerance) {
   const height = new Float32Array(square)
   const error = new Float32Array(square)
@@ -60,15 +69,20 @@ export function patch(x0, z0, sample, tolerance) {
     coords.push(x, height[k], z)
     if (x0 < -halfWidth) uv.push((x - hillLeft) / (-hillLeft - halfWidth), 0.5 + z / (2 * hillTop))
     else uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
-    const dx = sample(x - cell, z) - sample(x + cell, z),
-      dz = sample(x, z - cell) - sample(x, z + cell)
+    const dx = difference(sample(x - cell, z), height[k], sample(x + cell, z)),
+      dz = difference(sample(x, z - cell), height[k], sample(x, z + cell))
     const len = Math.sqrt(dx * dx + 1 + dz * dz)
     normals.push(dx / len, 1 / len, dz / len)
     return id[k] - 1
   }
   function divide(a, b, c, level = 0) {
     const m = (a + b) / 2
-    if (level < hierarchy.length && error[m] > tolerance) {
+    if (
+      level < hierarchy.length &&
+      (error[m] > tolerance ||
+        (error[m] > 0.004 &&
+          pathClearance(x0 + (m % stride) * cell, z0 + Math.floor(m / stride) * cell) < 0.57))
+    ) {
       divide(c, a, m, level + 1)
       divide(b, c, m, level + 1)
     } else indices.push(point(a), point(b), point(c))

@@ -1,6 +1,7 @@
 import { meadowClearance, buildingClearing } from './upland.js'
 import { hillsideBrush } from './brush.js'
 import { branches } from './branches.js'
+import { longBoughs, overlookShrubs } from './long-boughs.js'
 import { crownBrush } from './crowns.js'
 import * as T from 'three'
 import { PI, TAU, trees, ground, random, clamp } from './campus.js'
@@ -129,6 +130,10 @@ export function foliage(art, low) {
     if (index === 4) c = ['#4d5522', '#59672f', '#78833c', '#adad50']
     if (crown?.name === 'planter') c = ['#29401f', '#445d28', '#618438', '#88a745']
     if (crown?.name === 'island') c = ['#1c311b', '#284121', '#41592f', '#607d3e']
+    if (crown?.name.startsWith('stand') || crown?.name.startsWith('overlook')) {
+      leaves = crown.name.startsWith('stand') ? fineLeaves : fullLeaves
+      return longBoughs(art, data, fan, rng, low)
+    }
     if (crown) return branches(art, data, c, pick(bark), fan, rng, low)
     const trunk = pick(bark)
     const phase = rng() * TAU
@@ -259,5 +264,6 @@ export function foliage(art, low) {
   }
   hillsideBrush(art, fullLeaves, low)
   leaves = fullLeaves
+  overlookShrubs(art, fan, low)
   return fan
 }

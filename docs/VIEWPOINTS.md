@@ -1,4 +1,4 @@
-# Comparing eight campus photographs with the model
+# Comparing ten campus photographs with the model
 
 [Open Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Roof and terrain measurements](SURVEY.md) · [Building sources](SOURCES.md)
 
@@ -18,6 +18,8 @@ Press **P** from the title or while exploring. Each view places the simulator’
 | [The CIC plaza](https://anaypandit.github.io/asmsa-simulator/#view/plaza) | [McElroy Metal](https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487), Nov 5, 2020 | The different roof pitches, curving walk around the plaza, a straight stair between tapered planters and the parking islands. |
 | [Upper campus](https://anaypandit.github.io/asmsa-simulator/#view/panorama) | [ASMSA panorama](https://www.asmsa.org/wp-content/uploads/2024/12/Upper-ASMSA-Campus-Panorama-scaled.jpg), November 21, 2024 | The clock, the crease of the folded Student Center roof, the two auditorium gables, the cross and the round window. |
 | [Residence court](https://anaypandit.github.io/asmsa-simulator/#view/court) | [Timothy Hursley, via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0295_EDIT.jpg), uploaded February 2019 | The projecting brick pier, the three floors of glass and the shaded lounge at dusk. The lawn and movable furniture have changed. |
+| [Street entrance](https://anaypandit.github.io/asmsa-simulator/#view/arrival) | [Harris Architecture](https://i0.wp.com/khr.ayr.mybluehost.me/website_cb59781a/wp-content/uploads/2024/08/IMG_1488-2-scaled.jpeg?resize=1024%2C768&ssl=1), 2024 project | Follow the changing level of the driveway past the three stepped walls and window shades. The photograph includes temporary rails and earlier street markings. |
+| [Over the rooftops](https://anaypandit.github.io/asmsa-simulator/#view/overlook) | [Mike Kemp Photography, via ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-E.jpg), Oct 8, 2024 | Compare the clock, the round auditorium window and the wooded ridge across Pine Street. |
 
 Dates come from the image files’ camera metadata where available. The Whittington Avenue and residence court images lack a capture date in the available copies. Their dates give the month of ASMSA’s upload. The plaza date comes from the [Building Enclosure version](https://www.buildingenclosureonline.com/ext/resources/ARWWCA/Project-Profiles-2021/CI_Complex1.jpg?height=635&t=1640200399&width=1200) of the [supplier’s aerial photograph](https://blog.mcelroymetal.com/metal-roofing-contractors/arkansas-college-campus-building-features-four-mcelroy-metal-products). Separate captures years apart can show different landscaping, neighboring buildings, parked cars or lighting. All photograph rights remain with the respective owners. The game includes links and original renderings.
 
@@ -32,18 +34,20 @@ The four references below include camera timestamps with a UTC−06 offset consi
 | Clock tower | December 10, 2024 at 6:16:37 pm |
 | Pine Street | December 10, 2024 at 7:53:26 pm |
 
-The September 30, 2025 courtyard image reports UTC−06 during daylight saving time in Arkansas (UTC−05). Its diffuse light is approximated with the Cloudy preset. The three other views also use presets. Changing the light returns the tower to the current time in Hot Springs. For dated views, keep cycling through the presets to get back to the original time.
+The October 8, 2024 photograph records 1:23:59 pm with UTC−06, which conflicts with daylight saving time. The hands on the tower appear to read about 1:20. **Over the rooftops** uses 1:23 pm Central Daylight Time (UTC−05) and identifies it as an estimate.
+
+The September 30, 2025 courtyard image reports UTC−06 during daylight saving time in Arkansas (UTC−05). Its diffuse light is approximated with the Cloudy preset. The four other views also use presets. Changing the light returns the tower to the current time in Hot Springs. For dated views, keep cycling through the presets to get back to the original time.
 
 ## Using the views
 
 - **Browse** with the arrows, thumbnails or a horizontal swipe. Click a detail, pinch, scroll or press + or − to zoom. Drag or use W A S D to pan while enlarged. Use 0 or Home to see the whole frame again.
 - **Change the light** to inspect details in a shadow. This affects only the photo view. Use the link icon to share the camera position. It opens with the full frame and its initial light.
-- **Walk here** starts on the ground at one of four walkable camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
+- **Walk here** starts on the ground at one of five walkable camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
 - **Back**, Escape or P leaves the gallery. In the 2D fallback you can locate the viewpoint on the map and open the same source.
 
 ## How close is the framing?
 
-The [control table](view-control.csv) pairs 222 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the eight fitted cameras is **0.420% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.519%**. The 90th percentile is **1.165%** and the largest miss is **1.950%**.
+The [control table](view-control.csv) pairs 283 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the ten fitted cameras is **0.398% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.495%**. The 90th percentile is **1.130%** and the largest miss is **1.950%**.
 
 For the CIC plaza, points 20–27 mark the four top corners of each tapered planter. These correspond to two bands of returns at about 193.96 m NAVD88. The continuous low wall along the other bays is clearer in the school's Whittington photograph.
 
@@ -59,6 +63,8 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | The CIC plaza | 910 | 27 | 3.01 | 5.36 | 11.54 | 4.10 |
 | Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
 | Residence court | 881 | 32 | 3.22 | 5.53 | 15.44 | 3.88 |
+| Street entrance | 1024 | 30 | 4.20 | 7.83 | 9.34 | 5.09 |
+| Over the rooftops | 1500 | 31 | 3.78 | 13.52 | 23.62 | 4.76 |
 
 **Limits.** These tests measure camera alignment at the annotated points. The same photographs helped shape the model, and neighboring points on a facade are correlated. The annotations are estimates saved during modeling. They do not follow changes to individual vertices automatically. Holding out a point tests its projection using the other points in that photograph. It does not independently validate the site geometry. Depth, occlusion, lens distortion, seasons, night exposure and unknown postprocessing can all affect a comparison. A small pixel error cannot be converted to inch-level accuracy.
 

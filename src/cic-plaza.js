@@ -119,3 +119,31 @@ export function entrySurface(x, z, base, deck) {
   }
   return base
 }
+
+// The line of high returns (about 195.3 m) extends diagonally from
+// the Whittington corner toward the last stair. Its inner end is
+// obscured by the projecting gallery. Share the alignment between
+// render, collision, ground and illumination.
+export const signEdge = (u) => -9.79 + 0.535 * (u - 20.47)
+export const signStart = centreU + curveOut(curveEnd) * Math.cos(curveEnd)
+export const signReturn = centreV + (signStart - centreU) * Math.tan(curveEnd)
+// Camera alignment with the Whittington photograph places the far
+// end beneath the cantilever. The low planter return meets the wall
+// before this end. The hidden extent remains an estimate.
+export const signTip = 13.24
+export const cicSign = segmentBox(
+  world(cicAxis, 20.47, -9.79),
+  world(cicAxis, signTip, signEdge(signTip)),
+  0.51,
+  3.16,
+  -13.84,
+)
+export const cicReturn = segmentBox(
+  world(cicAxis, signStart, signReturn),
+  world(cicAxis, signStart, signEdge(signStart)),
+  0.258,
+  1.94,
+  -13.84,
+)
+export const signHead = centreU + curveIn * Math.cos(curveEnd)
+export const signRim = (u) => centreV + (u - centreU) * Math.tan(curveEnd)

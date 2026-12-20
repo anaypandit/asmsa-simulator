@@ -116,8 +116,8 @@ for (let i = 1; i < loungeProfile.length; i++) {
 const office = 'Campus Administration'
 const officeRoof = (u, v) => 214.405 + 0.0017 * u + 0.08586 * v
 roof(office, cabAxis, rect(-12.82, 13.65, -6.24, 5.1), officeRoof)
-roof(office, cabAxis, rect(-12.82, 6.93, 5.1, 7.88), officeRoof)
-roof(office, cabAxis, rect(-12.82, -2.11, 7.88, 10.15), officeRoof)
+roof(office, cabAxis, rect(-12.389, 6.93, 5.1, 7.88), officeRoof)
+roof(office, cabAxis, rect(-12.389, -2.11, 7.88, 10.15), officeRoof)
 roof(office, origin, rect(-1.28, 9.14, 28.8, 47.24), (_, z) => 212.109 + 0.08349 * z)
 roof(
   'Clock tower',

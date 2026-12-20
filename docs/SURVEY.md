@@ -34,8 +34,8 @@ The checks in [check-survey.py](../tools/check-survey.py) compare the [roof plan
 
 | Diagnostic | Compared | Median absolute difference | 90th percentile | Within 25 cm |
 | --- | ---: | ---: | ---: | ---: |
-| [Roof elevations](roof-fit.csv) | 44,046 cells | 1.6 cm | 9.4 cm | 95.4% |
-| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,563 of 1,652 stations | 8.9 cm | 23.2 cm | 91.7% |
+| [Roof elevations](roof-fit.csv) | 44,043 cells | 1.6 cm | 9.4 cm | 95.4% |
+| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,561 of 1,651 stations | 8.8 cm | 22.9 cm | 92.0% |
 
 ![Roof height differences over a shaded relief of laser returns. Larger differences cluster at the former hospital and along narrow edges.](roof-fit.png)
 
@@ -80,8 +80,18 @@ elevation = 206.00 + y
 
 1. The central half-metre digital elevation model is rotated and bilinearly resampled onto 833 × 577 vertices covering 416 × 288 m. A 449 × 321 [uphill grid](../tools/prepare-hillside.py) continues the same spacing across the 224 × 160 m clearing and greenhouse area. All 321 shared vertices match at the join. Heights are rounded to centimetres for encoding. This is storage precision. The visible mesh adapts to relief and device capability. Walking and map sampling use the same underlying grid. [Steps and landings](../src/landings.js) replace interpolated ground locally. The [residence ramp](../src/north-walk.js) follows two opposing runs from approximately 211.9 m through 212.44 m to 213.1 m. Rails, step counts and wall thickness are estimates.
 2. The nearby valley covers 1,088 × 832 m on a 2 m height grid with 1 m land-cover cells. The horizon uses 66 rings of 512 samples out to 2.8 km. These background heights are encoded in decimetres.
-3. Near campus, maxima of laser returns above bare earth suggest clumps of trees. For twelve trees around the upper court, service drive, lower plaza, Academic Building lawn and Whittington Place, [a separate fit](../tools/prepare-branches.py) groups 21,679 returns into 904 clusters. The game builds branching stems and estimates leaf volumes around these clusters. Foliage color, species, stem positions and branch structure are interpretations. The March survey and summer aerial reflect different stages of leaf growth. In the wider neighborhood, return height, vegetation index, multiple returns and connected regions suggest 120 roof groups and a 4 m grid of wooded areas. Some trees, buildings and wires will be misclassified. Distant structures are silhouettes.
+3. Near campus, maxima of laser returns above bare earth suggest clumps of trees. For eighteen trees around the upper court, service drive, lower plaza, Academic Building lawn, Whittington Place and across Pine Street, [a separate fit](../tools/prepare-branches.py) groups 25,415 returns into 1,349 clusters. The game builds branching stems and estimates leaf volumes around these clusters. Foliage color, species, stem positions and branch structure are interpretations. The March survey and summer aerial reflect different stages of leaf growth. In the wider neighborhood, return height, vegetation index, multiple returns and connected regions suggest 120 roof groups and a 4 m grid of wooded areas. Some trees, buildings and wires will be misclassified. Distant structures are silhouettes.
 4. Major campus roofs were fitted by hand to clusters of points, ridges, overhangs and elevation changes. The wall model follows those planes, exterior photographs and the available vertical returns. [Layout](../src/layout.js), [walkable surfaces](../src/landings.js) and [routes](../src/route.js) simplify geometry for play. Objects can differ from their collision boundaries.
+
+### Walking surfaces
+
+The half-metre terrain grid blends narrow walks with curbs, planting beds and retaining walls. The [pavement model](../src/path-grades.js) samples the estimated centerlines at intervals up to 48 cm. It smooths the longitudinal grade over nearby samples, levels each section across the path and blends sections at corners and crossings. The slope along the path still follows the hill. The ground mesh and walking controls use these same profiles. The separate lidar viewer retains the original sampled returns.
+
+Two steep connections use [estimated stairs](../src/path-stairs.js). The rise between Pine Street and the flagpoles is about 4.3 m. The model uses two runs of 13 risers separated by a level landing. Near the north residence wing the fall is about 1.27 m, represented by eight risers. The evidence constrains the change in height. It does not establish the actual tread count, railing design, material, exact alignment or even the type of construction at these two connections. The exterior metal stair on Administration’s other end has separate photographic evidence.
+
+The [Administration driveway](../src/office-drive.js) follows a curved height profile fitted to 895 filtered 2025 returns. Absolute differences within that sample have a 1.5 cm median and a 5.7 cm 90th percentile. Lower returns beside the building sit around 201.13–201.64 m NAVD88. The retaining edge separates this strip from the upper drive. The screen, cabinets, rails and stone bed are approximate.
+
+[Walking tests](../test/path-grades.test.js) sample the cross slope along Whittington and the Academic Building, compare foot height against the modeled treads, check side collisions and try routing the diagonal approach in both directions. They test the simulation. Do not use them to judge real-world access or accessibility.
 
 ### What the survey resolves at ground level
 

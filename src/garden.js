@@ -130,7 +130,10 @@ export function garden(art, low) {
   for (let j = 0; j < 13; j++) bush(29.72 + rnd() * 1.58, -23.51 + 0.66 * j, 0.47 + rnd() * 0.49)
   for (let j = 0; j < 14; j++) {
     const x = 30.91 + j * 1.19
-    if (Math.abs(x - 38.9) > 2.34) bush(x, -8.02, 0.52 + rnd() * 0.28)
+    // Use the wider bed beside the return. The strip between the
+    // entrance wall and the front paving is too narrow for shrubs.
+    if (Math.abs(x - 38.9) > 2.34)
+      bush(29.32 + (j % 2) * 0.327, -14.35 + 0.443 * j, 0.38 + rnd() * 0.21, 0.58)
   }
   for (let i = 0; i < 26; i++) {
     const x = -3.74 - rnd() * 5.12,

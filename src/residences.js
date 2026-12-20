@@ -1,3 +1,4 @@
+import { northAxis, drawNorthStair } from './path-stairs.js'
 import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
 import { loungeProfile, loungeHeight } from './roofs.js'
@@ -16,6 +17,7 @@ const metal = '#687372',
 export function residences(art) {
   const { wall, box, bar, face, part, shed, grade } = frame(art)
   const { glass, simple, buffBrick, flush } = art
+  drawNorthStair(frame(art, northAxis))
   const rnd = random(220)
   const tint = () => ['#4f7680', '#799198', '#485e62', '#526f79', '#3e5762'][Math.floor(rnd() * 5)]
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#102a40">
+<meta name="theme-color" content="#101317">
 <meta name="description" content="Explore the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. Walk a 3D campus, take a guided tour or fly over the Ouachita foothills.">
 <link rel="canonical" href="https://anaypandit.github.io/asmsa-simulator/">
 <meta property="og:title" content="ASMSA Simulator · Hot Springs, Arkansas">
@@ -30,19 +30,25 @@
 <div id="shade"></div>
 <main id="title">
  <div class="brand">
-  <svg viewBox="0 0 108 60" aria-hidden="true" class="emblem">
+  <div id="place"><svg viewBox="0 0 108 60" aria-hidden="true" class="emblem">
     <g id="mountains" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
       <path d="M54 3v8m-16-5 3 8m-17-1 6 6m-17 4 8 4m49-21-3 8m17-1-6 6m17 4-8 4"/>
       <path fill="currentColor" stroke="none" d="M32 31a23 23 0 0 1 44 2L64 24l-7 6-10-10-12 12Z"/>
       <path d="M3 47l22-15 8 5 14-12 27 23M37 47l12-10 10 10M61 35l6-5 12 10 8-5 18 12M15 54h78"/>
     </g>
-  </svg>
-  <h1>ASMSA<span>Simulator</span></h1><p class="school">Arkansas School for Mathematics,<br>Sciences, and the Arts</p>
+  </svg><span>Hot Springs, Arkansas</span></div>
+  <h1>ASMSA <span>Simulator</span></h1><p class="school">Arkansas School for Mathematics,<br>Sciences, and the Arts</p>
  </div>
  <nav aria-label="Start">
-  <button id="play" class="gold"><i data-icon="play"></i>Play</button>
-  <button id="custom" class="glass"><i data-icon="user"></i>Customize character</button>
-  <div id="perspectives"><button id="openMap" class="glass"><i data-icon="map"></i><span>Campus map</span></button><button class="glass" id="overview"><i data-icon="aerial"></i>Aerial view</button></div>
+  <div id="entryActions">
+   <button id="play">Explore campus<i data-icon="forward"></i></button>
+   <button id="quickTour" class="glass" title="Guided walk with six stops"><i data-icon="route"></i>Take tour</button>
+  </div>
+  <div id="perspectives">
+   <button id="openMap"><i data-icon="map"></i><span>Campus map</span></button>
+   <button id="overview"><i data-icon="aerial"></i>Aerial view</button>
+   <button id="custom" aria-label="Customize character" title="Customize character"><i data-icon="user"></i>Character</button>
+  </div>
  </nav>
 </main>
 <header>
@@ -51,8 +57,7 @@
  <button class="circle glass" id="settings" data-icon="settings" aria-label="Settings and controls" title="Settings (Esc)"></button>
 </header>
 <footer id="foot">
- <div id="place"><i data-icon="pin"></i>Hot Springs, Arkansas</div>
- <div id="views"><span id="viewName"></span><button id="prev" data-icon="left" class="glass circle" aria-label="Previous view"></button><button id="next" data-icon="right" class="glass circle" aria-label="Next view"></button></div>
+ <div id="views"><div id="viewLabel"><span id="viewName" aria-live="polite" aria-atomic="true"></span><span id="viewProgress" aria-hidden="true"></span></div><button id="prev" data-icon="left" class="glass circle" aria-label="Previous view"></button><button id="next" data-icon="right" class="glass circle" aria-label="Next view"></button></div>
 </footer>
 <section id="photos" aria-label="Photo views" hidden>
  <div class="photoBar">

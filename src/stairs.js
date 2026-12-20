@@ -205,6 +205,17 @@ export function stairways(art) {
         '#bcb6ac',
       )
       F.bar([39.536, a, h0 - 0.041], [39.536, b, h1 - 0.041], 0.085, '#bcb6ac')
+      if (j === n - 1)
+        F.face(
+          [
+            [39.167, b, h1 - 1.36],
+            [39.54, b, h1 - 1.36],
+            [39.54, b, h1],
+            [39.167, b, h1],
+          ],
+          '#baaea5',
+          art.fieldstone,
+        )
       if (dir < 0 && j >= 3) continue
       for (const rise of [0.138, 0.788, 0.91])
         F.bar([39.331, a, h0 + rise], [39.331, b, h1 + rise], 0.036, iron)

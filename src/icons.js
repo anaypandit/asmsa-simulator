@@ -14,6 +14,7 @@ const paths = {
   minus: '<path d="M5 12h14"/>',
   fit: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/>',
   walk: '<circle cx="13.5" cy="4" r="2"/><path d="m6 12 2-4 5-1.2 3 4.1 4 1M12 8l-2 6-5 7m5-7 5 2 1.7 5"/>',
+  forward: '<path d="M4 12h16M13 5l7 7-7 7"/>',
   back: '<path d="M20 12H4M10 5l-7 7 7 7"/>',
 
   user: '<circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',

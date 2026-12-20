@@ -27,8 +27,8 @@ def points(path):
             h = np.asarray(chunk.z)
             x = east*terrain.C - north*terrain.S
             z = -east*terrain.S - north*terrain.C
-            take = ((x > -24) & (x < 170) & (z > -90) & (z < 94)
-                    & (h > 193) & (h < 225) & (chunk.classification == 1))
+            take = ((x > -26) & (x < 170) & (z > -90) & (z < 105)
+                    & (h > 193) & (h < 237) & (chunk.classification == 1))
             if np.any(take):
                 blocks.append(np.stack((x[take], z[take], h[take]), axis=1))
     return np.concatenate(blocks)
@@ -126,6 +126,30 @@ def groups(p):
     island &= (y > 194.23) & (y < 209.143)
     island &= (x > 158.31) | (y > 199.01) | ((z > -26.24) & (z < -18.48))
     yield 'island', 161.784, -24.574, p[island], 164
+
+    # On the steep bank, normalizing heights to the ground below each
+    # branch moves peaks downhill. Split the stand by absolute height
+    # and horizontal proximity to the high points. Stem estimates
+    # also use the two fall 2024 views across the Administration roof.
+    pines = (x > -23.35) & (x < -2.15) & (z > 29.5) & (z < 46.72)
+    pines &= (y > 214.87) & (y < 228.05)
+    tops = [(-19.75, 35.75), (-16.25, 40.25), (-12.25, 40.75), (-7.25, 40.25)]
+    stand = p[pines]
+    distance, nearest = cKDTree(tops).query(stand[:, :2])
+    stems = [(-19.51, 35.93, 68), (-16.19, 39.57, 71),
+             (-11.69, 39.51, 55), (-7.72, 40.488, 83)]
+    for i, (a, b, n) in enumerate(stems):
+        k = (nearest == i) & (distance < 5.89)
+        yield 'stand'+str(i), a, b, stand[k], n
+
+    # Two overlapping crowns on the opposite hillside. The western
+    # peak overhangs a clearing in the lower returns. The trunk is
+    # uncertain. Keep the sightline from the October 2024 photo open.
+    hill = (x > -24) & (x < -10.25) & (z > 89.33) & (z < 102.07)
+    hill &= (y > 220.8) & (y < 236.37)
+    west = x < -16.27 + .079*(y-226) - .16*(z-95.8)
+    yield 'overlook', -16.239, 95.612, p[hill & west], 83
+    yield 'overlookSide', -15.115, 97.46, p[hill & ~west], 85
 
 
 def prepare(cloud):

@@ -111,6 +111,35 @@ export const viewpoints = [
     pose: [-99.58979, 10.04551, -13.21883, 1.53216, 0.03951, -0.01399],
     lens: [881, 536.37024, 663.44906, 444.28629, 322.78446],
   },
+  {
+    code: 'arrival',
+    title: 'Street entrance',
+    site: 1,
+    walk: true,
+    text: 'The driveway climbs past three stepped wall sections. The architect’s photo shows construction rails and an older crossing.',
+    credit: 'Harris Architecture',
+    date: '2024 project',
+    url: 'https://i0.wp.com/khr.ayr.mybluehost.me/website_cb59781a/wp-content/uploads/2024/08/IMG_1488-2-scaled.jpeg?resize=1024%2C768&ssl=1',
+    light: 'Day',
+    pose: [21.88186, -4.59529, 64.28056, 3.49722, 0.30836, -0.01181],
+    lens: [1024, 768, 597.38949, 501.61184, 361.59938],
+  },
+  {
+    code: 'overlook',
+    title: 'Over the rooftops',
+    site: 1,
+    text: 'Look across Pine Street to the clock, the round auditorium window and the wooded ridge. The clock suggests early afternoon.',
+    credit: 'Mike Kemp · ASMSA',
+    date: 'Oct 8, 2024',
+    url: office('E'),
+    light: 'Photo',
+    // The -06 offset on this camera conflicts with daylight saving time.
+    // The tower face agrees approximately with the recorded wall time.
+    estimated: true,
+    captured: '2024-10-08T13:23:59-05:00',
+    pose: [-25.20222, 16.09297, 107.78767, 2.76728, -0.07649, 0.00078],
+    lens: [1500, 1000, 2921.05091, 756.42377, 504.34266],
+  },
 ]
 
 export function setViewpoint(camera, shot, { scale = 1, u = 0.5, v = 0.5 } = {}) {

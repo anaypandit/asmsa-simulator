@@ -35,6 +35,7 @@ import { formerPaving } from './frontage.js'
 import { planted, soilStations } from './plaza-walk.js'
 import { lotClearing } from './little-pine.js'
 import { entryBeds } from './pine-entry.js'
+import { officeApron, rockBand, servicePave, driveCover } from './office-drive.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
 import * as T from 'three'
@@ -501,6 +502,41 @@ export function paving(g, diagram = false, near = () => true) {
       g.restore()
     }
   }
+  // Square up the entrance aprons. Separate strokes at these places
+  // left narrow grass wedges between adjoining slabs.
+  for (const slab of [
+    [
+      [-85.16, -19.84],
+      [-80.53, -20.2],
+      [-80.54, -22.56],
+      [-84.67, -22.27],
+    ],
+    [
+      [-85.74, 19.94],
+      [-80.52, 19.96],
+      [-80.59, 22.57],
+      [-83.12, 22.33],
+      [-85.78, 21.53],
+    ],
+    [
+      [26.62, -12.9],
+      [29.42, -12.9],
+      [30.51, -7.27],
+      [35.4, -7.68],
+      [35.4, -6.24],
+      [28.73, -6.08],
+    ],
+    [
+      [111.43, 66.84],
+      [115.61, 66.82],
+      [118.67, 67.9],
+      [121.84, 70.23],
+      [120.16, 71.62],
+      [116.64, 68.89],
+      [111.23, 68.34],
+    ],
+  ])
+    area(g, slab, concrete)
   area(g, stairApron, concrete)
   for (const line of [...medianIslands, ...entryBeds]) {
     area(g, line, diagram ? '#ede6d5' : entryBeds.includes(line) ? '#d7ceba' : '#bcb6af')
@@ -531,6 +567,17 @@ export function paving(g, diagram = false, near = () => true) {
   }
   for (const [x, z, a] of tables) if (x > 0) plot(g, x, z, a, 2.39, 2.327, concrete)
   for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
+  area(
+    g,
+    [
+      [28.85, -14.88],
+      [30.24, -14.94],
+      [30.55, -8.09],
+      [29.63, -8.04],
+      [28.965, -8.86],
+    ],
+    diagram ? '#91ae70' : '#78604a',
+  )
   if (!diagram && near(-61.1, 0.97, 13)) {
     g.save()
     // Worn grass in the July aerial. Vary the edge, leaving the paths clear.
@@ -570,6 +617,9 @@ export function paving(g, diagram = false, near = () => true) {
     g.fillStyle = diagram ? '#b5d395' : '#91a855'
     g.fill()
   }
+  // Join the sidewalk to the curb continuously. Two offset strokes
+  // used to leave a thin triangular island in the paving.
+  area(g, [...paths[47].slice(0, 3), ...avenueCurb.slice(0, 11).reverse()], stone)
   for (const l of visible) stroke(g, l, stone, l.width + (diagram ? 0.19 : 0))
   if (!diagram) joints(g, walkwayJoints, near)
   // Reconnect side streets over the curb stripes.
@@ -656,6 +706,9 @@ export function paving(g, diagram = false, near = () => true) {
     stone,
   )
   area(g, lotApron, stone)
+  area(g, officeApron, concrete)
+  area(g, servicePave, asphalt)
+  area(g, rockBand, diagram ? '#b1ae9d' : '#68615c')
   for (const lawn of [bankGrass, verge, ...boulevardGrass]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
   if (!diagram) {
     for (const [i, line] of roads.entries()) {
@@ -1050,6 +1103,7 @@ function plantingBank(scene, mat) {
     }
   }
   for (const { vertices } of planted) tri(vertices)
+  driveCover(tri)
   // Give narrow shoulders the same grain, joints and ambient shading
   // as their adjacent paths. Tuck the inland edge under the DEM.
   for (const cut of [terraceWall, academicWell, ...cedarCuts, ...laneCuts]) {

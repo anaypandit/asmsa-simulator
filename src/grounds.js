@@ -17,8 +17,7 @@ import {
   pineAxis,
   cabAxis,
 } from './layout.js'
-import { plazaPath } from './cic-plaza.js'
-import { centreU, centreV, plazaPoint, cicSign } from './landings.js'
+import { plazaPath, centreU, centreV, plazaPoint, cicSign } from './cic-plaza.js'
 
 // Centre lines estimated from the March 2025 return intensity and the July
 // 2025 orthophoto. Road edges and lane widths vary in reality. Campus map,

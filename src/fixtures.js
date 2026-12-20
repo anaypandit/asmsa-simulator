@@ -134,7 +134,7 @@ export function fixtures(art) {
       continue
     }
     shape('cyl', x, y + 2.14, z, 0.106, 4.32, 0.106, metal)
-    shape('cyl', x, y + 0.37, z, 0.23, 0.76, 0.23, metal)
+    shape('cyl', x, y + 0.159, z, 0.23, 1.182, 0.23, metal)
     shape('cyl', x, y + 4.26, z, 0.43, 0.6, 0.43, '#fff0c3', 0, light)
     shape('cyl', x, y + 3.97, z, 0.55, 0.13, 0.55, metal)
     shape('cone', x, y + 4.67, z, 0.77, 0.31, 0.77, metal)
