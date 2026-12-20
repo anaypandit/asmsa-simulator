@@ -11,6 +11,9 @@ import {
 import { halfDepth, halfWidth } from '../src/elevation.js'
 import { patch } from '../src/relief.js'
 import { Mesh, Raycaster, Vector3 } from 'three'
+import { roomForPin } from '../src/taps.js'
+import { pinView } from '../src/places.js'
+import { cameraRay, arrivalHeading, cameraDistance } from '../src/camera.js'
 import { world } from '../src/layout.js'
 import { terrainBed } from '../src/landings.js'
 import { clear, navigatorTo } from '../src/route.js'
@@ -123,4 +126,21 @@ test('The rendered paths meet the landing and stay below the treads on both terr
           }
     }
   }
+})
+test('Shared stair pins face along the steps without colliding with the flagpoles', () => {
+  for (const [x, z] of [
+    [-1.85, 44.05],
+    [-1.85, 40],
+    [-1.85, 35.58],
+    [-83.4, -25.23],
+  ]) {
+    assert.ok(roomForPin(x, z))
+    const view = pinView(x, z)
+    const yaw = Math.atan2(view.tx - x, view.tz - z)
+    assert.ok(view.framed)
+    const heading = arrivalHeading(x, z, yaw, true)
+    const target = { x, y: surface(x, z) + 1.27, z }
+    assert.ok(cameraDistance(target, cameraRay(heading, Math.max(-0.65 / 6, view.pitch)), 6) > 3)
+  }
+  assert.ok(!roomForPin(-2.57, 35.12))
 })

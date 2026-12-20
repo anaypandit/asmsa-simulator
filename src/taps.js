@@ -1,3 +1,4 @@
+import { courtStair, northSteps } from './path-stairs.js'
 import { officeDeck } from './office-stair.js'
 import { blocked } from './campus.js'
 import { clear } from './route.js'
@@ -32,10 +33,14 @@ export function sceneTaps() {
   return { reset, release }
 }
 
-// Allow a standing point between the administration stair rails. The
-// centre of that landing is slightly less than 80 cm from each side.
+// Allow a standing point between the stair rails. A full 80 cm
+// buffer would exclude clear treads beside the flagpoles.
 export function roomForPin(x, z) {
-  return !blocked(x, z, officeDeck(x, z) === null ? 0.8 : 0.508)
+  const narrow =
+    officeDeck(x, z) !== null ||
+    courtStair(x, z) !== null ||
+    (x > -86 && x < -81 && z > -28 && z < -22 && northSteps(x, z) !== null)
+  return !blocked(x, z, narrow ? 0.508 : 0.8)
 }
 
 // Keep a shared destination clear of the camera and props. On a small

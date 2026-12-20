@@ -1,8 +1,9 @@
+import { courtStair, northSteps, northAxis } from './path-stairs.js'
 import { officeDeck } from './office-stair.js'
 import { sites, home } from './campus.js'
 import { avenueView } from './junction.js'
 import { stairAxis, stairPoint, middle, head, toe } from './cic-plaza.js'
-import { local } from './layout.js'
+import { local, world } from './layout.js'
 import { roadDistance } from './grounds.js'
 
 // A distant point on Alumni Lane can be much closer to a street or
@@ -15,6 +16,8 @@ function closest(x, z) {
   return sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
 }
 function areaAt(x, z) {
+  if (courtStair(x, z) !== null) return 'Flagpole steps'
+  if (x > -86 && x < -81 && z > -28 && z < -22 && northSteps(x, z) !== null) return 'North residence steps'
   const deck = officeDeck(x, z)
   if (deck !== null) return deck > 4 ? 'Administration landing' : 'Administration stair'
   if (x > -73 && x < -9 && z >= 42.1 && z < 52 && roadDistance(x, z, 0) > 0.2) return 'Pine Street parking'
@@ -55,6 +58,17 @@ export function pinView(x, z) {
   if (x > 138.66 && x < 144.4 && z > 41.83 && z < 51.39)
     return { area: 'Academic Building · east lawn', tx: 128.22, tz: 48.41, pitch: -0.12, framed: true }
   const area = areaAt(x, z)
+  // Look along the run. A landmark across the rail would frame the
+  // wall instead, and the uphill bank would shorten a low camera.
+  if (area === 'Flagpole steps') {
+    const up = z >= 40
+    return { area, tx: -1.845, tz: up ? 32 : 48, pitch: up ? -0.161 : 0.56, framed: true }
+  }
+  if (area === 'North residence steps') {
+    const up = local(northAxis, x, z)[0] > 0
+    const [tx, tz] = world(northAxis, up ? -5 : 5, 0)
+    return { area, tx, tz, pitch: up ? -0.07 : 0.43, framed: true }
+  }
   if (officeDeck(x, z) !== null) return { area, tx: 36.34, tz: -9.374, pitch: 0.231, framed: true }
   if (area === 'Pine Street parking') return { area, tx: -63.238, tz: 42.75, pitch: 0.071, framed: true }
   if (area === 'Pine Street' && x < 38 && x > -73 && z > 48)
