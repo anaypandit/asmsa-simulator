@@ -227,6 +227,14 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     model.seats.push({ x, z, a, y: y + height, room: room.id, style })
   }
   function target(u, v, r = Math.PI, pitch = 0.14) {
+    // Some rooms turn a corner or continue into a much longer passage.
+    // Their entry view can be set in plan coordinates independently of
+    // the local work area and its orientation.
+    if (room.arrival) {
+      const [x, z, yaw, tilt] = room.arrival
+      model.targets.set(room.id, { x, z, yaw, pitch: tilt ?? pitch })
+      return
+    }
     model.targets.set(room.id, { x: x + c * u + s * v, z: z - s * u + c * v, yaw: a + r, pitch })
   }
   return {

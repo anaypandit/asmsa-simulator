@@ -215,7 +215,7 @@ export function interiors({
     list.replaceChildren()
     const items = [...order, ...f.rooms.filter((r) => !order.includes(r))]
     keys = items.map((r) => {
-      const name = placeTitle(r, f)
+      const name = (r.classCode ? r.classCode + ' · ' : '') + placeTitle(r, f)
       const key = make('button')
       key.title = name
       key.setAttribute('aria-label', name)
@@ -249,7 +249,9 @@ export function interiors({
     $('roomNotice').classList.add('visuallyHidden')
     $('roomUrl').hidden = true
     $('roomChoice').textContent = placeTitle(r, floor)
-    $('roomLevel').textContent = 'Floor ' + floor.label
+    $('roomLevel').textContent = r.classCode
+      ? 'Room ' + r.classCode + ' · ' + r.classSource
+      : 'Floor ' + floor.label
     const frame = frameForRoom(building.id, r.id)
     $('roomPhoto').hidden = !frame
     $('roomPhoto').onclick = frame
@@ -406,13 +408,13 @@ export function interiors({
     }
     const result = findRooms(input)
     if (!result.length)
-      content.append(make('p', 'No rooms found. Try a building name or a subject.', 'noResults'))
+      content.append(make('p', 'No rooms found. Try a building, room number or subject.', 'noResults'))
     for (const { b, f, r, total } of result) {
       const item = make('button', null, 'roomResult')
       const info = make('div')
       info.append(
         make('strong', r.name + (total > 1 ? ' × ' + total : '')),
-        make('small', tag(b, b.short) + ' · Floor ' + f.label),
+        make('small', tag(b, b.short) + ' · Floor ' + f.label + (r.classCode ? ' · ' + r.classCode : '')),
       )
       item.append(info)
       item.insertAdjacentHTML('beforeend', icon('right'))

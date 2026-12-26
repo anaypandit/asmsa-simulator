@@ -133,7 +133,7 @@ export const indoorViews = [
     date: 'Uploaded Mar 2022',
     url: 'https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg',
     text: 'Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate.',
-    pose: [-7.673, 1.564, -2.66, -1.936, -0.025, -0.005],
+    pose: [-10.109, 1.564, -2.66, -1.936, -0.025, -0.005],
     lens: [880, 628.203, 645, 440, 314],
   },
   {
@@ -145,7 +145,7 @@ export const indoorViews = [
     date: 'Uploaded May 2024',
     url: 'https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg',
     text: 'Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain.',
-    pose: [12.735, 1.668, 5.856, 2.758, 0.011, 0.006],
+    pose: [8.304, 1.668, 2.687, -1.954389, 0.011, 0.006],
     lens: [880, 628.633, 1276, 440, 314],
   },
   {

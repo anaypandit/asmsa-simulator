@@ -99,6 +99,7 @@ function indexed() {
       const name = normal(r.name)
       const tags = normal(
         [
+          r.keywords,
           related[r.kind],
           related[r.selig],
           r.id === 'fabrication'

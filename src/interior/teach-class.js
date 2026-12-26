@@ -22,10 +22,29 @@ import { canvasStudy, graphicsDisplay } from './teach-gallery.js'
 const deskTop = '#ddd8c9',
   aluminum = 'metal #999d9b'
 
+// Short-throw projector and pair of wall speakers in the classroom
+// reference. The bracket attaches above the board, not to the glazing.
+function projector(f, H) {
+  const h = Math.min(H - 0.422, 2.832)
+  f.box(0, h, -0.081, 0.246, 0.288, 0.065, steel)
+  f.box(0, h + 0.049, 0.284, 0.076, 0.071, 0.763, 'metal #cdc9b9')
+  f.box(0, h - 0.036, 0.611, 0.095, 0.172, 0.097, steel)
+  f.soft(0, h - 0.174, 0.543, 0.462, 0.129, 0.302, '#ddd9cc')
+  f.box(0.044, h - 0.202, 0.435, 0.256, 0.088, 0.117, ink)
+  f.box(0.052, h - 0.208, 0.367, 0.199, 0.062, 0.017, 'glow #fff7d4', 0, 0.338)
+  for (let i = 0; i < 9; i++) f.box(0.232, h - 0.171, 0.453 + i * 0.022, 0.004, 0.076, 0.011, '#747570')
+  for (const s of [-1, 1]) {
+    const q = f.at(s * 2.194, 0.012)
+    q.soft(0, 1.862, 0, 0.185, 0.384, 0.167, '#e4e0d5')
+    q.box(0, 1.862, 0.086, 0.161, 0.349, 0.019, 'fabric #acaea9')
+    q.cyl(0, 1.137, -0.034, 0.016, 1.186, steel)
+  }
+}
+
 function projection(f, H) {
   const w = 2.09,
     h = 1.176,
-    stats = f.room.name === 'Statistics'
+    stats = f.room.name.startsWith('Statistics')
   f.box(0, 1.574, -0.056, w - 0.126, h - 0.137, 0.072, ink)
   f.box(0, 1.574, 0, w + 0.056, h + 0.06, 0.042, steel)
   f.panel(
@@ -95,7 +114,7 @@ function projection(f, H) {
   f.block(0, 0.347, 0.372, 0.874, y + 0.135, 0, y - 0.115)
 }
 
-function laptop(f, active) {
+export function laptop(f, active) {
   const metal = 'metal #878c8d'
   f.box(0, 0.012, 0, 0.345, 0.024, 0.242, metal)
   f.box(0, 0.025, -0.033, 0.322, 0.007, 0.139, ink)
@@ -214,12 +233,15 @@ function lectureDesks(f, w, d, subject, rnd, side) {
   const n = side || d < 7.938 ? 2 : 3
   // Keep the middle clear across the entire room. With side glazing on
   // the fifth level the main approach is between the two desk banks.
-  const near = side ? 1.213 : Math.min(2.748, d * 0.5 - 2.047)
+  const near = side ? 1.213 : Math.min(2.748, d * 0.5 - (f.room.id === 'a2-class' ? 2.418 : 2.047))
   const far = side ? -1.464 : -d * 0.5 + 2.347
   sequence(far, near, n, (z, i) => {
     for (const s of [-1, 1]) row(f.at(s * gap, z), deskW, subject, rnd, i === 0)
   })
-  if (!digital) instructor(f.at(-w * 0.5 + 0.913, -d * 0.5 + (side ? 1.367 : 1.228)))
+  if (!digital)
+    instructor(
+      f.at(-w * 0.5 + 0.913, -d * 0.5 + (side ? 1.367 : f.room.id === 'a4-classroom-9' ? 1.351 : 1.228)),
+    )
 }
 
 function seminar(f, w, d) {
@@ -286,9 +308,172 @@ function digitalGallery(f, w, d) {
   planter(f.at(-w * 0.5 + 0.635, d * 0.5 - 0.656), 1.271)
 }
 
+// The western pair shares a folding wall. The pocket, ceiling rail
+// and a short folded stack leave a generous break between classes.
+function partition(f, d, H) {
+  f.box(0, H - 0.067, 0, 0.179, 0.134, d - 0.088, 'metal #a59f97')
+  f.box(0, H - 0.137, 0, 0.054, 0.018, d - 0.09, ink)
+  const h = H - 0.205
+  for (const [back, end] of [
+    [-d / 2 + 0.148, -1.289],
+    [2.13, d / 2 - 0.134],
+  ]) {
+    const n = Math.max(1, Math.round((end - back) / 0.127)),
+      pitch = (end - back) / n
+    for (let i = 0; i < n; i++) {
+      const z = back + pitch * (i + 0.5),
+        a = (i % 2 ? 1 : -1) * Math.acos(pitch / 0.33)
+      f.box(0, h / 2 + 0.037, z, 0.041, h, 0.328, i % 2 ? 'fabric #bbb7ab' : 'fabric #dad4c7', a)
+      f.cyl(i % 2 ? 0.148 : -0.148, h / 2 + 0.036, z + pitch * 0.47, 0.033, h, steel)
+    }
+    f.block(0, (back + end) / 2, 0.352, end - back, h)
+  }
+}
+
+function pairedClasses(f, w, d, H, rnd) {
+  const english = f.room.id === 'a3-classroom-3'
+  board(f.at(english ? 0.081 : 0.216, -d / 2 + 0.202), 4.674)
+  if (english) {
+    clusters(f, w, d, rnd)
+    stacks(f.at(-1.385, d / 2 - 0.319, Math.PI), 3.244, 1.071, 3)
+    pinboard(f.at(w / 2 - 0.187, -0.115, -half), 2.782)
+    f.target(2.856, 2.478, -2.585, 0.259)
+  } else {
+    partition(f.at(w / 2, 0), d, H)
+    for (const col of [-1, 1]) {
+      for (const z of [-0.756, 1.106]) row(f.at(col * 1.875 - 0.184, z), 2.341, 'classroom', rnd, z < 0)
+    }
+    instructor(f.at(-w / 2 + 1.047, -d / 2 + 1.287))
+    stacks(f.at(-1.188, d / 2 - 0.318, Math.PI), 2.971, 1.253, 3)
+    pinboard(f.at(-w / 2 + 0.19, 0.524, half), 2.288)
+    f.target(2.969, 2.199, -2.496, 0.224)
+  }
+}
+
+function languages(f, w, d, rnd) {
+  const japanese = f.room.id === 'a3-japanese'
+  if (japanese) {
+    // A long classroom between two banks of windows. Front desks for
+    // instruction, with a round-table conversation area at the opposite end.
+    const study = f.at(3.817, 0)
+    board(study.at(0.312, -d / 2 + 0.217), 4.542)
+    instructor(study.at(-2.794, -d / 2 + 1.516))
+    for (const s of [-1, 1])
+      for (let k = 0; k < 3; k++)
+        row(study.at(s * 1.956, -1.789 + k * 1.915), 2.518, 'language', rnd, k === 0)
+    for (const z of [-1.626, 1.626]) {
+      const t = f.at(-3.859, z)
+      table(t, 1.66, 1.66, 0.745, deskTop, true)
+      for (let i = 0; i < 4; i++) {
+        const q = t.at(0, 0, i * half + 0.529)
+        chair(q.at(0, 1.069, Math.PI + 0.003 * i), i % 2 ? '#415968' : '#475451', 'dark')
+        if (i === 1) book(q.at(0, 0.566, 0.106, 0.746), 0.192, navy)
+        else notes(q.at(-0.071, 0.512, -0.067 * i, 0.746))
+      }
+      canvasStudy(f.at(-w / 2 + 0.176, z, half, 1.646), 1.37, z > 0 ? 1 : 2, true)
+    }
+    stacks(f.at(-w / 2 + 0.338, -0.426, half), 3.624, 1.168, 3)
+    pinboard(f.at(2.148, d / 2 - 0.189, Math.PI), 1.795)
+    f.target(-0.946, d / 2 - 0.692, 2.716, 0.202)
+    return
+  }
+  const spanish = f.room.id === 'a3-language-0'
+  board(f.at(spanish ? 0.011 : -0.228, -d / 2 + 0.205), 4.284)
+  const side = spanish ? 1 : -1
+  pinboard(f.at(side * (w / 2 - 0.191), -0.126, -side * half), 2.777)
+  if (spanish) seminar(f, w, d)
+  else lectureDesks(f, w, d, 'language', rnd, false)
+  const shelves = f.at(side * 1.327, d / 2 - 0.326, Math.PI)
+  stacks(shelves, 2.479, 1.219, 3)
+  canvasStudy(shelves.at(0, -0.136, 0, 1.867), 1.347, spanish ? 2 : 3, true)
+  if (spanish) planter(f.at(side * (w / 2 - 0.649), d / 2 - 0.628), 1.238)
+  f.target(-side * (w / 2 - (spanish ? 2.101 : 1.151)), d / 2 - 0.902, Math.PI - side * 0.523, 0.221)
+}
+
+// AB 2105A. Retain the long acoustical enclosure of the former board
+// room, with movable paired desks for the classes listed here in 2026.
+function writing(f, w, d, H, rnd) {
+  board(f.at(0, -d / 2 + 0.202), 4.63)
+  instructor(f.at(-2.876, -d / 2 + 1.238))
+  for (const s of [-1, 1]) {
+    for (const z of [-1.734, 0.219, 2.147]) row(f.at(s * 1.725, z), 1.998, 'classroom', rnd, z < 0)
+    const g = f.at(s * (w / 2 - 0.206), -2.94, -s * half)
+    g.box(0, H - 0.534, 0.188, 0.301, 0.584, 0.295, ink, 0, 0.284)
+    g.box(0, H - 0.581, 0.337, 0.244, 0.517, 0.033, 'fabric #373e40', 0, 0.284)
+    g.beam([0, H - 0.312, -0.11], [0, H - 0.312, 0.176], 0.063, steel)
+  }
+  stacks(f.at(-1.928, d / 2 - 0.327, Math.PI), 2.697, 1.183, 3)
+  pinboard(f.at(w / 2 - 0.19, -0.487, -half), 2.615)
+  canvasStudy(f.at(0.993, d / 2 - 0.193, Math.PI, 1.729), 1.628, 1, true)
+  f.target(0.014, d / 2 - 0.892, 3.015, 0.191)
+}
+
+// The five teaching rooms have different door positions and glazing.
+// Build banks of desks from the usable sides of their central aisles.
+function upperMath(f, w, d, H, rnd) {
+  const id = f.room.id
+  if (id === 'a5-stats') {
+    // The narrow multipurpose classroom has windows at both ends.
+    // Use the long solid partition for the interactive display.
+    const wall = f.at(-w / 2 + 0.187, -2.099, half)
+    projection(wall, H)
+    board(wall.at(-2.964, 0), 3.164, 1.202)
+    for (const z of [-3.961, -1.616, 0.729, 3.074]) {
+      const q = f.at(0.593, z, half)
+      row(q, 2.036, 'math', rnd, z < 0)
+    }
+    stacks(f.at(0.323, d / 2 - 0.316, Math.PI), 2.136, 0.905, 2)
+    f.target(0.172, 4.386, 3.368, 0.226)
+    return
+  }
+  const hilbert = id === 'a5-math-1',
+    germain = id === 'a5-math-7',
+    fisher = id === 'a5-math-9'
+  const q = f.at(0, 0, fisher || germain ? -half : half)
+  const entrance = fisher ? -4.479 : germain ? -1.13 : hilbert ? 4.19 : -3.23
+  const width = d,
+    depth = w
+  const wall = q.at(id === 'a5-math-5' ? 1.186 : -0.066, -depth / 2 + 0.208)
+  mathWall(wall, Math.min(6.964, width), H)
+  const narrow = width < 7.2
+  const rows = fisher || germain ? 4 : 3
+  const spacing = narrow ? 1.446 : 1.971
+  const deskWidth = narrow ? 1.772 : 2.539
+  sequence(-depth / 2 + 2.654, depth / 2 - 1.998, rows, (z, i) => {
+    for (const side of [-1, 1]) row(q.at(spacing * side, z), deskWidth, 'math', rnd, i === 0)
+  })
+  instructor(q.at(narrow ? -2.283 : 2.772, -depth / 2 + (narrow ? 1.168 : 1.563)))
+  if (hilbert) {
+    // Return behind the stair, leading to the wider window end.
+    const g = f.at(2.021, d / 2 + 2.139, Math.PI)
+    stacks(g, 3.738, 1.368, 4)
+    canvasStudy(g.at(0.469, -0.147, 0, 1.966), 1.191, 2, true)
+    pinboard(f.at(w / 2 - 0.181, 1.205, -half), 2.119)
+    f.target(entrance, -1.292, -1.312, 0.208)
+  } else if (germain) {
+    stacks(q.at(-1.662, depth / 2 - 0.315, Math.PI), 3.628, 0.954, 2)
+    pinboard(q.at(1.472, depth / 2 - 0.197, Math.PI), 2.611)
+    planter(q.at(-3.77, depth / 2 - 0.584), 1.144)
+    q.target(3.699, entrance, -2.403, 0.225)
+  } else if (fisher) {
+    stacks(q.at(width / 2 - 0.316, 0.993, -half), 3.865, 1.106, 3)
+    pinboard(q.at(width / 2 - 0.188, 0.953, -half), 2.557)
+    q.target(2.363, entrance, -0.646, 0.225)
+  } else {
+    const screen = f.at(w / 2, -1.236)
+    partition(screen, 6.488, H)
+    stacks(q.at(-3.188, depth / 2 - 0.319, Math.PI), 1.877, 1.049, 3)
+    q.target(-3.701, entrance, 0.617, 0.209)
+  }
+}
+
 export function classroom(f, w, d, H) {
   const { name, kind, id } = f.room
   const rnd = seed(id)
+  if (kind === 'math' && id.startsWith('a5-')) return upperMath(f, w, d, H, rnd)
+  if (id === 'a3-classroom-1' || id === 'a3-classroom-3') return pairedClasses(f, w, d, H, rnd)
+  if (id === 'a1-writing') return writing(f, w, d, H, rnd)
+  if (kind === 'language' && id.startsWith('a3-')) return languages(f, w, d, rnd)
   const digital = kind === 'digital',
     math = kind === 'math' || name.includes('Mathematics')
   // Face a solid side wall in the rooms with continuous ribbon windows.
@@ -297,14 +482,16 @@ export function classroom(f, w, d, H) {
   const q = side ? f.at(0, 0, sign * half) : f
   const width = side ? d : w,
     depth = side ? w : d
-  let wall = q.at(0, -depth * 0.5 + 0.142)
-  if (id === 'bay') wall = boardStand(wall, 4.263)
+  let wall = q.at(id === 'a4-classroom-7' ? 1.78 : 0, -depth * 0.5 + (id.startsWith('a4-') ? 0.208 : 0.142))
+  if (id === 'bay') wall = boardStand(wall.at(0, 0.063), 4.263)
+  if (id === 'a2-class') wall = q.at(-0.191, -depth * 0.5 + 0.215)
+  if (['a4-classroom-0', 'a4-classroom-9'].includes(id)) projector(wall, H)
   if (math) mathWall(wall, width, H)
   else if (digital) graphicsDisplay(wall.at(0, 0, 0, 1.562), 3.113, 2)
   else if (side) {
     board(wall.at(-0.997, 0), 3.771)
     pinboard(wall.at(Math.min(width / 2 - 1.328, 2.432), 0), Math.min(2.177, width * 0.245))
-  } else board(wall.at(-sign * 0.035, 0), 3.614)
+  } else board(wall.at(-sign * 0.035, 0), id === 'a2-class' ? 3.034 : 3.614)
   if (digital) digitalGallery(q, width, depth)
   else {
     if (side && !math) {
@@ -312,11 +499,16 @@ export function classroom(f, w, d, H) {
         canvasStudy(f.at(x * 0.868, -d * 0.5 + 0.153, 0, 1.565), 1.312, x < 0 ? 3 : 0, true)
     }
     if (!side && id !== 'bay') {
-      pinboard(q.at(-sign * (width * 0.5 - 0.136), -0.077, sign * half))
-      const gallery = q.at(sign * (width * 0.5 - 0.136), 0, -sign * half)
+      pinboard(q.at(-sign * (width * 0.5 - 0.179), -0.077, sign * half))
+      const gallery = q.at(sign * (width * 0.5 - 0.179), 0, -sign * half)
       for (const s of [-1, 1])
         canvasStudy(
-          gallery.at(s * 0.823, 0, 0, 1.638),
+          gallery.at(
+            s * 0.823 + (id === 'a4-classroom-0' ? -0.272 : id === 'a4-classroom-7' ? -1.271 : 0),
+            0,
+            0,
+            1.638,
+          ),
           1.223,
           s < 0 ? 2 : kind === 'language' ? 3 : 0,
           true,
@@ -324,13 +516,14 @@ export function classroom(f, w, d, H) {
     }
     const sideEntry = !side && (id.endsWith('-0') || id.endsWith('-5') || id.endsWith('-2'))
     const library = q.at(
-      sideEntry ? (id.endsWith('-2') ? 1.494 : -0.449) : width * 0.5 - 1.492,
+      id === 'a2-class' ? -1.822 : sideEntry ? (id.endsWith('-2') ? 1.494 : -0.449) : width * 0.5 - 1.492,
       depth * 0.5 - 0.312,
       Math.PI,
     )
     stacks(library, 2.087, math ? 0.933 : 1.16, math ? 2 : 3)
     if (!math) canvasStudy(library.at(0, -0.137, 0, 1.903), 1.412, kind === 'language' ? 1 : 3, true)
-    planter(q.at(-width * 0.5 + 0.624, depth * 0.5 - 0.668), 1.151, id)
+    if (!['a2-class', 'a4-classroom-9', 'a4-classroom-7'].includes(id))
+      planter(q.at(-width * 0.5 + 0.624, depth * 0.5 - 0.668), 1.151, id)
   }
   if (name === 'English seminar' || name === 'Languages') seminar(q, width, depth)
   else if (name === 'Humanities' || (name === 'Science classroom' && id.endsWith('-9')))

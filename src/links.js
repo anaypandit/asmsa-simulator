@@ -113,7 +113,7 @@ export function readLink(hash) {
   if (mode === 'inside') {
     if (a === undefined) return { mode }
     const building = buildingById(a)
-    const room = b ?? building?.entry
+    const room = building?.previousRooms?.get(b) ?? b ?? building?.entry
     if (building?.rooms.has(room)) return { mode, building, room }
     return null
   }

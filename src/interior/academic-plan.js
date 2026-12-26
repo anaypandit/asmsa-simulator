@@ -1,75 +1,18 @@
 import { academicAxis } from '../layout.js'
 import { exit, finish, level, link, room } from './plan.js'
+import { teachingFloor } from './academic-upper.js'
 import { half } from './model.js'
 
-// Broad subject groupings come from the school's 2024 sketches.
-// Keep staff assignments out of the model. The 2025 plans supersede
-// the earlier office layout on level one.
+import { identifyClassrooms, previousRooms } from './academic-classes.js'
+
 const subjects = [
-  ['Academic commons'],
-  [
-    'Biology and chemistry',
-    [
-      ['biology', 'Biology lab'],
-      ['biology', 'Life sciences'],
-      ['biology', 'Biology research lab'],
-      ['office', 'Research workroom'],
-      ['study', 'Science commons'],
-      ['meeting', 'Science seminar'],
-      ['chemistry', 'General chemistry'],
-      ['chemistry', 'Advanced chemistry'],
-      ['chemistry', 'Chemistry lab'],
-      ['lounge', 'Student lounge'],
-    ],
-  ],
-  [
-    'Humanities',
-    [
-      ['language', 'Spanish classroom'],
-      ['classroom', 'World history'],
-      ['classroom', 'American studies'],
-      ['classroom', 'Humanities'],
-      ['reading', 'Reading room'],
-      ['language', 'Languages'],
-      ['classroom', 'English composition'],
-      ['classroom', 'English seminar'],
-      ['classroom', 'Composition studio'],
-      ['drama', 'Drama studio'],
-    ],
-  ],
-  [
-    'Science and engineering',
-    [
-      ['classroom', 'Geoscience classroom'],
-      ['geology', 'Geology lab'],
-      ['meeting', 'Science seminar'],
-      ['engineering', 'Engineering and physics'],
-      ['study', 'Research commons'],
-      ['physics', 'Physical science'],
-      ['physics', 'Physics lab'],
-      ['classroom', 'Physics classroom'],
-      ['office', 'Research offices'],
-      ['classroom', 'Environmental science'],
-    ],
-  ],
-  [
-    'Mathematics',
-    [
-      ['office', 'Faculty offices'],
-      ['math', 'Mathematics'],
-      ['office', 'Math workroom'],
-      ['meeting', 'Teaching seminar'],
-      ['lounge', 'Student lounge'],
-      ['math', 'Calculus'],
-      ['meeting', 'Seminar room'],
-      ['math', 'Applied math'],
-      ['computer', 'Math computer lab'],
-      ['math', 'Mathematics classroom'],
-    ],
-  ],
+  'Academic commons',
+  'Biology and chemistry',
+  'Languages, humanities and art',
+  'Science and engineering',
+  'Mathematics',
 ]
-const wet = { floor: 'tile #c2b898', wall: 'plaster #92aba6' }
-const studio = { floor: 'stone #a39d92' }
+
 function academicPanes(L) {
   return (edge, start, end) => {
     const w = end - start,
@@ -222,96 +165,69 @@ function basement() {
   link(f, 'lower-turn', 'lower-end', 0, null, 'open')
   return f
 }
-function core(f, L) {
-  const lower = L === 1,
-    front = lower ? 'entry' : 'lift' + L,
-    mid = 'crossing' + L
-  const west = 'west' + L,
-    east = 'east' + L
+function entranceLevel(f) {
+  const front = 'entry',
+    mid = 'crossing1',
+    west = 'west1',
+    east = 'east1'
   const cross = { windows: false, lamps: false }
-  const wing = { windows: academicPanes(L) }
+  const wing = { windows: academicPanes(1) }
   // The main lobby sits south of the lift bank. There are two parallel
   // corridors, at different offsets in their respective wings.
   room(
     f,
     front,
-    lower ? 'Academic entrance' : 'Floor lobby',
+    'Academic entrance',
     'academicLobby',
-    lower
-      ? [
-          [-6.639, 1.628],
-          [1.15, 1.628],
-          [1.15, 11.122],
-          [-1.08, 11.122],
-          [-1.08, 9.96],
-          [-4.45, 9.96],
-          [-4.45, 11.122],
-          [-6.639, 11.122],
-        ]
-      : [-6.639, 1.628, 1.15, 12.55],
+    [
+      [-6.639, 1.628],
+      [1.15, 1.628],
+      [1.15, 11.122],
+      [-1.08, 11.122],
+      [-1.08, 9.96],
+      [-4.45, 9.96],
+      [-4.45, 11.122],
+      [-6.639, 11.122],
+    ],
     {
-      windows: lower
-        ? (e) => (e.dx < -0.99 ? 'curtain' : false)
-        : (e, a, b) => (e.z > 12 ? wing.windows(e, a, b) : false),
+      windows: (e) => (e.dx < -0.99 ? 'curtain' : false),
       lamps: false,
       floor: vinyl,
     },
   )
-  if (lower) {
-    room(f, 'vestibule', 'Glass vestibule', 'ag-entry', [-4.45, 9.96, -1.08, 12.55], {
-      windows: 'curtain',
-      floor: 'rubber #464941',
-    })
-    exit(f, 'vestibule', -2.76, 12.55, 2.24)
-    link(f, front, 'vestibule', 1.826, [-2.76, 9.96], 'glass')
-  }
-  if (L === 2) {
-    room(f, 'bay', 'Biology classroom', 'classroom', [-7.11, 12.55, 1.59, 23.79], {
-      angle: Math.PI,
-      windows: (e, a, b) => {
-        if (e.dx > 0.99) return false
-        const front = e.dx < -0.99
-        return [
-          {
-            mid: front ? (b - a) / 2 : (18.27 - e.z) / e.dz - a,
-            width: front ? 6.84 : 8.35,
-            base: 0.768,
-            head: 2.838,
-            columns: front ? 5 : 6,
-            rails: [],
-          },
-        ]
-      },
-    })
-    link(f, front, 'bay', 1.86, null, 'glass')
-  }
+  room(f, 'vestibule', 'Glass vestibule', 'ag-entry', [-4.45, 9.96, -1.08, 12.55], {
+    windows: 'curtain',
+    floor: 'rubber #464941',
+  })
+  exit(f, 'vestibule', -2.76, 12.55, 2.24)
+  link(f, front, 'vestibule', 1.826, [-2.76, 9.96], 'glass')
   room(f, mid, 'Elevator hall', 'ag-elevator', [-1.555, -7.25, 1.15, 1.628], {
     ...cross,
     windows: wing.windows,
   })
   link(f, front, mid, 0, null, 'open')
-  room(f, west, 'West hall', 'corridor', [lower ? -16.72 : -17.964, 1.628, -6.639, 3.589], wing)
+  room(f, west, 'West hall', 'corridor', [-16.72, 1.628, -6.639, 3.589], wing)
   link(f, front, west, 0, null, 'open')
-  room(f, 'west-recess' + L, 'Gallery alcove', 'ag-niche', [-8.58, -0.845, -6.639, 1.628], cross)
-  link(f, west, 'west-recess' + L, 0, null, 'open')
-  room(f, 'landing-bay' + L, 'Lift recess', 'ag-niche', [-6.639, -0.845, -3.914, 1.628], {
+  room(f, 'west-recess1', 'Gallery alcove', 'ag-niche', [-8.58, -0.845, -6.639, 1.628], cross)
+  link(f, west, 'west-recess1', 0, null, 'open')
+  room(f, 'landing-bay1', 'Lift recess', 'ag-niche', [-6.639, -0.845, -3.914, 1.628], {
     ...cross,
     through: true,
   })
-  link(f, 'west-recess' + L, 'landing-bay' + L, 0, null, 'open')
-  link(f, front, 'landing-bay' + L, 0, null, 'open')
-  room(f, east, 'East hall', 'corridor', [1.15, -3.259, lower ? 16.778 : 24.88, -1.298], wing)
+  link(f, 'west-recess1', 'landing-bay1', 0, null, 'open')
+  link(f, front, 'landing-bay1', 0, null, 'open')
+  room(f, east, 'East hall', 'corridor', [1.15, -3.259, 16.778, -1.298], wing)
   link(f, mid, east, 0, null, 'open')
-  link(f, west, stair(f, L, false), 1.044, [lower ? -9.286 : -13.311, 1.628], 'frame')
-  link(f, east, stair(f, L, true), 1.044, [lower ? 9.908 : 14.187, -3.259], 'frame')
+  link(f, west, stair(f, 1, false), 1.044, [-9.286, 1.628], 'frame')
+  link(f, east, stair(f, 1, true), 1.044, [9.908, -3.259], 'frame')
   // The lift shafts use solid walls. Open the level directory at the
   // lift doors to move without climbing a flight.
   return { front, mid, west, east }
 }
 
-// The schedule retains former department names. Use the partitions and
-// finish types from the drawings without assigning current staff offices.
-function groundFloor(f, L, keys) {
+// The drawings predate changes in how the two boardrooms are used.
+// Match the partitions to A001 and the classes to the Fall 2026 schedule.
+function groundFloor(f, keys) {
   const { front, mid, west, east } = keys
   const glazing = academicPanes(1)
   const put = (id, name, kind, rect, opts = {}) =>
@@ -371,14 +287,14 @@ function groundFloor(f, L, keys) {
     fixture: 'west',
   })
   door('ag-west-turn', 'ag-west-wash-b', [-16.72, 0.936], 1.023)
-  put('a1-meeting-3', 'Board room', 'ag-board', [-22.59, 5.17, -14.475, 12.55], { floor: vinyl })
+  put('a1-meeting-3', '3D art studio', 'ag-sculpture', [-22.59, 5.17, -14.475, 12.55], { floor: vinyl })
   door('ag-west-foyer', 'a1-meeting-3', [-15.13, 5.17], 1.011)
-  put('a1-art-1', 'Visual arts studio', 'art', [-14.475, 3.589, -6.639, 12.55], {
+  put('a1-writing', 'English and history', 'classroom', [-14.475, 3.589, -6.639, 12.55], {
     angle: Math.PI,
     floor: vinyl,
   })
-  door('a1-meeting-3', 'a1-art-1', [-14.475, 5.994], 1.043)
-  door(front, 'a1-art-1', [-6.639, 9.285], 1.058)
+  door('a1-meeting-3', 'a1-writing', [-14.475, 5.994], 1.043)
+  door(front, 'a1-writing', [-6.639, 9.285], 1.058)
   // The back of the east stair meets a second, narrow office hall.
   // A001 has chamfered entrances at both ends of the inner return.
   office('ag-records', 'Workroom', [1.15, -12.22, 5.14, -8.815], 'ag-copy', 0, [5.14, -10.944])
@@ -538,7 +454,7 @@ function groundFloor(f, L, keys) {
   )
   service('ag-hall-wash', 'Restroom', 'ag-wash', [11.855, -1.298, 13.563, 0.234], east, Math.PI)
   service('ag-south-wash', 'Restroom', 'ag-wash', [11.855, 0.234, 13.563, 1.864], 'ag-lower')
-  put('ag-office-a', 'Faculty office', 'ag-office', [1.15, 3.187, 5.831, 7.67], { angle: Math.PI })
+  put('ag-office-a', 'Music office', 'ag-office', [1.15, 3.187, 5.831, 7.67], { angle: Math.PI })
   put(
     'ag-office-b',
     'Workroom',
@@ -611,97 +527,18 @@ function groundFloor(f, L, keys) {
 
 // Hold both stair and lift cores fixed above the ground plan. The
 // arrangement of teaching rooms and common areas is an approximation.
-function teaching(f, L, { front, west, east, mid }) {
-  const glazing = academicPanes(L)
-  const boxes = [
-    [-22.59, -7.25, -14.51, -0.845],
-    [-14.51, -7.25, -6.48, -0.845],
-    [-22.59, 3.589, -14.51, 12.55],
-    [-14.51, 3.589, -6.639, 12.55],
-    [1.15, 3.3, 8.83, 7.67],
-    [9.121, -12.22, 17.46, -5.732],
-    [17.46, -12.22, 24.88, -3.259],
-    [8.83, -1.298, 16.72, 7.67],
-    [16.72, -1.298, 24.88, 7.67],
-    [1.15, -12.22, 9.121, -3.259],
-  ]
-  const cross = 'studio-turn' + L,
-    stop = 'east-turn' + L
-  room(f, cross, 'West passage', 'corridor', [-17.964, -0.845, -13.98, 1.628], { windows: false })
-  link(f, west, cross, 1.635, [-15.713, 1.628], 'arch')
-  room(f, 'west-wash' + L, 'Restroom', 'ag-wash', [-22.59, -0.845, -17.964, 3.589], {
-    windows: glazing,
-    floor: bath,
-    angle: half,
-  })
-  link(f, cross, 'west-wash' + L, 1.061)
-  room(f, 'central-study' + L, 'Study room', 'ag-office', [-6.48, -7.25, -3.914, -0.845], {
-    windows: glazing,
-    floor: grey,
-  })
-  link(f, 'landing-bay' + L, 'central-study' + L, 1.12)
-  room(f, 'prep' + L, 'Storage', 'ag-stock', [-3.914, -7.25, -1.555, -3.7], {
-    windows: glazing,
-    angle: half,
-  })
-  link(f, mid, 'prep' + L, 1.106)
-  room(f, stop, 'East passage', 'ag-niche', [14.852, -5.732, 17.46, -3.259], {
-    windows: false,
-    through: true,
-  })
-  link(f, east, stop, 0, null, 'open')
-  room(f, 'east-wash' + L, 'Restroom', 'ag-wash', [1.15, -1.298, 4.52, 3.3], {
-    floor: bath,
-    angle: Math.PI,
-  })
-  link(f, east, 'east-wash' + L, 1.08)
-  room(f, 'east-office' + L, 'Faculty office', 'ag-office', [4.52, -1.298, 8.83, 3.3], {
-    angle: Math.PI,
-    floor: grey,
-  })
-  link(f, east, 'east-office' + L, 1.072)
-  for (const [i, [kind, name]] of subjects[L - 1][1].entries()) {
-    const id = 'a' + L + '-' + kind + '-' + i,
-      north = [0, 1, 5, 6, 9].includes(i)
-    const opt = ['biology', 'chemistry'].includes(kind)
-      ? wet
-      : kind === 'drama'
-        ? { floor: 'wood #846452' }
-        : ['engineering', 'geology'].includes(kind)
-          ? studio
-          : { floor: 'carpet #8c877f' }
-    room(f, id, name, kind, boxes[i], {
-      ...opt,
-      // These two rooms have their own lab ceiling grids and diffusers.
-      ...(id === 'a2-biology-1' ? { lamps: false } : {}),
-      ...(id === 'a2-chemistry-7' ? { lamps: false, wall: 'plaster #9ba49f' } : {}),
-      stand: i === 6 || i === 8,
-      angle: i === 4 ? -half : north ? 0 : Math.PI,
-      windows: glazing,
-    })
-    const from = [cross, 'west-recess' + L, west, west, front, stop, east, east, east, east][i]
-    link(
-      f,
-      from,
-      id,
-      1.239,
-      i === 2 ? [-17.097, 3.589] : id === 'a5-math-1' ? [-7.798, -0.845] : null,
-      kind === 'lounge' ? 'glass' : 'door',
-    )
-  }
-}
 function teachingLevel(L) {
   const f = level(
     'academic-' + L,
     String(L),
-    subjects[L - 1][0],
+    subjects[L - 1],
     record + rise[L],
     L === 5 ? 3.72 : L === 1 ? 3.19 : 3.24,
     { finish: vinyl, main: L === 1 ? 'entry' : 'crossing' + L },
   )
-  const keys = core(f, L)
-  if (L === 1) groundFloor(f, L, keys)
-  else teaching(f, L, keys)
+  if (L === 1) groundFloor(f, entranceLevel(f))
+  else teachingFloor(f, L, academicPanes(L), stair)
+  identifyClassrooms(f)
   return f
 }
 export const academic = finish({
@@ -710,21 +547,22 @@ export const academic = finish({
   site: 4,
   short: 'Academic',
   axis: academicAxis,
+  previousRooms,
   entry: 'entry',
   group: 'campus',
   highlights: [
     'entry',
     'a1-ceramics-0',
-    'a1-art-1',
+    'a1-writing',
     'a2-biology-0',
-    'a3-drama-9',
+    'a3-art',
     'a4-physics-6',
     'a5-math-1',
   ],
   summary:
     'Walk through the glass vestibule, visit the arts and science rooms or take either stair to the fifth floor.',
   evidence:
-    'The first floor and stair heights follow 2025 drawings. Earlier diagrams guide the partial basement and subject areas upstairs. Partitions, present classroom uses, support spaces and finishes are approximate.',
+    'First-floor walls and stair rises follow 2025 drawings. The other levels use 2024 diagrams, with teaching spaces updated from the Fall 2026 schedule. Partitions, furnishings and some room uses are approximate.',
   source:
     'https://ualr.edu/procurement/wp-content/uploads/sites/238/2025/06/ASMSA-FB-25-005-LittlePine_QuestionsAnswers-06.06.2025.pdf#page=1',
   floors: [basement(), ...[1, 2, 3, 4, 5].map(teachingLevel)],

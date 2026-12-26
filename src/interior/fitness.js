@@ -162,7 +162,10 @@ function exercise(f, w, d, H) {
   const a = f.room.id === 'studio-2'
   sequence(-d / 2 + 0.534, d / 2 - (a ? 0.419 : 1.418), a ? 6 : 5, (z) => truss(f.at(0, z), w - 0.103, H))
   sequence(-w / 2 + 1.41, w / 2 - 1.41, 4, (x) => {
-    for (const s of [-1, 1]) lineLight(f.at(x, s * d * 0.231, half), d * 0.387, H, 0.636)
+    for (const s of [-1, 1]) {
+      const inset = !a && s > 0 && Math.abs(x) < 2.7 ? 0.373 : 0
+      lineLight(f.at(x, s * d * 0.231 - inset / 2, half), d * 0.387 - inset, H, 0.636)
+    }
   })
   // A movable acoustic divider is folded against the common wall.
   if (a) {

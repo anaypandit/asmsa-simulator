@@ -1,4 +1,4 @@
-import { frame, clamp, sequence, half } from './model.js'
+import { frame, clamp, contains, sequence, half } from './model.js'
 
 const bright = 'metal #c6c7bf'
 const dark = 'metal #363c40'
@@ -43,6 +43,13 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior) {
     if (i === 0 || i === n) f.box(x, y, 0.018, m + 0.034, h + 0.024, depth + 0.06, trim)
     else if (vertical) f.box(x, y, 0.071, 0.069, h, 0.151, trim)
   })
+  // Keep the exterior rhythm at washrooms. A translucent-looking
+  // lower panel screens the fixture without losing the clerestory.
+  if (exterior && f.room.kind === 'ag-wash' && base < 1.913) {
+    const top = Math.min(2.027, head)
+    f.box(0, (base + top) / 2, 0.027, w - 0.045, top - base, 0.011, 'plaster #c6d2cf')
+    f.box(0, top, 0.036, w - 0.041, 0.021, 0.024, trim)
+  }
   if (style === 'blind') {
     const fall = Math.min(0.43, h * 0.38)
     f.box(0, head - 0.045, 0.152, w + 0.04, 0.101, 0.103, bright)
@@ -248,6 +255,11 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
   model.walls.push(wall)
   f.block(0, 0, w, thickness, H, 0, 0, 'wall')
 }
+function plaque(room) {
+  if (!room?.classCode) return room?.name
+  return room.classCode + ' · ' + (room.name.split(' · ')[1] || room.name)
+}
+
 function wall(model, edge) {
   const { room, other } = edge
   const at = frame(model, edge.x, edge.z, edge.a, 0, room)
@@ -285,9 +297,9 @@ function wall(model, edge) {
         high,
         d.external,
         d.style,
-        caption && (d.route ? d.label : other?.name),
+        caption && (d.route ? d.label : plaque(other)),
         1,
-        caption && room.name,
+        caption && plaque(room),
         d.route,
         d.solid,
       )
@@ -324,7 +336,11 @@ function wall(model, edge) {
   span(model, edge, at, start, edge.len, thickness, paint, reverse)
 }
 function tiledLights(f, r) {
-  const { w, d, height: H } = r
+  const H = r.height
+  const [x0, z0, x1, z1] = r.fit || [r.x0, r.z0, r.x1, r.z1]
+  const w = x1 - x0,
+    d = z1 - z0
+  f = f.at((x0 + x1) * 0.5 - r.x, (z0 + z1) * 0.5 - r.z)
   const long = w > d
   const n = Math.max(1, Math.ceil(w / 4.5)),
     m = Math.max(1, Math.ceil(d / 4.3))
@@ -333,6 +349,13 @@ function tiledLights(f, r) {
       const x = w * ((i + 0.5) / n - 0.5),
         z = d * ((j + 0.5) / m - 0.5)
       const q = f.at(x, z, long ? half : 0)
+      // In a notched or tapered room a rectangular grid can project
+      // through a partition, or even outside the facade. Check the
+      // fixture's footprint with space for the inside face of the wall.
+      if (
+        [-0.406, 0.406].some((u) => [-0.712, 0, 0.712].some((v) => !contains(r.points, ...q.point(u, v))))
+      )
+        continue
       q.box(0, H - 0.016, 0, 0.61, 0.033, 1.222, 'metal #a2a3a2')
       q.box(0, H - 0.033, 0, 0.551, 0.021, 1.157, 'glow #fff8e8')
       for (const k of [-1, 1]) q.box(k * 0.159, H - 0.045, 0, 0.013, 0.008, 1.153, '#eeeade')

@@ -74,7 +74,7 @@ function tray(f, rng) {
 }
 export function geology(f, w, d) {
   const rng = seed(f.room.id)
-  const wall = f.at(0, -d / 2 + 0.144)
+  const wall = f.at(0, -d / 2 + 0.209)
   board(wall, 4.436)
   casework(f.at(w / 2 - 0.511, 0, -half), rng)
   const poster = f.at(-w / 2 + 0.177, -0.136, half)
@@ -125,11 +125,11 @@ export function geology(f, w, d) {
       specimens[k],
     )
   for (const s of [-1, 1]) {
-    const bench = f.at(s * 1.568, -0.177, s * half)
+    const bench = f.at(s * 1.344, -0.177, s * half)
     table(bench, d - 3.342, 0.967, 0.914, 'stone #494745')
     for (const m of [-1, 1]) {
       tray(bench.at(m * 0.739, 0, 0.041 * m, 0.917), rng)
-      for (const t of [-1, 1]) chair(bench.at(m * 0.726, t * 0.762, t === 1 ? Math.PI : 0), navy, 'stool')
+      for (const t of [-1, 1]) chair(bench.at(m * 0.751, t * 0.737, t === 1 ? Math.PI : 0), navy, 'stool')
       if (m > 0) notes(bench.at(0.553, 0.337, 0.228, 0.918))
       else book(bench.at(-0.624, -0.298, 0.062, 0.917), 0.166, navy, 0.051, 0.183)
     }

@@ -271,7 +271,7 @@ export function courtLobby(f, H, upper) {
     planter(desk.at(0.827, 0, 0, 0.871), 0.503)
   }
   for (const z of [31.258, 33.959]) ring(pine(f, 3.306, z), 1.428, H, z < 32 ? 0.547 : 0.731)
-  raft(feature.at(0, 1.096, half), 1.61, 2.959, H)
+  raft(feature.at(-0.336, 1.096, half), 1.61, 2.481, H)
   for (const z of [31.313, 34.07]) downlight(pine(f, 1.199, z), H)
   if (upper) pine(f, 5.476, 34.179).target(0, 0, -2.073, 0.225)
   else pine(f, 1.881, 30.397).target(0, 0, 0.961, 0.144)

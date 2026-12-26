@@ -1,4 +1,5 @@
 import { half, sequence, seed } from './model.js'
+import { uprightPiano } from './teach-stage.js'
 import { plant } from './academic-plant.js'
 import { returnStair } from './stairs.js'
 import {
@@ -19,7 +20,6 @@ import {
   elevator,
   computer,
   print,
-  screen,
   stacks,
 } from './furniture.js'
 import { sink } from './teach-details.js'
@@ -185,7 +185,8 @@ function liftBank(f, w, d, H) {
   f.target(0.462, 3.537, Math.PI + 0.446, 0.158)
 }
 function niche(f, w, d, H) {
-  panel(f, H)
+  if (f.room.id === 'a3-turn') return f.target(0, 0, 0, 0.164)
+  panel(f.at(0, 0, w > d ? half : 0), H, 0.607, Math.min(1.218, Math.max(w, d) - 0.231))
   if (!f.room.through) print(f.at(0, -d / 2 + 0.131, 0, 1.589), 1.272, 0.887, 3)
   f.target(0.067, -d / 2 + 0.618, 0, 0.164)
 }
@@ -204,7 +205,11 @@ function office(f, w, d) {
   book(main.at(-length * 0.315, 0.081, -0.198, 0.749), 0.21, teal)
   cup(main.at(length * 0.381, -0.129, 0, 0.748), paper)
   chair(main.at(-0.022, 0.752, Math.PI + 0.044), '#3a3e42', 'office')
-  if (corner) {
+  if (f.room.id === 'ag-office-a') {
+    uprightPiano(f.at(w / 2 - 0.491, 0.056, -half))
+    print(f.at(w / 2 - 0.166, 0.056, -half, 1.954), 1.233, 0.73, 6)
+    stacks(f.at(-0.688, d / 2 - 0.341, Math.PI), 1.717, 1.033, 3)
+  } else if (corner) {
     cabinet(f.at(w / 2 - 0.393, 1.081, -half), 1.723, 0.445, 0.911, wood)
   } else if (w > 3.151 && d > 3.169 && f.room.id !== 'ag-records') {
     const q = f.at(w / 2 - 0.394, w < 3.84 ? -d / 2 + 1.31 : -0.064, -half)
@@ -226,7 +231,8 @@ function office(f, w, d) {
     sofa(f.at(-w / 2 + 0.615, 0.031, half), 1.991, neutral)
   }
   if (w <= 3 && d > 4.44) stacks(f.at(w / 2 - 0.343, 0.212, -half), 1.531, 1.726, 5)
-  f.target(0.026, d / 2 - 0.509, Math.PI + 0.153, 0.297)
+  if (f.room.id === 'ag-office-a') f.target(-1.467, d / 2 - 1.068, Math.PI - 0.948, 0.322)
+  else f.target(0.026, d / 2 - 0.509, Math.PI + 0.153, 0.297)
 }
 function fixture(g) {
   g.box(0, 0.388, -0.177, 0.397, 0.766, 0.119, paper)
@@ -253,6 +259,28 @@ function basin(g) {
 
 function wash(f, w, d) {
   const layout = f.room.fixture
+  if (layout === 'pair') {
+    for (const side of [-1, 1]) fixture(f.at(side * 0.837, -d / 2 + 0.345))
+    const panel = f.at(0, -d / 2 + 0.801)
+    panel.box(0, 1.121, 0, 0.042, 1.755, 1.413, 'metal #a8aba6')
+    for (const z of [-0.622, 0.622]) panel.box(0, 0.133, z, 0.071, 0.271, 0.09, steel)
+    panel.block(0, 0, 0.043, 1.423, 1.997)
+    basin(f.at(-1.105, d / 2 - 0.381, Math.PI))
+    f.target(1.07, 0.641, -2.758, 0.454)
+    return
+  }
+  if (layout === 'long') {
+    for (const z of [-2.022, -0.713]) fixture(f.at(-w / 2 + 0.356, z, half))
+    for (const z of [-1.361, -0.042]) {
+      const panel = f.at(-w / 2 + 0.854, z)
+      panel.box(0, 1.076, 0, 1.437, 1.767, 0.046, 'metal #abb0ad')
+      panel.box(0.661, 0.123, 0, 0.074, 0.261, 0.091, steel)
+      panel.block(0, 0, 1.461, 0.046, 1.983)
+    }
+    for (const z of [0.788, 1.666]) basin(f.at(-w / 2 + 0.333, z, half))
+    f.target(0.711, 1.776, Math.PI + 0.257, 0.328)
+    return
+  }
   if (layout === 'stall') {
     fixture(f.at(0.641, -d / 2 + 0.373))
     f.rod([-0.473, 0.875, -d / 2 + 0.154], [0.922, 0.875, -d / 2 + 0.154], 0.038, steel)
@@ -276,7 +304,7 @@ function wash(f, w, d) {
     f.target(0.621, 1.564, Math.PI + 0.135, 0.233)
     return
   }
-  if (w < 2.1 && d < 2.22) {
+  if (layout === 'compact' || (w < 2.1 && d < 2.22)) {
     fixture(f.at(w / 2 - 0.366, -d / 2 + 0.36))
     basin(f.at(-w / 2 + 0.414, -d / 2 + 0.307))
     f.target(0.042, d / 2 - 0.202, Math.PI, 0.586)
@@ -363,7 +391,10 @@ function utility(f, w, d) {
     rear.box(size * 0.242, 1.087, 0.212, 0.43, 0.233, 0.012, '#232528')
     if (d > 2.335) {
       for (const s of [-1, 1]) cup(rear.at(size * 0.062, 0.147 * s, 0, 0.931), s > 0 ? teal : navy)
-      if (w > 2.32 && !['ag-break', 'ag-south-break', 'ag-east-break'].includes(f.room.id)) {
+      if (
+        w > 2.32 &&
+        !['ag-break', 'ag-south-break', 'ag-east-break', 'a4-kitchen', 'a5-kitchen'].includes(f.room.id)
+      ) {
         table(f.at(-w / 2 + 0.555, 0.38, half), 0.944, 0.679, 0.752, maple)
         chair(f.at(-w / 2 + 1.227, 0.39, -half), teal)
       }
@@ -375,7 +406,8 @@ function utility(f, w, d) {
     rear.box(0, 1.833, 0.297, 0.406, 0.009, 0.177, ink)
     rear.box(0.302, 1.937, -0.075, 0.206, 0.243, 0.068, ink, 0, -0.331)
     rear.box(0.302, 1.928, -0.036, 0.154, 0.181, 0.019, '#327480', 0, -0.331)
-    for (const y of [1.012, 1.197, 1.404]) rear.box(-0.807, y, 0, 0.359, 0.151, 0.36, '#dadbd4')
+    if (size > 1.962)
+      for (const y of [1.012, 1.197, 1.404]) rear.box(-0.807, y, 0, 0.359, 0.151, 0.36, '#dadbd4')
   } else {
     const casework = f.at(w / 2 - 0.339, 0.346, -half)
     const n = 6
@@ -392,46 +424,17 @@ function utility(f, w, d) {
   }
   f.target(0.096, d / 2 - 0.536, Math.PI - 0.187, 0.294)
 }
-function boardRoom(f, w, d, H) {
-  // The folding furniture can be set up or stored in short stacks.
-  const counter = f.at(-0.879, -d / 2 + 0.425)
-  cabinet(counter, 4.968, 0.617, 0.91, '#a09d91')
-  for (let j = 0; j < 8; j++) cup(counter.at(1.673 - j * 0.137, 0.041, 0, 0.917), paper)
-  counter.box(-1.057, 1.183, 0, 0.574, 0.531, 0.382, 'metal #747776')
-  counter.box(-1.057, 1.165, 0.199, 0.447, 0.381, 0.023, ink)
-  for (const s of [-1, 1])
-    for (let j = 0; j < 3; j++) {
-      const t = f.at(-w / 2 + 0.651, s * (0.97 + j * 0.693), half)
-      const n = 4 + (j % 2)
-      for (let i = 0; i < n; i++) {
-        const seat = t.at(0, i * 0.044, 0, i * 0.11)
-        seat.soft(0, 0.446, 0, 0.464, 0.079, 0.432, 'fabric #424952')
-        seat.soft(0, 0.714, -0.213, 0.466, 0.489, 0.054, 'fabric #454952', 0, -0.191)
-        for (const k of [-1, 1])
-          for (const m of [-1, 1]) {
-            seat.rod([k * 0.192, 0.423, m * 0.157], [k * 0.222, 0.018, m * 0.242], 0.024, trim)
-          }
-      }
-      t.block(0, 0.064, 0.497, 0.642, 0.967 + n * 0.11)
-      t.shade(0, 0, 0.446, 0.407)
-    }
-  const front = f.at(w / 2 - 0.148, 0.317, -half)
-  screen(front.at(0, 0, 0, 1.757), 2.486, 'ASMSA')
-  for (const j of [-1, 1]) {
-    const side = front.at(j * 1.964, 0.085, -j * 0.33)
-    side.beam([0, 2.464, -0.091], [0, 2.464, 0.311], 0.045, steel)
-    side.box(0, 2.336, 0.318, 0.326, 0.616, 0.265, ink, 0, 0.33)
-    side.box(0, 2.304, 0.441, 0.249, 0.557, 0.013, 'fabric #343638', 0, 0.33)
-    side.light(0, H - 0.133, 1.056, 1.736, 0.488)
-  }
-  for (const s of [-1, 1]) {
-    const q = f.at(-0.071, s * 0.648)
-    table(q, 3.443, 0.722, 0.756, '#c8b9a3')
-    for (let i = -1; i <= 1; i++)
-      chair(q.at(i * 1.086, s * 0.625, s === 1 ? Math.PI : 0), '#414851', 'dark')
-    if (s === 1) book(q.at(0.244, 0.036, 0.159, 0.757), 0.21, navy)
-  }
-  f.target(2.972, -1.529, -half + 0.213, 0.235)
+function readingLounge(f, w, d) {
+  const north = f.at(0, -d / 2 + 0.705)
+  sofa(north, 2.529, neutral)
+  for (const i of [-1, 0, 1]) print(north.at(i * 0.956, -0.541, 0, 1.673), 0.802, 0.863, i + 5)
+  table(north.at(0, 1.236), 1.505, 0.675, 0.426, dark)
+  book(north.at(0.211, 1.196, -0.195, 0.43), 0.235, navy)
+  cup(north.at(-0.464, 1.341, 0, 0.43))
+  stacks(f.at(-w / 2 + 0.345, 0.195, half), 1.537, 1.652, 5)
+  chair(f.at(0.936, 1.148, Math.PI + 0.476), '#59574e', 'soft')
+  planter(f.at(1.396, -1.021), 1.137)
+  f.target(-0.746, 1.796, 2.884, 0.223)
 }
 function reception(f, w, d, H) {
   const desk = f.at(0.971, 0.355)
@@ -461,6 +464,28 @@ function reception(f, w, d, H) {
 }
 export function academicRoom(f, w, d, H) {
   switch (f.room.kind) {
+    case 'ag-junction':
+      panel(f.at(3.085, 0.037), H, 0.612, 1.215)
+      panel(f.at(-1.604, -1.431, half), H)
+      f.target(2.716, 0.401, -2.229, 0.151)
+      break
+    case 'ag-lounge':
+      // The lab floor's lounge opens to the passage behind the stair.
+      // Keep the south edge clear of the through route.
+      {
+        const side = f.at(-w / 2 + 0.708, -0.963, half)
+        sofa(side, 2.613, 'fabric #51616c')
+        table(side.at(0, 1.226), 1.471, 0.687, 0.444, oak)
+        book(side.at(0.313, 1.226, 0.238, 0.446), 0.263, '#516a58')
+        cup(side.at(-0.447, 1.228, 0, 0.446))
+        for (const i of [-1, 0, 1]) print(side.at(i * 0.95, -0.558, 0, 1.72), 0.797, 0.889, i + 6)
+        for (const s of [-1, 1]) chair(side.at(0.856 * s, 2.522, -s * 0.191 + Math.PI), '#436267', 'soft')
+        planter(f.at(w / 2 - 0.695, -d / 2 + 0.697), 1.387)
+        stacks(f.at(w / 2 - 0.361, -0.058, -half), 2.38, 1.173, 3)
+        cabinet(f.at(-w / 2 + 0.403, 1.983, half), 1.761, 0.491, 0.911, maple)
+        f.target(-0.191, 2.537, -2.897, 0.239)
+      }
+      break
     case 'ag-plant':
       plant(f, w, d, H)
       break
@@ -485,8 +510,25 @@ export function academicRoom(f, w, d, H) {
     case 'ag-wash':
       wash(f, w, d)
       break
-    case 'ag-board':
-      boardRoom(f, w, d, H)
+    case 'ag-books':
+      stacks(f.at(0, d / 2 - 0.329, Math.PI), 2.928, 1.912, 5)
+      stacks(f.at(w / 2 - 0.332, 0.061, -half), 1.527, 1.667, 4)
+      f.target(-1.131, -0.899, 0.782, 0.223)
+      break
+    case 'ag-math-lounge':
+      {
+        const side = f.at(w / 2 - 0.71, 0.183, -half)
+        sofa(side, 2.724, 'fabric #566367')
+        table(side.at(0.018, 1.228), 1.522, 0.672, 0.421, oak)
+        cup(side.at(-0.322, 1.166, 0, 0.425))
+        book(side.at(0.271, 1.297, 0.219, 0.424), 0.213, '#4a5f77')
+        for (let i = -1; i <= 1; i++) print(side.at(i * 0.981, -0.544, 0, 1.771), 0.817, 0.874, i + 9)
+        planter(side.at(1.881, 0.073), 1.445)
+        f.target(0.672, -2.484, -0.168, 0.214)
+      }
+      break
+    case 'ag-reading':
+      readingLounge(f, w, d)
       break
     case 'ag-stock':
     case 'ag-copy':

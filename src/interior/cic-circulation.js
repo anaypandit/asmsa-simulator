@@ -71,7 +71,7 @@ function core(f, w, d, H) {
     panel: 'mesh #786948',
   })
   if (f.room.up) {
-    for (const x of [-10.324, -8.187, -6.073]) lineLight(g.at(x, -6.34), 1.788, H, 0.114)
+    for (const x of [-10.324, -8.374, -6.424]) lineLight(g.at(x, -6.34), 1.788, H, 0.114)
     const wall = g.at(-5.51, -7.719, -half)
     wall.label(0.547, 1.974, 0, 1.992, 0.258, 'DAN FREDINBURG', null, '#3c463c')
     wall.label(0.547, 1.743, 0, 1.839, 0.157, 'TECHNOLOGY CENTER', null, '#565348')

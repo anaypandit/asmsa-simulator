@@ -116,8 +116,23 @@ const labels = {
   seligStair: 'Stairs',
   maker: 'Maker Space',
 }
-const mapName = (r, limit) => {
+const mapName = (r, limit, lines) => {
   const text = labels[r.kind] || r.name
+  // A number keeps adjacent teaching rooms distinct at phone scale.
+  // Once there is space, show it alongside the full subject.
+  if (r.classCode && limit >= r.classCode.length) {
+    if (text.length <= limit && lines >= 2) return [text, r.classCode]
+    if (text.length > limit) {
+      const words = text.split(' ')
+      const split = words.findIndex(
+        (_, i) =>
+          i > 0 && words.slice(0, i).join(' ').length <= limit && words.slice(i).join(' ').length <= limit,
+      )
+      if (split > 0 && lines >= 3)
+        return [words.slice(0, split).join(' '), words.slice(split).join(' '), r.classCode]
+      return [r.classCode]
+    }
+  }
   if (text.length <= limit) return [text]
   const words = text.split(' ')
   if (words.length > 1) {
@@ -367,7 +382,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
       const font = r === selected || !isQuiet(r) ? size : size * 0.91
       g.font =
         (r === selected ? '700 ' : '550 ') + font + 'px -apple-system,BlinkMacSystemFont,Arial,sans-serif'
-      const names = mapName(r, Math.floor((w - 6) / (0.526 * font)))
+      const names = mapName(r, Math.floor((w - 6) / (0.526 * font)), Math.floor((d - 6) / font))
       if (!names.length || names.length * font + 6 > d) continue
       const space = names.length * font + 3
       const labelWidth = Math.min(w - 5, Math.max(...names.map((n) => g.measureText(n).width)))
@@ -387,7 +402,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
         g.lineWidth = 3
         g.strokeStyle = mapColor(r, r === selected)
         g.strokeText(names[j], x, y, w - 5)
-        g.fillStyle = '#243442'
+        g.fillStyle = names[j] === r.classCode && j ? '#4b5662' : '#243442'
         g.fillText(names[j], x, y, w - 5)
       }
     }

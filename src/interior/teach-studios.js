@@ -1,4 +1,4 @@
-import { half, sequence, seed } from './model.js'
+import { half, sequence, seed, frame } from './model.js'
 import {
   book,
   cabinet,
@@ -11,6 +11,7 @@ import {
   oak,
   paper,
   steel,
+  stacks,
   table,
   teal,
 } from './furniture.js'
@@ -363,9 +364,10 @@ export function art(f, w, d) {
     if (tight || design || side > 0) artistDesk(near)
     else {
       easel(near, (k + 1) % 4)
-      chair(near.at(0, f.room.id === 'a1-art-1' ? 1.113 : 0.939, Math.PI + 0.13), graphite, 'stool')
+      chair(near.at(0, f.room.id === 'a3-art' ? 1.113 : 0.939, Math.PI + 0.13), graphite, 'stool')
     }
-    const wall = f.at(side * (w * 0.5 - 0.154), 0.02, -side * half)
+    if (side < 0 && f.room.id === 'a3-art') continue
+    const wall = f.at(side * (w * 0.5 - 0.204), 0.02, -side * half)
     for (let j = 0; j < 3; j++) {
       const art = wall.at((j - 1) * 1.486, 0, 0, 1.78)
       if (f.model.openings.some((o) => Math.hypot(art.x - o.x, art.z - o.z) < o.w / 2 + 0.788)) continue
@@ -377,14 +379,16 @@ export function art(f, w, d) {
   canvasStudy(back.at(0.02, 0, 0, 1.951), 1.243, 1, true)
   if (tight && w < 8.44) rinse(f.at(w * 0.5 - 1.527, d * 0.5 - 0.491, Math.PI), 2.074)
   else rinse(f.at(w * 0.5 - 0.482, -d * 0.166, -half), 2.536)
-  if (!tight || w > 8.44) printRack(f.at(-w * 0.5 + 0.486, d * 0.5 - 1.574, half))
-  if (f.room.id === 'a1-art-1') {
+  if ((!tight || w > 8.44) && f.room.id !== 'a3-art')
+    printRack(f.at(-w * 0.5 + 0.486, d * 0.5 - 1.574, half))
+  if (f.room.id === 'a3-art') {
     const H = f.room.height
+    paintingBay(frame(f.model, 0, 0, 0, 0, f.room), H)
     for (const z of [-1.911, 1.907]) {
       f.box(0, H - 0.129, z, w - 0.174, 0.259, 0.193, 'plaster #83959f')
       f.box(0, H - 0.259, z, w - 0.177, 0.046, 0.235, 'plaster #778e9a')
     }
-    artCart(f.at(-3.301, 0.315, half + 0.06), true)
+    artCart(f.at(-2.993, 0.315, half + 0.06), true)
     artCart(f.at(2.031, -3.79, -0.158), false)
     const storage = f.at(-1.848, -3.989)
     cabinet(storage, 1.736, 0.579, 0.819, maple)
@@ -395,7 +399,109 @@ export function art(f, w, d) {
       g.box(0, 0.218, 0, 0.129, 0.013, 0.211, '#343941')
       g.box(0, 0.106, 0.114, 0.088, 0.028, 0.008, paper)
     }
-    canvasStudy(storage.at(0.073, -0.217, 0, 1.645), 1.245, 2, true)
+    canvasStudy(storage.at(0.073, -0.263, 0, 1.645), 1.245, 2, true)
   }
   f.target(0.053, d * 0.5 - 0.806, Math.PI - 0.136, 0.235)
+}
+
+function panels(q, H, xs, zs) {
+  for (const x of xs)
+    for (const z of zs) {
+      const light = q.at(x, z)
+      light.box(0, H - 0.027, 0, 1.223, 0.049, 0.612, 'metal #b2b5b5')
+      light.box(0, H - 0.053, 0, 1.175, 0.012, 0.572, 'glow #fffaed')
+      light.light(0, H - 0.104, 0, 3.297, 0.906)
+    }
+}
+
+// Studio A runs almost the whole length of the stair wing. The line
+// of bookshelves drawn between the two labs is open at its south end.
+function paintingBay(q, H) {
+  panels(q, H, [2.862, 5.853, 9.203, 12.653, 15.35], [1.735, 4.98])
+  stacks(q.at(16.403, 2.106, -half), 3.513, 1.483, 4)
+  for (const z of [1.276, 2.113, 2.852]) {
+    const i = z < 2 ? 0 : z > 2.6 ? 1 : 2
+    pot(q.at(16.401, z, 0.318 * z, 1.492), 0.275, i, glaze[3 + i])
+  }
+  printRack(q.at(12.709, -0.79))
+  pinboard(q.at(12.817, -1.112), 2.517)
+  for (const x of [10.687, 13.846]) {
+    artistDesk(q.at(x, 5.329, Math.PI))
+    const g = q.at(x, 2.146, 0.154 * (x - 12.14))
+    easel(g, x < 12 ? 2 : 4)
+    chair(g.at(0, 0.872, Math.PI + 0.047), graphite, 'stool')
+  }
+  const drawers = q.at(12.886, 7.193, Math.PI)
+  cabinet(drawers, 3.901, 0.631, 0.915, maple)
+  for (const [i, x] of [-1.557, -0.982, 0.473, 1.331].entries()) {
+    const g = drawers.at(x, 0, 0.12 * i, 0.92)
+    if (i % 2) brushes(g)
+    else palette(g)
+  }
+}
+
+export function artWork(f, H) {
+  const q = frame(f.model, 0, 0, 0, 0, f.room)
+  panels(q, H, [18.559, 21.079, 23.674], [-1.732, 0.949])
+  panels(q, H, [18.745], [3.471, 6.451])
+  // Flat files, canvases waiting for pickup and the cleanup counter.
+  rinse(q.at(22.845, 1.742, Math.PI), 3.161)
+  pinboard(q.at(22.863, 2.074, Math.PI), 2.671)
+  const island = q.at(21.493, -1.323)
+  table(island, 3.19, 1.082, 0.875, 'oak #cda882')
+  for (let i = 0; i < 5; i++) {
+    const g = island.at(-1.177 + i * 0.547, 0, 0, 0.878)
+    if (i === 0) brushes(g)
+    else if (i === 4) palette(g)
+    else {
+      g.box(0, 0.024, 0, 0.443, 0.043, 0.766, i % 2 ? '#c4b497' : paper, 0.017 * i)
+      book(g.at(-0.062, 0.138, 0.037 * i, 0.049), 0.177, paints[i])
+    }
+  }
+  for (const i of [-1, 1]) canvasStudy(q.at(20.748, 4.138 + i * 0.844, -half, 1.657), 1.312, i + 2, true)
+  artCart(q.at(20.319, 3.852, -half), false)
+  printRack(q.at(17.238, 2.847, half))
+  q.target(18.327, -1.992, 1.083, 0.191)
+}
+
+// The drawing retains the old boardroom counter. The 2026 course
+// listing assigns this space to ceramics and three-dimensional art.
+export function sculpture(f, w, d) {
+  const wall = f.at(-0.879, -d / 2 + 0.496)
+  rinse(wall, 4.968)
+  pinboard(wall.at(0.129, -0.303), 3.393)
+  const end = f.at(-w / 2 + 0.42, 0.076, half)
+  dryingRack(end, 4.162)
+  const racks = f.at(w / 2 - 0.397, 0.717, -half)
+  dryingRack(racks, 3.735)
+  for (const s of [-1, 1]) {
+    const t = f.at(s * 1.56, 0, s * half)
+    table(t, 3.166, 1.031, 0.836, 'oak #cca470')
+    for (const i of [-1, 0, 1]) {
+      const v = t.at(i * 1.021, 0.028, 0.089 * i, 0.839)
+      v.box(0, 0.012, 0, 0.769, 0.024, 0.641, 'stone #dfd3be')
+      if (i === -1) {
+        brushes(v.at(0.231, -0.193, 0, 0.026))
+        pot(v.at(-0.052, 0.041, 0, 0.024), 0.322, s < 0 ? 0 : 2, '#b67a53')
+      } else if (i === 1) {
+        supplies(v.at(-0.213, -0.171, 0, 0.027), 2)
+        pot(v.at(0.064, 0.056, 0, 0.024), 0.358, 1, s > 0 ? '#d3c09e' : '#9d735c')
+      } else {
+        for (let k = 0; k < 6; k++)
+          v.soft(
+            -0.021,
+            0.061 + k * 0.074,
+            0,
+            0.411,
+            0.074,
+            0.236,
+            k === 4 ? '#a56546' : '#b8906a',
+            s * 0.311 * k,
+          )
+      }
+      chair(t.at(i * 1.025, 0.84, Math.PI + 0.031 * i), graphite, 'stool')
+    }
+  }
+  artCart(f.at(0.287, d / 2 - 0.631, -0.117), false)
+  f.target(2.684, -2.661, -0.637, 0.227)
 }

@@ -279,7 +279,7 @@ export function engineering(f, w, d) {
     top.box(x, 0.139, 0.104, 0.161, 0.059, 0.013, paper)
     top.block(x, -0.011, 0.371, 0.267, 0.224)
   })
-  board(f.at(0.089, -d * 0.5 + 0.147), 3.867)
+  board(f.at(0.089, -d * 0.5 + 0.211), 3.867)
   pinboard(f.at(-w * 0.5 + 0.15, 0.303, half), 3.168)
   f.target(0.054, d * 0.5 - 0.838, Math.PI - 0.195, 0.246)
 }

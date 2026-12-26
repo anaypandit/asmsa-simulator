@@ -97,8 +97,9 @@ function corridorLights(f, x1, x2, z, H, n) {
   const length = x2 - x1
   const q = plan(f, (x1 + x2) / 2, z)
   q.box(0, H - 0.028, 0, length, 0.057, 0.317, black)
-  sequence(-(length - 0.931) / 2, (length - 0.931) / 2, n, (x) => {
-    const width = Math.min(2.101, length / n - 0.158)
+  const width = Math.min(2.101, length / n - 0.158)
+  const extent = (length - width) / 2 - 0.076
+  sequence(-extent, extent, n, (x) => {
     q.box(x, H - 0.059, 0, width, 0.022, 0.107, led)
     q.light(x, H - 0.17, 0, 3.329, 0.964)
   })

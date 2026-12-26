@@ -198,7 +198,9 @@ export function hall(f, b, index = 2) {
   sequence(-x + 1.8, x - 1.8, b ? 7 : 5, (t) => {
     if (!b && Math.abs(t - 1.524) < 1.38) return
     for (const s of sides) {
-      const g = f.at(t + (b ? 0 : -0.177), s * 2.58)
+      // Keep both end strips clear of the display and stock enclosures.
+      const offset = b ? 0 : t > 8 && s > 0 ? -0.945 : t < -8 && s > 0 ? -0.365 : -0.177
+      const g = f.at(t + offset, s * 2.58)
       lineLight(g, 2.03, H + rise * 0.482, 0.896)
       g.box(0, H + rise * 0.482 - 0.921, 0, 2.05, 0.084, 0.198, zinc)
       for (const p of sides)

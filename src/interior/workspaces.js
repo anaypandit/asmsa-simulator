@@ -117,7 +117,6 @@ function meeting(f, w, d, H) {
     if (span > 5.25) {
       for (const s of [-1, 1]) {
         planter(q.at(-arm / 2 + 0.626, s * (span / 2 - 0.712)), 1.47, 5 + s)
-        if (s > 0 && f.room.id === 'a2-meeting-5') continue
         const a = q.at(arm * 0.304, s * (span / 2 - 0.799), s > 0 ? Math.PI : 0)
         table(a, 1.441, 0.712, 0.764, wood)
         for (let j = 0; j < 4; j++) cup(a.at((j - 1.5) * 0.208, 0.092, 0, 0.768))
@@ -246,11 +245,11 @@ function office(f, w, d, H) {
 
 function computing(f, w, d) {
   const count = Math.max(2, Math.floor((d - 1.542) / 1.952))
-  const side = w / 2 - 1.132,
+  const side = w / 2 - (f.room.id === 'a5-computer-8' ? 1.633 : 1.132),
     n = Math.max(2, Math.floor(side / 1.141))
   const rng = seed(f.room.id)
   for (const s of [-1, 1]) {
-    const col = f.at(s * (w * 0.25 + 0.248), 0)
+    const col = f.at(s * (w * 0.25 + (f.room.id === 'a5-computer-8' ? -0.196 : 0.248)), 0)
     sequence(-d / 2 + 1.762, d / 2 - 1.864, count, (z, j) => {
       const q = col.at(0, z)
       table(q, side, 0.848, 0.754, 'oak #cfb694')
@@ -263,7 +262,10 @@ function computing(f, w, d) {
     })
     planter(f.at(s * (w / 2 - 0.54), -d / 2 + 0.621), 1.321)
   }
-  const board = backboard(f.at(0, -d / 2 + 0.166), Math.min(w - 0.273, 6.436))
+  const board =
+    f.room.id === 'a5-computer-8'
+      ? f.at(0, -d / 2 + 0.177)
+      : backboard(f.at(0, -d / 2 + 0.166), Math.min(w - 0.273, 6.436))
   screen(
     board.at(0, 0, 0, 1.739),
     2.377,

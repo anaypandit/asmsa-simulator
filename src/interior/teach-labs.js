@@ -1,19 +1,5 @@
-import { half, seed, sequence } from './model.js'
-import {
-  boardStand,
-  book,
-  cabinet,
-  chair,
-  chalk,
-  graphite,
-  ink,
-  navy,
-  oak,
-  paper,
-  steel,
-  table,
-  teal,
-} from './furniture.js'
+import { half, seed, sequence, frame, contains } from './model.js'
+import { book, chair, chalk, graphite, ink, navy, paper, steel, teal } from './furniture.js'
 import { board, notes, pencils, sink } from './teach-details.js'
 
 const honey = 'oak #c49358',
@@ -309,22 +295,35 @@ function labIsland(f, length, rnd, chem) {
 
 // The floor shader lays a four-tile repeat in world XZ. Register the
 // occasional olive insets to that grid, including the reversed wing.
-function insets(f, w, d) {
-  const pitch = 2.438 / 4,
-    c = Math.cos(f.a)
-  const lo = (x) => Math.ceil(x / pitch)
-  for (let i = lo(f.x - w / 2 + 0.081); i <= (f.x + w / 2 - 0.081) / pitch - 1; i++)
-    for (let j = lo(f.z - d / 2 + 0.081); j <= (f.z + d / 2 - 0.081) / pitch - 1; j++)
-      if ((i + 2 * j) % 13 === 0)
-        f.box(
-          ((i + 0.5) * pitch - f.x) * c,
-          0.002,
-          ((j + 0.5) * pitch - f.z) * c,
-          0.591,
-          0.004,
-          0.591,
-          'tile #777857',
-        )
+function insets(f) {
+  // The corner cuts at the chemistry and biology entries disallow a
+  // simple rectangular repeat. Only lay whole tiles inside each room.
+  const pitch = 2.438 / 4
+  const { x0, x1, z0, z1, points } = f.room
+  for (let i = Math.ceil(x0 / pitch); i < x1 / pitch; i++)
+    for (let j = Math.ceil(z0 / pitch); j < z1 / pitch; j++) {
+      if ((i + 2 * j) % 13) continue
+      const x = (i + 0.5) * pitch,
+        z = (j + 0.5) * pitch
+      if ([-0.39, 0.39].every((u) => [-0.39, 0.39].every((v) => contains(points, x + u, z + v))))
+        f.box(x, 0.002, z, 0.591, 0.004, 0.591, 'tile #777857')
+    }
+}
+
+function hood(shelving) {
+  counter(shelving, 3.679, 0.669, 0.937)
+  // Broad glazed sash and vented canopy.
+  shelving.box(0, 1.549, -0.252, 3.455, 1.239, 0.069, '#c4cccb')
+  for (const x of [-1.666, 0, 1.666]) shelving.box(x, 1.538, 0, 0.119, 1.233, 0.615, '#e8e4d8')
+  for (const s of [-1, 1]) {
+    shelving.box(s * 0.828, 1.78, 0.264, 1.574, 0.69, 0.021, glazing)
+    shelving.box(s * 0.828, 1.43, 0.27, 1.586, 0.044, 0.033, steel)
+    shelving.box(s * 0.828, 2.106, 0, 1.571, 0.047, 0.46, 'glow #e5ecd9')
+    flask(shelving.at(s * 0.891, 0.061, 0, 0.938))
+  }
+  shelving.box(0, 2.282, 0, 3.472, 0.378, 0.638, '#e0ddcf')
+  for (let i = 0; i < 5; i++) shelving.box(0, 2.212 + 0.036 * i, 0.321, 3.203, 0.018, 0.012, '#787b75')
+  shelving.block(0, 0, 3.465, 0.645, 2.47, 0.0, 0.91)
 }
 
 function labCeiling(f, H, chemistry) {
@@ -334,7 +333,15 @@ function labCeiling(f, H, chemistry) {
   const across = chemistry ? [-2.622, 0.426, 3.474] : [-2.786, -0.347, 2.091]
   const g = chemistry ? f : f.at(0, 0, half)
   for (const x of along) {
-    for (const z of across) {
+    for (let z of across) {
+      // At the two corridor corners the ceiling grid ends early.
+      // Move clear of the return in increments of one ceiling tile.
+      const outside = () =>
+        [-0.402, 0.402].some((u) =>
+          [-0.711, 0.711].some((v) => !contains(g.room.points, ...g.point(x + u, z + v))),
+        )
+      if (outside()) z += 1.219
+      if (outside()) continue
       g.box(x, H - 0.018, z, 0.614, 0.034, 1.222, 'metal #b6b5ab')
       g.box(x, H - 0.037, z, 0.578, 0.012, 1.183, 'glow #fffbe8')
       g.light(x, H - 0.071, z, 2.528, 0.818)
@@ -350,151 +357,139 @@ function labCeiling(f, H, chemistry) {
   }
 }
 
-export function wetLab(f, w, d, H) {
-  const chem = f.room.kind === 'chemistry',
-    rnd = seed(f.room.id)
-  const side = chem !== f.room.name.includes('sciences') ? -1 : 1
-  const length = d - 3.286,
-    spacing = 1.181 + (w - 7.1) * 0.234
-  if (f.room.lamps === false) labCeiling(f, H, chem)
-  insets(f, w, d)
-  for (const s of [-1, 1]) labIsland(f.at(s * spacing, -0.093, s * half), length, rnd, chem)
-  storage(f.at(side * (w * 0.5 - 0.473), 0, -side * half), d - 1.124, H, rnd, chem)
-  const wall = f.at(0.127, -d * 0.5 + 0.147)
-  if (f.room.id === 'a2-biology-1') {
-    storage(f.at(0.057, -d / 2 + 0.473), 4.758, H, seed('lab-return'), false, true)
-  } else {
-    board(f.room.stand ? boardStand(wall, 4.361) : wall, 4.031)
-  }
-  if (f.room.id === 'a2-chemistry-7') elements(f.at(-2.129, d / 2 - 0.126, Math.PI))
-  // Keep both cases between the paired slots in the end classroom.
-  const shelving = f.at(-side * (w * 0.5 - 0.437), d > 8.04 ? -0.313 : -0.57, side * half)
-  counter(shelving, 3.679, 0.669, 0.937)
-  if (chem) {
-    // Broad glazed sash and vented canopy.
-    shelving.box(0, 1.549, -0.252, 3.455, 1.239, 0.069, '#c4cccb')
-    for (const x of [-1.666, 0, 1.666]) shelving.box(x, 1.538, 0, 0.119, 1.233, 0.615, '#e8e4d8')
-    for (const s of [-1, 1]) {
-      shelving.box(s * 0.828, 1.78, 0.264, 1.574, 0.69, 0.021, glazing)
-      shelving.box(s * 0.828, 1.43, 0.27, 1.586, 0.044, 0.033, steel)
-      shelving.box(s * 0.828, 2.106, 0, 1.571, 0.047, 0.46, 'glow #e5ecd9')
-      flask(shelving.at(s * 0.891, 0.061, 0, 0.938))
-    }
-    shelving.box(0, 2.282, 0, 3.472, 0.378, 0.638, '#e0ddcf')
-    for (let i = 0; i < 5; i++) shelving.box(0, 2.212 + 0.036 * i, 0.321, 3.203, 0.018, 0.012, '#787b75')
-    shelving.block(0, 0, 3.465, 0.645, 2.47, 0.0, 0.91)
-  } else {
-    for (let i = -1; i <= 1; i++) labCupboard(shelving.at(i * 1.219, -0.12, 0, 1.417), 1.173, 1.073, rnd)
-    balance(shelving.at(0, 0.055, 0, 0.938))
-    for (const s of [-1, 1]) {
-      rack(shelving.at(s * 0.84, 0.054, 0.114, 0.938))
-      vessel(shelving.at(s * 1.527, -0.064, 0, 0.938), 0.196, '#815029')
-    }
-  }
-  // Separate short demonstration bench at the end of the board.
-  const demo = f.at(-side * (w * 0.5 - 0.521), d * 0.5 - (d > 8.04 ? 1.585 : 1.004), side * half)
-  counter(demo, 1.747, 0.725, 0.92)
-  if (chem) microscope(demo.at(-0.375, 0.016, -0.374, 0.92))
-  else rack(demo.at(-0.364, 0, 0, 0.92))
-  book(demo.at(0.238, 0.052, 0.16, 0.92))
-  pencils(demo.at(0.597, -0.094, 0, 0.92), teal)
-  f.target(0.065 * side, d * 0.5 - 0.833, Math.PI - 0.193 * side, 0.245)
+// Locations are estimates within the room outlines. The long counters
+// stop short of the narrow paired windows. A whiteboard or freestanding
+// support slides between the cases where no wall is available.
+function biology(q, H, rnd) {
+  storage(q.at(-19.753, 2.11), 4.796, H, rnd, false)
+  storage(q.at(-22.089, 7.705, half), 5.408, H, rnd, false)
+  for (const [i, x] of [-20.027, -17.122].entries())
+    labIsland(q.at(x, 7.542, i ? half : -half), 5.999, rnd, false)
+  board(q.at(-14.136, 5.137, -half), 2.664)
+  const prep = q.at(-18.255, 12.052, Math.PI)
+  counter(prep, 4.274, 0.68, 0.923)
+  sink(prep.at(-1.388, 0.013, 0, 0.925))
+  balance(prep.at(0.034, 0.035, 0, 0.926))
+  microscope(prep.at(1.124, 0.052, 0.281, 0.926))
+  q.target(-15.061, 7.46, -1.674, 0.266)
 }
 
-// A slotted dynamics rail, wheeled carts and two spirit levels reproduce
-// the gray demonstration surface and orange/blue measuring instruments.
-function track(f, length, color) {
-  const n = length * 0.5
-  f.box(0, 0.029, 0, length, 0.054, 0.207, steel)
+function life(q, H, rnd) {
+  // Extend the photographed cabinet return into the larger lab. The
+  // east aisle wraps around the stair on one side and the lift on the other.
+  const station = q.at(-12.931, -4.0475)
+  labCeiling(station, H, false)
+  labCeiling(q.at(-6.822, -4.0475), H, false)
+  storage(q.at(-16.473, -4.0475, half), 5.281, H, rnd, false)
+  storage(q.at(-10.561, -6.751), 4.91, H, seed('lab-return'), false, true)
+  for (const s of [-1, 1]) labIsland(station.at(s * 1.399, -0.093, s * half), 3.119, rnd, false)
+  board(q.at(-11.139, -0.995, Math.PI), 4.21)
+  labIsland(q.at(-7.035, -3.418, -half), 4.114, rnd, false)
+  storage(q.at(-4.392, -0.924, -half), 4.555, H, rnd, false)
+  const prep = q.at(-6.684, 1.158, Math.PI)
+  counter(prep, 3.418, 0.713, 0.925)
+  microscope(prep.at(0.582, 0.105, 0.036, 0.926))
+  rack(prep.at(-0.646, 0.092, 0, 0.926))
+  book(prep.at(-0.176, -0.023, 0.074, 0.926))
+  q.target(-9.516, -1.965, -2.004, 0.199)
+}
+
+function advanced(q, H, rnd) {
+  // A second bank of islands lines the deeper part of the L. The
+  // main aisle from the re-entrant angle stays clear of the sink runs.
+  const bench = q.at(5.634, 2.647, -half)
+  labCeiling(bench, H, true)
+  labCeiling(q.at(12.948, 3.669, -half), H, true)
+  elements(q.at(1.276, 0.518, half))
+  storage(q.at(4.711, -0.825), 5.979, H, rnd, true)
   for (const s of [-1, 1]) {
-    f.box(0, 0.062, 0.084 * s, length, 0.014, 0.015, graphite)
-    f.box(s * (n - 0.025), 0.083, 0, 0.049, 0.157, 0.227, ink)
-    const car = f.at(s * length * 0.285, 0)
-    car.box(0, 0.149, 0, 0.254, 0.091, 0.177, s === 1 ? color : '#b53829')
-    car.box(0, 0.192, 0, 0.227, 0.012, 0.16, graphite)
-    car.box(0, 0.146, 0.092, 0.128, 0.034, 0.004, '#e0e4e1')
-    for (const x of [-0.084, 0.084])
-      for (const z of [-0.085, 0.085]) car.cylinder(x, 0.111, z, 0.081, 0.031, 0.081, ink, 0, half)
+    labIsland(bench.at(s * 1.366, -0.093, s * half), 5.682, rnd, true)
+    labIsland(q.at(12.59, 4.086 + s * 1.416, s > 0 ? Math.PI : 0), 4.026, rnd, true)
   }
-  f.block(0, 0, length, 0.229, 0.2)
+  hood(q.at(5.483, 7.179, Math.PI))
+  const end = q.at(12.791, 7.171, Math.PI)
+  counter(end, 4.989, 0.672, 0.936)
+  sink(end.at(1.683, 0, 0, 0.936))
+  microscope(end.at(0.433, 0.052, 0.17, 0.936))
+  rack(end.at(-0.626, 0.042, 0, 0.938))
+  balance(end.at(-1.718, 0.022, 0, 0.938))
+  board(q.at(16.68, 5.251, -half), 4.062)
+  q.target(9.527, 0.718, -0.933, 0.256)
 }
-
-function cradle(f) {
-  const bar = 'metal #a8a895'
-  f.box(0, 0.019, 0, 0.658, 0.038, 0.367, oak)
-  for (const s of [-1, 1]) {
-    const z = s * 0.131
-    f.rod([-0.261, 0.038, z], [-0.261, 0.536, z], 0.021, bar)
-    f.rod([0.261, 0.038, z], [0.261, 0.536, z], 0.021, bar)
-    f.rod([-0.27, 0.537, z], [0.27, 0.537, z], 0.021, bar)
-    for (let k = -2; k <= 2; k++) f.rod([0.088 * k, 0.531, z], [0.088 * k, 0.16, 0], 0.005, ink)
-  }
-  for (let i = -2; i <= 2; i++) f.ball(0.088 * i, 0.16, 0, 0.088, 0.088, 0.088, steel)
-  f.block(0, 0, 0.663, 0.367, 0.546)
-}
-
-function level(f) {
-  f.box(0, 0.036, 0, 0.527, 0.072, 0.046, '#de5220')
-  for (let i = -1; i <= 1; i++) {
-    const q = f.at(i * 0.174, 0)
-    q.box(0, 0.036, 0.022, 0.092, 0.054, 0.009, '#f5f1d8')
-    q.box(0, 0.036, 0.027, 0.081, 0.038, 0.006, graphite)
-    q.box(0, 0.036, 0.031, 0.066, 0.025, 0.004, '#aab747')
-    q.box(0, 0.036, 0.035, 0.022, 0.02, 0.004, paper)
+function chemistry(q, H, rnd) {
+  if (q.room.id === 'a2-chemistry-6') {
+    storage(q.at(17.946, -9.774, half), 3.685, H, rnd, true)
+    hood(q.at(24.391, -8.138, -half))
+    board(q.at(20.563, -12.016), 4.293)
+    for (const [i, x] of [19.887, 22.61].entries())
+      labIsland(q.at(x, -9.02, i ? -half : half), 3.189, rnd, true)
+    q.target(18.834, -6.77, 2.372, 0.229)
+  } else {
+    storage(q.at(24.4, 3.282, -half), 4.282, H, rnd, true)
+    hood(q.at(17.335, 5.297, half))
+    board(q.at(21.674, 0.912), 4.392)
+    for (const [i, x] of [19.579, 22.41].entries())
+      labIsland(q.at(x, 4.199, i ? half : -half), 3.48, rnd, true)
+    q.target(18.639, 2.15, 1.047, 0.223)
   }
 }
 
-export function physics(f, w, d) {
-  const rnd = seed(f.room.id),
-    side = f.room.name === 'Physical science' ? 1 : -1
-  const l = (d - 3.44) * 0.49
-  for (const s of [-1, 1])
-    for (const j of [-1, 1]) {
-      const bench = f.at(s * (1.117 + (w - 7.1) * 0.374), j * (l / 2 + 0.525), s * half)
-      table(bench, l, 0.914, 0.858, '#aaa9a6')
-      const top = bench.at(0, 0, 0, 0.858)
-      if (s === -j * side) {
-        track(top.at(0, -0.066), l - 0.247, '#1f4cbd')
-        level(top.at(-l * 0.157, 0.249, 0.093))
-      } else {
-        cradle(top.at(0.248, -0.155, 0.086))
-        if (l > 1.9) book(top.at(-0.657, -0.139, 0.073), 0.262, navy)
-        notes(top.at(-0.313, 0.143, 0.075))
+// Vented carts give the two stockrooms a different scale from the
+// fitted casework along a teaching wall.
+function cart(q, rnd) {
+  for (const x of [-0.584, 0.584])
+    for (const z of [-0.247, 0.247]) {
+      q.box(x, 0.582, z, 0.035, 1.026, 0.037, steel)
+      q.cyl(x, 0.074, z, 0.146, 0.139, 'metal #3c4241')
+    }
+  for (const y of [0.214, 0.599, 1.026]) {
+    q.box(0, y, 0, 1.212, 0.048, 0.534, 'metal #7b8583')
+    for (const z of [-0.261, 0.261]) q.box(0, y + 0.031, z, 1.191, 0.066, 0.022, steel)
+    for (let j = -1; j <= 1; j++) {
+      const x = 0.368 * j
+      if (y > 1 && j === 0) rack(q.at(x, 0, 0, y + 0.024))
+      else if (y > 1) flask(q.at(x, 0.014, 0, y + 0.024))
+      else {
+        q.box(x, y + 0.139, 0, 0.316, 0.231, 0.383, rnd() < 0.632 ? '#c5c9c3' : '#9da7ae')
+        q.box(x, y + 0.206, 0.195, 0.23, 0.052, 0.013, paper)
       }
-      for (const k of [-1, 1]) chair(bench.at(k * l * 0.221, 0.655, Math.PI + rnd() * 0.132), navy, 'stool')
     }
-  const wall = f.at(0, -d * 0.5 + 0.159)
-  board(f.room.stand ? boardStand(wall, 4.624) : wall, 4.391)
-  const extra = f.at(side * (w * 0.5 - 0.149), -0.611, -side * half)
-  const width = d * 0.463
-  extra.box(0, 1.582, 0, width, 1.352, 0.059, steel)
-  extra.box(0, 1.582, 0.026, width - 0.051, 1.297, 0.021, chalk)
-  extra.box(0, 0.894, 0.047, width, 0.026, 0.113, steel)
-  extra.box(-width * 0.27, 0.923, 0.064, 0.132, 0.041, 0.063, graphite)
-  extra.block(0, 0.03, width, 0.143, 2.263, 0, 0.876)
-  const desk = f.at(side * (w * 0.5 - 0.585), d * 0.5 - 1.385, -side * half)
-  table(desk, 1.827, 0.793, 0.761)
-  chair(desk.at(side === 1 ? -0.214 : 0.336, 0.613, Math.PI + 0.17), navy)
-  book(desk.at(0.247, 0.086, -0.15, 0.761))
-  pencils(desk.at(-0.173, -0.073, 0, 0.761))
-  level(desk.at(-0.432, 0.177, 0.177, 0.761))
-  const store = f.at(-side * (w * 0.5 - 0.44), 0, side * half)
-  cabinet(store, d * 0.619, 0.546, 0.905)
-  const top = store.at(0, 0.035, 0, 0.905)
-  track(top.at(-d * 0.153, 0), d * 0.253, '#14518d')
-  level(top.at(d * 0.12, 0.038))
-  pencils(top.at(d * 0.211, -0.035))
-  top.box(0, 0.795, -0.178, d * 0.566, 0.059, 0.195, oak)
-  top.block(0, -0.178, d * 0.566, 0.201, 0.825, 0, 0.76)
-  for (const i of [-1, 1]) {
-    top.box(i * d * 0.208, 0.665, -0.225, 0.034, 0.243, 0.044, steel)
-    top.beam([i * d * 0.208, 0.543, -0.219], [i * d * 0.208, 0.769, -0.089], 0.027, steel)
   }
-  sequence(-d * 0.229, d * 0.229, 8, (x, i) => {
-    const w = 0.279 + rnd() * 0.151,
-      h = 0.148 + rnd() * 0.166
-    top.box(x, 0.825 + h / 2, -0.163, w, h, 0.221, i % 3 ? graphite : navy)
-    top.box(x, 0.825 + h / 2, -0.049, w * 0.476, 0.059, 0.01, paper)
-  })
-  f.target(0.054, d * 0.5 - 0.798, Math.PI + 0.163 * side, 0.251)
+  q.block(0, 0, 1.214, 0.532, 1.238)
+}
+function supplies(q, H, rnd) {
+  if (q.room.id === 'a2-prep') {
+    storage(q.at(12.317, -9.947, half), 3.883, H, rnd, true)
+    const west = q.at(16.971, -9.898, -half)
+    counter(west, 3.874, 0.669, 0.914)
+    balance(west.at(-0.884, 0.005, 0, 0.915))
+    microscope(west.at(0.275, 0.013, -0.113, 0.915))
+    rack(west.at(1.381, 0, 0, 0.915))
+    cart(q.at(15.547, -10.689, 0.017), rnd)
+    q.target(13.711, -8.49, 2.668, 0.277)
+  } else {
+    storage(q.at(-22.093, -2.598, half), 5.138, H, rnd, false)
+    storage(q.at(-17.421, -3.176, -half), 4.547, H, rnd, false)
+    const work = q.at(-19.683, -2.716, half)
+    counter(work, 3.131, 0.859, 0.917, true)
+    for (let i = -1; i <= 1; i++) {
+      const bench = work.at(i * 1.032, 0, 0, 0.918)
+      if (i === 0) microscope(bench)
+      else if (i === 1) balance(bench)
+      else rack(bench)
+    }
+    cart(q.at(-19.538, -6.049, -0.016), rnd)
+    q.target(-18.486, 0.379, -2.694, 0.297)
+  }
+}
+
+export function wetLab(f, H) {
+  const rnd = seed(f.room.id),
+    q = frame(f.model, 0, 0, 0, 0, f.room)
+  insets(q)
+  if (f.room.kind === 'ag-supplies') supplies(q, H, rnd)
+  else if (f.room.id === 'a2-biology-0') biology(q, H, rnd)
+  else if (f.room.id === 'a2-biology-1') life(q, H, rnd)
+  else if (f.room.id === 'a2-chemistry-7') advanced(q, H, rnd)
+  else chemistry(q, H, rnd)
 }

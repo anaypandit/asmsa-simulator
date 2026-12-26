@@ -1,4 +1,3 @@
-import { pinboard } from './teach-details.js'
 import { half, sequence, seed } from './model.js'
 import { chair, ink, maple, oak, paper, planter, ring, steel, table } from './furniture.js'
 
@@ -220,7 +219,7 @@ function stand(f, h, open) {
     }
   f.block(0, 0.015, 0.513, 0.329, h + 0.247)
 }
-function uprightPiano(q) {
+export function uprightPiano(q) {
   const piano = 'metal #2b2928'
   q.box(0, 0.622, -0.132, 1.495, 1.198, 0.323, piano)
   q.box(0, 1.249, -0.119, 1.526, 0.059, 0.376, '#1f2020')
@@ -421,112 +420,4 @@ export function music(f, w, d, H) {
         grille.box(0, H - 0.055, (i - 2.5) * 0.027, 0.407, 0.006, 0.016, '#4d504e')
     }
   f.target(-4.383, -0.541, half - 0.085, 0.127)
-}
-
-function curtain(f, w, h, col, fall = 0.091) {
-  const n = Math.ceil(w / 0.154)
-  for (let k = 0; k < n; k++) {
-    const x = (k / n - 0.5) * w,
-      step = w / n
-    for (let i = 0; i < 6; i++) {
-      const edge = (t) => [x + (t * step) / 6, fall * (1 - Math.cos((t * Math.PI) / 3)) * 0.5]
-      const [a, b] = edge(i),
-        [u, v] = edge(i + 1)
-      f.poly(
-        [
-          [a, 0.019, b],
-          [u, 0.019, v],
-          [u, h, v],
-          [a, h, b],
-        ],
-        col,
-      )
-    }
-  }
-  f.block(0, fall * 0.5, w, fall, h)
-}
-
-function wardrobe(f) {
-  const metal = 'metal #767d7e'
-  for (const s of [-1, 1]) {
-    const x = s * 0.966
-    f.box(x, 0.116, 0, 0.048, 0.049, 0.593, metal)
-    f.cyl(x, 0.883, 0, 0.036, 1.594, metal)
-    for (const j of [-1, 1]) f.cylinder(x, 0.054, j * 0.218, 0.107, 0.052, 0.107, ink, 0, 0, half)
-  }
-  f.rod([-0.998, 1.669, 0], [0.998, 1.669, 0], 0.039, metal)
-  f.rod([-0.954, 0.168, 0], [0.954, 0.168, 0], 0.036, metal)
-  const rnd = seed('wardrobe')
-  sequence(-0.783, 0.765, 11, (x, i) => {
-    const top = f.at(x, 0, half - 0.15 + rnd() * 0.3, 1.54)
-    const color = 'fabric ' + ['#34587e', '#392f37', '#65536b', '#85463d', '#bb9b66', '#315553'][i % 6]
-    top.rod([0, 0, 0], [0, 0.133, 0], 0.011, steel)
-    top.cylinder(0, 0.022, 0, 0.073, 0.047, 0.043, color)
-    const l = 0.681 + rnd() * 0.497
-    top.box(0, -l * 0.5, 0, 0.387, l, 0.111, color)
-    for (const s of [-1, 1]) {
-      top.beam([s * 0.169, -0.039, 0], [s * 0.251, -0.533, -0.023], 0.104, color, 0.095)
-      top.box(s * 0.086, -0.246, 0.056, 0.022, 0.442, 0.009, color, 0, 0, -s * 0.117)
-    }
-  })
-  f.block(0, 0, 2.045, 0.662, 1.687)
-}
-
-function rig(f, w, H) {
-  const dark = 'metal #3b3a3a'
-  f.rod([-w / 2, H - 0.159, 0], [w / 2, H - 0.159, 0], 0.053, dark)
-  for (const s of [-1, 1]) f.cyl(s * w * 0.437, H - 0.086, 0, 0.04, 0.174, dark)
-  sequence(-w * 0.391, w * 0.391, 5, (x) => {
-    const light = f.at(x, 0, -x * 0.104, H - 0.32)
-    light.cyl(0, 0.056, 0, 0.034, 0.216, dark)
-    light.rod([0, 0.016, 0.087], [0, -0.134, -0.092], 0.183, ink)
-    light.rod([0, -0.128, -0.086], [0, -0.151, -0.114], 0.207, dark)
-    light.rod([0, -0.151, -0.114], [0, -0.156, -0.121], 0.149, 'glow #ffe8bc')
-    for (const s of [-1, 1])
-      light.box(s * 0.117, -0.187, -0.173, 0.011, 0.125, 0.159, dark, -s * 0.316, 0.183)
-    light.light(0, -0.333, -1.662, 1.446, 0.587)
-  })
-}
-
-export function drama(f, w, d, H) {
-  const width = w - 0.684,
-    depth = Math.min(d * 0.349, 2.734)
-  const q = f.at(0, -d * 0.5 + 0.159)
-  const stage = deck(q.at(0, depth * 0.5), width, depth, 0.145, 'wood #6b4933', 'rubber #38332f')
-  // A blackout lining behind the folds covers the rear glazing.
-  q.box(0, H * 0.5, 0.027, width, H - 0.117, 0.021, 'fabric #27232a')
-  q.box(0, H - 0.133, 0.311, width + 0.127, 0.197, 0.596, '#2a2427')
-  curtain(q.at(0, 0.043, 0, 0.146), width, H - 0.349, 'fabric #3f3941', 0.124)
-  for (const s of [-1, 1]) {
-    q.box(s * (width * 0.5 - 0.065), H - 0.116, 0.787, 0.156, 0.224, 1.481, '#372e35')
-    curtain(q.at(s * width * 0.417, 0.394, 0, 0.146), width * 0.169, H - 0.381, 'fabric #6b2b32', 0.147)
-    curtain(
-      q.at(s * (width * 0.5 - 0.014), 1.021, -s * half, 0.146),
-      0.961,
-      H - 0.349,
-      'fabric #453542',
-      0.074,
-    )
-    const cube = stage.at(s * width * 0.279, 0.094, s * 0.417)
-    cube.box(0, 0.244, 0, 0.491, 0.488, 0.491, 'oak #744f37')
-    cube.box(0, 0.49, 0, 0.507, 0.021, 0.507, maple)
-    cube.box(0, 0.393, 0.246, 0.136, 0.035, 0.008, '#271d1a')
-    cube.block(0, 0, 0.511, 0.511, 0.51)
-    for (const t of [-1, 1])
-      stage.box(s * width * 0.167, 0.003, 0.178, 0.034, 0.006, 0.244, '#eac565', t * 0.784)
-  }
-  q.box(0, H - 0.242, 0.433, width + 0.098, 0.323, 0.35, 'fabric #422531')
-  rig(q.at(0, depth + 0.232), width - 0.424, H)
-  wardrobe(f.at(-w * 0.5 + 0.534, 0.351, half))
-  pinboard(f.at(w * 0.5 - 0.148, 0.33, -half), 2.331)
-  const count = w >= 7.75 ? 3 : 2
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < count; i++)
-      chair(
-        f.at(s * (1.007 + i * 0.738), d * 0.278 + 0.092 * i, Math.PI + s * 0.084 * i),
-        '#393940',
-        'dark',
-      )
-  }
-  f.target(0.012, d * 0.5 - 0.721, Math.PI - 0.048, 0.191)
 }

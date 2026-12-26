@@ -5,7 +5,7 @@ import { blocked, home, sites, surface } from '../src/campus.js'
 import { interiorLink, readLink } from '../src/links.js'
 import { navigatorTo } from '../src/route.js'
 import { directory, buildingById, buildingAt } from '../src/interior/catalog.js'
-import { roomAt } from '../src/interior/model.js'
+import { frame, roomAt } from '../src/interior/model.js'
 import { buildLevel } from '../src/interior/level.js'
 import { doorLayouts, restingPanels } from '../src/interior/doors.js'
 import { sightLines } from '../src/interior/sight.js'
@@ -158,6 +158,25 @@ for (const b of directory)
         ),
         f.id,
       )
+      // Check the edges of every ceiling light, including custom
+      // strips beside notches, angled partitions and corridor returns.
+      for (const p of model.pieces) {
+        if (p.layer || p.h >= 0.26 || !p.mat.startsWith('glow')) continue
+        const r = b.rooms.get(p.room)?.room
+        if (!r || p.y < r.height - 0.834) continue
+        const g = frame(model, p.x, p.z, p.a)
+        for (const u of [-0.5, 0, 0.5])
+          for (const v of [-0.5, 0, 0.5]) {
+            const destination = roomAt(f, ...g.point(u * p.w, v * p.d))
+            // Bays of the sheds and woodshop share an uninterrupted
+            // sloping roof. The enclosing structure spans multiple zones.
+            const shared = r.handmade && destination?.handmade && r.kind.startsWith('ws-')
+            assert.ok(
+              destination === r || shared,
+              f.id + ' · light in ' + r.id + ' crosses into ' + destination?.id,
+            )
+          }
+      }
       assert.ok(
         model.polygons.every(
           (p) => p.vertices.length >= 3 && p.vertices.every((q) => q.every(Number.isFinite)),

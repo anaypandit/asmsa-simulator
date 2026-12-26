@@ -38,7 +38,7 @@ const groups = {
   'academic-building/academic-1': [['a1-ceramics-0', 'chair', 'study', [1, 5, 6], [2]]],
   'academic-building/academic-2': [['bay', 'dark', 'study', [1, 4, 8, 11, 13], [0, 6, 14]]],
   'academic-building/academic-3': [
-    ['a3-classroom-2', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
+    ['a3-japanese', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
     ['a3-classroom-3', 'dark', 'study', [2, 3, 9], [8, 13]],
   ],
   'academic-building/academic-4': [['a4-classroom-0', 'dark', 'study', [0, 3, 5, 8], [2, 9]]],

@@ -117,6 +117,62 @@ function lesson(g, w, h, kind, title) {
         line([blue, red, green][i], ...points.map(([x, y]) => [middle + s * x, y]))
       }
     line(dark, [201, 229], [773, 229])
+  } else if (kind === 'optics') {
+    heading('Converging lens')
+    note('2F', 293, 180)
+    note('F', 408, 180)
+    note('F', 626, 180)
+    note('2F', 732, 137)
+    line(dark, [253, 146], [799, 146])
+    for (const side of [-1, 1]) {
+      g.strokeStyle = blue
+      g.beginPath()
+      g.moveTo(526, 36)
+      g.quadraticCurveTo(526 + side * 41, 146, 526, 256)
+      g.stroke()
+      dot(526 + side * 108, 146, 4, blue)
+      line(green, [526 + 216 * side, 146], [526 + 216 * side, 146 + side * 74])
+    }
+    line(green, [301, 84], [310, 72], [319, 84])
+    line(green, [733, 208], [742, 220], [751, 208])
+    line(red, [310, 72], [526, 72], [742, 220])
+    line(red, [310, 72], [742, 220])
+    note('object', 287, 52, green)
+    note('image', 675, 246, green)
+  } else if (kind === 'circuits') {
+    heading('Resistance')
+    note('V = I R', 102, 153, green, 32)
+    note('R = ΔV / ΔI', 99, 208, blue)
+    line(dark, [409, 33], [409, 235], [777, 235])
+    line(red, [409, 235], [747, 56])
+    line(blue, [497, 188], [668, 188], [668, 98])
+    note('V', 382, 58)
+    note('I', 781, 235)
+    note('ΔI', 566, 217, blue)
+    note('ΔV', 678, 145, blue)
+  } else if (title === 'Oceanography and chemistry') {
+    heading('Temperature profile')
+    note('mixed layer', 85, 123)
+    note('thermocline', 85, 167, red)
+    note('deep water', 85, 218, blue)
+    line(dark, [401, 240], [401, 47], [764, 47])
+    note('°C', 772, 52)
+    note('depth', 303, 231)
+    line(
+      blue,
+      [711, 48],
+      [710, 82],
+      [706, 96],
+      [691, 108],
+      [661, 119],
+      [579, 140],
+      [496, 153],
+      [464, 167],
+      [446, 191],
+      [440, 238],
+    )
+    line(red, [411, 102], [756, 102])
+    line(red, [411, 171], [756, 171])
   } else if (title === 'Advanced chemistry') {
     heading('Linear geometry')
     note('CO₂', 90, 151, green, 32)
@@ -128,7 +184,7 @@ function lesson(g, w, h, kind, title) {
     dot(573, 130, 31, dark)
     note('C', 564, 139, 'white', 25)
     note('180°', 551, 216, blue)
-  } else if (kind === 'chemistry') {
+  } else if (kind === 'chemistry' || title === 'Chemistry and society' || title === 'Chemistry classroom') {
     heading('Molecular geometry')
     note('H₂O', 90, 151, green, 32)
     note('104.5°', 556, 189, blue)
@@ -150,8 +206,8 @@ function lesson(g, w, h, kind, title) {
     note('Δx', 650, 140, red)
     note('Δt', 553, 182, red)
   } else if (kind === 'math' || title.includes('Mathematics') || kind === 'physics') {
-    const stats = title === 'Statistics',
-      slope = title === 'Calculus'
+    const stats = title.startsWith('Statistics'),
+      slope = title.startsWith('Calculus') || title.includes('Hilbert')
     heading(
       stats
         ? 'Distribution'
@@ -194,11 +250,17 @@ function lesson(g, w, h, kind, title) {
         line(green, [579 + j * 6, baseline - 3], [579 + j * 6, baseline - y(j / 10) + 4])
     else note('2π', 741, baseline + 37, red)
   } else if (kind === 'language') {
-    heading('Conversation')
-    note('Bonjour !', 86, 146, green, 27)
-    note('Comment ça va ?', 117, 195)
-    note('¡Hola!', 513, 125, red, 27)
-    note('¿Cómo estás?', 544, 172)
+    const japanese = title.startsWith('Japanese')
+    const [hello, question, answer, bye] = japanese
+      ? ['こんにちは', 'お元気ですか。', '元気です。', 'また明日。']
+      : title.startsWith('Spanish')
+        ? ['¡Hola!', '¿Cómo estás?', 'Muy bien, gracias.', '¡Hasta mañana!']
+        : ['Bonjour !', 'Comment ça va ?', 'Très bien, merci.', 'À demain !']
+    heading(japanese ? 'あいさつ' : title.startsWith('Spanish') ? 'Saludos' : 'Salutations')
+    note(hello, 86, 146, green, 27)
+    note(question, 115, 195)
+    note(answer, 491, 124, red, 27)
+    note(bye, 541, 174)
     line(blue, [440, 85], [439, 230])
   } else if (kind === 'classroom' && !title.toLowerCase().includes('science')) {
     const history = title === 'World history' || title === 'American studies'
