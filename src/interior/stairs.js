@@ -200,20 +200,21 @@ function run(
   hand,
   wallRail,
   deepStringer,
+  enclosed,
+  returnLength,
 ) {
   const rise = h / (steps + backSteps),
     span = w * 0.5 - 0.092
   const turn = steps * rise
-  // Lower lane runs away from the visitor. The returning lane ends
-  // one floor higher at exactly the same longitudinal coordinate.
+  // The two runs may span different lengths in a stepped core.
   for (const side of [-1, 1]) {
     const lower = side < 0,
       x = hand * side * w * 0.25
     const from = lower ? 0 : -travel,
-      to = lower ? -travel : 0
+      to = lower ? -travel : returnLength - travel
     const start = lower ? 0 : turn,
       n = lower ? steps : backSteps,
-      step = travel / n
+      step = Math.abs(to - from) / n
     for (let i = 0; i < n; i++) {
       const level = start + (i + 1) * rise,
         z = from + side * (i + 0.5) * step
@@ -248,6 +249,8 @@ function run(
         flange(0.156, 0.121, 0.026, 'metal #696a68')
         flange(-0.169, 0.121, 0.028, 'metal #373c3c')
       } else g.beam([v, start - 0.031, from], [v, start + rise * n - 0.031, to], 0.119, metal, 0.141)
+      // In enclosed cores the outer handrail attaches to the wall.
+      if (enclosed && s === side * hand) continue
       if (!lower && wallRail && s === hand) {
         // A handrail fixed to the glazed side of the upper flight.
         // Leave the opposite guard and the turn's guard intact.
@@ -281,6 +284,7 @@ function run(
     bridge.box(0, turn - 0.056, -land * 0.5 + 0.033, w, 0.318, 0.123, side)
     bridge.box(0, turn + 0.114, -land * 0.5 + 0.033, w, 0.026, 0.145, steel)
   }
+  if (enclosed) return
   for (const sign of [-1, 1]) {
     const x = sign * (w * 0.5 - 0.058)
     rail(g, x, -travel, -reach + 0.047, turn + 0.082, turn + 0.082, metal, panel, true)
@@ -295,6 +299,37 @@ function run(
     metal,
     panel,
   )
+}
+
+// The first Academic storey is taller than the repeating bays above.
+// The return flight finishes below the second floor. A short third
+// flight rises in the first lane again, then runs level to the door.
+function shortTop(g, w, travel, top, up, tread, metal, panel, landing) {
+  const span = w * 0.5 - 0.092,
+    side = -w * 0.25
+  const h = up.rise * (1 - top.count / top.total)
+  const base = g.at(0, 0, 0, h)
+  const land = top.otherLand
+  base.box(0, -0.096, land / 2, w, 0.144, land, metal)
+  base.box(0, -0.021, land / 2, w, 0.042, land, landing)
+  const step = top.length / top.count,
+    rise = (up.rise - h) / top.count
+  const bay = base.at(side, 0)
+  for (let i = 0; i < top.count; i++) {
+    const y = (i + 1) * rise
+    bay.box(0, y - rise / 2, -step * i - 0.021, span, rise, 0.04, metal)
+    bay.box(0, y - 0.054, -step * (i + 0.5), span, 0.103, step + 0.005, metal)
+    bay.box(0, y - 0.015, -step * (i + 0.5), span, 0.03, step + 0.009, tread)
+    bay.box(0, y - 0.009, -step * i - 0.004, span, 0.024, 0.044, tread)
+  }
+  const rest = travel - top.length
+  bay.box(0, up.rise - h - 0.081, -travel + rest / 2, span, 0.136, rest, metal)
+  bay.box(0, up.rise - h - 0.017, -travel + rest / 2, span, 0.034, rest, landing)
+  {
+    const x = span / 2 - 0.015
+    rail(bay, x, 0, -top.length, 0.082, up.rise - h + 0.082, metal, panel)
+    rail(bay, x, -top.length, -travel, up.rise - h + 0.082, up.rise - h + 0.082, metal, panel, true)
+  }
 }
 
 export function returnStair(
@@ -316,16 +351,37 @@ export function returnStair(
     mirrored = false,
     wallRail = 0,
     deepStringer = false,
+    shortFlight = null,
+    longFlight = null,
+    enclosed = false,
   },
 ) {
   const hand = mirrored ? -1 : 1
   const { up, down } = g.room,
     reach = travel + land
+  const startShort = shortFlight?.sign === 1,
+    endShort = shortFlight?.sign === -1
+  const runHeight = startShort ? up.rise * (1 - shortFlight.count / shortFlight.total) : up?.rise
+  if (startShort) {
+    shortTop(g, w, travel, shortFlight, up, tread, metal, panel, landing)
+    extraCeiling = [...extraCeiling, [-w / 2 - 0.045, -0.02, w / 2 + 0.045, shortFlight.otherLand + 0.046]]
+  }
+  // On an extended first run the shorter returning lane finishes
+  // partway along it. Fill the rest of that lane to the upper slab.
+  const extended = longFlight?.sign === 1
+  const returnLength = extended ? longFlight.back : travel
+  if (extended) {
+    const rest = travel - returnLength - longFlight.lead
+    const top = g.at(w * 0.25, -longFlight.lead - rest / 2, 0, up.rise)
+    top.box(0, -0.082, 0, w * 0.5 - 0.092, 0.128, rest, metal)
+    top.box(0, -0.02, 0, w * 0.5 - 0.092, 0.04, rest, landing)
+    rail(top, -w * 0.25 + 0.058, -rest / 2, rest / 2, 0.082, 0.082, metal, panel, true)
+  }
   frameOpening(g, extraFloor, extraCeiling, w, reach)
   if (up)
     run(
       g,
-      up,
+      { rise: runHeight },
       w,
       travel,
       land,
@@ -339,6 +395,8 @@ export function returnStair(
       hand,
       wallRail,
       deepStringer,
+      enclosed,
+      returnLength,
     )
   if (!down && rocks) riverRocks(g, w, travel, hand)
   // The rail on a split landing separates opposite directions. The
@@ -369,7 +427,7 @@ export function returnStair(
         for (const v of [-hand * 0.057, -hand * (w * 0.5 - 0.042)])
           g.box(v, -0.171, -travel / 2, 0.085, 0.256, travel, metal)
       }
-      rail(g, -hand * (w * 0.5 - 0.052), 0, -travel, 0, 0, metal, panel)
+      if (!enclosed) rail(g, -hand * (w * 0.5 - 0.052), 0, -travel, 0, 0, metal, panel)
     } else if (!rocks) {
       rail(
         g.at(hand * w * 0.25, 0, Math.PI / 2),
@@ -395,7 +453,15 @@ export function returnStair(
     sample: (x, z) => {
       const t = reach / 2 - z
       const upper = hand * x < 0
-      const h = upper ? up?.rise : down?.rise
+      const h = upper ? runHeight : down?.rise
+      if (!upper && endShort) {
+        const i = Math.floor(shortFlight.count * (1 + (t - travel) / shortFlight.length))
+        return (-clamp(i, 0, shortFlight.count) * h) / shortFlight.total
+      }
+      if (!upper && longFlight?.sign === -1) {
+        const treads = Math.floor(longFlight.second * (1 + (t - travel) / longFlight.back))
+        return (-clamp(treads, 0, longFlight.second) * h) / longFlight.total
+      }
       if (!h) return 0
       const n = upper ? steps : backSteps
       if (t >= travel) return ((upper ? 1 : -1) * h * n) / (steps + backSteps)
@@ -415,6 +481,10 @@ export function returnStair(
     const at = -travel - land / 2
     const lane = sign * hand * w * 0.25
     const entry = pt(-lane, 0.714)
+    const middle = sign === shortFlight?.sign ? shortFlight : null
+    const extra = sign === longFlight?.sign ? longFlight : null
+    // A level approach can use part of the lane before a short descent.
+    const treads = sign === 1 ? travel : (middle?.length ?? extra?.back ?? travel)
     g.model.stairs.push({
       ...entry,
       room: g.room.id,
@@ -425,14 +495,21 @@ export function returnStair(
       w,
       travel,
       land,
-      steps: sign === 1 ? steps : backSteps,
+      steps: sign === 1 ? steps : (middle?.count ?? extra?.second ?? backSteps),
       base: pt(0, 0),
-      start: pt(-lane, 0),
+      treads,
+      start: pt(-lane, treads - travel),
       foot: pt(-lane, -0.173),
       turn: pt(-lane, at),
       middle: pt(0, at),
       far: pt(lane, at),
-      leave: pt(lane, 0.748),
+      ...(middle
+        ? {
+            middleRun: { ...middle, rise: dest.rise },
+            via: [pt(lane, middle.otherLand / 2), pt(-lane, middle.otherLand / 2)],
+            leave: pt(-lane, -travel - 0.685),
+          }
+        : { leave: pt(lane, 0.748 - (extra ? sign * extra.lead : 0)) }),
       crossed(p, previous) {
         const u = Math.cos(g.a),
           v = Math.sin(g.a)

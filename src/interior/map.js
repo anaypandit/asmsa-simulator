@@ -54,6 +54,7 @@ const utilities = new Set([
   'hist-laundry',
   'linen',
   'supportShop',
+  'ag-plant',
   'ag-wash',
   'ag-stock',
   'ag-copy',
@@ -221,7 +222,7 @@ function stairDrawing(g, point, scale, stairs, symbols) {
   for (const s of stairs) {
     const { x, z } = s.start
     const w = s.w * 0.435 * scale,
-      h = s.travel * scale
+      h = (s.treads ?? s.travel) * scale
     const [u, v] = point(x, z)
     const r = h + w
     if (u + r < 0 || v + r < 0 || u - r > g.canvas.width || v - r > g.canvas.height) continue

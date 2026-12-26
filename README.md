@@ -18,8 +18,9 @@ Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#in
 
 Walk through a modeled entrance or press **E** when prompted. Inside, **M** opens the floor guide. Pick a level, zoom in to see furniture, then choose a room. Use the link button to share it. **G** returns outside. The guide also works in overhead mode.
 
-The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,147 selectable spaces**. The count includes stairs, corridors and landings. Six main campus entries have 606 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
+The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,155 selectable spaces**. The count includes stairs, corridors and landings. Six main campus entries have 614 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
 
+- Enter the [Academic lobby](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/entry) or take the [east stair](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/east-stair1) from the [lower level](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/lower-service) up through the teaching floors.
 - Visit the [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#inside/cic/rehearsal), [biology lab](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/a2-biology-0), [Student Union](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) or [administration lobby](https://anaypandit.github.io/asmsa-simulator/#inside/administration/welcome).
 - Compare the [2025 greenhouse](https://anaypandit.github.io/asmsa-simulator/#inside/greenhouse/plants) with its [possible relocation](https://anaypandit.github.io/asmsa-simulator/#changes/greenhouse-option). Explore the [former hospital](https://anaypandit.github.io/asmsa-simulator/#inside/hospital-steps/l1-entry) as history.
 - Preview the [Wellness Center](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/welcome), [esports lab](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/esports) or [Maintenance & Woodshop](https://anaypandit.github.io/asmsa-simulator/#inside/woodshop/studio). These show designs with estimated details.
@@ -150,7 +151,7 @@ npm run test:browser -- webkit
 
 The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. Indoor checks exercise every modeled level, entrances, return stairs, route planning, portal visibility, mirror projection, gym equipment and map selection. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
-Run `node tools/check-plans.js --detail` to compare modeled wall positions with the published drawings and see how stairs and wall thickness affect the Administration area. The [interior guide](docs/INTERIORS.md#checking-the-administration-drawings) explains how to interpret the measurements.
+Run `node tools/check-plans.js --detail` to compare wall locations with the published drawings. The interior guide explains the [Academic Building floor area and stair sections](docs/INTERIORS.md#checking-the-academic-building-drawings) and the [Administration area calculation](docs/INTERIORS.md#checking-the-administration-drawings).
 
 ## Project layout
 

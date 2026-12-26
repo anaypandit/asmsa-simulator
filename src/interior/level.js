@@ -10,7 +10,7 @@ import { circulation } from './circulation.js'
 import { community } from './community.js'
 import { teaching } from './teaching.js'
 import { workshopDetail } from './workshops.js'
-import { frame, newModel } from './model.js'
+import { bounds, frame, newModel, rectangle } from './model.js'
 import { structure } from './shell.js'
 import { navigation } from './walking.js'
 import { residence } from './residence-rooms.js'
@@ -27,9 +27,12 @@ export function populate(floor, rooms) {
   for (const room of rooms || floor.rooms) {
     const a = room.angle || 0
     const swap = Math.abs(Math.sin(a)) > 0.7
-    const w = swap ? room.d : room.w,
-      d = swap ? room.w : room.d
-    const f = frame(model, room.x, room.z, a, 0, room)
+    // An L-shaped room may have an entrance notch or an attached
+    // passage. Keep the furniture group on its usable rectangle.
+    const fit = room.fit ? bounds(rectangle(...room.fit)) : room
+    const w = swap ? fit.d : fit.w,
+      d = swap ? fit.w : fit.d
+    const f = frame(model, fit.x, fit.z, a, 0, room)
     if (room.kind === 'vault') vault(f)
     else if (room.kind === 'balcony') {
       f.target(-0.262, 0.705, 0, 0.311)
@@ -57,12 +60,13 @@ export function wayfinding(floor, known) {
   if (guides.has(floor)) return guides.get(floor)
   const model = known || populate(floor)
   const stairs = model.stairs.map(
-    ({ room, sign, w, steps, travel, foot, turn, base, start, heading, middle }) => ({
+    ({ room, sign, w, steps, travel, treads, foot, turn, base, start, heading, middle }) => ({
       room,
       sign,
       w,
       steps,
       travel,
+      treads,
       foot,
       turn,
       base,

@@ -25,7 +25,7 @@ function overlaps(rect, x, z, r) {
   if (dx <= 0 || dz <= 0) return true
   return dx * dx + dz * dz < r * r
 }
-export function navigation(model) {
+export function navigation(model, motionOnly = false) {
   const buckets = new Map(),
     { floor } = model
   const hash = (x, z) => Math.floor(x / 2.5) + Math.floor(z / 2.5) * 256
@@ -53,6 +53,8 @@ export function navigation(model) {
     return high
   }
   function ceiling(x, z) {
+    // Minimum clearance below the next flight, including its stringer.
+    if (motionOnly) return upright(x, z) + 2.235
     const r = roomAt(floor, x, z)
     if (!r) return 0
     let high = r.height + (r.up && upright(x, z) > 0.01 ? r.up.rise : 0)
@@ -157,6 +159,8 @@ export function navigation(model) {
     }
     return length
   }
+  // The middle run of a three-flight stair only needs collision and height.
+  if (motionOnly) return { upright, ceiling, canWalk, open, move, cameraLength }
   // One compact lattice per active floor. A cell outside the envelope
   // is never visited from a legal start. Include a little extra
   // clearance so an interpolated path never cuts a furniture corner.

@@ -113,14 +113,19 @@ function palette(f) {
   f.rod([0.163, 0.032, 0.174], [0.202, 0.033, 0.195], 0.013, steel)
 }
 
-function rinse(f, w) {
+function rinse(f, w, single = false) {
   cabinet(f, w, 0.619, 0.869, 'oak #bf9569')
   f.box(0, 0.878, 0, w + 0.061, 0.052, 0.707, 'stone #565960')
   f.box(0, 0.966, -0.321, w, 0.139, 0.039, '#bbbbba')
-  for (const s of [-1, 1]) {
+  for (const s of single ? [0] : [-1, 1]) {
     const x = w * 0.286 * s
     sink(f.at(x, 0, 0, 0.906))
     f.block(x, -0.137, 0.34, 0.212, 1.255, 0, 0.911)
+  }
+  if (single) {
+    brushes(f.at(-0.544, 0.027, 0, 0.908))
+    supplies(f.at(0.547, 0.075, 0.159, 0.91), 2)
+    return
   }
   brushes(f.at(-0.234, 0.026, 0, 0.908))
   for (let j = 0; j < 3; j++) supplies(f.at(0.023 + 0.147 * j, 0.063, 0.052 * j, 0.91), j)
@@ -138,7 +143,7 @@ function wheel(f, k) {
   f.cyl(0, 0.604, 0.042, 0.356, 0.031, steel)
   f.box(-0.218, 0.056, 0.385, 0.091, 0.062, 0.143, graphite, 0, 0.223)
   f.block(0, -0.026, 0.562, 0.726, 0.632)
-  f.block(0, 0.043, 0.366, 0.366, 0.904, 0, 0.62)
+  f.block(0, 0.043, 0.366, 0.366, 0.904, 0, 0.633)
   f.shade(0, 0, 0.417, 0.422, 0.563)
   if (k === 1) f.ball(0, 0.681, 0.042, 0.201, 0.131, 0.185, clay)
   else pot(f.at(0, 0.042, 0, 0.619), 0.197, k === 0 ? 1 : 2, clay)
@@ -223,9 +228,9 @@ export function ceramics(f, w, d) {
     seat.cyl(0, 0.46, 0, 0.373, 0.057, 'leather #454747')
     seat.block(0, 0, 0.369, 0.369, 0.519)
   }
-  rinse(f.at(-4.569, off - 0.487, Math.PI), 2.781)
+  rinse(f.at(-4.387, off - 0.487, Math.PI), 1.637, true)
   dryingRack(f.at(-w / 2 + 0.439, -0.159, half), 3.662)
-  board(f.at(2.937, off - 0.137, Math.PI), 3.263)
+  board(f.at(2.937, off - 0.174, Math.PI), 3.263)
   pinboard(f.at(w / 2 - 0.162, -1.623, -half), 2.161)
   f.target(-5.664, 1.173, half + 0.172, 0.136)
 }
@@ -358,7 +363,7 @@ export function art(f, w, d) {
     if (tight || design || side > 0) artistDesk(near)
     else {
       easel(near, (k + 1) % 4)
-      chair(near.at(0, 0.939, Math.PI + 0.13), graphite, 'stool')
+      chair(near.at(0, f.room.id === 'a1-art-1' ? 1.113 : 0.939, Math.PI + 0.13), graphite, 'stool')
     }
     const wall = f.at(side * (w * 0.5 - 0.154), 0.02, -side * half)
     for (let j = 0; j < 3; j++) {
@@ -367,7 +372,7 @@ export function art(f, w, d) {
       canvasStudy(art, 1.214, (j + (side > 0 ? 2 : 0)) % 4, true)
     }
   }
-  const back = f.at(0, -d * 0.5 + 0.154)
+  const back = f.at(0, -d * 0.5 + 0.203)
   stillLife(back.at(0, 0.376))
   canvasStudy(back.at(0.02, 0, 0, 1.951), 1.243, 1, true)
   if (tight && w < 8.44) rinse(f.at(w * 0.5 - 1.527, d * 0.5 - 0.491, Math.PI), 2.074)
@@ -390,7 +395,7 @@ export function art(f, w, d) {
       g.box(0, 0.218, 0, 0.129, 0.013, 0.211, '#343941')
       g.box(0, 0.106, 0.114, 0.088, 0.028, 0.008, paper)
     }
-    canvasStudy(storage.at(0.073, -0.288, 0, 1.645), 1.245, 2, true)
+    canvasStudy(storage.at(0.073, -0.217, 0, 1.645), 1.245, 2, true)
   }
   f.target(0.053, d * 0.5 - 0.806, Math.PI - 0.136, 0.235)
 }

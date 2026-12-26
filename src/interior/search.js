@@ -30,6 +30,7 @@ const related = {
   libraryAnnex: 'library stacks books research reading',
   library: 'book stacks reading',
   supportShop: 'support supplies',
+  'ag-plant': 'basement service equipment',
   linen: 'housekeeping laundry',
   'ag-wash': 'restroom toilets bathroom washroom',
   'admin-wash': 'restroom toilets bathroom washroom',

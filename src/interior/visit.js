@@ -2,12 +2,14 @@ import { advanceStride, newStride } from '../stride.js'
 import { turn, follow, headroom } from '../walk.js'
 import { dist } from '../campus.js'
 import { roomAt, clamp } from './model.js'
+import { onMiddleRun } from './middle-walk.js'
 import { buildLevel } from './level.js'
 import { insideThreshold } from './portals.js'
 
 export function visit(building, id, previous, entry, position) {
   const { room, floor } = building.rooms.get(id)
-  const { nav, model } = previous?.floor === floor ? previous : buildLevel(floor)
+  const { nav: active, model } = previous?.floor === floor ? previous : buildLevel(floor)
+  const nav = active.through?.original || active
   const wanted = position || (entry ? insideThreshold(entry, nav) : nav.targets.get(id))
   const target =
     wanted && nav.open(wanted.x, wanted.z)
@@ -34,6 +36,7 @@ export function getRoom(a) {
 }
 
 export function atDoor(a) {
+  if (a.nav.through) return
   const { p, model } = a
   let nearest,
     score = Infinity
@@ -86,18 +89,25 @@ function nextLeg(a, id, name, continuation) {
     return true
   }
   const sign = Math.sign(dest.floor.base - a.floor.base)
+  const { through } = a.nav
+  if (through?.flight.sign === sign) {
+    a.trail = through.path(a.p, true)
+    a.goal = { id, name, flight: through.flight, continuation }
+    return true
+  }
+  const nav = through?.original || a.nav
   const cost = (q) => dist(a.p, q) + dist(q.leave, dest.room)
   const flights = a.model.stairs.filter((s) => s.sign === sign).sort((p, q) => cost(p) - cost(q))
   for (const flight of flights) {
     const { foot, turn, far, leave, x, z } = flight
     let start = a.nav.route(a.p, flight)
-    if (!start.length || !a.nav.canWalk(start.at(-1), { x, z })) continue
-    if (!a.nav.canWalk({ x, z }, foot) || !a.nav.canWalk(foot, turn)) continue
+    if (!start.length || !nav.canWalk(start.at(-1), { x, z })) continue
+    if (!nav.canWalk({ x, z }, foot) || !nav.canWalk(foot, turn)) continue
     // If already ascending on the requested flight, keep going.
-    const nearTurn = dist(a.p, turn) < dist(foot, turn) && a.nav.canWalk(a.p, turn)
+    const nearTurn = !through && dist(a.p, turn) < dist(foot, turn) && a.nav.canWalk(a.p, turn)
     if (nearTurn) start = [a.p]
     else start.push({ x, z }, foot)
-    a.trail = [...start.slice(1), turn, far, leave]
+    a.trail = [...start.slice(1), turn, far, ...(flight.via || []), leave]
     a.goal = { id, name, flight, continuation }
     return true
   }
@@ -133,7 +143,7 @@ export function stepInside(a, dt, held, stick, sprinting, prefs, note, notice) {
   if (a.goal) {
     const { target, name, flight, id, continuation } = a.goal
     if (steer && flight) {
-      const entering = a.trail.length <= 3
+      const entering = a.trail.length <= (flight.via ? 5 : 3)
       const pitch = entering ? (flight.sign > 0 ? -0.135 : 0.451) : 0.152
       p.pitch += (pitch - p.pitch) * (1 - Math.exp(-dt * 3.9))
     }
@@ -166,7 +176,21 @@ export function stepInside(a, dt, held, stick, sprinting, prefs, note, notice) {
     p.pitch += (a.orientation.pitch - p.pitch) * (1 - Math.exp(-dt * 5))
   }
   for (const flight of a.model.stairs) {
-    if (!flight.crossed(p, { x, z })) continue
+    if (nav.through) {
+      if (flight !== nav.through.flight) continue
+      const exit = nav.through.exited(p)
+      if (!exit) break
+      if (exit < 0) {
+        a.nav = nav.through.original
+        break
+      }
+    } else {
+      if (!flight.crossed(p, { x, z })) continue
+      if (flight.middleRun) {
+        a.nav = onMiddleRun(a, flight)
+        break
+      }
+    }
     const target = a.building.rooms.get(flight.to)
     const upper = buildLevel(target.floor)
     if (!upper.nav.open(p.x, p.z)) {

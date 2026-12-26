@@ -80,7 +80,7 @@ function hallway(f, w, d, H) {
           wall.box(0, H / 2, 0.078, 0.396, H, 0.024, 'plaster ' + tone)
           wall.box(0, 1.451, 0.111, 0.236, 0.411, 0.053, navy)
           wall.label(0, 1.45, 0.142, 0.206, 0.341, r.id[0].toUpperCase() + r.id[1], null, paper)
-        } else if (length > 1.655) {
+        } else if (length > 1.655 && f.model.floor.id !== 'academic-basement') {
           const n = Math.max(1, Math.floor(length / 2.51))
           const at = (length - length / n) / 2
           sequence(-at, at, n, (x) => {
@@ -128,8 +128,8 @@ function hallway(f, w, d, H) {
   // Short perpendicular passages open on their long sides. Face the
   // connected hall instead of pointing at the solid end wall.
   if (r.id === 'ag-west-foyer') f.target(0.312, 0.214, -2.672, 0.123)
-  else if (r.id === 'ag-west-turn' || r.id.startsWith('studio-turn'))
-    f.target(r.id === 'ag-west-turn' ? -0.651 : -0.128, 0.779, 1.023, 0.131)
+  else if (r.id === 'ag-west-turn') f.target(0.018, -0.532, 0.125, 0.123)
+  else if (r.id.startsWith('studio-turn')) f.target(-0.128, 0.779, 1.023, 0.131)
   else if (r.id === 'service-hall') f.target(-0.754, 6.475, Math.PI - 0.053, 0.124)
   else center.target(-len / 2 + 1.705, 0, half, 0.113)
 }

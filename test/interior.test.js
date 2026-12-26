@@ -308,7 +308,7 @@ test('Each return stair can be walked both ways without a discontinuity on its l
           pitch: 0.1,
         })
         const { p } = a
-        for (const target of [s.foot, s.turn, s.far, s.leave]) {
+        for (const target of [s.foot, s.turn, s.far, ...(s.via || []), s.leave]) {
           const dist = () => Math.hypot(target.x - p.x, target.z - p.z)
           let i = 0
           while (dist() > 0.047 && i++ < 175) {

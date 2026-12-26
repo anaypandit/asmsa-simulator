@@ -35,7 +35,8 @@ for (const [building, errors] of groups) {
   const stat = (q) => {
     const k = (errors.length - 1) * q,
       lo = Math.floor(k)
-    return (errors[lo] + (k - lo) * (errors[Math.ceil(k)] - errors[lo])).toFixed(3)
+    const v = errors[lo] + (k - lo) * (errors[Math.ceil(k)] - errors[lo])
+    return v < 0.001 ? '<0.001' : v.toFixed(3)
   }
   console.log(
     building.name,
@@ -97,4 +98,29 @@ console.log(
   feet(total - voids),
   'without openings and wall strips',
   feet(total - voids - wall),
+)
+
+// A001 states 10,146 ft². Compare the two offset rectangular bays,
+// including the unwalkable lift core and the inset at the entry.
+const academic = buildingById('academic-building')
+const room = (id) => academic.rooms.get(id).room
+const base = academic.rooms.get('entry').floor
+const sum = base.rooms.reduce((v, r) => v + area(r), 0)
+const lift = room('ag-files').w * (room('entry').z0 - room('ag-files').z1)
+const recess = (room('entry').w - room('vestibule').w) * (room('vestibule').z1 - room('entry').z1)
+const west = room('a1-ceramics-0')
+const end = room('ag-office-d')
+const joint = room('entry').x1
+const extent =
+  (joint - west.x0) * (room('vestibule').z1 - west.z0) + (end.x1 - joint) * (end.z1 - room('ag-north-a').z0)
+assert.ok(Math.abs(extent - sum - lift - recess) < 0.00001, 'Academic ground plate has a gap or overlap')
+console.log(
+  'Academic first floor',
+  feet(sum),
+  'sq ft, lift core',
+  feet(lift),
+  'recess',
+  feet(recess),
+  'full outline',
+  feet(extent),
 )
