@@ -1,3 +1,6 @@
+import { outdoorLens } from './lens.js'
+import { windowRooms } from './interior/window-rooms.js'
+import { indoorView, outsideEye, showBuilding } from './interior/view.js'
 import { destinationMarker } from './trail.js'
 import { onFootRay } from './orbit.js'
 import { setViewpoint } from './viewpoints.js'
@@ -37,7 +40,8 @@ export function createView(canvas, opts, prepare = null) {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(60, 1, 0.071, 3300)
+    camera = new T.PerspectiveCamera(60, 1, 0.071, 3300),
+    reflected = camera.clone()
   const sun = new T.DirectionalLight(),
     ambient = new T.HemisphereLight()
   scene.add(sun, sun.target, ambient)
@@ -179,6 +183,7 @@ export function createView(canvas, opts, prepare = null) {
   let lastX = Infinity,
     lastZ = Infinity
   const glow = evening(scene, low || context.getParameter(context.MAX_3D_TEXTURE_SIZE) < 480, actorLight)
+  let environment
   let currentLight = 'Day',
     clockMinute = -1
   let fogDensity = 0.00104,
@@ -186,6 +191,7 @@ export function createView(canvas, opts, prepare = null) {
   function lighting(now = new Date(), setting = opts.light) {
     profile = setting
     const env = daylight(setting, now)
+    environment = env
     tickClock(now, env.glow)
     currentLight = env.name
     const [up, down, direct, hemi, bounce, cloud, bulb, lit] = env.colors
@@ -220,7 +226,17 @@ export function createView(canvas, opts, prepare = null) {
     player.root.visible = false
     return prepare({ renderer, scene, sun, sky })
   }
-  let compare
+  const lens = outdoorLens(renderer, low)
+  const throughGlass = windowRooms(renderer, scene, art.glass, low)
+  let compare, interior, selectedShell
+  const envelopes = scene.children.filter((m) => m.userData.shell)
+  function switchShell(name) {
+    if (selectedShell === name) return
+    for (const mesh of envelopes) mesh.visible = showBuilding(mesh.userData.shell, name)
+    selectedShell = name
+    if (!name) interior?.release()
+    lastX = Infinity
+  }
   const designs = new Map()
   // Keep the preconstruction canopy in its own batches. A schematic
   // overlay temporarily opens just enough space to see the driveway.
@@ -248,7 +264,9 @@ export function createView(canvas, opts, prepare = null) {
       camera.aspect = (canvas.clientWidth || innerWidth) / (canvas.clientHeight || innerHeight)
     }
     const { p, mode, tour } = state
-    beads.visible = mode === 'play' || mode === 'aerial'
+    const indoors = mode === 'play' && state.indoor
+    if (!indoors) switchShell(null)
+    beads.visible = !indoors && (mode === 'play' || mode === 'aerial')
     marker.update(p, beads.visible, opts.reduced ? 0 : time * 2)
     const air = mode === 'aerial',
       playing = mode === 'play',
@@ -256,13 +274,13 @@ export function createView(canvas, opts, prepare = null) {
     const aspect = camera.aspect,
       small = aspect < 0.86
     const firstPerson = playing && opts.eye
-    player.root.visible = (playing && !firstPerson) || editing
+    player.root.visible = !!((playing && !firstPerson && !indoors) || editing)
     const { x, z } = p,
       y = ground(x, z)
     player.root.position.set(x, y + p.jump, z)
     player.root.rotation.y = editing ? state.rotation : p.face
     let pose = null
-    if (playing || editing) {
+    if ((playing && !indoors) || editing) {
       const c = Math.cos(p.face),
         s = Math.sin(p.face)
       const level = (u, v) => ground(x + c * u + s * v, z - s * u + c * v) - y
@@ -313,6 +331,11 @@ export function createView(canvas, opts, prepare = null) {
         compare(renderer, camera, 0)
         return
       }
+    } else if (indoors) {
+      lens?.release()
+      interior ??= indoorView(renderer, low, opts)
+      const inner = interior.camera(indoors, dt, time, camera.aspect, environment)
+      switchShell(outsideEye(camera, inner, indoors))
     } else if (playing) {
       const yaw = p.yaw,
         angle = p.pitch
@@ -365,7 +388,17 @@ export function createView(canvas, opts, prepare = null) {
       if (small) camera.rotateX(-0.108)
     }
     const focus = air && state.lens.focus
-    floor.focus(playing ? p : shot || editing ? camera.position : focus && focus.d < 36 ? focus : null)
+    floor.focus(
+      indoors
+        ? camera.position
+        : playing
+          ? p
+          : shot || editing
+            ? camera.position
+            : focus && focus.d < 36
+              ? focus
+              : null,
+    )
     scene.fog.density = fogDensity * (air ? 0.75 : 1)
     animateWalkers(state, opts, camera.position, dt, currentLight)
     sky.position.copy(camera.position)
@@ -373,8 +406,28 @@ export function createView(canvas, opts, prepare = null) {
     // Small aerial details need the same shadow resolution as a walk.
     // Follow the orbit across the hill. Quantized extents keep the map
     // cached during small pans, rotation and gradual changes of scale.
-    const sx = shot ? target.x : air ? focus.x : playing ? x : editing ? 12 : tours[tour][2][0],
-      sz = shot ? target.z : air ? focus.z : playing ? z : editing ? 0 : tours[tour][2][2]
+    const sx = indoors
+        ? camera.position.x
+        : shot
+          ? target.x
+          : air
+            ? focus.x
+            : playing
+              ? x
+              : editing
+                ? 12
+                : tours[tour][2][0],
+      sz = indoors
+        ? camera.position.z
+        : shot
+          ? target.z
+          : air
+            ? focus.z
+            : playing
+              ? z
+              : editing
+                ? 0
+                : tours[tour][2][2]
     const v = !air || focus.d < 56 ? 72 : focus.d < 124 ? 124 : focus.d < 292 ? 204 : 356
     if (sun.shadow.camera.right !== v) {
       Object.assign(sun.shadow.camera, { left: -v, right: v, top: v, bottom: -v, far: 2 * v + 55 })
@@ -391,13 +444,38 @@ export function createView(canvas, opts, prepare = null) {
     actorLight?.update(pose, skyMat.uniforms.dir.value, skyMat.uniforms.solar.value)
     const project = air && !state.compare && !state.measuring ? state.planPreview : null
     for (const mesh of existing) {
-      const visible = project?.code !== mesh.userData.existing
+      const visible =
+        project?.code !== mesh.userData.existing &&
+        (!indoors ||
+          (showBuilding(mesh.userData.shell, selectedShell) &&
+            indoors.building.id !== mesh.userData.existing))
       if (mesh.visible !== visible) {
         mesh.visible = visible
         renderer.shadowMap.needsUpdate = true
       }
     }
-    renderer.render(scene, camera)
+    if (!indoors || interior.visibleOutside()) {
+      throughGlass(camera, indoors && indoors.building.id)
+      if (indoors || !lens) renderer.render(scene, camera)
+      else lens.draw(camera, environment, scene)
+    }
+    if (indoors)
+      interior.draw((eye) => {
+        outsideEye(reflected, eye, indoors)
+        // Keep the asymmetric crop through the glass while extending the
+        // far plane to include the surrounding ridges.
+        reflected.near = eye.near
+        reflected.projectionMatrix.copy(eye.projectionMatrix)
+        const m = reflected.projectionMatrix.elements
+        m[10] = -(reflected.far + eye.near) / (reflected.far - eye.near)
+        m[14] = (-2 * reflected.far * eye.near) / (reflected.far - eye.near)
+        reflected.projectionMatrixInverse.copy(reflected.projectionMatrix).invert()
+        sky.position.copy(reflected.position)
+        stars.position.copy(reflected.position)
+        renderer.render(scene, reflected)
+        sky.position.copy(camera.position)
+        stars.position.copy(camera.position)
+      })
     if (project) {
       if (!designs.has(project)) designs.set(project, createDesign(project))
       const renderDesign = designs.get(project)
@@ -436,5 +514,22 @@ export function createView(canvas, opts, prepare = null) {
         : null
     return onFootRay(origin, ray.toArray(), avatar)
   }
-  return { render, route, lighting, resize, resetCamera, walkTarget, customize: player.customize }
+  return {
+    render,
+    route,
+    lighting,
+    resize,
+    resetCamera,
+    walkTarget,
+    customize(prefs) {
+      player.customize(prefs)
+      interior?.customize(prefs)
+    },
+    indoorTarget: (place, u, v) => interior?.pick(place, u, v),
+    forgetInterior: () => {
+      interior?.dispose()
+      interior = null
+      switchShell(null)
+    },
+  }
 }

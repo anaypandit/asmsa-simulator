@@ -55,6 +55,9 @@ test('Upper lot pins connect to the courtyard and all six aprons in both directi
 test('Location labels follow the street bends and preserve each arrival name', () => {
   for (const s of sites) assert.equal(areaAt(s.x, s.z), s.name)
   for (const [x, z, label] of [
+    [7.1, 0, 'Student Center'],
+    [6.2, -3.8, 'Student Center'],
+    [8.5, 4.9, 'Student Center'],
     [-198, -10, 'Upper parking lot'],
     [-154, 11.7, 'Upper parking lot'],
     [-36, -56, 'Alumni Lane'],

@@ -13,7 +13,7 @@ const feet = 3937 / 1200
 test('Roof plan registration uses the civil frame, floor height and inch-to-foot drawing scale', () => {
   assert.deepEqual(
     projects.filter((p) => p.preview).map((p) => p.code),
-    ['wellness', 'little-pine'],
+    ['wellness', 'woodshop', 'little-pine'],
   )
   assert.ok(!sites.includes(wellness))
   const approx = [
@@ -93,6 +93,70 @@ test('Default orbit keeps the proposed entrance and roof between the controls an
           x < w - (w <= 760 || h <= 500 ? 50 : 72) &&
           y > 60 &&
           y < h - (w <= 520 ? 182 : h <= 500 ? 108 : 159),
+        w + ' × ' + h + ' · ' + x + ', ' + y,
+      )
+    }
+  }
+})
+
+import { woodshopGeometry } from '../src/woodshop-design.js'
+import { shopDesign } from '../src/woodshop.js'
+import { local } from '../src/layout.js'
+import { buildingById } from '../src/interior/catalog.js'
+import { buildLevel } from '../src/interior/level.js'
+
+test('The Woodshop illustration, civil plan and indoor openings use one frame', () => {
+  const b = buildingById('woodshop')
+  const s = projects.find((p) => p.code === b.id)
+  const f = b.floors[0]
+  assert.equal(b.axis, shopDesign.axis)
+  assert.ok(Math.abs(f.base - datum - s.y) < 1e-5)
+  for (const [x, z] of s.outline) {
+    const [u, v] = local(b.axis, x, z)
+    assert.ok(Math.abs(Math.abs(u) - shopDesign.halfWidth) < 0.094)
+    assert.ok(Math.abs(Math.abs(v) - shopDesign.halfDepth) < 0.094)
+  }
+  const { model, nav } = buildLevel(f)
+  const doors = model.openings.filter((o) => o.external)
+  assert.equal(doors.length, 5)
+  for (const { id, x, w, h } of [...shopDesign.bays, ...shopDesign.doors]) {
+    const d = doors.find((o) => o.id === id)
+    assert.ok(Math.abs(d.x - x) < 0.001 && Math.abs(d.z + shopDesign.halfDepth) < 0.001)
+    assert.equal(d.w, w)
+    assert.equal(d.h, h)
+    assert.ok(nav.open(d.x, d.z + 0.57))
+  }
+  const win = model.windows.find((o) => o.room === 'planning')
+  assert.ok(Math.abs(win.x - shopDesign.window.x) < 0.001)
+  assert.equal(s.status, 'Opening unverified')
+})
+test('The full Woodshop façade fits the preview on small and large screens', () => {
+  const s = projects.find((p) => p.code === 'woodshop')
+  const { position: p, color } = woodshopGeometry(s.y).attributes
+  assert.ok(p.count > 3000 && p.count === color.count)
+  assert.ok(p.array.every(Number.isFinite) && color.array.every(Number.isFinite))
+  for (const [w, h] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1440, 900],
+    [568, 320],
+    [768, 1024],
+    [1024, 768],
+    [600, 720],
+  ]) {
+    const l = lens(framing(s, w / h, h), w / h)
+    for (let i = 0; i < p.count; i++) {
+      const point = new Vector3().fromBufferAttribute(p, i)
+      if (point.y < s.y + 0.51) continue
+      const t = project(l, point)
+      const x = t.x * w,
+        y = t.y * h
+      assert.ok(
+        x > 10 &&
+          x < w - (w <= 760 || h <= 500 ? 50 : 68) &&
+          y > 60 &&
+          y < h - (w <= 520 ? 192 : h <= 500 ? 101 : 159),
         w + ' × ' + h + ' · ' + x + ', ' + y,
       )
     }

@@ -1,3 +1,5 @@
+import { buildingById } from './interior/catalog.js'
+import { gardenStops } from './pollinators.js'
 import { lighting } from './options.js'
 import { projects } from './changes.js'
 import { viewpoints } from './viewpoints.js'
@@ -20,7 +22,12 @@ export const destinations = [
 ]
 const live = 'https://anaypandit.github.io/asmsa-simulator/'
 
+export function interiorLink(building, room) {
+  return live + '#inside/' + building.id + '/' + room.id
+}
+
 export function destinationLink(site) {
+  if (site.bed) return live + '#visit/pollinator-garden/' + site.bed
   const code = destinations[site.id]
   if (code) return live + '#visit/' + code
   return live + '#pin/' + site.x.toFixed(4) + '/' + site.z.toFixed(4)
@@ -102,6 +109,17 @@ export function readLink(hash) {
   if (hash.length > 128 || !hash.startsWith('#')) return null
   const [mode, a, b, rest] = hash.slice(1).split('/')
   if (rest !== undefined) return null
+  if (mode === 'inside') {
+    if (a === undefined) return { mode }
+    const building = buildingById(a)
+    const room = b ?? building?.entry
+    if (building?.rooms.has(room)) return { mode, building, room }
+    return null
+  }
+  if (['visit', 'map'].includes(mode) && a === 'pollinator-garden' && b !== undefined) {
+    const site = gardenStops.find((s) => s.bed === b)
+    return site ? { mode, site } : null
+  }
   if (mode === 'orbit') return readOrbit(a, b)
   if (mode === 'measure' && (a === scanRevision || a === extendedRevision) && b) {
     const pair = /^(0|[1-9]\d{0,5})-(0|[1-9]\d{0,5})(ft|m)$/.exec(b)

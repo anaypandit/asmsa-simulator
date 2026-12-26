@@ -1,0 +1,85 @@
+import { cabAxis, world } from '../layout.js'
+import { officeGlazing, pineGlazing } from '../office-entry.js'
+
+// The gallery and the entrance bay turn through 30 degrees. Reuse the
+// outside elevations in their native frames, clipping the glass at the
+// reveals of each room and around the two exterior thresholds.
+const near = (a, b) => Math.abs(a - b) < 0.031
+
+export function windows(level, datum) {
+  return (e, start, end) => {
+    const a = e.point(start),
+      b = e.point(end)
+    const p = world(cabAxis, ...a),
+      q = world(cabAxis, ...b)
+    const windows = []
+    const size = end - start
+    const add = (pos, span, base, top, n, dividers, frame = 'curtain') => {
+      const lo = Math.max(0.079, pos - span / 2),
+        hi = Math.min(size - 0.079, pos + span / 2)
+      if (hi - lo < 0.256) return
+      const baseY = Math.max(0.064, base - datum)
+      const headY = Math.min(e.room.height - 0.084, top - datum)
+      if (headY - baseY < 0.21) return
+      windows.push({
+        mid: (lo + hi) * 0.5,
+        width: hi - lo,
+        base: baseY,
+        head: headY,
+        columns: Math.max(1, Math.round((n * (hi - lo)) / span)),
+        style: frame,
+        rails: dividers.map((h) => h - datum),
+      })
+    }
+    const street = near(p[1], 45.79) && near(q[1], 45.79)
+    const court = near(p[1], 29.67) && near(q[1], 29.67)
+    const joint = near(p[1], 39.281) && near(q[1], 39.281)
+    if (court && level > 1) {
+      const low = level === 2 ? 205.7 : 209.98
+      add(2.986 - p[0], 5.059, low + 0.09, low + 2.895, 5, level === 2 ? [207.753] : [211.373, 212.246])
+    } else if (joint) {
+      const [lo, hi] = [null, [201.52, 205.297], [205.762, 209.64], [210.037, 213.19]][level]
+      add(p[0] - 9.422, 2.249, lo, hi, 3, [lo + (level === 3 ? 1.46 : 2.112), hi - 0.79])
+    } else if (street || near(p[0], q[0])) {
+      for (const { plane, from, to, columns, side } of officeGlazing) {
+        if (street ? side !== 'z+' : side === 'z+' || !near(p[0], plane)) continue
+        if (level === 1 && side === 'x-') continue
+        const center = (from + to) * 0.5
+        const point = street ? p[0] - center : side === 'x+' ? center - p[1] : p[1] - center
+        if (level === 1) add(point, to - from, 201.566, 205.126, columns, [204.177])
+        if (level === 2) add(point, to - from, 205.719, 208.864, columns, [207.649])
+        if (level === 3) add(point, to - from, 209.947, 212.918, columns, [211.312, 212.146])
+      }
+    } else if (level > 1) {
+      const upper = level === 3
+      const wide = (mid, width, n) => {
+        if (upper) add(mid, width, 209.978, 213.16, n, [211.336, 212.389])
+        else add(mid, width, 205.895, 209.255, n, [207.672, 208.823])
+      }
+      if (e.dx > 0.99 && near(e.z, -4.92)) {
+        if (upper) add(9.97 - a[0], 4.951, 210.026, 213.029, 5, [211.335, 212.344])
+        else add(9.97 - a[0], 4.951, 205.813, 209.18, 5, [207.671, 208.861])
+        const lo = upper ? 210.76 : 205.87
+        for (const x of [-9.164, -8.123, -2.241, 0.66, 3.334, 5.095])
+          add(x - a[0], x < -7 ? 0.896 : 1.09, lo, lo + 2.038, 1, [lo + 1.592], 'regular')
+      }
+      for (const { v, small, large } of pineGlazing) {
+        if (e.dx > -0.99 || !near(e.z, v)) continue
+        if (large) wide(a[0] - large[0], large[1], large[2])
+        for (const x of small) {
+          const lo = upper ? 211.09 : 206.811,
+            top = lo + (upper ? 1.961 : 1.811)
+          add(a[0] - x, 1.233, lo, top, 2, [top - 0.492], 'regular')
+        }
+      }
+      if (e.dz > 0.99 && near(e.x, -3.356)) wide(7.685 - a[1], 1.289, 2)
+      if (e.dz > 0.99 && near(e.x, 12.46)) {
+        if (upper) add(-3.492 - a[1], 2.317, 210.039, 212.736, 2, [211.428, 212.313])
+        else add(-3.492 - a[1], 2.317, 205.71, 209.211, 2, [207.838, 208.654])
+        if (upper) add(2.979 - a[1], 0.949, 210.04, 212.128, 1, [210.989], 'black')
+        else add(2.908 - a[1], 1.774, 205.734, 208.659, 2, [207.873])
+      }
+    }
+    return windows
+  }
+}

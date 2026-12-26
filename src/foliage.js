@@ -246,7 +246,9 @@ export function foliage(art, low) {
       ? 'little-pine'
       : buildingClearing(x, z)
         ? 'wellness'
-        : Math.floor(x / 88) + Math.floor(z / 66) * 16
+        : x >= -201 && x <= -163 && z >= 17 && z <= 36
+          ? 'woodshop'
+          : Math.floor(x / 88) + Math.floor(z / 66) * 16
     if (!rows.has(region)) rows.set(region, [])
     rows.get(region).push(i)
   }

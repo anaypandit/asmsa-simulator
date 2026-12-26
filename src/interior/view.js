@@ -1,0 +1,239 @@
+import { visitors } from './visitors.js'
+import { optics } from './optics.js'
+import * as T from 'three'
+import { world } from '../layout.js'
+import { datum } from '../elevation.js'
+import { cameraRay } from '../camera.js'
+import { avatar } from '../avatar.js'
+import { paint } from '../paint.js'
+import { assembly, roomEnvironment } from './scene.js'
+import { roomAt, clamp } from './model.js'
+
+export function hiddenShell(id, p) {
+  if (id === 'student-center') {
+    if (p.x < -23.58 && Math.abs(p.z) > 11.7) return p.z < 0 ? 'north-wing' : 'south-wing'
+    return 'student-center'
+  }
+  return id.startsWith('shop-') ? 'shops' : id
+}
+// The outside view and interior share a perspective matrix. Render the
+// surroundings from that eye point without the enclosing exterior, then
+// clear only depth before rendering the room's surfaces and real openings.
+export function outsideEye(cam, inner, place) {
+  const { building, floor } = place
+  const { axis } = building
+  const [x, z] = world(axis, inner.position.x, inner.position.z)
+  cam.position.set(x, inner.position.y + floor.base - datum, z)
+  cam.rotation.set(inner.rotation.x, inner.rotation.y + axis.a, inner.rotation.z, 'YXZ')
+  cam.fov = inner.fov
+  cam.aspect = inner.aspect
+  cam.updateProjectionMatrix()
+  return hiddenShell(building.id, inner.position)
+}
+export function showBuilding(shell, selected) {
+  return shell !== selected && !(selected === 'student-center' && ['student-tower', 'cafe'].includes(shell))
+}
+export function indoorView(renderer, compact, prefs) {
+  const eye = new T.PerspectiveCamera(66, 1, 0.038, 184)
+  const actor = avatar()
+  const people = visitors(compact)
+  const contact = new T.Mesh(
+    new T.PlaneGeometry(1.46, 1.18),
+    new T.MeshBasicMaterial({
+      depthWrite: false,
+      transparent: true,
+      map: paint(64, 64, (g) => {
+        const fill = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+        fill.addColorStop(0, '#181415ab')
+        fill.addColorStop(0.61, '#1513133b')
+        fill.addColorStop(1, '#19161500')
+        g.fillStyle = fill
+        g.fillRect(0, 0, 64, 64)
+      }),
+    }),
+  )
+  contact.rotation.x = -Math.PI / 2
+  const target = new T.Vector3(),
+    dir = new T.Vector3()
+  const env = roomEnvironment(renderer)
+  let pass
+  const route = new T.InstancedMesh(
+    new T.CylinderGeometry(0.067, 0.067, 0.009, 12),
+    new T.MeshBasicMaterial({ color: '#ffc14b' }),
+    450,
+  )
+  route.frustumCulled = false
+  let exterior = true
+  let stage,
+    current,
+    previousRoute,
+    zoom = 3,
+    smooth = 0,
+    markerX = 0,
+    markerZ = 0
+  function dropLevel() {
+    if (!stage) return
+    stage.dispose()
+    current = stage = null
+    previousRoute = null
+  }
+  // Crossing a landing can reuse the same color, depth and lighting
+  // targets. Release those buffers on leaving the building.
+  function release() {
+    dropLevel()
+    pass?.dispose()
+    pass = null
+  }
+  function dispose() {
+    release()
+    env.dispose()
+    people.dispose()
+    actor.root.skeleton.dispose()
+    actor.root.geometry.dispose()
+    actor.root.material.dispose()
+    contact.material.map.dispose()
+    for (const mesh of [contact, route]) {
+      mesh.geometry.dispose()
+      mesh.material.dispose()
+    }
+    route.dispose()
+  }
+  function camera(place, dt, time, aspect, environment) {
+    const { model, nav, p, eyeMode, trail } = place
+    const changedRoom = model !== current
+    if (changedRoom) {
+      dropLevel()
+      current = model
+      pass ??= optics(renderer, compact)
+      stage = assembly(model, compact, env, pass.outdoor, nav)
+      stage.scene.add(actor.root, contact, route)
+      actor.customize(prefs)
+      zoom = place.zoom
+      smooth = nav.upright(p.x, p.z)
+    }
+    const y = nav.upright(p.x, p.z)
+    smooth +=
+      prefs.reduced || Math.abs(y - smooth) > 0.32 ? y - smooth : (y - smooth) * (1 - Math.exp(-dt * 17))
+    const rot = p.pitch
+    eye.aspect = aspect
+    eye.fov = eyeMode
+      ? T.MathUtils.radToDeg(
+          2 * Math.atan(Math.tan(T.MathUtils.degToRad(aspect < 0.86 ? 39 : 33)) / place.lensZoom),
+        )
+      : aspect < 0.86
+        ? 78
+        : 68
+    eye.updateProjectionMatrix()
+    actor.root.visible = !eyeMode
+    contact.visible = !eyeMode
+    if (eyeMode) {
+      eye.position.set(p.x, smooth + 1.608 + p.jump, p.z)
+      eye.rotation.set(-rot + 0.095, p.yaw + Math.PI, 0, 'YXZ')
+    } else {
+      target.set(p.x, smooth + 1.35 + p.jump * 0.7, p.z)
+      cameraRay(p.yaw, clamp(rot, -0.235, 0.87), dir)
+      const length = nav.cameraLength(target, dir, place.zoom)
+      zoom = Math.min(length, zoom + dt * 7.35)
+      const amount = T.MathUtils.smoothstep(zoom, 0.87, 1.81)
+      // Fade over time so a wall holding the camera at a fixed distance
+      // cannot leave a stippled silhouette in the middle of the room.
+      const fade = actor.coverage
+      const shift = changedRoom || prefs.reduced || zoom < 1.64 ? 1 : dt * 8.9
+      fade.value = zoom < 1.86 ? Math.max(0, fade.value - shift) : Math.min(1, fade.value + shift)
+      actor.root.visible = actor.coverage.value > 0.01
+      contact.visible = actor.root.visible
+      eye.position.copy(target).addScaledVector(dir, zoom * amount)
+      eye.position.y += (0.26 + 0.3 * p.jump) * (1 - amount)
+      eye.rotation.set(-rot + 0.109, p.yaw + Math.PI, 0, 'YXZ')
+    }
+    // Rebuild the trail only after turning a corner. Drop markers that
+    // have passed the walker along the current segment.
+    if (!trail?.length) {
+      route.count = 0
+      previousRoute = null
+    } else if (previousRoute !== trail[0] || Math.hypot(markerX - p.x, markerZ - p.z) > 0.4) {
+      previousRoute = trail[0]
+      markerX = p.x
+      markerZ = p.z
+      let from = p,
+        offset = 0.31
+      route.count = 0
+      const m = new T.Matrix4()
+      for (const to of trail) {
+        const dx = to.x - from.x,
+          dz = to.z - from.z,
+          d = Math.hypot(dx, dz)
+        while (offset < d && route.count < 450) {
+          const x = from.x + (dx * offset) / d,
+            z = from.z + (dz * offset) / d
+          route.setMatrixAt(route.count++, m.makeTranslation(x, nav.upright(x, z) + 0.035, z))
+          offset += 0.59
+        }
+        from = to
+        offset -= d
+      }
+      route.instanceMatrix.needsUpdate = true
+    }
+    stage.relight(renderer, place.building.axis, environment, p)
+    stage.doors.update(p, eye, dt, prefs.reduced)
+    people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced)
+    exterior = stage.update(eye, stage.reflectors)
+    if (!eyeMode || stage.reflectors?.visible()) {
+      contact.position.set(p.x, y + 0.027, p.z)
+      contact.material.opacity = Math.max(0.2, 1 - p.jump)
+      actor.root.position.set(p.x, y + p.jump, p.z)
+      actor.root.rotation.y = eyeMode ? p.yaw : p.face
+      const c = Math.cos(actor.root.rotation.y),
+        s = Math.sin(actor.root.rotation.y)
+      actor.animate(
+        time,
+        p.gait,
+        p.jump,
+        prefs.reduced,
+        (u, v) => nav.upright(p.x + c * u + s * v, p.z - s * u + c * v) - y,
+      )
+    }
+    pass.begin(environment)
+    return eye
+  }
+  function draw(backdrop) {
+    if (stage.reflectors?.visible()) {
+      const visible = actor.root.visible,
+        fade = actor.coverage.value
+      try {
+        actor.root.visible = contact.visible = true
+        actor.coverage.value = 1
+        stage.reflectors.draw(renderer, eye, backdrop)
+      } finally {
+        actor.root.visible = contact.visible = visible
+        actor.coverage.value = fade
+      }
+    }
+    if (stage.sun.shadow.needsUpdate) renderer.shadowMap.needsUpdate = true
+    pass.resolve(stage.scene, eye)
+  }
+  function pick(place, u, v) {
+    const pos = eye.position
+    const ray = new T.Vector3(u * 2 - 1, 1 - v * 2, 0.5).unproject(eye).sub(pos).normalize()
+    if (ray.y >= -0.014) return
+    const { nav, model } = place
+    for (let t = 0.086; t <= 53; t += 0.054) {
+      const x = pos.x + ray.x * t,
+        z = pos.z + ray.z * t
+      if (pos.y + t * ray.y <= nav.upright(x, z)) {
+        if (roomAt(model.floor, x, z)) return { x, z }
+        return
+      }
+      if (!roomAt(model.floor, x, z)) return
+    }
+  }
+  return {
+    camera,
+    draw,
+    release,
+    dispose,
+    pick,
+    customize: actor.customize,
+    visibleOutside: () => exterior,
+  }
+}

@@ -1,3 +1,4 @@
+import { buildingAt, buildingById } from './interior/catalog.js'
 import { nextLight } from './daylight.js'
 import { icon } from './icons.js'
 import { orbitLink } from './links.js'
@@ -25,7 +26,18 @@ const poise = (el, x, y) => {
   el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)'
 }
 
-export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice, location, select }) {
+export function createAerial({
+  state,
+  prefs,
+  keys,
+  mode,
+  openMap,
+  arrive,
+  notice,
+  location,
+  select,
+  openInterior,
+}) {
   const ruler = createRuler(state, notice, () => {
     fit = 'span'
     goal = ruler.fit()
@@ -212,6 +224,14 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
   extra.id = 'airPoint'
   extra.hidden = true
   markers.append(extra)
+  function interiorTarget() {
+    if (!site || state.compare || state.measuring) return null
+    return site.project ? buildingById(site.interior) : buildingAt(site.id)
+  }
+  function openSelected() {
+    const b = interiorTarget()
+    if (b) openInterior(b)
+  }
   function update() {
     const measuring = !!state.measuring
     const comparing = !!state.compare && !measuring
@@ -239,6 +259,16 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
             : 'Outline'
       layers.setAttribute('aria-label', site.name + ' layers')
       versions.forEach((b, i) => b.setAttribute('aria-pressed', i === (!show ? 2 : model ? 0 : 1)))
+    }
+    const interior = interiorTarget()
+    const enter = $('airInside')
+    enter.hidden = !interior
+    if (interior) {
+      const mode = interior.group
+      const label = mode === 'project' ? 'Preview' : mode === 'history' ? 'View past' : 'Enter'
+      enter.querySelector('span').textContent = label
+      enter.title = label + ' · ' + interior.name + ' (E)'
+      enter.setAttribute('aria-label', enter.title)
     }
     const placed = site?.id === -1
     extra.hidden = !placed
@@ -288,7 +318,9 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       if (site.plan) {
         const link = $('airPlan').querySelector('a')
         link.href = model ? site.preview : site.plan
-        link.textContent = (model ? site.previewLabel : (site.planLabel ?? 'Site plan')) + ' (PDF)'
+        link.textContent =
+          (model ? site.previewLabel : (site.planLabel ?? 'Site plan')) +
+          (model && site.image ? '' : ' (PDF)')
       }
       const link = story.querySelector('a')
       link.textContent = site.credit
@@ -434,6 +466,10 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
       else leave()
       return
     }
+    if (k === 'KeyE' && !e.repeat) {
+      openSelected()
+      return
+    }
     if (k === 'KeyR' && !e.repeat) measure(!state.measuring)
     if (k === 'Backspace' && state.measuring) {
       e.preventDefault()
@@ -559,6 +595,7 @@ export function createAerial({ state, prefs, keys, mode, openMap, arrive, notice
   }
   $('leaveAir').onclick = leave
   $('airMap').onclick = openMap
+  $('airInside').onclick = openSelected
   $('land').onclick = land
   $('closer').onclick = () => zoom(0.76)
   $('wider').onclick = () => zoom(1 / 0.76)

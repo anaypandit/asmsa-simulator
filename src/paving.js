@@ -1,6 +1,4 @@
 import { pineLine, pinePavement, pineRow, pineApron, pineStripes } from './pine-street.js'
-import { cabAxis as administrationAxis } from './layout.js'
-import { stairApron } from './grounds.js'
 import { bedEdge } from './office-stair.js'
 import { forestFloor } from './brush.js'
 import { shopAprons, shopHardstand } from './shops.js'
@@ -45,7 +43,6 @@ import {
   trees,
   cars,
   curbCars,
-  tables,
   paths,
   roads,
   widths,
@@ -57,7 +54,8 @@ import { clearingPaving, clearingTints } from './meadow.js'
 import { halfWidth, halfDepth, hillLeft, hillTop } from './elevation.js'
 import { bluffs } from './bluff.js'
 import { exposedRock } from './outcrop.js'
-import { laneCuts, seligPaving } from './alumni.js'
+import { displayBeds, checkerPath } from './garden-beds.js'
+import { laneCuts, seligPaving, lipOffset } from './alumni.js'
 import {
   laneWalk,
   cedarCuts,
@@ -69,10 +67,15 @@ import {
 } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
 import { plazaPoint, terrainBed, surface } from './landings.js'
-import { cicAxis, world } from './layout.js'
+import { cicAxis, world, cabAxis as administrationAxis } from './layout.js'
 import { landscape, ridges } from './relief.js'
 import {
   drives,
+  curbReturns,
+  entrancePads,
+  stairApron,
+  tablePads,
+  officeStones,
   roadWidth,
   cedarLines,
   lowerPavement,
@@ -88,12 +91,14 @@ import {
   lawnPanels,
   mulchBeds,
   hardscape,
+  seligFork,
   parkingRows,
   rings,
   plazaCentre,
 } from './grounds.js'
 import { paint, stroke, circle, plot, blur } from './paint.js'
 import { slabJoints } from './joints.js'
+import { pavementFinish } from './pavement-finish.js'
 import { span, fadeStart, fadeEnd, windowOrigin, windowSize } from './ground-window.js'
 
 function area(g, line, color) {
@@ -103,9 +108,47 @@ function area(g, line, color) {
   g.fillStyle = color
   g.fill()
 }
+
+// Blend the contact shadow out from all four walls, continuing with
+// the same falloff around the corners. Stacked rectangles left visible
+// dark bands across the entrance walks, especially on cloudy days.
+const shadows = [
+  [0, '9d'],
+  [0.066, '80'],
+  [0.224, '58'],
+  [0.52, '2c'],
+  [0.8, '0d'],
+  [1, '00'],
+]
+function contact(g, x, z, angle, w, d, reach, color) {
+  function shade(gradient) {
+    for (const [fraction, opacity] of shadows) gradient.addColorStop(fraction, color + opacity)
+    g.fillStyle = gradient
+  }
+  g.save()
+  g.translate(x, z)
+  g.rotate(-angle)
+  g.fillStyle = color + '9d'
+  g.fillRect(-w / 2, -d / 2, w, d)
+  for (let i = 0; i < 4; i++) {
+    const u = (i % 2 ? d : w) / 2
+    const v = (i % 2 ? w : d) / 2
+    shade(g.createLinearGradient(0, v, 0, v + reach))
+    g.fillRect(-u, v, 2 * u, reach)
+    shade(g.createRadialGradient(u, v, 0, u, v, reach))
+    g.fillRect(u, v, reach, reach)
+    g.rotate(Math.PI / 2)
+  }
+  g.restore()
+}
 const visible = paths.filter((l) => l.width > 0)
 const cedarJoints = slabJoints([Object.assign(cedarSidewalk.slice(), { width: 1.441 })])
-const slabs = slabJoints(paths)
+// The split by Selig follows visible angled cuts instead of a grid.
+const slabs = slabJoints(paths).filter((s) => {
+  if (s.id === 4 && s.x >= 16.3 && s.x <= 25) return false
+  if (s.id === 1 && s.x > 21.1 && s.x < 23.5 && s.z < -15) return false
+  return true
+})
 const walkwayJoints = slabs.filter((s) => s.id !== 0)
 const ringJoints = slabs.filter((s) => s.id === 0)
 function joints(g, joints, near) {
@@ -114,12 +157,91 @@ function joints(g, joints, near) {
     g.save()
     g.translate(x, z)
     g.rotate(-angle)
-    g.fillStyle = '#493c31a1'
+    g.fillStyle = '#493c3151'
     g.fillRect(-0.012, -width / 2 + 0.016, 0.023, width - 0.032)
-    g.fillStyle = '#fffbe889'
+    g.fillStyle = '#fffbe845'
     g.fillRect(0.012, -width / 2 + 0.016, 0.014, width - 0.032)
     g.restore()
   }
+}
+
+// A lighter triangular pour meets two older walks near Selig Hall.
+// Estimated from the school's 2025 Student Center photograph using
+// the courtyard camera. Clip both the tone and cuts to the apron.
+function seligJunction(g) {
+  g.save()
+  const worn = g.createLinearGradient(15, -9, 24.32, -16.32)
+  worn.addColorStop(0, '#63483200')
+  worn.addColorStop(0.34, '#6348323d')
+  worn.addColorStop(0.7, '#63483234')
+  worn.addColorStop(0.94, '#63483200')
+  area(g, seligFork, worn)
+  g.clip()
+  const left = [
+    [19.13, -13.2],
+    [20.9, -13.65],
+    [22.84, -13.98],
+    [24.39, -14.18],
+    [26.1, -14.24],
+  ]
+  const right = [
+    [19.13, -13.2],
+    [20.15, -14.51],
+    [20.81, -15.38],
+    [21.4, -16.39],
+    [22.27, -18.1],
+  ]
+  const fresh = g.createLinearGradient(15, -9, 24.32, -16.32)
+  fresh.addColorStop(0.64, '#d4cfc5')
+  fresh.addColorStop(0.96, '#d4cfc500')
+  area(g, [...right, [24.32, -16.32], ...left.slice().reverse()], fresh)
+  stroke(g, left, '#63544aaa', 0.016)
+  stroke(g, right, '#3d3021be', 0.023)
+  stroke(g, [right.at(-1), [24.32, -16.32], left.at(-1)], '#58433786', 0.016)
+  for (const line of [
+    [
+      [17.62, -13.48],
+      [20.24, -11.29],
+    ],
+    [
+      [18.46, -14.63],
+      [20.15, -14.51],
+    ],
+    [
+      [19.19, -15.78],
+      [21.02, -15.74],
+    ],
+    [
+      [19.94, -16.9],
+      [21.68, -16.96],
+    ],
+    [
+      [20.39, -18.1],
+      [22.27, -18.1],
+    ],
+    [
+      [21.46, -13.75],
+      [21.99, -11.72],
+    ],
+    [
+      [22.84, -13.98],
+      [23.38, -12.01],
+    ],
+    [
+      [24.39, -14.18],
+      [24.68, -12.08],
+    ],
+    [
+      [20.9, -13.65],
+      [22.68, -17.744],
+    ],
+    [
+      [22.84, -13.98],
+      [21.4, -16.39],
+    ],
+  ])
+    stroke(g, line, '#584337ab', 0.017)
+  g.restore()
 }
 
 // Stroke consecutive portions at the widths shared with the route grid.
@@ -481,6 +603,7 @@ export function paving(g, diagram = false, near = () => true) {
   stroke(g, cedarSidewalk, stone, 1.441)
   if (!diagram) joints(g, cedarJoints, near)
   for (const path of seligPaving) area(g, path, concrete)
+  area(g, checkerPath, concrete)
   for (const deck of laneWalk) area(g, deck, concrete)
   for (const entry of cedarEntries) area(g, entry, diagram ? '#cdd1c2' : '#979287')
   area(g, courtTurn, asphalt)
@@ -488,55 +611,23 @@ export function paving(g, diagram = false, near = () => true) {
   for (const line of courtAprons) area(g, line, concrete)
   // Paint path margins under all connecting aprons, never across them.
   if (!diagram) for (const l of visible) stroke(g, l, '#51422f4a', l.width + 0.108)
-  for (const [j, line] of hardscape.entries()) {
+  for (const { line, cuts, origin, angle } of hardscape) {
     area(g, line, concrete)
-    if (!diagram && j !== 8) {
+    if (!diagram && cuts) {
       g.save()
       g.clip()
-      g.translate(...line[0])
-      g.rotate(j >= 6 ? -0.1165 : j === 5 ? -0.524 : 0)
+      g.translate(...origin)
+      g.rotate(-angle)
       for (let k = -12; k <= 12; k++) {
-        plot(g, k * 3.06, 0, 0, 0.045, 90, '#56483164')
-        plot(g, 0, k * 3.06, 0, 90, 0.045, '#56483164')
+        plot(g, k * 3.06, 0, 0, 0.017, 90, '#56483184')
+        plot(g, 0, k * 3.06, 0, 90, 0.017, '#56483184')
       }
       g.restore()
     }
   }
   // Square up the entrance aprons. Separate strokes at these places
   // left narrow grass wedges between adjoining slabs.
-  for (const slab of [
-    [
-      [-85.16, -19.84],
-      [-80.53, -20.2],
-      [-80.54, -22.56],
-      [-84.67, -22.27],
-    ],
-    [
-      [-85.74, 19.94],
-      [-80.52, 19.96],
-      [-80.59, 22.57],
-      [-83.12, 22.33],
-      [-85.78, 21.53],
-    ],
-    [
-      [26.62, -12.9],
-      [29.42, -12.9],
-      [30.51, -7.27],
-      [35.4, -7.68],
-      [35.4, -6.24],
-      [28.73, -6.08],
-    ],
-    [
-      [111.43, 66.84],
-      [115.61, 66.82],
-      [118.67, 67.9],
-      [121.84, 70.23],
-      [120.16, 71.62],
-      [116.64, 68.89],
-      [111.23, 68.34],
-    ],
-  ])
-    area(g, slab, concrete)
+  for (const slab of entrancePads) area(g, slab, concrete)
   area(g, stairApron, concrete)
   for (const line of [...medianIslands, ...entryBeds]) {
     area(g, line, diagram ? '#ede6d5' : entryBeds.includes(line) ? '#d7ceba' : '#bcb6af')
@@ -565,8 +656,9 @@ export function paving(g, diagram = false, near = () => true) {
       g.restore()
     }
   }
-  for (const [x, z, a] of tables) if (x > 0) plot(g, x, z, a, 2.39, 2.327, concrete)
+  for (const pad of tablePads) area(g, pad, concrete)
   for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
+  for (const line of displayBeds) area(g, line, diagram ? '#94ad71' : '#574032')
   area(
     g,
     [
@@ -603,24 +695,12 @@ export function paving(g, diagram = false, near = () => true) {
     }
     g.restore()
   }
-  for (const [j, panel] of lawnPanels.entries()) {
-    // The inner turf island has a rounded edge. Leave the wall-side
-    // corners on the other panel square.
-    if (j) {
-      area(g, panel, diagram ? '#b5d395' : '#91a855')
-      continue
-    }
-    const mid = ([a, b], [x, z]) => [(a + x) * 0.5, (b + z) * 0.5]
-    g.beginPath()
-    g.moveTo(...mid(panel[0], panel.at(-1)))
-    for (const [k, p] of panel.entries()) g.quadraticCurveTo(...p, ...mid(p, panel[(k + 1) % panel.length]))
-    g.fillStyle = diagram ? '#b5d395' : '#91a855'
-    g.fill()
-  }
+  for (const panel of lawnPanels) area(g, panel, diagram ? '#b5d395' : '#91a855')
   // Join the sidewalk to the curb continuously. Two offset strokes
   // used to leave a thin triangular island in the paving.
   area(g, [...paths[47].slice(0, 3), ...avenueCurb.slice(0, 11).reverse()], stone)
   for (const l of visible) stroke(g, l, stone, l.width + (diagram ? 0.19 : 0))
+  if (!diagram && near(21, -14, 9)) seligJunction(g)
   if (!diagram) joints(g, walkwayJoints, near)
   // Reconnect side streets over the curb stripes.
   for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
@@ -683,28 +763,7 @@ export function paving(g, diagram = false, near = () => true) {
   area(g, bedEdge, diagram ? '#b1ae9d' : '#68615c')
   area(g, gutter, asphalt)
   // Fill the short concrete returns outside the painted crossings.
-  area(
-    g,
-    [
-      [138.661, 14.82],
-      [140.758, 14.063],
-      [141.336, 14.219],
-      [141.709, 16.141],
-      [139.512, 16.856],
-    ],
-    stone,
-  )
-  area(
-    g,
-    [
-      [136.15, 3.703],
-      [135.998, 2.082],
-      [138.43, 1.973],
-      [138.733, 3.551],
-      [137.273, 4.244],
-    ],
-    stone,
-  )
+  for (const turn of curbReturns) area(g, turn, stone)
   area(g, lotApron, stone)
   area(g, officeApron, concrete)
   area(g, servicePave, asphalt)
@@ -924,6 +983,7 @@ export function paving(g, diagram = false, near = () => true) {
       )
     }
     joints(g, ringJoints, near)
+    for (const { x, z, w } of officeStones) if (near(x, z, w)) blur(g, x, z, w * 0.72, '#281e17e0')
     for (const [x, z, h, r, crown] of trees) {
       const cx = crown?.cx ?? x,
         cz = crown?.cz ?? z
@@ -936,11 +996,11 @@ export function paving(g, diagram = false, near = () => true) {
     }
     for (const { x, z, w, d, a } of buildings) {
       if (!near(x, z, Math.hypot(w + 5, d + 5) / 2)) continue
-      for (let n = 20; n > 0; n--) plot(g, x, z, a, w + 0.012 * n * n, d + 0.012 * n * n, '#1f211d0c')
+      contact(g, x, z, a, w, d, 2.4, '#1f211d')
     }
     for (const { x, z, w, d, a } of [...cars, ...curbCars]) {
       if (!near(x, z, Math.hypot(w + 1, d + 1) / 2)) continue
-      for (let n = 9; n > 0; n--) plot(g, x, z, a, w + n * 0.11, d + n * 0.11, '#11111718')
+      contact(g, x, z, a, w, d, 0.49, '#111117')
     }
   }
 }
@@ -1048,6 +1108,7 @@ export function terrain(scene, low) {
   })
   noise.colorSpace = T.NoColorSpace
   noise.wrapS = noise.wrapT = T.RepeatWrapping
+  const finish = pavementFinish(low, [...slabs, ...cedarJoints])
   function groundMaterial(map, bounds) {
     const mat = new T.MeshLambertMaterial({ map })
     mat.onBeforeCompile = (s) => {
@@ -1072,13 +1133,14 @@ export function terrain(scene, low) {
         vec3 speck = texture2D(grit,metre*.226).rgb;
         vec3 dirt = texture2D(grit,metre*.037).rgb;
         float lawn = smoothstep(.02,.084,diffuseColor.g - diffuseColor.r);
-        float tone = 1. + (speck.r-.875)*1.18 + (dirt.r-.875)*.5;
-        tone += (speck.b-.5)*.5;
+        float tone = 1. + (speck.r-.875)*.68 + (dirt.r-.875)*.31;
+        tone += (speck.b-.5)*.31;
         float clearing=1.-smoothstep(-261.,-246.,site.x);
         tone += clearing*((speck.r-.875)*.83+(dirt.g-.5)*.176);
-        tone += lawn*((dirt.g-.5)*.27+(speck.g-.5)*.54);
+        tone += lawn*((dirt.g-.5)*.17+(speck.g-.5)*.28);
         diffuseColor.rgb *= tone;`,
         )
+      finish(s)
     }
     return mat
   }
@@ -1109,8 +1171,7 @@ function plantingBank(scene, mat) {
   for (const cut of [terraceWall, academicWell, ...cedarCuts, ...laneCuts]) {
     function lip(p, back) {
       const offset = back ? 1.334 : 0.328
-      const x = p.x + p.nx * offset,
-        z = p.z + p.nz * offset
+      const [x, z] = lipOffset(p, offset)
       const y = back ? Math.min(p.high + 0.292, surface(x, z)) - 0.069 : p.high + cut.coping - 0.023
       return [x, y, z]
     }
@@ -1137,6 +1198,7 @@ function plantingBank(scene, mat) {
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(attrs, 3))
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  geometry.setAttribute('seam', new T.BufferAttribute(new Float32Array(uv.length), 2))
   geometry.computeVertexNormals()
   const mesh = new T.Mesh(geometry, mat)
   mesh.receiveShadow = true

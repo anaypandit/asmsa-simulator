@@ -1,6 +1,7 @@
 import { drawCourtStair } from './path-stairs.js'
+import { treadFinish } from './pavement-finish.js'
 import { metalStairs } from './stair-metal.js'
-import { officeWalk } from './landings.js'
+import { officeWalk, officeHandrails } from './landings.js'
 import { localTime } from './sun.js'
 import * as T from 'three'
 import { TAU } from './campus.js'
@@ -222,7 +223,7 @@ export function administration(art) {
     for (let j = 0; j < 10; j++)
       screen.panel(t, 0.659, 205.919 + j * 0.064, 205.951 + j * 0.064, 0.049, '#8d8474')
   })
-  flush()
+  flush(null, 'administration')
 
   // Corner return perpendicular to Pine Street with the two glass entries.
   officeEntry(art)
@@ -235,18 +236,18 @@ export function administration(art) {
   // slab follows the profile used for walking. Its plate is left blank
   // where the Pine Street photograph does not resolve the inscription.
   for (const [x1, x2, z1, z2, y] of officeWalk) {
-    G.box(x1, x2, z1, z2, 200.344, 206 + y - 0.042, '#b6a891')
-    G.box(x1, x2 + 0.009, z1, z2 + 0.014, 206 + y - 0.042, 206 + y, '#d9cdb5')
+    G.box(x1, x2, z1, z2, 200.344, 206 + y - 0.042, '#b6a891', treadFinish)
+    G.box(x1, x2 + 0.009, z1, z2 + 0.014, 206 + y - 0.042, 206 + y, '#c6bfb3', treadFinish)
   }
   G.part(7.147, 50.084, 200.945, 4.258, 2.322, 1.282, '#cec2a8', simple, -0.054)
   G.part(7.147, 50.084, 201.589, 4.298, 2.368, 0.091, '#dacdb4', simple, -0.054)
-  for (const x of [-2.479, 4.916]) {
-    for (const h of [0.17, 0.53, 0.976])
-      G.bar([x, 48.58, 201.496 + h], [x, 50.06, 200.858 + h], 0.054, reveal, 'cyl')
+  for (const [[x, z, y], [u, v, end]] of officeHandrails) {
+    for (const h of [0.17, 0.53, 0.976]) G.bar([x, z, y + h], [u, v, end + h], 0.054, reveal, 'cyl')
     for (const t of [0, 0.5, 1]) {
-      const at = 48.58 + 1.48 * t,
-        y = 201.496 - 0.638 * t
-      G.bar([x, at, y - 0.14], [x, at, y + 0.992], 0.056, reveal, 'cyl')
+      const a = x + (u - x) * t,
+        b = z + (v - z) * t,
+        base = y + (end - y) * t
+      G.bar([a, b, base - 0.14], [a, b, base + 0.992], 0.056, reveal, 'cyl')
     }
   }
 
@@ -282,7 +283,7 @@ export function administration(art) {
       cl.panel(t, 1.171, 216.92, 217.203, 0.082, '#d9caa8')
     }
   }
-  flush()
+  flush(null, 'administration')
   metalStairs(art, F)
   flush()
   return clockHands(clock)

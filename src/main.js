@@ -1,8 +1,13 @@
+import { exitLocation } from './interior/portals.js'
+import { interiors } from './interior/directory.js'
+import { stepInside, stopInside } from './interior/visit.js'
+import { drawPlan } from './interior/map.js'
 import { sceneTaps, walkSpot, roomForPin } from './taps.js'
 import { preferences, travelSpeed } from './options.js'
 import { setupSettings } from './settings.js'
 import { mouseLook } from './mouse.js'
 import { shortName, targetAt } from './overhead.js'
+import { gardenStops } from './pollinators.js'
 import { areaAt, pinView } from './places.js'
 import { scanSource } from './scan.js'
 import { returnAt, spanBetween, reading } from './ranging.js'
@@ -54,7 +59,26 @@ let tapHint,
   explainedTap = false
 let sprinting = false,
   ctx
-const dialogs = [$('map'), $('preferences')]
+const dialogs = [$('map'), $('preferences'), $('interiors')]
+const inside = interiors({
+  $,
+  state,
+  prefs,
+  notice,
+  mode,
+  dialog,
+  clearPath,
+  arrive,
+  openMap,
+  getView: () => view,
+  locate: (b) => {
+    if (b.site != null) selected = sites[b.site]
+  },
+  refreshScene: refresh,
+  placeOutside: setOutdoorPosition,
+  walkOutside,
+})
+const eyeMode = () => state.indoor?.eyeMode ?? prefs.eye
 const paused = () => dialogs.some((d) => d.open)
 document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
 function notice(s, arrival = false) {
@@ -95,8 +119,13 @@ function look(dx, dy) {
   arrivalYaw = null
   if (trail) freeLook = true
   const gain = prefs.turn / 100
-  p.yaw -= dx * 0.006 * gain
-  p.pitch = clamp(p.pitch + dy * 0.004 * gain, prefs.eye ? -1.27 : -0.43, 1.23)
+  const walker = state.indoor?.p ?? p
+  if (state.indoor) {
+    state.indoor.orientation = null
+    if (state.indoor.goal) state.indoor.free = true
+  }
+  walker.yaw -= dx * 0.006 * gain
+  walker.pitch = clamp(walker.pitch + dy * 0.004 * gain, eyeMode() ? -1.27 : -0.43, 1.23)
 }
 const mouse = mouseLook($, () => state.mode === 'play' && !prefs.flat && !paused(), look, notice)
 function resetInputs() {
@@ -114,10 +143,17 @@ function resetInputs() {
   $('run').setAttribute('aria-pressed', 'false')
   p.speed = 0
   p.gait = newStride()
+  if (state.indoor) {
+    const a = state.indoor
+    stopInside(a)
+    a.p.speed = 0
+    a.p.gait = newStride()
+  }
 }
 const slides = tours.map(() => $('viewProgress').appendChild(document.createElement('i')))
 function refresh() {
   document.body.dataset.mode = state.mode
+  inside.refresh()
   document.body.classList.toggle('reduceMotion', prefs.reduced)
   document.body.classList.toggle('flatMode', prefs.flat)
   $('title').hidden = $('foot').hidden = state.mode !== 'title'
@@ -130,7 +166,9 @@ function refresh() {
     'aria-label',
     state.mode === 'aerial'
       ? 'Aerial campus. Use arrow keys to orbit, WASD to pan, plus and minus to zoom, brackets for landmarks, R to measure the laser scan and Escape to return.'
-      : '3D campus. Use WASD to move, drag to look, M for map, V for aerial view, Escape for settings.',
+      : state.mode === 'play' && state.indoor
+        ? 'Interior. Use WASD to move, drag to look, M for rooms, E to use doors, G to go outside, Escape for settings.'
+        : '3D campus. Use WASD to move, drag to look, M for map, I for interiors, V for aerial view, Escape for settings.',
   )
   $('game').hidden = state.mode !== 'play'
   $('creator').hidden = state.mode !== 'avatar'
@@ -144,8 +182,8 @@ function refresh() {
   }
   $('custom').disabled = $('edit').disabled = !view || prefs.flat
   $('eye').disabled = !view || prefs.flat
-  $('eye').checked = prefs.eye && !prefs.flat
-  document.body.classList.toggle('firstPerson', prefs.eye && !prefs.flat)
+  $('eye').checked = eyeMode() && !prefs.flat
+  document.body.classList.toggle('firstPerson', eyeMode() && !prefs.flat)
   $('lighting').disabled = $('light').disabled = prefs.flat
   $('overhead').checked = prefs.flat
   $('overhead').disabled = !view
@@ -171,14 +209,19 @@ function mode(name) {
   dialogs.forEach((d) => d.close())
   if (state.mode === 'aerial' && name !== 'aerial' && state.measuring) aerial.stopRuler()
   const restore = state.mode === 'photo' && name !== 'photo'
+  if (name === 'title') {
+    syncExit()
+    state.indoor = null
+  }
   state.mode = name
   refresh()
+  if (name === 'play') inside.hud(!!goal || visitIndex >= 0)
   if (restore) resize()
   if (name === 'play' || name === 'aerial') {
     $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
   } else if (name === 'title') $('play').focus({ preventScroll: true })
 }
-function arrive(s) {
+function setOutdoorPosition(s) {
   Object.assign(p, {
     x: s.x,
     z: s.z,
@@ -192,6 +235,13 @@ function arrive(s) {
   state.zoom = s.zoom ?? 6
   state.lensZoom = 1
   view?.resetCamera(p, state.zoom)
+}
+function syncExit() {
+  if (state.indoor) setOutdoorPosition(exitLocation(state.indoor))
+}
+function arrive(s) {
+  state.indoor = null
+  setOutdoorPosition(s)
   $('notice').hidden = true
   clearPath()
   mode('play')
@@ -251,6 +301,14 @@ function light(val) {
 }
 click('light', () => light(nextLight(prefs.light)))
 function setCamera(eye) {
+  if (state.indoor) {
+    const a = state.indoor
+    a.eyeMode = eye
+    a.lensZoom = 1
+    a.p.pitch = clamp(a.p.pitch, -0.43, 1.22)
+    refresh()
+    return
+  }
   prefs.eye = eye
   settings.persist()
   state.lensZoom = 1
@@ -367,7 +425,11 @@ function selectSite(s, preview = routeFor(s)(p)) {
   refreshLink()
   previewLine = preview
   selected = s
-  const id = s.id
+  inside.select(s)
+  const id = s.bed ? 8 : s.id
+  $('bedControl').hidden = id !== 8
+  $('map').classList.toggle('hasGarden', id === 8)
+  $('bedSelect').value = s.bed ?? ''
   $('landmarkSelect').value = String(id)
   $('inspect').disabled = $('path').disabled = $('teleport').disabled = false
   for (const key of ['pins', 'locations']) {
@@ -376,6 +438,14 @@ function selectSite(s, preview = routeFor(s)(p)) {
   const metres = Math.round(preview.slice(1).reduce((sum, q, i) => sum + dist(q, preview[i]), 0))
   const length = metres > 0 ? ' · ' + metres + ' m walk' : ''
   $('description').innerHTML = '<b>' + s.name + ' · ' + s.area + length + '</b>' + s.info
+  if (id === 8) {
+    const link = document.createElement('a')
+    link.href = 'https://pollinatorgarden.asmsa.org/' + (s.bed ?? '')
+    link.textContent = 'ASMSA garden guide'
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    $('description').append(' ', link)
+  }
   $('detail').scrollTop = 0
   const active = $('locations').children[id]
   if (active) {
@@ -388,6 +458,9 @@ function selectSite(s, preview = routeFor(s)(p)) {
   atlas.reveal(s)
   atlas.draw()
 }
+for (const s of gardenStops) $('bedSelect').add(new Option(s.name, s.bed))
+$('bedSelect').onchange = () =>
+  selectSite(gardenStops.find((s) => s.bed === $('bedSelect').value) ?? sites[8])
 $('landmarkSelect').onchange = () => selectSite(sites[Number($('landmarkSelect').value)])
 for (const s of sites) {
   $('landmarkSelect').add(new Option(s.id + 1 + ' · ' + s.name, String(s.id)))
@@ -419,6 +492,9 @@ const atlas = campusAtlas(
       $('inspect').disabled = $('path').disabled = $('teleport').disabled = true
       refreshLink()
       $('copyPlace').hidden = true
+      inside.select({ id: -1 })
+      $('bedControl').hidden = true
+      $('map').classList.remove('hasGarden')
       $('landmarkSelect').value = '-2'
       for (const key of ['locations', 'pins'])
         for (const b of $(key).children) b.setAttribute('aria-pressed', 'false')
@@ -445,7 +521,12 @@ function pinAt(x, z) {
   }
   return routeFor(pin)(p).length ? pin : null
 }
-function openMap() {
+function openMap(campus = false) {
+  if (state.mode === 'play' && state.indoor && campus !== true) {
+    inside.guide()
+    return
+  }
+  syncExit()
   dialog('map')
   if ($('map').open) {
     atlas.reset(false)
@@ -455,6 +536,7 @@ function openMap() {
 for (const id of ['mini', 'mapBtn', 'openMap']) click(id, openMap)
 click('teleport', () => arrive(selected))
 const aerial = createAerial({
+  openInterior: inside.enter,
   state,
   prefs,
   keys,
@@ -509,7 +591,7 @@ click('stop', () => clearPath())
 let lastAnnouncement = null
 function trace() {
   if (!goal) return
-  if (dist(p, goal) < (trail ? 0.15 : 1.7)) {
+  if (dist(p, goal) < (trail ? 0.15 : goal.arrive ? 0.384 : 1.7)) {
     const reached = goal
     if (trail && !freeLook) {
       arrivalPitch = reached.pitch ?? 0.025
@@ -522,6 +604,10 @@ function trace() {
     note(659, 0.54)
     note(988, 0.72)
     clearPath(false)
+    if (reached.arrive) {
+      reached.arrive()
+      return
+    }
     if (visitIndex >= 0) showStop(reached)
     else notice('Arrived · ' + reached.name, true)
     return
@@ -531,8 +617,10 @@ function trace() {
   lastTrace = { x: p.x, z: p.z }
   view?.route(line)
   const length = line.slice(1).reduce((n, b, i) => n + dist(line[i], b), 0)
-  const status = goal.name + ' · ' + (length ? '~' + Math.round(length) + ' m' : 'Return to the path')
-  if ($('distance').textContent !== status) $('distance').textContent = status
+  const range = ' · ' + (length ? '~' + Math.round(length) + ' m' : 'Return to the path')
+  const status = goal.name + range
+  if ($('waypoint').textContent !== goal.name) $('waypoint').textContent = goal.name
+  if ($('remaining').textContent !== range) $('remaining').textContent = range
   // Keep live announcements sparse while the visual readout tracks each metre.
   if (
     lastAnnouncement === null ||
@@ -540,7 +628,11 @@ function trace() {
     !!length !== !!lastAnnouncement
   ) {
     $('progress').textContent = length
-      ? goal.name + ', about ' + Math.round(length) + ' metres away'
+      ? goal.name +
+        ', about ' +
+        Math.round(length) +
+        ' metres away' +
+        (goal.destination ? ', on the way to ' + goal.destination : '')
       : status
     lastAnnouncement = length
   }
@@ -555,10 +647,13 @@ function showStop(s) {
   $('continueTour').focus({ preventScroll: true })
 }
 function startRoute(s, stopIndex = -1) {
+  syncExit()
+  state.indoor = null
   clearPath()
   $('notice').hidden = true
   visitIndex = stopIndex
-  goal = selected = s
+  goal = s
+  if (!s.arrive) selected = s
   findRoute = routeFor(goal)
   mode('play')
   if (!prefs.reduced) p.pitch = prefs.eye ? 0.185 : Math.max(0.34, p.pitch)
@@ -567,8 +662,26 @@ function startRoute(s, stopIndex = -1) {
   trace()
   if (visitIndex >= 0 && goal) toggleWalk()
 }
+function walkOutside({ entry, apron }, name, done) {
+  const door = {
+    ...apron,
+    yaw: entry.yaw,
+    name: entry.building.short + ' entrance',
+    destination: name,
+    arrive: done,
+  }
+  if (entry.building.site != null) selected = sites[entry.building.site]
+  startRoute(door)
+  if (goal === door) toggleWalk()
+}
 click('path', () => startRoute(selected))
-for (const id of ['startTour', 'quickTour']) click(id, () => startRoute(itinerary[0], 0))
+click('startTour', () => startRoute(itinerary[0], 0))
+// The title tour begins on the lower lawn, even after a different
+// visit. Map tours still start wherever the player left off.
+click('quickTour', () => {
+  setOutdoorPosition(home)
+  startRoute(itinerary[0], 0)
+})
 click('continueTour', () => {
   const next = visitIndex + 1
   if (next < itinerary.length) startRoute(itinerary[next], next)
@@ -583,12 +696,19 @@ click('endTour', () => {
   $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
 })
 function jump() {
-  if (p.jump <= 0 && p.vy === 0) {
-    p.vy = 5.95
+  const walker = state.indoor?.p ?? p
+  if (walker.jump <= 0 && walker.vy === 0) {
+    walker.vy = state.indoor ? 4.34 : 5.95
     note(177, 0.22, 0.016, 332)
   }
 }
 function zoom(by) {
+  if (state.indoor) {
+    const a = state.indoor
+    if (a.eyeMode && !prefs.flat) a.lensZoom = clamp(a.lensZoom * Math.exp(-by * 0.14), 0.76, 2.5)
+    else a.zoom = clamp(a.zoom + by * 0.67, 1.85, prefs.flat ? 10 : 5.1)
+    return
+  }
   if (prefs.eye && !prefs.flat) {
     state.lensZoom = clamp(state.lensZoom * Math.exp(-by * 0.14), 0.76, 2.5)
     return
@@ -608,6 +728,8 @@ addEventListener('keydown', (e) => {
   }
   if (paused()) {
     if (k === 'KeyM' && $('map').open) $('map').close()
+    if ($('interiors').open && ['KeyM', 'KeyI'].includes(k) && e.target.tagName !== 'INPUT' && !e.repeat)
+      $('interiors').close()
     return
   }
   if (state.mode === 'avatar') {
@@ -616,6 +738,13 @@ addEventListener('keydown', (e) => {
   }
   if (state.mode === 'photo') {
     gallery.key(e)
+    return
+  }
+  if (k === 'KeyI' && !e.repeat) {
+    // Focus moves to the search box in this keydown handler. Suppress
+    // the text insertion that would otherwise follow the shortcut.
+    e.preventDefault()
+    inside.browse()
     return
   }
   if (k === 'KeyP') {
@@ -653,6 +782,21 @@ addEventListener('keydown', (e) => {
     }
     return
   }
+  if (k === 'KeyE' && !e.repeat && visitIndex < 0) {
+    e.preventDefault()
+    inside.interact()
+    return
+  }
+  if (state.indoor && !e.repeat) {
+    if (k === 'KeyG') {
+      inside.outside()
+      return
+    }
+    if (k === 'BracketLeft' || k === 'BracketRight') {
+      inside.change(k === 'BracketLeft' ? -1 : 1)
+      return
+    }
+  }
   if (k === 'KeyF' && !e.repeat && !prefs.flat) {
     mouse.toggle()
     return
@@ -667,8 +811,8 @@ addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'Space'].includes(k)) e.preventDefault()
   if (k === 'Space' && !e.repeat) jump()
   if (k === 'KeyC' && !e.repeat && !prefs.flat) {
-    setCamera(!prefs.eye)
-    notice(prefs.eye ? 'First-person view' : 'Third-person view')
+    setCamera(!eyeMode())
+    notice(eyeMode() ? 'First-person view' : 'Third-person view')
   }
   if (k === 'KeyR') arrive(home)
   if (k.startsWith('Key') && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(k) && e.target.tagName === 'BUTTON')
@@ -680,6 +824,10 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(e.code))
 addEventListener('blur', resetInputs)
 function walkToTap(c, e) {
+  if (state.indoor) {
+    inside.walkPoint(c, e.clientX, e.clientY)
+    return
+  }
   const hit = view?.walkTarget(e.clientX / c.clientWidth, e.clientY / c.clientHeight)
   if (hit?.site) {
     selected = hit.site
@@ -746,6 +894,11 @@ for (const c of [$('world'), $('flat')]) {
       }
     }
     if (prefs.flat && state.mode === 'play' && press && !press.moved && !e.button && visitIndex < 0) {
+      if (state.indoor) {
+        inside.walkPoint(c, e.clientX, e.clientY)
+        pointers.delete(e.pointerId)
+        return
+      }
       const { x, z, site } = targetAt(c.clientWidth, c.clientHeight, e.clientX, e.clientY, p, state.zoom)
       const next = site ?? pinAt(x, z)
       if (next) {
@@ -791,7 +944,7 @@ for (const c of [$('world'), $('flat')]) {
             (other.x + e.clientX) / 2,
             (other.y + e.clientY) / 2,
           )
-        } else zoom(state.zoom * (before / after - 1))
+        } else zoom((state.indoor?.zoom ?? state.zoom) * (before / after - 1))
       }
       dragging.x = e.clientX
       dragging.y = e.clientY
@@ -842,6 +995,13 @@ click('jump', (e) => {
 })
 const held = (k) => Number(keys.has(k))
 function tick(dt) {
+  if (state.indoor) {
+    const here = state.indoor
+    stepInside(here, dt, held, stick, sprinting, prefs, note, notice)
+    if (here !== state.indoor) return
+    inside.through(held('KeyW') - held('KeyS') + stick.y, held('KeyD') - held('KeyA') + stick.x)
+    return
+  }
   const fromX = p.x,
     fromZ = p.z
   p.yaw += dt * 2.25 * (held('ArrowLeft') - held('ArrowRight'))
@@ -878,6 +1038,7 @@ function tick(dt) {
     move(p, Math.sin(angle) * p.speed * dt, Math.cos(angle) * p.speed * dt)
   }
   gravity(p, dt, fromX, fromZ)
+  if (!goal && visitIndex < 0 && inside.through(f, r)) return
   const travel = Math.hypot(p.x - fromX, p.z - fromZ)
   if (advanceStride(p.gait, dt, travel, p.jump > 0.001)) {
     note(107, 0.105, 0.027, 42)
@@ -898,6 +1059,7 @@ function resize() {
   $('flat').width = w * scale
   $('flat').height = h * scale
   if ($('map').open) atlas.draw()
+  inside.draw()
 }
 addEventListener('resize', () => (state.mode === 'photo' ? gallery.fit() : resize()))
 let last = 0,
@@ -920,12 +1082,15 @@ function frame(now) {
     if (state.mode === 'play') {
       tick(dt)
       if (time - prevMap > 0.048) {
-        if (!prefs.flat) maps($('radar'), p, line, 'mini')
-        const name = areaAt(p.x, p.z),
-          label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
-        if ($('area').textContent !== label) {
-          $('area').textContent = label
-          $('area').title = name
+        inside.hud(!!goal || visitIndex >= 0)
+        if (!state.indoor) {
+          if (!prefs.flat) maps($('radar'), p, line, 'mini')
+          const name = areaAt(p.x, p.z),
+            label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
+          if ($('area').textContent !== label) {
+            $('area').textContent = label
+            $('area').title = name
+          }
         }
         prevMap = time
       }
@@ -949,7 +1114,8 @@ function frame(now) {
           z: (z + target.z) / 2,
           width: Math.max(96, 2.04 * dist(target, state.photoPin) + 34),
         })
-      } else maps($('flat'), p, line, state.mode === 'play' ? 'flat' : 'atlas', state.zoom / 6)
+      } else if (state.mode === 'play' && state.indoor) drawPlan($('flat'), 'flat', state.indoor)
+      else maps($('flat'), p, line, state.mode === 'play' ? 'flat' : 'atlas', state.zoom / 6)
     }
   }
   requestAnimationFrame(frame)
@@ -984,6 +1150,7 @@ $('world').addEventListener('webglcontextrestored', () => {
     suspended = null
     try {
       view = scene
+      view.forgetInterior()
       prefs.flat = flat
       refresh()
       view.customize(prefs)
@@ -1023,6 +1190,12 @@ function openLocation() {
     document.addEventListener('DOMContentLoaded', openLocation, { once: true })
     return
   }
+  if (link.mode === 'inside') {
+    if (link.building) inside.enter(link.building, link.room)
+    else inside.browse()
+    return
+  }
+  if ($('interiors').open) $('interiors').close()
   if (link.mode === 'view') {
     gallery.enter(link.shot)
     return
@@ -1087,7 +1260,7 @@ function openLocation() {
   } else {
     if ($('preferences').open) $('preferences').close()
     if ($('map').open) selectSite(selected)
-    else openMap()
+    else openMap(true)
   }
 }
 addEventListener('hashchange', openLocation)

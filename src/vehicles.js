@@ -83,7 +83,7 @@ export function suspension(car) {
 
 const black = '#202325',
   alloy = '#c6c7c6'
-export function vehicles(art, cars) {
+export function vehicles(art, cars, preview = null) {
   const { shape, poly, beam, darkGlass } = art
   for (const car of cars) {
     const { a, type, paint } = car
@@ -356,5 +356,5 @@ export function vehicles(art, cars) {
       box(0, rear - 0.098, top + 0.014, 0.31, 0.026, 0.034, '#a72f25')
     }
   }
-  art.flush()
+  art.flush(preview)
 }

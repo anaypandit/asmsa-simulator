@@ -12,7 +12,7 @@ const result = await build({
   legalComments: 'inline',
 })
 const html = read('src/index.html')
-  .replace('/*styles*/', () => read('src/style.css'))
+  .replace('/*styles*/', () => read('src/style.css') + '\n' + read('src/interior/style.css'))
   .replace('/*license*/', () => read('node_modules/three/LICENSE') + '\n' + read('docs/FFLATE-LICENSE.txt'))
   .replace('/*hill*/', () => readFileSync('src/hill.bin').toString('base64'))
   .replace('/*scan*/', () => readFileSync('src/scan.bin').toString('base64'))

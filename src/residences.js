@@ -1,4 +1,5 @@
 import { northAxis, drawNorthStair } from './path-stairs.js'
+import { treadFinish } from './pavement-finish.js'
 import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
 import { loungeProfile, loungeHeight } from './roofs.js'
@@ -7,8 +8,8 @@ import { frame, colors as C, range, span } from './construction.js'
 import { blocks, loungeSides } from './layout.js'
 import { random } from './campus.js'
 
-const pale = '#efe0bf',
-  base = '#eabe82',
+const pale = '#ebdfc6',
+  base = '#d9b983',
   band = '#996e49',
   trim = '#c7c6b7'
 const metal = '#687372',
@@ -87,12 +88,12 @@ export function residences(art) {
     for (const j of [-1, 1]) east.panel(end + j * 1.83, 0.139, 216.89, 224.35, 0.22, '#dadcd6', simple, 1.6)
     bar([front + 0.13, s * 24.95, 211.62], [front + 0.13, s * 24.95, 224.74], 0.122, metal, 'cyl')
   }
-  flush()
+  flush(null, 'student-center')
 
   studentTower(art, { pale, base, band })
-  flush()
+  flush(null, 'student-tower')
 
-  switchbacks(frame(art))
+  switchbacks(frame(art), treadFinish)
   // Folded retaining walls frame the two inclined exterior runs. Heights
   // come from transverse point-cloud sections at the ends and the turn.
   for (const s of [-1, 1]) {
@@ -148,14 +149,32 @@ export function residences(art) {
           buffBrick,
         )
     }
-    box(-9.58, -4.88, 20.85 * s - 0.15, 20.85 * s + 0.15, 205.5, 211.27, base, buffBrick)
-    box(-9.62, -4.74, 20.85 * s - 0.23, 20.85 * s + 0.23, 211.23, 211.36, C.trim)
+    if (s < 0) {
+      // Through the Shrub Slope the horizontal guard is visible above a
+      // dark steel band at the end of the 210.13 m turning platform.
+      const iron = '#4c504f'
+      box(-9.58, -4.88, -20.91, -20.812, 209.819, 210.13, iron)
+      for (let i = 0; i <= 5; i++) {
+        const x = -9.52 + 0.89 * i
+        box(x - 0.034, x + 0.034, -20.883, -20.802, 210.08, 211.19, iron)
+      }
+      for (let i = 0; i <= 8; i++) {
+        const h = 210.216 + i * 0.122
+        box(-9.56, -5.04, -20.882, -20.846, h, h + (i === 8 ? 0.049 : 0.023), iron)
+      }
+    } else {
+      box(-9.58, -4.88, 20.85 * s - 0.15, 20.85 * s + 0.15, 205.5, 211.27, base, buffBrick)
+      box(-9.62, -4.74, 20.85 * s - 0.23, 20.85 * s + 0.23, 211.23, 211.36, C.trim)
+    }
     // Low coping just inside the planted border.
     const a = Math.min(7.82 * s, 20.82 * s),
       b = Math.max(7.82 * s, 20.82 * s)
     for (let z = a; z < b - 0.25; z += 0.59) {
       const y = grade(-2.96, z)
-      part(-2.96, z + 0.295, y - 0.087, 0.36, 0.593, 0.49, '#beab8f')
+      // Keep the top on the planted bank and carry the face down to
+      // the paved return. The two grades separate at the stair head.
+      part(-2.96, z + 0.295, y - 0.522, 0.36, 0.59, 1.2, '#bea98c', treadFinish)
+      part(-2.96, z + 0.295, y + 0.118, 0.386, 0.584, 0.08, '#cfbfaa', treadFinish)
     }
   }
   flush()
@@ -201,7 +220,7 @@ export function residences(art) {
         })
       }
     }
-    flush()
+    flush(null, sign < 0 ? 'north-wing' : 'south-wing')
   }
   // Narrow windows and a dark band where each wing meets the lounge.
   const rear = wall('x-', -23.65)
@@ -262,6 +281,9 @@ export function residences(art) {
     )
     for (const t of [a + 0.28, -2.3, 3.67]) side.panel(t, 0.22, 213.22, height(t), 0.204, '#cfbf9f')
   }
+  // The window wall disappears for the indoor camera. The canopy and
+  // solar fins are freestanding and remain visible beyond the glazing.
+  flush(null, 'cafe')
   for (let j = 0; j <= 9; j++) {
     const y = 216.38 + j * 0.515
     lounge.panel(0.045, 15.94, y, y + 0.061, 0.43, j === 0 || j === 9 ? metal : '#797c72')
@@ -273,5 +295,5 @@ export function residences(art) {
     lounge.panel(z, 0.097, 221.46, 221.67, 1.34, metal)
   })
   span(-7.82, 7.91, 6, (z) => lounge.panel(z, 0.096, 213.32, 221.86, 0.25, metal))
-  flush()
+  flush(null, 'cafe-shades')
 }

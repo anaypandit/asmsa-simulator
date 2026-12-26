@@ -1,0 +1,185 @@
+import { DynamicDrawUsage, MeshLambertMaterial } from 'three'
+import { tailor } from '../character-mesh.js'
+import { garmentShade } from '../character-material.js'
+import { clamp, seed } from './model.js'
+import { sightLines, viewCone } from './sight.js'
+import { seatedActor } from './visitors-pose.js'
+
+// Only these shared spaces have illustrative seating groups. The numbers
+// select actual furniture in authoring order, after filtering by chair
+// style and floor height. They imply no real occupancy or schedule.
+// Each row gives room, chair style, activity, base seats and desktop extras.
+const groups = {
+  'student-center/residence-1': [
+    ['cafe', 'chair', 'talk', [24, 26, 56, 58], [25, 9, 11, 43, 45, 57]],
+    ['s1hub', 'chair', 'talk', [3, 7]],
+  ],
+  'student-center/residence-2': [
+    ['reading', 'chair', 'study', [0, 2]],
+    ['s2hub', 'chair', 'talk', [2, 6], [3]],
+    ['n2hub', 'chair', 'talk', [3, 7], [6]],
+  ],
+  'student-center/residence-3': [
+    ['n3hub', 'chair', 'talk', [2, 6], [7]],
+    ['s3hub', 'chair', 'study', [3, 7], [2]],
+  ],
+  'cic/community': [
+    ['oaklawn', 'banquet', 'talk', [72, 75, 115, 118], [73, 78, 81, 108, 111]],
+    ['rehearsal', 'dark', 'listen', [0, 15], [18]],
+  ],
+  'cic/technology': [
+    ['computing', 'dark', 'study', [1, 6, 7], [3, 8]],
+    ['projects', 'chair', 'study', [1, 2], [4, 7]],
+  ],
+  'auditorium/chapel': [
+    ['nave', 'folding', 'listen', [31, 32, 85, 86, 109, 110], [23, 39, 40, 93, 95, 52]],
+  ],
+  'selig-hall/common': [['union', 'sofa', 'talk', [0, 3], [6, 8]]],
+  'academic-building/academic-1': [['a1-ceramics-0', 'chair', 'study', [1, 5, 6], [2]]],
+  'academic-building/academic-2': [['bay', 'dark', 'study', [1, 4, 8, 11, 13], [0, 6, 14]]],
+  'academic-building/academic-3': [
+    ['a3-classroom-2', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
+    ['a3-classroom-3', 'dark', 'study', [2, 3, 9], [8, 13]],
+  ],
+  'academic-building/academic-4': [['a4-classroom-0', 'dark', 'study', [0, 3, 5, 8], [2, 9]]],
+  'academic-building/academic-5': [['a5-math-7', 'dark', 'study', [1, 2, 5, 7], [8, 10]]],
+}
+
+// Find the desktop under the fingertips. A closed book, laptop keyboard
+// or pottery mat raises one hand a little above the other.
+function desktop(pieces, seat, side) {
+  const c = Math.cos(seat.a),
+    s = Math.sin(seat.a)
+  const x = seat.x + s * 0.394 + c * side * 0.114,
+    z = seat.z + c * 0.394 - s * side * 0.114
+  let top = 0.728
+  for (const p of pieces) {
+    if (p.room !== seat.room || p.layer || Math.abs(p.pitch) > 0.1) continue
+    const h = p.y + p.h / 2
+    if (h <= top || h > 0.813) continue
+    const u = Math.cos(p.a) * (x - p.x) - Math.sin(p.a) * (z - p.z)
+    const v = Math.sin(p.a) * (x - p.x) + Math.cos(p.a) * (z - p.z)
+    if (Math.abs(u) < p.w / 2 + 0.092 && Math.abs(v) < p.d / 2 + 0.092) top = h
+  }
+  return top
+}
+
+function arrange({ building, floor, model, nav }, compact) {
+  const rows = groups[building.id + '/' + floor.id]
+  if (!rows || building.group !== 'campus') return null
+  const places = []
+  for (const [room, style, activity, base, extra = []] of rows) {
+    const chairs = model.seats.filter(
+      (s) => s.room === room && s.style === style && s.y > 0.43 && s.y < 0.51,
+    )
+    for (const i of compact ? base : base.concat(extra)) {
+      const seat = chairs[i]
+      if (!seat) continue
+      const { x, z, a } = seat
+      const table = activity === 'listen' ? null : [-1, 1].map((side) => desktop(model.pieces, seat, side))
+      places.push({
+        seat,
+        activity,
+        table,
+        floor: nav.upright(x, z),
+        toeX: x + Math.sin(a) * 0.42,
+        toeZ: z + Math.cos(a) * 0.42,
+      })
+    }
+  }
+  if (!places.length) return null
+  return { places, inspect: sightLines(model), start: Math.floor(seed(floor.id)() * 12) }
+}
+
+// Leave navigation and picking unchanged. A camera backed up to a chair,
+// or a player squeezing through a row, should still have a clear view.
+function clear({ seat, toeX, toeZ }, { p, eyeMode }, eye) {
+  const x = seat.x - eye.x,
+    z = seat.z - eye.z
+  if (x * x + z * z < 0.412 || (toeX - p.x) ** 2 + (toeZ - p.z) ** 2 < 0.048) return false
+  if (eyeMode) return true
+  const dx = p.x - eye.x,
+    dz = p.z - eye.z
+  const t = clamp((x * dx + z * dz) / Math.max(0.001, dx * dx + dz * dz), 0, 1)
+  return (x - dx * t) ** 2 + (z - dz * t) ** 2 > 0.185
+}
+
+// A single skinned mesh is retained when changing floors. Cull by portal
+// visibility and repack its index buffer only when a group enters or leaves.
+function batch(compact) {
+  const fabric = tailor(true)
+  const actors = Array.from({ length: compact ? 6 : 12 }, (_, i) => seatedActor(fabric, i))
+  const { mesh } = fabric.finish(new MeshLambertMaterial({ vertexColors: true }))
+  for (const actor of actors) if (actor.cap) actor.rig.crown.scale.setScalar(0.78)
+  const { geometry } = mesh
+  const shade = garmentShade(geometry)
+  const { color } = geometry.attributes
+  for (let i = 0; i < color.count; i++) {
+    const gain = 0.51 + 0.53 * shade[i]
+    color.setXYZ(i, color.getX(i) * gain, color.getY(i) * gain, color.getZ(i) * gain)
+  }
+  const indices = geometry.index.setUsage(DynamicDrawUsage)
+  const original = indices.array.slice()
+  geometry.setDrawRange(0, 0)
+  mesh.name = 'Seated visitors'
+  let visible = 0
+  function show(mask) {
+    mesh.visible = mask !== 0
+    if (visible === mask) return
+    visible = mask
+    let count = 0
+    for (const { index, first, last } of actors) {
+      if (!(mask & (1 << index))) continue
+      indices.array.set(original.subarray(first, last), count)
+      count += last - first
+    }
+    geometry.setDrawRange(0, count)
+    indices.needsUpdate = true
+  }
+  return { mesh, actors, show }
+}
+
+export function visitors(compact) {
+  const plans = new WeakMap()
+  let pool
+  function update(scene, place, eye, time, enabled) {
+    if (!enabled) {
+      pool?.show(0)
+      return
+    }
+    const { model } = place
+    if (!plans.has(model)) plans.set(model, arrange(place, compact))
+    const plan = plans.get(model)
+    if (!plan) {
+      pool?.show(0)
+      return
+    }
+    const [x, z, heading, span] = viewCone(eye)
+    const { rooms } = plan.inspect(x, z, heading, span)
+    let mask = 0
+    for (const [i, spot] of plan.places.entries()) {
+      if (!rooms.has(spot.seat.room) || !clear(spot, place, eye.position)) continue
+      if (
+        span < Math.PI / 2 &&
+        (spot.seat.x - x) * Math.sin(heading) + (spot.seat.z - z) * Math.cos(heading) < -0.8
+      )
+        continue
+      pool ??= batch(compact)
+      if (pool.mesh.parent !== scene) scene.add(pool.mesh)
+      const actor = pool.actors[(i + plan.start) % pool.actors.length]
+      actor.pose(spot, time)
+      mask |= 1 << actor.index
+    }
+    pool?.show(mask)
+  }
+  function dispose() {
+    if (!pool) return
+    const { mesh } = pool
+    mesh.removeFromParent()
+    mesh.geometry.dispose()
+    mesh.skeleton.dispose()
+    mesh.material.dispose()
+    pool = null
+  }
+  return { update, dispose }
+}

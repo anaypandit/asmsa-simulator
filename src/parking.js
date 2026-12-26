@@ -266,7 +266,8 @@ export const studentCurbs = [
   [
     [-83.413, -30.072],
     [-53.663, -30.109],
-    [-29.397, -30.324],
+    // Leave a curb cut where the diagonal walk meets the ramp.
+    [-34.72, -30.277],
   ],
 ]
 export const northBays = [

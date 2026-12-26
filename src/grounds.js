@@ -4,13 +4,14 @@ import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
 import { entryPaving, stairX } from './pine-entry.js'
 import { incline, borders } from './plaza-walk.js'
-import { walkToRamp, walkToStair, walkToEnd } from './north-walk.js'
+import { walkToRamp, walkToStair, walkToEnd, northAprons } from './north-walk.js'
 import { returnWalk } from './terraces.js'
 import { formerEntrance, formerWalks, whittingtonDrive, formerApron } from './frontage.js'
 import {
   world,
   cicAxis,
   academicAxis,
+  chapelAxis,
   seligAxis,
   cedarAxis,
   legacyAxis,
@@ -172,6 +173,32 @@ const arc = (r, start, end, n = 22, x = 0, z = 0) =>
     return [x + Math.cos(a) * r, z + Math.sin(a) * r]
   })
 const track = (w, points) => Object.assign(points, { width: w })
+const mixPoint = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
+const quadratic = (a, b, c, count) =>
+  Array.from({ length: count }, (_, i) => {
+    const t = i / count
+    return mixPoint(mixPoint(a, b, t), mixPoint(b, c, t), t)
+  })
+// Round the small changes in direction across the lawn. Limit the cut
+// at each observed waypoint to 7 cm and leave actual junctions alone.
+function bend(width, points, round) {
+  return track(width, roundCorners(points, round))
+}
+function roundCorners(points, round) {
+  return points.flatMap((p, i) => {
+    if (!i || i === points.length - 1 || !round(...p)) return [p]
+    const a = points[i - 1],
+      b = points[i + 1]
+    const l = Math.hypot(a[0] - p[0], a[1] - p[1]),
+      r = Math.hypot(b[0] - p[0], b[1] - p[1])
+    const turn = Math.hypot((a[0] - p[0]) / l + (b[0] - p[0]) / r, (a[1] - p[1]) / l + (b[1] - p[1]) / r)
+    if (turn < 0.033 || turn > 0.85) return [p]
+    const trim = Math.min(0.48 * l, 0.48 * r, 0.28 / turn)
+    const first = mixPoint(p, a, trim / l),
+      last = mixPoint(p, b, trim / r)
+    return [...quadratic(first, p, last, 5), last]
+  })
+}
 const inPlaza = (u, v) => world(cicAxis, u, v)
 const inCourt = (u, v) => world(academicAxis, u, v)
 const academicJunction = inCourt(2.53, 18.25)
@@ -234,6 +261,11 @@ export const lawnPanels = [
     [1.09, 17.57],
   ],
 ].map((panel) => panel.map(([u, v]) => inCourt(u, v)))
+// The inner island has a rounded edge, the wall-side corners are square.
+const island = lawnPanels[0]
+lawnPanels[0] = island.flatMap((p, i) =>
+  quadratic(mixPoint(p, island.at(i - 1), 0.5), p, mixPoint(p, island[(i + 1) % island.length], 0.5), 4),
+)
 const radial = (r, a, b, n = 22) => arc(r, a, b, n, centreU, centreV).map(([u, v]) => inPlaza(u, v))
 
 // Shared routing lines are explicitly separated from the much wider areas
@@ -241,14 +273,14 @@ const radial = (r, a, b, n = 22) => arc(r, a, b, n, centreU, centreV).map(([u, v
 export const paths = [
   // The lawn edge moves from about 10.3 m to 10.6 m from the
   // entrance centre. Offset the arc slightly toward the clock tower.
-  track(1.523, arc(9.681, -Math.PI / 2, Math.PI / 2, 52, 0, 0.134)), //0
+  track(1.523, arc(9.681, -Math.PI / 2, Math.PI / 2, 88, 0, 0.134)), //0
   // The grass-to-concrete edges in the airborne reflectance agree on
   // a roughly 29 m arc, interrupted by two broad paved junctions.
   track(1.625, [
     [-1.237, -29.05],
     [0.19, -29.05],
     [3.67, -29.03],
-    ...arc(28.977, -1.335, 0.487, 33),
+    ...arc(28.977, -1.335, 0.487, 68),
     [23.68, 15.6],
     [21.6, 16.65],
     [19.23, 17.93],
@@ -297,40 +329,52 @@ export const paths = [
     [26.2, -14.1],
     [28.47, -13.38],
   ]),
-  track(1.755, [
-    [7.66, 5.41],
-    [11.31, 7.71],
-    [13.91, 9.44],
-    [16.42, 11.25],
-    [19.11, 12.96],
-    [22.16, 15.07],
-    [23.86, 15.73],
-    [26.48, 15.46],
-    [29.91, 15.81],
-    [34.8, 19.74],
-    [39.06, 19.27],
-    [43.23, 17.9],
-  ]),
+  bend(
+    1.755,
+    [
+      [7.66, 5.41],
+      [11.31, 7.71],
+      [13.91, 9.44],
+      [16.42, 11.25],
+      [19.11, 12.96],
+      [22.16, 15.07],
+      [23.86, 15.73],
+      [26.48, 15.46],
+      [29.91, 15.81],
+      [34.8, 19.74],
+      [39.06, 19.27],
+      [43.23, 17.9],
+    ],
+    (x) => x > 20,
+  ),
   // The garden walk joins the arc alongside Selig. The strip between
   // the arc and the building is lawn with separate concrete pads.
-  track(1.64, [
-    [11.8, -26.44],
-    [14.5, -25.2],
-    [17.32, -24.51],
-    [20.08, -23.63],
-    [21.4, -22.47],
-    [23.29, -21.59],
-    [25.78, -20.44],
-    [25.8, -19.5],
-    [23.6, -14.65],
-  ]),
-  // Route along the inner side of the broad paved entrance.
+  bend(
+    1.64,
+    [
+      [11.8, -26.44],
+      [14.5, -25.2],
+      [17.32, -24.51],
+      [20.08, -23.63],
+      [21.4, -22.47],
+      [23.29, -21.59],
+      [25.78, -20.44],
+      [25.8, -19.5],
+      [23.6, -14.65],
+    ],
+    (x) => x < 24,
+  ),
+  // Leave the lobby apron on the lawn side of the planting bed,
+  // following the visible walk to the entrance by the stair.
   track(0, [
     [-1.22, 26.23],
-    [3.91, 26.02],
-    [7.18, 25.386],
-    [11.22, 23.169],
-    [16.78, 19.975],
+    [2.47, 24.738],
+    [4.59, 24.482],
+    [6.67, 23.988],
+    [9.193, 23.088],
+    [11.61, 22.046],
+    [14.235, 20.789],
+    [16.72, 19.37],
     [20.4, 18.53],
     [24.4, 15.31],
   ]),
@@ -350,32 +394,40 @@ export const paths = [
     [39.389, -6.674],
     [45.743, -6.767],
   ]),
-  track(1.648, [
-    [39.389, -6.674],
-    [39.53, -3.08],
-    [39.713, -2.17],
-    [39.723, 0.041],
-    [39.798, 1.91],
-    [39.705, 3.84],
-    [39.49, 5.756],
-    [39.095, 7.829],
-    [38.631, 9.96],
-    [37.99, 11.86],
-    [37.325, 13.85],
-    [36.603, 15.768],
-    [35.047, 18.04],
-    [32.9, 20.23],
-  ]),
-  track(1.344, [
-    [45.743, -6.767],
-    [45.868, -2.912],
-    [45.821, -1.651],
-    [45.599, 0],
-    [44.07, 5.71],
-    [42.9, 11.9],
-    [41.34, 16.41],
-    [39.35, 20.61],
-  ]),
+  bend(
+    1.648,
+    [
+      [39.389, -6.674],
+      [39.53, -3.08],
+      [39.713, -2.17],
+      [39.723, 0.041],
+      [39.798, 1.91],
+      [39.705, 3.84],
+      [39.49, 5.756],
+      [39.095, 7.829],
+      [38.631, 9.96],
+      [37.99, 11.86],
+      [37.325, 13.85],
+      [36.603, 15.768],
+      [35.047, 18.04],
+      [32.9, 20.23],
+    ],
+    (x, z) => z > 1,
+  ),
+  bend(
+    1.344,
+    [
+      [45.743, -6.767],
+      [45.868, -2.912],
+      [45.821, -1.651],
+      [45.599, 0],
+      [44.07, 5.71],
+      [42.9, 11.9],
+      [41.34, 16.41],
+      [39.35, 20.61],
+    ],
+    (x, z) => z > 1,
+  ),
   track(0, [
     [34.15, 18.84],
     [35.1, 25.21],
@@ -385,7 +437,9 @@ export const paths = [
     [16.19, 45.86],
     [13.43, 47.39],
     [11.46, 47.08],
-    [8.112, 47.296],
+    // Take the inside lane of the short flight beside the lobby.
+    [9.76, 46.59],
+    [6.69, 46.59],
     [5.383, 47.325],
     [1.425, 47.37],
     [-2.125, 47.49],
@@ -724,36 +778,94 @@ export const stairApron = [
   [12.209, 4.017],
   [12.298, -4.798],
 ].map((p) => world(cabAxis, ...p))
-export const hardscape = [
+// Approximate extent of the four pale squares on the Selig lawn. Both
+// the movable tables and visible slabs use the same stations and bearing.
+const tableStations = [-8.25, -4.45, 7.06, 10.99]
+export const courtTables = tableStations.map((t) => [...world(seligAxis, t, 7.102), seligAxis.a])
+export const tablePads = tableStations.map((t) =>
   [
-    [-17.75, 3.6],
-    [-17.75, 7.68],
-    [-11.46, 8.44],
-    [-10.91, 6.41],
-    [-10.81, 4.95],
-    [13.57, 5.03],
-    [13.89, 8.88],
-    [15.73, 10.64],
-    [22.63, 9.82],
-    [23.33, 1.1],
-    [10, 1.1],
-  ].map(([u, v]) => world(seligAxis, u, v)),
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([u, v]) => world(seligAxis, t + u * 1.195, 7.102 + v * 1.1635)),
+)
+export const entrancePads = [
+  ...northAprons,
   [
-    [-4.5, -30],
-    [-0.153, -30],
-    [-0.15, -19.11],
-    [-0.025, -10.17],
-    [-0.02, -7],
-    [-4.52, -7],
+    [-86.24, -21.653],
+    [-85.34, -22.957],
+    [-85.05, -23.71],
+    [-83.24, -22.98],
+    [-82.64, -22.23],
+    [-84.83, -21.51],
   ],
   [
-    [-4.49, 7],
-    [-0.038, 7],
-    [-0.063, 18.57],
-    [-0.18, 24.57],
-    [0.48, 28.85],
-    [-2.22, 28.33],
+    [-85.16, -19.84],
+    [-81.76, -19.46],
+    [-79.91, -19.46],
+    [-79.91, -23.07],
+    [-81.65, -23.07],
+    [-84.67, -22.27],
   ],
+  [
+    [-85.74, 19.37],
+    [-82.962, 19.238],
+    [-81.76, 19.37],
+    [-79.91, 19.37],
+    [-79.91, 22.95],
+    [-81.65, 23.31],
+    [-82.05, 23.31],
+    [-82.95, 23.05],
+    [-83.18, 22.96],
+    [-83.35, 22.82],
+    [-83.71, 22.29],
+    [-83.89, 22.13],
+    [-84.13, 22.02],
+    [-84.44, 21.96],
+    [-85.78, 21.95],
+  ],
+  [
+    [26.62, -12.9],
+    [29.42, -12.9],
+    [30.51, -7.27],
+    [35.4, -7.68],
+    [35.4, -6.24],
+    [28.73, -6.08],
+  ],
+  [
+    [111.43, 66.84],
+    [115.61, 66.82],
+    [118.67, 67.9],
+    [121.84, 70.23],
+    [120.16, 71.62],
+    [116.64, 68.89],
+    [111.23, 68.34],
+  ],
+]
+export const curbReturns = [
+  [
+    [138.661, 14.82],
+    [140.758, 14.063],
+    [141.336, 14.219],
+    [141.709, 16.141],
+    [139.512, 16.856],
+  ],
+  [
+    [136.15, 3.703],
+    [135.998, 2.082],
+    [138.43, 1.973],
+    [138.733, 3.551],
+    [137.273, 4.244],
+  ],
+]
+// Keep each pour's joint layout and soil reveal alongside its outline.
+// Service aprons meet asphalt at grade. Two court junctions have their
+// own cuts, and the CAB cuts follow the corner of the screen wall.
+function pour(line, { axis, flush = false, cuts = true, origin = line[0] } = {}) {
+  return { line, angle: axis?.a ?? 0, flush, cuts, origin }
+}
+export const seligFork = roundCorners(
   [
     [15.04, -9.26],
     [17.65, -10.55],
@@ -771,167 +883,255 @@ export const hardscape = [
     [17.69, -13.36],
     [15.55, -11.28],
   ],
-  [
+  (x, z) => x < 26.1 && z > -18,
+)
+export const hardscape = [
+  pour(
+    [
+      [-17.75, 3.6],
+      [-17.75, 7.68],
+      [-11.46, 8.44],
+      [-10.91, 6.41],
+      [-10.81, 4.95],
+      [13.57, 5.03],
+      [13.89, 8.88],
+      [15.73, 10.64],
+      [22.63, 9.82],
+      [23.33, 1.1],
+      [10, 1.1],
+    ].map(([u, v]) => world(seligAxis, u, v)),
+    { axis: seligAxis },
+  ),
+  pour([
+    [-4.5, -30],
+    [-0.153, -30],
+    [-0.15, -19.11],
+    [-0.025, -10.17],
+    [-0.02, -7],
+    [-4.52, -7],
+  ]),
+  pour([
+    [-4.49, 7],
+    [-0.038, 7],
+    [-0.063, 18.57],
+    [-0.18, 24.57],
+    [0.48, 28.85],
+    [-2.22, 28.33],
+  ]),
+  pour(seligFork, { cuts: false }),
+  pour([
     [26.41, -14],
     [32.56, -13.7],
     [32.36, -10.1],
     [31.93, -8.42],
     [30.18, -7.06],
     [28.6, -9.93],
-  ],
+  ]),
   // One continuous apron on the building side of the lawn walk.
-  [
-    ...paths[1].slice(-11).reverse(),
-    [27.64, 15.48],
-    [32.91, 19.67],
-    [35.8, 22.18],
-    [30.89, 27.71],
-    [18.2, 36.2],
-    [1, 32.01],
-    [-0.99, 28.61],
-  ],
-  [
-    [-2, 45.33],
-    [3.63, 45],
-    [10.47, 42.4],
-    [11.78, 44.09],
-    [12.44, 45.761],
-    [10.47, 49.583],
-    [10.07, 52.06],
-    [4.35, 51.221],
-    [-3.45, 51.587],
-    [-7.963, 51.177],
-    [-9.191, 49.951],
-    [-9.085, 46.651],
-    [-7.55, 45.768],
-  ],
-  [
-    [91.3, 64.55],
-    [106.19, 61.6],
-    [114.79, 62],
-    [112, 71.45],
-    [109.59, 77.25],
-    [99.18, 79.51],
-    [96.11, 70.25],
-  ],
-  [
-    inCourt(22.45, 15.85),
-    inCourt(24.17, 11.64),
-    inCourt(27.68, 4.88),
-    inCourt(31.37, 5.72),
-    inCourt(33.28, 7.13),
-    inCourt(35.23, 9.34),
-    inCourt(36.16, 9.96),
-    inCourt(37.04, 9.91),
-    inCourt(37.73, 9.33),
-    inCourt(38.45, 8.97),
-    inCourt(40.7, 8.84),
-    [147.89, 69.15],
-    [142.13, 70.91],
-    [136.21, 74.25],
-    [124.33, 74.26],
-    [114.09, 79.11],
-    [106, 78.34],
-    inCourt(3.76, 21.61),
-    inCourt(5.11, 20),
-    inCourt(10.94, 19.4),
-    inCourt(16.85, 21.25),
-    inCourt(17.77, 20.5),
-    inCourt(18.8, 18.9),
-    inCourt(20.39, 17.58),
-    inCourt(22.46, 16.94),
-  ],
-  [
-    [-16, -10],
-    [-16, -11.96],
-    [-10.81, -12.02],
-    [0.46, -20.13],
-    [17.04, -17.35],
-    [18.65, -14.76],
-    [24.59, -17.26],
-    [24.54, -10.08],
-    [23.48, -10.06],
-    [23.48, 20.32],
-    [18.3, 19.91],
-    [16, 8],
-  ].map(([u, v]) => inPlaza(u, v)),
-  [
-    [39.32, -10.61],
-    [48.34, -11.34],
-    [50.33, -11.58],
-    [50.04, -6.65],
-    [45.67, -6.12],
-    [39.32, -6.02],
-  ],
-  [
-    [35, -8.89],
-    [38.73, -9.08],
-    [38.26, -5.21],
-    [35.12, -4.87],
-  ],
-  [
-    [108, 73.94],
-    [114.96, 74.2],
-    [120.58, 72.55],
-    [116.59, 79.96],
-    [104.9, 81.03],
-    [103, 77.01],
-  ],
+  pour(
+    [
+      ...paths[1].slice(-11).reverse(),
+      [27.64, 15.48],
+      [32.91, 19.67],
+      [35.8, 22.18],
+      [30.89, 27.71],
+      [18.2, 36.2],
+      [1, 32.01],
+      [-0.99, 28.61],
+    ],
+    { axis: cabAxis, origin: world(cabAxis, 4.116, -7.54) },
+  ),
+  pour(
+    [
+      [-2, 45.33],
+      [3.63, 45],
+      [10.47, 42.4],
+      [11.78, 44.09],
+      [12.44, 45.761],
+      [10.47, 49.583],
+      [10.07, 52.06],
+      [4.35, 51.221],
+      [-3.45, 51.587],
+      [-7.963, 51.177],
+      [-9.191, 49.951],
+      [-9.085, 46.651],
+      [-7.55, 45.768],
+    ],
+    { flush: true },
+  ),
+  pour(
+    [
+      [91.3, 64.55],
+      [106.19, 61.6],
+      [114.79, 62],
+      [112, 71.45],
+      [109.59, 77.25],
+      [99.18, 79.51],
+      [96.11, 70.25],
+    ],
+    { axis: academicAxis },
+  ),
+  pour(
+    [
+      inCourt(22.45, 15.85),
+      inCourt(24.17, 11.64),
+      inCourt(27.68, 4.88),
+      inCourt(31.37, 5.72),
+      inCourt(33.28, 7.13),
+      inCourt(35.23, 9.34),
+      inCourt(36.16, 9.96),
+      inCourt(37.04, 9.91),
+      inCourt(37.73, 9.33),
+      inCourt(38.45, 8.97),
+      inCourt(40.7, 8.84),
+      [147.89, 69.15],
+      [142.13, 70.91],
+      [136.21, 74.25],
+      [124.33, 74.26],
+      [114.09, 79.11],
+      [106, 78.34],
+      inCourt(3.76, 21.61),
+      inCourt(5.11, 20),
+      inCourt(10.94, 19.4),
+      inCourt(16.85, 21.25),
+      inCourt(17.77, 20.5),
+      inCourt(18.8, 18.9),
+      inCourt(20.39, 17.58),
+      inCourt(22.46, 16.94),
+    ],
+    { cuts: false },
+  ),
+  pour(
+    [
+      [-16, -10],
+      [-16, -11.96],
+      [-10.81, -12.02],
+      [0.46, -20.13],
+      [17.04, -17.35],
+      [18.65, -14.76],
+      [24.59, -17.26],
+      [24.54, -10.08],
+      [23.48, -10.06],
+      [23.48, 20.32],
+      [18.3, 19.91],
+      [16, 8],
+    ].map(([u, v]) => inPlaza(u, v)),
+    { axis: cicAxis },
+  ),
+  pour(
+    [
+      [39.32, -10.61],
+      [48.34, -11.34],
+      [50.33, -11.58],
+      [50.04, -6.65],
+      [45.67, -6.12],
+      [39.32, -6.02],
+    ],
+    { axis: chapelAxis },
+  ),
+  pour(
+    [
+      [35, -8.89],
+      [38.73, -9.08],
+      [38.26, -5.21],
+      [35.12, -4.87],
+    ],
+    { axis: chapelAxis },
+  ),
+  pour(
+    [
+      [108, 73.94],
+      [114.96, 74.2],
+      [120.58, 72.55],
+      [116.59, 79.96],
+      [104.9, 81.03],
+      [103, 77.01],
+    ],
+    { axis: academicAxis },
+  ),
   ...[-1, 1].map((sign) => {
     const z = sign < 0 ? -20.176 : 20.061
-    return [
-      [-79.956, z - 0.798],
-      [-82.962, z - 0.799],
-      [-82.97, z + 0.809],
-      [-79.958, z + 0.81],
-    ]
+    // A common pad covers both door sills on the west end wall.
+    // End it on the same face as the adjacent entrance paving.
+    return pour([
+      [-79.91, z - sign * 1.106],
+      [-82.962, z - sign * 0.823],
+      [-82.97, z + sign * 2.732],
+      [-81.987, z + sign * 3.255],
+      [-79.91, z + sign * 3.255],
+    ])
   }),
-  [
+  pour([
     [-42.59, -7.82],
     [-41.35, -7.81],
     [-41.35, 7.89],
     [-42.59, 7.89],
-  ],
-  [
-    [16.5, -10.44],
-    [21.23, -10.93],
-    [21.41, 21.27],
-    [8.15, 21.75],
-    [8.44, 20.2],
-  ].map(([u, v]) => inPlaza(u, v)),
-  [
-    [-15.62, -25.34],
-    [-14.41, -26.239],
-    [-8.487, -25.76],
-    [13.648, -23.92],
-    [14.085, -18.627],
-    [-5.827, -17.142],
-    [-12.146, -18.732],
-    [-15.11, -21.259],
-  ].map(([u, v]) => world(cedarAxis, u, v)),
-  lotLineAtRear(),
-  entryPaving,
-  formerApron,
-  [
-    [-45.45, -16.122],
-    [-39.047, -15.842],
-    [-37.384, -9.117],
-    [-37.595, 24.241],
-    [-43.238, 23.504],
-    [-43.926, -7.766],
-  ].map(([u, v]) => world(legacyAxis, u, v)),
-  [
-    [-21.303, 7.09],
-    [21.737, 5.238],
-    [21.649, 7.942],
-    [14.728, 8.859],
-    [12.643, 9.49],
-    [7.662, 9.222],
-    [4.212, 9.268],
-    [-1.246, 9.987],
-    [-21.731, 9.683],
-  ].map(([u, v]) => world(pineAxis, u, v)),
+  ]),
+  pour(
+    [
+      [16.5, -10.44],
+      [21.23, -10.93],
+      [21.41, 21.27],
+      [8.15, 21.75],
+      [8.44, 20.2],
+    ].map(([u, v]) => inPlaza(u, v)),
+    { axis: cicAxis },
+  ),
+  pour(
+    [
+      [-15.62, -25.34],
+      [-14.41, -26.239],
+      [-8.487, -25.76],
+      [13.648, -23.92],
+      [14.085, -18.627],
+      [-5.827, -17.142],
+      [-12.146, -18.732],
+      [-15.11, -21.259],
+    ].map(([u, v]) => world(cedarAxis, u, v)),
+    { axis: cedarAxis, flush: true },
+  ),
+  pour(lotLineAtRear(), { axis: cicAxis, flush: true }),
+  pour(entryPaving, { axis: academicAxis }),
+  pour(formerApron, { axis: legacyAxis, flush: true }),
+  pour(
+    [
+      [-45.45, -16.122],
+      [-39.047, -15.842],
+      [-37.384, -9.117],
+      [-37.595, 24.241],
+      [-43.238, 23.504],
+      [-43.926, -7.766],
+    ].map(([u, v]) => world(legacyAxis, u, v)),
+    { axis: legacyAxis, flush: true },
+  ),
+  pour(
+    [
+      [-21.303, 7.09],
+      [21.737, 5.238],
+      [21.649, 7.942],
+      [14.728, 8.859],
+      [12.643, 9.49],
+      [7.662, 9.222],
+      [4.212, 9.268],
+      [-1.246, 9.987],
+      [-21.731, 9.683],
+    ].map(([u, v]) => world(pineAxis, u, v)),
+    { axis: pineAxis, flush: true },
+  ),
 ]
+// Approximate stone sizes. The large one beside the glass bay is visible
+// in the school's 2024 Clock tower and Above the lawn photographs.
+export const officeStones = [
+  [11.75, -5.93, 0.86, 0.78, 0.79],
+  [9.03, -5.41, 0.74, 0.43, 0.6],
+  [7.89, -5.18, 0.46, 0.25, 0.39],
+  [-8.46, -8.11, 0.67, 0.48, 0.63],
+  [-6.37, -8.08, 0.43, 0.25, 0.42],
+  [1.54, -7.81, 0.76, 0.36, 0.44],
+].map(([u, v, w, h, d], i) => {
+  const [x, z] = world(cabAxis, u, v)
+  return { x, z, w, h, d, a: cabAxis.a + Math.cos(i * 2.13) * 0.26 }
+})
 // Low planted borders and wood-chip beds beside the walks.
 export const mulchBeds = [
   [
@@ -958,7 +1158,7 @@ export const mulchBeds = [
   ].map((p) => inCourt(...p)),
   ...[-1, 1].map((s) =>
     [
-      [-81.816, 19.25],
+      [-81.816, s > 0 ? 19.13 : 19.25],
       [-81.904, 13.547],
       [-80.865, 12.752],
       [-51.52, 9.157],
@@ -968,7 +1168,7 @@ export const mulchBeds = [
       [-51.65, 12.33],
       [-51.78, 13.71],
       [-79.37, 13.71],
-      [-79.643, 19.25],
+      [-79.643, s > 0 ? 19.13 : 19.25],
     ].map(([x, z]) => [x, s * z]),
   ),
   [
@@ -984,19 +1184,6 @@ export const mulchBeds = [
     [-2.85, 5.6],
     [-2.85, 20.91],
     [-4.96, 20.91],
-  ],
-  [
-    [-7.72, -42.74],
-    [-7.4, -43.39],
-    [-6.75, -39.42],
-    [-2.2, -36.38],
-    [-1.61, -35.47],
-    [-1.51, -34.52],
-    [-1.68, -33.62],
-    [-2.04, -29.58],
-    [-2.87, -27.76],
-    [-3.14, -21.02],
-    [-9.65, -21.06],
   ],
   [
     [-1.21, 28.39],
@@ -1021,14 +1208,25 @@ export const mulchBeds = [
     [42.56, -7.94],
     [32.11, -7.46],
   ],
+  // Return the service screen planting at the end of the brick wall.
+  // The glazed lobby beside it opens onto the wider paved apron.
   [
-    [1.45, 29.52],
-    [4.21, 24.57],
+    world(cabAxis, -10.87, -7.54),
+    [4.65, 24.57],
     [6.42, 24.22],
-    [17.92, 18.61],
-    [18.96, 20.88],
-    [10.45, 28.71],
+    world(cabAxis, 4.116, -9.05),
+    world(cabAxis, 4.116, -7.41),
   ],
+  // The smaller bed ends at the foot of the metal stair. Its angled
+  // return follows the photographs, with an estimated corner location.
+  [
+    [7.16, -4.78],
+    [7.25, -5.47],
+    [9.58, -6.57],
+    [11.72, -7.44],
+    [12.46, -6.54],
+    [12.46, -4.78],
+  ].map(([u, v]) => world(cabAxis, u, v)),
   [
     [108.56, 60.02],
     [127.95, 55.46],

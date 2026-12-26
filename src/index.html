@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="theme-color" content="#101317">
-<meta name="description" content="Explore the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. Walk a 3D campus, take a guided tour or fly over the Ouachita foothills.">
+<meta name="description" content="Explore the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. Walk the grounds, step into modeled interiors and fly over the Ouachita foothills.">
 <link rel="canonical" href="https://anaypandit.github.io/asmsa-simulator/">
 <meta property="og:title" content="ASMSA Simulator · Hot Springs, Arkansas">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://anaypandit.github.io/asmsa-simulator/">
-<meta property="og:description" content="Explore the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. Walk a 3D campus, take a guided tour or fly over the Ouachita foothills.">
+<meta property="og:description" content="Explore the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. Walk the grounds, step into modeled interiors and fly over the Ouachita foothills.">
 <meta property="og:image" content="https://anaypandit.github.io/asmsa-simulator/courtyard.jpg">
 <meta property="og:image:alt" content="Looking across the ASMSA courtyard toward the Student Center in the simulator">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23102a40%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffca59%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v4m-11-1%202%204m-11%203%204%203m27-10-2%204m11%203-4%203%22%2F%3E%3Cpath%20fill%3D%22%23ffca59%22%20stroke%3D%22none%22%20d%3D%22M17%2034a15%2015%200%200%201%2030-1l-8-6-5%204-7-7Z%22%2F%3E%3Cpath%20d%3D%22m6%2046%2011-10%205%203%206-8%2014%2015M34%2037l5-4%209%208%203-3%207%207M14%2052h36%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -42,9 +42,10 @@
  <nav aria-label="Start">
   <div id="entryActions">
    <button id="play">Explore campus<i data-icon="forward"></i></button>
-   <button id="quickTour" class="glass" title="Guided walk with six stops"><i data-icon="route"></i>Take tour</button>
+   <button id="openInside" class="glass" title="Explore interiors (I)"><i data-icon="door"></i>Interiors</button>
   </div>
   <div id="perspectives">
+   <button id="quickTour" title="Guided walk with six stops"><i data-icon="route"></i>Take tour</button>
    <button id="openMap"><i data-icon="map"></i><span>Campus map</span></button>
    <button id="overview"><i data-icon="aerial"></i>Aerial view</button>
    <button id="custom" aria-label="Customize character" title="Customize character"><i data-icon="user"></i>Character</button>
@@ -98,8 +99,15 @@
 <section id="game" aria-label="Campus walk" hidden>
  <button id="mini" aria-label="Open campus map (M)"><canvas id="radar" width="384" height="384"></canvas><span data-icon="expand"></span><b class="flatOpen"><i data-icon="map"></i>Map</b></button>
  <div id="area" aria-live="polite"></div>
+ <button id="allInside" class="glass circle" title="Interiors (I)" aria-label="Explore building interiors (I)" data-icon="door"></button>
+ <div id="insideControls" hidden>
+   <button id="floorBtn" class="glass" title="Floor guide (M)"><i data-icon="layers"></i><span></span></button>
+   <button id="goOutside" class="glass" title="Go outside (G)" aria-label="Go outside (G)"><i data-icon="exit"></i><span>Outside</span></button>
+ </div>
+ <button id="interact" hidden><kbd>E</kbd><span></span><i data-icon="forward"></i></button>
+ <button id="cancelInsideWalk" hidden class="glass"><i data-icon="close"></i><span>Stop walking</span><span id="walkTarget"></span></button>
  <button id="light" class="glass" title="Change lighting"></button>
- <div id="guidance" hidden><span id="direction" aria-hidden="true">↑</span><span id="distance"></span></div>
+ <div id="guidance" hidden><span id="direction" aria-hidden="true">↑</span><span id="distance"><span id="waypoint"></span><span id="remaining"></span></span></div>
  <div id="progress" class="visuallyHidden" role="status"></div>
  <div id="trip" hidden><button id="follow" class="gold">Auto-walk</button><button id="stop" class="glass">End route</button></div>
  <section id="visit" aria-label="Tour stop" hidden>
@@ -108,7 +116,7 @@
   <button id="endTour" class="glass circle" data-icon="close" aria-label="End tour"></button>
  </section>
  <button id="fly" class="circle glass" data-icon="aerial" title="Aerial view (V)" aria-label="Open aerial view (V)"></button>
- <div id="keys" class="glass"><span><kbd>WASD</kbd> <b id="paceHint">Move</b></span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> <b id="mouseHint">Drag to look</b></span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span class="dragHint"><kbd>V</kbd> Aerial view</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
+ <div id="keys" class="glass"><span><kbd>WASD</kbd> <b id="paceHint">Move</b></span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> <b id="mouseHint">Drag to look</b></span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span id="aerialHint" class="dragHint"><kbd>V</kbd> Aerial</span><span id="indoorHint"><kbd>I</kbd> Interiors</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
  <button id="mapBtn" class="glass" data-icon="map" aria-label="Campus map"></button>
  <div id="touch"><div id="stick"><div></div></div><button class="glass circle" id="run" data-icon="run" aria-label="Sprint" aria-pressed="false"></button><button class="glass circle" id="jump" data-icon="up" aria-label="Jump"></button></div>
 </section>
@@ -167,7 +175,10 @@
   <button id="airPrev" data-icon="left" class="circle" aria-label="Previous landmark" title="Previous landmark"></button>
   <div id="airCopy" role="status" aria-atomic="true"><span id="airCategory"></span><strong id="airTitle"></strong><div id="airStory" hidden><b></b> <span></span> <a target="_blank" rel="noopener"></a><span id="airPlan" hidden> · <a target="_blank" rel="noopener">Site plan (PDF)</a></span></div></div>
   <button id="airNext" data-icon="right" class="circle" aria-label="Next landmark" title="Next landmark"></button>
-  <button id="land" class="gold"><i data-icon="walk"></i><span>Walk here</span></button>
+  <div id="airActions">
+    <button id="airInside" hidden><i data-icon="door"></i><span>Enter</span></button>
+    <button id="land" class="gold"><i data-icon="walk"></i><span>Walk here</span></button>
+  </div>
  </div>
  </div>
 </section>
@@ -176,6 +187,48 @@
  <label class="row">Baseball cap <input type="checkbox" id="cap"></label>
  <div class="actions"><button class="soft" id="rotate">Turn around</button><button class="gold" id="done">Done</button></div>
 </section>
+<dialog id="interiors" class="panel" aria-labelledby="insideTitle">
+ <div class="insideHeading">
+   <button id="directoryBack" class="soft circle" aria-label="All buildings" data-icon="back" hidden></button>
+   <div class="insideTitles"><small id="indoorCategory" hidden></small><h2 id="insideTitle">Interiors</h2></div>
+   <button id="campusFromInside" class="soft" title="Campus map" aria-label="Open campus map"><i data-icon="map"></i><span>Campus map</span></button>
+   <button class="close" data-icon="close" aria-label="Close interiors"></button>
+ </div>
+ <section id="directory" aria-label="Browse interiors">
+   <label id="findPlace"><i data-icon="search"></i><input type="search" id="roomQuery" placeholder="Find a building or room" aria-label="Find a building or room" autocomplete="off" spellcheck="false"></label>
+   <p id="indoorNote">Room layouts and furnishings are approximations based on public sources.</p>
+   <div id="directoryList"></div>
+ </section>
+ <section id="levelGuide" aria-label="Floor guide" hidden>
+  <div id="levelButtons" role="group" aria-label="Choose a floor"></div>
+  <div id="floorGrid">
+    <div id="diagram">
+     <div id="insideDrawing"><canvas id="floorCanvas" tabindex="0" aria-label="Illustrative floor plan" aria-describedby="planHelp" role="img"></canvas><span class="visuallyHidden" id="planHelp">Use plus or minus to zoom and the arrow keys to pan. Press 0 to fit the floor. Use the room list to select a destination.</span></div>
+     <div id="planBar">
+      <div id="planTools" role="group" aria-label="Floor plan controls">
+       <button id="planIn" data-icon="plus" aria-label="Zoom floor plan in" title="Zoom in"></button>
+       <button id="planOut" data-icon="minus" aria-label="Zoom floor plan out" title="Zoom out"></button>
+       <button id="planFit" data-icon="fit" aria-label="Fit floor plan" title="Fit floor plan"></button>
+       <button id="planExpand" data-icon="expand" aria-label="Expand floor plan" title="Expand floor plan" aria-pressed="false"></button>
+      </div>
+      <div id="floorLegend"><span id="youKey">You</span><span>Selected</span><span>Door</span><span>Floors</span></div>
+     </div>
+    </div>
+    <div id="byRoom" role="group" aria-label="Rooms on this floor"></div>
+  </div>
+  <details id="modelBasis"><summary>Model notes and sources</summary>
+   <p id="basisText"></p><a id="basisLink" target="_blank" rel="noopener noreferrer">View reference<i data-icon="external"></i></a>
+  </details>
+  <div class="floorActions">
+   <div class="roomLabel"><small id="roomLevel"></small><strong id="roomChoice" aria-live="polite"></strong></div>
+   <button class="soft circle" id="copyRoom" data-icon="link" title="Copy room link" aria-label="Copy room link"></button>
+   <button class="soft" id="roomWalk"><i data-icon="walk"></i>Walk here</button>
+   <button class="gold" id="roomGo">Go to room<i data-icon="forward"></i></button>
+  </div>
+  <div id="roomNotice" class="visuallyHidden" role="status"></div>
+  <input id="roomUrl" hidden readonly aria-label="Link to this room" spellcheck="false">
+ </section>
+</dialog>
 <dialog id="map" aria-labelledby="mapTitle" class="panel">
  <div class="heading"><h2 id="mapTitle">Campus map</h2><button id="startTour" class="soft" aria-label="Take tour of six landmarks"><i data-icon="route"></i>Take tour</button><button class="close" data-icon="close" aria-label="Close map"></button></div>
  <div class="grid">
@@ -193,7 +246,7 @@
    <span class="visuallyHidden" id="linkStatus" role="status"></span>
    <input id="placeUrl" aria-label="Link to this location" hidden readonly>
  </div>
- <div class="actions"><button class="soft" id="inspect"><i data-icon="aerial"></i>View in 3D</button><button class="soft" id="path"><i data-icon="route"></i>Show route</button><button class="gold" id="teleport"><i data-icon="pin"></i>Teleport</button></div>
+ <div class="actions"><button class="soft" id="inspect"><i data-icon="aerial"></i>View in 3D</button><label id="bedControl" class="soft" hidden><i data-icon="layers"></i>8 beds<select id="bedSelect" aria-label="Visit a garden bed"><option value="">All garden beds</option></select></label><button class="soft" id="mapEnter" hidden><i data-icon="door"></i><span>Enter</span></button><button class="soft" id="path"><i data-icon="route"></i>Show route</button><button class="gold" id="teleport"><i data-icon="pin"></i>Teleport</button></div>
 </dialog>
 <dialog id="preferences" aria-labelledby="settingsTitle" class="panel">
  <div class="heading"><h2 id="settingsTitle">Settings</h2><button class="close" data-icon="close" aria-label="Close settings"></button></div>
@@ -216,7 +269,7 @@
    <label>First-person camera<input type="checkbox" id="eye"></label>
    <label>Sound effects<input type="checkbox" id="audio"></label>
    <label>Reduced motion<input type="checkbox" id="reduce"></label>
-   <label>Campus walkers<input type="checkbox" id="walkers"></label>
+   <label>People on campus<input type="checkbox" id="walkers"></label>
    <label>Overhead 2D view<input type="checkbox" id="overhead"></label>
    <label>Control hints<input type="checkbox" id="hints"></label>
   </div>
@@ -239,7 +292,11 @@
     <dt>Look around</dt><dd>Drag, swipe or use arrow keys</dd>
     <dt>Walk to a point</dt><dd>Double-click or double-tap open ground</dd>
     <dt>Find a building</dt><dd>Double-click or double-tap it in 3D</dd>
-    <dt>Show the map</dt><dd><kbd>M</kbd> or tap the map</dd>
+    <dt>Map or floor guide</dt><dd><kbd>M</kbd> or tap the map</dd>
+    <dt>Browse interiors</dt><dd><kbd>I</kbd> or the door icon</dd>
+    <dt>Use a doorway</dt><dd><kbd>E</kbd> at an entrance or a lift</dd>
+    <dt>Change floors</dt><dd><kbd>[</kbd> <kbd>]</kbd> or select a level on the floor guide</dd>
+    <dt>Go outside</dt><dd><kbd>G</kbd> or the exit button</dd>
     <dt>Walk or jog</dt><dd><kbd>Z</kbd> or change Pace</dd>
     <dt>Sprint</dt><dd>Hold <kbd>Shift</kbd> or tap the runner</dd>
     <dt>Jump</dt><dd><kbd>Space</kbd> or tap the up arrow</dd>
@@ -250,6 +307,10 @@
     <dt>Settings</dt><dd><kbd>Esc</kbd> or the gear icon</dd>
    </dl>
   </div>
+  <details><summary>Interiors and room search</summary>
+   <p>Open <b>Interiors</b> or press <b>I</b>. Search for a room or activity. The layers icon opens the floor guide. Zoom for detail, then choose a room. Use <b>Walk here</b> to follow a route when available or go straight there with <b>Go to room</b>.</p>
+   <p>Walk through an entrance or press <b>E</b> at the prompt. Inside, walk up the stairs or pick a level on the floor guide. <b>C</b> changes the camera and <b>G</b> takes you outside. Historical and planned buildings have separate previews.</p>
+  </details>
   <details><summary>Map, routes and tour</summary>
    <p>Pick a landmark or open ground. Choose <b>Show route</b>, then <b>Auto-walk</b> to follow the gold trail. Move manually to take over, or choose <b>Teleport</b> on the map to jump there. <b>Copy link</b> saves a link to the destination.</p>
    <p><b>Take tour</b> walks to six stops with a pause at each. In overhead mode, tap a marker, building or open ground to walk. Movement follows the map. The left and right arrows turn your heading.</p>
@@ -257,7 +318,7 @@
   <details><summary>Aerial view and campus changes</summary>
    <p>Press <b>V</b> or tap the cube. Drag or use arrow keys to orbit. Shift-drag, drag with two fingers or use WASD to pan. Scroll over a detail or pinch around it to zoom. The plus and minus buttons zoom toward the center. Click a place, then choose <b>Walk here</b>. Use the bracket keys to cycle landmarks, Home to fit the campus or Esc to return.</p>
    <p>The light button changes the aerial lighting without changing your walk. <b>Copy view link</b> saves the camera angle, selected place, lighting, plan layer and lidar split. Local lighting follows Hot Springs time when the link opens.</p>
-   <p><b>Campus changes</b> shows the Wellness Center and Little Pine designs, project outlines and the former hospital. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p>
+   <p><b>Campus changes</b> shows the Wellness Center, Woodshop and Little Pine designs, project outlines and the former hospital. Switch between the 3D design, outline and 2025 site to compare the same hillside.</p>
   </details>
   <details><summary>Compare lidar and measure</summary>
    <p>In aerial view, choose <b>Compare lidar</b> or press <b>L</b>. Drag the divider or focus it and use arrow keys. Home shows the scan and End shows the model. Cool colors indicate lower elevations, warm colors higher ones. Brightness varies with the laser return. Gaps are normal.</p>
@@ -270,8 +331,8 @@
  </div>
  <div id="aboutCampus" role="tabpanel" aria-labelledby="aboutTab" tabindex="0" hidden>
   <h3>Arkansas School for Mathematics, Sciences, and the Arts</h3>
-  <p>This unofficial simulator shows the campus exteriors in Hot Springs, Arkansas. The lighting, characters and sounds are simulated. For a visit, use <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA’s directions</a>.</p>
-  <p>The model uses a March 2025 laser scan. Open <b>Campus changes</b> in aerial view for recent developments. The former hospital and bridge are historical scenery. The Wellness Center appears only as a design preview.</p>
+  <p>This unofficial simulator recreates the ASMSA campus in Hot Springs, Arkansas. Room layouts, furnishings, entrances and floor connections are approximations. Historical spaces and proposed projects have separate labels. The characters and sounds are simulated. For a visit, use <a href="https://www.asmsa.org/campus-map-and-directions/" target="_blank" rel="noopener">ASMSA’s directions</a>.</p>
+  <p>The model uses a March 2025 laser scan. Open <b>Campus changes</b> in aerial view for recent developments. The hospital complex is historical. Wellness and Maintenance &amp; Woodshop are design previews. The greenhouse and two sheds use their 2025 locations.</p>
   <p><b>Hot Springs time</b> estimates sunlight by time and season. The clock tower shows the current Central Time. In four Photo views, the time button lets you switch back to the original photo’s timestamp for the clock and sun.</p>
   <details id="rangeNotes" hidden><summary>Shared lidar measurement</summary><p id="rangeText"></p></details>
   <details><summary>Campus changes · December 2026</summary><div id="projectNotes"></div></details>
@@ -280,10 +341,10 @@
    <p>Paths, stairs, facades, trees and surroundings are approximate. The survey does not establish inch-level accuracy.</p>
   </details>
   <details><summary>Software and licenses</summary>
-   <p>Original artwork and procedural models. Built with Three.js and fflate. <a id="credits" href="#license" aria-controls="license" aria-expanded="false">View licenses</a></p>
+   <p>Original artwork and models with CC0 materials from Poly Haven and ambientCG. Built with Three.js and fflate. <a id="credits" href="#license" aria-controls="license" aria-expanded="false">View licenses</a></p>
    <pre id="license" hidden>/*license*/</pre>
   </details>
-  <p class="sourceLinks"><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SURVEY.md" target="_blank" rel="noopener">Measurements and accuracy</a><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SOURCES.md" target="_blank" rel="noopener">Sources and credits</a><a href="https://github.com/anaypandit/asmsa-simulator" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="sourceLinks"><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/INTERIORS.md" target="_blank" rel="noopener">Interior research</a><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/MATERIALS.md" target="_blank" rel="noopener">Materials and licenses</a><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SURVEY.md" target="_blank" rel="noopener">Measurements and accuracy</a><a href="https://github.com/anaypandit/asmsa-simulator/blob/main/docs/SOURCES.md" target="_blank" rel="noopener">Sources and credits</a><a href="https://github.com/anaypandit/asmsa-simulator" target="_blank" rel="noopener">GitHub</a></p>
  </div>
  <div class="prefEnd"><button id="menu" class="soft">Title screen</button><button id="resume" class="gold">Done</button></div>
 </dialog>

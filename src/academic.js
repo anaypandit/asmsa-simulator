@@ -1,3 +1,4 @@
+import { studioSlots, studioClerestories } from './cic-glazing.js'
 import { lowerCic } from './roofs.js'
 import { cicSign, signEdge, signStart, signReturn, signRim, signHead } from './landings.js'
 import { academicAxis, cicAxis, blocks, local, driveEnclosure } from './layout.js'
@@ -172,7 +173,7 @@ export function academic(art) {
   })
   portico.door(-2.76, 2.24, 195.52, 2.91, 0.562, trim)
   for (const z of [14.79, 18.4, 21.95]) part(-2.73, z, 199.018, 1.1, 0.29, 0.036, '#ffebbc', art.light)
-  flush()
+  flush(null, 'academic-building')
 }
 
 export function creativity(art) {
@@ -427,10 +428,15 @@ export function creativity(art) {
   uphill.panel(4.17, 26.69, 195.18, 203.7, 0.044, lightClay, masonry)
   uphill.panel(-10.936, 1.64, 195.06, 204.41, 0.081, green)
   uphill.pane(-10.937, 1.22, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
-  for (const t of [-0.98, 8.1, 15.69]) {
-    uphill.panel(t, 2.61, 195.06, 204.41, 0.081, green)
-    uphill.pane(t, 1.49, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
+  uphill.panel(-0.98, 2.61, 195.06, 204.41, 0.081, green)
+  uphill.pane(-0.98, 1.49, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
+  for (const { z, w, sill, head, rail } of studioSlots) {
+    uphill.panel(z, 1.283, lowerCic(-15.91, z) - 0.063, 204.41, 0.081, green)
+    uphill.pane(z, w, sill, head, { offset: 0.106, trim: C.graphite, rails: [rail], tint: '#405a60' })
   }
+  const studio = wall('z+', 17.58)
+  for (const { x, w, sill, head } of studioClerestories)
+    studio.pane(x, w, sill, head, { offset: 0.063, trim: C.graphite, tint: '#3d555b' })
   uphill.pane(-5.69, 5.69, 200.77, 202.84, { columns: 5, trim: C.graphite, tint: '#405a60' })
   uphill.panel(4.1, 6.98, 196.61, 202.21, 0.16, '#aaa99e')
   range(0.74, 7.47, 16, (v) => uphill.panel(v, 0.046, 196.7, 202.19, 0.225, '#c1c4b9'))
@@ -447,6 +453,11 @@ export function creativity(art) {
     const t = 7.152 + i * 0.594
     rearCover.panel(t, 0.572, 197.145, lowerCic(-19.36, t - 0.286) - 0.141, 0.025, green)
   }
+  // An indoor view over the annex still needs its roof and shading.
+  flush(null, 'cic')
+  for (const { shadeStart: a, shadeEnd: b, shadeHeight: y } of studioClerestories)
+    studio.shade((a + b) / 2, b - a, y, 0.902, '#9ea399')
+  flush()
   // Free-standing green box on the round gravel island beyond the lot.
   const boxBase = grade(-20.37, 20.943)
   box(-21.31, -19.39, 20.235, 21.73, boxBase - 0.12, boxBase + 0.101, '#b8afa5')
@@ -498,5 +509,5 @@ export function creativity(art) {
     sign.part(offset, 0.63, floor + 0.242, 0.184, 0.16, 0.09, '#414536', simple, 0, 'box', 0.37)
     sign.part(offset, 0.61, floor + 0.28, 0.163, 0.083, 0.029, '#ffeaca', art.light)
   }
-  flush()
+  flush(null, 'cic')
 }

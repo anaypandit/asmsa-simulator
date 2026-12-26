@@ -1,5 +1,8 @@
 import * as T from 'three'
-import { pathClearance } from './path-grades.js'
+import { walkDistance } from './walk-edges.js'
+import { walkFaces } from './walk-faces.js'
+import { atGarage } from './path-grades.js'
+import { terrainBed, foundation } from './landings.js'
 import {
   cell,
   ground,
@@ -38,6 +41,11 @@ function difference(a, y, b) {
   return a - b
 }
 export function patch(x0, z0, sample, tolerance) {
+  const detail = sample === terrainBed && x0 >= -176 && x0 < 160 && z0 >= -112
+  const offsets = detail ? new Float32Array(square) : null
+  if (detail) sample = foundation
+  const distances = []
+  let edging = false
   const height = new Float32Array(square)
   const error = new Float32Array(square)
   const id = new Uint16Array(square)
@@ -49,6 +57,13 @@ export function patch(x0, z0, sample, tolerance) {
     for (let i = 0; i <= n; i++) {
       const v = i + j * stride
       height[v] = sample(x0 + i * cell, z0 + j * cell)
+      if (offsets) {
+        const d = walkDistance(x0 + i * cell, z0 + j * cell)
+        // Keep the full half-metre spacing at the edge of a slab.
+        offsets[v] = Math.abs(d) < 0.0001 ? 0.0001 : d
+        if (Math.abs(d) < 0.57) error[v] = 1e5
+        if (d < 1.12) edging = true
+      }
       if (i === 0 || i === n || j === 0 || j === n) error[v] = 1e5
     }
   for (let level = hierarchy.length - 1; level >= 0; level--) {
@@ -59,6 +74,15 @@ export function patch(x0, z0, sample, tolerance) {
       const below =
         level === hierarchy.length - 1 ? 0 : Math.max(error[triangles[i + 3]], error[triangles[i + 4]])
       error[m] = Math.max(error[m], delta + below)
+      // Path detail has to propagate through *both* parent triangles.
+      // Testing only when descending can split the edge of a coarse
+      // neighbor, opening narrow cracks where the path meets the lawn.
+      if (
+        offsets &&
+        error[m] > 0.004 &&
+        (offsets[m] < 1.12 || atGarage(x0 + (m % stride) * cell, z0 + Math.floor(m / stride) * cell))
+      )
+        error[m] = 1e5
     }
   }
   function point(k) {
@@ -66,6 +90,7 @@ export function patch(x0, z0, sample, tolerance) {
     const x = x0 + (k % stride) * cell,
       z = z0 + Math.floor(k / stride) * cell
     id[k] = coords.length / 3 + 1
+    if (edging) distances.push(offsets[k])
     coords.push(x, height[k], z)
     if (x0 < -halfWidth) uv.push((x - hillLeft) / (-hillLeft - halfWidth), 0.5 + z / (2 * hillTop))
     else uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
@@ -77,12 +102,7 @@ export function patch(x0, z0, sample, tolerance) {
   }
   function divide(a, b, c, level = 0) {
     const m = (a + b) / 2
-    if (
-      level < hierarchy.length &&
-      (error[m] > tolerance ||
-        (error[m] > 0.004 &&
-          pathClearance(x0 + (m % stride) * cell, z0 + Math.floor(m / stride) * cell) < 0.57))
-    ) {
+    if (level < hierarchy.length && error[m] > tolerance) {
       divide(c, a, m, level + 1)
       divide(b, c, m, level + 1)
     } else indices.push(point(a), point(b), point(c))
@@ -90,10 +110,13 @@ export function patch(x0, z0, sample, tolerance) {
   divide(0, square - 1, n)
   divide(square - 1, 0, n * stride)
   const geometry = new T.BufferGeometry()
+  const cut = edging ? walkFaces(coords, normals, uv, indices, distances) : null
+  const seam = cut ? new Float32Array(cut.seam) : new Float32Array((coords.length / 3) * 2)
+  geometry.setAttribute('seam', new T.BufferAttribute(seam, 2))
   geometry.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   geometry.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geometry.setIndex(indices)
+  geometry.setIndex(cut?.indices ?? indices)
   return geometry
 }
 

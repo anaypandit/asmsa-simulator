@@ -1,4 +1,9 @@
 const paths = {
+  door: '<path d="M3 21h18M5 21V4h11v17M5 4l8-2v20l-8-1m5-9v1M16 6h3v15"/>',
+  exit: '<path d="M13 4H4v16h9M9 12h12m-4.5-4.5L21 12l-4.5 4.5"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.75"/><path d="M16 16l5 5"/>',
+  layers: '<path d="M2 7l10-5 10 5-10 5L2 7zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
+  campus: '<path d="m2 8 10-5 10 5H2Zm0 13h20M4 18h16M6 11v6m4-6v6m4-6v6m4-6v6"/>',
   ruler: '<path d="M3 15 15 3l6 6L9 21l-6-6Zm3-3 3 3m0-6 1.7 1.7M12 6l3 3"/>',
   clear: '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
   camera:
@@ -28,6 +33,7 @@ const paths = {
   right: '<path d="m9.5 6 6 6-6 6"/>',
   up: '<path d="M12 21V4M5 11l7-7 7 7"/>',
   close: '<path d="M6 6l12 12M6 18 18 6"/>',
+  collapse: '<path d="M11 20v-7H4M20 11h-7V4M5 19l6-6m8-8-6 6"/>',
   expand: '<path d="M4 13v7h7M13 4h7v7M4 20l6-6m10-10-6 6"/>',
   play: '<path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
   mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',

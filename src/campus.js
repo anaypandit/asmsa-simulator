@@ -11,7 +11,7 @@ import { upperCrowns } from './hillside-data.js'
 import { meadowClearance, grove } from './upland.js'
 import { parkedCar } from './vehicles.js'
 import { bluffs, rockBarrier, bankZ, sectionAt } from './bluff.js'
-import { alumniBarriers } from './alumni.js'
+import { alumniBarriers, byGarden } from './alumni.js'
 import { cedarBarriers } from './cedar-lots.js'
 import { mast, yardBlock, yardWalls, observedBays } from './parking.js'
 import { loadingEdge, stairBank, besideFlight } from './auditorium.js'
@@ -21,6 +21,7 @@ import { driveObstacles } from './office-drive.js'
 import { pineBarriers } from './pine-walls.js'
 import { insideIncline } from './plaza-walk.js'
 import { rampBarriers } from './north-walk.js'
+import { plantingBarriers } from './garden-beds.js'
 import { gardenBlocks } from './garden-walls.js'
 import { stairBlocks } from './terraces.js'
 import { edgeWalls, besideReturns, formerWalks } from './frontage.js'
@@ -30,7 +31,7 @@ import { ground } from './elevation.js'
 import { individualTree } from './branches.js'
 import { lawnBarriers } from './academic-lawn.js'
 import { plazaBarriers } from './cic-plaza.js'
-import { surface, plazaPoint, cicSign, cicReturn, plazaSeat } from './landings.js'
+import { surface, plazaPoint, cicSign, cicReturn, plazaSeat, officeHandrails } from './landings.js'
 import {
   buildings,
   inside,
@@ -55,7 +56,15 @@ import { courtHandrails, northHandrails } from './path-stairs.js'
 import { officeRails, nextToStair } from './office-stair.js'
 import { pineStops } from './pine-stone.js'
 import { sidewalkOffset } from './pine-street.js'
-import { paths, parkingRows, streetDistance, wallsByStreet, northLimit } from './grounds.js'
+import {
+  paths,
+  parkingRows,
+  streetDistance,
+  wallsByStreet,
+  northLimit,
+  courtTables,
+  officeStones,
+} from './grounds.js'
 
 export { ground, gridNorth as north } from './elevation.js'
 export { surface, plazaSteps } from './landings.js'
@@ -148,9 +157,9 @@ export const sites = [
     'Student Center slope',
     0.2,
     -30.36,
-    -4.1,
-    -33.12,
-    'The first native plants went in during November 2020. Look for the rock-lined slope and spiral bed. The planting layout is approximate.',
+    -4.08,
+    -32.948,
+    'Students began planting in November 2020. Visit eight beds from the hill to the back of Selig Hall. Planting and bloom times are illustrative.',
   ],
   [
     'Upper residence court',
@@ -302,7 +311,7 @@ trees.push(...grove(upperCrowns, trees, ground))
 export const tables = [
   // Movable furniture. Approximate positions by the four pale pads
   // between the Selig wall and the curved walk.
-  ...[-8.25, -4.45, 7.06, 10.99].map((t) => [...world(seligAxis, t, 7.102), seligAxis.a]),
+  ...courtTables,
   // Low clusters sit on the grass side of the lounge walk in the scan.
   [-44.55, -3.98, 0.072],
   [-44.51, 0.87, -0.134],
@@ -386,7 +395,12 @@ export const props = [
   volume(cicAxis, 'box', -21.31, -19.37, 20.223, 21.73, 197.027, 199.16),
   volume(cicAxis, 'hydrant', 23.416, 23.748, 16.54, 16.89, 192.451, 193.42),
   { x: 7.147, z: 50.084, a: -0.054, w: 4.258, d: 2.322, h: 1.011, y: -5.412 },
-  ...[-2.479, 4.916].map((x) => ({ x, z: 49.302, w: 0.072, d: 1.576, a: 0, y: -5.274, h: 1.753 })),
+  ...officeHandrails.map(([a, b]) => {
+    const rail = segmentBox(a, b, 0.072, a[2] - b[2] + 1.132, b[2] - 206 - 0.14)
+    // Include the round end posts beyond the centers of the rails.
+    rail.w += 0.072
+    return rail
+  }),
   ...[14.304, 17.227].map((t) => volume(seligAxis, 'wall', t - 0.12, t + 0.12, 4.96, 9.18, 204.94, 207.34)),
   ...[14.077, 17.281].map((t) =>
     volume(seligAxis, 'wall', t - 0.052, t + 0.052, 4.96, 7.157, 206.412, 207.784),
@@ -440,6 +454,7 @@ export const props = [
   ...gardenBlocks,
   ...rampBarriers,
   ...officeRails,
+  ...officeStones.filter((s) => s.h > 0.3).map((s) => ({ ...s, kind: 'stones', y: ground(s.x, s.z) })),
   ...courtHandrails,
   ...northHandrails,
   volume(cabAxis, 'screen', -10.866, 4.164, -7.606, -4.9, 205.402, 207.52),
@@ -454,7 +469,7 @@ export const props = [
   ...plazaBarriers,
   ...lawnBarriers,
   { x: -5.72, z: -30.32, a: 0, w: 5.8, d: 2.52, h: 1.45 },
-  { x: -3.49, z: -34.6, a: 0, w: 2.73, d: 2.65, h: 0.64 },
+  ...plantingBarriers,
 ]
 export const cars = []
 const northCars = random(562),
@@ -665,7 +680,7 @@ function access() {
       conflict(
         x,
         z,
-        besideReturns(x, z) || besideFlight(x, z) || nextToStair(x, z) || shoulder
+        besideReturns(x, z) || besideFlight(x, z) || nextToStair(x, z) || shoulder || byGarden(x, z)
           ? 0.397
           : atChapel || atNorthSteps
             ? 0.435

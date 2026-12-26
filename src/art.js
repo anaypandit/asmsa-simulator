@@ -2,49 +2,11 @@ import { fieldstoneTexture, rubbleTexture } from './fieldstone.js'
 import { glazing } from './glass.js'
 import { reflectionMap } from './reflections.js'
 import * as T from 'three'
-import { random } from './campus.js'
+import { runningBond } from './masonry.js'
 import { paint } from './paint.js'
 export { paint, plot, circle, stroke } from './paint.js'
 export { terrain } from './paving.js'
 
-// Texture coordinates come from the building frame in metres. The running
-// bond stays aligned across adjacent walls and around window recesses.
-function brickTexture(rnd, varied = false) {
-  const tex = paint(768, 768, (g, w) => {
-    g.fillStyle = varied ? '#c5bbab' : '#d5d1c6'
-    g.fillRect(0, 0, w, w)
-    for (let i = 0; i < 48; i++) {
-      for (let j = -1; j < 16; j++) {
-        const x = (j + (i % 2) * 0.5) * 48,
-          y = i * 16
-        const n = varied ? (rnd() < 0.18 ? 169 + rnd() * 41 : 214 + rnd() * 41) : 224 + rnd() * 30
-        g.fillStyle = varied ? 'rgba(68,45,28,.26)' : 'rgba(60,49,38,.24)'
-        g.fillRect(x, y + 0.75, 46.5, 14.4)
-        g.fillStyle =
-          'rgb(' + n + ',' + (n - rnd() * (varied ? 14 : 6)) + ',' + (n - rnd() * (varied ? 17 : 11)) + ')'
-        g.fillRect(x + 0.45, y, 45.96, 13.92)
-        if (varied) {
-          for (let t = 0; t < 6; t++) {
-            g.fillStyle = rnd() < 0.5 ? 'rgba(255,244,232,.12)' : 'rgba(76,61,45,.093)'
-            g.fillRect(x + 0.9 + rnd() * 33, y + 1 + rnd() * 10, 3 + rnd() * 9, 1 + rnd() * 2.6)
-          }
-        }
-        g.fillStyle = 'rgba(255,255,255,.45)'
-        g.fillRect(x + 1, y, 45, 0.87)
-        g.fillStyle = 'rgba(97,77,53,.23)'
-        g.fillRect(x + 1, y + 13.14, 45, 0.75)
-      }
-    }
-    const data = g.getImageData(0, 0, w, w)
-    for (let i = 0; i < data.data.length; i += 4) {
-      const shift = (rnd() + rnd() - 1) * 24
-      for (let j = 0; j < 3; j++) data.data[i + j] += shift
-    }
-    g.putImageData(data, 0, 0)
-  })
-  tex.wrapS = tex.wrapT = T.RepeatWrapping
-  return tex
-}
 export function makeArt(scene, baking = false) {
   const batch = new Map(),
     surfaces = new Map()
@@ -54,26 +16,7 @@ export function makeArt(scene, baking = false) {
   const env = baking ? null : reflectionMap()
   const glass = glazing(env),
     darkGlass = glazing(env, true)
-  const masonry = new T.MeshLambertMaterial({ map: brickTexture(random(34)) })
-  masonry.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace(
-      '#include <uv_vertex>',
-      `
-    #include <uv_vertex>
-    #ifdef USE_INSTANCING
-     vec3 bricks=(instanceMatrix*vec4(position,1.)).xyz;
-     vec3 face=normalize(mat3(instanceMatrix)*normal);
-    #else
-     vec3 bricks=position;
-     vec3 face=normal;
-    #endif
-    vMapUv=vec2(dot(bricks.xz,vec2(face.z,-face.x)),bricks.y)/vec2(3.2512,3.2512);`,
-    )
-  }
-  // The Student Center plinth has a much more varied brick mix than
-  // the pale upper floors. Keep the same bond and size at the joins.
-  const buffBrick = new T.MeshLambertMaterial({ map: brickTexture(random(398), true) })
-  buffBrick.onBeforeCompile = masonry.onBeforeCompile
+  const { masonry, buffBrick } = runningBond()
   const fieldstone = new T.MeshLambertMaterial({ map: fieldstoneTexture() })
   fieldstone.onBeforeCompile = masonry.onBeforeCompile
   const rubble = new T.MeshLambertMaterial({ map: rubbleTexture() })
@@ -158,7 +101,7 @@ export function makeArt(scene, baking = false) {
       colors.push(r, g, b, r, g, b, r, g, b)
     }
   }
-  function flush(preview = null) {
+  function flush(preview = null, shell = null) {
     for (const { geo, mat, items } of batch.values()) {
       const mesh = new T.InstancedMesh(geo, mat, items.length)
       items.forEach(([matrix, color], i) => {
@@ -168,6 +111,7 @@ export function makeArt(scene, baking = false) {
       mesh.castShadow = !mat.isMeshBasicMaterial && !mat.userData.skipShadow
       mesh.receiveShadow = !mat.isMeshBasicMaterial
       if (preview) mesh.userData.existing = preview
+      if (shell) mesh.userData.shell = shell
       scene.add(mesh)
     }
     batch.clear()
@@ -194,6 +138,7 @@ export function makeArt(scene, baking = false) {
       mesh.castShadow = !mat.userData.skipShadow
       mesh.receiveShadow = true
       if (preview) mesh.userData.existing = preview
+      if (shell) mesh.userData.shell = shell
       scene.add(mesh)
     }
     surfaces.clear()
@@ -216,6 +161,9 @@ export function makeArt(scene, baking = false) {
   }
   return {
     shape,
+    register(type, geometry) {
+      shapes[type] = geometry
+    },
     beam,
     poly,
     flush,

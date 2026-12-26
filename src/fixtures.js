@@ -1,3 +1,5 @@
+import { shopDesign } from './woodshop.js'
+import { local } from './layout.js'
 import { vehicles } from './vehicles.js'
 import * as T from 'three'
 import { PI, tables, bins, surface as ground, world, cars, curbCars, lamps } from './campus.js'
@@ -190,5 +192,15 @@ export function fixtures(art) {
     shape('cyl', x, y + 1.04, z, 0.39, 0.023, 0.39, '#282a26')
   }
   flush()
-  vehicles(art, [...cars, ...curbCars])
+  // In the design preview, site work replaces three short rows of
+  // parking. Preserve their cars and markers in the original survey.
+  const existing = [],
+    displaced = []
+  for (const car of [...cars, ...curbCars]) {
+    const [u, v] = local(shopDesign.axis, car.x, car.z)
+    const affected = u >= -22.8 && u <= 20.3 && v >= -13.4 && v <= 8.53
+    ;(affected ? displaced : existing).push(car)
+  }
+  vehicles(art, existing)
+  vehicles(art, displaced, 'woodshop')
 }

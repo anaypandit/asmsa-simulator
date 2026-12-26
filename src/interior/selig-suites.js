@@ -1,0 +1,377 @@
+import { half, sequence, seed } from './model.js'
+import { book, cup, ink, navy, moss, paper, steel, print } from './furniture.js'
+
+const espresso = 'oak #382f2b',
+  dark = 'oak #211e1e',
+  edge = 'oak #4a3c34'
+const covers = ['#636e64', '#283646', '#51616e', '#7a5649', '#354646', '#4e5667']
+const jackets = [navy, moss, '#925340', '#295a65', '#d0a857', '#594d44']
+function constellation(g, W, H) {
+  const random = seed('constellation')
+  for (let i = 0; i < 61; i++) {
+    const x = (0.05 + random() * 0.9) * W,
+      y = (0.05 + random() * 0.9) * H
+    const r = i % 3 ? 1 : 2.2
+    g.fillStyle = i % 5 ? '#b5cccb' : '#dcd7a9'
+    g.beginPath()
+    g.arc(x, y, r, 0, Math.PI * 2)
+    g.fill()
+    if (i % 3 === 0) {
+      g.strokeStyle = '#829d9c'
+      g.lineWidth = 0.87
+      g.beginPath()
+      g.moveTo(x, y)
+      g.lineTo(x + W * 0.043, y - H * 0.024)
+      g.lineTo(x + W * 0.075, y + H * 0.017)
+      g.stroke()
+    }
+  }
+}
+function art(g, W, H) {
+  const rnd = seed('summit')
+  g.fillStyle = '#dbdfda'
+  g.fillRect(0, 0, W, H)
+  g.fillStyle = '#305269'
+  g.fillRect(0.041 * W, 0.031 * H, 0.918 * W, 0.828 * H)
+  g.save()
+  g.translate(0.504 * W, 0.453 * H)
+  g.rotate(-0.28)
+  for (let i = 0; i < 6; i++) {
+    g.beginPath()
+    g.ellipse(0, 0, (0.141 + i * 0.043) * W, (0.093 + i * 0.016) * H, i * 0.391, 0, 2 * Math.PI)
+    g.strokeStyle = i % 2 ? '#ced8c8' : '#83bfc4'
+    g.lineWidth = 2
+    g.stroke()
+  }
+  for (let i = 0; i < 13; i++) {
+    const a = rnd() * Math.PI * 2,
+      r = W * (0.095 + 0.238 * rnd())
+    g.fillStyle = i % 2 ? '#e5d196' : '#78acb4'
+    g.beginPath()
+    g.arc(Math.cos(a) * r, Math.sin(a) * r, 0.021 * W, 0, Math.PI * 2)
+    g.fill()
+  }
+  g.restore()
+  g.fillStyle = '#275064'
+  for (let i = 0; i < 3; i++)
+    g.fillRect(0.058 * W, (0.889 + i * 0.026) * H, (0.39 + 0.19 * rnd()) * W, 0.011 * H)
+}
+function drawer(q) {
+  q.box(0, 0, 0, 0.758, 0.234, 0.027, espresso)
+  // The handhold is a scallop in the top edge of each drawer front.
+  const arc = Array.from({ length: 11 }, (_, i) => [
+    (i - 5) * 0.029,
+    0.116 - 0.032 * Math.sin((i * Math.PI) / 10) ** 2,
+    0.016,
+  ])
+  q.poly(arc, '#131114')
+  q.box(0, -0.118, 0.014, 0.744, 0.005, 0.003, edge)
+}
+function bed(f, variant) {
+  const cover = 'fabric ' + covers[variant],
+    accent = 'fabric ' + jackets[(variant + 2) % jackets.length]
+  f.box(0, 0.598, 0, 2.061, 0.067, 0.98, dark)
+  for (const s of [-1, 1]) {
+    const x = s * 1.034
+    for (const z of [-0.469, 0.469]) f.box(x, 0.483, z, 0.053, 0.966, 0.055, ink)
+    for (const y of [0.185, 0.367, 0.524]) f.box(x, y, 0, 0.042, 0.046, 0.881, dark)
+    const q = f.at(-0.192 + s * 0.394, 0.043)
+    q.box(0, 0.285, 0, 0.781, 0.527, 0.846, dark)
+    for (const h of [0.163, 0.412]) drawer(q.at(0, 0.427, 0, h))
+  }
+  const c = f.at(0.795, 0.053)
+  c.box(0, 0.286, -0.386, 0.37, 0.507, 0.021, dark)
+  for (const x of [-0.192, 0.192]) c.box(x, 0.284, 0, 0.021, 0.527, 0.82, dark)
+  for (const y of [0.042, 0.284, 0.542]) c.box(0, y, 0, 0.388, 0.028, 0.813, espresso)
+  if (variant !== 0) {
+    c.soft(0.006, 0.153, 0.197, 0.316, 0.177, 0.398, 'fabric #796d61')
+    c.box(0.006, 0.171, 0.396, 0.122, 0.042, 0.011, dark)
+    for (let i = 0; i < 3; i++)
+      book(
+        c.at(i * 0.023 - 0.043, 0.228, -half + 0.081 * i, 0.301 + i * 0.042),
+        0.217,
+        jackets[(variant + i) % 6],
+        0.037,
+        0.299,
+      )
+  }
+  f.soft(0, 0.727, 0.003, 2.002, 0.195, 0.961, 'fabric #dad8cb')
+  f.soft(0, 0.781, 0.006, 2.008, 0.106, 0.968, cover)
+  f.soft(-0.269, 0.82, 0.002, 1.501, 0.094, 0.977, cover)
+  f.soft(-0.27, 0.733, 0.467, 1.509, 0.262, 0.073, cover)
+  f.soft(0.401, 0.851, 0, 0.192, 0.093, 0.973, 'fabric #d5d3ca')
+  f.soft(0.743, 0.901, -0.017, 0.465, 0.186, 0.727, 'fabric #dedacf', 0.027, 0.009, -0.183)
+  f.soft(0.817, 0.994, -0.213, 0.233, 0.352, 0.413, accent, 0.059, -0.065, -0.369)
+  if (variant === 1 || variant === 4) {
+    f.panel(-0.086, 0.871, -0.004, 0.737, 0.842, 'selig-stars', constellation, 0, -half)
+    f.panel(-0.087, 0.733, 0.507, 0.754, 0.183, 'selig-stars-edge', constellation)
+  }
+  if (variant !== 0) {
+    // A folded blanket wraps over the exposed edge of the mattress.
+    f.soft(-0.719, 0.899, 0.014, 0.442, 0.077, 1.008, accent)
+    f.soft(-0.719, 0.775, 0.499, 0.449, 0.29, 0.071, accent)
+    for (const u of [-0.163, -0.128, 0.128, 0.163]) {
+      f.box(-0.719 + u, 0.94, 0.006, 0.011, 0.004, 0.957, paper)
+      f.box(-0.719 + u, 0.781, 0.536, 0.011, 0.239, 0.004, paper)
+    }
+  }
+  f.block(0, 0, 2.12, 1.01, 0.896)
+  f.shade(0, 0.044, 2.155, 1.033, 0.774)
+}
+function desk(q, variant) {
+  const width = 1.259
+  q.box(0, 0.739, 0, width, 0.057, 0.657, espresso)
+  q.box(0, 0.637, -0.302, width, 0.189, 0.048, dark)
+  q.box(0, 1.119, -0.316, width, 0.702, 0.032, dark)
+  q.box(0, 1.394, -0.153, width, 0.039, 0.341, espresso)
+  for (const s of [-1, 1]) {
+    const x = s * 0.608
+    q.box(x, 1.135, -0.154, 0.033, 0.749, 0.348, espresso)
+    q.box(x, 0.646, -0.004, 0.033, 0.163, 0.619, espresso)
+    for (const z of [-0.291, 0.291]) q.box(x, 0.293, z, 0.029, 0.577, 0.029, ink)
+    q.box(x, 0.046, 0, 0.032, 0.032, 0.613, ink)
+  }
+  q.box(0, 0.066, -0.27, width, 0.032, 0.035, ink)
+  q.box(0, 1.368, -0.018, 0.689, 0.012, 0.022, 'glow #ffefc8')
+  q.block(0, 0, width, 0.641, 1.494)
+  const chair = q.at(0.046, 0.483, 0.039)
+  chair.soft(0, 0.459, 0, 0.463, 0.092, 0.447, 'fabric #7f7d72', 0, -0.041)
+  chair.soft(0, 0.785, 0.223, 0.457, 0.384, 0.076, 'fabric #89877c', 0, 0.154)
+  for (const x of [-0.193, 0.193]) {
+    for (const s of [-1, 1]) chair.rod([x, 0.025, s * 0.238], [x, 0.438, s * 0.17], 0.024, ink)
+    chair.rod([x, 0.423, 0.143], [x, 0.854, 0.267], 0.023, ink)
+  }
+  chair.shade(0, 0, 0.507, 0.512, 0.363)
+  chair.block(0, 0, 0.466, 0.409, 0.963)
+  if (!variant) return
+  // A laptop, a short row of books and a pencil pot are invented props.
+  q.box(0, 0.787, 0.068, 0.375, 0.019, 0.258, 'metal #aaa9a6')
+  q.box(0, 0.799, 0.031, 0.347, 0.005, 0.133, ink)
+  q.box(0, 0.799, 0.148, 0.114, 0.004, 0.073, '#888d8e')
+  q.soft(0, 0.908, -0.084, 0.369, 0.239, 0.016, ink, 0, -0.21)
+  q.box(0, 0.908, -0.072, 0.347, 0.214, 0.006, '#374456', 0, -0.21)
+  for (let k = 0; k < 6; k++) {
+    const y = 0.956 - 0.018 * k
+    q.box(
+      -0.071 + (k % 3) * 0.011,
+      y,
+      -0.065 - (y - 0.908) * 0.214,
+      0.099 + 0.022 * (k % 3),
+      0.007,
+      0.004,
+      k % 2 ? '#a8bbc1' : '#d3c48d',
+      0,
+      -0.21,
+    )
+  }
+  for (let i = 0; i < 6; i++) {
+    const h = 0.209 + ((i * 3) % 5) * 0.016
+    q.box(-0.556 + 0.039 * i, 1.416 + h * 0.5, -0.164, 0.036, h, 0.189, jackets[(variant + i) % 6])
+    q.box(-0.556 + 0.039 * i, 1.467, -0.068, 0.028, 0.014, 0.006, paper)
+  }
+  book(q.at(0.417, 0.087, 0.159, 0.768), 0.229, jackets[variant])
+  const pot = q.at(-0.454, -0.071, 0, 0.768)
+  pot.cyl(0, 0.064, 0, 0.106, 0.128, 'metal #6b7f7b')
+  pot.cyl(0, 0.129, 0, 0.094, 0.004, ink)
+  for (let i = 0; i < 4; i++)
+    pot.rod([0, 0.117, 0], [i * 0.026 - 0.039, 0.2 + (i % 2) * 0.044, 0.013], 0.008, jackets[(i + 2) % 6])
+}
+function storage(f, variant) {
+  f.box(0, 1.008, 0, 0.879, 1.971, 0.495, dark)
+  for (const s of [-1, 1]) {
+    f.box(s * 0.216, 1.033, 0.251, 0.423, 1.907, 0.039, espresso)
+    f.cyl(s * 0.048, 1.029, 0.291, 0.018, 0.198, steel)
+  }
+  f.block(0, 0, 0.879, 0.539, 1.986)
+  const q = f.at(-0.779, 0)
+  q.soft(0, 0.448, 0, 0.551, 0.874, 0.535, ink)
+  q.box(0, 0.453, 0.251, 0.545, 0.822, 0.051, 'metal #777b7b')
+  q.box(0, 0.747, 0.28, 0.546, 0.016, 0.023, ink)
+  q.box(0.187, 0.714, 0.282, 0.083, 0.021, 0.008, steel)
+  q.panel(-0.101, 0.615, 0.281, 0.183, 0.126, 'selig-fridge-card', (g, W, H) => {
+    g.fillStyle = '#e4dfcc'
+    g.fillRect(0, 0, W, H)
+    for (let k = 0; k < 7; k++) {
+      g.fillStyle = k % 2 ? '#9fc0c5' : '#305674'
+      g.fillRect(W * 0.103, H * (0.14 + k * 0.105), W * (0.76 - (k % 3) * 0.092), 0.043 * H)
+    }
+  })
+  q.ball(-0.087, 0.672, 0.287, 0.035, 0.035, 0.017, '#a1503f')
+  q.block(0, 0, 0.558, 0.55, 0.872)
+  if (variant % 2) cup(q.at(-0.102, 0.106, 0, 0.886), paper)
+}
+function guitar(f) {
+  // Short A-frame support with two padded hooks under the sound box.
+  for (const s of [-1, 1]) {
+    f.rod([s * 0.101, 0.021, -0.141], [0, 0.479, -0.086], 0.02, ink)
+    f.rod([s * 0.128, 0.018, -0.14], [s * 0.128, 0.018, 0.118], 0.019, ink)
+    f.rod([s * 0.128, 0.018, 0.094], [s * 0.128, 0.071, 0.094], 0.018, ink)
+  }
+  for (const [y, w, h] of [
+    [0.188, 0.361, 0.361],
+    [0.423, 0.274, 0.239],
+  ]) {
+    f.ball(0, y, 0, w, h, 0.114, 'oak #895324')
+    f.ball(0, y, 0.048, w * 0.968, h * 0.978, 0.059, 'oak #d9a35d')
+  }
+  f.box(0, 0.654, 0.005, 0.058, 0.507, 0.055, dark, 0, -0.052)
+  f.box(0, 0.954, -0.009, 0.076, 0.146, 0.043, espresso)
+  for (const s of [-1, 1])
+    for (const y of [0.915, 0.958, 0.991]) f.cyl(s * 0.049, y, -0.014, 0.017, 0.026, steel)
+  f.cylinder(0, 0.376, 0.082, 0.098, 0.012, 0.098, dark, 0, half)
+  f.box(0, 0.159, 0.079, 0.158, 0.022, 0.013, espresso)
+  for (let i = 1; i < 11; i++) {
+    const y = 0.851 - 0.389 * (1 - Math.pow(0.891, i))
+    f.box(0, y, 0.039 - (y - 0.52) * 0.055, 0.055, 0.004, 0.004, steel)
+  }
+  for (const x of [-0.016, -0.006, 0.006, 0.016]) f.beam([x, 0.16, 0.089], [x, 0.947, 0.016], 0.002, steel)
+  f.block(0, 0, 0.364, 0.274, 1.058)
+}
+function stringLights(g, length, warm) {
+  for (let i = 0; i < 24; i++) {
+    const point = (j) => [
+      length * (j / 24 - 0.5),
+      2.382 - 0.154 * Math.abs(Math.sin((j * Math.PI) / 12)),
+      0.025,
+    ]
+    g.beam(point(i), point(i + 1), 0.007, '#7e7e6b')
+    const [x, y, z] = point(i)
+    g.ball(x, y - 0.014, z, 0.031, 0.036, 0.028, warm ? 'glow #ffdda1' : 'glow #adfff8')
+  }
+}
+export function single(f, w, d) {
+  const v = f.room.variant
+  const x = w / 2,
+    z = d / 2
+  bed(f.at(x - 1.211, -z + 0.697), v)
+  desk(f.at(-x + 0.468, 0.479, half), v)
+  storage(f.at(x - 0.391, 1.094, -half), v)
+  for (const win of f.model.windows.filter((a) => a.room === f.room.id)) {
+    const dx = (win.x - f.x) * Math.cos(f.a)
+    const g = f.at(dx, -z + 0.174)
+    if (Math.abs(win.z - f.z) < z - 0.08) continue
+    g.box(0, win.head + 0.016, 0, win.w + 0.062, 0.073, 0.103, 'metal #77756e')
+    const drop = 0.111 + v * 0.041
+    g.box(0, win.head - drop / 2, -0.038, win.w - 0.041, drop, 0.016, 'fabric #e9e6db')
+    g.box(0, win.head - drop, -0.034, win.w - 0.046, 0.024, 0.027, steel)
+    if (v) {
+      const side = dx > 0 ? -1 : 1
+      const free = x + Math.abs(dx) - win.w * 0.5
+      const at = dx + side * (win.w + free) * 0.5
+      if (free > 1.08) {
+        f.panel(at, 1.681, -z + 0.113, 0.481, 0.698, 'selig-atoms', art)
+        for (const i of [-1, 1])
+          f.box(at + i * 0.21, 2.017, -z + 0.114, 0.077, 0.047, 0.007, '#718c99', 0, 0, i * 0.383)
+      }
+    }
+  }
+  if (v) {
+    const width = Math.min(1.853, w - 1.452)
+    const rug = f.at(0.066, 0.106)
+    rug.box(0, 0.008, 0, width, 0.016, 1.258, 'carpet #464949')
+    for (const s of [-1, 1]) {
+      rug.box(s * (width * 0.5 - 0.056), 0.017, 0, 0.012, 0.003, 1.197, '#a69e82')
+      rug.box(0, 0.017, s * 0.577, width - 0.067, 0.003, 0.012, '#a69e82')
+    }
+    if (x > 1.875) guitar(f.at(-x + 0.431, -0.728, 0.494))
+    const wall = f.at(x - 0.108, -0.551, -half)
+    if (f.room.x1 < 16.95) {
+      print(wall.at(-0.519, 0, 0, 1.77), 0.612, 0.804, v)
+      print(wall.at(0.026, 0, 0, 1.938), 0.324, 0.445, v + 2)
+      print(wall.at(0.026, 0, 0, 1.518), 0.324, 0.304, v + 8)
+    }
+    if (v === 1 || v === 4) {
+      stringLights(f.at(0, -z + 0.218), w - 0.399, v === 4)
+      stringLights(f.at(x - 0.217, 0, -half), d - 0.407, v === 4)
+    }
+  }
+  f.target(0.209, z - 0.477, Math.PI + 0.117, 0.264)
+}
+
+const basin = '#e7e4db'
+function vanity(f) {
+  f.box(0, 0.427, 0, 1.284, 0.788, 0.484, dark)
+  for (const x of [-0.421, 0, 0.421]) {
+    f.box(x, 0.458, 0.244, 0.412, 0.689, 0.029, espresso)
+    f.rod([x - 0.069, 0.693, 0.29], [x + 0.069, 0.693, 0.29], 0.015, steel)
+    for (const i of [-1, 1])
+      f.rod([x + i * 0.049, 0.693, 0.29], [x + i * 0.049, 0.693, 0.251], 0.012, steel)
+  }
+  for (const s of [-1, 1]) {
+    f.box(s * 0.454, 0.847, 0, 0.398, 0.055, 0.559, basin)
+    f.box(0, 0.847, 0.027 + s * 0.202, 0.51, 0.055, 0.101, basin)
+    f.box(s * 0.238, 0.854, 0.027, 0.057, 0.009, 0.295, '#d4d4cd', 0, 0, s * 0.642)
+    f.box(0, 0.854, 0.027 + s * 0.133, 0.448, 0.007, 0.054, '#c6c7c1', 0, -s * 0.642)
+  }
+  f.box(0, 0.847, -0.251, 0.511, 0.055, 0.059, basin)
+  f.box(0, 0.921, -0.261, 1.306, 0.112, 0.032, basin)
+  f.soft(0, 0.831, 0.024, 0.442, 0.008, 0.231, '#dbdcd3')
+  f.cyl(0, 0.838, 0.037, 0.046, 0.005, steel)
+  f.cyl(0, 0.935, -0.138, 0.046, 0.121, steel)
+  f.box(0, 0.978, -0.079, 0.049, 0.022, 0.139, steel)
+  f.box(0, 1.021, -0.124, 0.038, 0.014, 0.112, steel)
+  f.box(0, 1.612, -0.245, 0.709, 1.078, 0.034, 'metal #94918c')
+  f.box(0, 1.612, -0.223, 0.672, 1.036, 0.017, 'metal #b0b6b9')
+  f.mirror(0, 1.612, -0.211, 0.672, 1.036)
+  f.soft(0.529, 1.317, -0.186, 0.155, 0.234, 0.124, ink)
+  f.box(0.529, 1.22, -0.127, 0.109, 0.046, 0.026, '#9ea5a2')
+  f.soft(-0.548, 1.423, -0.125, 0.276, 0.329, 0.199, ink)
+  f.box(-0.548, 1.245, -0.108, 0.167, 0.125, 0.013, paper)
+  f.block(0, 0, 1.303, 0.562, 0.882)
+}
+function shower(f, width) {
+  f.box(0, 0.029, 0, width, 0.058, 1.094, 'stone #dedbd3')
+  f.cyl(0, 0.061, 0, 0.139, 0.009, steel)
+  f.box(0, 0.088, 0.514, width, 0.098, 0.074, basin)
+  f.box(width * 0.5 - 0.041, 1.085, 0, 0.035, 2.152, 1.09, 'glass #aed0d6')
+  for (const z of [-0.516, 0.514]) f.box(width * 0.5 - 0.037, 1.081, z, 0.042, 2.163, 0.042, steel)
+  for (const h of [0.084, 2.136]) f.box(width * 0.5 - 0.037, h, 0, 0.046, 0.036, 1.072, steel)
+  f.rod([-0.5 * width, 2.13, 0.508], [width * 0.5, 2.13, 0.508], 0.025, steel)
+  for (let i = 0; i < 8; i++) {
+    const x = -0.5 * width + 0.078 + i * 0.04
+    f.soft(x, 1.142, 0.51, 0.072, 1.903, 0.081, 'fabric #dddcd7')
+    f.rod([x, 2.028, 0.523], [x, 2.143, 0.512], 0.006, steel)
+  }
+  f.cyl(0, 1.652, -0.492, 0.03, 1.048, steel)
+  f.rod([0, 2.167, -0.492], [0, 2.048, -0.229], 0.029, steel)
+  f.cylinder(0, 2.043, -0.216, 0.13, 0.032, 0.13, steel, 0, -0.592)
+  f.cylinder(0, 1.12, -0.474, 0.159, 0.047, 0.159, steel, 0, half)
+  f.box(0, 1.134, -0.416, 0.036, 0.098, 0.044, steel)
+  f.block(0, 0, width, 1.082, 2.161)
+}
+function toilet(f) {
+  f.soft(0, 0.61, -0.237, 0.462, 0.384, 0.156, basin)
+  f.soft(0, 0.815, -0.237, 0.477, 0.046, 0.169, paper)
+  f.cyl(0, 0.184, 0.04, 0.271, 0.366, basin, 0.345)
+  f.cyl(0, 0.351, 0.068, 0.387, 0.118, basin, 0.497)
+  f.cyl(0, 0.441, 0.068, 0.398, 0.049, paper, 0.502)
+  f.box(0.159, 0.751, -0.142, 0.094, 0.031, 0.037, steel)
+  f.block(0, 0, 0.487, 0.648, 0.842)
+}
+export function wash(f, w, d) {
+  const x = w / 2,
+    z = d / 2
+  const h = 1.273
+  for (const [u, v, a, width] of [
+    [0, -z + 0.112, 0, w - 0.199],
+    [-x + 0.09, 0, half, d - 0.184],
+    [x - 0.09, 0, -half, d - 0.184],
+  ]) {
+    const g = f.at(u, v, a)
+    g.box(0, h * 0.5, 0, width, h, 0.028, 'stone #938e87')
+    for (const y of [0.422, 0.845, h]) g.box(0, y, 0.016, width, 0.006, 0.004, '#cecdc4')
+    sequence(-width * 0.4, width * 0.4, 5, (t) => g.box(t, h * 0.5, 0.016, 0.004, h, 0.004, '#cecdc4'))
+  }
+  const back = f.at(0, -z + 0.146)
+  const sw = Math.min(1.191, x - 0.119)
+  shower(back.at(-x + 0.131 + sw * 0.5, 0.562), sw)
+  toilet(back.at(x - 0.633, 0.348))
+  vanity(f.at(-x + 0.391, 0.619, half))
+  if (w > 2.5) {
+    f.rod([x - 0.177, 1.19, -0.452], [x - 0.177, 1.19, 0.169], 0.024, steel)
+    for (const t of [-0.452, 0.169]) f.rod([x - 0.177, 1.19, t], [x - 0.102, 1.19, t], 0.021, steel)
+    f.soft(x - 0.179, 0.979, -0.157, 0.029, 0.439, 0.463, 'fabric #e6e4dd')
+    f.box(x - 0.207, 0.807, -0.157, 0.009, 0.021, 0.462, '#807e79')
+  }
+  f.target(0.214, z - 0.521, Math.PI + 0.225, 0.268)
+}

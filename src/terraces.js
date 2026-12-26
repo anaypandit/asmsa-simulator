@@ -64,12 +64,12 @@ for (const side of [-1, 1]) {
   }
 }
 
-export function switchbacks(F) {
+export function switchbacks(F, finish) {
   const { box, bar, wall } = F
   for (const s of [-1, 1]) {
     const point = (x, z, y) => [x, s * z, y + 206]
     const span = (x0, x1, z0, z1, y0, y1, col) =>
-      box(x0, x1, Math.min(s * z0, s * z1), Math.max(s * z0, s * z1), y0 + 206, y1 + 206, col)
+      box(x0, x1, Math.min(s * z0, s * z1), Math.max(s * z0, s * z1), y0 + 206, y1 + 206, col, finish)
     const rail = '#888a83',
       nosing = '#ded7c8',
       tread = '#c6bfae'

@@ -1,5 +1,7 @@
-import { courtStair, stairBank, northBank, northSteps } from './path-stairs.js'
+import { courtStair, stairBank, northBank, northSteps, landingRecess } from './path-stairs.js'
 import { walkGrade } from './path-grades.js'
+import { courtTables } from './grounds.js'
+import { vergeDrop } from './walk-edges.js'
 import { driveGrade } from './office-drive.js'
 import { officeDeck } from './office-stair.js'
 import { serviceGrade, sideLevel } from './auditorium.js'
@@ -8,13 +10,12 @@ import { bankHeight } from './bluff.js'
 import { cedarStair, cedarGrade } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
 import { academicGrade, entrySteps, entryFloor, entryEnd } from './pine-entry.js'
-import { bankZ } from './pine-street.js'
 import { pineGrade } from './pine-walls.js'
 import { lawnGrade } from './academic-lawn.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
-import { northLevel } from './north-walk.js'
+import { northLevel, northApproach, atRampBase } from './north-walk.js'
 import { treadLevel } from './terraces.js'
-import { entryLevel, entryGrade, returnLevel } from './frontage.js'
+import { entryLevel, entryGrade, returnLevel, stairHeight, entranceV, halfFlight } from './frontage.js'
 import { ground, hillSurface } from './elevation.js'
 import { legacyAxis, cicAxis, academicAxis, chapelAxis, seligAxis, local } from './layout.js'
 
@@ -45,6 +46,13 @@ export {
 
 export const courtRadii = [8.95, 8.56, 8.17]
 export const courtHeights = [0.092, 0.241, 0.39]
+// At each end of the semicircle the ground climbs to the planting
+// wall. Set each straight return into that plane where it reaches the
+// tread height. The exact lengths are inferred between scan samples.
+export const courtRun = 0.97
+const courtRise = courtHeights[2] - courtHeights[1]
+const courtBase = courtHeights[0] - courtRise
+const courtPlane = (x) => Math.min(0.377, courtBase - (x * courtRise) / courtRun)
 // Curved seat and planting pocket just above the street stair. The cap
 // near 194.16 m is distinct from the flatter paving either side of it.
 export const plazaSeat = {
@@ -73,6 +81,18 @@ export const officeWalk = [
   [8.033, 8.416, 45.731, 48.964, -4.716],
   [8.416, 8.784, 45.731, 48.964, -4.819],
 ]
+// The December 2024 Pine Street view resolves a third rail midway
+// across the shorter side flight. The endpoints and height are estimates.
+export const officeHandrails = [
+  ...[-2.479, 4.916].map((x) => [
+    [x, 48.58, 201.496],
+    [x, 50.06, 200.858],
+  ]),
+  [
+    [7.535, 47.29, 201.496],
+    [8.916, 47.29, 201.147],
+  ],
+]
 // By the chapel, the Selig Hall entrance is below the lawn. The scan
 // constrains the lower landing, grade and total rise. Six uniform risers
 // approximate the short incline where individual treads are unresolved.
@@ -84,6 +104,24 @@ export const seligSteps = [
     -0.593 + 0.16 * (i + 1),
   ]),
 ]
+const tableLevels = courtTables.map(([x, z, a]) => ({ x, z, a, height: ground(x, z) }))
+// Explicit caps extend a little beyond the paved area in the aerial.
+// Their faces supersede the narrow soil verge beneath the stairwell.
+export const seligReturns = [
+  [13.236, 14.234, 4.95, 9.393, -0.452, 0.381],
+  [17.207, 18.294, 4.95, 9.393, -0.452, 0.381],
+  [13.236, 14.234, 4.95, 7.306, 0.38, 0.428],
+  [17.207, 18.294, 4.95, 7.306, 0.38, 0.428],
+  [13.92, 17.645, 9.221, 9.85, -0.08, 0.372],
+]
+function seligCap(x, z) {
+  if (x < 21 || x > 28 || z < -28 || z > -20) return null
+  const [u, v] = local(seligAxis, x, z)
+  let high = null
+  for (const [left, right, start, end, , y] of seligReturns)
+    if (u >= left && u <= right && v >= start && v <= end) high = Math.max(high ?? 0, y)
+  return high
+}
 // On the chapel lawn the scan steps from about +0.40 m to grade.
 // The photograph resolves three risers and a pair of flowerpots.
 export const chapelFlight = [
@@ -126,11 +164,11 @@ function stair(x, z) {
     if (y !== null) return y
   }
   if (x > 113 && z < -25) return entryLevel(x, z)
-  if (x > -1.1 && x < 9 && Math.abs(z) < 9) {
-    // The round steps stop at x = 0. The straight return behind them
-    // stays at the level of the top landing until it joins the slope.
+  if (x > -3 && x < 9 && Math.abs(z) < 9) {
     if (x < 0) {
-      if (Math.abs(z) <= 8.16) return courtHeights[2]
+      if (Math.abs(z) > 7.74 || x >= -0.81)
+        for (let i = 2; i >= 0; i--)
+          if (x >= -(i + 1) * courtRun && Math.abs(z) <= courtRadii[i]) return courtHeights[i]
     } else {
       const r2 = x * x + z * z
       for (let i = 2; i >= 0; i--) if (r2 <= courtRadii[i] ** 2) return courtHeights[i]
@@ -144,6 +182,7 @@ function stair(x, z) {
 // pavement into the reconstructed flights over a narrow transition strip.
 function approach(x, z, base, deck = true) {
   base = walkGrade(x, z, base)
+  if (x > -39 && x < -27 && z > -34 && z < -24) base = northApproach(x, z, base)
   if (x > -4 && x < 10 && z > 44.53 && z < 51.41) {
     const atLeft = x < -2.612
     const atBase = z > 50
@@ -164,7 +203,7 @@ function approach(x, z, base, deck = true) {
     const center = z > 0 ? 21.14 : -21.268
     const across = Math.min(1, Math.max(0, (3.652 - Math.abs(z - center)) / 1.75))
     const depth = Math.min(1, Math.max(0, (x + 85.21) / 3.68))
-    const threshold = (z > 0 ? 7.178 : 7.155) + 0.016 * (Math.abs(z) - 20.23)
+    const threshold = (z > 0 ? 7.178 : 7.155) + 0.016 * Math.max(0, Math.abs(z) - 20.23)
     base += (threshold - base) * across * depth
   }
   if (x > -87 && x < -80 && z > -29 && z < -21) base = northBank(x, z, base, deck)
@@ -178,13 +217,31 @@ function approach(x, z, base, deck = true) {
     )
     base += weight * (-0.952 + 0.014 * (v + 6.22) - base)
   }
+  if (x > -0.95 && x < 5.7 && z > 25.1 && z < 30.84) {
+    // Upper Administration lobby, just below the 205.72 m sill.
+    const apron = Math.max(
+      0,
+      Math.min(1, (x + 0.95) / 1.04, (5.7 - x) / 1.14, (z - 25.1) / 1.82, (30.84 - z) / 0.92),
+    )
+    base += (-0.305 + 0.004 * (z - 29.5) - base) * apron
+  }
   if (x > 19 && x < 30 && z > -30 && z < -18) {
     const [u, v] = local(seligAxis, x, z)
+    // Keep the sloping cells below both shoulders of the stairwell.
     const near = Math.max(
       0,
-      Math.min(1, (3.22 - Math.abs(u - 15.775)) / 1.64, (v - 3.89) / 1.08, (10.32 - v) / 1.02),
+      Math.min(1, (3.89 - Math.abs(u - 15.765)) / 0.96, (v - 3.4) / 0.93, (11.52 - v) / 1.06),
     )
-    base += (0.419 - 0.052 * Math.max(0, Math.min(1, (v - 7.273) / 1.96)) - base) * near
+    base += (0.352 + 0.002 * (9.85 - v) - base) * near
+  }
+  if (x > 0 && x < 23 && z > -38 && z < -23) {
+    // Level each small table pad at its centre's sampled elevation.
+    for (const pad of tableLevels) {
+      const [u, v] = local(pad, x, z)
+      const edge = Math.max(Math.abs(u) - 1.195, Math.abs(v) - 1.1635)
+      const mix = Math.max(0, Math.min(1, (0.77 - edge) / 0.6))
+      base += (pad.height - base) * mix * mix * (3 - 2 * mix)
+    }
   }
   if (x > 36.6 && x < 42.02 && z >= -7.41 && z < -2.33) {
     const [u, v] = local(chapelAxis, x, z)
@@ -224,58 +281,48 @@ function approach(x, z, base, deck = true) {
     }
   }
 
-  // Blend the interpolated planter bank into the level entry apron.
   const side = Math.abs(z)
-  if (x >= -3.1 && x < -0.25 && side >= 7.74 && side < 9.42) {
-    const t = Math.max(0, Math.min(1, (side - 7.74) / 1.68))
-    const f = Math.max(0, Math.min(1, (-x - 0.25) / 0.72))
-    base += (0.39 - base) * f * (1 - t)
-  }
-  if (x >= -0.84 && x < 10.2 && side < 10.2) {
-    // At each end of the steps the laser returns stay high alongside
-    // the planter. Ease into the outer walk only at the lawn edge.
-    const r = Math.hypot(Math.max(x, 0), z)
-    const low = courtHeights[0] - 0.14
-    const f = Math.min(1, 1 + x / 0.84)
-    if (x < 0 && r > 8.16 && r < courtRadii[0]) {
-      const k = (r - 8.16) / (courtRadii[0] - 8.16)
-      base += (courtHeights[2] * (1 - k) + low * k - base) * f
-    }
-    if (r >= courtRadii[0] && r < courtRadii[0] + 1.1) {
-      const t = (r - courtRadii[0]) / 1.1
-      base += (low - base) * f * (1 - t)
+  if (x >= -3.2 && x < 0 && side >= 7.74 && side < 10.6) {
+    const f = Math.min(1, (10.6 - side) / 1.49, (x + 3.2) / 0.2)
+    base += (courtPlane(x) - base) * f
+  } else if (x >= 0 && x < 10.2 && side < 10.6) {
+    const r = Math.hypot(x, z)
+    const run = 1.1 + 0.55 * Math.max(0, 1 - x)
+    if (r >= courtRadii[0] && r < courtRadii[0] + run) {
+      const t = Math.max(0, (r - 9.11) / (run - 0.16))
+      base += (courtBase - base) * (1 - t)
     }
   }
   if (x > 129 && x < 143 && z > 58 && z < 75) base = entrySurface(x, z, base, deck)
   if (x > 43 && x < 61 && z > -11 && z < 16) base = serviceGrade(x, z, base, !deck)
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
   if (x > 96 && z < -21) base = entryGrade(x, z, base)
-  if (z < -34.48 && z > -55.65) base = laneGrade(x, z, base, !deck)
+  if (z < -31.281 && z > -55.65) base = laneGrade(x, z, base, !deck)
   if (z < -61.59) base = bankHeight(x, z, base, !deck)
   if (z < -64) base = cedarGrade(x, z, base, !deck)
   base = terraceWall.grade(x, z, base, !deck)
   base = academicWell.grade(x, z, base, !deck)
   if (x > 134.8 && x < 138 && z > 43.32 && z < 49.47) base = lawnGrade(x, z, base, deck)
-  // Remove interpolation spill from the wooded bank into the concrete.
-  // The curb sits just inside the bright paving and rises towards the toe.
-  if (z > 54 && x >= -74 && x <= 48.9) {
-    const edge = bankZ(x)
-    const offset = z - edge
-    if (offset > 0.28 && offset < 2.65) {
-      const ref = ground(x, edge + 0.28) + 0.032 * (offset - 0.28)
-      const weight = Math.max(0, Math.min(1, (x + 74) / 2, 48.9 - x, (2.65 - offset) / 0.593))
-      base += (ref - base) * weight
-    }
-  }
   base = driveGrade(x, z, base, !deck)
+  // Ease the side approach into the lowest step. The scanned apron
+  // continues around the glazed corner slightly above this landing.
+  if (x > 8.04 && x < 10.73 && z > 43.73 && z < 49.6) {
+    const m = Math.min(1, (x - 8.04) / 0.38, (10.73 - x) / 1.57, (z - 43.73) / 1.51, (49.6 - z) / 0.57)
+    base += (-4.838 - 0.023 * Math.max(0, z - 46.7) - base) * m
+  }
   if (x > -4.2 && x < 0.5 && z > 33 && z < 46.96) base = stairBank(x, z, base, deck)
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {
   if (x < -185) return hillSurface(x, z)
-  return officeDeck(x, z) ?? stair(x, z) ?? approach(x, z, ground(x, z))
+  return officeDeck(x, z) ?? seligCap(x, z) ?? stair(x, z) ?? approach(x, z, ground(x, z)) - vergeDrop(x, z)
 }
 export function terrainBed(x, z) {
+  return foundation(x, z) - vergeDrop(x, z)
+}
+// Measure both faces of a sidewalk from this undisturbed grade. The
+// terrain mesh applies the vertical reveal after clipping its faces.
+export function foundation(x, z) {
   if (x < -185) return hillSurface(x, z)
   if (x >= -2.8 && x < 5.31 && z > 45.6 && z <= 50.16) return -4.686 - 0.45 * Math.max(0, z - 48.42)
   if (x >= 5.31 && x < 8.973 && z > 45.6 && z <= 49.17) return -4.676 - 0.265 * Math.max(0, x - 7.36)
@@ -285,13 +332,14 @@ export function terrainBed(x, z) {
       return Math.min(0.322, -0.763 + Math.max(0, v - 7.096) * 0.423)
   }
   if (x >= -9.85 && x <= -4.79 && Math.abs(z) >= 5 && Math.abs(z) < 21.04) return -0.16
+  if (x >= -3 && x <= 0 && Math.abs(z) >= 7.5 && Math.abs(z) <= 9.11) return courtPlane(x)
   if (x >= -5 && x <= -1 && Math.abs(z) >= 5 && Math.abs(z) < 8) return 0.178
   // The terrain mesh has half-metre cells, wider than an individual
   // stair tread. Carry the apron level under the lowest nosing so the
   // mesh cannot form sawteeth against the round riser.
   if (x >= 0 && x < 9.5 && Math.abs(z) < 9.5) {
     const radius = Math.hypot(x, z)
-    if (radius > 7.61 && radius < 9.11) return courtHeights[0] - 0.148
+    if (radius > 7.61 && radius < 9.11) return courtBase
   }
   // Keep the terrain triangles that straddle the parapets below the treads.
   if (x > 112 && x < 119 && z < -24 && z > -43) {
@@ -299,8 +347,18 @@ export function terrainBed(x, z) {
     if (u > 23.56 && u < 25.735 && v > -8.602 && v < 7.293)
       return Math.min(ground(x, z), returnLevel(v) - 206 - 0.403)
   }
+  if (x > 115 && x < 132 && z > -39 && z < -30) {
+    const [u, v] = local(legacyAxis, x, z)
+    if (Math.abs(v - entranceV) < halfFlight + 0.54) {
+      // Under the parapets, trim a strip slightly wider than the
+      // treads, stopping at the level of the approach from Whittington.
+      const y = stairHeight(u)
+      if (y !== null) return Math.min(ground(x, z), Math.max(-14.704, y - 0.183))
+    }
+  }
   const q = stair(x, z),
     base = approach(x, z, ground(x, z), false)
+  if (atRampBase(x, z)) return Math.min(base, q - 0.008)
   // At the side of the Academic Building landing people walk onto
   // the slab from level pavement. Recess the ground by only enough
   // to prevent depth conflicts here, reserving the full cut for steps.
@@ -308,5 +366,5 @@ export function terrainBed(x, z) {
     const [, v] = local(academicAxis, x, z)
     if (v > entryEnd + 0.68) return Math.min(base, q - 0.008)
   }
-  return underWalk(x, z, q === null ? base : Math.min(base, q - 0.15))
+  return underWalk(x, z, q === null ? base : Math.min(base, q - landingRecess(x, z, q)))
 }

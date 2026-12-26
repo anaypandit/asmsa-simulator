@@ -1,6 +1,44 @@
 import { academicWell } from './pine-terrace.js'
 import { paths } from './grounds.js'
-import { ground } from './elevation.js'
+import { ground, datum } from './elevation.js'
+import { bankZ } from './pine-street.js'
+import { local, world } from './layout.js'
+import { shops, shopAxis, shopAprons } from './shops.js'
+
+// The western shed sits above a falling cross-slope. The ground-only
+// model interpolates past the door sills. Join the measured slabs to
+// their thresholds with planar ramps fading into the asphalt beyond.
+const garageRamps = shopAprons.map(([a, b]) => {
+  const [left, v] = local(shopAxis, ...a)
+  const [right] = local(shopAxis, ...b)
+  const shop = shops.find((s) => s.left < left && s.right > right)
+  const y = shop.floor - datum - 0.008
+  const apron = shop.front - v
+  const length = apron + 1.72
+  const slope = (ground(...world(shopAxis, (left + right) / 2, shop.front - length)) - y) / length
+  return { left, right, front: shop.front, y, slope, apron }
+})
+function garageGrade(x, z, base) {
+  const [u, v] = local(shopAxis, x, z)
+  let sum = 0,
+    total = 0
+  for (const { left, right, front, y, slope, apron } of garageRamps) {
+    const d = front - v
+    const mix = ease(
+      Math.min(
+        (u - left + 1.27) / 1.27,
+        (right - u + 1.27) / 1.27,
+        (d + 1.4) / 0.74,
+        (apron + 2.44 - d) / 1.94,
+      ),
+    )
+    if (!mix) continue
+    sum += mix * (y + slope * Math.max(0, d - 0.075))
+    total += mix
+  }
+  return total > 1 ? sum / total : sum + (1 - total) * base
+}
+export const atGarage = (x, z) => x > -166 && x < -105 && z > 11 && z < 22
 
 // Bare-earth returns include curbs, planting beds and the ground beside
 // walkways. Fit a longitudinal grade along each paved centreline instead.
@@ -34,6 +72,10 @@ function profile(id) {
     // The two walks on Pine run at different levels on either side of
     // the rail. Connect the upper walk directly to the entrance landing.
     let h = ground(x, z)
+    // On the bank side of Pine Street the height grid mixes in the
+    // hillside. Take the clear strip by the curb and smooth it along
+    // the path, leaving the width of each slab on the same plane.
+    if (id === 13) h = ground(x, bankZ(x) + 0.28) + 0.021
     if (id === 17 && x > 79 && x < 98) {
       // Preserve the top of the retaining wall along the academic walk.
       // The bare-earth grid blends the lower window well into this path.
@@ -87,14 +129,8 @@ for (const id of [
 ])
   profile(id)
 
-export function pathClearance(x, z) {
-  const local = bins.get(key(x, z))
-  let nearest = Infinity
-  if (local) for (const p of local) nearest = Math.min(nearest, Math.hypot(x - p.x, z - p.z) - p.edge)
-  return nearest
-}
-
 export function walkGrade(x, z, base) {
+  if (atGarage(x, z)) return garageGrade(x, z, base)
   const local = bins.get(key(x, z))
   if (!local) return base
   let total = 0,

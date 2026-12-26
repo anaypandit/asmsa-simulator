@@ -1,0 +1,44 @@
+# Surfaces and asset credits
+
+The [standalone simulator](../ASMSA-Simulator.html) and [Pages build](index.html) include their own assets. You can enter rooms and use the maps offline. Links to reference material open external sites only when selected.
+
+## Photographic surface textures
+
+The following maps are [Poly Haven assets](https://polyhaven.com/license) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They supply surface detail. Their colors, scale and roughness are adjusted in the simulator. A match to a real campus finish is an estimate.
+
+| Original asset | Creator credits | In the simulator |
+| --- | --- | --- |
+| [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | Mottling on lawn and planting beds |
+| [Clean Asphalt](https://polyhaven.com/a/clean_asphalt) | Dimitrios Savva | Streets, drives and parking |
+| [Granular Concrete](https://polyhaven.com/a/granular_concrete) | Dario Barresi, Michael Jenkins | Walkways, landings and slabs |
+| [Oak Veneer 03](https://polyhaven.com/a/oak_veneer_03) | Jenelle van Heerden | Furniture, rails and casework |
+| [Hinoki Planks](https://polyhaven.com/a/hinoki_planks) | Charlotte Baglioni | Wood ceilings and slats |
+| [Wooden Floor 02](https://polyhaven.com/a/wooden_floor_02) | Charlotte Baglioni, Rico Cilliers | Wood and plank-pattern vinyl |
+| [Terrazzo Tiles](https://polyhaven.com/a/terrazzo_tiles) | Amal Kumar | Polished floors and worktops |
+| [White Plaster 02](https://polyhaven.com/a/white_plaster_02) | Rob Tuytel | Wall texture under paint |
+| [Rubber Tiles](https://polyhaven.com/a/rubber_tiles) | Amal Kumar | Resilient surfaces and mats |
+| [Leather White](https://polyhaven.com/a/leather_white) | Rob Tuytel | Upholstery and padded equipment |
+
+[Grass 005](https://ambientcg.com/view?id=Grass005) from ambientCG is also [CC0](https://docs.ambientcg.com/license/). Its color, ambient occlusion and OpenGL normal maps are combined into a single three-channel image. The [ground shader](../src/pavement-finish.js) combines this detail with the broader grass texture, varying direction and scale across the hill.
+
+## Original work and software
+
+The building meshes, people, site fixtures, flowers, display books, posters and game interfaces are generated for this project. Other surfaces include procedural brickwork, fabrics, carpeting, aggregate, metal mesh and rubber granules. Foliage is generated from modeled branches and leaves. Sky, solar lighting, reflections, contact shadows, footsteps and ambience are simulated. The frames in the CIC project studio show other rooms and viewpoints rendered by this simulator.
+
+The university and school drawings, campus photographs, promotional film and commercial street and globe views serve as references. The distribution does not contain their source images, video, music, 3D tiles or extracted textures. See [site and building evidence](SOURCES.md), [indoor research](INTERIORS.md) and the [terrain and lidar record](SURVEY.md) for data sources and limitations.
+
+[Three.js r180](https://github.com/mrdoob/three.js/tree/r180), including RoundedBoxGeometry and RoomEnvironment, uses the [MIT license](THREE-LICENSE.txt). [fflate](https://github.com/101arrowz/fflate) uses the [MIT license](FFLATE-LICENSE.txt). Both notices are also included in **Settings → About → Software and licenses**. The project uses system fonts. Third-party licenses apply to their respective components.
+
+## Rebuilding the textures
+
+The standard build uses the checked-in [outdoor](../src/pavement-data.js) and [indoor](../src/interior/finish-data.js) WebP modules. For an optional rebuild, put the Poly Haven **1K JPG** diffuse and OpenGL normal files in one folder. Keep their original names, such as `granular_concrete_diff_1k.jpg` and `granular_concrete_nor_gl_1k.jpg`. Grass Ground only needs the diffuse map. Add the Color, AmbientOcclusion and NormalGL JPEGs from ambientCG’s **Grass005 1K-JPG** archive.
+
+With [sharp](https://github.com/lovell/sharp) (Apache-2.0) available locally to Node, run the following from the repository root. The reference encodings used sharp 0.35.6 with libwebp 1.6.0. A different encoder build can produce different bytes.
+
+```sh
+node tools/prepare-materials.js /path/to/materials --check
+```
+
+Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
+
+To refresh the reflection captures, photo thumbnails and interior directory cards, run `node tools/prepare-glass.js`, `node tools/prepare-views.js` and `node tools/prepare-interiors.js` in that order with Chrome installed, then rebuild. These tools use the simulation itself as their image source. Run `node tools/prepare-gallery.js` after a build to capture the README screenshots.

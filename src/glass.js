@@ -218,6 +218,7 @@ export function glazing(env, closed = false) {
         vec3 sheenColor=reflection*mix(vec3(.92,.986,1.08),vec3(.371,.543,.813),atNight);
         baseGlass=mix(well+.17*daylight,sheenColor,min(.94,sheen))+.004;
       }
+      // Light from rooms
       // The Academic Building's tall, narrow lites appear nearly
       // black in the daytime plaza view. Keep subtle interior light.
       float slot=step(7.,height)*(1.-step(.64,width));

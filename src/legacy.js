@@ -23,10 +23,10 @@ export function legacy(art) {
     art.shape('box', b.x, b.y + h * 0.5 - 1.5, b.z, b.w, h + 3, b.d, shade, b.a, masonry)
   }
   pineExterior(art)
-  flush()
+  flush(null, 'pine-wing')
 
   cedarExterior(art)
-  flush()
+  flush(null, 'cedar-wing')
 
   for (const name of [
     'hospitalNorth',
@@ -228,5 +228,5 @@ export function legacy(art) {
       }
     }
   for (const c of porchColumns) art.shape('box', c.x, c.y + c.h * 0.5, c.z, c.w, c.h, c.d, '#534841', c.a)
-  flush()
+  flush(null, 'hospital-steps')
 }

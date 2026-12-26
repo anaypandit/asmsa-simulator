@@ -9,3 +9,6 @@ src/scan.bin binary linguist-generated=true
 src/hill.bin binary linguist-generated=true
 src/hillside-data.js linguist-generated=true -diff
 src/preview-data.js linguist-generated=true -diff
+src/interior/finish-data.js linguist-generated=true -diff
+src/pavement-data.js linguist-generated=true -diff
+src/interior/previews-data.js linguist-generated=true -diff

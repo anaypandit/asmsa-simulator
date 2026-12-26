@@ -1,4 +1,5 @@
 import { local, world, segmentBox } from './layout.js'
+import { treadFinish } from './pavement-finish.js'
 
 // The rise between the Pine Street lobby and the flagpoles is about
 // 4.3 m. A two-flight stair is an interpretation of this steep strip.
@@ -39,7 +40,7 @@ export function stairBank(x, z, base, deck) {
     z > lowerEnd
       ? low + (half - low) * Math.min(1, Math.max(0, (bottom - z) / run))
       : half + (high - half) * Math.min(1, Math.max(0, (upperStart - z) / run))
-  const recess = deck ? 0 : 0.17 * Math.min(1, Math.max(0, (z - 34.57) / 0.45))
+  const recess = deck ? 0 : 0.17 * Math.min(1, Math.max(0, (z - 35.09) / 0.37))
   return base + (level - recess - base) * mix
 }
 
@@ -51,8 +52,8 @@ export const courtHandrails = rails.flatMap((x) => [
 ])
 export function drawCourtStair(G) {
   for (const [a, b, y] of courtApproach) {
-    G.box(left, right, a, b, 206 + y - 0.86, 206 + y - 0.046, '#b4a58f')
-    G.box(left - 0.012, right + 0.012, a, b + 0.015, 206 + y - 0.046, 206 + y, '#e0d7c6')
+    G.box(left, right, a, b, 206 + y - 0.86, 206 + y - 0.046, '#ab9f8e', treadFinish)
+    G.box(left - 0.012, right + 0.012, a, b + 0.015, 206 + y - 0.046, 206 + y, '#c6bfb3', treadFinish)
     if (b <= bottom)
       G.box(left + 0.036, right - 0.036, b - 0.044, b - 0.008, 206 + y, 206 + y + 0.003, '#817e74')
   }
@@ -106,11 +107,19 @@ export function northSteps(x, z) {
 }
 export function northBank(x, z, base, deck) {
   const [u, v] = local(northAxis, x, z)
-  const weight = Math.max(0, Math.min(1, (3.03 - Math.abs(u)) / 0.94, (1.99 - Math.abs(v)) / 0.96))
+  // The last landing cuts diagonally across the terrain cells. Carry
+  // its grade a little beyond both corners before returning to the bank.
+  const weight = Math.max(0, Math.min(1, (3.51 - Math.abs(u)) / 0.86, (2.17 - Math.abs(v)) / 0.64))
   const y = upper - (upper - lower) * Math.max(0, Math.min(1, 0.5 + u / span))
-  return (
-    base + weight * (y - (deck ? 0 : 0.205 * Math.min(1, Math.max(0, (2.03 - Math.abs(u)) / 0.55))) - base)
-  )
+  const recess = deck ? 0 : 0.014 + 0.191 * Math.min(1, Math.max(0, (1.83 - Math.abs(u)) / 0.42))
+  return base + weight * (y - recess - base)
+}
+// Recess the terrain only slightly at the ends. A full tread of depth
+// here creates a false step across the last half-metre cell of the walk.
+export function landingRecess(x, z, y) {
+  if (y === high && z >= 34.94 && z <= top && x >= left && x <= right) return 0.054
+  if ((y === upper || y === lower) && x > -86 && x < -81 && z > -28 && z < -22) return 0.029
+  return 0.15
 }
 const sides = [-0.872, 0.872]
 export const northHandrails = sides.map((v) =>
@@ -118,8 +127,8 @@ export const northHandrails = sides.map((v) =>
 )
 export function drawNorthStair(F) {
   for (const [a, b, h] of northTreads) {
-    F.box(a, b, -0.966, 0.966, 206 + h - 0.66, 206 + h - 0.04, '#ae9f8c')
-    F.box(a - 0.01, b, -0.971, 0.971, 206 + h - 0.04, 206 + h, '#dfd6c6')
+    F.box(a, b, -0.966, 0.966, 206 + h - 0.66, 206 + h - 0.04, '#ae9f8c', treadFinish)
+    F.box(a, b + 0.013, -0.971, 0.971, 206 + h - 0.04, 206 + h, '#c6bfb3', treadFinish)
     if (b < 2) F.box(b - 0.056, b - 0.012, -0.934, 0.934, 206 + h, 206 + h + 0.003, '#8a8278')
   }
   for (const v of sides) {

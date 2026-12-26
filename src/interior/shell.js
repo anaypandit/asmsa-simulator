@@ -1,0 +1,346 @@
+import { frame, clamp, sequence, half } from './model.js'
+
+const bright = 'metal #c6c7bf'
+const dark = 'metal #363c40'
+const glass = 'glass #bcd2d7'
+const cream = 'plaster #ebe7de'
+
+function sill(f, w, bottom, top, depth, paint, other) {
+  if (top - bottom <= 0.0001 || w <= 0.0001) return
+  const y = (bottom + top) / 2
+  f.box(0, y, 0, w, top - bottom, depth, paint)
+  if (other && other !== paint) f.box(0, y, -depth / 2 - 0.002, w, top - bottom, 0.005, other)
+  if (bottom === 0) {
+    for (const s of other ? [-1, 1] : [1]) {
+      f.box(0, 0.066, s * (depth / 2 + 0.007), w, 0.132, 0.015, '#645e55')
+      f.box(0, 0.014, s * (depth / 2 + 0.017), w, 0.028, 0.012, '#56534e')
+    }
+  }
+}
+// Glass is transparent in the indoor scene. The view behind each pane
+// comes from a second camera at the same height and bearing on campus.
+function panes(f, w, base, head, style, depth, columns, rails, exterior) {
+  const h = head - base,
+    y = (base + head) / 2
+  const trim = style === 'black' || style === 'cafe' ? dark : style === 'warm' ? 'metal #857760' : bright
+  const vertical = style === 'curtain' || style === 'cafe'
+  const m = vertical ? 0.084 : 0.055
+  f.box(0, y, 0, w + 0.002, h, 0.012, exterior ? 'view #ffffff' : glass)
+  f.box(0, base - 0.015, 0.035, w + 0.073, 0.049, depth + 0.164, base > 0.25 ? '#dfdad0' : bright)
+  for (const yy of [base + 0.026, head - 0.026]) f.box(0, yy, 0, w, 0.057, depth, trim)
+  for (const t of rails)
+    if (t > base + 0.105 && t < head - 0.105) f.box(0, t, 0.009, w, 0.04, depth - 0.018, trim)
+  const n = columns || Math.max(1, Math.round(w / (vertical ? 1.1 : 1.34)))
+  sequence((-w + m) * 0.5, (w - m) * 0.5, n + 1, (x, i) => {
+    f.box(x, y, 0, m, h, depth, trim)
+    if (i === 0 || i === n) f.box(x, y, 0.018, m + 0.034, h + 0.024, depth + 0.06, trim)
+    else if (vertical) f.box(x, y, 0.071, 0.069, h, 0.151, trim)
+  })
+  if (style === 'blind') {
+    const fall = Math.min(0.43, h * 0.38)
+    f.box(0, head - 0.045, 0.152, w + 0.04, 0.101, 0.103, bright)
+    for (let i = 0; i < Math.floor(fall / 0.04); i++)
+      f.box(0, head - 0.118 - i * 0.04, 0.158, w - 0.064, 0.019, 0.068, '#d6d3c6', 0, 0.33)
+    f.cyl(w * 0.5 - 0.062, head - 0.563, 0.167, 0.006, 1.12, '#e8e3dc')
+  }
+}
+function door(f, w, h, external, style, name, inside, reverse, link, solid) {
+  const steel = external || style === 'glass'
+  const trim = link ? 'oak #5c3d29' : steel ? 'metal #515c60' : 'metal #575656'
+  const sides = external ? [1] : [-1, 1]
+  for (const k of [-1, 1]) {
+    f.box(k * (w / 2 - 0.029), h / 2, 0, 0.058, h, 0.203, trim)
+    f.box(k * (w / 2 - 0.061), h / 2, 0.029, 0.014, h, 0.112, bright)
+  }
+  f.box(0, h - 0.032, 0, w, 0.066, 0.206, trim)
+  f.box(0, 0.008, 0, w, 0.016, 0.21, bright)
+  if (external) {
+    const n = w >= 1.5 ? 2 : 1
+    for (let i = 0; i < n; i++) {
+      const t = -w / 2 + ((i + 0.5) * w) / n
+      if (solid) {
+        f.box(t, h / 2, 0, w / n - 0.031, h - 0.035, 0.068, 'metal #9d9f96')
+        f.box(t, 0.126, 0.039, w / n - 0.041, 0.207, 0.014, trim)
+        f.box(t, h - 0.103, 0.053, w / n - 0.087, 0.117, 0.042, trim)
+        const u = t + w / n / 2 - 0.147
+        f.box(u, 1.019, 0.06, 0.12, 0.204, 0.042, bright)
+        f.rod([u, 1.019, 0.057], [u, 1.019, 0.14], 0.033, trim)
+        f.rod([u, 1.019, 0.14], [u - 0.133, 1.019, 0.14], 0.029, trim)
+        continue
+      }
+      if (link) {
+        const leaf = f.at(t, 0.021)
+        const sign = i === 1 ? -1 : 1
+        leaf.box(0, h / 2, 0, w / n - 0.008, h - 0.042, 0.077, 'oak #764d30')
+        for (const col of [-1, 1]) {
+          for (const [y, H] of n === 2
+            ? [
+                [0.428, 0.634],
+                [1.243, 0.779],
+                [1.953, 0.419],
+              ]
+            : [
+                [0.492, 0.757],
+                [1.562, 1.124],
+              ]) {
+            const x = (col * 0.216 * w) / n
+            leaf.box(x, y, 0.042, (0.351 * w) / n, H, 0.025, 'oak #583720')
+            leaf.box(x, y, 0.054, (0.312 * w) / n, H - 0.047, 0.021, 'oak #976944')
+            leaf.box(x, y, 0.063, (0.267 * w) / n, H - 0.095, 0.017, 'oak #75472d')
+          }
+        }
+        const u = sign * ((w / n) * 0.5 - 0.144)
+        const brass = 'metal #ba9451'
+        leaf.box(u, 1.001, 0.075, 0.084, 0.234, 0.034, brass)
+        leaf.rod([u, 1.03, 0.083], [u, 1.03, 0.152], 0.031, brass)
+        leaf.rod([u, 1.03, 0.152], [u - sign * 0.123, 1.03, 0.152], 0.025, brass)
+        continue
+      }
+      f.box(t, h / 2, 0, w / n, h - 0.033, 0.025, 'view #fff')
+      for (const delta of [-1, 1])
+        f.box(t + delta * ((w / n) * 0.5 - 0.029), h / 2, 0.015, 0.061, h - 0.034, 0.082, trim)
+      f.box(t, 0.108, 0.012, w / n, 0.21, 0.071, trim)
+      f.box(t, 1.04, 0.024, w / n, 0.082, 0.074, trim)
+      f.box(t, h - 0.118, 0.016, w / n, 0.111, 0.089, trim)
+      const j = t + (i === 1 ? -1 : 1) * ((w / n) * 0.5 - 0.132)
+      for (const b of [0.877, 1.36]) f.rod([j, b, 0.046], [j, b, 0.164], 0.021, bright)
+      f.rod([j, 0.842, 0.164], [j, 1.397, 0.164], 0.03, bright)
+    }
+  }
+  for (const s of sides) {
+    const g = f.at(0, s * 0.093, s < 0 ? Math.PI : 0)
+    for (const t of [-1, 1]) g.box((t * w) / 2, h / 2, 0, 0.092, h + 0.081, 0.024, trim)
+    g.box(0, h + 0.005, 0, w + 0.081, 0.071, 0.025, trim)
+    const text = link ? name : external ? 'Outside' : s === inside ? name : reverse
+    if (text) {
+      const wide = clamp(0.22 + text.length * 0.049, 0.65, Math.min(w + 0.093, 1.77))
+      g.box(0, h + 0.165, 0, wide, 0.194, 0.024, external ? '#275949' : '#17374d')
+      g.label(0, h + 0.165, 0.013, wide - 0.033, 0.174, text, null, '#fffefa')
+      if (!external) g.box(-wide / 2 + 0.014, h + 0.165, 0.014, 0.024, 0.19, 0.01, '#e5b14d')
+    }
+  }
+}
+function windowsFor(room, edge, start, end) {
+  const w = end - start
+  if (room.windows === false || w < 0.78) return []
+  const style = typeof room.windows === 'function' ? room.windows(edge, start, end) : room.windows
+  if (!style && style !== undefined) return []
+  if (Array.isArray(style)) return style
+  const type = style || 'regular'
+  const H = room.height
+  if (type === 'curtain' || type === 'cafe')
+    return [
+      {
+        mid: w / 2,
+        width: w - 0.16,
+        base: 0.07,
+        head: H - 0.14,
+        style: type,
+        rails:
+          type === 'cafe' ? [2.62, 3.18, 4.04, 5.56, 7.06] : H > 4 ? [2.42, 3.36, H - 1.34] : [H - 0.83],
+      },
+    ]
+  if (type === 'high') return [{ mid: w / 2, width: w - 0.45, base: H - 1.12, head: H - 0.19 }]
+  const n = Math.max(1, Math.round(w / 3.15))
+  const list = []
+  sequence((w / n) * 0.5, w - (w / n) * 0.5, n, (mid) =>
+    list.push({
+      mid,
+      width: Math.min(w / n - 0.5, type === 'narrow' ? 0.88 : 1.54),
+      style: type,
+      base: 0.776,
+      head: Math.min(H - 0.29, 2.59),
+    }),
+  )
+  return list
+}
+function span(model, edge, at, start, end, thickness, paint, reverse) {
+  const w = end - start,
+    { room, other } = edge
+  if (w < 0.0001) return
+  const mid = (start + end) / 2
+  const f = at.at(mid, 0),
+    H = Math.max(room.height, other?.height || 0)
+  const spans = other ? room.interiorWindows?.(edge, start, end) || [] : windowsFor(room, edge, start, end)
+  if (other && w > 0.185) {
+    const glass = edge.doors.find((d) => d.style === 'glass')
+    if (glass?.sidelight) {
+      const { run, head, columns, rails } = glass.sidelight
+      const reach = glass.t + (Math.sign(run) * glass.w) / 2
+      const lo = Math.max(start, reach + Math.min(run, 0)),
+        hi = Math.min(end, reach + Math.max(run, 0))
+      if (hi - lo > 0.18)
+        spans.push({
+          mid: (lo + hi) / 2 - start,
+          width: hi - lo,
+          base: 0.088,
+          head,
+          columns,
+          rails,
+          style: 'black',
+        })
+    } else if (glass && w > 0.49)
+      spans.push({
+        mid: w / 2,
+        width: w - 0.04,
+        base: 0.17,
+        head: Math.min(room.height, other.height) - 0.21,
+        style: 'black',
+      })
+  }
+  let left = 0
+  const solid = (lo, hi) => sill(at.at(start + (lo + hi) / 2, 0), hi - lo, 0, H, thickness, paint, reverse)
+  const ordered = spans.sort((a, b) => a.mid - b.mid)
+  for (const spec of ordered) {
+    const {
+      mid,
+      width,
+      base = 0.85,
+      head = H - 0.24,
+      style = 'regular',
+      columns,
+      rails = [head - 0.465],
+    } = spec
+    const lo = Math.max(left, mid - width / 2),
+      hi = Math.min(w, mid + width / 2)
+    if (hi - lo < 0.185 || head <= base) continue
+    solid(left, lo)
+    const g = at.at(start + (lo + hi) / 2, 0),
+      upper = Math.min(H, head)
+    sill(g, hi - lo, 0, base, thickness, paint, reverse)
+    sill(g, hi - lo, upper, H, thickness, paint, reverse)
+    panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior)
+    if (other)
+      model.internalPanes.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, room: room.id, other: other.id })
+    else model.windows.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, base, head: upper, room: room.id })
+    left = hi
+  }
+  solid(left, w)
+  const wall = { x: f.x, z: f.z, w, d: thickness, a: f.a, h: H, external: !other }
+  model.walls.push(wall)
+  f.block(0, 0, w, thickness, H, 0, 0, 'wall')
+}
+function wall(model, edge) {
+  const { room, other } = edge
+  const at = frame(model, edge.x, edge.z, edge.a, 0, room)
+  const thickness = other ? 0.144 : 0.206
+  const paint = room.wall || cream,
+    reverse = other && (other.wall || cream)
+  if (room.handmade && !other) {
+    const f = at.at(edge.len / 2, 0)
+    model.walls.push({ x: f.x, z: f.z, w: edge.len, d: thickness, a: f.a, h: room.height, external: true })
+    f.block(0, 0, edge.len, thickness, room.height, 0, 0, 'wall')
+    return
+  }
+  let start = 0
+  for (const d of edge.doors) {
+    const left = d.t - d.w / 2
+    span(model, edge, at, start, left, thickness, paint, reverse)
+    const lift = d.threshold || 0
+    const g = at.at(d.t, 0, 0, lift),
+      H = d.top || Math.max(room.height, other?.height || 0)
+    const h = Math.min(room.height, other?.height || Infinity)
+    const open = d.style === 'open',
+      arch = d.style === 'arch' || open
+    const high = arch ? h : Math.min(h - lift - 0.32, d.clear || (d.external ? 2.59 : 2.272))
+    if (lift > 0) sill(at.at(d.t, 0), d.w, 0, lift, thickness, paint, reverse)
+    if (d.transom) {
+      const head = d.transom.head ?? H - lift - 0.14
+      panes(g, d.w, high, head, d.transom.style, thickness, d.transom.columns, d.transom.rails, d.external)
+      sill(g, d.w, head, H - lift, thickness, paint, reverse)
+    } else if (high + lift < H) sill(g, d.w, high, H - lift, thickness, paint, reverse)
+    if (!arch) {
+      const caption = d.plaque !== false
+      door(
+        g,
+        d.w,
+        high,
+        d.external,
+        d.style,
+        caption && (d.route ? d.label : other?.name),
+        1,
+        caption && room.name,
+        d.route,
+        d.solid,
+      )
+    }
+    model.openings.push({ ...d, a: edge.a, h: high })
+    if (d.external) {
+      g.block(0, 0, d.w, thickness, high, 0, 0, 'exit')
+      g.action(
+        0,
+        0.54,
+        d.route ? 'link' : 'exit',
+        d.label || 'Go outside',
+        d.route || d.id || 'main',
+        Math.PI,
+      )
+      if (!d.route && !d.solid)
+        model.windows.push({
+          x: g.x,
+          z: g.z,
+          a: g.a,
+          w: d.w,
+          base: lift + 0.18,
+          head: lift + high,
+          room: room.id,
+        })
+      if (d.w > 1.15 && !d.route && !lift) {
+        g.box(0, 0.009, 0.872, Math.min(d.w + 0.14, 2.36), 0.018, 1.27, 'rubber #373935')
+        for (let i = 0; i < 17; i++)
+          g.box(0, 0.0195, 0.32 + i * 0.068, d.w - 0.087, 0.003, 0.008, '#565653')
+      }
+    }
+    start = d.t + d.w / 2
+  }
+  span(model, edge, at, start, edge.len, thickness, paint, reverse)
+}
+function tiledLights(f, r) {
+  const { w, d, height: H } = r
+  const long = w > d
+  const n = Math.max(1, Math.ceil(w / 4.5)),
+    m = Math.max(1, Math.ceil(d / 4.3))
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const x = w * ((i + 0.5) / n - 0.5),
+        z = d * ((j + 0.5) / m - 0.5)
+      const q = f.at(x, z, long ? half : 0)
+      q.box(0, H - 0.016, 0, 0.61, 0.033, 1.222, 'metal #a2a3a2')
+      q.box(0, H - 0.033, 0, 0.551, 0.021, 1.157, 'glow #fff8e8')
+      for (const k of [-1, 1]) q.box(k * 0.159, H - 0.045, 0, 0.013, 0.008, 1.153, '#eeeade')
+      q.light(0, H - 0.074, 0, 2.88, 0.9)
+    }
+}
+function shell(model, r) {
+  const H = r.height
+  const f = frame(model, r.x, r.z, 0, 0, r)
+  const mat = r.floor || model.floor.finish || 'stone #c7c0b6'
+  const ceiling = r.ceiling || 'tile #f1efe7'
+  // Horizontal slabs meet at a precise common edge even where the
+  // footprint is oblique (the tapered dining room, for example).
+  const vertices = r.points.map(([u, v]) => [u, 0, v])
+  const g = frame(model, 0, 0, 0, 0, r)
+  if (!r.customFloor) g.poly(vertices.slice().reverse(), mat)
+  if (!r.handmade) {
+    if (!r.customCeiling)
+      g.poly(
+        vertices.map(([x, , z]) => [x, H, z]),
+        ceiling,
+      )
+    if (r.lamps !== false) tiledLights(f, r)
+  }
+}
+export function structure(model, subset) {
+  for (const r of subset || model.floor.rooms) shell(model, r)
+  for (const e of model.floor.parts) {
+    const first = model.pieces.length
+    if (!subset) wall(model, e)
+    else if (subset.includes(e.room) || subset.includes(e.other)) {
+      const last = e.other && (!subset.includes(e.room) || !subset.includes(e.other))
+      wall(model, last ? { ...e, doors: [] } : e)
+    }
+    // From outdoors the near facade is already drawn by the exterior
+    // model. Keep the far wall and its window reveals visible behind it.
+    if (!e.other) for (let i = first; i < model.pieces.length; i++) model.pieces[i].envelope = e.a
+  }
+}

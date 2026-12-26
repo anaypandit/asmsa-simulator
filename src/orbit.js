@@ -79,8 +79,9 @@ export function framing(s, aspect, h = 800) {
         s.d,
         s.preview
           ? Math.max(
-              (22 * h) / (factor * Math.max(80, w * 0.5 - 61)),
-              (13.6 * h) / (factor * available * 0.448),
+              ((s.fitWidth ?? 22) * h) /
+                (factor * Math.max(80, w * 0.5 - (s.fitWidth ? (w <= 520 ? 59 : 67) : 61))),
+              ((s.fitHeight ?? 13.6) * h) / (factor * available * 0.448),
             ) + 8
           : radius * (h / (factor * Math.min(w * 0.295, available * 0.44)) + Math.cos(s.pitch)),
       ),
@@ -89,9 +90,12 @@ export function framing(s, aspect, h = 800) {
     // centered between the navigation bar and the source caption.
     const shift = (((foot - top) * 0.5) / h) * d * factor
     const flat = shift * Math.sin(s.pitch)
+    // The parking-side gable sits closer to the camera. Allow for its
+    // perspective and the compass on a portrait display.
+    const side = s.fitWidth ? ((d * factor) / h) * clamp(w * 0.069, 31, 74) : 0
     return {
-      x: s.x - flat * Math.sin(s.yaw),
-      z: s.z - flat * Math.cos(s.yaw),
+      x: s.x - flat * Math.sin(s.yaw) - side * Math.cos(s.yaw),
+      z: s.z - flat * Math.cos(s.yaw) + side * Math.sin(s.yaw),
       y: s.y + (s.preview ? 0.84 : 0) - shift * Math.cos(s.pitch),
       yaw: s.yaw,
       pitch: s.pitch,

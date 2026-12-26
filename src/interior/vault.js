@@ -1,0 +1,675 @@
+import { archPoint, chapelBays, rearLancet, sideLancet, tracery } from '../lancet.js'
+import { half, seed, sequence } from './model.js'
+
+// Selig Auditorium. East Harding's photographs show the wood gallery
+// beneath the cross gable and the circular window above the presentation
+// end. The vault height follows the contractor's roughly 30 ft estimate.
+// The room offsets below are in metres from the centre of the nave.
+const cream = 'plaster #eeeae2'
+const pale = 'plaster #f5f2eb'
+const stone = 'stone #767a70'
+const fillet = '#d9d2c7'
+const brass = 'metal #ba9451'
+const gilt = 'metal #d1a451'
+const black = 'metal #28292d'
+const glass = 'view #dce3e4'
+const walnut = 'oak #795238'
+const offWhite = '#fbf9f2'
+const front = 10.078,
+  spring = 4.405,
+  crown = 9.31,
+  radius = 5.127
+const signs = [-1, 1]
+
+// Solid spandrels and deep jambs let light through the curved parts too.
+// A pane always faces local +z, so the same detail works on all three walls.
+function windows(f, halfWidth, H, centres, profile) {
+  const { radius: r, rise, spring: top, sill } = profile
+  const width = 2 * r
+  const solid = (a, b) => f.box((a + b) / 2, H / 2, 0, b - a, H, 0.206, cream)
+  let last = -halfWidth
+  for (const x of centres) {
+    solid(last, x - r)
+    const q = f.at(x, 0)
+    q.box(0, sill / 2, 0, width, sill, 0.206, cream)
+    // A single inset pane behind the spandrels lets the view shader
+    // sample the same outdoor render up to the very tip of the arch.
+    q.box(0, (sill + top + rise) / 2, -0.042, width, top + rise - sill, 0.013, glass)
+    q.box(0, sill - 0.045, 0.049, width + 0.21, 0.09, 0.29, fillet)
+    q.box(0, sill - 0.016, 0.053, width + 0.23, 0.032, 0.32, pale)
+    for (const s of signs) {
+      q.box(s * (r + 0.015), (top + sill) / 2, 0.033, 0.084, top - sill, 0.189, pale)
+      q.box(s * (r - 0.017), (top + sill) / 2, -0.018, 0.042, top - sill, 0.096, fillet)
+      const curve = (t, d) => {
+        const [a, h] = archPoint(r, rise, t)
+        return [s * a, top + h, d]
+      }
+      const surface = (vertices, mat) => q.poly(s === 1 ? vertices : vertices.reverse(), mat)
+      for (let j = 0; j < 16; j++) {
+        const u = j / 16,
+          v = (j + 1) / 16
+        const a = curve(u, 0.103),
+          b = curve(v, 0.103)
+        surface([a, [a[0], H, 0.103], [b[0], H, 0.103], b], cream)
+        surface([a, b, curve(v, -0.105), curve(u, -0.105)], fillet)
+        q.beam(curve(u, 0.073), curve(v, 0.073), 0.082, pale)
+        q.beam(curve(u, -0.029), curve(v, -0.029), 0.046, fillet)
+      }
+    }
+    tracery(profile, ([a, h], [b, k], w, rail) => {
+      const z = rail ? -0.026 : 0.02
+      q.beam([a, h, z], [b, k, z], w, rail ? '#a29d95' : pale)
+    })
+    q.model.windows.push({
+      x: q.x,
+      z: q.z,
+      a: q.a,
+      w: width,
+      base: sill,
+      head: top + rise,
+      room: f.room.id,
+    })
+    last = x + r
+  }
+  solid(last, halfWidth)
+  f.box(0, 0.063, 0.117, 2 * halfWidth, 0.126, 0.029, stone)
+  f.box(0, 0.131, 0.119, 2 * halfWidth, 0.017, 0.032, fillet)
+}
+
+// The ceiling is slightly pointed at centre. A quadratic running from
+// the spring to the ridge has vertical tangent at the impost. Offset
+// everything normal to this curve to preserve rib and trim thickness.
+function section(t, s) {
+  return [s * radius * (1 - t * t), spring + (crown - spring) * t * (1.655 - 0.655 * t)]
+}
+function ceiling(f) {
+  const ribs = [-8.56, -4.21, 0.17, 4.58, 8.06]
+  for (const s of signs) {
+    for (let i = 0; i < 28; i++) {
+      const [a, b] = section(i / 28, s),
+        [u, v] = section((i + 1) / 28, s)
+      const roll = Math.atan((v - b) / (u - a))
+      const nx = -Math.sin(roll),
+        ny = Math.cos(roll)
+      const dx = (a + u) / 2,
+        dy = (b + v) / 2
+      const len = Math.hypot(a - u, b - v)
+      const ribbon = (z, d, h, t, mat, margin = 0.012) =>
+        f.box(dx + t * nx, dy + t * ny, z, len + margin, h, d, mat, 0, 0, roll)
+      ribbon(0, 20.29, 0.175, 0.084, cream, 0.024)
+      for (const z of ribs) {
+        if (i < 4 && s < 0 && z === ribs[0]) continue
+        ribbon(z, 0.317, 0.286, -0.127, pale)
+        ribbon(z, 0.198, 0.034, -0.272, gilt, 0.002)
+        ribbon(z, 0.105, 0.016, -0.292, brass, 0.003)
+      }
+    }
+    // The cornice stops at the opening to the upper bridge.
+    const spans =
+      s < 0
+        ? [
+            [-10.14, -9.397],
+            [-8.051, 10.14],
+          ]
+        : [[-10.14, 10.14]]
+    for (const [a, b] of spans) {
+      const q = f.at(0, (a + b) / 2)
+      q.box(s * 5.088, spring - 0.027, 0, 0.112, 0.054, b - a, fillet)
+      q.box(s * 5.073, spring + 0.014, 0, 0.133, 0.046, b - a, pale)
+      q.box(s * 5.101, spring - 0.085, 0, 0.074, 0.068, b - a, pale)
+    }
+    for (const z of ribs) {
+      if (s < 0 && z === ribs[0]) continue
+      const q = f.at(s * radius, z, -s * half)
+      q.box(0, 4.068, 0.124, 0.324, 0.696, 0.276, pale)
+      q.box(0, 4.062, 0.271, 0.204, 0.663, 0.024, gilt)
+      for (const [h, w, d, col] of [
+        [3.744, 0.444, 0.359, pale],
+        [3.681, 0.505, 0.373, fillet],
+        [3.635, 0.48, 0.346, pale],
+        [3.573, 0.437, 0.325, fillet],
+        [3.536, 0.425, 0.311, pale],
+      ])
+        q.box(0, h, d / 2 - 0.017, w, 0.064, d, col)
+      // The curved plaster console returns into the wall at both ends.
+      const edge = (i, x) => {
+        const a = (i * half) / 12
+        return [x, 3.145 + 0.365 * Math.sin(a), 0.049 + 0.244 * (1 - Math.cos(a))]
+      }
+      for (let i = 0; i < 12; i++) {
+        for (const [a, b, mat] of [
+          [-0.183, -0.11, pale],
+          [-0.11, 0.11, gilt],
+          [0.11, 0.183, pale],
+        ]) {
+          q.poly([edge(i, a), edge(i, b), edge(i + 1, b), edge(i + 1, a)], mat)
+        }
+      }
+      for (const s of signs) {
+        const x = 0.183 * s
+        q.poly(
+          [[x, 3.145, -0.01], ...Array.from({ length: 13 }, (_, i) => edge(i, x)), [x, 3.51, -0.01]],
+          pale,
+        )
+      }
+      q.box(0, 3.123, 0.047, 0.372, 0.062, 0.122, fillet)
+    }
+  }
+}
+
+function heightAt(x) {
+  return section(Math.sqrt(1 - Math.abs(x) / radius), 1)[1]
+}
+function ceilingFixture(f, x, z) {
+  const y = heightAt(x)
+  const roll = Math.atan((heightAt(x + 0.005) - heightAt(x - 0.005)) / 0.01)
+  const box = (u, h, v, w, H, d, col) =>
+    f.box(
+      x + u * Math.cos(roll) - h * Math.sin(roll),
+      y + u * Math.sin(roll) + h * Math.cos(roll),
+      z + v,
+      w,
+      H,
+      d,
+      col,
+      0,
+      0,
+      roll,
+    )
+  if (Math.abs(x) > 4) {
+    box(0, -0.011, 0, 0.269, 0.035, 0.43, fillet)
+    box(0, -0.034, 0, 0.231, 0.013, 0.41, '#4a4744')
+    sequence(-0.177, 0.177, 8, (t) => box(0, -0.046, t, 0.207, 0.011, 0.019, '#a49f96'))
+    return
+  }
+  const disk = (t, d, h, mat) =>
+    f.cylinder(x - Math.sin(roll) * t, y + Math.cos(roll) * t, z, d, h, d, mat, 0, 0, roll)
+  if (Math.abs(x) < 2) {
+    disk(-0.023, 0.211, 0.056, '#a29c89')
+    disk(-0.049, 0.182, 0.018, 'glow #fffad8')
+    return
+  }
+  disk(-0.029, 0.23, 0.071, black)
+  disk(-0.073, 0.172, 0.024, brass)
+  const p = f.at(x, z)
+  const middle = 4.508
+  const ring = (a) => [0.221 * Math.cos(a), middle, 0.221 * Math.sin(a)]
+  for (let j = 0; j < 24; j++) {
+    const angle = (j * Math.PI) / 12
+    p.beam(ring(angle), ring(angle + Math.PI / 12), 0.041, black, 0.054)
+    if (j % 4) continue
+    const w = Math.cos(angle),
+      d = Math.sin(angle)
+    if (j % 8 === 0)
+      p.rod([0.047 * w, y - 0.052, 0.047 * d], [0.221 * w, middle + 0.434, 0.221 * d], 0.0195, '#827e75')
+    const q = p.at(w * 0.221, d * 0.221, half - angle, middle)
+    q.cyl(0, 0, 0, 0.041, 0.881, 'glow #fff9d7')
+    for (const side of signs) {
+      q.box(side * 0.018, 0, 0, 0.009, 0.877, 0.016, brass)
+      q.cyl(0, 0.429 * side, 0, 0.058, 0.036, brass)
+    }
+    q.cyl(0, 0, 0, 0.058, 0.053, black)
+  }
+  p.light(0, middle, 0, 3.9, 1.19, '#ffebc5')
+}
+
+function fixtures(f) {
+  const rows = [-6.38, -2.04, 2.37, 6.5, 9.073]
+  for (const s of signs)
+    for (const z of rows) {
+      ceilingFixture(f, s * 1.29, z)
+      ceilingFixture(f, s * 3.206, z)
+      if (z < 9) ceilingFixture(f, s * 4.491, z)
+    }
+  for (const z of rows) f.light(0, 6.21, z, 4.7, 0.94)
+  for (const x of [-2.61, -1.205, 0, 1.205, 2.61]) {
+    const h = heightAt(x)
+    f.rod([x, h + 0.072, 8.765], [x, h - 0.176, 8.765], 0.04, fillet)
+    f.cylinder(x, h - 0.215, 8.754, 0.155, 0.243, 0.155, offWhite, 0, 0.225, -x * 0.121)
+    f.cylinder(x - x * 0.014, h - 0.343, 8.726, 0.138, 0.023, 0.138, 'glow #fff8da', 0, 0.225, -x * 0.121)
+  }
+}
+
+function oakDoors(end) {
+  end.box(0, 1.183, 0.132, 2.34, 2.366, 0.071, '#473b35')
+  for (const sign of signs) {
+    const q = end.at(sign * 0.553, 0.179)
+    q.box(0, 1.143, 0, 1.099, 2.28, 0.036, walnut)
+    for (const col of signs)
+      for (const [h, H] of [
+        [0.428, 0.634],
+        [1.243, 0.779],
+        [1.953, 0.419],
+      ]) {
+        q.box(col * 0.244, h, 0.022, 0.409, H, 0.022, 'oak #583720')
+        q.box(col * 0.244, h, 0.037, 0.373, H - 0.036, 0.019, 'oak #916246')
+        q.box(col * 0.244, h, 0.052, 0.319, H - 0.092, 0.017, walnut)
+      }
+    q.box(-sign * 0.457, 0.99, 0.034, 0.109, 0.311, 0.022, brass)
+    q.rod([-sign * 0.457, 1.05, 0.05], [-sign * 0.457, 1.05, 0.132], 0.036, brass)
+    q.rod([-sign * 0.457, 1.05, 0.131], [-sign * 0.332, 1.05, 0.131], 0.026, brass)
+    end.box(sign * 1.236, 1.397, 0.191, 0.206, 2.794, 0.18, pale)
+    end.box(sign * 1.236, 2.664, 0.21, 0.27, 0.089, 0.191, fillet)
+  }
+  end.box(0, 2.486, 0.175, 2.536, 0.239, 0.15, pale)
+  end.box(0, 2.339, 0.188, 2.423, 0.103, 0.129, walnut)
+  end.block(0, 0.156, 2.66, 0.256, 2.8)
+}
+
+// A carved, pointed opening in the old wood balustrade. The depth of
+// the opening is visible at eye level when walking beneath the gallery.
+function spindle(q, spacing) {
+  const side = spacing / 2
+  const post = side * 0.36
+  for (const s of signs) {
+    q.box(s * (side - post / 2), 3.468, 0, post, 0.695, 0.119, walnut)
+    q.box(s * (side - post + 0.021), 3.448, 0.068, 0.022, 0.622, 0.019, 'oak #926343')
+    const edge = (i, z) => {
+      const [x, y] = archPoint(side - post, 0.209, i / 6)
+      return [x * s, 3.572 + y, z]
+    }
+    const head = [[0, 3.809, 0.061], [s * (side - post), 3.809, 0.061], edge(0, 0.061)]
+    for (let j = 0; j < 6; j++) {
+      const a = edge(j, 0.061),
+        b = edge(j + 1, 0.061)
+      head.push(b)
+      q.poly([a, b, edge(j + 1, -0.059), edge(j, -0.059)], 'oak #60432c')
+      q.beam(a, b, 0.023, 'oak #936b45')
+    }
+    q.poly(head, walnut)
+    q.poly(
+      head.map(([x, h]) => [x, h, -0.059]),
+      walnut,
+    )
+  }
+}
+
+function railSection(q, w, n) {
+  q.box(0, 2.947, -0.014, w + 0.01, 0.304, 0.086, walnut)
+  for (const [h, H, d, mat] of [
+    [2.86, 0.06, 0.228, 'oak #603e23'],
+    [2.941, 0.048, 0.206, 'oak #986e45'],
+    [3.081, 0.104, 0.193, walnut],
+    [3.876, 0.165, 0.121, walnut],
+    [3.961, 0.061, 0.192, 'oak #916a49'],
+  ])
+    q.box(0, h, 0, w + 0.014, H, d, mat)
+  const spacing = w / n
+  for (let i = 0; i < n; i++) spindle(q.at((i + 0.5) * spacing - w / 2, 0), spacing)
+  q.box(0, 3.705, -0.078, w, 1.158, 0.017, 'glass #c5dad4')
+  sequence(-w / 2, w / 2, Math.ceil(n / 4) + 1, (x) =>
+    q.box(x, 3.71, -0.085, 0.016, 1.16, 0.025, 'metal #827962'),
+  )
+  q.box(0, 4.29, -0.077, w, 0.021, 0.03, 'metal #a09a8b')
+}
+
+function gallery(f) {
+  const end = f.at(0, -10.15)
+  windows(end, 5.23, 9.65, [-0.095], rearLancet)
+  // The restoration views show two pairs of doors below the balcony.
+  oakDoors(end.at(-0.095, 0))
+  end.action(-0.095, 0.754, 'floor', 'View from the balcony', 'balcony', Math.PI)
+  const passage = f.at(-5.23, -7.6, half)
+  oakDoors(passage)
+  passage.box(0, 2.494, 0.267, 0.823, 0.188, 0.037, '#17374d')
+  passage.label(0, 2.494, 0.287, 0.793, 0.164, 'Selig Hall', null, '#fffefa')
+  passage.action(0, 0.625, 'link', 'Continue to Selig Hall', 'selig-hall/passage', Math.PI)
+  // The gallery connection is a single leaf, above and slightly
+  // behind the lower pair. Its position and joinery are approximate.
+  const bridge = f.at(-5.23, -8.5835, half, 3.102)
+  bridge.box(0, 1.074, 0.185, 1.132, 2.148, 0.155, walnut)
+  for (const s of signs) {
+    bridge.box(s * 0.594, 1.111, 0.184, 0.116, 2.222, 0.225, pale)
+    bridge.box(s * 0.541, 1.082, 0.282, 0.041, 2.164, 0.041, 'oak #553520')
+    for (const [h, H] of [
+      [0.492, 0.757],
+      [1.562, 1.124],
+    ]) {
+      bridge.box(s * 0.244, h, 0.266, 0.427, H, 0.022, 'oak #57371f')
+      bridge.box(s * 0.244, h, 0.28, 0.384, H - 0.047, 0.018, 'oak #976944')
+      bridge.box(s * 0.244, h, 0.29, 0.335, H - 0.095, 0.013, walnut)
+    }
+  }
+  bridge.box(0, 2.187, 0.189, 1.354, 0.126, 0.245, pale)
+  bridge.box(0, 2.302, 0.312, 1.39, 0.106, 0.279, fillet)
+  bridge.box(0, 2.37, 0.348, 1.428, 0.049, 0.312, pale)
+  bridge.box(0.449, 1.009, 0.312, 0.083, 0.184, 0.021, brass)
+  bridge.rod([0.449, 1, 0.32], [0.449, 1, 0.376], 0.028, brass)
+  bridge.rod([0.449, 1, 0.376], [0.338, 1, 0.376], 0.021, brass)
+  bridge.label(0, 1.615, 0.309, 0.661, 0.166, 'Selig Hall')
+  // The carved rail curves back to each wall. The glass guard was
+  // added on the balcony side during restoration.
+  const rail = end.at(0, 2.839)
+  const lip = 4.359,
+    bend = 0.506
+  const arc = (s, t) => [s * (lip + bend * Math.sin(t)), bend * (Math.cos(t) - 1)]
+  const run = [
+    [-5.14, -bend],
+    arc(-1, half),
+    arc(-1, half / 2),
+    [-lip, 0],
+    [lip, 0],
+    arc(1, half / 2),
+    arc(1, half),
+    [5.14, -bend],
+  ]
+  for (let i = 1; i < run.length; i++) {
+    const [x, z] = run[i - 1],
+      [u, v] = run[i]
+    const q = rail.at((x + u) / 2, (z + v) / 2, -Math.atan2(v - z, u - x))
+    railSection(q, Math.hypot(u - x, v - z), i === 4 ? 22 : 1)
+  }
+  const outline = [[-5.14, -2.842], ...run, [5.14, -2.842]]
+  rail.poly(
+    outline.map(([x, z]) => [x, 3.102, z]),
+    'wood #795236',
+  )
+  rail.poly(
+    outline.map(([x, z]) => [x, 2.79, z]),
+    pale,
+  )
+  rail.block(0, -1.42, 10.39, 2.974, 4.29, 0, 2.763, 'gallery')
+  sequence(-4.2, 4.2, 4, (x) => {
+    rail.cyl(x, 2.779, -1.28, 0.239, 0.032, fillet)
+    rail.cyl(x, 2.757, -1.28, 0.199, 0.017, 'glow #fff7df')
+    rail.light(x, 2.741, -1.28, 1.664, 0.61)
+  })
+}
+
+// A freestanding folding chair with a gently raked back and a thin metal
+// perimeter. The lecture layout is one possible use of the open floor.
+function seating(f) {
+  const rnd = seed('assembly')
+  const back = 'leather #36373b'
+  for (const side of signs) {
+    sequence(-6.461, 4.384, 10, (z) => {
+      for (let i = 0; i < 6; i++) {
+        const x = side * (1.082 + 0.553 * i)
+        const q = f.at(x, z + (rnd() - 0.5) * 0.045, (rnd() - 0.5) * 0.034)
+        q.seat(0.48, 'folding')
+        q.soft(0, 0.449, 0, 0.455, 0.062, 0.432, 'leather #34353b', 0, 0.043)
+        q.soft(0, 0.743, -0.236, 0.445, 0.194, 0.047, back, 0, -0.146)
+        q.box(0, 0.418, 0, 0.417, 0.027, 0.402, black)
+        q.rod([-0.203, 0.12, -0.133], [0.203, 0.12, -0.133], 0.022, black)
+        q.rod([-0.203, 0.39, 0.134], [0.203, 0.39, 0.134], 0.021, black)
+        for (const s of signs) {
+          const t = 0.203 * s
+          q.rod([t, 0.021, 0.196], [t, 0.418, -0.163], 0.025, black)
+          q.rod([t, 0.021, -0.231], [t, 0.393, 0.137], 0.021, black)
+          q.rod([t, 0.419, -0.163], [t, 0.8, -0.246], 0.024, black)
+          q.cyl(t, 0.017, 0.196, 0.035, 0.034, 'rubber #29282a')
+          q.cyl(t, 0.017, -0.231, 0.034, 0.034, 'rubber #29282a')
+          q.ball(t, 0.246, -0.008, 0.039, 0.031, 0.031, 'metal #8a8784')
+        }
+        q.shade(0, -0.026, 0.514, 0.534, 0.43)
+      }
+      f.block(side * 2.463, z - 0.021, 3.236, 0.492, 0.842)
+    })
+  }
+}
+
+// A new geometric rosette in green, navy and amber evokes the colored
+// glazing over the screen without reproducing an institutional seal.
+function rosette(g, w, h) {
+  g.save()
+  g.translate(w / 2, h / 2)
+  g.scale(w / 2, h / 2)
+  const ring = (r, color) => {
+    g.beginPath()
+    g.arc(0, 0, r, 0, Math.PI * 2)
+    g.fillStyle = color
+    g.fill()
+  }
+  const polygon = (points, fill, stroke = '#172939', line = 0.014) => {
+    g.beginPath()
+    for (const p of points) g.lineTo(...p)
+    g.closePath()
+    g.fillStyle = fill
+    g.fill()
+    g.strokeStyle = stroke
+    g.lineWidth = line
+    g.stroke()
+  }
+  ring(0.998, '#243835')
+  ring(0.956, '#deb743')
+  ring(0.938, '#144342')
+  const rnd = seed('lead')
+  for (let i = 0; i < 48; i++) {
+    g.rotate(Math.PI / 24)
+    polygon(
+      [
+        [-0.039, -0.84],
+        [0, -0.92],
+        [0.039, -0.84],
+        [0, -0.76],
+      ],
+      i % 3 ? '#d7b451' : '#f3d47c',
+    )
+  }
+  ring(0.745, '#f0ce71')
+  ring(0.719, '#1b334f')
+  for (let i = 0; i < 16; i++) {
+    g.rotate(Math.PI / 8)
+    polygon(
+      [
+        [0, -0.026],
+        [-0.127, -0.474],
+        [0, -0.697],
+        [0.127, -0.474],
+      ],
+      i % 2 ? '#237568' : '#164958',
+    )
+    polygon(
+      [
+        [0, -0.04],
+        [0, -0.642],
+        [0.119, -0.352],
+      ],
+      i % 2 ? '#f7ca59' : '#6eb394',
+    )
+    polygon(
+      [
+        [0, -0.04],
+        [0, -0.642],
+        [-0.119, -0.352],
+      ],
+      i % 2 ? '#b88d3b' : '#508d7d',
+    )
+  }
+  ring(0.229, '#143048')
+  ring(0.184, '#f9da84')
+  ring(0.121, '#f6ae3c')
+  for (let j = 0; j < 4200; j++) {
+    const t = rnd() * Math.PI * 2,
+      r = Math.sqrt(rnd()) * 0.944
+    g.fillStyle = rnd() < 0.62 ? 'rgba(253,247,218,.14)' : 'rgba(6,24,47,.17)'
+    g.fillRect(Math.cos(t) * r, Math.sin(t) * r, 0.012, 0.014)
+  }
+  g.restore()
+}
+
+function slide(g, w, h) {
+  // The projection is illustrative. Keep its whites less intense than
+  // the daylight and leave a little light wash at the screen edges.
+  const wash = g.createLinearGradient(0, 0, 0, h)
+  wash.addColorStop(0, '#b7c8d2')
+  wash.addColorStop(0.56, '#f2e4c8')
+  wash.addColorStop(0.78, '#bdced1')
+  g.fillStyle = wash
+  g.fillRect(0, 0, w, h)
+  const random = seed('springs')
+  const layers = ['#a7b9ba', '#94aeb0', '#7b979f', '#647f8b', '#506878']
+  for (const [i, color] of layers.entries()) {
+    g.beginPath()
+    g.moveTo(0, h)
+    for (let j = 0; j <= 170; j++) {
+      const x = j / 170
+      const y =
+        0.644 +
+        i * 0.072 +
+        0.052 * Math.cos(8 * x + i * 0.98) +
+        0.025 * Math.sin(13 * x + 3 * i) +
+        0.013 * Math.sin(31 * x + i) +
+        0.009 * random()
+      g.lineTo(w * x, h * y)
+    }
+    g.lineTo(w, h)
+    g.fillStyle = color
+    g.fill()
+  }
+  g.textAlign = 'center'
+  g.fillStyle = '#385569'
+  g.font = '500 ' + Math.round(0.151 * h) + 'px Georgia, serif'
+  g.fillText('ASMSA', w * 0.5, h * 0.376)
+  g.font = '500 ' + Math.round(0.04 * h) + 'px Arial, sans-serif'
+  g.fillText('Hot Springs, Arkansas', w * 0.5, h * 0.464)
+}
+
+// The narrower gable extends over the presentation platform behind the
+// tall main arch. The raised stone floor joins the two virtual rooms.
+const screenWall = 13.378
+const edge = 9.12
+function proscenium(f) {
+  const h = 5.176,
+    reach = 3.231
+  const q = f.at(0, front, Math.PI)
+  for (const s of signs) {
+    q.box(s * 3.311, h / 2, -0.016, 0.16, h, 0.289, pale)
+    q.box(s * 3.289, h / 2, 0.134, 0.113, h, 0.019, fillet)
+    q.box(s * 3.285, 0.106, 0.123, 0.197, 0.212, 0.075, stone)
+    q.box(s * 3.381, h, 0.099, 0.538, 0.124, 0.312, gilt)
+    q.box(s * 3.36, h - 0.114, 0.079, 0.466, 0.114, 0.277, pale)
+    q.block(s * 3.322, 0.064, 0.196, 0.269, h)
+    for (let j = 0; j < 22; j++) {
+      const pt = (i, p, z) => {
+        const [x, y] = archPoint(reach + p, 3.429 + p, i / 22)
+        return [x * s, h + y, z]
+      }
+      const a = pt(j, 0, 0.09),
+        b = pt(j + 1, 0, 0.09)
+      const ceiling = [a, b, pt(j + 1, 0, -3.319), pt(j, 0, -3.319)]
+      q.poly(ceiling, pale)
+      q.poly([a, [a[0], 9.43, 0.09], [b[0], 9.43, 0.09], b], cream)
+      q.beam(pt(j, 0, 0.094), pt(j + 1, 0, 0.094), 0.086, pale)
+      q.beam(pt(j, 0.115, 0.127), pt(j + 1, 0.115, 0.127), 0.126, gilt)
+      q.beam(pt(j, 0.173, 0.17), pt(j + 1, 0.173, 0.17), 0.051, brass)
+    }
+    q.box(s * 3.287, h + 1.96, 0.049, 0.169, 3.95, 0.076, cream)
+    // Short wall brackets and slim dark sound cabinets flanking the arch.
+    const b = q.at(s * 4.296, 0.146, -s * 0.102)
+    b.box(0, 3.041, -0.034, 0.094, 0.439, 0.173, black)
+    b.soft(0, 3.028, 0.117, 0.337, 0.762, 0.239, '#191b20')
+    b.box(0, 3.024, 0.241, 0.291, 0.711, 0.011, 'fabric #2b2d2f')
+    b.box(0, 2.728, 0.25, 0.045, 0.018, 0.008, '#929088')
+    for (let i = 0; i < 17; i++) b.box(0, 2.749 + 0.037 * i, 0.248, 0.284, 0.007, 0.007, '#222425')
+  }
+  const wall = f.at(-0.055, screenWall, Math.PI)
+  for (const [size, z, d, mat] of [
+    [2.138, 0.016, 0.046, fillet],
+    [2.026, 0.061, 0.063, pale],
+    [1.939, 0.089, 0.028, brass],
+    [1.905, 0.11, 0.034, black],
+  ])
+    wall.cylinder(0, 6.646, z, size, d, size, mat, 0, half)
+  wall.panel(0, 6.646, 0.131, 1.893, 1.893, 'selig-rosette', rosette, 0, 0, true)
+  wall.box(0, 3.198, 0.16, 4.387, 2.756, 0.068, '#191e22')
+  wall.panel(0, 3.198, 0.198, 4.277, 2.624, 'selig-slide', slide, 0, 0, true)
+  wall.box(0, 4.632, 0.121, 4.572, 0.158, 0.229, pale)
+  wall.box(0, 4.557, 0.218, 4.416, 0.018, 0.037, fillet)
+  wall.box(0, 1.826, 0.16, 4.39, 0.048, 0.095, black)
+  for (const s of signs) {
+    wall.box(s * 2.115, 4.805, 0.049, 0.128, 0.258, 0.098, fillet)
+    wall.rod([s * 2.11, 4.854, 0.026], [s * 2.11, 4.656, 0.181], 0.033, pale)
+  }
+  wall.rod([-2.129, 4.891, 0.04], [2.127, 4.891, 0.04], 0.034, fillet)
+  wall.box(0, 0.223, 0.027, 6.69, 0.126, 0.062, stone)
+  wall.light(0, 5, 0.87, 4.36, 1.03)
+}
+
+function lectern(q) {
+  const alloy = 'metal #938c80'
+  q.block(0, 0, 0.707, 0.503, 1.187)
+  q.shade(0, 0, 0.748, 0.566, 0.444)
+  q.soft(0, 0.035, 0, 0.655, 0.067, 0.485, alloy)
+  q.box(0, 0.531, 0.027, 0.52, 0.97, 0.067, 'metal #d1ccc3')
+  q.box(0, 1.085, 0, 0.7, 0.073, 0.528, alloy, 0, -0.234)
+  q.box(0, 1.131, -0.004, 0.647, 0.019, 0.483, black, 0, -0.234)
+  q.box(0, 1.096, -0.238, 0.665, 0.054, 0.028, '#5a5651', 0, -0.234)
+  for (const s of signs) {
+    q.cyl(0.267 * s, 0.545, 0, 0.067, 1.013, alloy)
+    q.box(s * 0.26, 0.528, -0.075, 0.052, 0.961, 0.163, alloy)
+  }
+  q.box(-0.044, 1.147, 0.013, 0.272, 0.007, 0.319, '#fff9ee', 0, -0.234)
+  q.cyl(-0.228, 1.212, 0.19, 0.081, 0.049, black)
+  q.rod([-0.228, 1.223, 0.19], [-0.228, 1.465, 0.152], 0.012, black)
+  q.rod([-0.228, 1.465, 0.152], [-0.131, 1.53, -0.058], 0.013, black)
+  q.ball(-0.125, 1.536, -0.084, 0.039, 0.042, 0.069, '#262329', -0.345)
+}
+
+function stage(f) {
+  const width = 6.698,
+    length = screenWall - edge,
+    mid = (screenWall + edge) * 0.5
+  const [x, z] = f.point(0, mid)
+  f.model.rises.push({ x, z, a: f.a, w: width, d: length, height: 0.16 })
+  f.box(0, 0.077, mid, width, 0.154, length, 'stone #828b7d')
+  f.box(0, 0.072, edge + 0.053, width, 0.142, 0.122, 'stone #626562')
+  f.box(0, 0.145, edge + 0.038, width, 0.025, 0.097, 'stone #a6a797')
+  // Nested marble lines and an eight-point compass on the front apron,
+  // estimated from the school’s Oaklawn Foundation photograph.
+  for (const [inset, mat, H] of [
+    [0.093, 'stone #eac692', 0.156],
+    [0.144, 'stone #b36b57', 0.158],
+    [0.202, 'stone #8f9887', 0.16],
+  ]) {
+    f.box(0, H - 0.004, mid, width - 2 * inset, 0.008, length - 2 * inset, mat)
+  }
+  // The second border bends in slightly where the cream panel meets the green.
+  for (const [extent, recess, mat, y] of [
+    [2.594, 0, 'stone #bd7b65', 0.162],
+    [2.537, 0.052, 'stone #e4c491', 0.164],
+    [2.497, 0.094, 'stone #829084', 0.166],
+    [2.296, 0.295, 'stone #d8cdb7', 0.168],
+  ]) {
+    const outline = []
+    for (const s of signs) {
+      sequence(0, 1, 28, (u) => {
+        const t = s > 0 ? u : 1 - u
+        const bay = 0.126 * Math.cos(2 * Math.PI * t) - 0.118
+        outline.push([s * (extent + bay), y, screenWall - (2.62 - recess) * t - 0.048])
+      })
+    }
+    f.poly(outline, mat)
+  }
+  const p = f.at(0, edge + 0.875, 0, 0.162)
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4
+    const pt = (theta, r) => [r * Math.cos(theta), 0, r * Math.sin(theta)]
+    for (const s of signs) {
+      p.poly(
+        [[0, 0, 0], pt(angle, 0.64), pt(angle + (s * Math.PI) / 8, 0.212)],
+        s === 1 ? 'stone #dfb477' : 'stone #994f43',
+      )
+    }
+  }
+  p.cyl(0, 0, 0, 0.041, 0.006, 'stone #605244')
+  lectern(f.at(0.077, 10.622, Math.PI, 0.16))
+}
+
+export function vault(f) {
+  for (const side of signs) {
+    const q = f.at(side * 5.23, 0, -side * half)
+    const centres = chapelBays(side)
+      .map((v) => side * (v - 1.2))
+      .sort((a, b) => a - b)
+    windows(q, 10.15, spring + 0.145, centres, sideLancet)
+  }
+  ceiling(f)
+  fixtures(f)
+  gallery(f)
+  seating(f)
+  proscenium(f)
+  stage(f)
+  // Keep the trailing camera ahead of the gallery soffit on narrow screens.
+  f.target(0, -5.28, 0, 0.051)
+}

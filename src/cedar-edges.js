@@ -1,10 +1,20 @@
-import { alumniWall, alumniBend, seligBase } from './alumni.js'
+import { frame } from './construction.js'
+import { treadFinish } from './pavement-finish.js'
+import {
+  alumniWall,
+  alumniBend,
+  porchReturn,
+  porchFlight,
+  porchTreads,
+  porchCaps,
+  seligBase,
+} from './alumni.js'
 import { drawCut } from './cut-faces.js'
 import { chainLink } from './upper-lot.js'
 import { westLip, eastLip, wingDrop, cedarPoles, cedarTreads, flight } from './cedar-lots.js'
 import { surface } from './landings.js'
 import { cedarRows } from './cedar-lots.js'
-import { world } from './layout.js'
+import { seligAxis, world } from './layout.js'
 import { datum } from './elevation.js'
 
 export function cedarParking(art, stone) {
@@ -13,7 +23,25 @@ export function cedarParking(art, stone) {
   drawCut(art, westLip, { ...street, wall: '#968873', material: stone })
   drawCut(art, eastLip, { ...street, wall: '#ca9165', material: art.masonry, cap: '#c09874' })
   drawCut(art, alumniWall, { wall: '#96836c', material: stone, cap: '#c2b8a8', edge: '#70645c' })
-  drawCut(art, alumniBend, { wall: '#b9a182', cap: '#d6cbb6' })
+  for (const cut of [alumniBend, porchReturn]) drawCut(art, cut, { wall: '#b9a182', cap: '#d6cbb6' })
+  const { box } = frame(art, seligAxis)
+  for (const [a, b, c, d] of porchCaps) {
+    box(a, b, c, d, 204.617, 205.989, '#ac9780', stone)
+    box(a - 0.012, b + 0.029, c - 0.016, d + 0.016, 205.98, 206.073, '#d6cbb6', treadFinish)
+  }
+  for (const { from, to, y } of porchTreads) {
+    box(from, to, porchFlight.north, porchFlight.south, 204.568, datum + y - 0.048, '#988777', treadFinish)
+    box(
+      from,
+      to + 0.014,
+      porchFlight.north,
+      porchFlight.south,
+      datum + y - 0.048,
+      datum + y,
+      '#d9cdb7',
+      treadFinish,
+    )
+  }
   // Pale horizontal pad near the base of the west stair. The top
   // surface and the row of returns along its north edge are distinct.
   const { x, z, w, d, y, h } = seligBase

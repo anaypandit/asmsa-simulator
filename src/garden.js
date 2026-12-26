@@ -1,6 +1,7 @@
 import { academicLawn } from './academic-lawn.js'
 import { junction } from './whittington.js'
-import { seligBeds } from './alumni.js'
+import { nativeGarden } from './native-garden.js'
+import { nursery } from './nursery.js'
 import { northSlope } from './parking.js'
 import { bluffs, bankZ, sectionAt } from './bluff.js'
 import { northWalk } from './north-walk.js'
@@ -10,105 +11,31 @@ import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
 import { foliage } from './foliage.js'
 import { random, surface as ground, world, PI, TAU } from './campus.js'
-import { academicAxis, cicAxis, cabAxis, legacyAxis, pineAxis, seligAxis } from './layout.js'
+import { academicAxis, cicAxis, cabAxis, legacyAxis, pineAxis } from './layout.js'
 import { fixtures } from './fixtures.js'
 import { streetEdges } from './edges.js'
+import { officeStones } from './grounds.js'
+import { stoneFinish } from './pavement-finish.js'
 
 // The photographs identify the garden types and their general locations.
 // The individual rocks, plants and seasonal flowers here are illustrations.
 export function garden(art, low) {
   const { shape, beam, simple } = art
   const fan = foliage(art, low)
+  const plants = nursery(art, low)
   const rnd = random(3057),
     pick = (a) => a[Math.floor(rnd() * a.length)]
   const stone = ['#857363', '#9c866f', '#a7a292', '#b0997e', '#74665b', '#998470']
-  const colors = ['#436321', '#5a8032', '#648347', '#366144', '#667b32', '#48633c']
   const blooms = ['#fec642', '#f28e2c', '#e76f5b', '#fcde79', '#ebd2ec', '#ac78c9', '#d682a5', '#fbf3d5']
   function rock(x, z, w, y = ground(x, z)) {
-    shape(
-      'ball',
-      x,
-      y + w * 0.16,
-      z,
-      w * (0.72 + rnd() * 0.39),
-      w * (0.39 + rnd() * 0.47),
-      w,
-      pick(stone),
-      rnd() * PI,
-      simple,
-      rnd() * 0.37,
-      rnd() * 0.51,
-    )
+    plants.stone(x, z, w, w * (0.6 + rnd() * 0.25), w * 0.87, pick(stone), rnd() * PI, y)
   }
   function bush(x, z, h, d = h * 1.25, tall = false, y = ground(x, z)) {
-    const col = pick(colors)
-    if (tall) {
-      shape('cone', x, y + h * 0.44, z, d * 0.91, h, d * 0.87, '#2f4935', rnd() * PI)
-      for (let i = 0; i < 7; i++) {
-        const a = i * 2.4,
-          k = (1 - i / 8) * d * 0.29
-        const c = i > 4 ? '#658342' : col
-        fan(
-          x + k * Math.cos(a),
-          y + h * (0.29 + i * 0.093),
-          z + k * Math.sin(a),
-          0.75 * d * (1 - i * 0.078),
-          h * 0.56,
-          a,
-          c,
-          low ? 2 : 3,
-        )
-      }
-    } else {
-      shape('crown', x, y + h * 0.37, z, d * 0.86, h * 0.97, d * 0.81, '#34512a', rnd() * PI)
-      for (let j = 0; j < 4; j++) {
-        const a = j * 2.4,
-          k = d * 0.31
-        fan(
-          x + Math.cos(a) * k,
-          y + h * (0.38 + rnd() * 0.24),
-          z + Math.sin(a) * k,
-          d * 0.875,
-          h * 1.16,
-          a,
-          col,
-          low ? 2 : 3,
-        )
-      }
-    }
+    plants.shrub(x, z, h, d, y, tall)
   }
   function flowers(x, z, w, n = 9, c = pick(blooms)) {
-    const base = ground(x, z)
-    fan(x, base + w * 0.21, z, w * 1.34, w * 0.77, rnd() * PI, pick(colors), 3)
-    for (let j = 0; j < n; j++) {
-      const a = 2.4 * j,
-        d = w * 0.45 * Math.sqrt(rnd()),
-        h = w * (0.37 + rnd() * 0.52)
-      const u = x + d * Math.cos(a),
-        v = z + d * Math.sin(a),
-        y = ground(u, v)
-      const tip = [u, y + h, v],
-        size = 0.052 + 0.024 * rnd()
-      beam([x * 0.26 + u * 0.74, Math.min(base, y) - 0.055, z * 0.26 + v * 0.74], tip, 0.013, '#627132')
-      shape('bud', ...tip, size * 1.48, size * 0.85, size * 1.33, c, a)
-      shape('bud', u, y + h + size * 0.3, v, size * 0.62, size * 0.68, size * 0.54, '#905022')
-      if (j % 2 === 0)
-        shape(
-          'bud',
-          u + 0.04,
-          y + h * 0.68,
-          v,
-          size * 0.97,
-          size * 2.2,
-          size * 0.41,
-          pick(colors),
-          a,
-          simple,
-          0.89,
-        )
-    }
+    plants.wild(x, z, w, w * 0.933, c, n, false, ground(x, z), 0.084)
   }
-
   // The low stone border returns behind the stair and continues up the
   // slope. Taller evergreens flank the Student Center on the CAB side.
   for (const s of [-1, 1]) {
@@ -124,8 +51,57 @@ export function garden(art, low) {
     }
   }
   for (let j = 0; j < 12; j++) {
-    const [x, z] = world(cabAxis, -10.453 + j * 1.271, -7.736)
+    const [x, z] = world(cabAxis, -10.453 + j * 1.271, -7.84)
     bush(x, z, 0.199 + rnd() * 0.224)
+  }
+  // The boulder next to the stair has broad, irregular planes. Sink
+  // the base of each stone below the mulch, with a worn, flatter top.
+  const rng = random(948)
+  for (const [i, b] of officeStones.entries()) {
+    const y = ground(b.x, b.z)
+    const color = i ? stone[i % stone.length] : '#868079'
+    const outline = Array.from({ length: 14 }, (_, j) => {
+      const theta = ((j + 0.46 * rng()) * TAU) / 14
+      const u = Math.cos(theta),
+        v = Math.sin(theta)
+      const square = (Math.abs(u) ** 4 + Math.abs(v) ** 4) ** -0.25
+      return [u, v, square * (0.865 + 0.151 * rng())]
+    })
+    let below
+    for (const [radius, level] of [
+      [0.84, -0.19],
+      [1, 0.12],
+      [0.98, 0.41],
+      [0.94, 0.72],
+      [0.825, 0.84],
+      [0.64, 0.92],
+    ]) {
+      const ring = outline.map(([u, v, s]) => {
+        const r = radius * s * (0.46 + 0.078 * rng())
+        const [x, z] = world(b, b.w * u * r, b.d * v * r)
+        return [x, y + b.h * (level + 0.084 * (rng() - 0.5) + 0.074 * u), z]
+      })
+      if (below) {
+        for (const [j, point] of below.entries()) {
+          const k = (j + 1) % ring.length
+          art.poly([point, ring[j], ring[k], below[k]], color, stoneFinish)
+        }
+      }
+      below = ring
+    }
+    const top = [b.x, y + b.h * 0.93, b.z]
+    for (const [j, point] of below.entries())
+      art.poly([point, top, below[(j + 1) % below.length]], color, stoneFinish)
+  }
+  for (const [u, v, r] of [
+    [11.86, -6.47, 0.21],
+    [11.31, -6.13, 0.18],
+    [10.84, -6.64, 0.235],
+    [9.59, -5.33, 0.32],
+    [8.28, -5.15, 0.26],
+  ]) {
+    const [x, z] = world(cabAxis, u, v)
+    fan(x, ground(x, z) + r * 0.17, z, r * 1.42, r, rng() * PI, '#708c35', 5)
   }
   for (let j = 0; j < 13; j++) bush(29.72 + rnd() * 1.58, -23.51 + 0.66 * j, 0.47 + rnd() * 0.49)
   for (let j = 0; j < 14; j++) {
@@ -145,144 +121,8 @@ export function garden(art, low) {
 
   gardenWalls(art)
   northWalk(art)
-  // Shrub slope, rock lines, mixed native beds and a spiral herb bed.
-  // A broad line of boulders holds the foot of the shrub bed. At the
-  // higher levels the stone courses become smaller and more irregular.
-  function tuft(x, z, height) {
-    const y = ground(x, z)
-    for (let k = 0; k < (low ? 7 : 13); k++) {
-      const a = k * 2.4 + rnd() * 0.3,
-        s = Math.sin(a),
-        c = Math.cos(a)
-      const d = height * (0.18 + rnd() * 0.48)
-      const h = height * (0.56 + 0.54 * rnd())
-      const tip = [x + s * d, y + h * 0.76, z + c * d]
-      const bend = [x + s * d * 0.6, y + h * 0.91, z + c * d * 0.6]
-      const across = (pt, w) => [pt[0] + w * c, pt[1], pt[2] - w * s]
-      const base = [x + s * d * 0.29, y - 0.07, z + c * d * 0.29]
-      const tint = pick(['#567638', '#90a34a', '#5b7f42', '#6f8d36', '#315a27'])
-      art.poly([across(base, 0.033), across(base, -0.033), across(bend, -0.024), across(bend, 0.024)], tint)
-      art.poly([across(bend, 0.024), across(bend, -0.024), tip], tint)
-    }
-  }
-  for (let k = 0; k < 11; k++) {
-    const z = -29.48 + k * 0.79,
-      x = -3.23 - 0.09 * rnd() - 0.14 * Math.max(0, -z - 27)
-    rock(x, z, 0.94 + rnd() * 0.27)
-    tuft(x - 0.4, z + 0.13, 0.62 + rnd() * 0.31)
-    if (k % 2 === 1) flowers(x - 0.51, z - 0.12, 0.66, 8, '#f6e7ce')
-  }
-  for (let j = 0; j < 3; j++) {
-    const x = -4.97 - j * 1.27
-    for (let i = 0; i < 22; i++) {
-      const z = -30.03 + i * 0.4
-      rock(x + rnd() * 0.17, z, 0.35 + rnd() * 0.31)
-      if (i % 3 === 1) tuft(x - 0.31, z, 0.47 + rnd() * 0.36)
-      if (i % 4 === 1) flowers(x - 0.24, z, 0.61, 7)
-    }
-  }
-  for (let j = 0; j < 7; j++) {
-    const z = -29.38 + j * 1.27
-    bush(-5.81 - rnd() * 0.46, z, 0.68 + rnd() * 0.51)
-    if (j % 2 === 0) bush(-8.54 + rnd() * 0.38, z, 1.28 + rnd() * 0.69)
-    bush(-4.23, z, 0.46 + rnd() * 0.23)
-    flowers(-4.58, z + 0.28, 0.59)
-  }
-  for (let j = 0; j < 8; j++) {
-    const x = -7.74 + j * 0.64
-    rock(x, -29.83, 0.77 + rnd() * 0.39)
-    if (j % 3 === 0) bush(x, -30.31, 0.61 + rnd() * 0.64)
-    if (j % 2 === 0) flowers(x, -30.92, 0.59)
-  }
-  // Low planting pockets along the wall behind the herb spiral.
-  for (let j = 0; j < 39; j++) {
-    const z = -39.51 + j * 0.209,
-      x = -6.72 + 0.73 * rnd()
-    rock(-5.79 + 0.34 * Math.sin(z * 1.2), z, 0.24 + 0.18 * rnd())
-    if (j % 5 === 1) bush(x, z, 0.58 + rnd() * 0.47)
-    else if (j % 2 === 0) tuft(x + 0.23, z, 0.38 + 0.38 * rnd())
-    else flowers(x, z, 0.55, 6)
-  }
-  const center = [-3.49, -34.6],
-    base = ground(...center)
-  // Follow the actual curvature with the ends of the blocks. The
-  // spiral loses one course at a time from its centre to its open end.
-  const bricks = ['#b3946e', '#c1a887', '#8e8168', '#a7967a']
-  const twist = 11.82
-  function polar(angle, r, y) {
-    return [center[0] + r * Math.sin(angle), base + y, center[1] + r * Math.cos(angle)]
-  }
-  function segment(a) {
-    const r = 0.211 + a / twist
-    return [a + 1.58, r, 0.091 + 0.27 * (1 - a / 12.58) ** 2]
-  }
-  function soil(a, inner) {
-    const [t, r, y] = segment(a)
-    const d = inner ? Math.max(0, r - 0.48) : r - 0.05
-    return polar(t, d, inner ? y + 0.031 : y)
-  }
-  const count = 9 * 34
-  for (let i = 0; i < count; i++) {
-    const a = (i * 12.58) / count,
-      b = ((i + 1) * 12.58) / count
-    const A = soil(a, 0),
-      B = soil(b, 0)
-    art.poly([A, B, soil(b, 1), soil(a, 1)], '#554337')
-    art.poly([A, B, [B[0], base - 0.094, B[2]], [A[0], base - 0.094, A[2]]], '#513d2b')
-  }
-  for (let j = 0; j < 5; j++) {
-    let a = j % 2 ? 0.31 : 0,
-      i = 0
-    while (a < 12.52) {
-      const [angle, r, y] = segment(a)
-      if (j * 0.096 > y + 0.052) break
-      const b = Math.min(12.66, a + 0.212 / Math.hypot(r + 0.008 / r, 1 / twist))
-      const [u, d] = segment(b)
-      const [x, , z] = polar(angle, r, 0),
-        [X, , Z] = polar(u, d, 0)
-      const direction = Math.atan2(z - Z, X - x)
-      shape(
-        'box',
-        (x + X) / 2,
-        base + 0.022 + j * 0.097,
-        (z + Z) / 2,
-        Math.hypot(x - X, z - Z) - 0.006,
-        0.095,
-        0.161,
-        pick(bricks),
-        direction,
-        simple,
-        0,
-        0.011 * rnd(),
-      )
-      if (j === 0) {
-        const [fx, , fz] = polar(angle, Math.max(0, r - 0.28), 0)
-        if (i % 4 === 2) tuft(fx, fz, 0.38 + 0.5 * y)
-        if (i % 5 === 1) flowers(fx, fz, 0.63 + y * 0.4, 7)
-        if (i % 4 === 0) fan(fx, base + y + 0.072, fz, 0.3, 0.33, angle, pick(colors), 3)
-      }
-      a = b
-      i++
-    }
-  }
-  // Low water dish next to the spiral.
-  shape('cyl', -4.13, base + 0.097, -35.92, 0.72, 0.201, 0.72, '#726154')
-  shape('cyl', -4.13, base + 0.201, -35.92, 0.65, 0.015, 0.65, '#496468', 0, art.glass)
-  for (let i = 0; i < 34; i++) {
-    const a = (i * TAU) / 34
-    const x = center[0] + Math.sin(a) * 1.67,
-      z = center[1] + Math.cos(a) * 1.67
-    if (z < -35.59 && x < -3.56) continue
-    shape('box', x, ground(x, z) - 0.003, z, 0.221, 0.098, 0.342, pick(bricks), a + 0.044 * rnd())
-  }
-  const label = art.sign('POLLINATOR GARDEN', '#305243', '#fff3d6', 5.5)
-  const sx = -2.92,
-    sz = -32.5,
-    y = ground(sx, sz)
-  shape('box', sx, y + 0.38, sz, 0.047, 0.9, 0.065, '#453935')
-  shape('box', sx, y + 0.82, sz, 0.96, 0.24, 0.067, '#315641', 0.22)
-  shape('plane', sx + 0.01, y + 0.82, sz + 0.04, 0.94, 0.175, 1, 'white', 0.22, label)
-  art.flush()
+  nativeGarden(art, plants, low)
+  const tuft = plants.blades
 
   // The terrace under these plants shares the ground material with the lawn.
   // Dense low hedge and a line of separated shrubs beside the east wall.
@@ -411,14 +251,6 @@ export function garden(art, low) {
           rnd() * 0.765,
         )
       }
-    }
-  }
-  for (const [a, b, v] of seligBeds) {
-    for (let u = a + 0.412; u < b - 0.164; u += 0.797) {
-      const [x, z] = world(seligAxis, u, v + 0.742 + rnd() * 0.137)
-      const top = a < 0 ? 207.521 : 206.004
-      const height = Math.min(1.795, Math.max(0.461, top - 206 - ground(x, z))) + 0.194 * rnd()
-      bush(x, z, height, 1.294 + 0.219 * rnd())
     }
   }
   streetEdges(art)

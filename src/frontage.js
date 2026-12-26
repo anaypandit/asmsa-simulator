@@ -6,6 +6,7 @@ import { datum } from './elevation.js'
 export const entranceV = -0.89,
   halfFlight = 2.44
 export const steps = []
+export const stairLandings = []
 for (const [bottom, top, count, low, high] of [
   [39.36, 37.71, 4, 191.32, 191.94],
   [34.52, 33.65, 2, 191.99, 192.31],
@@ -13,12 +14,23 @@ for (const [bottom, top, count, low, high] of [
   [29.87, 28.38, 4, 192.73, 193.36],
   [26.89, 25.4, 4, 193.4, 193.95],
 ]) {
+  const below = steps.at(-1)
+  if (below) stairLandings.push({ x0: bottom, x1: below.x0, y0: low - datum, y1: below.y })
   for (let j = 0; j < count; j++)
     steps.push({
       x0: bottom + ((top - bottom) * (j + 1)) / count,
       x1: bottom + ((top - bottom) * j) / count,
       y: low + ((high - low) * (j + 1)) / count - datum,
     })
+}
+
+// The short landings between flights each take up about 4 or 5 cm
+// of the climb. Keep the two sides of every landing at the same grade.
+export function stairHeight(u) {
+  for (const s of steps) if (u >= s.x0 && u < s.x1) return s.y
+  for (const { x0, x1, y0, y1 } of stairLandings)
+    if (u >= x0 && u < x1) return y0 + ((y1 - y0) * (u - x0)) / (x1 - x0)
+  return null
 }
 // The small cross landing at 193.97 is about 1.2 m below the drive.
 // At the ends the scan traces two more parallel flights back up to it.
@@ -44,8 +56,7 @@ export function entryLevel(x, z) {
   const [u, v] = local(legacyAxis, x, z)
   if (u >= 23.84 && u <= 25.4 && v >= -8.56 && v <= 7.247) return returnLevel(v) - datum
   if (Math.abs(v - entranceV) > halfFlight) return null
-  for (const s of steps) if (u >= s.x0 && u < s.x1) return s.y
-  return null
+  return stairHeight(u)
 }
 // In the raster, the two walk levels are averaged together right through
 // the masonry. Recover the drive grade from the returns under the canopy.

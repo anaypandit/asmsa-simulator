@@ -1,3 +1,5 @@
+import * as T from 'three'
+
 // Project a transverse joint onto a walk at a distance along its
 // centre line. Keep one phase through bends and leave junctions open.
 function overlaps(x, z, segment) {
@@ -50,4 +52,39 @@ export function slabJoints(lines) {
     }
   }
   return joints
+}
+
+// At eye level a saw cut is narrower than a texel in the ground map.
+// Store the nearest joint in each half-metre cell so the shader can
+// compute its true width and antialias it at any viewing distance.
+export function jointField(joints) {
+  const w = 544,
+    h = 432
+  const values = new Uint16Array(4 * w * h)
+  const distance = new Float32Array(w * h).fill(0.2)
+  const half = T.DataUtils.toHalfFloat
+  for (const { x, z, angle, width } of joints) {
+    const i0 = Math.floor(2 * (x + 112)),
+      j0 = Math.floor(2 * (z + 96))
+    const c = Math.cos(angle),
+      s = -Math.sin(angle),
+      r = width * 0.5
+    for (let j = Math.max(0, j0 - 4); j <= Math.min(h - 1, j0 + 4); j++) {
+      for (let i = Math.max(0, i0 - 4); i <= Math.min(w - 1, i0 + 4); i++) {
+        const dx = x + 112 - (i + 0.5) * 0.5,
+          dz = z + 96 - (j + 0.5) * 0.5
+        const d2 = (dx * c + dz * s) ** 2 + Math.max(0, Math.abs(dz * c - dx * s) - r) ** 2
+        const k = j * w + i
+        if (d2 >= distance[k]) continue
+        distance[k] = d2
+        values[4 * k] = half(dx)
+        values[4 * k + 1] = half(dz)
+        values[4 * k + 2] = half(c * r)
+        values[4 * k + 3] = half(s * r)
+      }
+    }
+  }
+  const field = new T.DataTexture(values, w, h, T.RGBAFormat, T.HalfFloatType)
+  field.needsUpdate = true
+  return field
 }

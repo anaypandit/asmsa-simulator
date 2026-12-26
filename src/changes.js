@@ -1,3 +1,4 @@
+import { shopDesign } from './woodshop.js'
 import { valley, datum } from './elevation.js'
 import { lotBoundary, lotPoint, walks } from './little-pine.js'
 import { fieldOutline } from './field.js'
@@ -11,6 +12,7 @@ const contract =
   'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F010%2F27951%2FE2.Services+Contract+Amendments+Without+a+Material+Change+Report.pdf#page=5'
 const plan =
   'https://www.asmsa.org/wp-content/uploads/2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=11'
+const relocation = 'https://www.asmsa.org/wp-content/uploads/2026/10/Addendum-2-ASMSA-FB-27002.pdf'
 const parking =
   'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F024%2F27836%2FN.8.+Report+-+Contracts+with+No+Material+Change+Report.pdf#page=2'
 const littlePine =
@@ -18,6 +20,7 @@ const littlePine =
 export const projects = [
   {
     code: 'wellness',
+    interior: 'wellness',
     name: 'Wellness Center',
     preview: plan.replace('#page=11', '#page=34'),
     previewLabel: 'Elevations',
@@ -76,9 +79,18 @@ export const projects = [
   },
   {
     code: 'woodshop',
+    interior: 'woodshop',
     name: 'Maintenance & Woodshop',
     plan,
-    floor: 718.25,
+    floor: shopDesign.floor,
+    preview: 'https://www.asmsa.org/wp-content/uploads/2025/10/ASMSA-Color-3D-scaled-e1761934213941.jpg',
+    previewLabel: 'School rendering',
+    image: true,
+    description:
+      'The school’s illustration shows a low gable, metal siding and two roll-up doors. The interior preview uses the July 2025 drawing.',
+    before: 'The 2025 survey shows the slope beside the older shops before site work began.',
+    fitWidth: 18.8,
+    fitHeight: 8.17,
     outline: [
       [-198.57, 33.62],
       [-199.3, 21.37],
@@ -87,15 +99,16 @@ export const projects = [
     ],
     status: 'Opening unverified',
     source: contract,
+    inventory: 'https://www.asmsa.org/wp-content/uploads/2026/10/Master-Campus-Equipment-List.pdf#page=1',
     credit: 'State report',
-    x: -183.72,
-    z: 26.64,
-    yaw: 0.44,
-    pitch: 0.93,
-    d: 85,
+    x: shopDesign.axis.x,
+    z: shopDesign.axis.z,
+    yaw: 0.518,
+    pitch: 0.394,
+    d: 35,
     w: 19,
     r: 9,
-    text: 'A state report extended work on this 4,000 sq ft project to October 2026. The scan shows the earlier site.',
+    text: 'ASMSA’s October 2026 list includes equipment for this building. The state recorded an extension request through October.',
   },
   {
     code: 'little-pine',
@@ -122,6 +135,7 @@ export const projects = [
   },
   {
     code: 'hospital',
+    interior: 'hospital-steps',
     name: 'Former St. Joseph’s Hospital',
     status: 'Legacy buildings',
     source: update,
@@ -135,6 +149,31 @@ export const projects = [
     r: 66,
     roof: 6,
     text: 'ASMSA returned this complex to the city in 2025. In December 2026 the school still described demolition as a future step.',
+  },
+  {
+    code: 'greenhouse-option',
+    name: 'Greenhouse relocation',
+    status: 'Possible site',
+    credit: 'ASMSA addendum',
+    source: relocation + '#page=4',
+    plan: relocation + '#page=18',
+    planLabel: 'C301',
+    x: -332.109,
+    z: 26.158,
+    yaw: -1.931,
+    pitch: 0.945,
+    d: 36,
+    w: 8,
+    r: 6,
+    outline: [
+      [-335.1, 31.61],
+      [-338.27, 26.98],
+      [-329.12, 20.71],
+      [-325.95, 25.34],
+    ],
+    text: 'An October 2026 drawing suggests this site near the field. ASMSA has not confirmed the move in the sources reviewed.',
+    before:
+      'The greenhouse in the 2025 survey is at the future Wellness Center site. You can visit that version in Interiors.',
   },
 ].map((p, i) => {
   const y = p.y ?? (p.floor ? p.floor * (1200 / 3937) - datum : (p.roof ?? valley(p.x, p.z) + 1))
@@ -166,10 +205,16 @@ export function projectNotes(container) {
       drawing.textContent = (p.planLabel ?? 'Site plan') + ' (PDF)'
       line.append(' · ', drawing)
     }
+    if (p.inventory) {
+      const inventory = source.cloneNode()
+      inventory.href = p.inventory
+      inventory.textContent = 'Equipment list (PDF)'
+      line.append(' · ', inventory)
+    }
     if (p.preview) {
       const drawing = source.cloneNode()
       drawing.href = p.preview
-      drawing.textContent = p.previewLabel + ' (PDF)'
+      drawing.textContent = p.previewLabel + (p.image ? '' : ' (PDF)')
       line.append(' ' + p.description + ' ', drawing)
     }
     if (p.planText) line.append(' ' + p.planText)

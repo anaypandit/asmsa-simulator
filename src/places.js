@@ -1,3 +1,4 @@
+import { gardenAt } from './pollinators.js'
 import { courtStair, northSteps, northAxis } from './path-stairs.js'
 import { officeDeck } from './office-stair.js'
 import { sites, home } from './campus.js'
@@ -12,6 +13,9 @@ const streets = ['Pine Street', 'Cedar Street', 'Whittington Ave', 'Alumni Lane'
 const distance = (x, z, s) => Math.min(Math.hypot(x - s.x, z - s.z), Math.hypot(x - s.tx, z - s.tz))
 function closest(x, z) {
   if (x > -11 && x < 1 && Math.abs(z) < 21.2) return sites[0]
+  // The radial approach and stairs belong to the tower. The two nearby
+  // lawn viewpoints face different buildings from across the courtyard.
+  if (x >= 1 && x < 24 && Math.abs(z) < 6.9 - 0.13 * x) return sites[0]
   if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9]
   return sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
 }
@@ -30,6 +34,9 @@ function areaAt(x, z) {
     return 'Greenhouse · 2025'
   }
   if (x <= -99 && z >= -22 && z <= 26.5) return 'Upper parking lot'
+  if (Math.abs(z + 30) < 2 && Math.hypot(x - sites[8].x, z - sites[8].z) < 0.79) return sites[8].name
+  const bed = gardenAt(x, z)
+  if (bed && Math.hypot(x - bed.x, z - bed.z) < 1.68) return bed.name
   const q = closest(x, z),
     d = distance(x, z, q)
   if (d < 5.8) return q.name
@@ -47,6 +54,8 @@ function areaAt(x, z) {
 export { areaAt }
 
 export function pinView(x, z) {
+  const garden = gardenAt(x, z)
+  if (garden) return { ...garden, area: garden.name }
   const street = avenueView(x, z)
   if (street) return { ...street, framed: true }
   // Along the public approach, face the opening between the planters.
@@ -87,6 +96,9 @@ export function pinView(x, z) {
     return { area, tx, tz: x < -165 ? 2 : 17.6, pitch: 0.044, framed: true }
   }
   const near = closest(x, z)
+  if (area === sites[0].name && x >= 1 && x < 11) {
+    return { area: area + ' · tower approach', tx: -0.44, tz: 0, pitch: -0.103, framed: true }
+  }
   const label = area === near.name || area === 'Campus grounds' ? 'Near ' + near.name : area
   return { tx: near.tx, tz: near.tz, area: label }
 }

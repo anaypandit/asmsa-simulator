@@ -1,0 +1,396 @@
+import { half, sequence, seed } from './model.js'
+import {
+  book,
+  cabinet,
+  chair,
+  chalk,
+  graphite,
+  ink,
+  maple,
+  navy,
+  oak,
+  paper,
+  steel,
+  table,
+  teal,
+} from './furniture.js'
+import { board, pinboard, sink } from './teach-details.js'
+import { canvasStudy } from './teach-gallery.js'
+
+const glaze = ['#7d9e99', '#e6ddce', '#cba678', '#4b6979', '#b47757', '#b7a2bc']
+const paints = ['#a83d37', '#e29f3e', '#286e78', '#284875', '#60613b', '#563f44']
+
+// Revolve a two-sided profile, including the lip and inside wall. Cups,
+// round bowls and slip-cast bottles differ in more than just their size.
+function pot(f, size, type, color) {
+  const [h, profile] = [
+    [
+      1.048,
+      [
+        [0.35, 0],
+        [0.444, 0.125],
+        [0.49, 1],
+        [0.426, 1],
+        [0.379, 0.18],
+      ],
+    ],
+    [
+      0.513,
+      [
+        [0.222, 0],
+        [0.373, 0.183],
+        [0.481, 0.703],
+        [0.509, 1],
+        [0.476, 1],
+        [0.425, 0.674],
+        [0.282, 0.188],
+      ],
+    ],
+    [
+      1.409,
+      [
+        [0.267, 0],
+        [0.469, 0.209],
+        [0.477, 0.431],
+        [0.221, 0.714],
+        [0.224, 1],
+        [0.179, 1],
+        [0.177, 0.791],
+      ],
+    ],
+  ][type]
+  const n = 16
+  const ring = (i) =>
+    profile.map(([r, y]) => [
+      size * r * Math.cos((i * Math.PI * 2) / n),
+      size * y * h,
+      size * r * Math.sin((i * Math.PI * 2) / n),
+    ])
+  let a = ring(0)
+  for (let i = 1; i <= n; i++) {
+    const b = ring(i)
+    for (let j = 1; j < profile.length; j++) f.poly([a[j - 1], a[j], b[j], b[j - 1]], color)
+    a = b
+  }
+  const [r, y] = profile.at(-1)
+  f.cyl(0, h * y * size, 0, size * r * 2, 0.006, type === 2 ? '#4b4135' : color)
+  if (type === 0) {
+    const pt = (x, y) => [size * x, size * y, 0]
+    const pts = [pt(0.429, 0.879), pt(0.685, 0.902), pt(0.765, 0.748), pt(0.717, 0.485), pt(0.447, 0.281)]
+    for (let i = 1; i < pts.length; i++) f.rod(pts[i - 1], pts[i], size * 0.101, color)
+  }
+}
+
+function supplies(f, i) {
+  const col = glaze[i % glaze.length]
+  f.cyl(0, 0.088, 0, 0.121, 0.166, col)
+  f.cyl(0, 0.087, 0, 0.124, 0.103, '#e7e8e4')
+  f.cyl(0, 0.163, 0, 0.102, 0.04, '#d0ccc6')
+  f.cyl(0, 0.186, 0, 0.106, 0.027, chalk)
+  f.box(0, 0.082, 0.061, 0.046, 0.034, 0.005, paints[i % paints.length])
+}
+
+function brushes(f) {
+  const rnd = seed(f.z)
+  f.cyl(0, 0.066, 0, 0.118, 0.132, '#a6bbbd')
+  f.cyl(0, 0.131, 0, 0.102, 0.006, '#584c3b')
+  for (let i = 0; i < 6; i++) {
+    const q = f.at(0, 0, i * 2.401)
+    const rise = 0.174 + rnd() * 0.087
+    q.beam([0, 0.026, 0], [0, rise, 0.067], 0.008, i % 2 ? '#e0ac42' : '#c27a4a')
+    q.beam([0, rise, 0.067], [0, rise + 0.027, 0.076], 0.011, steel)
+    q.beam([0, rise + 0.027, 0.076], [0, rise + 0.063, 0.092], 0.012, paints[i], 0.021)
+  }
+}
+
+function palette(f) {
+  f.cyl(0, 0.009, 0, 0.272, 0.018, maple, 0.197)
+  for (const [i, col] of paints.entries()) {
+    const a = i * 0.912
+    f.cyl(0.096 * Math.sin(a), 0.024, 0.062 * Math.cos(a), 0.033, 0.012, col)
+  }
+  f.rod([-0.043, 0.026, 0.062], [0.163, 0.032, 0.174], 0.01, '#b57338')
+  f.rod([0.163, 0.032, 0.174], [0.202, 0.033, 0.195], 0.013, steel)
+}
+
+function rinse(f, w) {
+  cabinet(f, w, 0.619, 0.869, 'oak #bf9569')
+  f.box(0, 0.878, 0, w + 0.061, 0.052, 0.707, 'stone #565960')
+  f.box(0, 0.966, -0.321, w, 0.139, 0.039, '#bbbbba')
+  for (const s of [-1, 1]) {
+    const x = w * 0.286 * s
+    sink(f.at(x, 0, 0, 0.906))
+    f.block(x, -0.137, 0.34, 0.212, 1.255, 0, 0.911)
+  }
+  brushes(f.at(-0.234, 0.026, 0, 0.908))
+  for (let j = 0; j < 3; j++) supplies(f.at(0.023 + 0.147 * j, 0.063, 0.052 * j, 0.91), j)
+}
+
+function wheel(f, k) {
+  const shell = '#9b6554',
+    clay = '#b57558'
+  f.cyl(0, 0.046, 0.034, 0.412, 0.091, graphite)
+  f.cyl(0, 0.263, 0.034, 0.36, 0.436, shell)
+  f.cyl(0, 0.468, 0.034, 0.465, 0.162, shell)
+  f.box(0, 0.487, -0.205, 0.557, 0.112, 0.341, '#d2c6ae')
+  f.cyl(0, 0.545, 0.042, 0.559, 0.109, '#d7cbb4')
+  f.cyl(0, 0.594, 0.042, 0.524, 0.018, '#736858')
+  f.cyl(0, 0.604, 0.042, 0.356, 0.031, steel)
+  f.box(-0.218, 0.056, 0.385, 0.091, 0.062, 0.143, graphite, 0, 0.223)
+  f.block(0, -0.026, 0.562, 0.726, 0.632)
+  f.block(0, 0.043, 0.366, 0.366, 0.904, 0, 0.62)
+  f.shade(0, 0, 0.417, 0.422, 0.563)
+  if (k === 1) f.ball(0, 0.681, 0.042, 0.201, 0.131, 0.185, clay)
+  else pot(f.at(0, 0.042, 0, 0.619), 0.197, k === 0 ? 1 : 2, clay)
+  supplies(f.at(0.175, -0.251, 0, 0.547), k + 2)
+}
+
+function dryingRack(f, w) {
+  const frame = 'metal #667077'
+  for (const x of [-w * 0.5, w * 0.5])
+    for (const z of [-0.203, 0.203]) {
+      f.box(x, 1.069, z, 0.036, 2.138, 0.036, frame)
+      f.cyl(x, 0.021, z, 0.055, 0.042, ink)
+    }
+  for (let i = 0; i <= 4; i++) {
+    const y = 0.152 + i * 0.472
+    f.box(0, y, 0, w + 0.012, 0.033, 0.418, 'oak #bc9666')
+    if (i === 4) break
+    sequence(-w * 0.371, w * 0.371, 4, (x, j) => {
+      const body = f.at(x, 0.02, 0.244 * i - 0.349 * j, y + 0.018)
+      if (i === 0 || (i === 2 && j === 3)) supplies(body, i + j)
+      else pot(body, j % 3 === 0 ? 0.126 : 0.222, j % 3, glaze[(i + j) % 6])
+    })
+  }
+  f.block(0, 0, w + 0.047, 0.461, 2.149)
+}
+
+// The long ground-floor classroom combines the light green tables and
+// folding partition in the renovation photographs with an illustrative
+// ceramics workspace. The bid sheet indicates provision for a kiln.
+export function ceramics(f, w, d) {
+  const rear = f.at(w / 2 - 1.044, 0)
+  const off = d / 2
+  rear.box(0, f.room.height - 0.096, 0, 0.127, 0.192, d, 'metal #bdbab2')
+  rear.box(0, f.room.height - 0.192, 0, 0.058, 0.016, d, '#3e4142')
+  let pos = off - 0.154
+  for (let j = 0; j < 15; j++) {
+    // Stack the panels in a concertina, leaving the aisle open.
+    const long = j > 10
+    const extent = long ? 0.286 : 0.117
+    rear.box(
+      long ? -0.11 : 0,
+      1.512,
+      pos - extent / 2,
+      0.064,
+      2.938,
+      0.348,
+      j % 2 ? '#bab6a9' : '#cbc6bd',
+      j % 2 ? (long ? 0.638 : 1.218) : -(long ? 0.638 : 1.218),
+    )
+    pos -= extent
+  }
+  rear.block(-0.053, (off + pos - 0.118) / 2, 0.437, off - pos, 2.957)
+  for (const x of [-4.506, -1.456, 1.622, 4.672]) {
+    f.box(x, f.room.height - 0.168, 0, 0.228, 0.317, d, 'plaster #e5e5e1')
+    for (const s of [-1, 1]) {
+      const z = s * 2.197
+      f.box(x - 0.608, f.room.height - 0.014, z, 0.569, 0.031, 0.557, '#a8a9a3')
+      for (let i = -4; i <= 4; i++)
+        f.box(x - 0.608, f.room.height - 0.034, z + i * 0.055, 0.487, 0.016, 0.021, 'metal #626465')
+    }
+  }
+  // Keep the centre clear between the sage work tables.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 4; i++) {
+      const x = -2.549 + 2.025 * i,
+        z = s * 1.389
+      const t = f.at(x, z, -half)
+      table(t, 1.216, 0.797, 0.756, i % 2 ? '#abb485' : '#98a57b')
+      chair(t.at(0, 0.684, Math.PI + 0.036 * s), '#414c4e')
+      const q = t.at(0, 0, 0, 0.757)
+      q.box(0, 0.006, 0.017, 0.706, 0.012, 0.491, '#dcd3c7')
+      pot(q.at(-0.119, 0, 0.073, 0.014), 0.146 + (i % 2) * 0.04, i % 3, glaze[(i + 3 + s) % 6])
+      brushes(q.at(0.411, -0.16))
+      supplies(q.at(0.237, -0.086), i + 3)
+    }
+  for (const [i, z] of [-1.69, 0.227].entries()) {
+    const q = f.at(-4.821, z, -half)
+    wheel(q, i)
+    const seat = q.at(0, 0.643)
+    seat.cyl(0, 0.04, 0, 0.369, 0.057, graphite)
+    seat.cyl(0, 0.239, 0, 0.077, 0.417, steel)
+    seat.cyl(0, 0.46, 0, 0.373, 0.057, 'leather #454747')
+    seat.block(0, 0, 0.369, 0.369, 0.519)
+  }
+  rinse(f.at(-4.569, off - 0.487, Math.PI), 2.781)
+  dryingRack(f.at(-w / 2 + 0.439, -0.159, half), 3.662)
+  board(f.at(2.937, off - 0.137, Math.PI), 3.263)
+  pinboard(f.at(w / 2 - 0.162, -1.623, -half), 2.161)
+  f.target(-5.664, 1.173, half + 0.172, 0.136)
+}
+
+function easel(f, id) {
+  const canvas = f.at(0, 0.078, 0, 1.223)
+  for (const s of [-1, 1]) {
+    f.beam([s * 0.41, 0.023, 0.166], [s * 0.102, 1.78, -0.042], 0.046, 'oak #bb8450', 0.059)
+    f.box(s * 0.411, 0.031, 0.162, 0.066, 0.061, 0.089, graphite)
+    f.shade(s * 0.411, 0.162, 0.047, 0.083, 0.56)
+  }
+  f.beam([0, 0.027, -0.447], [0, 1.392, -0.119], 0.054, oak, 0.057)
+  f.beam([0, 0.46, 0.093], [0, 1.942, -0.062], 0.065, maple, 0.071)
+  f.box(0, 0.464, 0.112, 0.728, 0.059, 0.053, maple)
+  f.box(0, 1.708, -0.063, 0.357, 0.067, 0.085, oak)
+  f.box(0, 0.831, 0.092, 1.155, 0.061, 0.158, maple)
+  f.box(0, 0.839, 0.174, 1.155, 0.073, 0.022, oak)
+  canvasStudy(canvas, 0.964, id)
+  f.box(0, 1.61, 0.034, 0.131, 0.062, 0.147, 'oak #bc8d5f')
+  f.cylinder(0, 1.61, 0.114, 0.037, 0.023, 0.037, graphite, 0, half)
+  f.block(0, -0.106, 1.13, 0.657, 1.978)
+  f.shade(0, -0.068, 0.715, 0.31, 0.396)
+}
+
+function artistDesk(f) {
+  table(f, 1.872, 0.862, 0.756, 'oak #c9a679')
+  const top = f.at(0, 0, 0, 0.758)
+  top.box(0, 0.007, 0, 0.815, 0.013, 0.582, paper)
+  brushes(top.at(0.609, -0.154))
+  palette(top.at(-0.592, 0.072, -0.113))
+  book(top.at(0.655, 0.192, 0.044), 0.231, teal)
+  const lamp = top.at(-0.742, -0.293)
+  lamp.cyl(0, 0.019, 0, 0.217, 0.038, graphite)
+  lamp.rod([0, 0.034, 0], [0.091, 0.522, 0.034], 0.021, steel)
+  lamp.rod([0.091, 0.522, 0.034], [0.388, 0.611, 0.115], 0.023, steel)
+  lamp.cylinder(0.422, 0.547, 0.126, 0.156, 0.148, 0.156, graphite, 0, -0.257, 0.338)
+  lamp.cylinder(0.441, 0.478, 0.145, 0.139, 0.012, 0.139, 'glow #fff5d9', 0, -0.257, 0.338)
+  lamp.block(0.184, 0.067, 0.561, 0.233, 0.692)
+  top.light(-0.271, 0.436, -0.147, 1.001, 0.526)
+  chair(f.at(0.051, 0.704, Math.PI - 0.073), navy)
+}
+
+function stillLife(f) {
+  table(f, 1.594, 0.651, 0.863, maple)
+  const top = f.at(0, 0, 0, 0.867)
+  top.box(0, 0.028, 0, 1.486, 0.056, 0.611, 'fabric #b79973')
+  pot(top.at(-0.18, -0.017, 0, 0.056), 0.323, 2, '#3a7379')
+  pot(top.at(0.263, 0.039, 0, 0.056), 0.312, 1, '#d9be8f')
+  for (let i = 0; i < 3; i++)
+    top.ball(0.166 + i * 0.081, 0.147 + (i % 2) * 0.023, 0.102 - i * 0.047, 0.101, 0.098, 0.114, '#cc7337')
+  top.block(0, 0, 1.515, 0.599, 0.565)
+}
+
+function printRack(f) {
+  const material = 'metal #555c5c'
+  for (const s of [-1, 1])
+    for (const j of [-1, 1]) f.box(s * 0.566, 0.785, j * 0.276, 0.043, 1.57, 0.042, material)
+  for (let i = 0; i < 11; i++) {
+    const y = 0.153 + i * 0.131
+    f.box(0, y, 0, 1.146, 0.019, 0.561, material)
+    if (i % 3) f.box(0.042, y + 0.024, 0, 0.871, 0.03, 0.522, i % 2 ? paper : '#d7ceba')
+  }
+  f.block(0, 0, 1.189, 0.579, 1.583)
+}
+
+// Black steel carts, pale wood easels and an exposed blue-gray beam
+// are visible in the school film. Cart positions and contents are examples.
+function artCart(q, large) {
+  const dark = 'metal #282f33',
+    edge = 'metal #363a40'
+  for (const s of [-1, 1])
+    for (const j of [-1, 1]) {
+      const t = q.at(0.415 * s, 0.207 * j)
+      t.box(0, 0.543, 0, 0.027, 0.764, 0.026, dark)
+      t.cylinder(0, 0.066, 0, 0.123, 0.047, 0.123, ink, 0, 0, half)
+      t.cylinder(0, 0.066, 0, 0.063, 0.058, 0.063, steel, 0, 0, half)
+      t.cyl(0, 0.137, 0, 0.024, 0.085, steel)
+    }
+  for (const y of [0.173, 0.547, 0.917]) {
+    q.box(0, y, 0, 0.882, 0.027, 0.481, edge)
+    for (const s of [-1, 1]) {
+      q.box(0.434 * s, y + 0.027, 0, 0.014, 0.069, 0.471, dark)
+      q.box(0, y + 0.027, 0.233 * s, 0.882, 0.069, 0.014, dark)
+    }
+  }
+  for (const j of [-1, 1]) q.rod([0.419, 0.924, 0.204 * j], [0.516, 1.049, 0.204 * j], 0.023, dark)
+  q.rod([0.516, 1.049, -0.204], [0.516, 1.049, 0.204], 0.023, dark)
+  for (let i = 0; i < 5; i++) {
+    q.box(-0.128, 0.203 + i * 0.026, 0, 0.513, 0.024, 0.38, i % 2 ? '#ccbc97' : paper, 0.019 * i)
+    const x = (i - 2) * 0.152
+    const y = 0.559
+    const color = paints[(i + Number(large)) % paints.length]
+    q.cyl(x, y + 0.103, 0.028, 0.131, 0.198, paper)
+    q.cyl(x, y + 0.127, 0.028, 0.133, 0.072, color)
+    q.cyl(x, y + 0.215, 0.028, 0.111, 0.038, edge)
+    q.box(x, y + 0.137, 0.096, 0.063, 0.033, 0.008, '#f1eacf')
+  }
+  brushes(q.at(-0.281, -0.088, 0, 0.933))
+  brushes(q.at(-0.09, -0.09, 0, 0.933))
+  palette(q.at(0.223, 0.041, 0.189, 0.933))
+  for (let i = 0; i < 4; i++) {
+    q.cyl(-0.318 + 0.097 * i, 0.978, 0.104, 0.076, 0.092, paints[i])
+    q.cyl(-0.318 + 0.097 * i, 1.024, 0.104, 0.078, 0.019, paper)
+  }
+  if (large) {
+    for (const s of [-1, 1]) q.box(s * 0.414, 1.341, -0.216, 0.032, 0.883, 0.032, dark)
+    q.box(0, 1.793, -0.192, 0.868, 0.031, 0.141, edge)
+    for (let i = 0; i < 5; i++) {
+      const g = q.at((i - 2) * 0.14, -0.19, 0, 1.849)
+      g.box(0, 0, 0, 0.114, 0.084, 0.11, i % 2 ? teal : navy)
+      g.box(0, 0.046, 0, 0.128, 0.014, 0.119, steel)
+    }
+  }
+  q.block(0.027, 0, 0.955, 0.479, large ? 1.912 : 1.281)
+  q.shade(0, 0, 0.876, 0.458, 0.557)
+}
+export function art(f, w, d) {
+  const rnd = seed(f.room.id)
+  const start = Math.floor(rnd() * 4)
+  const design = f.room.name === 'Design studio'
+  const tight = d < 7.319
+  const spacing = 1.39 + (w - 7.1) * 0.21
+  for (const side of [-1, 1]) {
+    const angle = -side * (0.284 + rnd() * 0.107)
+    const k = side < 0 ? start : 4 + ((start + 2) % 4)
+    const far = f.at(side * spacing, tight ? -1.484 : -1.913, angle)
+    easel(far, k)
+    chair(far.at(0, 0.908, Math.PI + 0.096), graphite, 'stool')
+    const near = f.at(side * (spacing + 0.131), tight ? 0.765 : 0.814, angle * 0.583)
+    if (tight || design || side > 0) artistDesk(near)
+    else {
+      easel(near, (k + 1) % 4)
+      chair(near.at(0, 0.939, Math.PI + 0.13), graphite, 'stool')
+    }
+    const wall = f.at(side * (w * 0.5 - 0.154), 0.02, -side * half)
+    for (let j = 0; j < 3; j++) {
+      const art = wall.at((j - 1) * 1.486, 0, 0, 1.78)
+      if (f.model.openings.some((o) => Math.hypot(art.x - o.x, art.z - o.z) < o.w / 2 + 0.788)) continue
+      canvasStudy(art, 1.214, (j + (side > 0 ? 2 : 0)) % 4, true)
+    }
+  }
+  const back = f.at(0, -d * 0.5 + 0.154)
+  stillLife(back.at(0, 0.376))
+  canvasStudy(back.at(0.02, 0, 0, 1.951), 1.243, 1, true)
+  if (tight && w < 8.44) rinse(f.at(w * 0.5 - 1.527, d * 0.5 - 0.491, Math.PI), 2.074)
+  else rinse(f.at(w * 0.5 - 0.482, -d * 0.166, -half), 2.536)
+  if (!tight || w > 8.44) printRack(f.at(-w * 0.5 + 0.486, d * 0.5 - 1.574, half))
+  if (f.room.id === 'a1-art-1') {
+    const H = f.room.height
+    for (const z of [-1.911, 1.907]) {
+      f.box(0, H - 0.129, z, w - 0.174, 0.259, 0.193, 'plaster #83959f')
+      f.box(0, H - 0.259, z, w - 0.177, 0.046, 0.235, 'plaster #778e9a')
+    }
+    artCart(f.at(-3.301, 0.315, half + 0.06), true)
+    artCart(f.at(2.031, -3.79, -0.158), false)
+    const storage = f.at(-1.848, -3.989)
+    cabinet(storage, 1.736, 0.579, 0.819, maple)
+    brushes(storage.at(0.562, 0.007, 0, 0.82))
+    for (let i = 0; i < 6; i++) {
+      const g = storage.at(-0.685 + 0.157 * i, -0.07, 0, 0.822)
+      g.box(0, 0.108, 0, 0.123, 0.214, 0.216, i % 2 ? '#6f787d' : '#4c595e')
+      g.box(0, 0.218, 0, 0.129, 0.013, 0.211, '#343941')
+      g.box(0, 0.106, 0.114, 0.088, 0.028, 0.008, paper)
+    }
+    canvasStudy(storage.at(0.073, -0.288, 0, 1.645), 1.245, 2, true)
+  }
+  f.target(0.053, d * 0.5 - 0.806, Math.PI - 0.136, 0.235)
+}

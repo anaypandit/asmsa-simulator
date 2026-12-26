@@ -1,9 +1,19 @@
-import { steps, cornerPier, entranceV, halfFlight, returns, stoneWalls, posts } from './frontage.js'
+import {
+  steps,
+  cornerPier,
+  entranceV,
+  halfFlight,
+  returns,
+  stoneWalls,
+  posts,
+  stairLandings,
+} from './frontage.js'
+import { treadFinish } from './pavement-finish.js'
 import { legacyAxis } from './layout.js'
 import { landingStone } from './pavers.js'
 import { frame } from './construction.js'
 import { random, PI } from './campus.js'
-import { courtRadii, courtHeights, plazaPoint, plazaSeat } from './landings.js'
+import { courtRadii, courtHeights, courtRun, plazaPoint, plazaSeat } from './landings.js'
 import { plazaEntry } from './plaza-entry.js'
 
 export function stairways(art) {
@@ -20,7 +30,7 @@ export function stairways(art) {
   function tread(sample, inner, outer, start, end, y, shade = stone) {
     // Match chords on successive treads and face the top toward the sky.
     // Backwards normals send the shadow bias into the stone in low sun.
-    const n = sample === round ? 108 : 13
+    const n = sample === round ? 108 : 1
     const p = (r, theta, top = y) => point(sample, r, theta, top)
     for (let j = 0; j < n; j++) {
       const a = start + ((end - start) * j) / n,
@@ -29,8 +39,8 @@ export function stairways(art) {
         B = p(outer, b),
         D = p(inner, a),
         E = p(inner, b)
-      poly([D, E, B, A], shade)
-      poly([A, B, p(outer, b, y - 0.57), p(outer, a, y - 0.57)], edge)
+      poly([D, E, B, A], shade, treadFinish)
+      poly([A, B, p(outer, b, y - 0.57), p(outer, a, y - 0.57)], edge, treadFinish)
       if (inner < 7.33) poly([E, D, p(inner, a, y - 0.48), p(inner, b, y - 0.48)], edge)
       // A continuous shallow bullnose avoids the twists at beam joints.
       const rim = outer + 0.012
@@ -46,8 +56,8 @@ export function stairways(art) {
         ],
         edge,
       )
-      if (j === 0) poly([A, D, p(inner, a, y - 0.42), p(outer, a, y - 0.42)], edge)
-      if (j === n - 1) poly([B, E, p(inner, b, y - 0.42), p(outer, b, y - 0.42)], edge)
+      if (n === 1 && start) poly([A, D, p(inner, a, y - 0.42), p(outer, a, y - 0.42)], edge)
+      if (n === 1 && end) poly([B, E, p(inner, b, y - 0.42), p(outer, b, y - 0.42)], edge)
     }
   }
   // The Student Center has a shallow semicircular landing, with smaller
@@ -59,7 +69,15 @@ export function stairways(art) {
   const y = courtHeights[2]
   const rim = Array.from({ length: 109 }, (_, i) => point(round, 7.84, half - (PI * i) / 108, y))
   poly(rim, '#ffffff', pavers)
-  art.shape('box', -0.405, y - 0.241, 0, 0.81, 0.482, 16.32, '#c6bfae')
+  art.shape('box', -0.405, y - 0.241, 0, 0.81, 0.482, 15.48, '#c6bfae', 0, treadFinish)
+  for (const s of [-1, 1]) {
+    const straight = (r, w) => [-w, s * r]
+    for (const [i, r] of courtRadii.entries()) {
+      const a = courtRadii[i + 1] ?? 7.74
+      const width = courtRun * (i + 1)
+      tread(straight, a, r, s < 0 ? width : 0, s > 0 ? width : 0, courtHeights[i])
+    }
+  }
   // Low curved seat beside the planting pocket, with the coping
   // just above the observed line of returns at the inside radius.
   const seat = plazaSeat
@@ -91,7 +109,7 @@ export function stairways(art) {
   const F = frame(art, legacyAxis)
   for (const { x0, x1, y } of steps) {
     const top = y + 206
-    F.box(x0, x1, entranceV - halfFlight, entranceV + halfFlight, top - 0.48, top, '#ccbfaa')
+    F.box(x0, x1, entranceV - halfFlight, entranceV + halfFlight, top - 0.48, top, '#ccbfaa', treadFinish)
     F.box(
       x1 - 0.045,
       x1 + 0.018,
@@ -102,6 +120,29 @@ export function stairways(art) {
       nosing,
     )
   }
+  // Close the gaps between flights with subtly graded paving. These
+  // landings follow the same planes used by the walking controller.
+  for (const { x0, x1, y0, y1 } of stairLandings) {
+    const a = entranceV - halfFlight,
+      b = entranceV + halfFlight
+    const low = y1 + 206,
+      high = y0 + 206
+    F.face(
+      [
+        [x0, a, high],
+        [x0, b, high],
+        [x1, b, low],
+        [x1, a, low],
+      ],
+      '#cec4b3',
+      treadFinish,
+    )
+    if (x1 - x0 > 2) {
+      const x = (x0 + x1) / 2,
+        y = (low + high) / 2 - 0.006
+      F.bar([x, a, y], [x, b, y], 0.019, edge)
+    }
+  }
   // Two upper flights run parallel to Whittington, behind the pair
   // of short projecting walls. Separate slabs carry the three landings.
   for (const [a, b, y] of [
@@ -109,11 +150,11 @@ export function stairways(art) {
     [-4.36, 3.06, 193.971],
     [5.197, 7.249, 195.129],
   ]) {
-    F.box(y < 194 ? 23.891 : 23.36, 25.433, a, b, 192.71, y, '#c8bba5')
+    F.box(y < 194 ? 23.891 : 23.36, 25.433, a, b, 192.71, y, '#c8bba5', treadFinish)
   }
   for (const { a, b, y } of returns) {
     const edge = a < 0 ? b : a
-    F.box(23.934, 25.484, a, b, 193.34, y, '#b4a588')
+    F.box(23.934, 25.484, a, b, 193.34, y, '#b4a588', treadFinish)
     F.box(23.925, 25.472, edge - 0.042, edge + 0.041, y - 0.04, y + 0.005, nosing)
   }
   for (const [a, b, c, d, low, high] of stoneWalls) {

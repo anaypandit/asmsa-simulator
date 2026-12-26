@@ -10,12 +10,14 @@ import { follow } from '../src/walk.js'
 function checkShoe(hip, leg, level) {
   const lower = leg.upper + leg.knee,
     tilt = lower + leg.ankle
-  const z = -0.34 * (Math.sin(leg.upper) + Math.sin(lower))
-  const y = hip - 0.34 * (Math.cos(leg.upper) + Math.cos(lower))
+  const z = -0.416 * Math.sin(leg.upper) - 0.401 * Math.sin(lower)
+  const reach = 0.416 * Math.cos(leg.upper) + 0.401 * Math.cos(lower)
+  const y = hip - reach * Math.cos(leg.bank)
+  assert.ok(Math.abs(reach * Math.sin(leg.bank) - leg.side) < 0.0001)
   assert.ok(leg.knee >= 0 && leg.knee <= 2.44)
   assert.ok(Math.hypot(z - leg.z, y - leg.y) < 0.0001)
   let low = Infinity
-  for (const u of [-0.082, 0.082])
+  for (const u of [-0.061, 0.061])
     for (const v of [-0.099, 0.045, 0.193]) {
       const x = leg.x + Math.cos(leg.roll) * u + 0.1095 * Math.sin(leg.roll)
       const base = Math.sin(leg.roll) * u - 0.1095 * Math.cos(leg.roll)
@@ -47,6 +49,16 @@ test('The heel and toe hold their planted point during a steady stride', () => {
       last = l
     }
     assert.ok(Math.abs(contacts - (10 * speed) / strideLength(speed)) < 1.01)
+  }
+})
+test('A walk transfers weight through both feet and a run through a short flight', () => {
+  for (const speed of [0, 1.45, 3.85, 8.3]) {
+    const counts = new Set()
+    for (let i = 0; i < 100; i++) {
+      const pose = stridePose({ ...newStride(), phase: i / 100, speed })
+      counts.add(pose.legs.filter((leg) => leg.contact).length)
+    }
+    assert.deepEqual([...counts].sort(), speed === 0 ? [2] : speed === 1.45 ? [1, 2] : [0, 1])
   }
 })
 test('A blocked key stops footsteps and jumping gives one landing', () => {

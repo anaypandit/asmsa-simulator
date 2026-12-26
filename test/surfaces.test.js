@@ -7,6 +7,7 @@ import { bank, roadside, wallFaces, avenueReturn } from '../src/pine-walls.js'
 import { seligSteps, officeWalk } from '../src/landings.js'
 import { surface, blocked, move } from '../src/campus.js'
 import { ceiling, headroom, gravity } from '../src/walk.js'
+import { cameraDistance, cameraRay } from '../src/camera.js'
 
 test('Every roof panel can be rendered with a valid material and non-degenerate faces', () => {
   let faces = 0
@@ -117,19 +118,34 @@ test('The street-level steps of the administration building can be climbed from 
   for (const [left, right, start, end, h] of officeWalk) {
     const x = (left + right) * 0.5,
       z = (start + end) * 0.5
-    // The narrow landing return abuts the plinth, leaving less than
-    // one avatar radius. The two flights and the main landing are clear.
-    assert.equal(blocked(x, z), left === 5.051)
+    // The narrow landing return abuts the plinth and the side flight
+    // has a rail down its center. Both sides of the rail remain clear.
+    assert.equal(blocked(x, z), left === 5.051 || left >= 7.603)
+    if (left >= 7.603)
+      for (const offset of [-0.74, 0.74]) {
+        assert.ok(!blocked(x, z + offset))
+        assert.equal(surface(x, z + offset), h)
+      }
     assert.equal(surface(x, z), h)
   }
   for (const [x, z, tx, tz] of [
     [0.91, 50.865, 0.91, 46.666],
-    [10.45, 47.407, 2.003, 47.407],
+    [10.45, 46.61, 2.003, 46.61],
+    [2.003, 48.1, 10.45, 48.1],
     [3.02, 46.65, 3.02, 50.843],
   ]) {
     const p = { x, z }
     move(p, tx - x, tz - z)
     assert.ok(Math.hypot(p.x - tx, p.z - tz) < 1e-6)
+  }
+  // Each lane of the side flight can carry the follow camera uphill
+  // and downhill without a brick pier or the center rail forcing a zoom.
+  for (const z of [46.59, 48.11]) {
+    for (const x of [7.69, 8.24, 8.61]) {
+      const pivot = { x, z, y: surface(x, z) + 1.27 }
+      for (const yaw of [-Math.PI / 2, Math.PI / 2])
+        assert.equal(cameraDistance(pivot, cameraRay(yaw, 0.095), 5.2), 5.2)
+    }
   }
   assert.ok(blocked(7.147, 50.084))
 })

@@ -1,0 +1,220 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { DataUtils, Mesh, Raycaster, Vector3 } from 'three'
+import { halfWidth, halfDepth, datum } from '../src/elevation.js'
+import { paths, courtTables, tablePads } from '../src/grounds.js'
+import { world, seligAxis, legacyAxis, origin } from '../src/layout.js'
+import {
+  surface,
+  terrainBed,
+  seligReturns,
+  officeWalk,
+  courtRadii,
+  courtHeights,
+  courtRun,
+} from '../src/landings.js'
+import { northAxis, northTreads } from '../src/path-stairs.js'
+import { entranceV, halfFlight, steps, stairLandings } from '../src/frontage.js'
+import { shops, shopAxis } from '../src/shops.js'
+import { patch } from '../src/relief.js'
+import { reveal, walkDistance } from '../src/walk-edges.js'
+import { jointField, slabJoints } from '../src/joints.js'
+import { cedarSidewalk } from '../src/cedar-lots.js'
+import { studentCurbs } from '../src/parking.js'
+
+function terrain(tolerance) {
+  const cache = new Map()
+  const ray = new Raycaster(new Vector3(0, 35, 0), new Vector3(0, -1, 0))
+  return (x, z) => {
+    const a = Math.floor((x + halfWidth) / 32) * 32 - halfWidth
+    const b = Math.floor((z + halfDepth) / 32) * 32 - halfDepth
+    const key = a + 1024 * b
+    if (!cache.has(key)) cache.set(key, new Mesh(patch(a, b, terrainBed, tolerance)))
+    ray.ray.origin.set(x, 35, z)
+    return ray.intersectObject(cache.get(key))[0]?.point.y
+  }
+}
+
+test('The visible slab and walker share the same small step at both shoulders', () => {
+  for (const tolerance of [0.024, 0.06]) {
+    const height = terrain(tolerance)
+    for (const [id, i] of [
+      [3, 1],
+      [4, 1],
+      [5, 2],
+      [24, 2],
+      [13, 1],
+      [13, 14],
+    ]) {
+      const line = paths[id],
+        [x, z] = line[i],
+        [u, v] = line[i + 1]
+      const len = Math.hypot(u - x, v - z)
+      for (const side of [-1, 1]) {
+        const at = (offset) => {
+          const a = (side * (line.width / 2 + offset)) / len
+          return [(x + u) / 2 - a * (v - z), (z + v) / 2 + a * (u - x)]
+        }
+        assert.ok(Math.abs(walkDistance(...at(0))) < 0.001)
+        const slab = at(-0.026),
+          turf = at(0.026)
+        const high = height(...slab),
+          low = height(...turf)
+        assert.ok(Math.abs(high - low - reveal) < 0.003)
+        assert.ok(Math.abs(high - surface(...slab)) < 0.003)
+        assert.ok(Math.abs(low - surface(...turf)) < 0.003)
+      }
+    }
+  }
+})
+
+test('Sidewalks, corners and the shared terrain seam close without T-junctions', () => {
+  // Merge positions only. The same physical edge has separate lighting
+  // normals for its upper surface, vertical return and surrounding turf.
+  for (const tolerance of [0.024, 0.06]) {
+    const vertices = new Map(),
+      points = [],
+      open = new Set()
+    const stride = 1e6
+    for (const x of [-16, 16]) {
+      const mesh = patch(x, -16, terrainBed, tolerance)
+      const pos = mesh.getAttribute('position')
+      const ids = Array.from({ length: pos.count }, (_, i) => {
+        const p = [pos.getX(i), pos.getY(i), pos.getZ(i)],
+          key = p.join(',')
+        if (!vertices.has(key)) {
+          vertices.set(key, points.length)
+          points.push(p)
+        }
+        return vertices.get(key)
+      })
+      const index = mesh.index.array
+      for (let i = 0; i < index.length; i += 3)
+        for (let j = 0; j < 3; j++) {
+          const a = ids[index[i + j]],
+            b = ids[index[i + ((j + 1) % 3)]]
+          assert.notEqual(a, b)
+          if (!open.delete(b * stride + a)) {
+            assert.ok(!open.has(a * stride + b))
+            open.add(a * stride + b)
+          }
+        }
+    }
+    for (const k of open) {
+      const [x, , z] = points[Math.floor(k / stride)],
+        [u, , v] = points[k % stride]
+      assert.ok(
+        (x === u && (x === -16 || x === 48)) || (z === v && Math.abs(z) === 16),
+        'Open edge at ' + [x, z, u, v],
+      )
+    }
+  }
+})
+
+test('Pine Street bank walk follows the hill with a level cross section', () => {
+  const line = paths[13]
+  for (let i = 1; i < line.length; i++) {
+    const [x, z] = line[i - 1],
+      [u, v] = line[i],
+      len = Math.hypot(u - x, v - z)
+    const c = (u - x) / len,
+      s = (v - z) / len
+    for (let d = 0.1; d < len; d += 0.2) {
+      const sample = (a, b) => surface(x + c * (d + a) - s * b, z + s * (d + a) + c * b)
+      const w = 0.41 * line.width
+      assert.ok(Math.abs(sample(0, w) - sample(0, -w)) / (2 * w) < 0.012)
+      assert.ok(Math.abs(sample(0.2, 0) - sample(-0.2, 0)) / 0.4 < 0.08)
+      assert.ok(Math.abs(sample(0, 0) - (sample(0, w) + sample(0, -w)) * 0.5) < 0.003)
+    }
+  }
+})
+
+test('The residence ramp meets the lot without a curb or a false first step', () => {
+  for (const line of studentCurbs)
+    for (const [x, z] of line)
+      if (x > -39 && x < -28 && z > -33 && z < -29) assert.ok(walkDistance(x, z) > 0.075)
+  for (const tolerance of [0.024, 0.06]) {
+    const height = terrain(tolerance)
+    for (let z = -31.83; z < -30.14; z += 0.083) {
+      const p = [-29.601, z]
+      assert.ok(walkDistance(...p) < 0)
+      assert.ok(Math.abs(surface(...p) - surface(-29.51, z)) < 0.002)
+      assert.ok(Math.abs(height(...p) - surface(-29.51, z)) < 0.012)
+    }
+    for (let z = -27.91; z < -25.47; z += 0.09) {
+      const p = [-33.119, z]
+      const riser = surface(-33.01, z) - height(...p)
+      assert.ok(walkDistance(...p) < 0)
+      assert.ok(riser > 0.15 && riser < 0.17)
+    }
+  }
+})
+
+test('The whole tread clears the terrain, including the corners at the retaining walls', () => {
+  for (const tolerance of [0.024, 0.06]) {
+    const height = terrain(tolerance)
+    function check(axis, left, right, start, end, y0, y1 = y0) {
+      for (const t of [0.015, 0.5, 0.985])
+        for (const f of [0.015, 0.5, 0.985]) {
+          const p = world(axis, left + t * (right - left), start + f * (end - start))
+          const y = y0 + t * (y1 - y0)
+          assert.ok(Math.abs(surface(...p) - y) < 0.0001)
+          assert.ok(height(...p) < y - 0.001, 'Floor showing through tread at ' + p)
+        }
+    }
+    for (const step of officeWalk) check(origin, ...step)
+    for (const s of [-1, 1])
+      for (const [i, r] of courtRadii.entries()) {
+        const r0 = courtRadii[i + 1] ?? 7.74
+        check(origin, -courtRun * (i + 1), 0, s * r0, s * r, courtHeights[i])
+      }
+    for (const [a, b, h] of northTreads) check(northAxis, a, b, -0.964, 0.964, h)
+    for (const { x0, x1, y, y0, y1 } of [...steps, ...stairLandings])
+      check(legacyAxis, x0, x1, entranceV - halfFlight, entranceV + halfFlight, y ?? y0, y1)
+  }
+})
+
+test('The Selig caps clear the soil, table pads are level and upper garage ramps meet all six doors', () => {
+  for (const [i, [x, z]] of courtTables.entries()) {
+    for (const [u, v] of tablePads[i]) {
+      const p = [0.95 * u + 0.05 * x, 0.95 * v + 0.05 * z]
+      assert.ok(walkDistance(...p) < 0)
+      assert.ok(Math.abs(surface(...p) - surface(x, z)) < 0.001)
+    }
+  }
+  for (const tolerance of [0.024, 0.06]) {
+    const height = terrain(tolerance)
+    for (const [l, r, a, b, , y] of seligReturns) {
+      for (const u of [l + 0.02, (l + r) * 0.5, r - 0.02])
+        for (const v of [a + 0.02, (a + b) * 0.5, b - 0.02]) {
+          const point = world(seligAxis, u, v)
+          assert.ok(height(...point) < y - 0.007)
+          assert.ok(surface(...point) >= y)
+        }
+    }
+    for (const shop of shops)
+      for (const u of shop.doors)
+        for (const offset of [-1, 0, 1]) {
+          const point = world(shopAxis, u + offset, shop.front - 0.1)
+          assert.ok(Math.abs(height(...point) + datum - shop.floor) < 0.033)
+          assert.ok(Math.abs(surface(...point) + datum - shop.floor) < 0.02)
+        }
+  }
+})
+
+test('The near-field joint texture preserves the location and direction of every cut', () => {
+  const cedar = Object.assign(cedarSidewalk.slice(), { width: 1.441 })
+  const cuts = [...slabJoints(paths), ...slabJoints([cedar])]
+  const { data, width, height } = jointField(cuts).image
+  for (const cut of cuts) {
+    const i = Math.floor((cut.x + 112) * 2),
+      j = Math.floor((cut.z + 96) * 2)
+    assert.ok(i >= 0 && j >= 0 && i < width && j < height)
+    const k = 4 * (i + j * width)
+    const [x, z, c, s] = Array.from(data.subarray(k, k + 4), DataUtils.fromHalfFloat)
+    assert.ok(Math.hypot(x + (i + 0.5) / 2 - 112 - cut.x, z + (j + 0.5) / 2 - 96 - cut.z) < 0.001)
+    assert.ok(
+      Math.hypot(2 * c - cut.width * Math.cos(cut.angle), 2 * s + cut.width * Math.sin(cut.angle)) < 0.003,
+    )
+  }
+})

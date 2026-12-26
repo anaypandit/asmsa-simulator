@@ -116,7 +116,7 @@ export function glasshouse(art) {
   }
   // Sheet C300 directs the contractor to move the greenhouse. No
   // replacement position is given, so omit it in the proposal only.
-  art.flush('wellness')
+  art.flush('wellness', 'greenhouse')
   // The scan shows a low rectangular structure in the open ground to the
   // west of the road. Its use and its present condition are uncertain.
   const box = frame(art, smallAxis)

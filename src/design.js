@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { woodshopGeometry } from './woodshop-design.js'
 import { parkingGeometry } from './parking-design.js'
 
 // An isolated architectural illustration. No part of the proposed design
@@ -321,7 +322,11 @@ export function designGeometry(level) {
 export function createDesign(project) {
   const lot = project.code === 'little-pine'
   const scene = new T.Scene()
-  const geometry = lot ? parkingGeometry() : designGeometry(project.y)
+  const geometry = lot
+    ? parkingGeometry()
+    : project.code === 'woodshop'
+      ? woodshopGeometry(project.y)
+      : designGeometry(project.y)
   geometry.computeVertexNormals()
   const mesh = new T.Mesh(geometry, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   mesh.castShadow = mesh.receiveShadow = true

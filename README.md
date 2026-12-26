@@ -1,20 +1,36 @@
 # ASMSA Simulator
 
-**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Measure the slope](https://anaypandit.github.io/asmsa-simulator/#measure/f37e00a1/332803-237457ft) · [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
+**[Play in your browser](https://anaypandit.github.io/asmsa-simulator/)** · [Interiors](https://anaypandit.github.io/asmsa-simulator/#inside) · [Aerial view](https://anaypandit.github.io/asmsa-simulator/#aerial) · [Compare lidar](https://anaypandit.github.io/asmsa-simulator/#scan) · [Measure the slope](https://anaypandit.github.io/asmsa-simulator/#measure/f37e00a1/332803-237457ft) · [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Guided walk](https://anaypandit.github.io/asmsa-simulator/#tour) · [Campus changes](https://anaypandit.github.io/asmsa-simulator/#changes)
 
-Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas. Start on the lawn below the Student Center, climb the switchback stairs, visit the pollinator garden or head downhill across Pine Street to the academic buildings on Whittington Avenue.
+Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot Springs, Arkansas. Walk from the courtyard into Dolphin Bay Café, take the stairs to the library, then head downhill across Pine Street to the classrooms along Whittington Avenue. Switch between third person and eye level, follow a route or jump straight to a room.
 
 [![Walking across the courtyard toward the Student Center](docs/courtyard.jpg)](https://anaypandit.github.io/asmsa-simulator/)
 
 To play offline, [download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. If GitHub shows a preview, choose **Download raw file**. All game assets are included. No account or API key is required.
 
-## Explore
+## Inside the buildings
+
+Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#inside). Search for an activity, room or building. Try **ceramics**, **MakerSpace** or **Student Union**. Select the layers icon to open a floor guide. Use **Walk here** for a guided approach or the room button to travel instantly. Where there is a continuous route, the walk can cross floors and go outside to another building. Moving manually cancels the guided walk.
+
+| [B. Alan Sugg Library](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/reading) | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#inside/auditorium/nave) |
+| --- | --- |
+| [![Double-height reading room with timber stacks and the glazed gallery](docs/library.jpg)](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/reading) | [![The vaulted auditorium looking toward the stage](docs/auditorium.jpg)](https://anaypandit.github.io/asmsa-simulator/#inside/auditorium/nave) |
+
+Walk through a modeled entrance or press **E** when prompted. Inside, **M** opens the floor guide. Pick a level, zoom in to see furniture, then choose a room. Use the link button to share it. **G** returns outside. The guide also works in overhead mode.
+
+The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,134 selectable spaces**. The count includes stairs, corridors and landings. Six main campus entries have 593 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
+
+- Visit the [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#inside/cic/rehearsal), [biology lab](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/a2-biology-0), [Student Union](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) or [administration lobby](https://anaypandit.github.io/asmsa-simulator/#inside/administration/welcome).
+- Compare the [2025 greenhouse](https://anaypandit.github.io/asmsa-simulator/#inside/greenhouse/plants) with its [possible relocation](https://anaypandit.github.io/asmsa-simulator/#changes/greenhouse-option). Explore the [former hospital](https://anaypandit.github.io/asmsa-simulator/#inside/hospital-steps/l1-entry) as history.
+- Preview the [Wellness Center](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/welcome), [esports lab](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/esports) or [Maintenance & Woodshop](https://anaypandit.github.io/asmsa-simulator/#inside/woodshop/studio). These show designs with estimated details.
+
+## Explore the grounds
 
 Choose **Explore campus** to walk, **Take tour** for a guided walk with six stops, **Character** to change your outfit or **Campus map** to choose from twelve destinations. Press **C** to stand at eye level. The light button cycles through day, sunset, dusk, night, Hot Springs time and cloudy skies. **Hot Springs time** estimates the sun’s position using the date, time and campus location. The clock tower shows Central Time as you walk.
 
 [Visit the greenhouse](https://anaypandit.github.io/asmsa-simulator/#visit/greenhouse) at its 2025 location just beyond the Student Center parking lot. Follow the gravel drive uphill to the [clearing](https://anaypandit.github.io/asmsa-simulator/#pin/-335/-11) or choose **Fit campus** on the map to see its full extent. The [New Charter Field concept](https://anaypandit.github.io/asmsa-simulator/#changes/field) shows how the school planned to use this ground.
 
-In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and tap a roof or a patch of open ground. **Walk here** brings you to the selected place. **Campus changes** shows five areas with dated sources, including the wellness project and the former hospital. At the [proposed Wellness Center](https://anaypandit.github.io/asmsa-simulator/#changes/wellness), switch between **3D plan**, **Outline** and **2025 site** to see how the design fits the hillside. Drag or zoom to inspect the sloped entrance roof. Open [Little Pine parking](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) to see the proposed 33 spaces. Choose **Full plan** to follow the sidewalks to Pine Street.
+In **Aerial view**, drag to orbit the campus, zoom in to see the buildings and tap a roof or a patch of open ground. **Walk here** brings you to the selected place. **Campus changes** shows six areas with dated sources, including the wellness project and the former hospital. At the [proposed Wellness Center](https://anaypandit.github.io/asmsa-simulator/#changes/wellness), switch between **3D plan**, **Outline** and **2025 site** to see how the design fits the hillside. Drag or zoom to inspect the sloped entrance roof. Open [Little Pine parking](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) to see the proposed 33 spaces. Choose **Full plan** to follow the sidewalks to Pine Street.
 
 [![Interactive aerial view uphill from Whittington Avenue toward the residential campus](docs/aerial.jpg)](https://anaypandit.github.io/asmsa-simulator/#aerial)
 
@@ -51,7 +67,11 @@ Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courty
 | Sprint | Hold Shift | Toggle the running icon |
 | Jump | Space | Up arrow |
 | Change camera | C | Settings → First-person camera |
-| Map | M or click the minimap | Tap the map icon |
+| Interiors | I | Door icon |
+| Enter or interact | E at a prompt | Tap the prompt |
+| Map or floor guide | M or click the minimap | Tap the map icon |
+| Switch indoor levels | [ and ] | Select a level in the guide |
+| Leave a building | G | Outside icon |
 | Photo views | P, then ← or → to browse | Tap the camera, then swipe |
 | Aerial view | V | Tap the cube |
 | Pan in aerial view | Shift-drag, right-drag or W A S D | Drag with two fingers |
@@ -70,6 +90,8 @@ The default jog travels at about 3.85 metres per second. Press **Z** or set **Pa
 While exploring in 3D, double-click or double-tap nearby open ground to walk to the gold ring. The camera keeps looking in the same direction. Double-click a campus building to select its landmark on the map. A close tap beside a trunk or wall can move a short distance to a clear spot. Dragging, pinching, looking with a captured mouse and taking the guided tour disable this shortcut.
 
 On the [campus map](https://anaypandit.github.io/asmsa-simulator/#map), choose a landmark or drop a pin on open ground. **Show route** draws a gold trail and gives an approximate walking distance. **Auto-walk** follows the trail. Drag to look around or walk manually to take control. **Teleport** jumps directly to the destination. **Copy link** gives you a URL to that spot. Try the [garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden), [upper court](https://anaypandit.github.io/asmsa-simulator/#visit/residence-court) or [CIC](https://anaypandit.github.io/asmsa-simulator/#visit/cic).
+
+On the [Native Pollinator Garden map](https://anaypandit.github.io/asmsa-simulator/#map/pollinator-garden), use **8 beds** to pick a stop. Walk from the [Perennial Spiral](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden/perennial-spiral) to the [Diana Patch](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden/diana-patch) and the [Checkerboard Garden](https://anaypandit.github.io/asmsa-simulator/#visit/pollinator-garden/checkerboard-garden).
 
 From the [Administration landing](https://anaypandit.github.io/asmsa-simulator/#pin/31.05/24.91), look across the lawn to the auditorium. Walk down the two flights of stairs, or visit the [Pine Street sidewalk](https://anaypandit.github.io/asmsa-simulator/#pin/-31/58.52) and the [stone building beside the parking strip](https://anaypandit.github.io/asmsa-simulator/#pin/-47.41/45.762).
 
@@ -91,11 +113,11 @@ For a close look at the hillside, start at the [landing behind the Academic Buil
 
 ## Accuracy and access
 
-This independent, unofficial model is for exterior exploration. The terrain and major roofs use USGS lidar captured in March 2025. Aerial photography, school publications and public records help identify landscaping and changes through December 2026. The [measurement report](docs/SURVEY.md) includes a roof comparison, data provenance and reproducible checks. The available data cannot substantiate inch-level accuracy. Facades, paths, stairs, trees, scenery, lighting and route distances are approximate.
+This independent, unofficial model combines references from multiple years. The terrain and major roofs use USGS lidar captured in March 2025. Aerial photography, school publications and public records help identify landscaping and changes through December 2026. The [measurement report](docs/SURVEY.md) includes a roof comparison, data provenance and reproducible checks. The available data cannot substantiate inch-level accuracy. Facades, paths, stairs, trees, scenery, lighting and route distances are approximate.
 
-The campus slopes down toward Whittington Avenue. The model levels individual walks across their width while retaining the uphill and downhill grades. The [Pine Street approach beside the flagpoles](https://anaypandit.github.io/asmsa-simulator/#pin/-1.85/44.05) and the short connection by the north residence wing use estimated steps. See [walkway assumptions](docs/SURVEY.md#walking-surfaces) for the limits of the terrain data.
+The campus slopes down toward Whittington Avenue. Walks have level cross sections, follow uphill and downhill grades and sit up to 52 mm above adjacent soil. The exposed edge height is an estimate. The [Pine Street approach beside the flagpoles](https://anaypandit.github.io/asmsa-simulator/#pin/-1.85/44.05) and the short connection by the north residence wing use estimated steps. See [walkway assumptions](docs/SURVEY.md#walking-surfaces) for the limits of the terrain data.
 
-Gray footprints show the former hospital. Its buildings and bridge are historical scenery. The [Wellness Center and New Charter Field groundbreaking](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) is marked separately. The [Wellness Center preview](https://anaypandit.github.io/asmsa-simulator/#changes/wellness) uses the October 2026 bid set and revised grading sheet. Select **Outline** for the civil footprint. The [woodshop](https://anaypandit.github.io/asmsa-simulator/#changes/woodshop) shows a dashed outline because the final exterior is unverified. The [Little Pine design](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) uses the revised June 2025 site and grading sheets. Its final configuration remains unverified. [New Charter Field](https://anaypandit.github.io/asmsa-simulator/#changes/field) follows the approximate topsoil and seed area in the 2025 concept. Select **2025 site** to hide the outline. The [hospital highlight](https://anaypandit.github.io/asmsa-simulator/#changes/hospital) follows the modeled 2025 roofs. The design previews are schematic overlays. They stay separate from the walkable terrain and measured points. There are no interiors. See [building status and sources](docs/SOURCES.md). For a real visit or accessibility information, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
+Gray footprints show the former hospital. Its rooms are historical interpretations. The street bridge is scenery. The [Wellness Center and New Charter Field groundbreaking](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) is marked separately. The [Wellness Center preview](https://anaypandit.github.io/asmsa-simulator/#changes/wellness) uses the October 2026 bid set and revised grading sheet. Select **Outline** for the civil footprint. The [woodshop](https://anaypandit.github.io/asmsa-simulator/#changes/woodshop) combines the civil footprint with the school’s illustration. Its final exterior and opening are unverified. The [Little Pine design](https://anaypandit.github.io/asmsa-simulator/#changes/little-pine) uses the revised June 2025 site and grading sheets. Its final configuration remains unverified. [New Charter Field](https://anaypandit.github.io/asmsa-simulator/#changes/field) follows the approximate topsoil and seed area in the 2025 concept. Select **2025 site** to hide the outline. The [hospital highlight](https://anaypandit.github.io/asmsa-simulator/#changes/hospital) follows the modeled 2025 roofs. The design previews are schematic overlays. They stay separate from the walkable terrain and measured points. Use the separate interiors directory to visit the two building designs. See [building status and sources](docs/SOURCES.md). For a real visit or accessibility information, use [ASMSA’s campus map and directions](https://www.asmsa.org/campus-map-and-directions/).
 
 The game supports keyboard camera controls, reduced motion, optional sound, a landmark list and automatic walking. If WebGL 2 is unavailable, the game switches to the overhead 2D view with the same destinations and routes. You can also choose it under Settings. In overhead mode, tap a building, an open spot or a numbered marker to walk there. Use **Pause walk** to pause, or **End route** to clear the trail. If a browser temporarily loses the graphics context, the simulator keeps the player and route on the overhead map. It can resume 3D when the browser restores the context. The optional walkers are fictional. Reduced motion and nighttime turn them off.
 
@@ -114,7 +136,7 @@ npm start
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
 
-With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, ten photo views, location links, map gestures, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
+With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, ten photo views, location links, map gestures, room entry, floor guides, room links, search, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
 ```sh
 npx playwright-core install firefox webkit
@@ -122,10 +144,12 @@ npm run test:browser -- firefox
 npm run test:browser -- webkit
 ```
 
-The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
+The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. Indoor checks exercise every modeled level, entrances, return stairs, route planning, portal visibility, mirror projection, gym equipment and map selection. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
 ## Project layout
 
+- `src/interior/catalog.js` lists the buildings. Plans feed the floor guide, walkable geometry and rendering. `level.js` builds a level on demand. `visit.js`, `stairs.js` and `trips.js` link rooms, floors and outdoor walks. `scene.js`, `optics.js`, `mirrors.js` and `window-rooms.js` handle lighting, reflections and views through glass.
+- `src/walk-edges.js`, `walk-faces.js` and `verge.js` shape the paving margins. `native-garden.js`, `garden-beds.js` and `pollinators.js` build and locate the eight garden stops.
 - `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `path-grades.js`, `path-stairs.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.
 - `src/upland.js`, `glasshouse.js`, `meadow.js` and `understory.js` model the greenhouse, gravel road and hillside in the 2025 walking layer.
@@ -133,12 +157,13 @@ The Node tests cover terrain, the scan decoder, every retained coordinate, ruler
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion. `stride.js` sets the pace from actual travel and solves the hip, knee and ankle positions against the walking surface. `player-shadow.js` projects the moving silhouette onto steps, pavement and walls without redrawing the campus shadow map.
 - `src/maps.js`, `overhead.js`, `places.js`, `atlas.js`, `pin-layout.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `changes.js` and `design.js` keep construction notes and the proposed exterior in a separate layer. `main.js`, `index.html` and `style.css` handle controls and menus. `options.js` and `settings.js` manage preferences, `mouse.js` handles optional mouse capture, and `taps.js` and `trail.js` connect walking gestures with the destination marker.
 - `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
-- `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). The regular build does not need Python.
+- `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). See [materials and licenses](docs/MATERIALS.md) for optional texture and preview generation. The regular build does not need Python.
 
 ## Next accuracy checks
 
-1. Compare the stair landings, CAB footprint, CIC plaza and paths with a dated, authorized as-built survey.
-2. Revisit the legacy complex, Little Pine parking, woodshop and wellness site when new imagery or completion reports are available.
-3. Check sight lines with people familiar with the campus and try the touch controls on physical phones and tablets.
+1. Compare the interiors with current, school-approved plans and dated photos of shared spaces. Verify the teaching rooms, stairs, residential wing labels and connections between floors.
+2. Compare the stair landings, CAB footprint, CIC plaza and paths with a dated, authorized as-built survey.
+3. Revisit the legacy complex, Little Pine parking, woodshop and wellness site when new imagery or completion reports are available.
+4. Check sight lines with people familiar with the campus and try the touch controls on physical phones and tablets.
 
 Inspired by [Stanford Simulator](https://stanfordsimulator.com/) and [Matthew Yu’s post](https://x.com/matthewyuart/status/2132693781161865647). Models and artwork were created for this project. See [sources and licenses](docs/SOURCES.md).

@@ -1,4 +1,5 @@
 import { segmentBox } from './layout.js'
+import { treadFinish } from './pavement-finish.js'
 
 // Residence walk by the parking lot. In contrast to the bare-earth grid,
 // the measured landings sit at 211.9, 212.44 and 213.1 m NAVD88. The two
@@ -43,6 +44,42 @@ export const walkToEnd = [
   [-17, -26.8],
   [-17, -46.4],
 ]
+
+// Approximate the flat apron under the full width of each landing. The
+// ground grid rounds the foot of the steps into a pronounced cross slope.
+export const northAprons = [
+  [
+    [-34.67, -27.15],
+    [-34.41, inner],
+    [toe + 0.21, inner],
+    [toe + 0.21, -25.35],
+    [-34.67, -25.35],
+  ],
+  [
+    [-34.51, -29.83],
+    [-34.51, -30.22],
+    [-33.11, -31.81],
+    [-32.48, outer],
+    [-29.36, outer],
+    [-29.36, mid],
+    [-32.12, mid],
+    [-33.91, -28.59],
+  ],
+]
+function ease(u) {
+  return u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)
+}
+export function northApproach(x, z, base) {
+  const fade = ease(
+    Math.min((x + 38.75) / 3.75, (-27.25 - x) / 1.82, (z + 33.52) / 1.51, (-24.05 - z) / 1.23),
+  )
+  if (!fade) return base
+  const t = ease((z - mid) / (inner - mid)) * ease((x + 36.5 + (z + 29) * 0.87) / 3.31)
+  return mix(base, mix(lower, stairBase, t), fade)
+}
+export function atRampBase(x, z) {
+  return x >= -29.57 && x < x0 && z >= outer && z < mid
+}
 export function northLevel(x, z) {
   if (x < toe || z < end || z > -25.3 || x > -9.63) return null
   if (x >= x2) {
@@ -82,7 +119,7 @@ export function northWalk({ shape, beam, poly, masonry }) {
       c = [u, top, v],
       d = [x, h, v]
     const base = ([x, , z]) => [x, 1.03, z]
-    poly([a, b, c, d], treadColor)
+    poly([a, b, c, d], treadColor, treadFinish)
     for (const [p, q] of [
       [a, b],
       [b, c],
@@ -127,6 +164,7 @@ export function northWalk({ shape, beam, poly, masonry }) {
         [x2, y1, z1],
       ],
       treadColor,
+      treadFinish,
     )
     poly(
       [

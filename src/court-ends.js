@@ -6,7 +6,7 @@ import { endPiers } from './layout.js'
 // The north face is visible in ASMSA's upper court photo. Apply its
 // window detail to the other end where the measured profiles agree.
 export function courtEnd(art, side) {
-  const { wall, box, bar, face } = frame(art)
+  const { wall, box, bar } = frame(art)
   const { blade, corner, metal, stair } = endPiers.find((b) => b.side === side)
   const base = side < 0 ? 213.181 : 213.204
   const shift = side < 0 ? 0 : -0.116
@@ -141,24 +141,7 @@ export function courtEnd(art, side) {
   }
   front.panel(at(19.362), 0.183, base, 217.19, 0.191, seal, art.simple, 0.067)
   front.panel(at(20.197), 1.434, 216.91, 217.236, 0.179, seal)
-  // The two paths continue under the overhang up to the doors.
-  for (const [x, z, y] of [
-    [-80.004, at(20.175), base],
-    [-80.338, stair.z, foot],
-  ]) {
-    const a = x - 0.27,
-      b = x - 1.08
-    const sideY = side > 0 ? 213.178 : 213.155
-    face(
-      [
-        [a, z - 0.693, y - 0.005],
-        [a, z + 0.693, y - 0.005],
-        [b, z + 0.693, sideY - 0.01],
-        [b, z - 0.693, sideY - 0.01],
-      ],
-      '#ded6c6',
-    )
-  }
+  // The shared entrance pad continues to both door sills under the overhang.
   // Small shielded lamp on the blade.
   const b = wall('x-', -81.464)
   b.panel(blade.z, 0.338, 215.719, 215.903, 0.157, seal)
