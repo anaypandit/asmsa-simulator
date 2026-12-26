@@ -19,6 +19,7 @@ import { clearingDetail } from './understory.js'
 import { clouds, meadow } from './atmosphere.js'
 import { createWalkers } from './walkers.js'
 import { avatar } from './avatar.js'
+import { shopFinish } from './shop-finish.js'
 import { createDesign } from './design.js'
 import { playerShadow } from './player-shadow.js'
 
@@ -240,6 +241,7 @@ export function createView(canvas, opts, prepare = null) {
     if (!name) interior?.release()
     lastX = Infinity
   }
+  const showPaint = shopFinish(envelopes)
   const designs = new Map()
   // Keep the preconstruction canopy in its own batches. A schematic
   // overlay temporarily opens just enough space to see the driveway.
@@ -448,6 +450,7 @@ export function createView(canvas, opts, prepare = null) {
     }
     actorLight?.update(pose, skyMat.uniforms.dir.value, skyMat.uniforms.solar.value)
     const project = air && !state.compare && !state.measuring ? state.planPreview : null
+    showPaint(project?.code === 'woodshop')
     for (const mesh of existing) {
       const visible =
         project?.code !== mesh.userData.existing &&

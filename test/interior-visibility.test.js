@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { buildingById } from '../src/interior/catalog.js'
 import { populate } from '../src/interior/level.js'
 import { hiddenSection, hiddenShell, showBuilding, studentSection } from '../src/interior/visibility.js'
+import { footprints } from '../src/interior/footprints.js'
 import { wingPlan } from '../src/wing-bays.js'
 
 const center = buildingById('student-center')
@@ -50,4 +51,32 @@ test('Both café entrances keep their transoms clear and remain usable', () => {
   assert.equal(signs.length, 4)
   assert.ok(signs.every((p) => p.room !== 'cafe' && p.lit))
   assert.equal(m.actions.filter((a) => a.kind === 'exit' && a.room === 'cafe').length, 2)
+})
+
+test('Floor contact shadows align to rotated objects and ignore overhead shelves and exits', () => {
+  const object = { a: Math.PI / 2, x: -3, z: 9, w: 2, d: 0.36, bottom: 0, kind: 'furniture' }
+  const model = {
+    floor: { x0: -6, z0: 6, w: 10, d: 8 },
+    obstacles: [object, { ...object, x: 0, bottom: 1 }, { ...object, x: 2, kind: 'exit' }],
+    shadows: [],
+    pieces: [{ x: -4, z: 12, a: 0, h: 0.18, w: 0.07, d: 0.07, y: 0.09 }],
+  }
+  for (const compact of [false, true]) {
+    const { footTex, footFrame } = footprints(model, compact)
+    const map = footTex.value,
+      frame = footFrame.value
+    const { width, height, data } = map.image
+    assert.ok(data instanceof Uint8Array)
+    assert.equal(data.length, width * height)
+    const sample = (x, z) =>
+      data[
+        Math.floor((x - frame.x) * frame.z * width) + Math.floor((z - frame.y) * frame.w * height) * width
+      ]
+    assert.ok(sample(-3, 9.83) < 190)
+    assert.ok(sample(-4, 12) < 225)
+    assert.equal(sample(-2.17, 9), 255)
+    assert.equal(sample(0, 9), 255)
+    assert.equal(sample(2, 9), 255)
+    map.dispose()
+  }
 })

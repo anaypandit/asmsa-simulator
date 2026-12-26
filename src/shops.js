@@ -41,12 +41,12 @@ export const shopAprons = [
   [21.05, 25.1, -2.99],
 ].map(([a, b, v]) => rect(a, b, v, -0.86))
 export const shopHardstand = rect(-31.38, 32.66, -4.04, -0.71)
+export const existingFinish = { ribs: '#bcbabb', trim: '#75655d', siding: '#d3ccc0' }
+
 export function upperShops(art) {
   const { box, part, shed, face, bar, wall } = frame(art, shopAxis)
-  const shadow = '#444749',
-    ribs = '#bcbabb',
-    trim = '#75655d',
-    siding = '#d3ccc0'
+  const shadow = '#444749'
+  const { ribs, trim, siding } = existingFinish
   for (const [index, b] of shops.entries()) {
     const { left, right, ridge, front, back, floor, doors } = b
     const top = (z) => shopTop(b, z)

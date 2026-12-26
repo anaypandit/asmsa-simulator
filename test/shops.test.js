@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { areaAt, pinView } from '../src/places.js'
 import { home, sites, blocked, dist, world, bounds } from '../src/campus.js'
-import { shopAxis, shops, shopTop } from '../src/shops.js'
+import { shopAxis, shops, shopTop, existingFinish } from '../src/shops.js'
+import { BufferAttribute, InstancedBufferAttribute, Color } from 'three'
+import { shopFinish } from '../src/shop-finish.js'
+import { shopPalette } from '../src/woodshop.js'
 import { follow } from '../src/walk.js'
 import { navigatorTo } from '../src/route.js'
 import { datum } from '../src/elevation.js'
@@ -69,4 +72,30 @@ test('Location labels follow the street bends and preserve each arrival name', (
     assert.equal(areaAt(x, z), label)
     assert.ok(pinView(x, z).area.startsWith(label === 'Whittington Ave' ? 'Whittington' : label))
   }
+})
+
+test('The Woodshop preview repaints only the tagged sheds and restores both exactly', () => {
+  const samples = (finish) =>
+    new Float32Array(
+      [finish.siding, finish.ribs, finish.trim, '#83878e'].flatMap((k) => new Color(k).toArray()),
+    )
+  const original = samples(existingFinish),
+    painted = samples(shopPalette)
+  const west = new InstancedBufferAttribute(original.slice(), 3),
+    east = new BufferAttribute(original.slice(), 3)
+  const other = new BufferAttribute(original.slice(), 3)
+  const apply = shopFinish([
+    { userData: { shell: 'shop-west' }, instanceColor: west },
+    { userData: { shell: 'shop-east' }, geometry: { attributes: { color: east } } },
+    { userData: { shell: 'studio' }, instanceColor: other },
+  ])
+  for (const preview of [true, true, false, true, false]) {
+    apply(preview)
+    assert.deepEqual(west.array, preview ? painted : original)
+    assert.deepEqual(east.array, west.array)
+    assert.deepEqual(other.array, original)
+  }
+  assert.equal(west.version, 4)
+  assert.equal(east.version, 4)
+  assert.equal(other.version, 0)
 })

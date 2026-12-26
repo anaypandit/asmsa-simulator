@@ -1,6 +1,9 @@
 // Original reconstruction using ASMSA's Oct 2025 three-quarter illustration,
 // July 2025 partial plan and Oct 2026 C401. Calibrate the front against
 // 100 ft, the side against 40 ft. Door clearances are approximations.
+// Proposed metal siding in the school perspective. The tint is an
+// estimate, shared with the repaint option for the two older sheds.
+export const shopPalette = { siding: '#d6c89f', ribs: '#c4b990', trim: '#434344' }
 export const shopDesign = {
   axis: { x: -183.72, z: 26.64, a: 0.0559 },
   floor: 718.25, // US survey feet, NAVD88

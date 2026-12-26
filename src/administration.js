@@ -7,7 +7,14 @@ import * as T from 'three'
 import { TAU } from './campus.js'
 import { paint, circle } from './paint.js'
 import { driveRail } from './office-drive.js'
-import { officeEntry, officeWing, shelf } from './office-entry.js'
+import {
+  courtInset,
+  officeCourtBays,
+  officeCourtRows,
+  officeEntry,
+  officeWing,
+  shelf,
+} from './office-entry.js'
 import { cabAxis, officeLights } from './layout.js'
 import { frame, range, colors as C } from './construction.js'
 
@@ -125,19 +132,35 @@ export function administration(art) {
     sill: false,
   })
   for (const h of [207.748, 208.911, 211.412, 212.99]) shelf(court, 9.97, 5.029, 5, h, 0.953)
-  for (const t of [-9.164, -8.123, -2.241, 0.66, 3.334, 5.095]) {
-    court.panel(t, t < -7 ? 1.02 : 1.19, 205.86, 213.06, 0.086, green, art.wave)
-    for (const y of [205.87, 210.76])
-      court.pane(t, t < -7 ? 0.896 : 1.09, y, y + 2.038, {
+  for (const { u, width, count } of officeCourtBays) {
+    court.panel(u, width + 0.104, 205.86, 213.06, 0.086, green, art.wave)
+    for (const [bottom, bar, head] of officeCourtRows) {
+      court.pane(u, width, bottom, head, {
+        columns: count,
         trim: aluminum,
-        frame: 0.05,
+        frame: 0.052,
         tint: '#879a92',
-        rails: [y + 1.592],
+        rails: [bar],
         offset: 0.098,
         sill: false,
       })
+      court.panel(u, width + 0.096, bottom - 0.064, bottom + 0.009, 0.183, aluminum, simple, 0.096)
+    }
   }
-  for (const u of [-10.09, -7.246, -3.12, 1.74, 7.29, 12.39]) {
+  // The single glazed leaf visible beside the screen has no matching
+  // opening on the floor above. The public lobby is farther west.
+  const { u: door, width, base, rail, head } = courtInset
+  court.pane(door, width, base, head, {
+    trim: aluminum,
+    tint: '#395358',
+    frame: 0.077,
+    rails: [rail],
+    offset: 0.048,
+    sill: false,
+  })
+  court.panel(door, width, base, base + 0.16, 0.095, aluminum, simple, 0.053)
+  court.panel(door + 0.36, 0.029, base + 0.864, base + 1.248, 0.06, reveal, simple, 0.131)
+  for (const u of [-10.09, -7.716, -3.493, 1.611, 7.29, 12.39]) {
     court.panel(u, 0.146, 205.74, 213.27, 0.183, reveal)
     bar([u, -5.01, 213.18], [u, -6.17, 213.64], 0.141, reveal)
     court.panel(u, 0.32, 205.64, 206.16, 0.28, '#a69276')
@@ -195,6 +218,11 @@ export function administration(art) {
   upper.panel(0.223, 0.382, 212.773, 213.039, 0.028, '#515459')
 
   officeWing(art, F)
+  officeEntry(art)
+  flush(null, 'administration')
+
+  // These objects sit outside the windows. Keep them in the backdrop
+  // when the indoor eye hides the masonry and curtain walls.
   driveRail(F)
   // The screen extends farther on the clock end and steps up by half
   // a metre before turning back toward the wall.
@@ -223,10 +251,6 @@ export function administration(art) {
     for (let j = 0; j < 10; j++)
       screen.panel(t, 0.659, 205.919 + j * 0.064, 205.951 + j * 0.064, 0.049, '#8d8474')
   })
-  flush(null, 'administration')
-
-  // Corner return perpendicular to Pine Street with the two glass entries.
-  officeEntry(art)
   drawCourtStair(G)
   for (const [x, z, y] of officeLights) {
     G.part(x, z, 206 + y + 0.074, 0.314, 0.286, 0.157, '#777572')
@@ -283,7 +307,6 @@ export function administration(art) {
       cl.panel(t, 1.171, 216.92, 217.203, 0.082, '#d9caa8')
     }
   }
-  flush(null, 'administration')
   metalStairs(art, F)
   flush()
   return clockHands(clock)

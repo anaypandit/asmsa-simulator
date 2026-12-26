@@ -1,6 +1,6 @@
 import { half, seed } from './model.js'
-import { steel, ink, navy, cabinet, cup, table, planter, lineLight, print, chair } from './furniture.js'
-import { pine, black, linen, led, pearl, downlight } from './admin-fixtures.js'
+import { steel, ink, navy, cabinet, cup, table, lineLight, print, chair } from './furniture.js'
+import { pine, black, linen, led, pearl, downlight, cafe } from './admin-fixtures.js'
 
 const pi = Math.PI
 const china = '#f6f5ef',
@@ -47,7 +47,12 @@ export function wash(f, w, d, H) {
   rail.box(-0.127, 1.146, 0.029, 0.283, 0.216, 0.081, china)
   rail.cylinder(-0.127, 1.058, 0.082, 0.126, 0.204, 0.126, '#f0eee5', 0, 0, half)
   downlight(f, H)
-  f.target(deep ? -0.1 : 0.039, d / 2 - 0.455, pi + (deep ? -0.168 : 0.037), deep ? 0.324 : 0.573)
+  f.target(
+    deep ? -0.1 : 0.039,
+    d / 2 - (deep ? 0.455 : 0.324),
+    pi + (deep ? -0.168 : 0.037),
+    deep ? 0.324 : 0.573,
+  )
 }
 
 function envelopes(f, x, z) {
@@ -59,7 +64,7 @@ function envelopes(f, x, z) {
 }
 
 export function copy(f, w, d, H) {
-  const back = f.at(0, -d / 2 + 0.601)
+  const back = f.at(-0.484, -d / 2 + 0.601)
   back.soft(0, 0.438, 0, 0.891, 0.786, 0.741, '#e5e4df')
   back.box(0, 0.223, -0.005, 0.861, 0.409, 0.683, '#3a4244')
   for (let i = 0; i < 3; i++) {
@@ -76,13 +81,16 @@ export function copy(f, w, d, H) {
   back.box(-0.482, 0.812, -0.01, 0.267, 0.038, 0.396, black, 0, 0, -0.113)
   back.block(0, 0, 0.974, 0.778, 1.119)
   for (const x of [-0.329, 0.329]) for (const z of [-0.231, 0.231]) back.cyl(x, 0.034, z, 0.064, 0.067, ink)
-  const side = f.at(-w / 2 + 0.349, 0.404, half)
+  const paper = f.at(0.574, -d / 2 + 0.423)
+  cabinet(paper, 0.929, 0.516, 1.033, linen)
+  envelopes(paper.at(0, 0, 0, 1.033), 0.115, 0)
+  const side = f.at(w / 2 - 0.349, 0.404, -half)
   cabinet(side, 1.648, 0.397, 0.879, linen)
   envelopes(side.at(0, 0, 0, 0.879), -0.346, 0)
   side.box(0, 1.737, -0.054, 1.662, 0.604, 0.346, linen)
   for (let i = -1; i <= 1; i++) side.box(i * 0.543, 1.737, 0.132, 0.536, 0.589, 0.041, enamel)
   lineLight(f.at(0, 0, half), 1.967, H, 0.147)
-  f.target(0.282, d / 2 - 0.411, pi + 0.183, 0.251)
+  f.target(-w / 2 + 0.568, 0.757, pi - 0.496, 0.251)
 }
 
 function fridge(f) {
@@ -101,7 +109,9 @@ function fridge(f) {
 }
 
 export function breakRoom(f, w, d, H) {
-  const side = f.at(-w / 2 + 0.431, 0.359, half)
+  const pantry = f.at(-w / 2 + 0.442, -1.436, half)
+  cabinet(pantry, 0.697, 0.592, 2.025, linen)
+  const side = f.at(-w / 2 + 0.431, -0.143, half)
   cabinet(side, 1.714, 0.586, 0.891, linen)
   const high = side.at(0, -0.133)
   high.box(0, 1.974, 0, 1.733, 0.718, 0.333, '#6f685a')
@@ -120,12 +130,9 @@ export function breakRoom(f, w, d, H) {
   top.box(0.498, 0.313, 0.066, 0.298, 0.08, 0.233, black)
   top.box(0.498, 0.021, 0.126, 0.282, 0.038, 0.177, black)
   cup(top.at(0.482, 0.126, 0, 0.042))
-  fridge(f.at(w / 2 - 0.453, 0.856, -half))
-  const cafe = f.at(0.069, -d / 2 + 0.771)
-  table(cafe, 0.761, 0.761, 0.731, linen, true)
-  for (const s of [-1, 1]) chair(cafe.at(s * 0.761, 0.055, -s * (half + 0.055)), '#395361', 'soft')
-  planter(cafe.at(0, 0, 0, 0.731), 0.307)
-  print(cafe.at(0, -0.63, 0, 1.583), 1.108, 0.733, 1)
+  fridge(f.at(-w / 2 + 0.47, 1.245, half))
+  cafe(f.at(0.389, -0.948), { chairs: 4, diameter: 0.823, offset: pi / 4, color: '#395361', plant: true })
+  print(f.at(w / 2 - 0.115, -0.456, -half, 1.629), 1.108, 0.733, 1)
   lineLight(f.at(0, 0, half), 2.095, H, 0.217)
   f.target(-0.056, d / 2 - 0.582, pi + 0.059, 0.302)
 }
@@ -176,10 +183,10 @@ export function storage(f, w, d, H, supply) {
     w = 3.902
     d = 5.68
   }
-  const wall = g.at(-w / 2 + 0.414, -0.184, half)
+  const wall = g.at(-w / 2 + 0.414, i === 3 ? -0.503 : -0.184, half)
   shelf(wall, supply ? 4.098 : 2.921, 4, supply ? 'boxes' : 'mixed')
-  const rear = g.at(0.111, -d / 2 + 0.444)
-  const front = g.at(w / 2 - 0.425, 0.379, -half)
+  const rear = g.at(i === 3 ? 0 : supply ? 0.111 : 0.281, -d / 2 + 0.444)
+  const front = g.at(w / 2 - 0.425, supply || i === 3 ? 0.379 : -0.176, -half)
   if (supply) {
     shelf(rear, 2.789, 4, 'boxes')
     cabinet(g.at(0.091, d / 2 - 0.562, pi), 2.667, 0.607, 0.916, linen)
@@ -193,10 +200,11 @@ export function storage(f, w, d, H, supply) {
       cabinet(front, 1.862, 0.496, 0.886, i === 1 ? enamel : linen)
       envelopes(front.at(0, 0, 0, 0.886), 0.338, 0)
     }
-    if (i % 2) shelf(rear, w - 1.679, 4, 'boxes')
+    if (i % 2) shelf(rear, w - (i === 3 ? 0.47 : 1.679), 4, 'boxes')
     else cabinet(rear, w - 1.634, 0.471, 1.384, enamel)
     lineLight(g.at(0, 0, half), 1.824, H, 0.143)
-    g.target(0.008, d / 2 - 0.574, pi + 0.267, 0.203)
+    if (i === 3) g.target(-w / 2 + 1.727, d / 2 - 0.973, pi - 0.198, 0.204)
+    else g.target(w / 2 - 0.872, d / 2 - 0.534, pi + 0.552, 0.216)
   }
 }
 
@@ -214,5 +222,5 @@ export function archive(f, w, d, H) {
   table(work, 1.773, 0.718, 0.806, pearl)
   envelopes(work.at(0, 0, 0, 0.806), 0.395, 0)
   for (const x of [-2.988, 0.292, 3.114]) lineLight(f.at(x, 0, half), 2.882, H, 0.203)
-  f.target(0.899, d / 2 - 0.567, pi + 0.613, 0.206)
+  f.target(1.157, d / 2 - 0.567, pi + 0.613, 0.206)
 }

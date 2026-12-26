@@ -4,6 +4,7 @@ import { hiddenSection, studentSection } from './visibility.js'
 import { buildingById } from './catalog.js'
 import { populate } from './level.js'
 import { triangleIndices } from './triangulate.js'
+import { footprints } from './footprints.js'
 import { lightVolume } from './irradiance.js'
 
 // The exterior mesh has a solid weather envelope. Render the occupied
@@ -37,13 +38,26 @@ void main(){
   vec4 p=vec4(position,1.);
   face=normal;
   #ifdef USE_INSTANCING
+    // Round tables and padded chairs share one eight-sided prism.
+    // Stretch its short corners to make a bevel, then rotate the bevel
+    // onto the vertical face of a chair back when necessary.
+    if(roomDetail.z>=2.) {
+      vec2 s=sign(p.xz);
+      p.xz=s*mix(vec2(.391),vec2(.5),step(vec2(.3),abs(p.xz)));
+      if(abs(face.y)<.5) face.xz=normalize(s*mix(vec2(.23),vec2(1.),step(vec2(.45),abs(p.xz))));
+      if(roomDetail.z>=4.){
+        p.yz=vec2(-p.z,p.y);
+        face.yz=vec2(-face.z,face.y);
+      }
+    }
     p=instanceMatrix*p;
-    face=normalize(mat3(instanceMatrix)*normal);
+    mat3 m=mat3(instanceMatrix);
+    face=normalize(m*(face/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));
     albedo=instanceColor;
   #else
     albedo=color;
   #endif
-  bulb=roomDetail.z;
+  bulb=mod(roomDetail.z,2.);
   vec4 world=modelMatrix*p;
   vec3 inwards=mat3(modelMatrix)*vec3(roomDetail.x,0.,roomDetail.y);
   // Cull only the frame and reveals on the side facing the viewer.
@@ -57,6 +71,8 @@ void main(){
 const fragment = `
 uniform highp sampler3D lightVolume;
 uniform vec3 volumeOrigin, volumeScale;
+uniform sampler2D footTex;
+uniform vec4 footFrame;
 uniform float zone;
 varying vec3 point,face,albedo;
 varying float bulb;
@@ -66,7 +82,12 @@ void main(){
   vec3 bounced=texture(lightVolume,uv.xzy).rgb;
   float lamp=bounced.r;
   float occlusion=1.-.65*bounced.b;
-  float diffuse=.72+.21*n.y+.11*n.z+.063*n.x;
+  float diffuse=.72+.19*n.y+.11*n.z+.063*n.x;
+  // Reduce the spill along the floor and beneath the chair seats.
+  if(point.y<.56) {
+    float contact=texture2D(footTex,(point.xz-footFrame.xy)*footFrame.zw).r;
+    diffuse*=mix(contact,1.,smoothstep(.018,.56,abs(point.y)));
+  }
   vec3 incoming=vec3(.562,.548,.532)+vec3(1.324,1.17,.982)*lamp;
   vec3 tint=albedo*diffuse*incoming*occlusion;
   tint=mix(tint,albedo*2.31,bulb);
@@ -88,7 +109,10 @@ const inside = `
   float transmittance=mix(.135,mix(.039,1.326,lighted),atNight);
   vec3 through=room.rgb*room.rgb*2.427*transmittance;
   through*=mix(vec3(1.),tone,atNight*.57);
-  through*=1.+.33*office*atNight;
+  // The two December reference photos show the glow of the white
+  // plaster and a warm wash even on the darker faces of the desks.
+  through*=1.+office*atNight*.84;
+  through+=vec3(.061,.043,.022)*office*atNight*(.54+.46*large);
   // Most of the transmitted image remains visible at night. As the
   // angle shallows, the reflection of the sky covers the room.
   float specular=clamp(.32+.14*sky+.55*fresnel-.218*atNight,.07,.956);
@@ -116,7 +140,7 @@ function partColor(tint, desc) {
   if (type === 'books') tint.set('#65493d')
   return type === 'glow' ? 1 : 0
 }
-function floorMeshes(token) {
+function floorMeshes(token, compact) {
   const { floor, building, zone } = token
   const model = populate(floor)
   const root = new T.Group()
@@ -130,43 +154,85 @@ function floorMeshes(token) {
     zone: { value: zone },
     hiddenPart: token.hiddenPart,
     ...lightVolume(model, true, true),
+    ...footprints(model, compact),
   }
   const material = new T.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment })
-  const parts = model.pieces.filter((p) => {
+  // Keep the structural shell at all distances. Small supports only
+  // matter in the rooms close enough to be seen from the grounds.
+  const glazed = new Set(model.windows.map((w) => w.room))
+  const square = [[], [], []],
+    shaped = [[], [], []]
+  for (const p of model.pieces) {
     if (
       p.kind === 'reflector' ||
       p.mat.startsWith('glass ') ||
       p.mat.startsWith('view ') ||
       p.mat.startsWith('mesh ')
     )
-      return false
+      continue
     const area = p.w * p.h + p.h * p.d + p.w * p.d
-    return area > 0.041 || p.mat.startsWith('glow ')
-  })
-  const geo = new T.BoxGeometry()
-  const boxes = new T.InstancedMesh(geo, material, parts.length)
+    const light = p.mat.startsWith('glow ')
+    const slender = area <= 0.041 && !light
+    if (slender) {
+      if (!glazed.has(p.room) || p.shell) continue
+      const caster = p.y < 0.094 && area > 0.009 && p.h > 0.039
+      const support = p.y < 0.928 && area > 0.015 && Math.max(p.w, p.h, p.d) > 0.162
+      const suspension = p.y > 1.83 && p.h > 0.207 && p.w < 0.055 && p.d < 0.055
+      if (!caster && !support && !suspension) continue
+    }
+    if (!p.shell && !light && !glazed.has(p.room) && area < 0.145) continue
+    const shape =
+      !p.shell && area > 0.086 && (p.kind === 'soft' || p.kind === 'cylinder' || p.kind === 'ball')
+    const tier = slender ? 2 : area < 0.102 && !light && !p.shell ? 1 : 0
+    const batch = shape ? shaped : square
+    batch[tier].push(p)
+  }
   const frame = new T.Object3D(),
     tint = new T.Color()
-  const detail = new T.InstancedBufferAttribute(new Float32Array(parts.length * 4), 4)
-  geo.setAttribute('roomDetail', detail)
-  parts.forEach((p, i) => {
-    frame.position.set(p.x, p.y, p.z)
-    frame.rotation.set(p.pitch || 0, p.a || 0, p.roll || 0, 'YXZ')
-    frame.scale.set(p.w, p.h, p.d)
-    frame.updateMatrix()
-    boxes.setMatrixAt(i, frame.matrix)
-    const bulb = partColor(tint, p.mat)
-    boxes.setColorAt(i, tint)
-    const a = p.envelope
-    detail.setXYZW(
-      i,
-      a == null ? 0 : Math.sin(a),
-      a == null ? 0 : Math.cos(a),
-      bulb,
-      isStudent ? studentSection(p.x, p.z) : 0,
-    )
-  })
-  if (parts.length) root.add(boxes)
+  const batches = []
+  function batch(tiers, round) {
+    const total = tiers[0].length + tiers[1].length + tiers[2].length
+    if (!total) return
+    const radius = 0.5 / Math.cos(Math.PI / 8)
+    const geo = round
+      ? new T.CylinderGeometry(radius, radius, 1, 8, 1, false, Math.PI / 8)
+      : new T.BoxGeometry()
+    const mesh = new T.InstancedMesh(geo, material, total)
+    const detail = new T.InstancedBufferAttribute(new Float32Array(total * 4), 4)
+    geo.setAttribute('roomDetail', detail)
+    let i = 0
+    for (const tier of tiers)
+      for (const p of tier) {
+        frame.position.set(p.x, p.y, p.z)
+        frame.rotation.set(p.pitch || 0, p.a || 0, p.roll || 0, 'YXZ')
+        frame.scale.set(p.w, p.h, p.d)
+        frame.updateMatrix()
+        mesh.setMatrixAt(i, frame.matrix)
+        const lamp = partColor(tint, p.mat)
+        mesh.setColorAt(i, tint)
+        const a = p.envelope
+        const chamfer = round && p.kind === 'soft' ? (p.d < p.h ? 4 : 2) : 0
+        detail.setXYZW(
+          i,
+          a == null ? 0 : Math.sin(a),
+          a == null ? 0 : Math.cos(a),
+          lamp + chamfer,
+          isStudent ? studentSection(p.x, p.z) : 0,
+        )
+        i++
+      }
+    // Compute before restricting the draw range so later near views
+    // always include the full bounds, even after an aerial first visit.
+    mesh.computeBoundingSphere()
+    batches.push({ mesh, counts: [tiers[0].length, tiers[0].length + tiers[1].length, total] })
+    root.add(mesh)
+  }
+  batch(square, false)
+  batch(shaped, true)
+  token.range = (d) => {
+    const tier = d < 37 ? 2 : d < 72 ? 1 : 0
+    for (const { mesh, counts } of batches) mesh.count = counts[tier]
+  }
   const points = [],
     colors = [],
     attributes = []
@@ -289,8 +355,10 @@ export function windowRooms(renderer, scene, glass, compact) {
       t.hiddenPart.value = student ? hiddenSection(hidden) : 0
       const inView = student ? t.hiddenPart.value !== 1 || t.wings : t.building.id !== hidden
       const visible = inView && d < 112 && frustum.intersectsBox(t.bounds)
-      if (t.root) t.root.visible = visible
-      else if (visible) {
+      if (t.root) {
+        t.root.visible = visible
+        if (visible) t.range?.(d)
+      } else if (visible) {
         t.d = d
         missing.push(t)
       }
@@ -304,7 +372,8 @@ export function windowRooms(renderer, scene, glass, compact) {
         loading = true
         break
       }
-      t.root = floorMeshes(t)
+      t.root = floorMeshes(t, compact)
+      t.range?.(t.d)
       world.add(t.root)
     }
     const dirty = renderer.shadowMap.needsUpdate

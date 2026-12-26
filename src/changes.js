@@ -9,7 +9,7 @@ import { facets } from './roofs.js'
 // Coordinates retain working precision for alignment, not survey accuracy.
 const update = 'https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/'
 const contract =
-  'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F010%2F27951%2FE2.Services+Contract+Amendments+Without+a+Material+Change+Report.pdf#page=5'
+  'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F000%2F27977%2FExhibit+F.12+-+ALC+Review+Subcommittee+Report+-+August+21%2C+2026.pdf#page=8'
 const plan =
   'https://www.asmsa.org/wp-content/uploads/2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=11'
 const relocation = 'https://www.asmsa.org/wp-content/uploads/2026/10/Addendum-2-ASMSA-FB-27002.pdf'
@@ -87,7 +87,7 @@ export const projects = [
     previewLabel: 'School rendering',
     image: true,
     description:
-      'The school’s illustration shows a low gable, metal siding and two roll-up doors. The interior preview uses the July 2025 drawing.',
+      'The design shows a low gable and two roll-up doors. The preview also shows the proposed matching paint on the two older sheds.',
     before: 'The 2025 survey shows the slope beside the older shops before site work began.',
     fitWidth: 18.8,
     fitHeight: 8.17,
@@ -108,7 +108,7 @@ export const projects = [
     d: 35,
     w: 19,
     r: 9,
-    text: 'ASMSA’s October 2026 list includes equipment for this building. The state recorded an extension request through October.',
+    text: 'ASMSA listed equipment here in October 2026. The state’s October construction target and December design contract date leave the opening unconfirmed.',
   },
   {
     code: 'little-pine',

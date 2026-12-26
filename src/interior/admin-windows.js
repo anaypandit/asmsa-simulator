@@ -1,5 +1,11 @@
 import { cabAxis, world } from '../layout.js'
-import { officeGlazing, pineGlazing } from '../office-entry.js'
+import {
+  courtInset,
+  officeCourtBays,
+  officeCourtRows,
+  officeGlazing,
+  pineGlazing,
+} from '../office-entry.js'
 
 // The gallery and the entrance bay turn through 30 degrees. Reuse the
 // outside elevations in their native frames, clipping the glass at the
@@ -59,9 +65,13 @@ export function windows(level, datum) {
       if (e.dx > 0.99 && near(e.z, -4.92)) {
         if (upper) add(9.97 - a[0], 4.951, 210.026, 213.029, 5, [211.335, 212.344])
         else add(9.97 - a[0], 4.951, 205.813, 209.18, 5, [207.671, 208.861])
-        const lo = upper ? 210.76 : 205.87
-        for (const x of [-9.164, -8.123, -2.241, 0.66, 3.334, 5.095])
-          add(x - a[0], x < -7 ? 0.896 : 1.09, lo, lo + 2.038, 1, [lo + 1.592], 'regular')
+        const [lo, bar, head] = officeCourtRows[level - 2]
+        for (const { u, width, count } of officeCourtBays)
+          add(u - a[0], width, lo, head, count, [bar], 'regular')
+        if (!upper) {
+          const { u, width, base, rail, head } = courtInset
+          add(u - a[0], width, base, head, 1, [rail], 'black')
+        }
       }
       for (const { v, small, large } of pineGlazing) {
         if (e.dx > -0.99 || !near(e.z, v)) continue

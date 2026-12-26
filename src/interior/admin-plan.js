@@ -130,27 +130,34 @@ function administrationLevel(L) {
     ])
     open(welcome, hub)
     open(welcome, steps, plan(1.511, turn))
-    join(hub, street, 1.533, plan(5.107, liftEdge), 'glass')
+    join(hub, street, 1.533, plan(4.984, liftEdge), 'glass')
     if (court) exit(f, welcome, ...plan(1.915, lawn), 2.042, { id: 'court', clear: 2.839 })
   }
   join(hub, car, 1.618, [-12.773, liftV], 'arch')
 
   if (low) {
-    add(route, 'Board room gallery', 'hall', [left, -0.96, end, 1.093])
+    // On the lower sheet the end room spans the full depth of the
+    // north side including the end of the gallery. Its door faces west.
+    const north = -0.699,
+      south = 0.935,
+      corner = 1.534
+    add(route, 'Board room gallery', 'hall', [left, north, corner, south])
     open(hub, route)
-    add('wash1', 'Restroom', 'wash', [left, -4.92, -9.174, -0.96], 0, { floor: tile })
+    const walls = [-9.011, -5.508, -1.977, corner, end]
+    add('wash1', 'Restroom', 'wash', [left, -4.92, walls[0], north], 0, { floor: tile })
     join(route, 'wash1', 1.008, null, 'frame')
-    add('board', 'Board room', 'board', [left, 1.093, -3.356, 8.65], Math.PI, { floor: carpet })
-    join(route, 'board', 1.758, [-10.067, 1.093], 'frame')
-    add('files', 'Archive', 'archive', [-3.356, 1.093, end, 6.43], Math.PI)
-    join(route, 'files', 1.571, [0.31, 1.093], 'frame')
-    join('board', 'files', 1.43, [-3.356, 3.618], 'frame')
-    const walls = [-9.174, -5.704, -2.264, 1.159, end]
+    add('board', 'Board room', 'board', [left, south, -3.356, 8.65], Math.PI, { floor: carpet })
+    join(route, 'board', 1.792, [-10.074, south], 'frame')
+    add('files', 'Archive', 'archive', [-3.356, south, end, 6.43], Math.PI)
+    join(route, 'files', 1.681, [0.041, south], 'frame')
+    join('board', 'files', 1.16, [-3.356, 3.279], 'frame')
     const uses = ['Meeting storage', 'Storage', 'Supply room', 'Records room']
     for (let i = 0; i < 4; i++) {
       const key = 'store' + i
-      add(key, uses[i], 'storage', [walls[i], -4.92, walls[i + 1], -0.96], 0, { variation: i })
-      join(route, key, 1.075, null, 'frame')
+      add(key, uses[i], 'storage', [walls[i], -4.92, walls[i + 1], i === 3 ? south : north], 0, {
+        variation: i,
+      })
+      join(route, key, 1.024, i === 3 ? [corner, 0.118] : [walls[i + 1] - 0.78, north], 'frame')
     }
     return f
   }
@@ -158,15 +165,15 @@ function administrationLevel(L) {
   // The office gallery bends at its west end and wraps around the
   // service rooms. The upper floors step back twice toward Pine.
   const nose = 'turn' + L
-  const north = -0.993,
-    south = 2.478,
-    outer = -9.561,
-    inner = -7.694
-  add(nose, 'Court gallery', 'court', [left, -4.92, inner, -3.036])
+  const north = -1.024,
+    south = 2.585,
+    outer = -9.544,
+    inner = -7.612
+  add(nose, 'Court gallery', 'court', [left, -4.92, inner, -3.259])
   open(welcome, nose)
   add(route, 'Office gallery', 'gallery', [
-    [outer, -3.036],
-    [inner, -3.036],
+    [outer, -3.259],
+    [inner, -3.259],
     [inner, north],
     [end, north],
     [end, south],
@@ -174,8 +181,8 @@ function administrationLevel(L) {
   ])
   open(route, nose)
   for (const [i, a, b] of [
-    [0, -3.036, -0.335],
-    [1, -0.335, south],
+    [0, -3.259, -0.398],
+    [1, -0.398, south],
   ]) {
     const id = 'wash' + L + i
     add(id, 'Restroom', 'wash', [left, a, outer, b], half, { floor: tile, windows: false })
@@ -183,23 +190,29 @@ function administrationLevel(L) {
   }
   const print = 'print' + L,
     tea = 'break' + L
-  add(print, 'Copy room', 'copy', [inner, -4.92, -5.618, north], 0)
-  join(route, print, 1.042, null, 'frame')
-  add(tea, 'Break room', 'break', [-5.618, -4.92, -2.997, north], 0, { floor: tile })
-  join(route, tea, 1.069)
-  const upper = [-2.997, -0.137, 2.735, end]
+  // Place each partition just beyond its own court window. A short
+  // open recess finishes the row after two enclosed workrooms.
+  const upper = [-2.282, 0.724, 3.734, end]
+  const copyEnd = -5.302
+  add(print, 'Copy room', 'copy', [inner, -4.92, copyEnd, north], 0)
+  join(route, print, 1.042, [inner, -2.237], 'frame')
+  add(tea, 'Break room', 'break', [copyEnd, -4.92, upper[0], north], 0, { floor: tile })
+  join(route, tea, 1.062, [upper[0] - 0.793, north])
   const small = court
-    ? ['Visitor services', 'Public affairs', 'Outreach']
-    : ['Outreach', 'Project room', 'Finance']
+    ? ['Visitor services', 'Public affairs', 'Court recess']
+    : ['Outreach', 'Project room', 'Office alcove']
   for (let i = 0; i < 3; i++) {
     const id = 'n' + L + i
-    add(id, small[i], 'office', [upper[i], -4.92, upper[i + 1], north], 0, {
+    add(id, small[i], i === 2 ? 'recess' : 'office', [upper[i], -4.92, upper[i + 1], north], 0, {
       floor: carpet,
       variation: L + i,
     })
-    join(route, id)
+    if (i === 2) {
+      if (court) open(route, id)
+      else join(route, id, 1.05, [4.967, north], 'frame')
+    } else join(route, id, 1.049, [upper[i + 1] - 0.796, north])
   }
-  const lower = [left, -7.593, -3.356, -0.337, 2.665, end]
+  const lower = [left, -7.453, -3.356, -0.517, 2.564, end]
   const names = court
     ? ['Public affairs', 'Admissions office', 'Interview room', 'Admissions', 'Outreach']
     : ['Finance', 'Advancement', 'Human resources', 'Administration', 'Project room']
@@ -213,20 +226,20 @@ function administrationLevel(L) {
       Math.PI,
       { floor: carpet, variation: i + L },
     )
-    join(route, id, 1.059, [i === 0 ? -8.397 : lower[i] + 0.786, south])
+    join(route, id, 1.059, [i === 0 ? -8.246 : lower[i] + 0.786, south])
   }
   const east = 'office-end' + L
   if (court) {
     add(east, 'Admissions', 'admissions', [end, -4.92, 12.46, 4.032], 0, { floor: carpet })
-    join(route, east, 1.402, [end, 0.577], 'glass')
+    join(route, east, 1.126, [end, -0.285], 'glass')
   } else {
-    add(east, 'Administration lounge', 'east', [end, 1.137, 12.46, 4.032])
+    add(east, 'Administration lounge', 'east', [end, 1.059, 12.46, 4.032])
     join(route, east, 1.262, [end, 1.822], 'arch')
     for (const [id, name, x0, x1] of [
-      ['n33', 'Administration', end, 9.121],
-      ['director', 'Director’s office', 9.121, 12.46],
+      ['n33', 'Administration', end, 9.068],
+      ['director', 'Director’s office', 9.068, 12.46],
     ]) {
-      add(id, name, 'upper', [x0, -4.92, x1, 1.137], 0, { floor: carpet })
+      add(id, name, 'upper', [x0, -4.92, x1, 1.059], 0, { floor: carpet })
       join(east, id)
     }
   }
@@ -256,7 +269,7 @@ export const administration = finish({
   summary:
     'Enter from the courtyard on level 2. Take the window stair down to the Pine Street lobby and board room or up to the offices on level 3.',
   evidence:
-    'The school opened this building in 2024. The 2022 concept, later architectural sheet and exterior views guide this interpretation. Department placement, furnishings and interior dimensions are approximate.',
+    'The school opened this building in 2024. The 2022 concept, 2024 floor drawings and exterior photographs guide this interpretation. Department placement, furnishings and interior dimensions are approximate.',
   source: 'https://www.asmsa.org/wp-content/uploads/2022/03/March-2022-ASMSA-Quarterly-Report1.pdf#page=13',
   floors: [1, 2, 3].map(administrationLevel),
 })

@@ -1,3 +1,4 @@
+import { courtInset } from '../office-entry.js'
 import { half } from './model.js'
 import { cabinet, book, print, chair, planter, screen, stacks, navy, lineLight } from './furniture.js'
 import { plan, black, pearl, linen, led, downlight, battens, cafe, brochures } from './admin-fixtures.js'
@@ -80,6 +81,31 @@ export function office(f, w, d, H) {
   chair(f.at(-w / 2 + 0.483, 0.831, 0.384 + pi * 0.67), '#45606a', 'soft')
   lineLight(f.at(0, -0.04, half), 2.061, H, 0.164)
   f.target(0.373, d / 2 - 0.573, pi + 0.264, 0.234)
+}
+
+// The small bay beyond the two court offices changes use between
+// floors. Keep the slender glazed opening separate from the public entry.
+export function recess(f, w, d, H) {
+  const court = f.model.floor.label === '2'
+  const rear = f.at(0, -d / 2 + 0.126)
+  if (court) {
+    const frame = plan(f, courtInset.u, -4.797)
+    frame.box(0, 0.139, 0, 1.018, 0.235, 0.074, black)
+    frame.box(0, 2.139, 0, 1.002, 0.068, 0.054, black)
+    for (const x of [-0.445, 0.445]) frame.box(x, 1.112, 0, 0.049, 2.037, 0.073, black)
+    frame.box(0, 1.032, 0.053, 0.853, 0.07, 0.083, black)
+    for (const x of [-0.354, 0.354]) frame.box(x, 1.032, 0.022, 0.043, 0.109, 0.093, black)
+    print(f.at(-w / 2 + 0.12, 0.076, half, 1.62), 1.369, 0.916, 9)
+  } else {
+    cabinet(rear.at(0, 0.297), w - 0.33, 0.527, 0.908, linen)
+    const surface = rear.at(0, 0.293, 0, 0.908)
+    planter(surface.at(0.481, 0), 0.627, 9)
+    brochures(surface.at(-0.409, 0))
+    print(rear.at(0, 0, 0, 1.843), 1.142, 0.853, 1)
+    stacks(f.at(-w / 2 + 0.317, 0.004, half), 1.793, 1.894, 5)
+  }
+  lineLight(f.at(0, 0, half), 1.758, H, 0.192)
+  f.target(0.143, d / 2 - 0.419, pi + 0.068, 0.181)
 }
 
 export function interview(f, w, d, H) {

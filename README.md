@@ -150,6 +150,8 @@ npm run test:browser -- webkit
 
 The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. Indoor checks exercise every modeled level, entrances, return stairs, route planning, portal visibility, mirror projection, gym equipment and map selection. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
+Run `node tools/check-plans.js --detail` to compare modeled wall positions with the published drawings and see how stairs and wall thickness affect the Administration area. The [interior guide](docs/INTERIORS.md#checking-the-administration-drawings) explains how to interpret the measurements.
+
 ## Project layout
 
 - `src/interior/catalog.js` lists the buildings. Plans feed the floor guide, walkable geometry and rendering. `level.js` builds a level on demand. `visit.js`, `stairs.js` and `trips.js` link rooms, floors and outdoor walks. `scene.js`, `optics.js`, `mirrors.js` and `window-rooms.js` handle lighting, reflections and views through glass.

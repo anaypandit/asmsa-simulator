@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { shopDesign } from './woodshop.js'
+import { shopDesign, shopPalette } from './woodshop.js'
 import { world } from './layout.js'
 import { surface } from './campus.js'
 
@@ -27,10 +27,10 @@ export function woodshopGeometry(level) {
     point(a, color, shade)
   }
   const roof = '#686768',
-    iron = '#434344',
+    iron = shopPalette.trim,
     aluminum = '#b6b7b2',
-    siding = '#d6c89f',
-    rib = '#c4b990'
+    siding = shopPalette.siding,
+    rib = shopPalette.ribs
   const shade = '#625e54',
     glass = '#2f4955',
     concrete = '#bbb6ad',

@@ -166,6 +166,22 @@ export function officeEntry(art) {
   }
 }
 
+// The two long faces have different schedules. On the lawn side the
+// wide pair is by the west turn, followed by three single bays. The
+// separate transomed opening is at court level only. Share dimensions
+// across the facade and room compiler so glass stays in its reveal.
+export const officeCourtBays = [
+  { u: -8.728, width: 1.446, count: 2 },
+  { u: -2.855, width: 0.858, count: 1 },
+  { u: 0.121, width: 0.858, count: 1 },
+  { u: 3.113, width: 0.858, count: 1 },
+]
+export const officeCourtRows = [
+  [206.456, 207.802, 208.556],
+  [210.86, 212.052, 212.954],
+]
+export const courtInset = { u: 4.814, width: 0.99, base: 205.72, rail: 207.864, head: 208.79 }
+
 // The change in depth faces the street. The lower photo from across
 // Pine shows the glazing wrapping one return and ending before the other.
 export const pineGlazing = [

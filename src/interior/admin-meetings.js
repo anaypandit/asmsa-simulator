@@ -30,7 +30,7 @@ import {
 const pi = Math.PI
 // Shared desk. The face of the screen looks in the +Z direction.
 export function worktop(f, dark = false) {
-  const w = 1.613,
+  const w = 1.58,
     h = 0.749
   const wood = dark ? 'oak #a87a55' : linen
   f.box(0, h - 0.022, 0, w, 0.044, 0.741, wood)
@@ -106,39 +106,38 @@ function corridorLights(f, x1, x2, z, H, n) {
 
 export function gallery(f, H, low) {
   if (low) {
-    corridorLights(f, -10.774, 5.448, 0.066, H, 6)
-    const feature = plan(f, -5.249, 0.981, pi)
+    corridorLights(f, -10.774, 1.286, 0.119, H, 5)
+    const feature = plan(f, -5.249, 0.819, pi)
     battens(feature, 4.672, H)
     vista(feature.at(0, 0.098, 0, 1.723), 2.975, 1.112)
-    const end = plan(f, 5.618, 0.07, -half)
-    print(end.at(0, 0, 0, 1.622), 1.269, 0.931, 7)
+    print(plan(f, -1.956, 0.819, pi).at(0, 0, 0, 1.622), 1.22, 0.931, 7)
     plan(f, -10.699, 0.09).target(0, 0, half - 0.052, 0.103)
     return
   }
   const upper = f.model.floor.label === '3'
-  // Two shared stations face the long wall. Keep the northern half
-  // open so every room can still be reached from the west turn.
-  for (const [x, dark] of [
-    [-4.998, false],
-    [-1.047, true],
-  ]) {
-    worktop(plan(f, x, 1.947, pi), dark)
-    const wall = plan(f, x, 2.369, pi)
-    wall.box(0, 1.26, 0, 1.746, 1.582, 0.047, 'fabric #728584')
-    wall.box(0, 2.052, 0.026, 1.762, 0.041, 0.065, bronze)
-    wall.box(0, 1.268, 0.028, 1.761, 0.033, 0.044, steel)
+  // The upper drawing adds a third workstation in the gap between
+  // the last two doors. The north half of the gallery stays clear.
+  const stations = upper ? [-5.022, -1.151, 1.788] : [-5.022, -1.151]
+  for (const x of stations) {
+    worktop(plan(f, x, 2.057, pi), x === stations[1])
+    const wall = plan(f, x, 2.476, pi)
+    wall.box(0, 1.26, 0, 1.56, 1.582, 0.047, 'fabric #728584')
+    wall.box(0, 2.052, 0.026, 1.59, 0.041, 0.065, bronze)
+    wall.box(0, 1.268, 0.028, 1.59, 0.033, 0.044, steel)
     wall.box(0, 1.924, 0.042, 1.496, 0.045, 0.074, black)
     wall.box(0, 1.899, 0.043, 1.412, 0.013, 0.053, led)
   }
-  const far = plan(f, 5.748, 0.066, -half)
-  if (upper) {
+  if (!upper) {
+    const far = plan(f, 5.748, 1.314, -half)
     for (const s of [-1, 1]) chair(far.at(s * 0.389, 0.48, -s * 0.127), '#395461', 'soft')
-    print(far.at(0, 0.097, 0, 1.689), 1.224, 0.939, 11)
+    print(far.at(0, 0.107, 0, 1.689), 1.224, 0.939, 11)
+    const oakWall = plan(f, 1.788, 2.476, pi)
+    battens(oakWall, 1.552, H)
+    print(oakWall.at(0, 0.079, 0, 1.662), 1.107, 1.206, 6)
+  } else {
+    print(plan(f, 5.636, 0.114, -half).at(0, 0, 0, 1.689), 1.224, 0.939, 11)
   }
-  const oakWall = plan(f, 1.952, 2.369, pi)
-  battens(oakWall, 1.552, H)
-  print(oakWall.at(0, 0.079, 0, 1.662), 1.107, 1.206, upper ? 1 : 6)
-  const lowEnd = plan(f, 4.631, 2.365, pi)
+  const lowEnd = plan(f, 4.878, 2.476, pi)
   print(lowEnd.at(0, 0, 0, 1.611), 1.179, 0.879, upper ? 4 : 8)
   const turn = plan(f, -8.637, -2.092)
   downlight(turn, H)
@@ -147,9 +146,9 @@ export function gallery(f, H, low) {
 }
 
 export function courtGallery(f, H) {
-  const g = plan(f, -9.546, -3.971)
+  const g = plan(f, -9.546, -4.091)
   lineLight(g, 2.502, H, 0.234)
-  const sign = plan(f, -10.469, -3.159, pi)
+  const sign = plan(f, -10.469, -3.384, pi)
   sign.box(0, 1.623, 0, 1.225, 0.371, 0.042, '#20435b')
   sign.label(
     0,
@@ -160,8 +159,8 @@ export function courtGallery(f, H) {
     f.model.floor.label === '3' ? 'Offices    →' : 'Admissions    →',
     null,
   )
-  const end = plan(f, -7.829, -3.972, -half)
-  print(end.at(0, 0, 0, 1.626), 1.262, 0.891, 6)
+  const end = plan(f, -7.741, -4.086, -half)
+  print(end.at(0, 0, 0, 1.626), 1.116, 0.831, 6)
   g.target(-1.154, 0.107, half + 0.061, 0.119)
 }
 
@@ -173,8 +172,8 @@ export function admissions(f, H) {
   conferenceTable(meeting, 3.304, 1.34, 3)
   raft(meeting, 3.867, 1.959, H)
   lineLight(meeting, 2.649, H, 0.729)
-  const wall = plan(f, 5.862, -2.735, half)
-  battens(wall, 3.347, H)
+  const wall = plan(f, 5.862, -3.178, half)
+  battens(wall, 2.59, H)
   screen(wall.at(0, 0.104, 0, 1.689), 1.837, 'Admissions')
   const counter = plan(f, 10.473, 0.757, half)
   worktop(counter, true)
