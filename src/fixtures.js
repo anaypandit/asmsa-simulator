@@ -149,25 +149,62 @@ export function fixtures(art) {
     }
   }
 
-  // Square metal tables in the two residential courtyards.
+  // The school panorama shows dark square metal tops, with four
+  // independent seats. Paint a fine mesh so the openings merge at
+  // a distance without a separate draw call for every strand.
+  function coatedSteel(rows) {
+    const map = paint(512, rows * 16, (g, w, h) => {
+      g.fillStyle = '#f2f2f2'
+      g.fillRect(0, 0, w, h)
+      const holes = new Path2D()
+      for (let j = 0; j <= 2 * rows; j++)
+        for (let i = 0; i <= 32; i++) {
+          const x = i * 16 + (j % 2) * 8,
+            z = j * 8
+          holes.moveTo(x - 5.6, z)
+          holes.lineTo(x, z - 4.95)
+          holes.lineTo(x + 5.6, z)
+          holes.lineTo(x, z + 4.95)
+          holes.closePath()
+        }
+      g.save()
+      g.translate(0, 1.55)
+      g.fillStyle = '#fff'
+      g.fill(holes)
+      g.restore()
+      g.fillStyle = '#626262'
+      g.fill(holes)
+    })
+    return new T.MeshLambertMaterial({ map })
+  }
+  const top = coatedSteel(32),
+    seat = coatedSteel(10)
   for (const [x, z, a] of tables) {
     const y = ground(x, z)
-    shape('box', x, y + 0.758, z, 1.07, 0.079, 1.07, '#797b77', a)
-    shape('cyl', x, y + 0.34, z, 0.12, 0.79, 0.12, '#485453')
+    const enamel = '#555f65',
+      rim = '#465159'
+    shape('box', x, y + 0.76, z, 1.055, 0.063, 1.055, rim, a)
+    shape('plane', x, y + 0.792, z, 1.032, 1.032, 1, enamel, a, top, -PI / 2)
+    shape('cyl', x, y + 0.375, z, 0.11, 0.731, 0.11, '#36424a')
+    shape('cyl', x, y + 0.02, z, 0.247, 0.056, 0.247, metal)
+    shape('cyl', x, y + 0.794, z, 0.058, 0.005, 0.058, metal)
+    shape('cyl', x, y + 0.797, z, 0.041, 0.005, 0.041, '#1f262b')
     for (let j = 0; j < 4; j++) {
       const angle = a + (PI / 2) * j
-      const X = x + 0.848 * Math.sin(angle),
-        Z = z + 0.848 * Math.cos(angle)
-      shape('box', X, y + 0.455, Z, 0.95, 0.069, 0.31, '#737c7a', angle)
+      const f = { x, z, a: angle }
+      function P(u, v, h) {
+        const [dx, dz] = world(f, u, v)
+        return [dx, y + h, dz]
+      }
+      const [X, , Z] = P(0, 0.85, 0)
+      shape('box', X, y + 0.437, Z, 0.96, 0.055, 0.31, rim, angle)
+      shape('plane', X, y + 0.465, Z, 0.94, 0.291, 1, enamel, angle, seat, -PI / 2)
       for (const s of [-1, 1]) {
-        const f = { x, z, a: angle }
-        function P(u, v, h) {
-          const [dx, dz] = world(f, u, v)
-          return [dx, y + h, dz]
-        }
-        beam(P(0.31 * s, 0.85, 0.451), P(0.31 * s, 0.74, 0.09), 0.053, metal, 'cyl')
-        beam(P(0.31 * s, 0.74, 0.09), P(0.31 * s, 0.26, 0.09), 0.061, metal, 'cyl')
-        beam(P(0.31 * s, 0.26, 0.09), P(0.31 * s, 0.41, 0.735), 0.058, metal, 'cyl')
+        beam(P(0.31 * s, 0.85, 0.428), P(0.31 * s, 0.74, 0.097), 0.053, metal, 'cyl')
+        beam(P(0.31 * s, 0.74, 0.097), P(0.31 * s, 0.679, 0.05), 0.053, metal, 'cyl')
+        beam(P(0.31 * s, 0.684, 0.05), P(0.31 * s, 0.26, 0.05), 0.056, metal, 'cyl')
+        beam(P(0.31 * s, 0.26, 0.05), P(0.31 * s, 0.41, 0.735), 0.055, metal, 'cyl')
+        shape('cyl', ...P(s * 0.31, 0.62, 0.013), 0.081, 0.049, 0.081, '#2d383f')
       }
     }
   }

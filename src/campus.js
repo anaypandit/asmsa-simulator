@@ -31,6 +31,7 @@ import { ground } from './elevation.js'
 import { individualTree } from './branches.js'
 import { lawnBarriers } from './academic-lawn.js'
 import { plazaBarriers } from './cic-plaza.js'
+import { terraceBarriers as cicTerraceBarriers, besideCicStair } from './cic-terrace.js'
 import { surface, plazaPoint, cicSign, cicReturn, plazaSeat, officeHandrails } from './landings.js'
 import {
   buildings,
@@ -309,8 +310,8 @@ for (const [x, z, h, r] of canopy) {
 }
 trees.push(...grove(upperCrowns, trees, ground))
 export const tables = [
-  // Movable furniture. Approximate positions by the four pale pads
-  // between the Selig wall and the curved walk.
+  // Movable furniture on the Selig lawn and the isolated slab
+  // between the outer walk and the former hospital.
   ...courtTables,
   // Low clusters sit on the grass side of the lounge walk in the scan.
   [-44.55, -3.98, 0.072],
@@ -467,6 +468,7 @@ export const props = [
     return segmentBox(centre(i), centre(i + 1), outside - inside, 0.755, -12.427)
   }),
   ...plazaBarriers,
+  ...cicTerraceBarriers,
   ...lawnBarriers,
   { x: -5.72, z: -30.32, a: 0, w: 5.8, d: 2.52, h: 1.45 },
   ...plantingBarriers,
@@ -592,6 +594,7 @@ for (let r = 0; r < rows; r++)
       !sunkenLanding &&
       !byCedarStair &&
       grade > 0.63 &&
+      !besideCicStair(x, z) &&
       !besideReturns(x, z) &&
       !besideFlight(x, z) &&
       !nextToStair(x, z)
@@ -639,6 +642,7 @@ function conflict(x, z, pad) {
     (pad > 0.5 &&
       risk[index] &&
       !insideIncline(x, z) &&
+      !besideCicStair(x, z) &&
       !guardedStair &&
       !besideReturns(x, z) &&
       !nextToStair(x, z))
@@ -680,7 +684,12 @@ function access() {
       conflict(
         x,
         z,
-        besideReturns(x, z) || besideFlight(x, z) || nextToStair(x, z) || shoulder || byGarden(x, z)
+        besideReturns(x, z) ||
+          besideFlight(x, z) ||
+          nextToStair(x, z) ||
+          shoulder ||
+          byGarden(x, z) ||
+          besideCicStair(x, z)
           ? 0.397
           : atChapel || atNorthSteps
             ? 0.435

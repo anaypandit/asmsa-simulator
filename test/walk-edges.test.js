@@ -40,6 +40,8 @@ test('The visible slab and walker share the same small step at both shoulders', 
     const height = terrain(tolerance)
     for (const [id, i] of [
       [3, 1],
+      [11, 12],
+      [38, 4],
       [4, 1],
       [5, 2],
       [24, 2],
@@ -172,6 +174,35 @@ test('The whole tread clears the terrain, including the corners at the retaining
     for (const { x0, x1, y, y0, y1 } of [...steps, ...stairLandings])
       check(legacyAxis, x0, x1, entranceV - halfFlight, entranceV + halfFlight, y ?? y0, y1)
   }
+})
+
+test('The lower court joins at a T and a diagonal with two distinct lawn corners', () => {
+  // Control points are on opposite sides of observed edges in the city
+  // aerial and the laser scan. Do not derive them from the model here.
+  for (const p of [
+    [1.86, -31.57],
+    [5.81, -29.16],
+    [7.4, -28.62],
+    [45.84, 0.06],
+    [46.1, 5.47],
+    [42.77, 16.95],
+    [34.07, 19.37],
+    [37.11, 18.92],
+    [39.3, 20.2],
+    [42.145, 19.91],
+  ])
+    assert.ok(walkDistance(...p) < -0.12, 'missing or cut paving at ' + p)
+  for (const p of [
+    [1.12, -30.63],
+    [1.47, -30.35],
+    [28.99, 14.18],
+    [38.45, 16.69],
+    [44, 17.89],
+    [47, 0],
+  ]) {
+    assert.ok(walkDistance(...p) > 0.19, 'unexpected concrete at ' + p)
+  }
+  assert.equal(courtTables.length, 6)
 })
 
 test('The Selig caps clear the soil, table pads are level and upper garage ramps meet all six doors', () => {

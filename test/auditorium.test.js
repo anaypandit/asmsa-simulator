@@ -33,6 +33,21 @@ test('Both flights beside Selig descend in even steps between the approach level
   }
 })
 
+test('The side landing stays on the upper surface of the cut and drains down to the bank', () => {
+  for (const [v, expected] of [
+    [17.5, 0.45],
+    [18.25, 0.44],
+    [19, 0.38],
+    [20.5, 0.16],
+    [21.25, 0.09],
+    [22, 0],
+    [22.75, -0.08],
+  ]) {
+    const h = surface(...world(chapelAxis, 8.52, v))
+    assert.ok(Math.abs(h - expected) < 0.08, 'unexpected dip at ' + v)
+  }
+})
+
 test('The Cedar Wing and the Student Center connect via the short flight in both directions', () => {
   for (const [a, b] of [
     [7, 0],

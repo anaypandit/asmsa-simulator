@@ -1,3 +1,4 @@
+import { driveLip, driveWalk } from './residence-court.js'
 import { pineEdges } from './pine-stone.js'
 import { pineLine } from './pine-street.js'
 import { cedarParking } from './cedar-edges.js'
@@ -135,26 +136,75 @@ export function streetEdges(art) {
       for (let j = 0; j < count; j++) beam(edge(j / count), edge((j + 1) / count), width, '#bcb2a2')
     }
   }
-  // Red curb and yellow approach pad in the school's upper court view.
-  const lip = (x, z) => [x, surface(x, z) + 0.032, z]
-  const red = [
-    [-90.852, -24.14],
-    [-90.79, -18.06],
-    [-91.19, -13.673],
-  ]
-  for (let i = 1; i < red.length; i++) beam(lip(...red[i - 1]), lip(...red[i]), 0.162, '#ad4e4e')
-  const pad = (x, z) => [x, surface(x, z) + 0.034, z]
-  for (let j = 0; j < 10; j++) {
-    const a = -12.21 + 0.21 * j,
-      b = a + 0.211
-    poly(
-      [pad(-91.721, a), pad(-91.143, a), pad(-91.143, b), pad(-91.721, b)],
-      j < 2 ? '#33373b' : '#cf9e30',
-    )
+  // The red curb turns toward the yellow warning slab in ASMSA's
+  // photograph. It drops to grade on the parking side of this slab.
+  const lip = (x, z) => [x, surface(x, z) + 0.026, z]
+  for (let i = 1; i < driveLip.length; i++) {
+    const [x, z] = driveLip[i - 1],
+      [a, b] = driveLip[i]
+    const at = (t) => lip(x + (a - x) * t, z + (b - z) * t)
+    const yaw = Math.atan2(z - b, a - x)
+    const run = Math.hypot(x - a, z - b) / 5
+    for (let j = 0; j < 5; j++) {
+      const [x0, y0, z0] = at(j / 5),
+        [x1, y1, z1] = at((j + 1) / 5)
+      const u = (x0 + x1) / 2,
+        v = (z0 + z1) / 2,
+        h = (y0 + y1) / 2
+      const roll = Math.atan2(y1 - y0, run)
+      art.shape(
+        'box',
+        u,
+        h,
+        v,
+        Math.hypot(run, y1 - y0) + 0.004,
+        0.16,
+        0.158,
+        i === driveLip.length - 1 ? '#c4baaa' : '#a6493d',
+        yaw,
+        art.simple,
+        0,
+        roll,
+      )
+      if (i === 4 && j === 1) {
+        art.shape(
+          'plane',
+          u + 0.081 * Math.sin(yaw),
+          h + 0.023,
+          v + 0.081 * Math.cos(yaw),
+          0.635,
+          0.114,
+          1,
+          'white',
+          yaw,
+          art.sign('NO PARKING', null, '#fff7ee', 5.58),
+          0,
+          roll,
+        )
+      }
+    }
   }
-  for (let i = 0; i < 3; i++) {
-    const x = -91.585 + i * 0.146
-    beam(pad(x, -11.746), pad(x, -10.128), 0.027, '#f1c150')
+  for (let i = 1; i < 6; i++) {
+    const [x, z] = driveWalk[i - 1],
+      [a, b] = driveWalk[i]
+    const at = (t) => lip(x + (a - x) * t, z + (b - z) * t)
+    for (let j = 0; j < 4; j++) beam(at(j / 4), at((j + 1) / 4), 0.137, '#bcb4a6')
+  }
+  const pad = (u, z, h = 0.023) => {
+    const x = -91.212 + u - 0.068 * (z + 11)
+    return [x, surface(x, z) + h, z]
+  }
+  for (let j = 0; j < 12; j++) {
+    const a = -12.216 + 0.211 * j,
+      b = a + 0.211
+    poly([pad(-0.295, a), pad(-0.295, b), pad(0.295, b), pad(0.295, a)], j < 2 ? '#33373b' : '#e8ac3d')
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = -0.245 + i * 0.07
+    for (let k = 0; k < 30; k++) {
+      const z = -11.748 + k * 0.0695
+      art.shape('cyl', ...pad(x, z, 0.027), 0.032, 0.013, 0.032, '#bd7925')
+    }
   }
   // The two runs of painted curb drop to the paved cut at the yellow pad.
   for (let i = 0; i < apronEdge.length - 1; i++) {

@@ -1,8 +1,10 @@
+import { arcStation, southStation, westPads } from './residence-court.js'
 import { pineBankWalk, pineLine, pineRoadEdge, officeCrossing } from './pine-street.js'
 import { crossover, pineLadder, avenueCurb, walkEdge, channelReturn } from './junction.js'
 import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
 import { entryPaving, stairX } from './pine-entry.js'
+import { pineSoil } from './academic-lawn.js'
 import { incline, borders } from './plaza-walk.js'
 import { walkToRamp, walkToStair, walkToEnd, northAprons } from './north-walk.js'
 import { returnWalk } from './terraces.js'
@@ -18,7 +20,7 @@ import {
   pineAxis,
   cabAxis,
 } from './layout.js'
-import { plazaPath, centreU, centreV, plazaPoint, cicSign } from './cic-plaza.js'
+import { plazaPath, plazaPoint, cicSign } from './cic-plaza.js'
 
 // Centre lines estimated from the March 2025 return intensity and the July
 // 2025 orthophoto. Road edges and lane widths vary in reality. Campus map,
@@ -104,11 +106,13 @@ export const roads = [
     [-114.789, -4.741],
     [-111.398, -5.696],
     [-106.856, -7.708],
-    [-103.543, -9.576],
-    [-100.827, -11.758],
-    [-98.663, -14.44],
-    [-96.99, -17.73],
-    [-95.248, -24.498],
+    // Follow the opening between the two measured curbs around the
+    // upper parking island before the street narrows downhill.
+    [-101.754, -9.576],
+    [-98.547, -11.758],
+    [-96.421, -14.44],
+    [-94.972, -17.73],
+    [-94.834, -24.498],
     [-95.263, -30.514],
     [-94.813, -38.861],
     [-94.384, -43.891],
@@ -220,6 +224,9 @@ const curve = [
   [16.69, 22.08],
 ]
 const onCurve = curve.map(([u, v]) => inCourt(u, v))
+// The plaza lawn is concentric with the square inlays. The edge
+// reads about 4.93 m in the aerial and 5.0 m in return intensity.
+const cicTurf = arc(4.968, -1.637, -3.193, 22, 22.745, 21.433)
 export const lawnPanels = [
   [
     [3.54, 18.98],
@@ -249,12 +256,7 @@ export const lawnPanels = [
     [18.68, 11.31],
     [19.45, 13.57],
     [22.31, 13.66],
-    [22.43, 16.69],
-    [20.69, 17.16],
-    [19.73, 17.86],
-    [18.77, 18.95],
-    [17.94, 20.32],
-    [17.73, 21.71],
+    ...cicTurf,
     [16.15, 21.79],
     ...curve.slice(0, -1).reverse(),
     [2.53, 18.25],
@@ -266,7 +268,6 @@ const island = lawnPanels[0]
 lawnPanels[0] = island.flatMap((p, i) =>
   quadratic(mixPoint(p, island.at(i - 1), 0.5), p, mixPoint(p, island[(i + 1) % island.length], 0.5), 4),
 )
-const radial = (r, a, b, n = 22) => arc(r, a, b, n, centreU, centreV).map(([u, v]) => inPlaza(u, v))
 
 // Shared routing lines are explicitly separated from the much wider areas
 // of paving outside the five main entrances.
@@ -317,8 +318,8 @@ export const paths = [
     [9.34, 0.069],
     [28.977, 0.057],
     [39.723, 0.041],
-    [45.599, 0.036],
-    [47.12, 0],
+    // End just inside the outer arc. Its far side borders soil.
+    [45.736, 0.036],
   ]),
   track(1.762, [
     [7.79, -5.16],
@@ -339,11 +340,12 @@ export const paths = [
       [19.11, 12.96],
       [22.16, 15.07],
       [23.86, 15.73],
-      [26.48, 15.46],
-      [29.91, 15.81],
+      [26.48, 15.32],
+      [29.2, 16.081],
       [34.8, 19.74],
-      [39.06, 19.27],
-      [43.23, 17.9],
+      [36.41, 18.82],
+      [39.18, 19.47],
+      [41.48, 20.24],
     ],
     (x) => x > 20,
   ),
@@ -398,36 +400,33 @@ export const paths = [
     1.648,
     [
       [39.389, -6.674],
-      [39.53, -3.08],
-      [39.713, -2.17],
+      [39.579, -3.08],
+      [39.658, -2.17],
       [39.723, 0.041],
-      [39.798, 1.91],
-      [39.705, 3.84],
-      [39.49, 5.756],
-      [39.095, 7.829],
-      [38.631, 9.96],
-      [37.99, 11.86],
-      [37.325, 13.85],
-      [36.603, 15.768],
-      [35.047, 18.04],
-      [32.9, 20.23],
+      [39.754, 1.91],
+      [39.628, 3.84],
+      [39.384, 5.756],
+      [39.025, 7.829],
+      [38.549, 9.96],
+      [37.992, 11.86],
+      [37.32, 13.85],
+      [36.56, 15.768],
+      [35.529, 17.891],
+      [34.711, 19.445],
     ],
     (x, z) => z > 1,
   ),
-  bend(
-    1.344,
-    [
-      [45.743, -6.767],
-      [45.868, -2.912],
-      [45.821, -1.651],
-      [45.599, 0],
-      [44.07, 5.71],
-      [42.9, 11.9],
-      [41.34, 16.41],
-      [39.35, 20.61],
-    ],
-    (x, z) => z > 1,
-  ),
+  // Fit the outer walk to the exposed concrete edges in the city
+  // aerial and the bright strip in the laser returns. The approach
+  // from the side landing straightens just before the first crosswalk.
+  track(1.344, [
+    [45.743, -6.767],
+    [45.709, -4.934],
+    ...Array.from({ length: 25 }, (_, i) => {
+      const z = i - 4
+      return [45.964 - 0.0012 * z - 0.01148 * z * z, z]
+    }),
+  ]),
   track(0, [
     [34.15, 18.84],
     [35.1, 25.21],
@@ -467,8 +466,13 @@ export const paths = [
     inCourt(-4.3, -17.202),
     inCourt(stairX, -17.632),
     inCourt(-0.32, -18.169),
-    inCourt(6.832, -20.464),
-    [119.41, 24.912],
+    // Reflectance along Pine places the walk about 5.8 m from the
+    // double stripe before it flares into the Whittington corner.
+    [108.42, 29.674],
+    [111.7, 27.978],
+    [119.41, 24.28],
+    [131.79, 18.342],
+    [135.6, 16.726],
     [138.7, 15.79],
   ]),
   // Grass verge along Pine Terrace. Keep it traversable without
@@ -539,10 +543,10 @@ export const paths = [
     academicJunction,
     inCourt(2.57, 19.68),
     inCourt(2.73, 20.71),
-    inCourt(3.23, 21.86),
-    inCourt(3.35, 22.95),
-    [109.43, 75.08],
-    [108.1, 76.24],
+    // Pass beneath the open portico, clear of the curved CIC stair.
+    inPlaza(-15.01, -18.76),
+    inPlaza(-16.48, -17.59),
+    inPlaza(-16.95, -16.17),
     inPlaza(-16.778, -13.54),
     inPlaza(-18.91, -13.75),
     inPlaza(-20.93, -13.91),
@@ -556,59 +560,41 @@ export const paths = [
     [145.51, 60.46],
   ]),
   track(0, [inPlaza(-40.46, -13.23), inPlaza(-40.46, -4.46), inPlaza(-40.46, 25.77)]),
-  // The upper court between the two residential wings.
-  // The lawn narrows toward the lounge. Fit each inside edge to the
-  // change in return intensity, then offset by half the walk width.
-  track(1.572, [
-    [-91.5, -12.306],
-    [-89.29, -12.888],
-    [-80.96, -11.875],
-    [-51.73, -8.445],
+  // The 2025 city imagery and ground reflectance agree on the taper.
+  // Follow the edge of the turf, including the slight bend at the lounge.
+  track(1.533, [
+    [-91.353, -12.148],
+    [-89.474, -12.797],
+    [-80.96, -11.848],
+    [-51.73, -8.472],
     [-46.091, -7.791],
     [-42.584, -7.259],
     [-42.561, 7.358],
     [-46.173, 7.882],
-    [-51.73, 8.45],
-    [-80.96, 12.044],
-    [-85.484, 12.545],
-    [-86.149, 12.506],
+    [-51.73, 8.469],
+    [-80.96, 11.911],
+    arcStation(12.542),
   ]),
-  track(1.497, [
-    [-87.158, -12.593],
-    [-87.142, -9.827],
-    [-87.44, 0.27],
-    [-86.99, 7.2],
-    [-86.147, 12.485],
-  ]),
-  track(1.8, [
-    [-87.142, -12.621],
-    [-86.118, -16.23],
-    [-85.235, -20.333],
-    [-84.804, -22.18],
-    [-83.184, -25.721],
-    [-82.29, -28.72],
-    [-64.09, -28.93],
+  track(1.517, [-12.483, -10.8, -9, -7, -5, -3, -1, 1, 3, 5, 7, 9, 11, 12.542].map(arcStation)),
+  track(1.615, [
+    ...[-12.483, -14.302, -16.731, -18.904, -20.25].map(arcStation),
+    [-84.524, -22.151],
+    [-83.4, -25.23],
+    [-82.021, -28.862],
+    [-64.09, -28.917],
     ...walkToRamp,
   ]),
   track(1.75, walkToStair),
   track(2.26, walkToEnd),
-  track(1.38, [
-    [-85.38, 11.82],
-    [-85.642, 12.734],
-    [-85.868, 18.93],
-    [-85.838, 21.814],
-    [-85.562, 24.61],
+  track(1.564, [
+    arcStation(12.542),
+    southStation(13.657),
+    southStation(19.2),
+    arcStation(20.151),
+    arcStation(22.494),
   ]),
-  track(1.615, [
-    [-85.872, 20.18],
-    [-80.741, 20.167],
-  ]),
-  track(1.602, [
-    [-85.871, 21.136],
-    [-83.176, 21.095],
-    [-82.678, 22.271],
-    [-81.093, 22.205],
-  ]),
+  track(1.491, [arcStation(20.151), [-80.741, 20.167]]),
+  track(1.542, [arcStation(22.494), [-82.641, 22.311], [-81.093, 22.244]]),
   track(0, [
     [-1.13, -35.05],
     [-1.18, -30.1],
@@ -655,9 +641,18 @@ export const paths = [
     [13.87, -74.096],
     [-11.44, -74.031],
   ]),
-  track(1.85, [
-    [0.19, -29.05],
-    [0.2, -30.64],
+  // A short diagonal closes the triangular lawn by the garden-side
+  // door. Its two edges are visible in the city aerial and the scan.
+  track(1.638, [
+    [8.027, -27.799],
+    [6.481, -28.755],
+    [5.461, -29.407],
+    [4.235, -30.204],
+    [3.14, -30.972],
+    [2.071, -31.771],
+    [1.047, -32.617],
+    [0.028, -33.528],
+    [-0.939, -34.394],
     [-0.86, -36.15],
     [-5.58, -39.61],
   ]),
@@ -667,16 +662,11 @@ export const paths = [
       returnWalk.map(([x, z]) => [x, z * s]),
     ),
   ),
-  track(1.504, [
-    [-85.243, -20.02],
-    [-84.52, -20.055],
-    [-80.695, -20.232],
-  ]),
-  track(1.569, [
-    [-85.143, -21.719],
-    [-84.287, -21.826],
-    [-82.644, -22.232],
-    [-81.136, -22.23],
+  track(1.393, [arcStation(-20.25), [-83.814, -20.137], [-80.695, -20.105]]),
+  track(1.541, [
+    [-84.524, -22.151],
+    [-82.644, -22.341],
+    [-81.136, -22.336],
   ]),
   ...formerWalks.flatMap(([base, turn, top, drive]) => [
     track(2.42, [base, turn]),
@@ -692,7 +682,8 @@ export const paths = [
     [137.47, 3.76],
   ]),
   track(0, [
-    [39.35, 20.61],
+    [41.55, 20.11],
+    [39.01, 22.01],
     [38.29, 25.04],
     [40.38, 31.69],
     [40.37, 34.7],
@@ -743,9 +734,36 @@ export const paths = [
     [36.16, -81.9],
     [38.1, -82.246],
   ]),
+  // The approach around the bend has variable width. The polygon in
+  // courtAprons draws the concrete, this line keeps navigation on it.
+  track(0, [
+    [-96.545, -5.173],
+    [-95.324, -6.482],
+    [-94.069, -8.006],
+    [-92.646, -9.926],
+    [-91.328, -11.925],
+  ]),
 ]
-export const plazaCentre = inPlaza(centreU, centreV)
-export const rings = [radial(4.29, -2.98, 0.55), radial(6.93, -1.19, 0.47)]
+// The square insets trace two concentric arcs. Fit the paving separately
+// from the curved seat and from the street stair. Projecting the 2020
+// overhead view onto the slab gives their common centre. The 2025 city
+// aerial also resolves nine dark squares along each exposed arc.
+const pavingU = 6.188,
+  pavingV = -17.757
+export const plazaCentre = inPlaza(pavingU, pavingV)
+const pavingArcs = [
+  [4.02, 2.388, 0.359],
+  [6.15, -1.472, 0.203],
+]
+export const rings = pavingArcs.map(([r, a, pitch]) =>
+  arc(r, a - pitch / 2, a + 8.5 * pitch, 48, pavingU, pavingV).map(([u, v]) => inPlaza(u, v)),
+)
+export const plazaInlays = pavingArcs.flatMap(([r, first, pitch]) =>
+  Array.from({ length: 9 }, (_, i) => {
+    const a = first + i * pitch
+    return [...inPlaza(pavingU + r * Math.cos(a), pavingV + r * Math.sin(a)), cicAxis.a - a]
+  }),
+)
 // The white shoulder stripes run just outside the double center stripe
 // for most of Cedar Street, including the widening by the old drop-off.
 const shoulders = (side) =>
@@ -764,8 +782,8 @@ export const stairApron = [
   [11.429, -7.478],
   [12.644, -8.82],
   [14.239, -8.216],
-  [17.974, -6.043],
-  [19.962, -1.035],
+  [17.107, -5.411],
+  [19.495, -0.246],
   [20.375, 0.377],
   [22.13, 1.824],
   [21.715, 2.859],
@@ -778,53 +796,36 @@ export const stairApron = [
   [12.209, 4.017],
   [12.298, -4.798],
 ].map((p) => world(cabAxis, ...p))
-// Approximate extent of the four pale squares on the Selig lawn. Both
-// the movable tables and visible slabs use the same stations and bearing.
-const tableStations = [-8.25, -4.45, 7.06, 10.99]
-export const courtTables = tableStations.map((t) => [...world(seligAxis, t, 7.102), seligAxis.a])
-export const tablePads = tableStations.map((t) =>
-  [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ].map(([u, v]) => world(seligAxis, t + u * 1.195, 7.102 + v * 1.1635)),
-)
+// There are five small rectangles of lower reflectance next to Selig.
+// The school's panorama resolves the seats at both ends of the row.
+// The separate, much larger slab by the old campus has an off-centre
+// cluster of low returns. Treating this object as seating is an estimate.
+export const courtPads = [
+  ...[
+    [-8.099, 6.981],
+    [-4.428, 7.316],
+    [4.338, 7.351],
+    [7.564, 7.531],
+    [10.976, 7.721],
+  ].map(([u, v]) => {
+    const [x, z] = world(seligAxis, u, v)
+    return { x, z, a: seligAxis.a, left: -0.91, right: 0.91, start: -0.91, end: 0.91 }
+  }),
+  { x: 48.666, z: 12.6, a: 0.194, left: -2.183, right: 2.063, start: -1.172, end: 1.962 },
+]
+export const courtTables = courtPads.map(({ x, z, a }) => [x, z, a])
+export const tablePads = courtPads.map((pad) => {
+  const { left, right, start, end } = pad
+  return [
+    [left, start],
+    [right, start],
+    [right, end],
+    [left, end],
+  ].map((p) => world(pad, ...p))
+})
 export const entrancePads = [
   ...northAprons,
-  [
-    [-86.24, -21.653],
-    [-85.34, -22.957],
-    [-85.05, -23.71],
-    [-83.24, -22.98],
-    [-82.64, -22.23],
-    [-84.83, -21.51],
-  ],
-  [
-    [-85.16, -19.84],
-    [-81.76, -19.46],
-    [-79.91, -19.46],
-    [-79.91, -23.07],
-    [-81.65, -23.07],
-    [-84.67, -22.27],
-  ],
-  [
-    [-85.74, 19.37],
-    [-82.962, 19.238],
-    [-81.76, 19.37],
-    [-79.91, 19.37],
-    [-79.91, 22.95],
-    [-81.65, 23.31],
-    [-82.05, 23.31],
-    [-82.95, 23.05],
-    [-83.18, 22.96],
-    [-83.35, 22.82],
-    [-83.71, 22.29],
-    [-83.89, 22.13],
-    [-84.13, 22.02],
-    [-84.44, 21.96],
-    [-85.78, 21.95],
-  ],
+  ...westPads,
   [
     [26.62, -12.9],
     [29.42, -12.9],
@@ -928,12 +929,19 @@ export const hardscape = [
     [28.6, -9.93],
   ]),
   // One continuous apron on the building side of the lawn walk.
+  // The lawn ends in two acute corners, with a diagonal concrete
+  // connection from the stair to the landing across the drive.
   pour(
     [
       ...paths[1].slice(-11).reverse(),
-      [27.64, 15.48],
-      [32.91, 19.67],
-      [35.8, 22.18],
+      [25.71, 14.61],
+      [26.04, 12.369],
+      [34.52, 18.729],
+      [35.948, 16.536],
+      [43.638, 19.937],
+      [40.384, 23.216],
+      [37.325, 26.924],
+      [33.197, 24.13],
       [30.89, 27.71],
       [18.2, 36.2],
       [1, 32.01],
@@ -994,10 +1002,10 @@ export const hardscape = [
       inCourt(5.11, 20),
       inCourt(10.94, 19.4),
       inCourt(16.85, 21.25),
-      inCourt(17.77, 20.5),
-      inCourt(18.8, 18.9),
-      inCourt(20.39, 17.58),
-      inCourt(22.46, 16.94),
+      ...cicTurf
+        .slice()
+        .reverse()
+        .map(([u, v]) => inCourt(u, v)),
     ],
     { cuts: false },
   ),
@@ -1029,6 +1037,26 @@ export const hardscape = [
     ],
     { axis: chapelAxis },
   ),
+  // The service-side landing returns down the back of a narrow
+  // bed. Keep its toe separate from the curved walk on the lawn.
+  pour(
+    [
+      [8.35, 16.87],
+      [10.94, 16.84],
+      [10.99, 22.62],
+      [10.96, 24.71],
+      [10.78, 26.83],
+      [10.37, 29.55],
+      [8.75, 30.58],
+      [8.03, 30.69],
+      [8.37, 27.85],
+      [8.72, 24.12],
+      [8.978, 22.3],
+      [7.12, 22.26],
+      [7.02, 19.9],
+    ].map((p) => world(chapelAxis, ...p)),
+    { axis: chapelAxis, cuts: false },
+  ),
   pour(
     [
       [35, -8.89],
@@ -1049,18 +1077,6 @@ export const hardscape = [
     ],
     { axis: academicAxis },
   ),
-  ...[-1, 1].map((sign) => {
-    const z = sign < 0 ? -20.176 : 20.061
-    // A common pad covers both door sills on the west end wall.
-    // End it on the same face as the adjacent entrance paving.
-    return pour([
-      [-79.91, z - sign * 1.106],
-      [-82.962, z - sign * 0.823],
-      [-82.97, z + sign * 2.732],
-      [-81.987, z + sign * 3.255],
-      [-79.91, z + sign * 3.255],
-    ])
-  }),
   pour([
     [-42.59, -7.82],
     [-41.35, -7.81],
@@ -1134,6 +1150,7 @@ export const officeStones = [
 })
 // Low planted borders and wood-chip beds beside the walks.
 export const mulchBeds = [
+  pineSoil,
   [
     [8.15, 6.51],
     [13.56, 6.446],
@@ -1208,6 +1225,22 @@ export const mulchBeds = [
     [42.56, -7.94],
     [32.11, -7.46],
   ],
+  // Assume the dark low strip along the side landing is bare soil.
+  // Keep the inner edge slightly inside the walk's painted outline.
+  [
+    [6.61, 18.34],
+    [8.15, 18.36],
+    [7.093, 20.113],
+    [7.126, 22.176],
+    [9.028, 22.215],
+    [8.788, 24.389],
+    [8.419, 27.915],
+    [8.037, 30.734],
+    [7.089, 31.165],
+    [5.602, 31.168],
+    [6.141, 27.96],
+    [6.549, 24.146],
+  ].map((p) => world(chapelAxis, ...p)),
   // Return the service screen planting at the end of the brick wall.
   // The glazed lobby beside it opens onto the wider paved apron.
   [

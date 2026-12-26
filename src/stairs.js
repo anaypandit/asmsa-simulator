@@ -95,7 +95,9 @@ export function stairways(art) {
       }
     }
     strip(seat.inside, seat.back, seat.cap, '#decfb8')
-    strip(seat.back, seat.outside, -12.006, '#745038')
+    // The sloping pavement at the return reaches 194.04 m. Keep the
+    // soil above that grade and just beneath the narrow stone coping.
+    strip(seat.back, seat.outside - 0.106, -11.953, '#745038')
     strip(seat.outside - 0.11, seat.outside, -11.938, stone)
     if (i === 0 || i === 32) strip(seat.back, seat.outside - 0.11, -11.931, stone)
     if (i % 4 === 2) {

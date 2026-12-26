@@ -16,6 +16,13 @@ import { centerReturn } from './frontage.js'
 import { avenueDistance, placeDistance, placeGap } from './junction.js'
 import { pineLine, pineRoadEdge } from './pine-street.js'
 import { roadWidth } from './grounds.js'
+import { walkDistance } from './walk-edges.js'
+
+// Keep directions on the walk beside the stone drainage bed and the
+// two short flights at the west entrances. Free movement is unchanged.
+const besideWestWalk = (x, z) =>
+  (x > -87.65 && x < -79.86 && Math.abs(z) > 12.78 && Math.abs(z) < 23.68) ||
+  (x > -96.28 && x < -86.36 && z > -10.12 && z < 13.64)
 
 // Fine-grid distance field. A goal is fixed until a new landmark is chosen,
 // so walking off-route needs only a fresh downhill trace, not a new search.
@@ -101,6 +108,7 @@ function init() {
           : edge < 1.66
             ? 7
             : 9 + Math.min(22, Math.floor(rise * rise * 60))
+    if (besideWestWalk(x, z) && walkDistance(x, z) > -0.04) walk[i] = Math.max(walk[i], 24)
   }
   for (const line of [...paths, ...upperRoutes])
     for (let i = 1; i < line.length; i++) {
@@ -121,6 +129,7 @@ function shortcut(a, b) {
     const x = a.x + ((b.x - a.x) * i) / n,
       z = a.z + ((b.z - a.z) * i) / n
     if (walk[index(x, z)] > 16 && start !== streetCost) return false
+    if (besideWestWalk(x, z) && walkDistance(x, z) > -0.117) return false
     if (
       start !== streetCost &&
       roadEdge(x, z) < 0.18 &&
@@ -158,12 +167,13 @@ export function clear(a, b, pad = 0.36) {
   }
   return true
 }
-function nearest(p) {
-  for (let r = 0; r < 8; r++) {
+function nearest(p, radius = 7) {
+  for (let r = 0; r <= radius; r++) {
     let best = -1,
       d = Infinity
     for (let x = -r; x <= r; x++)
       for (let z = -r; z <= r; z++) {
+        if (Math.max(Math.abs(x), Math.abs(z)) !== r) continue
         const k = index(p.x + x * 0.5, p.z + z * 0.5),
           q = point(k)
         if (walk[k] && dist(q, p) < d && clear(p, q)) {
@@ -175,9 +185,40 @@ function nearest(p) {
   }
   return -1
 }
+// The avatar can stand around a corner from a route cell without
+// being able to walk straight to its centre. This happens beside a
+// tree at the top of the Pine bank and at a few slanted walls. Only
+// search for a short two-leg connection when direct visibility fails.
+// Both legs still have to clear the full player radius and the bank.
+function connection(p) {
+  const direct = nearest(p)
+  if (direct >= 0 || blocked(p.x, p.z)) return { id: direct }
+  for (const step of [0.125, 0.03125]) {
+    const x = Math.round(p.x / step) * step,
+      z = Math.round(p.z / step) * step
+    let best,
+      length = Infinity
+    const span = step === 0.125 ? 7 : 24
+    for (let i = -span; i <= span; i++)
+      for (let j = -span; j <= span; j++) {
+        const bend = { x: x + i * step, z: z + j * step }
+        const d = dist(p, bend)
+        if (d >= length || !clear(p, bend)) continue
+        const id = nearest(bend, 2)
+        if (id < 0) continue
+        const via = d + dist(bend, point(id))
+        if (via < length) {
+          best = { id, bend }
+          length = via
+        }
+      }
+    if (best) return best
+  }
+  return { id: -1 }
+}
 export function navigatorTo(goal) {
   if (!walk) init()
-  const start = nearest(goal),
+  const { id: start, bend: arrival } = connection(goal),
     cost = new Int32Array(N).fill(1e8),
     next = new Int32Array(N).fill(-1)
   if (start < 0) return () => []
@@ -200,9 +241,11 @@ export function navigatorTo(goal) {
     }
   }
   return (p) => {
-    let i = nearest(p)
-    if (i < 0 || cost[i] === 1e8) return []
+    const { id, bend } = connection(p)
+    if (id < 0 || cost[id] === 1e8) return []
+    let i = id
     const raw = [{ x: p.x, z: p.z }]
+    if (bend) raw.push(bend)
     while (i !== -1) {
       const cell = point(i)
       const centered = centerFlight(centerReturn(cell))
@@ -210,12 +253,13 @@ export function navigatorTo(goal) {
       raw.push(
         centered !== cell &&
           clear(raw.at(-1), centered) &&
-          clear(centered, next[i] === -1 ? goal : point(next[i]))
+          clear(centered, next[i] === -1 ? (arrival ?? goal) : point(next[i]))
           ? centered
           : cell,
       )
       i = next[i]
     }
+    if (arrival) raw.push(arrival)
     raw.push(goal)
     const route = [raw[0]]
     for (let a = 0; a < raw.length - 1; ) {

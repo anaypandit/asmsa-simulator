@@ -1,4 +1,6 @@
 import { studioSlots, studioClerestories } from './cic-glazing.js'
+import { cicTerrace } from './cic-terrace.js'
+import { treadFinish } from './pavement-finish.js'
 import { lowerCic } from './roofs.js'
 import { cicSign, signEdge, signStart, signReturn, signRim, signHead } from './landings.js'
 import { academicAxis, cicAxis, blocks, local, driveEnclosure } from './layout.js'
@@ -480,6 +482,7 @@ export function creativity(art) {
   const returnWall = wall('z-', -11.77)
   returnWall.pane(-10.57, 8.94, 195.33, 203.35, { columns: 7, rows: 2, trim, tint: '#435764' })
   returnWall.door(-7.76, 2.12, 195.28, 3.03, 0.19, trim)
+  cicTerrace(frame(art, cicAxis), treadFinish)
   const rear = wall('z+', 17.92)
   rear.pane(1.5, 10.28, 200.5, 204.6, { columns: 7, rows: 2, offset: 0.08, trim: metal })
   const back = wall('z+', 20.15)

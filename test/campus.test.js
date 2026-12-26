@@ -211,6 +211,34 @@ test('Random starting points with variable sprint frame times remain navigable',
   assert.ok(starts > 2000)
 })
 
+test('Routes can round a tree or wall to connect a narrow starting or ending point', () => {
+  const target = sites[0]
+  const out = navigatorTo(target)
+  for (const [x, z] of [
+    [-7.1935491086915135, 41.12089484371245],
+    [131.76666666666668, 50.53333333333333],
+    [-70.1, -86.6],
+    [13.9, -43.9],
+    [96.3, 37.4],
+    [118.8, 62.1],
+    [130, 55.9],
+  ]) {
+    const edge = { x, z }
+    assert.ok(!blocked(x, z))
+    for (const [start, goal, route] of [
+      [edge, target, out],
+      [target, edge, navigatorTo(edge)],
+    ]) {
+      const p = { ...start, yaw: 0, face: 0 }
+      const trail = route(p)
+      assert.ok(trail.length >= 2, 'Missing connection near ' + x + ', ' + z)
+      for (let i = 1; i < trail.length; i++) assert.ok(clear(trail[i - 1], trail[i]))
+      for (let i = 0; trail.length && i < 1500; i++) assert.ok(follow(p, trail, 0.43, 0.054))
+      assert.ok(dist(p, goal) < 0.01)
+    }
+  }
+})
+
 test('A route starting beside the chapel avoids grazing the corner of a post', () => {
   const [x, z] = world(chapelAxis, -1.126, 17.414)
   const point = { x, z, yaw: 1.3, face: 0 }

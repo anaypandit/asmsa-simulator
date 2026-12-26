@@ -1,3 +1,4 @@
+import { courtLandscape } from './court-landscape.js'
 import { academicLawn } from './academic-lawn.js'
 import { junction } from './whittington.js'
 import { nativeGarden } from './native-garden.js'
@@ -163,18 +164,19 @@ export function garden(art, low) {
     }
   }
   art.flush()
+  courtLandscape(art, low, bush, tuft)
   // Foundation beds along the two wings in the upper court. The paving
   // slopes down toward the lounge, independently of the eave line.
   for (const side of [-1, 1]) {
     for (let j = 0; j < 32; j++) {
       const x = -79.68 + 1.17 * j
-      const z = side * Math.max((x < -51.8 ? 12.56 : 11.17) - 0.22 * rnd(), 3.82 - 0.116 * x)
-      bush(x, z, 0.47 + rnd() * 0.42, 1.02 + rnd() * 0.48)
+      const z = side * Math.max((x < -51.8 ? 12.966 : 11.504) - 0.29 * rnd(), 3.82 - 0.116 * x)
+      bush(x, z, 0.35 + rnd() * 0.37, 0.81 + rnd() * 0.48)
       if (j % 3 === 2) tuft(x - 0.44, z - side * 0.56, 0.4 + rnd() * 0.32)
     }
     bush(-80.862, 13.877 * side, 1.508, 1.12, true)
     for (let j = 0; j < 11; j++)
-      tuft(-81.631 + rnd() * 0.792, (14.279 + j * 0.442) * side, 0.38 + rnd() * 0.31)
+      tuft(-81.591 + rnd() * 0.825, (14.279 + j * 0.442) * side, 0.38 + rnd() * 0.31)
   }
   art.flush()
   // Small mixed bed at the recessed bay. Plant species and treatment

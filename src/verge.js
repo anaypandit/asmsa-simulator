@@ -2,6 +2,7 @@ import * as T from 'three'
 import { random } from './campus.js'
 import { terrainBed } from './landings.js'
 import { walkDistance } from './walk-edges.js'
+import { driveLip } from './residence-court.js'
 import { halfWidth, halfDepth } from './elevation.js'
 
 // Read the same turf mask used by the ground, keeping enough resolution
@@ -27,7 +28,26 @@ function turfMask(canvas, low) {
     const r = data[k],
       g = data[k + 1],
       b = data[k + 2]
-    if (g < r * 1.14 || g < b + 24 || walkDistance(x, z) < 0.067) return null
+    if (g < b + 24) return null
+    if (g < r * 1.14) {
+      // Short tufts persist in the pale part of the residence court.
+      // Remove them gradually as the underlying turf thins.
+      if (x < -74 || x > -50 || z < -6 || z > 9 || g < r * 0.768) return null
+      const variation = Math.sin(x * 128.355 + z * 326.13) * 11762.83
+      if (variation - Math.floor(variation) > 0.198 + 2.063 * (g / r - 0.778)) return null
+    }
+    // Near the painted curb a texture pixel can straddle the paving.
+    // Keep the tips as well as the roots behind the face of the curb.
+    if (x > -92 && x < -90 && z > driveLip[0][1] && z < driveLip.at(-1)[1]) {
+      for (let i = 1; i < driveLip.length; i++) {
+        const [a, b] = driveLip[i]
+        if (b < z) continue
+        const [u, v] = driveLip[i - 1]
+        if (x < u + ((a - u) * (z - v)) / (b - v) + 0.114) return null
+        break
+      }
+    }
+    if (walkDistance(x, z) < 0.067) return null
     return [linear[r], linear[g], linear[b]]
   }
 }
@@ -82,7 +102,8 @@ export function meadow(scene, canvas, low) {
       float cs=cos(angle), sn=sin(angle);
       float visible=1.-smoothstep(${reach - 2}.,${reach}.,distance(cameraPosition,clump.xyz));
       vec2 spread=mat2(cs,sn,-sn,cs)*position.xz;
-      float height=visible*position.y*(.75+.50*fract(clump.w*24.371));
+      float growth=smoothstep(.693,1.31,turfColor.g/max(.01,turfColor.r));
+      float height=visible*position.y*(.576+.424*growth)*(.75+.50*fract(clump.w*24.371));
       vec3 transformed=clump.xyz+vec3(spread.x,height,spread.y);
       float sun=fract(clump.w*82.103);
       vColor.rgb*=turfColor*vec3(.86+.35*sun,.93+.196*sun,.96+.10*sun);

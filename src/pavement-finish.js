@@ -138,6 +138,14 @@ export function pavementFinish(low, joints) {
       // horizontal and vertical axes in the OpenGL normal maps.
       vec3 albedo=diffuseColor.rgb;
       float turf = smoothstep(.01,.055,albedo.g-albedo.r);
+      // A straw-colored patch loses the green identifier before it
+      // loses its fibers. Retain their relief right through the center.
+      vec2 wornArea=abs(vSite.xz-vec2(-62.,1.5));
+      float stubble=0.;
+      if(wornArea.x<12. && wornArea.y<7.5 && vSeam.x>.05){
+        stubble=(1.-turf)*smoothstep(.088,.175,albedo.g-albedo.b);
+        turf+=stubble;
+      }
       // Normalize by brightness so the beds still read as mulch in shade.
       vec3 chroma=albedo/(albedo.r+.017);
       float mulch=smoothstep(.125,.29,chroma.r-chroma.g)*smoothstep(.037,.18,chroma.g-chroma.b)*
@@ -193,6 +201,8 @@ export function pavementFinish(low, joints) {
             float wear=smoothstep(.925,1.36,straw.r-.153*tuft);
             vec3 modulate=clamp(straw*.715+.285+growth,vec3(.22),vec3(2.35));
             modulate*=mix(vec3(.962,1.,1.),vec3(1.26,1.048,.997),wear);
+            // Paler dry blades over looser, mottled soil.
+            modulate=mix(modulate,vec3(1.+(tuft+.721*(straw.g-1.))*.52),.81*stubble);
             albedo*=mix(vec3(1.),modulate,turf*nearField);
             vec2 bladesXY=(blades.rb-blades.gg)*3.39;
             vec2 clumpXY=(mottled.rb-mottled.gg)*2.1;
@@ -225,7 +235,7 @@ export function pavementFinish(low, joints) {
         }
         albedo*=1.-.16*street;
         albedo*=mix(vec3(1.),vec3(.828,.852,.894),slab);
-        albedo*=mix(vec3(1.),vec3(.886,.964,1.027),turf);
+        albedo*=mix(vec3(1.),vec3(.886,.964,1.027),turf-stubble);
         // A shallow tool mark and light-catching bevel on the slab,
         // fading to a narrow contact shadow on the outside.
         if(vSeam.x<0.){

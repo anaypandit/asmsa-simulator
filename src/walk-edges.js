@@ -103,14 +103,13 @@ function polygonGap(x, z, edges) {
 // Carry the boundary around the wide entrance plazas too, subtracting
 // the rounded turf islands between the two academic buildings.
 for (const { line, flush } of hardscape) index(line, shoulder, flush ? 'aprons' : 'plates', boundary(line))
-for (const pad of [...entrancePads, ...tablePads, courtAprons[1], stairApron])
+for (const pad of [...entrancePads, ...tablePads, ...courtAprons, stairApron])
   index(pad, shoulder, 'plates', boundary(pad))
 for (const panel of [...lawnPanels, ...mulchBeds, bedEdge]) index(panel, shoulder, 'grass', boundary(panel))
 // The reveal stops at the paved aprons under doors and stair flights.
 // Curb returns and the stripes at street crossings also stay flush.
 for (const apron of [
-  courtAprons[0],
-  courtAprons[2],
+  ...courtAprons,
   ...curbReturns,
   ...seligPaving,
   checkerPath,

@@ -1,6 +1,7 @@
+import { southGrade } from './residence-court.js'
 import { courtStair, stairBank, northBank, northSteps, landingRecess } from './path-stairs.js'
 import { walkGrade } from './path-grades.js'
-import { courtTables } from './grounds.js'
+import { courtPads } from './grounds.js'
 import { vergeDrop } from './walk-edges.js'
 import { driveGrade } from './office-drive.js'
 import { officeDeck } from './office-stair.js'
@@ -12,6 +13,7 @@ import { terraceWall, academicWell } from './pine-terrace.js'
 import { academicGrade, entrySteps, entryFloor, entryEnd } from './pine-entry.js'
 import { pineGrade } from './pine-walls.js'
 import { lawnGrade } from './academic-lawn.js'
+import { terraceHeight } from './cic-terrace.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel, northApproach, atRampBase } from './north-walk.js'
 import { treadLevel } from './terraces.js'
@@ -104,7 +106,7 @@ export const seligSteps = [
     -0.593 + 0.16 * (i + 1),
   ]),
 ]
-const tableLevels = courtTables.map(([x, z, a]) => ({ x, z, a, height: ground(x, z) }))
+const tableLevels = courtPads.map((pad) => ({ ...pad, height: ground(pad.x, pad.z) }))
 // Explicit caps extend a little beyond the paved area in the aerial.
 // Their faces supersede the narrow soil verge beneath the stairwell.
 export const seligReturns = [
@@ -175,6 +177,7 @@ function stair(x, z) {
     }
   }
   if (x > 130 && x < 137 && z > 59 && z < 65) return stairSurface(x, z)
+  if (x > 107 && x < 111.5 && z > 71.5 && z < 78.5) return terraceHeight(x, z)
   return null
 }
 
@@ -206,6 +209,7 @@ function approach(x, z, base, deck = true) {
     const threshold = (z > 0 ? 7.178 : 7.155) + 0.016 * Math.max(0, Math.abs(z) - 20.23)
     base += (threshold - base) * across * depth
   }
+  if (x > -89 && x < -82 && z > 12 && z < 21) base = southGrade(x, z, base, deck)
   if (x > -87 && x < -80 && z > -29 && z < -21) base = northBank(x, z, base, deck)
   if (x > 10 && x < 22 && z > -51 && z < -39) {
     // The DEM rounds a short change of level into the low porch.
@@ -234,11 +238,12 @@ function approach(x, z, base, deck = true) {
     )
     base += (0.352 + 0.002 * (9.85 - v) - base) * near
   }
-  if (x > 0 && x < 23 && z > -38 && z < -23) {
-    // Level each small table pad at its centre's sampled elevation.
+  if ((x > 0 && x < 23 && z > -38 && z < -23) || (x > 45 && x < 52 && z > 10 && z < 16)) {
+    // Apply the sampled elevation over each slab, including the
+    // off-centre one between the footpath and the former hospital.
     for (const pad of tableLevels) {
       const [u, v] = local(pad, x, z)
-      const edge = Math.max(Math.abs(u) - 1.195, Math.abs(v) - 1.1635)
+      const edge = Math.max(pad.left - u, u - pad.right, pad.start - v, v - pad.end)
       const mix = Math.max(0, Math.min(1, (0.77 - edge) / 0.6))
       base += (pad.height - base) * mix * mix * (3 - 2 * mix)
     }
@@ -302,7 +307,8 @@ function approach(x, z, base, deck = true) {
   if (z < -64) base = cedarGrade(x, z, base, !deck)
   base = terraceWall.grade(x, z, base, !deck)
   base = academicWell.grade(x, z, base, !deck)
-  if (x > 134.8 && x < 138 && z > 43.32 && z < 49.47) base = lawnGrade(x, z, base, deck)
+  if ((x > 134.8 && x < 138 && z > 43.32 && z < 49.47) || (x > 116.3 && x < 122.2 && z > 26.4 && z < 30.7))
+    base = lawnGrade(x, z, base, deck)
   base = driveGrade(x, z, base, !deck)
   // Ease the side approach into the lowest step. The scanned apron
   // continues around the glazed corner slightly above this landing.

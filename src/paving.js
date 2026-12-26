@@ -1,4 +1,6 @@
+import { courtFinish } from './court-landscape.js'
 import { pineLine, pinePavement, pineRow, pineApron, pineStripes } from './pine-street.js'
+import { tintGrass } from './turf.js'
 import { bedEdge } from './office-stair.js'
 import { forestFloor } from './brush.js'
 import { shopAprons, shopHardstand } from './shops.js'
@@ -6,7 +8,6 @@ import {
   upperLot,
   courtTurn,
   courtAprons,
-  courtIsland,
   yard,
   northAsphalt,
   landingApron,
@@ -43,6 +44,7 @@ import {
   trees,
   cars,
   curbCars,
+  tables,
   paths,
   roads,
   widths,
@@ -66,7 +68,7 @@ import {
   cedarDecks,
 } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
-import { plazaPoint, terrainBed, surface } from './landings.js'
+import { terrainBed, surface } from './landings.js'
 import { cicAxis, world, cabAxis as administrationAxis } from './layout.js'
 import { landscape, ridges } from './relief.js'
 import {
@@ -95,6 +97,7 @@ import {
   parkingRows,
   rings,
   plazaCentre,
+  plazaInlays,
 } from './grounds.js'
 import { paint, stroke, circle, plot, blur } from './paint.js'
 import { slabJoints } from './joints.js'
@@ -264,7 +267,15 @@ function roadStripe(g, index, color, extra = 0, first = 0) {
   for (let end = first + 1; end < line.length; end++) {
     const w = roadWidth(index, end)
     if (end !== line.length - 1 && w === roadWidth(index, end + 1)) continue
-    stroke(g, line.slice(start, end + 1), color, w + extra)
+    let ink = color
+    if (index === 3 && extra < 0 && (end === 15 || start === 15)) {
+      // The two lanes merge into one open parking apron. Fade their
+      // wear here so the round stroke caps don't leave rings in the lot.
+      ink = g.createLinearGradient(...line[15], ...line[end === 15 ? 11 : 17])
+      ink.addColorStop(0.34, 'transparent')
+      ink.addColorStop(1, color)
+    }
+    stroke(g, line.slice(start, end + 1), ink, w + extra)
     start = end
   }
 }
@@ -607,7 +618,6 @@ export function paving(g, diagram = false, near = () => true) {
   for (const deck of laneWalk) area(g, deck, concrete)
   for (const entry of cedarEntries) area(g, entry, diagram ? '#cdd1c2' : '#979287')
   area(g, courtTurn, asphalt)
-  area(g, courtIsland, diagram ? '#b5d395' : '#83974d')
   for (const line of courtAprons) area(g, line, concrete)
   // Paint path margins under all connecting aprons, never across them.
   if (!diagram) for (const l of visible) stroke(g, l, '#51422f4a', l.width + 0.108)
@@ -658,6 +668,7 @@ export function paving(g, diagram = false, near = () => true) {
   }
   for (const pad of tablePads) area(g, pad, concrete)
   for (const line of mulchBeds) area(g, line, diagram ? '#91ae70' : '#73543d')
+  courtFinish(g, diagram, near, area)
   for (const line of displayBeds) area(g, line, diagram ? '#94ad71' : '#574032')
   area(
     g,
@@ -670,31 +681,6 @@ export function paving(g, diagram = false, near = () => true) {
     ],
     diagram ? '#91ae70' : '#78604a',
   )
-  if (!diagram && near(-61.1, 0.97, 13)) {
-    g.save()
-    // Worn grass in the July aerial. Vary the edge, leaving the paths clear.
-    const wear = random(271)
-    g.translate(-61.1, 0.97)
-    g.scale(1.97, 0.75)
-    const patch = g.createRadialGradient(0, 0, 1, 0, 0, 6.1)
-    patch.addColorStop(0, '#cfae80e0')
-    patch.addColorStop(0.56, '#dbbc91d3')
-    patch.addColorStop(0.77, '#d4b78dbb')
-    patch.addColorStop(1, '#d0b47800')
-    circle(g, 0, 0, 6.1, patch)
-    for (let i = 0; i < 330; i++) {
-      const t = wear() * TAU,
-        r = 5.86 * Math.sqrt(wear())
-      circle(
-        g,
-        Math.cos(t) * r,
-        Math.sin(t) * r,
-        0.08 + wear() * 0.6,
-        wear() < 0.56 ? '#b89a7334' : '#f2d5ac3b',
-      )
-    }
-    g.restore()
-  }
   for (const panel of lawnPanels) area(g, panel, diagram ? '#b5d395' : '#91a855')
   // Join the sidewalk to the curb continuously. Two offset strokes
   // used to leave a thin triangular island in the paving.
@@ -961,27 +947,26 @@ export function paving(g, diagram = false, near = () => true) {
   }
   circle(g, 0, 0, 9.91, concrete)
   circle(g, 0, 0, 9.65, stone)
-  for (const l of rings) stroke(g, l, diagram ? '#bfae97' : '#af9981', 0.47)
-  circle(g, ...plazaCentre, 4.44, diagram ? stone : '#b0a18f')
-  circle(g, ...plazaCentre, 4.01, concrete)
+  g.save()
+  g.lineCap = 'butt'
+  for (const l of rings) stroke(g, l, diagram ? '#ded1ba' : '#cec3b2', 1.416)
+  g.restore()
+  circle(g, ...plazaCentre, 3.231, diagram ? stone : '#bfb5a2')
+  circle(g, ...plazaCentre, 3.205, concrete)
   if (!diagram) {
-    // A second arc of square pavers marks the head of the stairs.
-    for (let i = 0; i <= 13; i++) {
-      const a = -1.17 + i * 0.139
-      plot(g, ...plazaPoint(6.409, a), cicAxis.a - a, 0.569, 0.587, '#a3988d')
+    for (const [x, z, a] of plazaInlays) {
+      plot(g, x, z, a, 0.626, 0.626, '#9c9080')
+      plot(g, x, z, a, 0.594, 0.594, '#b19f8a')
     }
-    for (let i = 0; i < 22; i++) {
-      const theta = (i * TAU) / 22
-      plot(
-        g,
-        plazaCentre[0] + Math.cos(theta) * 4.32,
-        plazaCentre[1] + Math.sin(theta) * 4.32,
-        -theta,
-        0.56,
-        0.27,
-        '#786d62',
-      )
-    }
+    // The square drain is visible in the lawn in both overhead views.
+    g.save()
+    g.translate(123.75, 66.4)
+    g.rotate(-0.093)
+    plot(g, 0, 0, 0, 0.768, 0.774, '#ada593')
+    plot(g, 0, 0, 0, 0.639, 0.645, '#494645')
+    for (let i = -3; i <= 3; i++) plot(g, 0, i * 0.082, 0, 0.612, 0.035, '#817867')
+    plot(g, 0, 0, 0, 0.064, 0.645, '#928877')
+    g.restore()
     joints(g, ringJoints, near)
     for (const { x, z, w } of officeStones) if (near(x, z, w)) blur(g, x, z, w * 0.72, '#281e17e0')
     for (const [x, z, h, r, crown] of trees) {
@@ -997,6 +982,14 @@ export function paving(g, diagram = false, near = () => true) {
     for (const { x, z, w, d, a } of buildings) {
       if (!near(x, z, Math.hypot(w + 5, d + 5) / 2)) continue
       contact(g, x, z, a, w, d, 2.4, '#1f211d')
+    }
+    for (const [x, z, a] of tables) {
+      if (!near(x, z, 1.46)) continue
+      blur(g, x, z, 1.35, '#202420a8')
+      for (let j = 0; j < 4; j++) {
+        const axis = { x, z, a: a + (j * TAU) / 4 }
+        for (const side of [-1, 1]) blur(g, ...world(axis, 0.31 * side, 0.609), 0.186, '#191f1bc7')
+      }
     }
     for (const { x, z, w, d, a } of [...cars, ...curbCars]) {
       if (!near(x, z, Math.hypot(w + 1, d + 1) / 2)) continue
@@ -1072,6 +1065,7 @@ export function terrain(scene, low) {
       g.fillRect(i, -47, 2.45, 107)
     }
     g.restore()
+    tintGrass(g, near || (() => true))
     paving(g, false, near)
   }
   let edge

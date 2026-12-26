@@ -8,6 +8,8 @@ The school’s [visitor map](https://www.asmsa.org/campus-map-and-directions/) a
 
 The terrain, [interactive laser comparison](https://anaypandit.github.io/asmsa-simulator/#scan), roof planes and neighborhood use USGS 3DEP lidar, Arkansas GIS Office elevation data and USDA NAIP land cover. [Measurements and accuracy](SURVEY.md) describes the input files, dates, coordinate conversion and discrepancies. Walking routes and road crossings are for exploration in the game. The model does not establish property boundaries, public access or safe walking routes.
 
+The [City of Hot Springs GIS](https://www.hotspringsar.gov/163/Geographic-Information-System-GIS) [Aerial 2025 layer](https://www.arcgis.com/home/item.html?id=254c8758d1bf4b5cb5b2194d430e8e8c) helped distinguish sidewalks, curb returns, planting beds and the terrace near the CIC. See the [ground comparisons](SURVEY.md#comparing-the-city-aerial-with-the-laser-scan) for the local offsets, image date limitations, seating estimates and photo sources. The city imagery was used for visual reference and measurements only. The simulator contains no city imagery and makes no map requests.
+
 The [photo viewer](VIEWPOINTS.md) aligns 10 exterior cameras and 14 interior cameras with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
 
 ## What is represented

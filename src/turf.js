@@ -1,0 +1,114 @@
+// Both lawns show pale areas in the city's 2025 image. The broad patch
+// between the two residence wings persists in summer. Only a much subtler
+// change in grass color remains on the lower lawn in the July aerial.
+// Coordinates describe estimates of the outline, never a walking surface.
+const upper = [
+  [-71.32, 0, 0],
+  [-69.2, -2.9, 2.69],
+  [-66, -3.52, 5.6],
+  [-63, -3.71, 6.37],
+  [-59.94, -3.46, 7.11],
+  [-57, -3.19, 6.29],
+  [-55.6, -2.917, 5.5],
+  [-54, -2.1, 3.85],
+  [-52.86, 1.82, 1.82],
+]
+const lower = [
+  [9.58, 3.21, 3.24],
+  [12.16, 1.34, 6.049],
+  [16.13, 3.006, 8.31],
+  [20.66, 5.17, 10.62],
+  [25.92, 7.25, 13.18],
+  [31.73, 10.28, 16.76],
+  [36.09, 12.66, 17.48],
+  [38.57, 15.13, 15.13],
+]
+const rim = [
+  [3.64, 19.83, 19.91],
+  [6.34, 18.16, 20.99],
+  [11.7, 15.43, 18.02],
+  [16.22, 12.34, 14.26],
+  [18.96, 12.03, 12.04],
+]
+const smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v))
+const mix = (a, b, t) => a + (b - a) * t
+// Noise in metres keeps clumps fixed when the detail window moves.
+function corner(i, j) {
+  let h = Math.imul(i, 31723937) ^ Math.imul(j, 15755921)
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b)
+  return ((h ^ (h >>> 16)) >>> 0) / 2147483648 - 1
+}
+function texture(x, z, scale) {
+  x *= scale
+  z *= scale
+  const i = Math.floor(x),
+    j = Math.floor(z),
+    u = smooth(x - i)
+  const a = mix(corner(i, j), corner(i + 1, j), u)
+  const b = mix(corner(i, j + 1), corner(i + 1, j + 1), u)
+  return mix(a, b, smooth(z - j))
+}
+function depth(cross, x, z) {
+  if (x <= cross[0][0] || x >= cross.at(-1)[0]) return -1
+  let i = 1
+  while (cross[i][0] < x) i++
+  const a = cross[i - 1],
+    b = cross[i],
+    u = (x - a[0]) / (b[0] - a[0])
+  return Math.min(z - mix(a[1], b[1], u), mix(a[2], b[2], u) - z)
+}
+const cache = new Map()
+function stamp(g, cross, x0, z0, w, d, strength) {
+  let canvas = cache.get(cross)
+  if (!canvas) {
+    canvas = document.createElement('canvas')
+    const density = cross === upper ? 16 : 9
+    const W = (canvas.width = w * density),
+      H = (canvas.height = d * density)
+    const ctx = canvas.getContext('2d')
+    const image = ctx.createImageData(W, H),
+      pixels = image.data
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const x = x0 + (i + 0.5) / density,
+          z = z0 + (j + 0.5) / density
+        const drift = texture(x, z, 0.63),
+          fine = texture(x, z, 5.43),
+          tuft = texture(x, z, 2.322)
+        const r = depth(
+          cross,
+          x + 0.58 * tuft + 0.72 * drift + 0.18 * fine,
+          z + 0.86 * drift + 0.41 * tuft + 0.28 * fine,
+        )
+        if (r <= -0.98) continue
+        const soil = texture(x, z, 0.301)
+        const seed = corner(i, j)
+        const grain = 0.73 * soil + 0.51 * drift + 0.54 * tuft + 0.728 * fine + 0.286 * seed
+        const alpha = smooth((r + 0.891) / 2.968) * (0.857 + 0.14 * grain)
+        const k = 4 * (i + W * j)
+        if (cross === upper) {
+          // Strongest on the parking side. Break up the bare center with
+          // individual green tufts and leave an irregular, fine transition.
+          const dry = smooth((r - 0.39) * 0.316 + 0.42 + 0.236 * grain - 0.34 * smooth((x + 65) / 10))
+          pixels[k] = 143 + 52 * dry + 12 * grain
+          pixels[k + 1] = 142 + 25 * dry + 10 * grain
+          pixels[k + 2] = 74 + 29 * dry + 6 * grain
+          pixels[k + 3] = 255 * strength * alpha
+        } else {
+          pixels[k] = 148 + 19 * grain
+          pixels[k + 1] = 142 + 14 * grain
+          pixels[k + 2] = 71 + 7 * grain
+          pixels[k + 3] = 255 * strength * alpha
+        }
+      }
+    ctx.putImageData(image, 0, 0)
+    cache.set(cross, canvas)
+  }
+  g.drawImage(canvas, x0, z0, w, d)
+}
+
+export function tintGrass(g, near) {
+  if (near(-62, 1.6, 14)) stamp(g, upper, -74, -6, 24, 15, 1.013)
+  if (near(22, 10, 20)) stamp(g, lower, 7, -1, 34, 21, 0.203)
+  if (near(11, 16, 13)) stamp(g, rim, 1, 10, 20, 14, 0.237)
+}

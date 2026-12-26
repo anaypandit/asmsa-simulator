@@ -116,6 +116,34 @@ export function sideLevel(x, z) {
   }
   return null
 }
+// The ground raster interpolates beneath the landing where the drive
+// passes below its overhang. The high returns beside the steps instead
+// fall gradually from 206.4 at the door to about 205.9 on the bank.
+// [station, elevation relative to datum at u = 7.2, at u = 9.2]
+const bank = [
+  [16.626, 0.466, 0.459],
+  [18.28, 0.392, 0.459],
+  [19.41, 0.295, 0.371],
+  [20.718, 0.105, 0.183],
+  [21.92, -0.057, 0.07],
+  [22.74, -0.136, -0.011],
+  [23.56, -0.191, -0.172],
+]
+function upperBank(u, v, base) {
+  const mix = Math.max(
+    0,
+    Math.min(1, (u - 6.827) / 0.463, (9.926 - u) / 0.866, (v - 16.781) / 0.898, (23.56 - v) / 0.787),
+  )
+  if (!mix) return base
+  const across = Math.min(1, Math.max(0, (u - 7.2) / 2))
+  let j = 1
+  while (j < bank.length - 1 && bank[j][0] < v) j++
+  const [a, l, r] = bank[j - 1],
+    [b, q, s] = bank[j]
+  const t = (v - a) / (b - a)
+  const target = (1 - across) * (l + t * (q - l)) + across * (r + t * (s - r))
+  return base + mix * mix * (3 - 2 * mix) * (target - base)
+}
 export function serviceGrade(x, z, base, bed) {
   const [u, v] = local(chapelAxis, x, z)
   if (u > 4.71 && u < 7.555 && v > 17.95 && v < 22.54) {
@@ -133,6 +161,7 @@ export function serviceGrade(x, z, base, bed) {
   }
   if (u < 16.9 && v < 27) base = loadingEdge.grade(x, z, base, bed)
   if (v > 26.51) base = stairBank.grade(x, z, base, bed)
+  if (u > 6.827 && u < 9.926 && v < 23.56) base = upperBank(u, v, base)
   // A horizontal terrace joins the measured crests inside the corner.
   // Interpolate down the bank instead of choosing a side along a bisector.
   if (v >= 27.062 && v < 29.99 && u > 13.1 && u < 16.82) {
