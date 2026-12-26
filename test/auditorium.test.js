@@ -1,16 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { BufferGeometry, Float32BufferAttribute, Mesh, Raycaster, Vector3 } from 'three'
 import { blocked, sites, surface, dist, trees, ground } from '../src/campus.js'
 import { local, world, chapelAxis } from '../src/layout.js'
 import { loadingEdge, stairBank, yardFlight } from '../src/auditorium.js'
+import { frame } from '../src/construction.js'
+import { serviceFlight, drawServiceWalk } from '../src/service-walk.js'
+import { terrainBed } from '../src/landings.js'
+import { patch } from '../src/relief.js'
 import { navigatorTo } from '../src/route.js'
 import { follow } from '../src/walk.js'
 
-test('Both flights beside Selig descend in even steps between the approach levels', () => {
+test('All three flights beside Selig descend in even steps between the approach levels', () => {
   const lawn = (v) => world(chapelAxis, 6.16, v)
+  const service = (v) => world(chapelAxis, 10.087, v)
   const yard = (u) => world(chapelAxis, u, 26.22)
   for (const [pos, from, to, count] of [
     [lawn, 20.36, 21.31, 3],
+    [service, 22.89, 24.76, 6],
     [yard, 14.06, 17.21, 10],
   ]) {
     let steps = 0
@@ -31,6 +38,83 @@ test('Both flights beside Selig descend in even steps between the approach level
   for (const wall of [loadingEdge, stairBank]) {
     for (const { a, b } of wall.spans) assert.ok(blocked((a.x + b.x) / 2, (a.z + b.z) / 2, 0.316))
   }
+})
+
+test('The service stair and its return cover the ground mesh and match the walker at both resolutions', () => {
+  const vertices = []
+  const G = frame(
+    {
+      beam() {},
+      poly(points) {
+        for (let i = 2; i < points.length; i++) vertices.push(...points[0], ...points[i - 1], ...points[i])
+      },
+    },
+    chapelAxis,
+  )
+  drawServiceWalk(G, undefined, yardFlight)
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3))
+  const slab = new Mesh(geometry)
+  const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0))
+  const { first, pitch, count } = serviceFlight
+  const samples = [
+    [9.64, 18.75],
+    [10.13, 21.04],
+    [9.66, 25.36],
+    [10.05, 26.813],
+    [11.14, 26.368],
+    [13.78, 26.126],
+  ]
+  for (let i = 0; i < count; i++)
+    for (const u of [9.336, 9.499, 9.972, 10.282])
+      for (const delta of [-0.006, 0.006, 0.13]) samples.push([u, first + i * pitch + delta])
+  for (const tolerance of [0.024, 0.06]) {
+    const soil = new Mesh(patch(48, -16, terrainBed, tolerance))
+    for (const [u, v] of samples) {
+      const [x, z] = world(chapelAxis, u, v)
+      ray.ray.origin.set(x, 30, z)
+      const floor = ray.intersectObject(slab)[0].point.y
+      assert.ok(Math.abs(floor - surface(x, z)) < 0.002)
+      assert.ok(ray.intersectObject(soil)[0].point.y < floor - 0.001)
+    }
+  }
+})
+
+test('Directions use the service stair in both directions without cutting across the soil', () => {
+  const at = (u, v) => {
+    const [x, z] = world(chapelAxis, u, v)
+    return { x, z, face: 0, yaw: 0 }
+  }
+  const top = at(9.62, 18.37)
+  const foot = at(13.52, 26.18)
+  for (const [source, destination] of [
+    [top, foot],
+    [foot, top],
+  ]) {
+    const walker = { ...source }
+    const route = navigatorTo(destination)(walker)
+    const levels = new Set()
+    for (let i = 0; i < 240 && route.length; i++) {
+      assert.ok(follow(walker, route, 3.85 / 30, 1 / 30))
+      const [u, v] = local(chapelAxis, walker.x, walker.z)
+      if (v > serviceFlight.first && v < serviceFlight.first + serviceFlight.pitch * 5) {
+        assert.ok(u > serviceFlight.left + 0.08 && u < 10.47)
+        levels.add(surface(walker.x, walker.z))
+      }
+    }
+    assert.equal(levels.size, 5)
+    assert.ok(dist(walker, destination) < 0.01)
+  }
+})
+
+test('A walker can cross the service stair edging diagonally from the narrow planting bed', () => {
+  const at = (u, v) => surface(...world(chapelAxis, u, v))
+  for (let u = 9.18; u < 9.57; u += 0.026)
+    for (let v = 22.18; v < 25.11; v += 0.033)
+      for (const dv of [-0.0919, 0, 0.0919]) {
+        const du = dv === 0 ? 0.13 : 0.0919
+        assert.ok(Math.abs(at(u, v) - at(u + du, v + dv)) < 0.225)
+      }
 })
 
 test('The side landing stays on the upper surface of the cut and drains down to the bank', () => {

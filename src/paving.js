@@ -93,6 +93,7 @@ import {
   lawnPanels,
   mulchBeds,
   hardscape,
+  cafePatio,
   seligFork,
   parkingRows,
   rings,
@@ -688,6 +689,18 @@ export function paving(g, diagram = false, near = () => true) {
   for (const l of visible) stroke(g, l, stone, l.width + (diagram ? 0.19 : 0))
   if (!diagram && near(21, -14, 9)) seligJunction(g)
   if (!diagram) joints(g, walkwayJoints, near)
+  if (near(-42.58, 0, 9.2)) {
+    // A darker, continuous slab runs under the plaza furniture. The
+    // finish and shallow saw cuts are interpreted from the two photos.
+    area(g, cafePatio, diagram ? concrete : '#88827a')
+    if (!diagram) {
+      g.save()
+      g.clip()
+      for (const x of [-43.779, -41.373]) plot(g, x, 0.04, 0, 0.015, 16.1, '#4439348a')
+      for (let i = -2; i <= 2; i++) plot(g, -42.55, 0.054 + 2.62 * i, 0, 7.48, 0.015, '#493d368a')
+      g.restore()
+    }
+  }
   // Reconnect side streets over the curb stripes.
   for (const line of drives.slice(0, 6)) stroke(g, line, asphalt, line.width)
   for (const i of roads.keys()) roadStripe(g, i, asphalt)

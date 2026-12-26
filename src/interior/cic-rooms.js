@@ -35,13 +35,12 @@ const glow = 'glow #fff3d6'
 function lounge(f, w, d) {
   const wall = f.at(0, -d / 2 + 0.153)
   canvasStudy(wall.at(0, 0, 0, 1.677), 1.512, 1, true)
-  sofa(wall.at(0.018, 0.516), 2.037, 'fabric #506263')
-  const q = f.at(w / 2 - 0.545, 0.757, -half)
-  sofa(q, 2.242, 'fabric #716954')
-  table(q.at(-0.294, 1.126), 0.852, 0.852, 0.414, maple, true)
-  book(q.at(-0.239, 1.113, 0.164, 0.419), 0.216, navy)
-  planter(f.at(0.918, -1.15), 1.776)
-  f.target(-0.837, 2.331, Math.PI - 0.314, 0.189)
+  const q = f.at(w / 2 - 0.632, 0.011, -half)
+  sofa(q, 2.006, 'fabric #716954')
+  table(q.at(-0.466, 1.083), 0.661, 0.661, 0.414, maple, true)
+  book(q.at(-0.439, 1.103, 0, 0.419), 0.191, navy)
+  planter(f.at(-0.255, -0.867), 1.395)
+  f.target(-1.016, 0.819, 1.921, 0.202)
 }
 function compact(f, w, d) {
   const art = f.room.id === 'prototype'
@@ -61,7 +60,7 @@ function compact(f, w, d) {
   notes(a.at(0.489, 0.143, -0.085, 0.752))
   pencils(a.at(width / 2 - 0.152, -0.177, 0, 0.752))
   chair(a.at(-0.08, 0.639, Math.PI + 0.091), '#445057', 'office')
-  if (w > 3.5) {
+  if (w > 3.5 && d > 3.7) {
     cabinet(f.at(-w / 2 + 0.374, 0.602, half), 1.543, 0.49, 0.82, walnut)
     planter(f.at(-w / 2 + 0.371, 0.966, 0, 0.824), 0.622)
     chair(f.at(w / 2 - 0.582, 0.682, -1.727), navy, 'soft')

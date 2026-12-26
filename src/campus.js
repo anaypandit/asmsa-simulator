@@ -38,6 +38,7 @@ import {
   inside,
   local,
   driveEnclosure,
+  diningFront,
   world,
   seligAxis,
   cabAxis,
@@ -313,10 +314,11 @@ export const tables = [
   // Movable furniture on the Selig lawn and the isolated slab
   // between the outer walk and the former hospital.
   ...courtTables,
-  // Low clusters sit on the grass side of the lounge walk in the scan.
-  [-44.55, -3.98, 0.072],
-  [-44.51, 0.87, -0.134],
-  [-44.57, 5.46, 0.018],
+  // The patio tables move between photographs. Two clusters have
+  // raised returns. The third dark patch is less certain.
+  [-44.538, -4.032, 0.072],
+  [-44.315, 0.857, -0.134],
+  [-44.378, 3.383, 0.018],
 ]
 // The three upright clusters beside the CAB have unequal top elevations.
 // Pole heights include an allowance for the finials above the fabric.
@@ -332,11 +334,9 @@ export const lamps = [
     [-74.592, -12.153],
     [-64.941, -11.051],
     [-55.616, -9.963],
-    [-46.628, -8.957],
     [-72.451, 11.966],
     [-62.958, 10.781],
     [-53.59, 9.61],
-    [-44.303, 8.755],
   ].map(([x, z]) => [x, z, 0, 0, 'tube']),
   // Heads and heights are approximate. One low fixture is visible
   // above the planter in the upper campus panorama.
@@ -438,6 +438,16 @@ export const props = [
   ...pineSupports,
   ...supports,
   ...porchColumns,
+  ...diningFront.posts.map((z) => ({
+    kind: 'post',
+    x: diningFront.columnX,
+    z,
+    y: surface(diningFront.columnX, z) - 0.08,
+    a: 0,
+    w: 0.219,
+    d: 0.219,
+    h: 8.62,
+  })),
   ...edgeWalls,
   ...pineBarriers,
   ...driveObstacles,

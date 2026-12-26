@@ -1,5 +1,9 @@
 import { studioSlots, studioClerestories } from './cic-glazing.js'
 import { cicTerrace } from './cic-terrace.js'
+import { rearBay, workshopWindows } from './cic-back.js'
+import { diagonalAxis, diagonalSteps } from './cic-diagonal.js'
+import { cicDoorLine, highWalk, officeHead, officeLights, officeSill, officeSlots } from './cic-lobby.js'
+import { lobbyFace, porch } from './cic-porch.js'
 import { treadFinish } from './pavement-finish.js'
 import { lowerCic } from './roofs.js'
 import { cicSign, signEdge, signStart, signReturn, signRim, signHead } from './landings.js'
@@ -192,22 +196,20 @@ export function creativity(art) {
     wood = '#7f6750'
   // Warm masonry projects above the Whittington pavement. Set the upper
   // room back from the street but cantilever it above the plaza.
-  box(-5.35, 17.17, -10.86, 17.69, 191.25, 198.35, clay, masonry)
+  box(-5.35, 17.17, cicDoorLine, 17.69, 191.25, 198.35, clay, masonry)
+  box(-5.438, -5.088, -11.873, cicDoorLine, 194.2, 198.212, clay, masonry)
   const backRoof = (u) => 206.1 + 0.0973 * u
-  shed(-15.91, -5.32, -11.77, -10.112, 193.89, backRoof, green, simple)
-  shed(-11.586, -5.32, -10.112, -9.196, 193.89, backRoof, greenDark, simple)
-  shed(-15.91, -5.32, -9.196, 17.58, 193.89, backRoof, green, simple)
-  box(-15.764, -11.586, -10.112, -9.196, 194.17, 198.012, greenDark)
+  shed(-15.91, -5.32, cicDoorLine, 17.58, 193.89, backRoof, green, simple)
   shed(-5.35, 17.17, -15.15, 17.92, 198.36, (u) => 207.55 - 0.08431 * u, slate, art.wave)
   box(-5.36, 17.18, -15.16, 17.91, 198.21, 198.4, '#72655a')
   const plaza = wall('z-', -15.15),
-    main = wall('z-', -10.86)
+    main = wall('z-', cicDoorLine)
   // In the school's avenue view the sill is level, while the head and
   // ribbed green spandrel both fall toward the street, following the roof.
   // The eight panes are separate so the glazing can pick up local light.
   const left = -1.84,
     right = 13.48,
-    sill = 199.56
+    sill = highWalk
   const head = (t) => 204.87 - 0.051 * t,
     cap = (t) => 206.115 - 0.091 * t
   const { face, bar } = frame(art, cicAxis)
@@ -259,19 +261,24 @@ export function creativity(art) {
     span(-15.13, 17.9, 8, (v) => elevation.panel(v, 0.08, 198.4, top, 0.07, '#3d4147'))
   }
   // Narrow vertical light visible beside the rear end of the overhang.
-  part(-5.41, -12.08, 198.946, 0.085, 0.046, 7.08, '#ffdf94', art.light)
-  // Shaded lower entry, long narrow openings and a glazed corner.
-  main.pane(14.08, 6, 193.9, 198.16, { columns: 5, trim, rails: [196.88], tint: '#4c696a' })
-  main.door(14.77, 2.04, 193.895, 2.96, 0.19, trim)
-  main.panel(14.77, 2.17, 193.76, 193.878, 0.44, C.cap)
+  part(-5.41, -12.08, 201.051, 0.085, 0.046, 5.679, '#ffdf94', art.light)
+  // The photograph shows a desk beneath the corner glass, rather
+  // than the entrance previously assumed here from the outside grade.
+  main.pane(15.172, 3.816, 195.334, 198.196, {
+    columns: 3,
+    trim,
+    rails: [196.088, 197.711],
+    tint: '#4c696a',
+  })
+  main.panel(17.126, 0.129, 195.244, 198.194, 0.149, trim)
   // The concrete landing beside the last stepped bay wraps to the name wall.
   const A = [12.02, signRim(12.02), 193.87],
     Q = [signHead, signRim(signHead), 193.87]
   const B = [signStart, signReturn, 192.571]
   const C0 = [signStart, signEdge(signStart), 193.87],
     D = [17.22, signEdge(17.22), 193.87]
-  const E = [17.22, -10.84, 193.87],
-    F = [12.02, -10.84, 193.87]
+  const E = [17.22, cicDoorLine + 0.01, 193.87],
+    F = [12.02, cicDoorLine + 0.01, 193.87]
   face([A, Q, C0, F], '#cec3b3')
   face([Q, B, C0], '#ae9070', masonry)
   face([C0, D, E, F], '#cec3b3')
@@ -297,53 +304,40 @@ export function creativity(art) {
     '#b39477',
   )
   box(17.08, 17.28, signEdge(17.1), -9.77, 192.16, 195.04, clay, masonry)
-  for (const t of [-3.72, -0.3, 3.01, 6.27, 9.46]) {
-    main.pane(t, 2.12, 195.63, 196.57, { trim: wood, tint: '#364949', sill: false })
-    main.panel(t - 1.36, 0.129, 193.96, 196.79, 0.131, greenDark)
-    main.panel(t - 1.09, 0.138, 193.96, 196.79, 0.088, green)
+  for (const [a, b] of officeLights) {
+    main.pane((a + b) / 2, b - a, officeSill, officeHead, { trim: wood, tint: '#364949', sill: false })
+    main.panel((a + b) / 2, b - a + 0.116, officeSill - 0.071, officeSill - 0.009, 0.128, '#8f6548')
   }
+  for (const [a, b] of officeSlots)
+    main.pane((a + b) / 2, b - a, 195.361, officeHead, {
+      trim: wood,
+      tint: '#677975',
+      sill: false,
+      frame: 0.036,
+      rails: [195.865],
+    })
+  main.panel(4.051, 18.297, 197.479, 197.784, 0.042, '#9e7557', masonry)
   for (const t of [-4.38, -1.54, 1.32, 4.18, 7.04, 9.9, 12.76, 15.62]) {
-    part(t, -12.81, 198.178, 0.066, 3.86, 0.064, '#393738')
-    for (const z of [-14.61, -11.41]) part(t + 0.19, z, 198.186, 0.137, 0.168, 0.038, '#ffe6a7', art.light)
+    part(t, -11.981, 198.178, 0.047, 6.163, 0.064, '#655b50')
+    for (const z of [-14.31, -10.081]) part(t + 0.19, z, 198.186, 0.137, 0.168, 0.038, '#ffe6a7', art.light)
   }
   part(5.98, -15.164, 198.204, 22.44, 0.048, 0.042, '#f0ce92', art.light)
+  part(-5.336, -13.606, 198.205, 0.052, 3.147, 0.042, '#f0ce92', art.light)
   const side = wall('x+', 17.17)
-  side.pane(-8.05, 5.36, 193.86, 198.21, { columns: 4, trim, tint: '#4f7178', rails: [196.82] })
+  side.pane(-7.658, 2.142, 195.334, 198.196, {
+    columns: 2,
+    trim,
+    tint: '#4f7178',
+    rails: [196.088, 197.711],
+  })
   // The Whittington side has a recessed upper gallery with an open
   // railing. Returns behind the face at ~199.55 m and the offset green
   // piers agree with the five openings in the overhead photograph.
-  box(17.1, 20.47, -9.79, 17.34, 191.32, 198.68, clay, masonry)
-  // The green bay over the side stair reaches beyond the brick. The
-  // first treads are visible from the pavement. The hidden return is
-  // closed scenery, since the available views do not resolve its extent.
-  box(17.1, 20.47, 17.34, 20.14, 197.98, 198.68, green)
-  box(17.1, 20.47, 19.875, 20.14, 192.6, 198.02, green)
-  box(17.1, 17.41, 17.32, 20.14, 192.72, 198.01, '#192c2a')
-  // A darker return behind the treads gives a sense of depth without
-  // guessing what lies beyond the visible part of the stair.
-  box(17.41, 17.48, 17.44, 19.871, 194.117, 196.744, '#132120')
-  box(17.41, 17.836, 17.44, 19.871, 196.742, 196.862, greenDark)
-  box(17.482, 17.539, 17.44, 19.871, 194.041, 194.134, '#4d4845')
-  box(17.12, 20.51, 17.311, 17.44, 192.44, 198.6, greenDark)
-  range(17.34, 20.14, 9, (v) => part(20.515, v, 198.365, 0.135, 0.042, 0.818, greenDark))
-  range(17.27, 20.47, 10, (u) => part(u, 20.176, 195.326, 0.034, 0.115, 5.459, greenDark))
-  part(18.824, 18.583, 197.943, 1.29, 0.115, 0.078, '#ffe4ac', art.light)
-  for (let j = 0; j < 7; j++) {
-    const end = 19.381 - 0.286 * j,
-      level = 192.916 + 0.168 * (j + 1)
-    box(end - 0.29, end, 17.435, 19.873, 192.6, level, '#928577')
-    box(end - 0.044, end + 0.019, 17.435, 19.873, level - 0.055, level + 0.008, '#d0bda6')
-  }
-  for (const v of [17.56, 19.759]) {
-    bar([19.484, v, 193.827], [17.39, v, 195.076], 0.048, '#535151', 'cyl')
-    for (const u of [17.47, 19.27]) {
-      const y = 193.827 + (19.484 - u) * 0.597
-      bar([u, v, y], [u, v, y - 0.88], 0.044, '#535151', 'cyl')
-    }
-  }
+  box(17.1, 20.47, -6.548, 17.34, 191.32, 198.68, clay, masonry)
+  box(17.1, 20.47, -9.79, -6.548, 191.32, 195.252, clay, masonry)
+  box(17.1, 20.47, -9.79, -6.548, 198.21, 198.68, clay, masonry)
   // The red hydrant and yellow pad appear in both street and aerial views.
   hydrant(art, frame(art, cicAxis), 23.582, 16.715)
-  box(9.25, 17.2, 17.64, 20.15, 191.41, 202.92, green)
   shed(17.1, 20.47, -9.79, 20.14, 202.14, (u) => 204.85 - 0.0887 * u, green, simple)
   const street = wall('x+', 20.47)
   const opening = [
@@ -382,19 +376,20 @@ export function creativity(art) {
     street.panel(-9.69 + i * 0.4572, 0.036, 202.17, 202.97, 0.11, greenDark)
   }
   const interior = wall('x+', 17.22)
-  interior.panel(5.01, 29.5, 198.68, 202.13, 0.035, '#685947')
+  interior.panel(5.01, 29.5, highWalk, 202.13, 0.035, '#685947')
+  box(17.12, 20.449, -9.79, 20.14, 198.632, highWalk, '#856e59', masonry)
   for (const [a, b] of opening) {
     const w = b - a,
       t = (b + a) / 2
-    street.panel(t, w, 198.65, 199.16, 0.139, '#86563e', masonry)
-    street.panel(t, w + 0.11, 199.11, 199.19, 0.188, '#af8563')
+    street.panel(t, w, 198.65, 199.47, 0.139, '#986c51', masonry)
+    street.panel(t, w + 0.11, 199.47, highWalk, 0.188, '#af8563')
     // Thin dark handrail and individual pickets reveal the depth behind.
-    for (const y of [199.21, 199.99]) street.panel(t, w, y, y + 0.052, 0.115, '#333838')
-    span(a, b, Math.ceil(w / 1.31), (v) => street.panel(v, 0.055, 199.13, 200.06, 0.135, '#454347'))
-    range(a, b, Math.ceil(w / 0.136), (v) => street.panel(v, 0.022, 199.23, 199.99, 0.095, '#393736'))
-    for (const h of [198.66, 202.1]) box(17.22, 20.33, a, b, h, h + 0.061, '#776956')
+    for (const y of [199.647, 200.56]) street.panel(t, w, y, y + 0.052, 0.115, '#555351')
+    span(a, b, Math.ceil(w / 1.31), (v) => street.panel(v, 0.055, highWalk, 200.611, 0.135, '#656364'))
+    range(a, b, Math.ceil(w / 0.124), (v) => street.panel(v, 0.022, 199.66, 200.56, 0.095, '#494847'))
+    box(17.22, 20.33, a, b, 202.1, 202.161, '#776956')
     part(19.27, t, 202.05, 0.06, w * 0.69, 0.046, '#ffda89', art.light)
-    for (const v of [a, b]) part(19.07, v, 200.42, 2.24, 0.096, 3.39, '#514b40')
+    for (const v of [a, b]) part(19.07, v, 200.83, 2.24, 0.096, 2.55, '#514b40')
   }
   // Two bands of narrow lights with a projecting metal eyebrow. The
   // outbound strips sit about a metre beyond the face in the point cloud.
@@ -427,9 +422,7 @@ export function creativity(art) {
   }
   // Uphill elevation has a long metal screen, window strip and brick infill.
   const uphill = wall('x-', -15.91)
-  uphill.panel(4.17, 26.69, 195.18, 203.7, 0.044, lightClay, masonry)
-  uphill.panel(-10.936, 1.64, 195.06, 204.41, 0.081, green)
-  uphill.pane(-10.937, 1.22, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
+  uphill.panel(4.398, 26.342, 195.18, 203.7, 0.044, lightClay, masonry)
   uphill.panel(-0.98, 2.61, 195.06, 204.41, 0.081, green)
   uphill.pane(-0.98, 1.49, 195.43, 203.27, { columns: 2, rows: 3, offset: 0.1, trim })
   for (const { z, w, sill, head, rail } of studioSlots) {
@@ -479,19 +472,16 @@ export function creativity(art) {
       section.box(-w - 0.118, w + 0.119, -d - 0.042, d + 0.042, edge.top - 0.093, edge.top, '#b9afa3')
     }
   }
-  const returnWall = wall('z-', -11.77)
-  returnWall.pane(-10.57, 8.94, 195.33, 203.35, { columns: 7, rows: 2, trim, tint: '#435764' })
-  returnWall.door(-7.76, 2.12, 195.28, 3.03, 0.19, trim)
+  workshopWindows(frame(art, cicAxis))
+  lobbyFace(frame(art, cicAxis), trim)
+  flush(null, 'cic')
   cicTerrace(frame(art, cicAxis), treadFinish)
+  diagonalSteps(frame(art, diagonalAxis), art, treadFinish)
+  porch(frame(art, cicAxis), art, backRoof, treadFinish)
+  rearBay(frame(art, cicAxis), art)
+  flush()
   const rear = wall('z+', 17.92)
   rear.pane(1.5, 10.28, 200.5, 204.6, { columns: 7, rows: 2, offset: 0.08, trim: metal })
-  const back = wall('z+', 20.15)
-  back.door(12.11, 2.09, 194.12, 2.73)
-  box(10.91, 13.31, 20.14, 20.47, 193.56, 194.12, C.cap)
-  span(9.28, 17.15, 25, (u) => {
-    const low = Math.abs(u - 12.11) < 1.073 ? 196.961 : grade(u, 20.21) - 0.154
-    back.panel(u, 0.042, low, 205.0 - 0.0887 * u - 0.174, 0.056, greenDark)
-  })
   // Freestanding masonry name wall along the lower step garden. This is
   // lettering, not a scan of the school seal.
   const sign = frame(art, cicSign),

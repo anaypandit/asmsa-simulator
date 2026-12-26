@@ -302,34 +302,61 @@ export function plantPair(f, w, h = 1.51) {
   for (const s of [-1, 1]) planter(f.at(s * (w / 2 - 0.57), 0), h, s + 3)
 }
 export function pendants(f, h, cutoff, span, n) {
+  // From the library, the smaller gaps between the concentric
+  // reflectors carry most of the visible light. Taper both ends.
+  const rings = [
+    [0.188, 0.255, -0.817, 0.138],
+    [0.254, 0.193, -0.717, 0.137],
+    [0.294, 0.124, -0.847, 0.126],
+    [0.314, 0.052, -0.789, 0.122],
+    [0.318, -0.024, -0.857, 0.122],
+    [0.303, -0.097, 0.831, 0.121],
+    [0.274, -0.17, 0.984, 0.124],
+    [0.218, -0.236, 1.089, 0.122],
+  ]
   sequence(-span / 2, span / 2, n, (x) => {
     const g = f.at(x, 0)
-    const metal = 'metal #c5b69c'
     const height = typeof h === 'function' ? h(x) : h
-    g.cyl(0, height - 0.052, 0, 0.104, 0.104, ink)
-    g.cyl(0, (height + cutoff) / 2, 0, 0.012, height - cutoff, graphite)
-    g.ball(0, cutoff, 0, 0.364, 0.503, 0.364, 'glow #ffe8a8')
-    for (let t = 0; t < 6; t++)
-      for (let j = 0; j < 8; j++) {
-        const a = g.at(0, 0, (j * Math.PI) / 4 + t * 0.363)
-        const z = 0.151 + 0.143 * Math.sin((t + 0.44) * 0.57)
-        const level = cutoff + 0.285 - t * 0.113
-        const tilt = -1.132 + t * 0.318
-        const width = 0.136 + 0.036 * Math.sin((t + 0.34) * 0.599)
-        a.soft(0, level, z, width, 0.169, 0.012, metal, 0, tilt)
-        if (t > 0 && t < 5)
-          a.box(
-            0,
-            level - 0.069 * Math.cos(tilt),
-            z - 0.069 * Math.sin(tilt) - 0.009,
-            width * 0.96,
-            0.012,
-            0.017,
-            'glow #ffd999',
-            0,
-            tilt,
-          )
+    const metal = 'metal #a69a77'
+    g.cyl(0, height - 0.034, 0, 0.127, 0.068, metal)
+    g.rod([0, height - 0.041, 0], [0, cutoff + 0.015, 0], 0.0062, graphite)
+    for (const angle of [-0.17, 1.924, 4.018]) {
+      const q = g.at(0, 0, angle)
+      q.rod([0, height - 0.024, 0.046], [0, cutoff + 0.213, 0.158], 0.0027, metal)
+    }
+    g.cyl(0, cutoff + 0.263, 0, 0.148, 0.068, metal)
+    g.ball(0, cutoff, 0, 0.397, 0.478, 0.397, 'glow #fff3bf')
+    g.cyl(0, cutoff - 0.201, 0, 0.238, 0.035, 'glow #fff7cd')
+    for (const [t, [z, y, tilt, len]] of rings.entries()) {
+      const width = z * 0.525 + 0.012
+      for (let j = 0; j < 10; j++) {
+        const a = g.at(0, 0, Math.PI * 0.2 * (j + 0.5 * (t % 2)) + 0.083)
+        a.reflector(
+          0,
+          cutoff + y,
+          z,
+          width,
+          len,
+          0.036,
+          ['metal #d4c9a8', 'metal #ccbfa6', 'metal #c5b995'][(t + j) % 3],
+          0,
+          tilt,
+        )
+        // The underside of each leaf catches the warm lamp even
+        // at an angle where the bulb itself is completely hidden.
+        a.reflector(
+          0,
+          cutoff + y + 0.003 * Math.sin(tilt),
+          z - 0.0034 * Math.cos(tilt),
+          width * 0.965,
+          len * 0.995,
+          0.036,
+          t > 1 && t < 6 ? 'glow #ffe8ae' : 'glow #e0c895',
+          0,
+          tilt,
+        )
       }
+    }
     g.light(0, cutoff - 0.2, 0, 3.94, 1.21)
   })
 }

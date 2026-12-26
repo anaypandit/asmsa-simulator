@@ -1,4 +1,24 @@
-import { studioSlots, studioClerestories } from '../cic-glazing.js'
+import { studioSlots, studioClerestories, workshopLights } from '../cic-glazing.js'
+import {
+  cicDoorLine,
+  crossEnd,
+  deckFront,
+  highWalk as upperBase,
+  lobbyDoor,
+  lobbyWidth,
+  lowWalk,
+  officeHead,
+  officeLights,
+  officeSill,
+  officeSlots,
+  rearDoor,
+  rearFace,
+  rearWidth,
+  turnCenter,
+  turnEdge,
+  turnEntry,
+  turnHeight,
+} from '../cic-lobby.js'
 import { cicAxis } from '../layout.js'
 import { half } from './model.js'
 import { exit, finish, level, link, room } from './plan.js'
@@ -6,7 +26,6 @@ import { exit, finish, level, link, room } from './plan.js'
 // Fit the two published room silhouettes to the wall faces, jambs and
 // reveals of the exterior model. The outlines are diagrammatic. In
 // particular, the technology rooms have changed uses since the plans.
-const upperBase = 198.56
 const porcelain = 'stone #c6bfae'
 const oak = 'wood #ae855c'
 const soft = 'carpet #86817b'
@@ -41,13 +60,14 @@ function glazing(edge, start, end) {
     })
   }
   if (dx > 0.99 && z < -15) {
-    add(-1.84, 13.48, 1, 5.91, 8, [2.315, 4.86], 'curtain')
-  } else if (dx > 0.99 && z < -11.5) {
+    add(-1.84, 13.48, 0.046, 5.04, 8, [1.312, 4.029], 'curtain')
+  } else if (dx > 0.99 && (r.id === 'west-lobby' || r.id === 'plaza')) {
     const upper = r.id === 'west-lobby'
-    add(-15.04, -6.1, upper ? 0.044 : 1.39, r.height - 0.035, 7, [upper ? 1.31 : 2.951], 'black')
-  } else if (dx > 0.99 && z < -10.6) {
-    add(11.08, 17.08, 0.05, r.height - 0.06, 5, [2.94], 'curtain')
-    for (const c of [-3.72, -0.3, 3.01, 6.27, 9.46]) add(c - 1.06, c + 1.06, 1.69, 2.63)
+    add(-15.57, -5.63, upper ? 0.035 : 0.07, r.height - 0.213, 8, [upper ? 1.051 : 2.688], 'warm')
+  } else if (dx > 0.99 && Math.abs(z - cicDoorLine) < 0.01) {
+    add(13.264, 17.081, 0.058, 2.913, 3, [0.812, 2.435], 'curtain')
+    for (const [a, b] of officeLights) add(a, b, officeSill - lowWalk, officeHead - lowWalk)
+    for (const [a, b] of officeSlots) add(a, b, 0.085, officeHead - lowWalk)
   } else if (dz > 0.99 && x > 20) {
     for (const [a, b] of [
       [-6.17, -4.43],
@@ -60,10 +80,10 @@ function glazing(edge, start, end) {
       [11.55, 13.27],
       [13.56, 15.26],
     ])
-      add(a, b, 3.1, 3.83)
-    for (const c of [-2.01, -1.44, 8.13, 8.7]) add(c - 0.16, c + 0.16, 0.95, 3.84)
-  } else if (dz > 0.99 && x > 17 && z < -9.7) {
-    add(-10.73, -5.37, 0.06, r.height - 0.06, 4, [2.88], 'curtain')
+      add(a, b, 197.04 - lowWalk, 197.77 - lowWalk)
+    for (const c of [-2.01, -1.44, 8.13, 8.7]) add(c - 0.16, c + 0.16, 0.069, 197.84 - lowWalk)
+  } else if (dz > 0.99 && x > 17 && z < -8.64) {
+    add(-8.729, -6.587, 0.058, 2.913, 2, [0.812, 2.435], 'curtain')
   } else if (dz < -0.99 && x < -15.8) {
     if (r.id === 'rehearsal') {
       // The uphill annex roof rises below the studio lights. Estimate
@@ -73,11 +93,14 @@ function glazing(edge, start, end) {
       }
     } else {
       const upper = r.id === 'west-lobby'
-      add(-11.548, -10.326, upper ? 0.085 : 1.49, r.height - 0.062, 2, [upper ? 1.316 : 2.934], 'black')
-      if (upper) add(-8.53, -2.846, 2.21, r.height - 0.06, 5, [], 'black')
+      if (upper) add(-8.53, -2.846, 1.21, 3.28, 5, [], 'black')
     }
   } else if (dx < -0.99 && z > 17.5) {
-    if (r.id === 'oaklawn' || r.id === 'equipment-south') add(-3.64, 6.64, 1.94, 6.04, 7, [3.99], 'curtain')
+    if (['venture', 'fabrication', 'projects'].includes(r.id)) {
+      for (const { a, b, sill, head, columns } of workshopLights)
+        add(a + 0.0465, b - 0.0465, sill - lowWalk, head - lowWalk, columns)
+    }
+    if (r.id === 'oaklawn' || r.id === 'equipment-south') add(-3.64, 6.64, 0.94, 5.04, 7, [2.99], 'curtain')
     if (r.id === 'rehearsal') {
       // Two projecting shades register on the scan at about 202.25 m.
       for (const { x: u, w, sill, head } of studioClerestories) {
@@ -94,16 +117,23 @@ function serviceCore(f, upper) {
   const lobby = upper ? 'west-lobby' : 'plaza'
   const lift = upper ? 'gallery-lift' : 'technology-lift'
   const hall = upper ? 'music-passage' : 'west'
-  room(f, lobby, upper ? 'Community lobby' : 'Plaza lobby', 'cicLobby', [-15.91, -11.77, -5.35, -4.48], {
-    cicUse: 'stair',
-    windows: glazing,
-    height: upper ? 4.01 : 4.278,
-    lamps: false,
-    stack: 'plaza',
-    stair: true,
-    floor: upper ? oak : porcelain,
-    wall: cream,
-  })
+  room(
+    f,
+    lobby,
+    upper ? 'Community lobby' : 'Plaza lobby',
+    'cicLobby',
+    [-15.91, cicDoorLine, -5.35, -4.48],
+    {
+      cicUse: 'stair',
+      windows: glazing,
+      height: upper ? 4.01 : 3.157,
+      lamps: false,
+      stack: 'plaza',
+      stair: true,
+      floor: upper ? oak : porcelain,
+      wall: cream,
+    },
+  )
   room(f, lift, 'Elevator lobby', 'corridor', [-10.33, -4.48, -5.35, -1.91], {
     ...passage,
     cicUse: 'lift',
@@ -135,25 +165,22 @@ function serviceCore(f, upper) {
 }
 
 function technology() {
-  const f = level('technology', '1', 'Dan Fredinburg Technology Center', 193.94, 3.944, {
+  const f = level('technology', '1', 'Dan Fredinburg Technology Center', lowWalk, 3.178, {
     finish: porcelain,
     main: 'technology',
   })
   const { lobby, hall } = serviceCore(f, false)
-  exit(f, lobby, -7.76, -11.77, 2.12, { id: 'plaza', threshold: 1.336, clear: 2.349 })
+  exit(f, lobby, lobbyDoor, cicDoorLine, lobbyWidth, {
+    id: 'plaza',
+    clear: 2.218,
+    transom: { columns: 4, rails: [], head: 2.829 },
+  })
   room(
     f,
     'technology',
     'Dan Fredinburg Technology Center',
     'techLobby',
-    [
-      [10.693, -10.86],
-      [17.17, -10.86],
-      [17.17, -3.75],
-      [10.19, -3.75],
-      [10.19, -6.68],
-      [10.693, -6.68],
-    ],
+    [12.258, cicDoorLine, 17.17, -3.75],
     {
       cicUse: 'arrival',
       windows: glazing,
@@ -161,22 +188,23 @@ function technology() {
       wall: cream,
     },
   )
-  exit(f, 'technology', 14.77, -10.86, 2.04, { clear: 2.94, transom: { columns: 2, rails: [] } })
-  room(f, 'street', 'Window lounge', 'lounge', [17.17, -9.79, 20.47, -3.75], {
+  // The school photograph resolves a wraparound window in this corner.
+  // The public lower outline has a continuous sill here, not a doorway.
+  room(f, 'street', 'Window lounge', 'lounge', [17.17, -6.548, 20.47, -3.75], {
     cicUse: 'lounge',
     windows: glazing,
     floor: soft,
   })
-  link(f, 'technology', 'street', 2.015, [17.17, -7.65], 'glass')
+  link(f, 'technology', 'street', 1.601, [17.17, -5.359], 'glass')
 
   // The circulation loop surrounds a central workshop, its smaller team
   // rooms and the display bays. The stair and all three entrances lead
   // onto the loop without having to walk through an occupied classroom.
-  room(f, 'hall', 'Technology hall', 'corridor', [-5.35, -6.68, 10.19, -3.75], {
+  room(f, 'hall', 'Technology hall', 'corridor', [-5.35, -5.59, 12.258, -3.75], {
     ...passage,
     cicUse: 'passage',
   })
-  room(f, 'south', 'Studio hall', 'corridor', [10.19, -3.75, 12.81, 17.65], {
+  room(f, 'south', 'Studio hall', 'corridor', [10.19, -3.75, 12.81, 14.86], {
     ...passage,
     cicUse: 'passage',
   })
@@ -188,14 +216,19 @@ function technology() {
   })
   open(f, lobby, 'hall')
   open(f, 'technology', 'hall')
-  open(f, 'technology', 'south')
+  open(f, 'hall', 'south')
   open(f, 'project', 'south')
   open(f, 'project', hall)
-  room(f, 'rear-door', 'Rear vestibule', 'cicEntry', [9.28, 17.65, 17.17, 20.15], bare)
-  link(f, 'south', 'rear-door', 1.827, [11.71, 17.65], 'glass')
-  exit(f, 'rear-door', 12.11, 20.15, 2.09, { id: 'rear', threshold: 0.18, clear: 2.73 })
+  // The public silhouette places this threshold at the end of the
+  // studio hall. The flight to Whittington is outside the room.
+  room(f, 'rear-door', 'Rear landing', 'corridor', [10.19, 14.86, 12.81, rearFace], {
+    ...passage,
+    cicUse: 'passage',
+  })
+  open(f, 'south', 'rear-door')
+  exit(f, 'rear-door', rearDoor, rearFace, rearWidth, { id: 'rear', clear: 2.17 })
 
-  const bays = [-5.35, -2.01, 1.346, 4.63, 7.882, 10.693]
+  const bays = [-5.35, -1.727, 1.735, 5.2, 8.71, 12.258]
   // One workroom per narrow strip on the plaza face. The final bay
   // steps back into the main glazed corner.
   for (const [i, [id, name]] of [
@@ -206,7 +239,7 @@ function technology() {
     ['computing-workroom', 'Computing office'],
   ].entries()) {
     const end = bays[i + 1]
-    room(f, id, name, 'office', [bays[i], -10.86, end, -6.68], {
+    room(f, id, name, 'office', [bays[i], cicDoorLine, end, -5.59], {
       windows: glazing,
       floor: i % 2 ? soft : 'carpet #797a74',
       cicUse: ['advising', 'advising', undefined, 'arts', 'compact'][i],
@@ -279,7 +312,7 @@ function technology() {
     ['projects', 'Project lab', 'study', 3.56, 10.19],
   ]) {
     room(f, id, name, kind, [x0, 8.89, x1, x1 <= -5.34 ? 17.58 : 17.65], {
-      ...bare,
+      windows: glazing,
       angle: Math.PI,
       floor: kind === 'art' ? 'stone #a29d95' : soft,
       cicUse: id === 'projects' ? 'projectLab' : id === 'fabrication' ? 'studio' : undefined,
@@ -297,7 +330,7 @@ function technology() {
       floor: 'carpet #787875',
       cicUse: kind === 'computer' ? 'computing' : undefined,
     })
-    link(f, 'south', id, 1.47)
+    link(f, 'south', id, 1.47, [12.81, (z0 + z1) / 2])
   }
   return f
 }
@@ -313,8 +346,8 @@ function terraceWindows(edge) {
   ].map(([a, b]) => ({
     mid: (a + b) / 2 - edge.z,
     width: b - a,
-    base: 0.601,
-    head: 3.481,
+    base: 0.062,
+    head: 2.512,
     columns: 1,
     rails: [],
     style: 'black',
@@ -325,14 +358,85 @@ function signedDoor(f, from, to, width, at) {
   // The oversized lettering above the double doors serves as the label.
   Object.assign(f.links[f.links.length - 1], { plaque: false, finish: 'oak #c69666' })
 }
+
+// The public upper and lower outlines show a very similar doorway on
+// each level. At the upper door the last flight passes over the low
+// approach. Keep the outdoor edge open to the live view of the campus.
+function terraceEntry(f, lobby) {
+  const id = 'terrace-landing'
+  room(
+    f,
+    id,
+    'Plaza terrace',
+    'cicLanding',
+    [
+      [turnEntry, turnEdge],
+      [crossEnd, turnEdge],
+      [crossEnd, deckFront],
+      [-5.35, deckFront],
+      [-5.35, cicDoorLine],
+      [turnEntry, cicDoorLine],
+    ],
+    {
+      cicUse: 'porch',
+      lamps: false,
+      customFloor: true,
+      customCeiling: true,
+      stack: 'plaza',
+      wall: 'metal #49494c',
+      windows: (e, start, end) => [
+        {
+          mid: (end - start) / 2,
+          width: end - start,
+          base: turnHeight - upperBase,
+          head: e.room.height,
+          install(g, w, y0, y1) {
+            g.box(0, (y0 + y1) / 2, 0, w + 0.002, y1 - y0, 0.013, 'view #fff')
+          },
+        },
+      ],
+      interiorWindows(e, start, end) {
+        if (e.other.id !== lobby || end - start < 0.23) return []
+        return [
+          {
+            mid: (end - start) / 2,
+            width: end - start,
+            base: 0.038,
+            head: 3.767,
+            columns: Math.max(1, Math.round((end - start) / 1.23)),
+            rails: [1.051, 2.855],
+            style: 'warm',
+          },
+        ]
+      },
+    },
+  )
+  exit(f, id, turnEntry, turnCenter, cicDoorLine - turnEdge, {
+    id: 'terrace',
+    threshold: turnHeight - upperBase,
+    style: 'open',
+    label: 'Continue down the plaza steps',
+  })
+  for (const s of [-1, 1]) {
+    const x = lobbyDoor + (s * lobbyWidth) / 4
+    const d = link(f, id, lobby, lobbyWidth / 2 - 0.07, [x, cicDoorLine], 'glass')
+    Object.assign(d, {
+      plaque: false,
+      clear: 2.217,
+      transom: { columns: 2, rails: [], head: 2.831 },
+      sidelight: { run: 0 },
+    })
+  }
+}
 function community() {
   const f = level('community', '2', 'Community and music', upperBase, 4.01, {
     finish: oak,
     main: 'oaklawn',
   })
   const { lobby, hall } = serviceCore(f, true)
+  terraceEntry(f, lobby)
   room(f, 'oaklawn', 'Oaklawn Foundation Community Center', 'oaklawn', [-2.06, -15.15, 17.17, 17.92], {
-    height: 6.24,
+    height: 5.442,
     windows: glazing,
     lamps: false,
     ceiling: '#373936',
@@ -382,7 +486,7 @@ function community() {
     floor: 'stone #928578',
     wall: 'metal #608679',
     ceiling: 'metal #8a847a',
-    height: 3.609,
+    height: 2.54,
   })
   for (const z of [-8.436, 10.267]) link(f, 'oaklawn', 'terrace', 1.262, [17.17, z], 'frame')
 

@@ -131,7 +131,7 @@ export function resolveLight(compact, landscape) {
     declarations +
     `
     uniform sampler2D lighting;
-    ${landscape?.declarations || ''}
+    ${landscape?.declarations || 'uniform sampler2D bloom;'}
     const int count=${compact ? 4 : 8};
     void main(){
       vec2 uv=sampleUV;
@@ -173,9 +173,11 @@ export function resolveLight(compact, landscape) {
         landscape
           ? landscape.tone
           : `
-      color=pow(max(color,vec3(.0)),vec3(1.043))*1.053;
+      vec3 halo=texture2D(bloom,uv).rgb;
+      color=pow(max(color,vec3(.0)),vec3(1.103))*1.038;
+      color+=halo*(.083-.058*min(vec3(1.),color));
       vec2 p=uv-.5;
-      color*=1.018-.148*dot(p,p);`
+      color*=1.023-.241*dot(p,p);`
       }
       gl_FragColor=vec4(color,1.);
       #include <colorspace_fragment>

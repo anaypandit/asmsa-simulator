@@ -10,13 +10,7 @@ import { paint } from '../paint.js'
 import { assembly, roomEnvironment } from './scene.js'
 import { roomAt, clamp } from './model.js'
 
-export function hiddenShell(id, p) {
-  if (id === 'student-center') {
-    if (p.x < -23.58 && Math.abs(p.z) > 11.7) return p.z < 0 ? 'north-wing' : 'south-wing'
-    return 'student-center'
-  }
-  return id.startsWith('shop-') ? 'shops' : id
-}
+import { hiddenShell } from './visibility.js'
 // The outside view and interior share a perspective matrix. Render the
 // surroundings from that eye point without the enclosing exterior, then
 // clear only depth before rendering the room's surfaces and real openings.
@@ -34,9 +28,6 @@ export function outsideEye(cam, inner, place) {
   } else if (cam.view) cam.view.enabled = false
   cam.updateProjectionMatrix()
   return hiddenShell(building.id, inner.position)
-}
-export function showBuilding(shell, selected) {
-  return shell !== selected && !(selected === 'student-center' && ['student-tower', 'cafe'].includes(shell))
 }
 export function indoorView(renderer, compact, prefs) {
   const eye = new T.PerspectiveCamera(66, 1, 0.038, 184)

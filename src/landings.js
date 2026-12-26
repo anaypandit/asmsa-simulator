@@ -14,6 +14,8 @@ import { academicGrade, entrySteps, entryFloor, entryEnd } from './pine-entry.js
 import { pineGrade } from './pine-walls.js'
 import { lawnGrade } from './academic-lawn.js'
 import { terraceHeight } from './cic-terrace.js'
+import { rearHeight } from './cic-back.js'
+import { diagonalGrade, diagonalHeight, diagonalTop } from './cic-diagonal.js'
 import { inclineGrade, underWalk } from './plaza-walk.js'
 import { northLevel, northApproach, atRampBase } from './north-walk.js'
 import { treadLevel } from './terraces.js'
@@ -177,7 +179,9 @@ function stair(x, z) {
     }
   }
   if (x > 130 && x < 137 && z > 59 && z < 65) return stairSurface(x, z)
-  if (x > 107 && x < 111.5 && z > 71.5 && z < 78.5) return terraceHeight(x, z)
+  if (x > 107 && x < 111.5 && z > 71.5 && z < 81.5) return terraceHeight(x, z)
+  if (x > 117 && x < 121 && z > 70 && z < 74) return diagonalHeight(x, z)
+  if (x > 137 && x < 147 && z > 102 && z < 108) return rearHeight(x, z)
   return null
 }
 
@@ -265,22 +269,12 @@ function approach(x, z, base, deck = true) {
     const drive = u < -16.28 ? 196.55 + Math.min(0.42, (-u - 16.28) * 0.184) : 195.046 - 0.0922 * u
     base += t * (drive - 206 - base)
   }
-  if (x > 135 && x < 144 && z > 104 && z < 111) {
-    const [u, v] = local(cicAxis, x, z)
-    // The built threshold spans a cross-slope. Level the small apron in
-    // front of the return door and join the path below it.
-    const w = Math.max(
-      0,
-      Math.min(1, (2.67 - Math.abs(u - 12.11)) / 1.48, (2.26 - Math.abs(v - 20.46)) / 1.84),
-    )
-    base += (-11.935 - base) * w
-  }
   if (deck && x > 134 && x < 142.8 && z > 69.4 && z < 78.6) {
     const [u, v] = local(cicAxis, x, z)
     // The raised corner of the CIC plaza is supported by the freestanding
     // name wall. Stop the level area at the radial edge of the last bay.
     const border = u < signStart ? signRim(u) : signEdge(u)
-    if (u > 11.62 && u < 17.25 && v > border - 0.042 && v < -10.48) {
+    if (u > 11.62 && u < 17.25 && v > border - 0.042 && v < -8.764) {
       const t = Math.min(1, (u - 11.62) / 1.5)
       return base + (signApron(u, v) - base) * t
     }
@@ -299,6 +293,7 @@ function approach(x, z, base, deck = true) {
     }
   }
   if (x > 129 && x < 143 && z > 58 && z < 75) base = entrySurface(x, z, base, deck)
+  if (x > 116 && x < 125 && z > 69 && z < 77) base = diagonalGrade(x, z, base, deck)
   if (x > 43 && x < 61 && z > -11 && z < 16) base = serviceGrade(x, z, base, !deck)
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
   if (x > 96 && z < -21) base = entryGrade(x, z, base)
@@ -317,6 +312,25 @@ function approach(x, z, base, deck = true) {
     base += (-4.838 - 0.023 * Math.max(0, z - 46.7) - base) * m
   }
   if (x > -4.2 && x < 0.5 && z > 33 && z < 46.96) base = stairBank(x, z, base, deck)
+  // The glazed façade is set back from the first return of the
+  // sunshade. Carry the outside apron up to both doors in one plane.
+  if (x > -47.46 && x < -38.35 && Math.abs(z) < 8.98) {
+    const blend = Math.min(1, (x + 47.46) / 1.23, (-38.35 - x) / 0.61, (8.98 - Math.abs(z)) / 0.911)
+    const plane = 7.18 + 0.01191 * (x + 39.04) + 0.00209 * z
+    base += blend * (plane - base)
+  }
+  // At the ends of the planting beds the elevation raster fades
+  // under the building. The last exposed returns are nearly level.
+  if (x > -26.9 && x < -22.94 && side > 5.1 && side < 12.85) {
+    const weight = Math.min(
+      1,
+      (x + 26.9) / 2.17,
+      (-22.94 - x) / 0.64,
+      (side - 5.1) / 1.12,
+      (12.85 - side) / 0.85,
+    )
+    base += weight * ((z < 0 ? 7.177 : 7.2) - base)
+  }
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {
@@ -365,6 +379,7 @@ export function foundation(x, z) {
   const q = stair(x, z),
     base = approach(x, z, ground(x, z), false)
   if (atRampBase(x, z)) return Math.min(base, q - 0.008)
+  if (q === diagonalTop && x > 117 && x < 121 && z > 70 && z < 74) return Math.min(base, q - 0.022)
   // At the side of the Academic Building landing people walk onto
   // the slab from level pavement. Recess the ground by only enough
   // to prevent depth conflicts here, reserving the full cut for steps.

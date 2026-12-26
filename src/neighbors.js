@@ -117,7 +117,6 @@ export function neighbors(art) {
   saintMary(art, gable)
   flush()
   upperShops(art)
-  flush(null, 'shops')
   pineStone(art)
   flush()
   glasshouse(art)

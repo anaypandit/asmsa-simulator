@@ -240,6 +240,8 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     cyl,
     cylinder,
     ball,
+    pebble: primitive('pebble'),
+    reflector: primitive('reflector'),
     bowl: primitive('bowl'),
     beam,
     rod,

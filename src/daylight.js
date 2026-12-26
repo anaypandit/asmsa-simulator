@@ -105,7 +105,7 @@ export function nextLight(value, local = true) {
   return !local && next === 'Local' ? 'Cloudy' : next
 }
 
-export function daylight(setting, instant) {
+export function daylight(setting, instant, afternoon = false) {
   // Diffuse daylight on the courtyard, inspired by ASMSA's September
   // photograph. This is a fixed artistic preset, independent of solar time.
   if (setting === 'Cloudy')
@@ -152,6 +152,20 @@ export function daylight(setting, instant) {
     stars: blend('stars'),
     sun: blend('sun'),
     colors: a.colors.map((v, j) => v.clone().lerp(b.colors[j], t)),
+  }
+  // Match the sunlit side of the west-facing sunshades, and the
+  // softened light through the dining windows. The architectural
+  // gallery supplies no reliable capture time for the two exteriors.
+  // Keep this a photographic daylight estimate, separate from Local.
+  if (setting === 'Day' && afternoon) {
+    env.direction.set(-0.424, 0.659, 0.618).setLength(66)
+    env.power *= 1.323
+    env.fill *= 1.23
+    env.colors[0].set('#79acd5')
+    env.colors[1].set('#f1f4f1')
+    env.colors[2].set('#fffaec')
+    env.colors[3].set('#e6f2fb')
+    env.colors[4].set('#ebdfcd')
   }
   if (setting === 'Photo') {
     // Match the brighter daylight exposures and the dark sky behind the

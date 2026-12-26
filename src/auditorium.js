@@ -1,9 +1,10 @@
 import { chapelAxis, local, world } from './layout.js'
 import { retainingCut } from './retaining.js'
+import { serviceWalk } from './service-walk.js'
 
 // The upper landing and the service drive have separate returns over a
 // common area. A short projecting deck and a return in the retaining wall
-// approximate the overlap. The narrow outer strip is scenery.
+// approximate the overlap. The narrow stair stays on the high side.
 export const loadingEdge = retainingCut(
   chapelAxis,
   [
@@ -74,8 +75,15 @@ export function besideFlight(x, z) {
   return x > 52.542 && x < 58.34 && z > 0.16 && z < 3.13
 }
 export function centerFlight(point) {
-  if (!besideFlight(point.x, point.z)) return point
+  const service = point.x > 49 && point.x < 50.61 && point.z > -3.78 && point.z < 2.46
+  if (!service && !besideFlight(point.x, point.z)) return point
   const [u, v] = local(chapelAxis, point.x, point.z)
+  // Only one row of half-metre cells fits between the cheek and the
+  // guard. Put the walker midway across the visible tread.
+  if (service && u > 9.59 && u < 10.43 && v > 20.83 && v < 26.83) {
+    const [x, z] = world(chapelAxis, 10.107, v)
+    return { x, z }
+  }
   if (u < 13.856 || u > 17.161 || v < 25.86 || v > 26.67) return point
   const [x, z] = world(chapelAxis, u, 26.251)
   return { x, z }
@@ -173,6 +181,7 @@ export function serviceGrade(x, z, base, bed) {
     const target = -1.089 + 0.037 * (15.77 - u) - ramp * Math.max(0, v - 28.071) * 0.386
     if (!bed || u < 16.15) base += t * (target - base)
   }
-  if (bed && u >= 10.637 && u < 16.906 && v > 24.265 && v < 26.798) return f.low - 0.08
-  return landing(u, v, base, bed)
+  if (bed && u >= 10.637 && u < 16.906 && v > 24.265 && v < 26.798) base = f.low - 0.08
+  else base = landing(u, v, base, bed)
+  return serviceWalk(u, v, base, bed, f)
 }

@@ -19,6 +19,35 @@ function buildMeshes(scene, model, materials) {
     ball: new T.SphereGeometry(0.5, 12, 8),
     panel: new T.PlaneGeometry(),
   }
+  if (model.pieces.some((p) => p.kind === 'reflector')) {
+    // The shades have rows of small curved, flared metal plates.
+    // All of the plates share this folded surface and thin rim.
+    const shade = new T.BoxGeometry(1, 1, 1, 5, 2, 1)
+    const v = shade.attributes.position
+    for (let i = 0; i < v.count; i++) {
+      const x = v.getX(i),
+        y = v.getY(i),
+        z = v.getZ(i)
+      const r = 1 - 4 * x * x
+      v.setXYZ(i, x * (0.957 - 0.136 * y), y - 0.019 * r, 0.07 * z + r * 0.486 + 0.13 * y * y - 0.247)
+    }
+    shade.computeVertexNormals()
+    shapes.reflector = shade
+  }
+  if (model.pieces.some((p) => p.kind === 'pebble')) {
+    // A light, asymmetric stone takes 32 triangles, keeping the entire
+    // pebble bed cheaper to draw than the original large spheres.
+    const pebble = new T.OctahedronGeometry(0.5, 1)
+    const v = pebble.attributes.position
+    for (let i = 0; i < v.count; i++) {
+      const x = v.getX(i),
+        y = v.getY(i),
+        z = v.getZ(i)
+      const scale = 0.978 + 0.102 * Math.sin(8 * x + 5 * y + 6 * z)
+      v.setXYZ(i, x * scale + 0.081 * y, (y - 0.232 * x * z) * scale, z * scale + 0.147 * x * y)
+    }
+    shapes.pebble = pebble
+  }
   if (model.pieces.some((p) => p.kind === 'bowl')) {
     // Closed section through a foot, a round lip and a concave well.
     const profile = [

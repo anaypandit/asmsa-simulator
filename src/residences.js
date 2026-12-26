@@ -3,10 +3,10 @@ import { treadFinish } from './pavement-finish.js'
 import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
 import { wingPlan, wingWindows } from './wing-bays.js'
-import { loungeProfile, loungeHeight } from './roofs.js'
+import { diningPavilion } from './dining-pavilion.js'
 import { switchbacks } from './terraces.js'
-import { frame, colors as C, range, span } from './construction.js'
-import { blocks, loungeSides, diningFront, diningLights } from './layout.js'
+import { frame, colors as C } from './construction.js'
+import { blocks } from './layout.js'
 import { random } from './campus.js'
 
 const pale = '#ebdfc6',
@@ -18,7 +18,7 @@ const metal = '#687372',
   olive = '#889574'
 export function residences(art) {
   const { wall, box, bar, face, part, shed, grade } = frame(art)
-  const { glass, simple, buffBrick, flush } = art
+  const { simple, buffBrick, flush } = art
   drawNorthStair(frame(art, northAxis))
   const rnd = random(220)
   const tint = () => ['#4f7680', '#799198', '#485e62', '#526f79', '#3e5762'][Math.floor(rnd() * 5)]
@@ -250,81 +250,64 @@ export function residences(art) {
   }
   // Narrow windows and a dark band where each wing meets the lounge.
   const rear = wall('x-', -23.65)
-  for (const s of [-1, 1]) {
-    rear.panel(s * 8.98, 6.41, 220.93, 223.57, 0.077, '#596064')
-    for (const t of [6.62, 8.92, 11.1]) {
-      for (const y of [213.91, 217.67])
-        rear.pane(s * t, 0.82, y, y + 2.64, { rows: 2, tint: blue, trim, frame: 0.053 })
-    }
-    for (const u of [6.86, 11.02]) bar([-23.79, s * 8.92, 220.87], [-23.79, s * u, 223.46], 0.078, C.zinc)
-    rear.panel(s * 8.92, 0.082, 213.12, 221.07, 0.19, trim)
-  }
-  const lounge = wall('x-', diningFront.x)
-  lounge.panel(diningFront.center, diningFront.width, 212.44, 221.92, 0.025, '#5b6869', glass)
-  lounge.pane(diningFront.center, diningFront.width - 0.08, 213.15, 221.61, {
-    columns: diningLights.length,
-    rails: [215.77, 216.32],
-    tint: '#516e71',
-    trim: metal,
+  // The school library photograph looks along this clerestory over
+  // the dining pavilion. Its lower edge clears the sloping roof.
+  rear.panel(0, 11.596, 220.385, 223.581, 0.071, '#555957')
+  rear.pane(0, 8.515, 221.624, 223.331, {
+    columns: 7,
+    frame: 0.065,
+    offset: 0.117,
+    trim: '#898e8e',
+    tint: '#496072',
     sill: false,
-    offset: 0.036,
   })
-  for (const { z, rails } of diningLights)
-    for (const rail of rails)
-      lounge.panel(z, diningFront.width / 12, 213.2 + rail, 213.24 + rail, 0.086, metal, simple, 0.069)
-  lounge.panel(diningFront.center, 15.78, 212.89, 213.16, 0.25, '#aea38c')
-  for (const z of diningFront.doors) {
-    lounge.door(z, diningFront.clear, 213.15, 3.1, 0.19)
-    lounge.panel(z, diningFront.clear + 0.17, 212.99, 213.15, 0.47, C.cap)
-  }
-  for (const axis of loungeSides) {
-    const F = frame(art, axis)
-    const side = F.wall(axis.sign === 1 ? 'z+' : 'z-', 0)
-    const a = -axis.w / 2,
-      b = axis.w / 2
-    const height = (t) => loungeHeight(axis.x + t * Math.cos(axis.a)) - 0.118
-    const cuts = [
-      a,
-      ...loungeProfile.map(([x]) => (x - axis.x) / Math.cos(axis.a)).filter((t) => t > a && t < b),
-      b,
-    ]
-    for (let j = 1; j < cuts.length; j++) {
-      const u = cuts[j - 1],
-        v = cuts[j]
-      F.face(
-        [
-          [u, 0, 212.44],
-          [v, 0, 212.44],
-          [v, 0, height(v)],
-          [u, 0, height(u)],
-        ],
-        '#5b6869',
-        glass,
-      )
-    }
-    range(a, b, 9, (t) =>
-      side.pane(t, 1.92, 213.3, Math.min(height(t - 0.953), height(t + 0.953)) - 0.126, {
-        columns: 2,
-        rows: 3,
-        trim: metal,
+  for (const h of [221.577, 223.345]) rear.panel(0, 8.678, h, h + 0.055, 0.186, '#858988')
+  for (const s of [-1, 1]) {
+    rear.panel(s * 8.98, 6.41, 220.93, 223.62, 0.077, '#596064')
+    // The return visible behind the patio has a dark band at the
+    // eave, interrupted by the two high lights on either side of
+    // the rectangular downpipe.
+    for (let k = 0; k < 16; k++)
+      rear.panel(s * 8.98, 6.41, 220.92 + k * 0.162, 220.95 + k * 0.162, 0.132, '#48524f')
+    for (const t of [6.62, 11.1]) {
+      rear.panel(s * t, 1.485, 220.887, 223.5, 0.161, olive)
+      rear.pane(s * t, 1.342, 220.945, 222.94, {
+        offset: 0.186,
+        tint: '#426377',
+        trim,
+        frame: 0.057,
         sill: false,
-      }),
-    )
-    for (const t of [a + 0.28, -2.3, 3.67]) side.panel(t, 0.22, 213.22, height(t), 0.204, '#cfbf9f')
+      })
+    }
+    rear.panel(s * 8.92, 0.953, 213.143, 220.961, 0.051, '#ad8054', buffBrick)
+    for (const t of [6.62, 8.92, 11.1]) {
+      for (const y of [213.91, 217.67]) {
+        for (const base of [y - 0.169, y + 2.621]) {
+          rear.panel(s * t, 0.872, base, base + 0.184, 0.089, '#9d7250')
+          for (let k = -3; k <= 3; k++)
+            rear.panel(s * t + k * 0.114, 0.107, base, base + 0.181, 0.096, k % 2 ? '#b48759' : '#ac7f55')
+        }
+        rear.pane(s * t, 0.82, y, y + 2.64, {
+          rails: [y + 0.894],
+          tint: blue,
+          trim,
+          frame: 0.049,
+          offset: 0.072,
+        })
+      }
+    }
+    for (const turn of [-1, 1]) {
+      const z = s * (8.92 + 0.519 * turn)
+      const end = s * (turn < 0 ? 7.407 : 10.306)
+      const silver = '#bcc4c1'
+      bar([-23.869, z, 213.091], [-23.869, z, 221.241], 0.1, silver, 'cyl')
+      bar([-23.869, z, 221.241], [-23.869, end, 223.343], 0.1, silver, 'cyl')
+      bar([-23.869, end, 223.343], [-23.869, end, 223.556], 0.1, silver, 'cyl')
+      for (const h of [213.419, 215.643, 217.864, 220.354])
+        rear.panel(z, 0.135, h, h + 0.036, 0.268, '#959e97')
+    }
   }
-  // The window wall disappears for the indoor camera. The canopy and
-  // solar fins are freestanding and remain visible beyond the glazing.
-  flush(null, 'cafe')
-  for (let j = 0; j <= 9; j++) {
-    const y = 216.38 + j * 0.515
-    lounge.panel(0.045, 15.94, y, y + 0.061, 0.43, j === 0 || j === 9 ? metal : '#797c72')
-  }
-  // Shallow shade above the horizontal blades, with slender outriggers.
-  lounge.panel(0.045, 16.32, 221.54, 221.68, 1.36, '#4f5150')
-  span(-7.83, 7.91, 6, (z) => {
-    bar([-41.66, z, 220.35], [-42.71, z, 221.56], 0.064, metal)
-    lounge.panel(z, 0.097, 221.46, 221.67, 1.34, metal)
-  })
-  for (const z of diningFront.posts) lounge.panel(z, 0.143, 213.32, 221.86, 0.25, metal)
+  flush(null, 'student-center')
+  diningPavilion(art)
   flush(null, 'cafe-shades')
 }

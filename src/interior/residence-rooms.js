@@ -1,3 +1,4 @@
+import { diningBeam } from './reading-bay.js'
 import { pantry, servery } from './servery.js'
 import { dispenser, placeSetting } from './dining-details.js'
 import { diningFront, diningLights } from '../layout.js'
@@ -67,6 +68,7 @@ function cafe(f, w) {
     duct = 'metal #a7ae82'
   const hw = w / 2
   const frontX = diningFront.x - f.x
+  const faceWidth = diningFront.width
   // Narrow staggered rails cross the high lights. The three structural
   // bays continue along the roof above the two paired door openings.
   for (const { z, rails } of diningLights)
@@ -74,15 +76,15 @@ function cafe(f, w) {
       f.box(frontX + 0.074, rail, z - f.z, 0.115, 0.042, diningFront.width / 12, 'metal #848277')
   for (const z of diningFront.posts.slice(1, -1))
     f.cyl(frontX + 0.187, 4.16, z - f.z, 0.242, 8.32, 'metal #454440')
-  f.box(frontX + 0.191, 3.173, 0, 0.23, 0.205, 15.67, metal)
-  for (const y of [3.066, 3.278]) f.box(frontX + 0.177, y, 0, 0.291, 0.027, 15.752, metal)
-  sequence(-7.54, 7.54, 15, (z) => {
+  f.box(frontX + 0.191, 3.173, 0, 0.23, 0.205, faceWidth - 0.17, metal)
+  for (const y of [3.066, 3.278]) f.box(frontX + 0.177, y, 0, 0.291, 0.027, faceWidth - 0.102, metal)
+  sequence(-faceWidth / 2 + 0.356, faceWidth / 2 - 0.356, 13, (z) => {
     f.cylinder(frontX + 0.356, 3.157, z, 0.116, 0.174, 0.116, metal, 0, 0, -1.075)
     f.cylinder(frontX + 0.436, 3.116, z, 0.089, 0.022, 0.089, 'glow #ffeaba', 0, 0, -1.075)
   })
+  const flare = (s) => faceWidth / 2 + s * diningFront.center - 5.64
   function sideZ(s, x) {
-    const edge = s === 1 ? 7.98 : 7.89
-    return s * (edge - ((edge - 5.64) * (x + hw)) / w) - f.z
+    return s * (5.64 + (flare(s) * (hw - x)) / w) - f.z
   }
   // Project the measured roof breaks onto the inner face of the deck.
   // Thickness and the small infill above the bay are model estimates.
@@ -105,7 +107,7 @@ function cafe(f, w) {
       if (j !== 3) {
         const mid = x + (w - 0.21) / 6,
           zm = sideZ(s, mid)
-        const a = s * Math.atan2(s === 1 ? 2.34 : 2.25, w)
+        const a = s * Math.atan2(flare(s), w)
         const t = f.at(mid, zm - s * 0.104, a)
         const head = Math.max(top(x - 0.12), top(mid)) + 0.095
         const panel = (w - 0.21) / 3 / Math.cos(a)
@@ -124,7 +126,7 @@ function cafe(f, w) {
     }
   })
   for (const s of [-1, 1]) {
-    const front = [-hw + 0.15, top(-hw + 0.15) - 1.024, s * 6.656],
+    const front = [-hw + 0.15, top(-hw + 0.15) - 1.024, s * 6.448],
       back = [hw - 0.13, top(hw - 0.13) - 1.041, s * 4.731]
     f.rod(front, back, 0.612, duct)
     for (let i = 1; i <= 12; i++) {
@@ -158,38 +160,25 @@ function cafe(f, w) {
   }
   // The glazed reading room occupies the actual storey above the
   // passage. Its desks, shelving and lamps are visible through the bay.
-  const bay = f.at(hw - 0.192, 0, -half)
-  bay.box(0, 3.743, 0, 9.146, 0.13, 0.572, 'metal #a9aaa0')
-  bay.box(0, 3.557, -0.012, 11.294, 0.366, 0.204, 'metal #50545a')
-  bay.box(0, 3.376, 0.026, 11.26, 0.054, 0.246, metal)
-  bay.box(0, 7.298, 0.089, 11.24, 0.438, 0.318, 'plaster #e6e1cf')
-  for (let i = -5; i <= 5; i++) {
-    const x = i * 0.849
-    bay.beam([x, 3.709, 0.282], [x, 3.406, 0.042], 0.074, metal, 0.072)
-  }
-  // Brushed aluminum sill returns at the glazed reading-room bay.
-  for (const s of [-1, 1]) {
-    bay.box(s * 4.498, 5.483, 0.026, 0.126, 3.35, 0.274, 'metal #bebdb5')
-    bay.box(s * 4.54, 5.487, 0.098, 0.057, 3.393, 0.391, 'plaster #e8e5da')
-  }
+  diningBeam(f.at(hw, -f.z, -half))
   for (const s of [-1, 1]) {
     for (let j = 0; j < 4; j++)
       cafeteriaSet(
-        f.at(-4.65 + j * 3.05, s * [4.81, 4.196, 3.953, 4.19][j], j % 2 ? 0.03 : -0.04),
+        f.at(-4.448 + j * 2.917, s * [4.477, 4.041, 3.824, 4.043][j], j % 2 ? 0.03 : -0.04),
         j + (s + 1) * 2,
       )
     for (let j = 0; j < 3; j++)
-      cafeteriaSet(f.at(-4.15 + j * 3.42, s * 1.526, j % 2 ? 0.14 : -0.09), j + (s + 1) * 3 + 8)
-    pendants(f.at(0, s * 3.18), top, 5.38, 10.38, 3)
-    const row = f.at(-0.312, sideZ(s, -0.312) - s * 0.627, s * Math.atan2(2.29, w))
+      cafeteriaSet(f.at(-3.142 + j * 2.749, s * 1.454, j % 2 ? 0.14 : -0.09), j + (s + 1) * 3 + 8)
+    pendants(f.at(-0.158, s * 2.947), (x) => top(x - 0.158), 5.381, 10.38, 3)
+    const row = f.at(-0.664, sideZ(s, -0.664) - s * 0.553, s * Math.atan2(flare(s), w))
     table(row, 5.998, 0.668, 0.759, '#d4cdbd')
     for (let j = -3; j <= 3; j++)
       chair(row.at(j * 0.802, -s * 0.559, s > 0 ? 0.046 : Math.PI + 0.039), chairs[(j + 4) % chairs.length])
     for (const x of [-1.776, 1.776]) row.box(x, 0.831, 0.035, 0.168, 0.143, 0.121, 'metal #777a76')
   }
   for (const s of [-1, 1]) {
-    cafeteriaSet(f.at(5.938, s * 1.474, s * 0.093), s < 0 ? 19 : 22)
-    cafeteriaSet(f.at(-7.014, s * 1.573, -s * 0.142), s < 0 ? 24 : 28)
+    cafeteriaSet(f.at(5.235, s * 1.474, s * 0.093), s < 0 ? 19 : 22)
+    cafeteriaSet(f.at(-5.934, s * 1.573, -s * 0.142), s < 0 ? 24 : 28)
   }
   // The exterior sunshades are rendered by the outside camera.
   f.target(hw - 1.42, 0.17, -half - 0.047, -0.087)

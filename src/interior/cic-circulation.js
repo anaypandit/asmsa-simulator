@@ -1,7 +1,29 @@
-import { entryFlight } from './flight.js'
 import { returnStair } from './stairs.js'
 import { frame, half, sequence } from './model.js'
-import { book, elevator, lineLight, maple, planter, print, sofa, steel, table } from './furniture.js'
+import {
+  book,
+  cabinet,
+  chair,
+  computer,
+  elevator,
+  lineLight,
+  maple,
+  planter,
+  print,
+  steel,
+  table,
+} from './furniture.js'
+import {
+  cicDoorLine,
+  crossEnd,
+  crossHeight,
+  highApproach,
+  highWalk,
+  turnCenter,
+  turnEdge,
+  turnEntry,
+  turnHeight,
+} from '../cic-lobby.js'
 
 // The stair core and gallery details use the axes of the building. This
 // keeps portals and signs lined up across two independently built levels.
@@ -37,29 +59,25 @@ function bench(f, w) {
 }
 function core(f, w, d, H) {
   const g = world(f)
-  returnStair(g.at(-11.289, -9.964, half), {
-    w: 3.216,
-    travel: 3.254,
-    land: 1.178,
-    steps: 13,
+  returnStair(g.at(-10.94, -6.695, half), {
+    w: 3.722,
+    travel: 3.659,
+    land: 1.115,
+    steps: 12,
     closed: true,
+    wallRail: 0.26,
     metal: 'metal #938e7f',
     tread: 'stone #bbb4a7',
     panel: 'mesh #786948',
   })
   if (f.room.up) {
-    entryFlight(g.at(-7.76, -11.77), { w: 3.308, height: 1.336, land: 1.775, travel: 2.512, count: 8 })
-    for (const x of [-14.68, -12.12, -9.714, -6.073]) {
-      lineLight(g.at(x, -6.34), 1.788, H, 0.114)
-    }
-    // The space below the return overlooks the lower landing. Keep the
-    // approach clear of desks and the stairwell open to the glazing.
-    const wall = g.at(-13.31, -4.605, Math.PI)
-    wall.label(0, 2.595, 0, 3.615, 0.461, 'DAN FREDINBURG', null, '#3c463c')
-    wall.label(0, 2.203, 0, 3.073, 0.289, 'TECHNOLOGY CENTER', null, '#565348')
-    bench(wall.at(0.191, 0.43), 2.71)
-    planter(wall.at(-1.705, 0.482), 1.657)
-    g.target(-7.782, -10.593, -0.513, 0.387)
+    for (const x of [-10.324, -8.187, -6.073]) lineLight(g.at(x, -6.34), 1.788, H, 0.114)
+    const wall = g.at(-5.51, -7.719, -half)
+    wall.label(0.547, 1.974, 0, 1.992, 0.258, 'DAN FREDINBURG', null, '#3c463c')
+    wall.label(0.547, 1.743, 0, 1.839, 0.157, 'TECHNOLOGY CENTER', null, '#565348')
+    bench(wall.at(0.54, 0.402), 1.939)
+    planter(wall.at(-0.551, 0.482), 1.468)
+    g.target(-7.975, -7.581, -1.032, 0.183)
   } else {
     // A round ochre ceiling feature and bronze perforated balustrade
     // are visible in ASMSA's photograph looking up the last flight.
@@ -68,30 +86,66 @@ function core(f, w, d, H) {
     const clear = 2.546
     lintel.box(0, (H + clear) / 2, 0, 3.621, H - clear, 0.146, 'plaster #e6decd')
     lintel.block(0, 0, 3.621, 0.146, H, 0, clear, 'wall')
-    lintel.label(0, 3.437, 0.082, 2.784, 0.261, 'OAKLAWN FOUNDATION', null, '#4d4339')
-    lintel.label(0, 3.199, 0.082, 2.419, 0.241, 'COMMUNITY CENTER', null, '#4d4339')
-    const canopy = g.at(-8.151, -9.361)
-    canopy.cyl(0, H - 0.188, 0, 3.937, 0.376, sage)
-    canopy.cyl(0, H - 0.389, 0, 3.901, 0.036, 'plaster #888059')
+    const fascia = g.at(-6.637, -4.657, Math.PI)
+    fascia.box(0, 3.403, -0.021, 2.58, 1.214, 0.177, 'plaster #ead4b3')
+    fascia.block(0, -0.021, 2.58, 0.177, H, 0, 2.796, 'wall')
+    fascia.label(0.389, 3.127, 0.075, 1.776, 0.229, 'OAKLAWN FOUNDATION', null, '#4d4339')
+    fascia.label(0.389, 2.952, 0.075, 1.661, 0.195, 'COMMUNITY CENTER', null, '#4d4339')
+    spot(fascia.at(-0.607, 0.518), H, 0.859)
+    const canopy = g.at(-7.891, -6.53)
+    canopy.cyl(0, H - 0.188, 0, 3.465, 0.376, sage)
+    canopy.cyl(0, H - 0.389, 0, 3.434, 0.036, 'plaster #888059')
     for (let i = 0; i < 7; i++) {
       const a = (i * Math.PI * 2) / 7
-      spot(canopy.at(1.431 * Math.cos(a), 1.431 * Math.sin(a)), H - 0.402, 0.884)
+      spot(canopy.at(1.237 * Math.cos(a), 1.237 * Math.sin(a)), H - 0.402, 0.884)
     }
-    for (const z of [-10.909, -6.632, -5.197]) {
+    for (const z of [-7.861, -5.297]) {
       for (const x of [-14.81, -12.28, -10.09, -7.723, -6.42]) {
         if (Math.hypot(x - canopy.x, z - canopy.z) > 2.08) spot(g.at(x, z), H)
       }
     }
-    diffuser(g.at(-11.988, -10.099), H)
+    diffuser(g.at(-11.988, -7.104), H)
     const wall = g.at(-13.268, -4.621, Math.PI)
-    sofa(wall.at(0.058, 0.55), 2.434, 'fabric #575d4f')
     print(wall.at(0.065, 0.015, 0, 1.893), 2.183, 1.094, 4)
-    planter(wall.at(1.875, 0.478), 1.647)
-    const end = wall.at(-1.689, 0.659)
-    table(end, 0.632, 0.632, 0.498, maple, true)
-    book(end.at(0, 0, -0.116, 0.503), 0.171)
-    g.target(-6.224, -6.126, 4.064, 0.114)
+    g.target(-6.224, -5.465, 4.282, 0.114)
   }
+}
+
+function porch(f, w, d, H) {
+  const g = world(f)
+  const deck = 'stone #d2c6b2',
+    rails = 'metal #494643',
+    view = 'view #fff'
+  const pt = ([x, z, y]) => [x, y - highWalk, z]
+  highApproach({
+    slab(a, b, u, v, y) {
+      g.box((a + b) / 2, y - highWalk - 0.094, (u + v) / 2, b - a, 0.188, v - u, deck)
+      if (y > turnHeight && a < crossEnd)
+        g.box(a + 0.023, y - highWalk - 0.01, (u + v) / 2, 0.048, 0.022, v - u, 'stone #e0d5bf')
+    },
+    rail(a, b, width) {
+      if (width > 0.05) g.rod(pt(a), pt(b), width, rails)
+      else g.beam(pt(a), pt(b), width, rails)
+    },
+  })
+  const mid = (turnEntry + crossEnd) / 2
+  const drop = highWalk - turnHeight
+  f.model.rises.push({
+    x: mid,
+    z: turnCenter,
+    w: crossEnd - turnEntry,
+    d: cicDoorLine - turnEdge,
+    a: 0,
+    recess: true,
+    sample: (x) => crossHeight(mid + x) - highWalk,
+  })
+  // The exterior pass supplies the view through the free edge of the
+  // landing as well as the uncovered strip in the soffit overhead.
+  g.box(turnEntry, H / 2 - drop, turnCenter, 0.012, H, cicDoorLine - turnEdge, view)
+  g.box(f.x, H, f.z, f.room.w, 0.016, f.room.d, view)
+  g.box(mid, -drop / 2, cicDoorLine, crossEnd - turnEntry, drop, 0.115, 'metal #75766f')
+  for (const x of [-9.801, -7.056]) g.light(x, H - 0.351, -10.58, 2.713, 0.753)
+  g.target(-6.264, -10.586, -1.492, 0.157)
 }
 function lift(f, w, d, H) {
   const g = world(f),
@@ -122,19 +176,25 @@ function destination(g, w, H) {
 }
 function arrival(f, w, d, H) {
   const g = world(f)
-  const wall = g.at(15.003, -3.882, Math.PI)
-  destination(wall, 4.152, H)
+  const wall = g.at(14.936, -3.882, Math.PI)
+  destination(wall, 4.034, H)
   bench(wall.at(0, 0.719), 2.636)
   planter(wall.at(-1.718, 0.676), 1.859)
-  const end = g.at(10.837, -8.78, half)
-  end.box(0, H / 2, 0.025, 3.986, H, 0.074, 'plaster #707967')
-  print(end.at(0, 0.097, 0, 1.811), 2.506, 1.498, 8)
-  bench(end.at(0.023, 0.659), 2.383)
-  for (const x of [11.48, 13.595, 15.714]) {
-    for (const z of [-10.058, -8.166, -6.242, -4.605]) spot(g.at(x, z), H, 0.955)
-  }
-  diffuser(g.at(11.529, -7.199), H)
-  g.target(15.016, -8.423, -0.01, 0.081)
+  // The school photograph shows a desk below the corner windows
+  // and warm wood storage behind it.
+  const end = g.at(12.788, -7.375, half)
+  cabinet(end, 2.204, 0.721, 0.878, maple)
+  cabinet(end.at(0, -0.112, 0, 1.651), 2.204, 0.416, 0.734, maple)
+  end.box(0, 1.633, -0.071, 2.223, 0.042, 0.458, wash)
+  for (let i = 0; i < 3; i++) book(end.at(0.571, 0.104, i * 0.149, 0.883 + i * 0.031), 0.208)
+  const desk = g.at(15.494, -8.187)
+  table(desk, 2.69, 0.761, 0.741, maple)
+  computer(desk.at(-0.052, -0.031, 0, 0.748), 'Technology', true)
+  chair(desk.at(-0.05, 0.637, Math.PI - 0.12), '#454841', 'office')
+  planter(desk.at(1.017, -0.067, 0, 0.744), 0.704)
+  for (const x of [13.562, 15.844]) for (const z of [-8.112, -6.382, -4.655]) spot(g.at(x, z), H, 0.955)
+  diffuser(g.at(14.623, -6.027), H)
+  g.target(13.779, -7.13, 0.544, 0.131)
 }
 function passage(f, w, d) {
   const horizontal = w > d
@@ -205,16 +265,15 @@ function terrace(f, w, d, H) {
     const q = g.at(20.237, window.z, -half)
     const rim = 'metal #41443c'
     const len = window.w
-    q.box(0, 0.622, 0, len + 0.13, 0.087, 0.383, 'stone #ae8367')
-    q.box(0, 0.296, 0, len + 0.078, 0.592, 0.31, 'stone #976e57')
-    for (const y of [0.702, 1.492]) q.box(0, y, 0, len, 0.045, 0.079, rim)
+    q.box(0, 0.043, 0, len + 0.13, 0.087, 0.383, 'stone #ae8367')
+    for (const y of [0.113, 1.026]) q.box(0, y, 0, len, 0.045, 0.079, rim)
     sequence(-len / 2 + 0.047, len / 2 - 0.047, Math.ceil(len / 0.133), (x) => {
-      q.box(x, 1.079, 0, 0.02, 0.796, 0.029, rim)
+      q.box(x, 0.57, 0, 0.022, 0.924, 0.029, rim)
     })
     q.box(0, H - 0.116, 0.913, len * 0.679, 0.088, 0.148, dark)
     q.box(0, H - 0.166, 0.913, len * 0.667, 0.019, 0.102, wash)
     q.light(0, H - 0.198, 0.913, 2.633, 0.788)
-    q.block(0, 0, len, 0.386, 1.538, 0, 0, 'rail')
+    q.block(0, 0, len, 0.386, 1.052, 0, 0, 'rail')
   }
   // Fixed fins at the side piers leave one continuous passage against
   // the event hall. The two gallery doors are clear of the platform.
@@ -225,4 +284,4 @@ function terrace(f, w, d, H) {
   }
   g.target(18.368, -6.763, 0.302, 0.121)
 }
-export const circulation = { stair: core, lift, arrival, passage, entry, music, terrace }
+export const circulation = { stair: core, lift, arrival, passage, entry, music, terrace, porch }

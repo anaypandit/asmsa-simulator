@@ -27,7 +27,7 @@ const oak = 'oak #b78c67'
 // seats off center so there is a clear path to the occupied side.
 function advising(f, w, d) {
   const s = f.room.id === 'success' ? 1 : -1
-  const q = f.at(-s * 0.397, -0.524)
+  const q = f.at(-s * 0.397, -0.332)
   table(q, 1.58, 0.797, 0.757, s > 0 ? maple : oak)
   q.box(0, 0.467, 0.318, 1.351, 0.397, 0.048, oak)
   computer(q.at(-s * 0.471, 0.129, Math.PI + s * 0.191, 0.761), 'ASMSA', true)
@@ -43,7 +43,7 @@ function advising(f, w, d) {
     planter(a.at(0.386, 0.007, 0, 0.86), 0.589)
     for (let i = 0; i < 3; i++)
       book(a.at(-0.327, 0, 0.02 * i, 0.861 + 0.034 * i), 0.232, i % 2 ? paper : teal, 0.031)
-    f.label(0.048, 1.406, -d / 2 + 0.129, 1.534, 0.226, 'Student Success', navy, paper)
+    f.label(0.048, 1.222, -d / 2 + 0.129, 1.534, 0.226, 'Student Success', navy, paper)
   } else {
     canvasStudy(wall.at(0.132, 0, 0, 1.706), 1.648, 3, true)
     stacks(f.at(-w / 2 + 0.37, -0.498, half), 2.148, 1.544, 4)
@@ -129,7 +129,7 @@ function computing(f, w, d) {
     cup(podium.at(0.49, 0.031, 0, 0.769))
     for (let j = 0; j < 3; j++) {
       for (const side of [-1, 1]) {
-        const q = f.at(side * 1.728, -1.383 + j * 1.814)
+        const q = f.at(side * 1.627, -1.799 + j * 1.91)
         table(q, 2.102, 0.682, 0.747, '#dbd7c8')
         for (const x of [-0.519, 0.519]) {
           const seat = q.at(x, 0)

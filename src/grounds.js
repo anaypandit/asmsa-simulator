@@ -1,3 +1,4 @@
+import { serviceSlab, serviceSoil } from './service-walk.js'
 import { arcStation, southStation, westPads } from './residence-court.js'
 import { pineBankWalk, pineLine, pineRoadEdge, officeCrossing } from './pine-street.js'
 import { crossover, pineLadder, avenueCurb, walkEdge, channelReturn } from './junction.js'
@@ -886,6 +887,16 @@ export const seligFork = roundCorners(
   ],
   (x, z) => x < 26.1 && z > -18,
 )
+// The west edge of the patio is the sharp reflectance transition
+// at x=-46.19. It carries the tables as well as the two approaches.
+export const cafePatio = [
+  [-46.19, -7.932],
+  [-41.495, -7.857],
+  [-38.91, -7.622],
+  [-38.91, 7.714],
+  [-41.484, 7.981],
+  [-46.19, 8.036],
+]
 export const hardscape = [
   pour(
     [
@@ -1039,24 +1050,7 @@ export const hardscape = [
   ),
   // The service-side landing returns down the back of a narrow
   // bed. Keep its toe separate from the curved walk on the lawn.
-  pour(
-    [
-      [8.35, 16.87],
-      [10.94, 16.84],
-      [10.99, 22.62],
-      [10.96, 24.71],
-      [10.78, 26.83],
-      [10.37, 29.55],
-      [8.75, 30.58],
-      [8.03, 30.69],
-      [8.37, 27.85],
-      [8.72, 24.12],
-      [8.978, 22.3],
-      [7.12, 22.26],
-      [7.02, 19.9],
-    ].map((p) => world(chapelAxis, ...p)),
-    { axis: chapelAxis, cuts: false },
-  ),
+  pour(serviceSlab, { axis: chapelAxis, cuts: false }),
   pour(
     [
       [35, -8.89],
@@ -1077,12 +1071,7 @@ export const hardscape = [
     ],
     { axis: academicAxis },
   ),
-  pour([
-    [-42.59, -7.82],
-    [-41.35, -7.81],
-    [-41.35, 7.89],
-    [-42.59, 7.89],
-  ]),
+  pour(cafePatio, { cuts: false }),
   pour(
     [
       [16.5, -10.44],
@@ -1225,22 +1214,7 @@ export const mulchBeds = [
     [42.56, -7.94],
     [32.11, -7.46],
   ],
-  // Assume the dark low strip along the side landing is bare soil.
-  // Keep the inner edge slightly inside the walk's painted outline.
-  [
-    [6.61, 18.34],
-    [8.15, 18.36],
-    [7.093, 20.113],
-    [7.126, 22.176],
-    [9.028, 22.215],
-    [8.788, 24.389],
-    [8.419, 27.915],
-    [8.037, 30.734],
-    [7.089, 31.165],
-    [5.602, 31.168],
-    [6.141, 27.96],
-    [6.549, 24.146],
-  ].map((p) => world(chapelAxis, ...p)),
+  serviceSoil,
   // Return the service screen planting at the end of the brick wall.
   // The glazed lobby beside it opens onto the wider paved apron.
   [

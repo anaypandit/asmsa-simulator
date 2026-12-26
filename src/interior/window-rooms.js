@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { datum } from '../elevation.js'
+import { hiddenSection, studentSection } from './visibility.js'
 import { buildingById } from './catalog.js'
 import { populate } from './level.js'
 import { triangleIndices } from './triangulate.js'
@@ -18,13 +19,21 @@ const glazingGroups = [
   ['academic-building'],
   ['selig-hall'],
   ['greenhouse'],
+  ['auditorium'],
 ]
 
 const vertex = `
-attribute vec3 roomDetail;
+attribute vec4 roomDetail;
+uniform float hiddenPart;
 varying vec3 point,face,albedo;
 varying float bulb;
 void main(){
+  // Omit the occupied section. Its interior is drawn in full in a
+  // separate pass. The other wings remain visible across the court.
+  if(hiddenPart>0. && roomDetail.w==hiddenPart){
+    gl_Position=vec4(0.,0.,-2.,1.);
+    return;
+  }
   vec4 p=vec4(position,1.);
   face=normal;
   #ifdef USE_INSTANCING
@@ -84,6 +93,19 @@ const inside = `
   // angle shallows, the reflection of the sky covers the room.
   float specular=clamp(.32+.14*sky+.55*fresnel-.218*atNight,.07,.956);
   vec3 furnished=mix(through+.087*daylight,outside,specular)+.0047;
+  // Recessed glass sees the underside of the shade as well as the
+  // sky. The fixed awning also screens the lower levels of the west
+  // lounges. Keep the real room geometry visible at these openings.
+  if (loungeBay || endBay) {
+    float h = exteriorPoint.y-7.17;
+    float sheltered=loungeBay ? smoothstep(1.27,3.34,h) : .21;
+    float clear=1.-atNight;
+    float seen=clamp(.158+.369*fresnel-.067*sheltered-.063*atNight,.067,.891);
+    vec3 metalTint=mix(vec3(.938,1.,.904),vec3(.621,.851,.716),sheltered);
+    vec3 transmitted=through*(1.+clear*(loungeBay?1.032:.65));
+    transmitted*=mix(vec3(1.,.952,.767),vec3(.924,1.,.91),clear*.91);
+    furnished=mix(transmitted+.053*daylight,outside*metalTint,seen)+.0034;
+  }
   baseGlass=mix(baseGlass,furnished,aligned*distanceFade*(1.-.83*closedShade));
 `
 
@@ -100,10 +122,24 @@ function floorMeshes(token) {
   const root = new T.Group()
   root.position.set(building.axis.x, floor.base - datum, building.axis.z)
   root.rotation.y = building.axis.a
-  const uniforms = { zone: { value: zone }, ...lightVolume(model, true, true) }
+  const isStudent = building.id === 'student-center'
+  // An upper landing can share its geometry with the level below,
+  // as in the auditorium. Empty batches have no instance color data.
+  if (!model.pieces.length && !model.polygons.length) return root
+  const uniforms = {
+    zone: { value: zone },
+    hiddenPart: token.hiddenPart,
+    ...lightVolume(model, true, true),
+  }
   const material = new T.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment })
   const parts = model.pieces.filter((p) => {
-    if (p.mat.startsWith('glass ') || p.mat.startsWith('view ') || p.mat.startsWith('mesh ')) return false
+    if (
+      p.kind === 'reflector' ||
+      p.mat.startsWith('glass ') ||
+      p.mat.startsWith('view ') ||
+      p.mat.startsWith('mesh ')
+    )
+      return false
     const area = p.w * p.h + p.h * p.d + p.w * p.d
     return area > 0.041 || p.mat.startsWith('glow ')
   })
@@ -111,7 +147,7 @@ function floorMeshes(token) {
   const boxes = new T.InstancedMesh(geo, material, parts.length)
   const frame = new T.Object3D(),
     tint = new T.Color()
-  const detail = new T.InstancedBufferAttribute(new Float32Array(parts.length * 3), 3)
+  const detail = new T.InstancedBufferAttribute(new Float32Array(parts.length * 4), 4)
   geo.setAttribute('roomDetail', detail)
   parts.forEach((p, i) => {
     frame.position.set(p.x, p.y, p.z)
@@ -122,20 +158,30 @@ function floorMeshes(token) {
     const bulb = partColor(tint, p.mat)
     boxes.setColorAt(i, tint)
     const a = p.envelope
-    detail.setXYZ(i, a == null ? 0 : Math.sin(a), a == null ? 0 : Math.cos(a), bulb)
+    detail.setXYZW(
+      i,
+      a == null ? 0 : Math.sin(a),
+      a == null ? 0 : Math.cos(a),
+      bulb,
+      isStudent ? studentSection(p.x, p.z) : 0,
+    )
   })
-  root.add(boxes)
+  if (parts.length) root.add(boxes)
   const points = [],
     colors = [],
     attributes = []
   for (const p of model.polygons) {
     if (p.mat.startsWith('glass ') || p.mat.startsWith('view ')) continue
     const bulb = partColor(tint, p.mat)
+    // Classify each polygon as a unit so the vertex shader never
+    // clips only one corner of a sloped wall or a slab.
+    const mean = (j) => p.vertices.reduce((s, v) => s + v[j], 0) / p.vertices.length
+    const section = isStudent ? studentSection(mean(0), mean(2)) : 0
     for (const tri of triangleIndices(p.vertices)) {
       for (const i of tri) {
         points.push(...p.vertices[i])
         colors.push(tint.r, tint.g, tint.b)
-        attributes.push(0, 0, bulb)
+        attributes.push(0, 0, bulb, section)
       }
     }
   }
@@ -143,7 +189,7 @@ function floorMeshes(token) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-    g.setAttribute('roomDetail', new T.Float32BufferAttribute(attributes, 3))
+    g.setAttribute('roomDetail', new T.Float32BufferAttribute(attributes, 4))
     g.computeVertexNormals()
     const surface = new T.ShaderMaterial({
       uniforms,
@@ -192,7 +238,9 @@ function groupTokens(glass, scene, target, paneSize) {
         new T.Vector3(floor.x1, y + height, floor.z1),
       )
       bounds.applyMatrix4(placement)
-      floors.push({ floor, building, bounds, zone })
+      const wings =
+        building.id === 'student-center' && floor.rooms.some((r) => studentSection(r.x, r.z) !== 1)
+      floors.push({ floor, building, bounds, zone, wings, hiddenPart: { value: 0 } })
     }
   }
   return floors
@@ -211,12 +259,16 @@ export function windowRooms(renderer, scene, glass, compact) {
   return (camera, hidden) => {
     camera.updateMatrixWorld()
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    const output = renderer.getRenderTarget()
     renderer.getDrawingBufferSize(size)
     const w = Math.max(1, size.x),
       h = Math.max(1, size.y)
     const scale = Math.min(compact ? 0.64 : 0.78, Math.sqrt((compact ? 313000 : 844000) / (w * h)))
     const W = Math.max(1, Math.round(w * scale)),
       H = Math.max(1, Math.round(h * scale))
+    // An indoor mirror can be smaller than the main framebuffer. Keep
+    // the backing texture allocation stable as these cameras alternate.
+    paneSize.set(1 / (output?.width ?? w), 1 / (output?.height ?? h))
     if (
       !loading &&
       matrix.equals(last) &&
@@ -227,14 +279,16 @@ export function windowRooms(renderer, scene, glass, compact) {
       return
     last.copy(matrix)
     lastHidden = hidden
-    paneSize.set(1 / w, 1 / h)
     target.setSize(W, H)
     frustum.setFromProjectionMatrix(matrix)
     const missing = []
     let any = false
     for (const t of all) {
       const d = t.bounds.distanceToPoint(camera.position)
-      const visible = t.building.id !== hidden && d < 112 && frustum.intersectsBox(t.bounds)
+      const student = t.building.id === 'student-center'
+      t.hiddenPart.value = student ? hiddenSection(hidden) : 0
+      const inView = student ? t.hiddenPart.value !== 1 || t.wings : t.building.id !== hidden
+      const visible = inView && d < 112 && frustum.intersectsBox(t.bounds)
       if (t.root) t.root.visible = visible
       else if (visible) {
         t.d = d
@@ -253,8 +307,7 @@ export function windowRooms(renderer, scene, glass, compact) {
       t.root = floorMeshes(t)
       world.add(t.root)
     }
-    const output = renderer.getRenderTarget(),
-      dirty = renderer.shadowMap.needsUpdate
+    const dirty = renderer.shadowMap.needsUpdate
     const alpha = renderer.getClearAlpha()
     try {
       renderer.setClearAlpha(0)

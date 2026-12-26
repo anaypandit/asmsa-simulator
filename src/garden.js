@@ -7,6 +7,8 @@ import { northSlope } from './parking.js'
 import { bluffs, bankZ, sectionAt } from './bluff.js'
 import { northWalk } from './north-walk.js'
 import { cicSign } from './landings.js'
+import { officeBed } from './cic-lobby.js'
+import { diagonalShrubs } from './cic-diagonal.js'
 import { plazaPlanters, stairPoint, curveOut, curveIn, plazaPoint, bayCuts } from './cic-plaza.js'
 import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
@@ -291,5 +293,28 @@ export function garden(art, low) {
     }
   }
   academicLawn(art, bush, rnd, fan)
+  // The dusk photo resolves a line of shrubs beneath the office lights.
+  // Individual crowns and spacing in the shade of the canopy are estimates.
+  for (const [u, h] of [
+    [-4.518, 0.801],
+    [-3.036, 0.542],
+    [-1.572, 0.655],
+    [-0.625, 0.388],
+    [1.839, 0.516],
+    [3.914, 0.488],
+    [5.152, 0.495],
+    [6.258, 0.634],
+    [8.849, 0.356],
+    [10.191, 0.587],
+    [11.883, 0.862],
+  ])
+    bush(
+      ...world(cicAxis, u, officeBed.front + 0.703),
+      h,
+      0.472 + h * 0.351,
+      false,
+      officeBed.top - 206.068,
+    )
+  diagonalShrubs(bush)
   fixtures(art)
 }

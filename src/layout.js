@@ -1,4 +1,5 @@
 import { datum } from './elevation.js'
+import { cicDoorLine, crossEnd, deckFront, highWalk, rearStart, rearOuter } from './cic-lobby.js'
 
 // +x heads downhill, +z toward Pine Street. A positive yaw turns +z toward
 // +x. The model uses metres. All elevations in this table are NAVD88 heights.
@@ -53,17 +54,22 @@ export function volume(axis, kind, u1, u2, v1, v2, base, top) {
 }
 // The glazed lounge widens toward the upper lawn. Side strips and the
 // central volume share this outer line with the glass walls below the eaves.
-// Hursley’s dining-room view shows three four-light bays across
-// the courtyard, with double doors in both outer bays. Fit the pattern
-// between the surveyed corners. The clear openings are estimates.
+// Hursley’s two oblique courtyard views distinguish the glass,
+// columns and the airfoils. The strong returns around x=-41.5
+// correspond to the screen. The ground-level doors are farther in.
+const center = 0.052,
+  pitch = 1.251
 export const diningFront = {
-  x: -41.44,
-  center: 0.045,
-  width: 15.87,
-  doors: [-5.245, 5.335],
-  clear: 2.49,
-  doorHead: 2.206,
-  posts: [-7.788, -2.6, 2.69, 7.878],
+  x: -39.04,
+  center,
+  width: 12 * pitch,
+  doors: [center - 4 * pitch, center + 4 * pitch],
+  clear: 1.985,
+  doorHead: 2.172,
+  columnX: -40.776,
+  posts: [-3, -1, 1, 3].map((i) => center + i * 2.543),
+  shadeX: -41.5,
+  blades: Array.from({ length: 16 }, (_, i) => 216.105 + i * 0.319),
 }
 export const diningLights = Array.from({ length: 12 }, (_, i) => ({
   z: diningFront.center + ((i - 5.5) * diningFront.width) / 12,
@@ -71,13 +77,25 @@ export const diningLights = Array.from({ length: 12 }, (_, i) => ({
 }))
 
 export const loungeSides = [-1, 1].map((sign) => {
-  const a = [-41.44, sign < 0 ? -7.89 : 7.98],
-    b = [-23.62, sign < 0 ? -5.68 : 5.84]
+  const a = [diningFront.x, diningFront.center + (sign * diningFront.width) / 2],
+    b = [-23.65, sign * 5.64]
   return { ...segmentBox(a, b, 0.08, 8.63, 7.23), sign }
 })
 function sideFill(side) {
   const { sign, w } = side
-  return volume(side, 'lounge', -w / 2, w / 2, sign > 0 ? -2.48 : 0, sign > 0 ? 0 : 2.48, 213.23, 221.86)
+  // Trim the sloped volumes at the plane of the door. A straight return
+  // below covers the corners without extending into the paved approach.
+  const trim = 2.48 * Math.abs(Math.tan(side.a))
+  return volume(
+    side,
+    'lounge',
+    -w / 2 + trim,
+    w / 2,
+    sign > 0 ? -2.48 : 0,
+    sign > 0 ? 0 : 2.48,
+    213.23,
+    221.86,
+  )
 }
 
 export const blocks = {
@@ -88,7 +106,17 @@ export const blocks = {
   northFront: volume(origin, 'wing', -51.84, -23.61, -25.42, -12.09, 213.22, 224.85),
   south: volume(origin, 'wing', -79.94, -51.83, 13.67, 26.98, 213.22, 224.85),
   southFront: volume(origin, 'wing', -51.84, -23.61, 12.24, 25.57, 213.22, 224.85),
-  lounge: volume(origin, 'lounge', -41.44, -23.62, -5.68, 5.84, 213.23, 221.86),
+  lounge: volume(origin, 'lounge', diningFront.x, -23.62, -5.68, 5.84, 213.23, 221.86),
+  loungeReturn: volume(
+    origin,
+    'lounge',
+    diningFront.x,
+    diningFront.x + 0.34,
+    center - diningFront.width / 2 + 0.01,
+    center + diningFront.width / 2 - 0.01,
+    213.2,
+    221.774,
+  ),
   loungeNorth: sideFill(loungeSides[0]),
   loungeSouth: sideFill(loungeSides[1]),
 
@@ -110,12 +138,12 @@ export const blocks = {
   // Two staggered volumes share an enclosed mechanical level on their roofs.
   academicWest: volume(academicAxis, 'academic', -22.59, 1.46, -7.25, 12.55, 195.31, 216.72),
   academicEast: volume(academicAxis, 'academic', 0.84, 24.88, -12.22, 7.67, 195.31, 216.72),
-  cicCity: volume(cicAxis, 'cic', -5.35, 17.17, -10.86, 17.69, 193.84, 205.92),
-  cicWest: volume(cicAxis, 'cic', -15.91, -5.32, -11.77, 17.58, 195.26, 204.6),
+  cicCity: volume(cicAxis, 'cic', -5.35, 17.17, cicDoorLine, 17.69, 193.84, 205.92),
+  cicWest: volume(cicAxis, 'cic', -15.91, -5.32, cicDoorLine, 17.58, 195.26, 204.6),
   cicLow: volume(cicAxis, 'cic', -19.36, -15.87, 6.83, 17.58, 196.37, 199.54),
   cicStreet: volume(cicAxis, 'cic', 17.1, 20.47, -9.79, 17.34, 192.71, 203.01),
-  cicStair: volume(cicAxis, 'cic', 17.1, 19.39, 17.33, 20.14, 192.71, 203.01),
-  cicBack: volume(cicAxis, 'cic', 9.25, 17.25, 17.65, 20.15, 192.71, 203.08),
+  cicStair: volume(cicAxis, 'cic', 9.25, rearStart, 17.65, 20.15, 192.71, 203.08),
+  cicBack: volume(cicAxis, 'cic', rearStart, 19.39, rearOuter, 20.15, 192.71, 203.08),
 
   seligLink: volume(chapelAxis, 'link', -11.63, -5.18, -8.12, -4.68, 206.14, 212.54),
   pine: volume(pineAxis, 'old', -15.12, 21.97, -9.52, 6.514, 199.23, 219.77),
@@ -197,12 +225,17 @@ export const projections = [
   bridge,
   cover(6, pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
   cover(4, academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
-  cover(5, cicAxis, 'overhang', 19.37, 20.54, 17.31, 20.13, 197.98, 203.1),
-  cover(5, cicAxis, 'overhang', -5.52, 17.17, -15.28, -10.8, 198.35, 206.15),
+  cover(5, cicAxis, 'overhang', rearStart, 20.54, 17.31, 20.13, 197.98, 203.1),
+  cover(5, cicAxis, 'overhang', -5.52, 17.17, -15.28, cicDoorLine, 198.21, 206.15),
+  cover(5, cicAxis, 'overhang', -15.91, -5.32, -12.36, cicDoorLine, 203.81, 204.53),
+  cover(5, cicAxis, 'deck', crossEnd, -5.35, deckFront, cicDoorLine, 198.41, highWalk),
   cover(0, origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
   cover(1, cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
   cover(10, legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),
   cover(10, legacyAxis, 'portico', 8.65, 12.48, -4.45, 2.96, 198.676, 199.02),
+  cover(9, origin, 'café shade', -41.69, diningFront.x, -7.92, 8.06, 216.042, 222.029),
+  cover(9, origin, 'café brow', -42.77, -41.69, -8.08, 8.254, 221.711, 222.032),
+  cover(9, origin, 'café drip edge', -39.918, diningFront.x, -7.65, 7.751, 215.348, 215.395),
 ]
 export function segmentBox([x, z], [a, b], width, height, y = undefined) {
   return {

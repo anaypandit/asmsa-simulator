@@ -115,27 +115,38 @@ function frameOpening(g, extraFloor, extraCeiling, w, reach) {
 }
 
 const steelDark = 'metal #434441'
-function riverRocks(g, w, travel, hand) {
-  const bed = g.at(hand * w * 0.25, -travel * 0.5)
-  const rand = seed('river')
-  bed.box(0, 0.074, 0, w * 0.485, 0.148, travel + 0.083, 'stone #d1cbbd')
-  bed.box(0, 0.153, 0, w * 0.421, 0.031, travel - 0.128, '#434444')
-  for (let j = 0; j < 17; j++)
-    for (let i = 0; i < 7; i++) {
-      const x = (i - 3 + (rand() - 0.5) * 0.64) * w * 0.054,
-        z = ((j - 8 + (rand() - 0.5) * 0.72) * (travel - 0.276)) / 17
-      const t = 0.133 + rand() * 0.121
-      bed.ball(
+// A staggered layer of flattened river stones, packed into a shallow
+// tray. The same construction continues under the lobby's open flight.
+export function riverBed(f, width, depth, y, name) {
+  const rnd = seed(name)
+  const shades = ['#696f72', '#989792', '#656a6a', '#7a8086', '#505455', '#a7a495', '#84847c', '#586067']
+  const rows = Math.ceil(depth / 0.071),
+    cols = Math.ceil(width / 0.076)
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++) {
+      const size = 0.059 + rnd() * 0.044
+      const x =
+        ((col + 0.5 + ((row % 2) - 0.5) * 0.39 + (rnd() - 0.5) * 0.46) / cols - 0.5) * (width - 0.057)
+      const z = ((row + 0.5 + (rnd() - 0.5) * 0.47) / rows - 0.5) * (depth - 0.046)
+      f.pebble(
         x,
-        0.182 + rand() * 0.019,
+        y + rnd() * 0.017,
         z,
-        t,
-        0.098 + rand() * 0.043,
-        t * 0.737,
-        ['#5c5d59', '#76756e', '#515656', '#a09e99'][Math.floor(rand() * 4)],
-        rand() * Math.PI,
+        size,
+        0.034 + rnd() * 0.043,
+        size * (0.637 + rnd() * 0.36),
+        shades[Math.floor(rnd() * shades.length)],
+        rnd() * Math.PI,
+        (rnd() - 0.5) * 0.73,
+        (rnd() - 0.5) * 0.76,
       )
     }
+}
+function riverRocks(g, w, travel, hand) {
+  const bed = g.at(hand * w * 0.25, -travel * 0.5)
+  bed.box(0, 0.074, 0, w * 0.485, 0.148, travel + 0.083, 'stone #d1cbbd')
+  bed.box(0, 0.153, 0, w * 0.421, 0.031, travel - 0.128, '#464c50')
+  riverBed(bed, w * 0.421, travel - 0.128, 0.179, 'river')
 }
 
 function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false) {
@@ -187,6 +198,8 @@ function run(
   landing,
   closed,
   hand,
+  wallRail,
+  deepStringer,
 ) {
   const rise = h / (steps + backSteps),
     span = w * 0.5 - 0.092
@@ -213,16 +226,61 @@ function run(
           g.box(x, level + 0.001, z - side * (step * 0.5 - off), span, 0.002, 0.004, '#635048')
       } else g.box(x, level - 0.007, z - side * (step * 0.5 - 0.009), span, 0.016, 0.034, 'metal #c1bdaf')
     }
+    if (deepStringer) {
+      // Thin closed soffit below the steps, flush with the lower
+      // flanges. The light face is visible past the stone bed.
+      g.beam(
+        [x, start - 0.165, from],
+        [x, start + rise * n - 0.165, to],
+        span - 0.014,
+        'plaster #a6a39a',
+        0.038,
+      )
+    }
     for (const s of [-1, 1]) {
       const v = x + s * (span * 0.5 - 0.012)
-      g.beam([v, start - 0.031, from], [v, start + rise * n - 0.031, to], 0.119, metal, 0.141)
-      rail(g, v, from, to, start + 0.082, start + rise * n + 0.082, metal, panel)
+      if (deepStringer) {
+        // A closed steel channel conceals the tread ends. The two
+        // flanges project slightly beyond the web on either side.
+        const flange = (h, width, depth, mat) =>
+          g.beam([v, start + h, from], [v, start + rise * n + h, to], width, mat, depth)
+        flange(-0.007, 0.095, 0.286, 'metal #4b4d50')
+        flange(0.156, 0.121, 0.026, 'metal #696a68')
+        flange(-0.169, 0.121, 0.028, 'metal #373c3c')
+      } else g.beam([v, start - 0.031, from], [v, start + rise * n - 0.031, to], 0.119, metal, 0.141)
+      if (!lower && wallRail && s === hand) {
+        // A handrail fixed to the glazed side of the upper flight.
+        // Leave the opposite guard and the turn's guard intact.
+        const point = (t) => [v, start + 0.951 + rise * n * t, from + (to - from) * t]
+        g.rod(point(0), point(1), 0.047, steel)
+        for (let i = 0; i <= 4; i++) {
+          const [, y, z] = point(i / 4)
+          g.rod([v, y, z], [v, y - 0.087, z], 0.027, steel)
+          g.rod([v, y - 0.087, z], [v + hand * wallRail, y - 0.087, z], 0.027, steel)
+        }
+      } else rail(g, v, from, to, start + 0.082, start + rise * n + 0.082, metal, panel)
     }
   }
   const reach = land + travel
   const bridge = g.at(0, -travel - land * 0.5)
   bridge.box(0, turn - 0.101, 0, w, 0.152, land, metal)
   bridge.box(0, turn - 0.02, 0, w, 0.04, land, landing)
+  if (deepStringer) {
+    const side = 'metal #464744'
+    for (const s of [-1, 1]) {
+      const x = s * (w * 0.5 - 0.049)
+      bridge.box(x, turn - 0.057, 0, 0.084, 0.313, land + 0.043, side)
+      bridge.box(x, turn - 0.228, 0, 0.136, 0.029, land + 0.046, metal)
+      bridge.box(x, turn + 0.113, 0, 0.116, 0.027, land + 0.064, side)
+      for (const z of [-land * 0.5 + 0.041, 0, land * 0.5 - 0.036]) {
+        bridge.box(x, turn + 0.508, z, 0.081, 1.072, 0.097, side)
+        for (const h of [0.195, 0.268, 0.918, 0.991])
+          bridge.cylinder(x + 0.048 * s, turn + h, z, 0.021, 0.033, 0.021, steel, 0, 0, Math.PI / 2)
+      }
+    }
+    bridge.box(0, turn - 0.056, -land * 0.5 + 0.033, w, 0.318, 0.123, side)
+    bridge.box(0, turn + 0.114, -land * 0.5 + 0.033, w, 0.026, 0.145, steel)
+  }
   for (const sign of [-1, 1]) {
     const x = sign * (w * 0.5 - 0.058)
     rail(g, x, -travel, -reach + 0.047, turn + 0.082, turn + 0.082, metal, panel, true)
@@ -256,13 +314,32 @@ export function returnStair(
     landing = tread,
     closed = false,
     mirrored = false,
+    wallRail = 0,
+    deepStringer = false,
   },
 ) {
   const hand = mirrored ? -1 : 1
   const { up, down } = g.room,
     reach = travel + land
   frameOpening(g, extraFloor, extraCeiling, w, reach)
-  if (up) run(g, up, w, travel, land, steps, backSteps, metal, tread, panel, landing, closed, hand)
+  if (up)
+    run(
+      g,
+      up,
+      w,
+      travel,
+      land,
+      steps,
+      backSteps,
+      metal,
+      tread,
+      panel,
+      landing,
+      closed,
+      hand,
+      wallRail,
+      deepStringer,
+    )
   if (!down && rocks) riverRocks(g, w, travel, hand)
   // The rail on a split landing separates opposite directions. The
   // side and back rails continue past the turn at both elevations.
@@ -286,6 +363,12 @@ export function returnStair(
         panel,
       )
       g.box(-hand * w * 0.25, -0.053, -travel * 0.5, w * 0.5, 0.106, travel, tread)
+      if (deepStringer) {
+        g.box(-hand * w * 0.25, -0.167, -travel + 0.037, w * 0.5, 0.277, 0.116, metal)
+        g.box(-hand * w * 0.25, -0.249, -travel / 2, w * 0.5 - 0.09, 0.066, travel, 'plaster #e2ded0')
+        for (const v of [-hand * 0.057, -hand * (w * 0.5 - 0.042)])
+          g.box(v, -0.171, -travel / 2, 0.085, 0.256, travel, metal)
+      }
       rail(g, -hand * (w * 0.5 - 0.052), 0, -travel, 0, 0, metal, panel)
     } else if (!rocks) {
       rail(

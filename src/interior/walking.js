@@ -55,7 +55,14 @@ export function navigation(model) {
   function ceiling(x, z) {
     const r = roomAt(floor, x, z)
     if (!r) return 0
-    return r.height + (r.up && upright(x, z) > 0.01 ? r.up.rise : 0)
+    let high = r.height + (r.up && upright(x, z) > 0.01 ? r.up.rise : 0)
+    // Dropped heads can cross a doorway where the ceiling height
+    // changes. The head and trailing camera need the lower clearance.
+    const nearby = buckets.get(hash(x, z))
+    if (nearby)
+      for (const b of nearby)
+        if (b.kind === 'soffit' && overlaps(b, x, z, 0.12)) high = Math.min(high, b.bottom)
+    return high
   }
   function safe(x, z, r = radius, y = null) {
     const candidates = buckets.get(hash(x, z))

@@ -52,9 +52,9 @@ test('The entrance aprons and their thresholds agree across the opening', () => 
     ['South stair', frame, -80.97, 22.24, 213.239],
     ['Café north', frame, -41.98, -5.245, 213.15],
     ['Café south', frame, -41.98, 5.335, 213.15],
-    ['CIC main', cicAxis, 14.77, -11.32, 193.895],
-    ['CIC rear', cicAxis, 12.11, 20.61, 194.12],
-    ['CIC west', cicAxis, -7.76, -12.22, 195.28],
+    ['CIC plaza doors', cicAxis, -7.943, -9.335, 195.276],
+    ['CIC rear landing', cicAxis, 11.94, 18.21, 195.276],
+    ['CIC outer walk', cicAxis, -7.76, -12.22, 195.28],
   ]) {
     for (const across of [-0.88, 0, 0.88]) {
       const [x, z] = axis === frame ? [u, v + across] : world(axis, u + across, v)

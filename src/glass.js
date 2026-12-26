@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { diningFront } from './layout.js'
 import { reflectedScene } from './reflections.js'
 
 export function glazing(env, closed = false) {
@@ -173,7 +174,7 @@ export function glazing(env, closed = false) {
       // high wall at the foot of the lawn glows through horizontal slats.
       // Generic light wells suggest depth without a view into any room.
       bool endBay=exteriorPoint.x < -79.6 && abs(exteriorPoint.z)<23.3;
-      bool loungeBay=exteriorPoint.x > -42.1 && exteriorPoint.x < -40.81 && abs(exteriorPoint.z)<8.1;
+      bool loungeBay=abs(exteriorPoint.x - (${diningFront.x}))<.57 && abs(exteriorPoint.z)<8.1;
       if((endBay || loungeBay) && paneNormal.x<-.8){
         float h=exteriorPoint.y-7.16;
         float level=loungeBay?0.:step(4.145,h)+step(7.14,h);

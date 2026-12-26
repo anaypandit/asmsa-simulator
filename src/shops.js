@@ -47,7 +47,7 @@ export function upperShops(art) {
     ribs = '#bcbabb',
     trim = '#75655d',
     siding = '#d3ccc0'
-  for (const b of shops) {
+  for (const [index, b] of shops.entries()) {
     const { left, right, ridge, front, back, floor, doors } = b
     const top = (z) => shopTop(b, z)
     const shoulder = top(front) - 0.145
@@ -127,5 +127,7 @@ export function upperShops(art) {
       for (const v of [front, back])
         part(x, v, (floor + shoulder) * 0.5, 0.12, 0.144, shoulder - floor, trim)
     }
+    // Only the shed containing the camera should disappear.
+    art.flush(null, index ? 'shop-east' : 'shop-west')
   }
 }

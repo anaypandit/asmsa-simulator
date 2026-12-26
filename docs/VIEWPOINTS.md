@@ -18,12 +18,16 @@ Press **P** from the title or while exploring. Each view places the simulator’
 | [The CIC plaza](https://anaypandit.github.io/asmsa-simulator/#view/plaza) | [McElroy Metal](https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487), Nov 5, 2020 | The different roof pitches, curving walk around the plaza, a straight stair between tapered planters and the parking islands. |
 | [Upper campus](https://anaypandit.github.io/asmsa-simulator/#view/panorama) | [ASMSA panorama](https://www.asmsa.org/wp-content/uploads/2024/12/Upper-ASMSA-Campus-Panorama-scaled.jpg), November 21, 2024 | The clock, the crease of the folded Student Center roof, the two auditorium gables, the cross and the round window. |
 | [Residence court](https://anaypandit.github.io/asmsa-simulator/#view/court) | [Timothy Hursley, via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0295_EDIT.jpg), uploaded February 2019 | The projecting brick pier, the three floors of glass and the shaded lounge at dusk. The lawn and movable furniture have changed. |
+| [Café patio](https://anaypandit.github.io/asmsa-simulator/#view/patio) | [Timothy Hursley via Polk Stanley Wilcox](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0170_edited-copy.jpg), architect’s gallery | Round columns stand between the glass doors and the horizontal screen. The glass wall returns along a planting bed. |
+| [Under the sunshades](https://anaypandit.github.io/asmsa-simulator/#view/shades) | [Timothy Hursley via Polk Stanley Wilcox](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0241_edited.jpg), architect’s gallery | The view along the blades shows the tapering supports and the strip of open grating beyond the timber soffit. |
 | [Street entrance](https://anaypandit.github.io/asmsa-simulator/#view/arrival) | [Harris Architecture](https://i0.wp.com/khr.ayr.mybluehost.me/website_cb59781a/wp-content/uploads/2024/08/IMG_1488-2-scaled.jpeg?resize=1024%2C768&ssl=1), 2024 project | Follow the changing level of the driveway past the three stepped walls and window shades. The photograph includes temporary rails and earlier street markings. |
 | [Over the rooftops](https://anaypandit.github.io/asmsa-simulator/#view/overlook) | [Mike Kemp Photography, via ASMSA](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-E.jpg), Oct 8, 2024 | Compare the clock, the round auditorium window and the wooded ridge across Pine Street. |
 
 Dates come from the image files’ camera metadata where available. The Whittington Avenue and residence court images lack a capture date in the available copies. Their dates give the month of ASMSA’s upload. The plaza date comes from the [Building Enclosure version](https://www.buildingenclosureonline.com/ext/resources/ARWWCA/Project-Profiles-2021/CI_Complex1.jpg?height=635&t=1640200399&width=1200) of the [supplier’s aerial photograph](https://blog.mcelroymetal.com/metal-roofing-contractors/arkansas-college-campus-building-features-four-mcelroy-metal-products). Separate captures years apart can show different landscaping, neighboring buildings, parked cars or lighting. All photograph rights remain with the respective owners. The game includes links and original renderings.
 
 ### Lighting at the time of the photograph
+
+In the two patio views, the first visible roof edge belongs to open grating. Independent lines through the posts, blades, glass and inner edge of the roof constrain their depths. The daylight in these views and the two adjoining dining room views suggests afternoon sun. The hour is an artistic estimate.
 
 The four references below include camera timestamps with a UTC−06 offset consistent with Central Standard Time. The initial view uses the timestamp for the clock tower and an estimate of the sun’s direction at the campus. The displayed time drops seconds. The camera clock could have been set incorrectly, and the exposure, artificial lights, sky and cloud cover are artistic approximations.
 
@@ -61,18 +65,18 @@ Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Ph
 
 Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
 
-The exterior alignment statistics below apply only to the ten outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. The two ASMSA Selig photographs use their camera dates.
+The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. The two ASMSA Selig photographs use their camera dates.
 
 ## Using the views
 
 - **Browse** with the arrows, thumbnails or a horizontal swipe. Click a detail, pinch, scroll or press + or − to zoom. Drag or use W A S D to pan while enlarged. Use 0 or Home to see the whole frame again.
 - **Change the light** to inspect details in a shadow. This affects only the photo view. Use the link icon to share the camera position. It opens with the full frame and its initial light.
-- **Walk here** starts in the room or at one of five walkable outdoor camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
+- **Walk here** starts in the room or at one of seven walkable outdoor camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
 - **Back**, Escape or P leaves the gallery. In the 2D fallback you can locate the viewpoint on the map and open the same source.
 
 ## How close is the outdoor framing?
 
-The [control table](view-control.csv) pairs 283 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the ten fitted cameras is **0.398% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.495%**. The 90th percentile is **1.130%** and the largest miss is **1.950%**.
+The [control table](view-control.csv) pairs 350 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.383% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.454%**. The 90th percentile is **1.100%** and the largest miss is **1.950%**.
 
 For the CIC plaza, points 20–27 mark the four top corners of each tapered planter. These correspond to two bands of returns at about 193.96 m NAVD88. The continuous low wall along the other bays is clearer in the school's Whittington photograph.
 
@@ -88,6 +92,8 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | The CIC plaza | 910 | 27 | 3.01 | 5.36 | 11.54 | 4.10 |
 | Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
 | Residence court | 881 | 32 | 3.22 | 5.53 | 15.44 | 3.88 |
+| Café patio | 1500 | 38 | 2.61 | 6.49 | 25.09 | 2.88 |
+| Under the sunshades | 867.5 | 29 | 3.40 | 9.29 | 13.90 | 3.90 |
 | Street entrance | 1024 | 30 | 4.20 | 7.83 | 9.34 | 5.09 |
 | Over the rooftops | 1500 | 31 | 3.78 | 13.52 | 23.62 | 4.76 |
 

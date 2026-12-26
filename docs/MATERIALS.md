@@ -29,6 +29,10 @@ The university and school drawings, campus photographs, promotional film and com
 
 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180), including RoundedBoxGeometry and RoomEnvironment, uses the [MIT license](THREE-LICENSE.txt). [fflate](https://github.com/101arrowz/fflate) uses the [MIT license](FFLATE-LICENSE.txt). Both notices are also included in **Settings → About → Software and licenses**. The project uses system fonts. Third-party licenses apply to their respective components.
 
+### Daylight and glass
+
+Furnishings behind the exterior glass come from the [same room descriptions](../src/interior/window-rooms.js) as the walkable interiors. Small details, people and labels are omitted from that pass. Reflections use campus views rendered from the model. The [room light grid](../src/interior/irradiance.js) separates nearby lamps from daylight so the café can light the library indirectly. The [final filter](../src/interior/halation.js) diffuses a small amount of light from the brightest surfaces. These effects approximate illumination, exposure and glass reflectivity. They are not photometric measurements.
+
 ## Rebuilding the textures
 
 The standard build uses the checked-in [outdoor](../src/pavement-data.js) and [indoor](../src/interior/finish-data.js) WebP modules. For an optional rebuild, put the Poly Haven **1K JPG** diffuse and OpenGL normal files in one folder. Keep their original names, such as `granular_concrete_diff_1k.jpg` and `granular_concrete_nor_gl_1k.jpg`. Grass Ground only needs the diffuse map. Add the Color, AmbientOcclusion and NormalGL JPEGs from ambientCG’s **Grass005 1K-JPG** archive.

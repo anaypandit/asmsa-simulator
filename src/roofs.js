@@ -108,7 +108,7 @@ for (let i = 1; i < loungeProfile.length; i++) {
       [x0, b],
     ],
     loungeHeight,
-    'charcoal',
+    i === 1 ? 'grating' : 'charcoal',
     0.24,
   )
 }
@@ -303,15 +303,14 @@ roof(
   'slate',
   0.26,
 )
-// A narrow break in the uphill eave is visible in the contractor photo.
-// At the same position the laser reaches a lower surface near 198.05 m.
+// The narrow break in the uphill eave exposes the stair landing.
+// Returns at 198.05 m belong to the turning step, below this roof.
 for (const outline of [
   rect(-16.4, -5.46, -12.36, -10.112),
   rect(-11.586, -5.46, -10.112, -9.196),
   rect(-16.4, -5.46, -9.196, 17.82),
 ])
   roof(creative, cicAxis, outline, (u, v) => 206.192 + 0.09732 * u - 0.00051 * v, 'patina', 0.18)
-roof(creative, cicAxis, rect(-15.764, -11.586, -10.112, -9.196), 198.047, 'flat', 0.157)
 // Low roof above the parking edge. This third green plane falls toward
 // the academic building, at right angles to the pitch of the larger roof.
 export const lowerCic = (u, v) => 198.5343 + 0.002466 * u + 0.090076 * v

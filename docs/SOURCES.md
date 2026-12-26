@@ -10,7 +10,7 @@ The terrain, [interactive laser comparison](https://anaypandit.github.io/asmsa-s
 
 The [City of Hot Springs GIS](https://www.hotspringsar.gov/163/Geographic-Information-System-GIS) [Aerial 2025 layer](https://www.arcgis.com/home/item.html?id=254c8758d1bf4b5cb5b2194d430e8e8c) helped distinguish sidewalks, curb returns, planting beds and the terrace near the CIC. See the [ground comparisons](SURVEY.md#comparing-the-city-aerial-with-the-laser-scan) for the local offsets, image date limitations, seating estimates and photo sources. The city imagery was used for visual reference and measurements only. The simulator contains no city imagery and makes no map requests.
 
-The [photo viewer](VIEWPOINTS.md) aligns 10 exterior cameras and 14 interior cameras with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
+The [photo viewer](VIEWPOINTS.md) aligns 12 exterior cameras and 14 interior cameras with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
 
 ## What is represented
 

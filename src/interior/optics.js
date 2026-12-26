@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { halation } from './halation.js'
 import { vertex, indirect, resolveLight } from './post.js'
 
 // The room and the landscape are two passes from the same camera.
@@ -37,7 +38,7 @@ export function windowMaterial(outdoor) {
         float sheen=pow(1.-abs(dot(n,eye)),3.);
         // An eye adapted to indoor illumination sees a bright outdoor
         // field. Roll off highlights while retaining details of the lawn.
-        vec3 color=through*vec3(.947,.989,.992)*(1.045+light.x*(.845+.365*light.y));
+        vec3 color=through*vec3(.992,.997,.983)*(1.061+light.x*(1.438+.719*light.y));
         vec3 excess=max(vec3(0.),color-.71);
         color=min(color,vec3(.71))+excess/(1.+excess*3.06);
         vec3 coat=mix(vec3(.138,.139,.133),vec3(.58,.686,.727),light.x);
@@ -96,7 +97,12 @@ export function optics(renderer, compact) {
       fragmentShader,
     })
   const effects = material(indirect(compact), uniforms)
-  const composite = material(resolveLight(compact), { ...uniforms, lighting: { value: lightPass.texture } })
+  const scatter = halation(material, uniforms.frameTex, compact)
+  const composite = material(resolveLight(compact), {
+    ...uniforms,
+    lighting: { value: lightPass.texture },
+    bloom: scatter.bloom,
+  })
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), effects)
   quad.frustumCulled = false
   stage.add(quad)
@@ -110,6 +116,11 @@ export function optics(renderer, compact) {
     day.set(1 - env.glow, env.sun)
     renderer.setRenderTarget(backdrop)
   }
+  function pass(mat, target) {
+    quad.material = mat
+    renderer.setRenderTarget(target)
+    renderer.render(stage, cam)
+  }
   function resolve(scene, eye) {
     try {
       renderer.setRenderTarget(indoor)
@@ -122,9 +133,8 @@ export function optics(renderer, compact) {
       )
       uniforms.axisOffset.value.fromArray(eye.projectionMatrix.elements, 8)
       up.set(0, 1, 0).transformDirection(eye.matrixWorldInverse)
-      quad.material = effects
-      renderer.setRenderTarget(lightPass)
-      renderer.render(stage, cam)
+      pass(effects, lightPass)
+      scatter.draw(size, pass)
     } finally {
       renderer.setRenderTarget(null)
     }
@@ -135,6 +145,7 @@ export function optics(renderer, compact) {
     backdrop.dispose()
     indoor.dispose()
     lightPass.dispose()
+    scatter.dispose()
     quad.geometry.dispose()
     effects.dispose()
     composite.dispose()

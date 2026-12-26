@@ -1,5 +1,4 @@
 import { frame, half, seed, sequence } from './model.js'
-import { entryFlight } from './flight.js'
 import { vending } from './vending.js'
 import {
   steel,
@@ -168,15 +167,6 @@ function commons(f, w, d, H) {
   }
   f.target(-5.779, 0.008, half - 0.045, 0.117)
 }
-function rearEntry(f, w) {
-  const door = f.model.openings.find((d) => d.external && d.from === f.room.id)
-  const q = frame(f.model, door.x, door.z, door.a, 0, f.room)
-  entryFlight(q, { w: door.w + 0.404, height: door.threshold, land: 0.818, travel: 0.318, count: 1 })
-  const side = f.at(w / 2 - 0.294, 0, -half)
-  print(side.at(0, 0, 0, 1.6), 1.376, 0.863, 9)
-  bench(f.at(w / 2 - 1.493, -0.66), 2.142)
-  f.target(-1.193, -0.731, 0, 0.217)
-}
 export function circulation(f, w, d, H) {
   switch (f.room.kind) {
     case 'hub':
@@ -184,9 +174,6 @@ export function circulation(f, w, d, H) {
       break
     case 'corridor':
       hallway(f, w, d, H)
-      break
-    case 'cicEntry':
-      rearEntry(f, w, d)
       break
     default:
       return false

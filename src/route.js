@@ -12,6 +12,7 @@ import {
 } from './campus.js'
 import { upperRoutes } from './upland.js'
 import { centerFlight } from './auditorium.js'
+import { serviceCost } from './service-walk.js'
 import { centerReturn } from './frontage.js'
 import { avenueDistance, placeDistance, placeGap } from './junction.js'
 import { pineLine, pineRoadEdge } from './pine-street.js'
@@ -109,6 +110,7 @@ function init() {
             ? 7
             : 9 + Math.min(22, Math.floor(rise * rise * 60))
     if (besideWestWalk(x, z) && walkDistance(x, z) > -0.04) walk[i] = Math.max(walk[i], 24)
+    walk[i] = serviceCost(x, z) || walk[i]
   }
   for (const line of [...paths, ...upperRoutes])
     for (let i = 1; i < line.length; i++) {
@@ -130,6 +132,7 @@ function shortcut(a, b) {
       z = a.z + ((b.z - a.z) * i) / n
     if (walk[index(x, z)] > 16 && start !== streetCost) return false
     if (besideWestWalk(x, z) && walkDistance(x, z) > -0.117) return false
+    if (serviceCost(x, z) > 16) return false
     if (
       start !== streetCost &&
       roadEdge(x, z) < 0.18 &&

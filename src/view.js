@@ -1,6 +1,7 @@
 import { outdoorLens } from './lens.js'
 import { windowRooms } from './interior/window-rooms.js'
-import { indoorView, outsideEye, showBuilding } from './interior/view.js'
+import { indoorView, outsideEye } from './interior/view.js'
+import { showBuilding } from './interior/visibility.js'
 import { destinationMarker } from './trail.js'
 import { onFootRay } from './orbit.js'
 import { setViewpoint } from './viewpoints.js'
@@ -187,10 +188,12 @@ export function createView(canvas, opts, prepare = null) {
   let currentLight = 'Day',
     clockMinute = -1
   let fogDensity = 0.00104,
-    profile
-  function lighting(now = new Date(), setting = opts.light) {
+    profile,
+    afternoonLight = false
+  function lighting(now = new Date(), setting = opts.light, afternoon = false) {
     profile = setting
-    const env = daylight(setting, now)
+    afternoonLight = afternoon
+    const env = daylight(setting, now, afternoon)
     environment = env
     tickClock(now, env.glow)
     currentLight = env.name
@@ -253,9 +256,11 @@ export function createView(canvas, opts, prepare = null) {
     const light = shot ? state.photoLight : state.mode === 'aerial' ? state.airLight : opts.light
     const instant = photoTime ? Date.parse(shot.captured) : Date.now()
     const minute = Math.floor(instant / 60000)
-    if (clockMinute !== minute || light !== profile) {
+    const afternoon = light === 'Day' && !!shot?.afternoon
+    const changed = light !== profile || afternoon !== afternoonLight
+    if (clockMinute !== minute || changed) {
       const now = new Date(instant)
-      if (light !== profile || light === 'Local' || photoTime) lighting(now, light)
+      if (changed || light === 'Local' || photoTime) lighting(now, light, afternoon)
       else tickClock(now)
       clockMinute = minute
     }
@@ -455,7 +460,7 @@ export function createView(canvas, opts, prepare = null) {
       }
     }
     if (!indoors || interior.visibleOutside()) {
-      throughGlass(camera, indoors && indoors.building.id)
+      throughGlass(camera, selectedShell)
       if (indoors || !lens) renderer.render(scene, camera)
       else lens.draw(camera, environment, scene)
     }
@@ -472,6 +477,9 @@ export function createView(canvas, opts, prepare = null) {
         reflected.projectionMatrixInverse.copy(reflected.projectionMatrix).invert()
         sky.position.copy(reflected.position)
         stars.position.copy(reflected.position)
+        // Mirror projections have their own camera and pixel dimensions.
+        // Reproject the contents of exterior windows for this pass too.
+        throughGlass(reflected, selectedShell)
         renderer.render(scene, reflected)
         sky.position.copy(camera.position)
         stars.position.copy(camera.position)

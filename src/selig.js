@@ -9,6 +9,7 @@ import {
   yardFlight,
 } from './auditorium.js'
 import { drawCut } from './cut-faces.js'
+import { drawServiceWalk } from './service-walk.js'
 import { chapelFlight, seligSteps, seligReturns } from './landings.js'
 import { treadFinish } from './pavement-finish.js'
 import { seligAxis, chapelAxis, chapelCanopy } from './layout.js'
@@ -425,13 +426,13 @@ export function selig(art) {
     box(-0.21 - width, -0.21 + width, a, b, 205.74, 206 + y - 0.028, '#b4a993', treadFinish)
     box(-0.21 - width, -0.21 + width, a, b + 0.016, 206 + y - 0.028, 206 + y, '#c6bfb3', treadFinish)
   }
-  drawCut(art, loadingEdge, { wall: '#ab9e87', cap: '#d3cabb', edge: '#887868' })
-  drawCut(art, stairBank, { wall: '#aca18d', cap: '#d3cabb', edge: '#887868' })
-  const { left, right, start, high } = yardFlight
-  for (const [a, b, level] of [[10.875, start, high], ...yardTreads]) {
-    const startV = a < start ? 25.601 : left
-    box(a, b, startV, right, 203.201, 206 + level - 0.037, '#aea18b', treadFinish)
-    box(a, b + 0.012, startV, right, 206 + level - 0.038, 206 + level, '#c6bfb3', treadFinish)
+  drawCut(art, loadingEdge, { wall: '#ab9e87', cap: '#d3cabb', edge: '#887868', material: treadFinish })
+  drawCut(art, stairBank, { wall: '#aca18d', cap: '#d3cabb', edge: '#887868', material: treadFinish })
+  drawServiceWalk(G, treadFinish, yardFlight)
+  const { left, right } = yardFlight
+  for (const [a, b, level] of yardTreads) {
+    box(a, b, left, right, 203.201, 206 + level - 0.037, '#aea18b', treadFinish)
+    box(a, b + 0.012, left, right, 206 + level - 0.038, 206 + level, '#c6bfb3', treadFinish)
   }
   box(10.868, 12.481, 16.581, 19.314, 206.273, 206.458, '#979083')
   box(10.869, 12.482, 16.579, 19.314, 206.458, 206.506, '#b1b1a5')

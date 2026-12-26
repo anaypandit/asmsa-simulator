@@ -85,6 +85,43 @@ export function courtFinish(g, diagram, near, area) {
   stroke(g, [...islandBed, islandBed[0]], '#c5bcaa', 0.15)
   area(g, lotMulch, diagram ? '#bdad92' : '#876949')
   for (const bed of beds) gravel(bed, '#aea391')
+  // The shaded planted beds continue beside the café's low glass.
+  for (const s of [-1, 1]) {
+    // The two bright strips beside the café flank a dark, lower swale.
+    // It lies closer to the glass on the north side.
+    const valley = s > 0 ? 9.695 : 8.58
+    gravel(
+      [
+        [-42.235, s * 7.551],
+        [-23.638, s * 5.58],
+        [-23.63, s * 12.25],
+        [-42.235, s * 12.25],
+      ],
+      '#a5977c',
+    )
+    area(
+      g,
+      [
+        [-42.217, s * 7.93],
+        [-38.999, s * 7.311],
+        [-23.638, s * 5.58],
+        [-23.64, s * 12.277],
+        [-42.217, s * 12.277],
+      ],
+      diagram ? '#91ae70' : '#6e6141',
+    )
+    if (!diagram) {
+      const bottom = [
+        [-42.18, s * 9.672],
+        [-38.1, s * (valley + 0.19)],
+        [-32.29, s * valley],
+        [-28, s * (valley - 0.17)],
+        [-24.19, s * 9.031],
+      ]
+      stroke(g, bottom, '#433323b3', 1.159)
+      stroke(g, bottom, '#372c20ac', 0.613)
+    }
+  }
   // Narrow planting cut below the masonry blade between the north doors.
   area(
     g,
@@ -234,6 +271,58 @@ export function courtLandscape(art, low, bush, tuft) {
         )
       }
     }
+  }
+  // Hursley's patio view shows mixed shrub beds and bunchgrasses
+  // against both wings, with shorter plants below the glass. Heights
+  // and seasonal density are illustrative.
+  const bedRng = random(98173)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 21; i++) {
+      const x = -41.379 + i * 0.843
+      const z = s * (8.225 - 0.117 * (x + 39) + 0.247 * bedRng())
+      bush(x, z, 0.433 + bedRng() * 0.339, 0.702 + bedRng() * 0.392)
+      const count = low ? 1 : 4
+      for (let j = 0; j < count; j++) {
+        const u = x + 0.48 * (bedRng() - 0.5),
+          v = z + s * (0.377 + 0.698 * bedRng())
+        tuft(
+          u,
+          v,
+          0.431 + bedRng() * 0.38,
+          0.42 + bedRng() * 0.32,
+          surface(u, v) - 0.037,
+          bedRng() < 0.44 ? '#8c9857' : '#687c36',
+        )
+      }
+    }
+  }
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 20; j++) {
+      const x = -41.836 + j * 0.915 + 0.193 * (bedRng() - 0.5)
+      const z = s * (11.243 + 0.405 * (bedRng() - 0.5))
+      bush(x, z, 0.628 + 0.434 * bedRng(), 1.237 + 0.367 * bedRng())
+      if (j % 4 !== 0)
+        bush(
+          x + 0.316,
+          z - s * (0.773 + 0.194 * bedRng()),
+          0.529 + 0.371 * bedRng(),
+          0.931 + bedRng() * 0.417,
+        )
+    }
+    for (let i = 0; i < 4; i++)
+      bush(
+        -24.444 - 0.296 * bedRng(),
+        s * (6.755 + 0.856 * i),
+        0.777 + bedRng() * 0.274,
+        1.174 + 0.343 * bedRng(),
+      )
+    for (let j = 0; j < 9; j++)
+      bush(
+        -47.002 - j * 0.912,
+        s * (11.616 + 0.273 * bedRng()),
+        0.51 + 0.32 * bedRng(),
+        1.141 + 0.272 * bedRng(),
+      )
   }
   bush(-98.681, -3.035, 0.681, 0.756)
   bush(-109.216, 3.183, 0.597, 0.741)

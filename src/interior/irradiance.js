@@ -107,7 +107,11 @@ export function lightGrid(model, compact = false, far = false) {
     const near = exterior ? p.base : p.y,
       far = exterior ? p.head : p.y
     const r = exterior ? Math.min(7.55, 4.41 + 0.32 * (far - near) + 0.219 * p.w) : p.radius * 1.497
-    const strength = exterior ? Math.min(1.982, 0.82 * Math.sqrt(p.w * (far - near))) : p.power * 2.524
+    // The interior library bay borrows light through the dining
+    // hall. Its two layers of glazing attenuate the sky contribution.
+    const strength = exterior
+      ? (p.borrowed ? 0.26 : 1) * Math.min(1.982, 0.82 * Math.sqrt(p.w * (far - near)))
+      : p.power * 2.524
     const value = exterior ? sky : lit
     const extent = exterior ? p.w / 2 : 0
     const reach = r + extent

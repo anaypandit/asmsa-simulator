@@ -1,5 +1,6 @@
 import { diningFront, origin } from '../layout.js'
 import { exit, finish, level, link, room } from './plan.js'
+import { readingWindow } from './reading-bay.js'
 import { wing } from './student-wing.js'
 
 const quiet = 'carpet #958e7e'
@@ -147,11 +148,19 @@ function upper(L) {
   // short returns at the back of the courtyard with residences.js.
   const studyPanes = (edge, a, b) => {
     if (edge.dz > -0.99) return false
-    if (L === 3)
-      return [
-        { mid: (b - a) / 2, width: b - a - 0.136, base: 0.19, head: 2.83, style: 'black', columns: 5 },
-      ]
     const side = Math.sign(edge.z)
+    if (L === 3)
+      return [6.62, 11.1]
+        .map((t) => ({
+          mid: edge.z - side * t - a,
+          width: 1.342,
+          base: 0.205,
+          head: 2.2,
+          style: 'black',
+          rails: [],
+          columns: 1,
+        }))
+        .filter((p) => p.mid > 0.68 && p.mid < b - a - 0.68)
     const base = L === 1 ? 0.69 : 0.7
     return [6.62, 8.92, 11.1]
       .map((t) => ({
@@ -160,7 +169,7 @@ function upper(L) {
         base,
         head: base + 2.64,
         style: 'black',
-        rails: [base + 1.32],
+        rails: [base + 0.894],
       }))
       .filter((s) => s.mid > 0.45 && s.mid < b - a - 0.45)
   }
@@ -294,10 +303,10 @@ function upper(L) {
       'Dolphin Bay Café',
       'cafe',
       [
-        [-41.44, -7.89],
+        [diningFront.x, diningFront.center - diningFront.width / 2],
         [-23.65, -5.64],
         [-23.65, 5.64],
-        [-41.44, 7.98],
+        [diningFront.x, diningFront.center + diningFront.width / 2],
       ],
       {
         height: 8.49,
@@ -306,7 +315,18 @@ function upper(L) {
         ceiling: 'deck #a96c33',
         floor: 'sealed #575550',
         windows: (edge, start, end) => {
-          if (edge.dz > -0.99) return 'cafe'
+          if (edge.dz > -0.99)
+            return [
+              {
+                mid: (end - start) / 2,
+                width: end - start - 0.119,
+                base: 0.065,
+                head: 3.233,
+                columns: 12,
+                style: 'cafe',
+                rails: [2.164, 2.852, 3.164],
+              },
+            ]
           const span = end - start
           return [
             {
@@ -316,7 +336,7 @@ function upper(L) {
               head: 8.35,
               columns: span > 4 ? 6 : 1,
               style: 'cafe',
-              rails: [2.55, 3.18],
+              rails: [2.164, 2.852, 3.164],
             },
           ]
         },
@@ -327,7 +347,9 @@ function upper(L) {
       exit(f, 'cafe', diningFront.x, z, diningFront.clear, {
         id: z < 0 ? 'upper' : 'upper-south',
         clear: diningFront.doorHead,
-        transom: { style: 'cafe', columns: 2, rails: [2.55, 3.18] },
+        // The cross rail behind this transom is clear in the café photo.
+        plaque: false,
+        transom: { style: 'cafe', columns: 2, rails: [2.164, 2.852, 3.164] },
       })
     link(f, 'atrium', 'cafe', 9.885, null, 'arch')
     f.links.at(-1).top = 3.75
@@ -335,21 +357,7 @@ function upper(L) {
     room(f, centre, 'B. Alan Sugg Library Research Center', 'library', [-23.65, -5.64, -9.56, 5.64], {
       stack: 'library',
       stair: true,
-      windows: (e, start, end) =>
-        e.dz < -0.99
-          ? [
-              {
-                mid: (end - start) / 2,
-                width: 8.977,
-                base: 0.137,
-                head: 3.322,
-                columns: 8,
-                rails: [],
-                style: 'black',
-                interior: true,
-              },
-            ]
-          : false,
+      windows: readingWindow,
       floor: 'carpet #999887',
       ceiling: 'plaster #faf9f4',
       lamps: false,
@@ -367,8 +375,8 @@ function upper(L) {
               {
                 mid: (b - a) / 2,
                 width: 8.515,
-                base: 1.347,
-                head: 2.885,
+                base: 0.884,
+                head: 2.591,
                 columns: 7,
                 rails: [],
                 style: 'black',

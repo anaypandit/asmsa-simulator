@@ -23,7 +23,7 @@ const specs = {
   carpet: [2.44, '#929292', 0.95],
   fabric: [0.66, '#bfbfbd', 0.92],
   denim: [0.5, '#c1c2ba', 0.85],
-  dots: [0.52, '#abc2ab', 0.87],
+  dots: [0.665, '#93a3a2', 0.87],
   lozenge: [0.396, '#888463', 0.91],
   brushed: [0.836, '#b6b6b4', 0.183],
   mesh: [0.304, '#b5b5b5', 0.48],
@@ -152,15 +152,23 @@ function finishPattern(type) {
           }
       }
       if (type === 'dots') {
-        for (let i = 0; i < 18; i++)
-          for (let j = 0; j < 15; j++) {
-            const x = i * 29 + Math.sin(j) * 3,
-              y = j * 34
-            g.strokeStyle = ['#afc479', '#778572', '#406574', '#a7bcb3'][Math.floor(rnd() * 4)]
-            g.lineWidth = 5
+        // Patterned seating in the lobby. Wrap the staggered repeat
+        // over the edges, including the rings cut by a tile boundary.
+        rect('#96a6a5', 0, 0, W, H)
+        for (let i = -1; i <= 8; i++)
+          for (let j = -1; j <= 8; j++) {
+            const x = i * 64 + (j & 1) * 32,
+              y = j * 64
+            const k = (((i + 8) % 8) + ((j + 8) % 8) * 3) % 4
+            g.fillStyle = ['#6a8580', '#677671', '#38494d', '#607b7d'][k]
+            g.strokeStyle = ['#b7d399', '#dfdcb0', '#8ba79d', '#c9e3df'][k]
+            g.lineWidth = k === 2 ? 5 : 7
             g.beginPath()
-            g.arc(x, y, 4 + rnd() * 16, 0, Math.PI * 2)
+            g.arc(x, y, 16 + (k % 2) * 4, 0, Math.PI * 2)
+            g.fill()
             g.stroke()
+            g.fillStyle = k === 0 ? '#7c9978' : '#485050'
+            g.fillRect(x + 28, y - 3, 6, 8)
           }
       }
       for (let j = 0; j < 512; j += 2) {
@@ -276,7 +284,7 @@ export function irradiance(model, compact) {
   }
   for (const p of model.windows) {
     const d = Math.min(8.72, 3.7 + 0.75 * (p.head - p.base) + p.w * 0.145)
-    pool(p.x, p.z, p.a, d * 0.42 + p.w * 0.48, d, '0,0,255', 0.93)
+    pool(p.x, p.z, p.a, d * 0.42 + p.w * 0.48, d, '0,0,255', p.borrowed ? 0.243 : 0.93)
   }
   for (const l of model.lights)
     pool(l.x, l.z, 0, l.radius * 1.7, l.radius * 1.7, '0,255,0', Math.min(1, l.power * 0.82))
@@ -374,9 +382,9 @@ function shade(shader, uniforms, repeat, normal, type) {
     float front=.977+.066*n.x-.047*n.z;
     float daylight=interiorDay;
     float sky=daylight*(incoming.g*1.201+.238*data.b);
-    vec3 warm=vec3(1.,.902,.761)*(.684*incoming.r+.182*data.g+.105*up);
-    vec3 bounce=vec3(.624,.776,.917)*sky+windowTint*sky*.142;
-    vec3 fill=vec3(.337,.346,.361)*(.838+.162*daylight);
+    vec3 warm=vec3(1.,.919,.797)*(.652*incoming.r+.159*data.g+.095*up);
+    vec3 bounce=vec3(.653,.785,.933)*sky+windowTint*sky*.155;
+    vec3 fill=vec3(.304,.321,.338)*(.859+.141*daylight);
     vec3 roomLight=(fill + warm + bounce)*contact*occlusion*front;
     outgoingLight*=roomLight;
     ${
@@ -462,9 +470,13 @@ export function finishes(model, compact, environment, outdoor) {
         const normal = !!files[family + 'Normal']
         if (spec) opts.map = texture(family)
         if (type === 'mesh') {
-          opts.alphaTest = 0.39
-          // Preserve open area when a sample covers several holes.
-          opts.alphaToCoverage = !compact
+          // At distance each mip texel covers several perforations.
+          // Blend its open area continuously instead of turning an
+          // entire section of the guard into an opaque steel plate.
+          opts.alphaTest = 0.015
+          opts.transparent = true
+          opts.depthWrite = false
+          opts.forceSinglePass = true
         }
         if (normal) {
           opts.normalMap = texture(family, true)

@@ -39,7 +39,7 @@ test('Photo time uses Central timestamps and keeps the October offset correction
 })
 
 test('Every photo link identifies a static reference and a reachable place to walk', () => {
-  assert.equal(new Set(viewpoints.map((v) => v.code)).size, 10)
+  assert.equal(new Set(viewpoints.map((v) => v.code)).size, 12)
   assert.deepEqual(Object.keys(previews).sort(), [...viewpoints, ...indoorViews].map((v) => v.code).sort())
   assert.equal(readLink('#view').shot, viewpoints[0])
   for (const hash of [
@@ -54,7 +54,11 @@ test('Every photo link identifies a static reference and a reachable place to wa
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
     const source = new URL(shot.url)
     assert.equal(source.protocol, 'https:')
-    assert.ok(['www.asmsa.org', 'blog.mcelroymetal.com', 'i0.wp.com'].includes(source.host))
+    assert.ok(
+      ['www.asmsa.org', 'blog.mcelroymetal.com', 'i0.wp.com', 'www.polkstanleywilcox.com'].includes(
+        source.host,
+      ),
+    )
     const bytes = Buffer.from(previews[shot.code], 'base64')
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     const [x, y, z] = shot.pose

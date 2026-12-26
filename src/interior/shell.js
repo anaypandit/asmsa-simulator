@@ -118,7 +118,17 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid) {
     const g = f.at(0, s * 0.093, s < 0 ? Math.PI : 0)
     for (const t of [-1, 1]) g.box((t * w) / 2, h / 2, 0, 0.092, h + 0.081, 0.024, trim)
     g.box(0, h + 0.005, 0, w + 0.081, 0.071, 0.025, trim)
-    const text = link ? name : external ? 'Outside' : s === inside ? name : reverse
+    if (external && !link) {
+      if (name !== false) {
+        // Put a compact sign on the interior face, clear of raised
+        // mullions and the cover plate of a glazed door.
+        g.box(0, h + 0.117, 0.058, 0.38, 0.19, 0.09, 'metal #a7aba7')
+        g.box(0, h + 0.117, 0.105, 0.352, 0.17, 0.012, '#fbfaf1')
+        g.label(0, h + 0.117, 0.113, 0.314, 0.165, 'EXIT', null, '#cf3829', 0, true)
+      }
+      continue
+    }
+    const text = link ? name : s === inside ? name : reverse
     if (text) {
       const wide = clamp(0.22 + text.length * 0.049, 0.65, Math.min(w + 0.093, 1.77))
       g.box(0, h + 0.165, 0, wide, 0.194, 0.024, external ? '#275949' : '#17374d')
@@ -216,10 +226,21 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
       upper = Math.min(H, head)
     sill(g, hi - lo, 0, base, thickness, paint, reverse)
     sill(g, hi - lo, upper, H, thickness, paint, reverse)
-    panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior)
+    if (spec.install) spec.install(g, hi - lo, base, upper)
+    else panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior)
     if (other)
       model.internalPanes.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, room: room.id, other: other.id })
-    else model.windows.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, base, head: upper, room: room.id })
+    else
+      model.windows.push({
+        x: g.x,
+        z: g.z,
+        a: g.a,
+        w: hi - lo,
+        base,
+        head: upper,
+        room: room.id,
+        borrowed: !!spec.interior,
+      })
     left = hi
   }
   solid(left, w)

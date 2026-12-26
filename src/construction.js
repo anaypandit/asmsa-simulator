@@ -210,6 +210,9 @@ export function roofs(art) {
   let last
   for (const panel of facets) {
     const { vertices, finish, thickness, group } = panel
+    // Keep the surveyed plane for height checks. The narrow open
+    // metal section over the café is built from bars in dining-pavilion.
+    if (finish === 'grating') continue
     if (last !== group) art.flush()
     last = group
     const [clad, trim, soffit, spacing] = finishes[finish]

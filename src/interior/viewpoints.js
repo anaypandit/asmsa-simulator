@@ -18,6 +18,7 @@ export const indoorViews = [
   {
     ...student('0662'),
     code: 'dining',
+    afternoon: true,
     title: 'Dolphin Bay Café',
     room: 'cafe',
     text: 'The tall glass wall faces the residence court. Look up at the timber ceiling, steel beams and pendant lights.',
@@ -27,11 +28,12 @@ export const indoorViews = [
   {
     ...student('0383'),
     code: 'cafe',
+    afternoon: true,
     title: 'Above the dining tables',
     room: 'cafe',
     text: 'From the courtyard end of the café, the library windows frame a view of the second floor above the lobby.',
-    pose: [-38.18, 1.594, 3.28, 1.834, -0.006, 0],
-    lens: [600, 400, 476, 313, 247],
+    pose: [-37.5, 1.425, 5.82, 2.049, -0.006, 0],
+    lens: [960, 640, 813.244, 380.215, 406.001],
   },
   {
     ...student('0496'),
@@ -39,8 +41,8 @@ export const indoorViews = [
     title: 'Student Center lobby',
     room: 'atrium',
     text: 'The open staircase rises beside a bed of smooth stones. Follow the curve of the light above the seating toward the café.',
-    pose: [-11.174, 1.568, -3.5, -0.931, -0.017, 0],
-    lens: [600, 400, 416, 307, 233],
+    pose: [-10.394, 1.584, -4.333, -1.0107, -0.0043, 0.0003],
+    lens: [750, 500, 499.54, 486.716, 266.284],
   },
   {
     ...student('0113'),
@@ -48,8 +50,8 @@ export const indoorViews = [
     title: 'Sugg Library',
     room: 'reading',
     text: 'The low stacks leave the views across the reading room open. The windows on the left overlook the café.',
-    pose: [-18.946, 1.552, 5.269, 3.152, 0.001, 0],
-    lens: [600, 440.356, 364, 306, 241],
+    pose: [-19.219, 1.73, 5.173, 3.148, 0.0017, 0.0039],
+    lens: [1040, 768, 412.617, 511.61, 416.319],
   },
   {
     ...student('0685'),
@@ -155,8 +157,8 @@ export const indoorViews = [
     date: 'Uploaded Dec 2022',
     url: 'https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg',
     text: 'The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing.',
-    pose: [-13.448, 0.357, -10.658, 1.59, 0.127, -0.009],
-    lens: [880, 628.633, 668, 440, 314],
+    pose: [-13.91, -0.131, -7.778, 1.618, 0.218, -0.004],
+    lens: [694, 496, 584, 345, 247],
   },
   {
     code: 'serving',
