@@ -22,9 +22,16 @@ function sill(f, w, bottom, top, depth, paint, other) {
 function panes(f, w, base, head, style, depth, columns, rails, exterior) {
   const h = head - base,
     y = (base + head) / 2
-  const trim = style === 'black' || style === 'cafe' ? dark : style === 'warm' ? 'metal #857760' : bright
+  const trim =
+    style === 'black'
+      ? dark
+      : style === 'cafe'
+        ? 'metal #88857a'
+        : style === 'warm'
+          ? 'metal #857760'
+          : bright
   const vertical = style === 'curtain' || style === 'cafe'
-  const m = vertical ? 0.084 : 0.055
+  const m = style === 'cafe' ? 0.058 : vertical ? 0.084 : 0.055
   f.box(0, y, 0, w + 0.002, h, 0.012, exterior ? 'view #ffffff' : glass)
   f.box(0, base - 0.015, 0.035, w + 0.073, 0.049, depth + 0.164, base > 0.25 ? '#dfdad0' : bright)
   for (const yy of [base + 0.026, head - 0.026]) f.box(0, yy, 0, w, 0.057, depth, trim)

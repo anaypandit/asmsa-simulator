@@ -32,6 +32,7 @@ const common = new Set([
 // the destination. If neither reveal is clear, keep a simple open frame.
 // The leaves open automatically, with no new key or action to learn.
 export function doorLayouts(model, nav) {
+  if (nav.doors) return nav.doors
   const byId = new Map(model.floor.rooms.map((r) => [r.id, r]))
   const result = []
   for (const d of model.openings) {
@@ -49,8 +50,16 @@ export function doorLayouts(model, nav) {
       d.style === 'frame' ||
       from.kind.startsWith('hist-') ||
       to.kind.startsWith('hist-')
-    const preferred = common.has(to.kind) ? d.side : -d.side
+    // Avoid opening across the fixture line in the shallow shared
+    // baths. The door can usually tuck into the bedroom recess.
+    const preferred = common.has(to.kind) || to.kind === 'bath' ? d.side : -d.side
     const pivot = (side) => side * (d.w * 0.5 - 0.069)
+    // A sweep in an empty alcove can still leave its panel lying
+    // across another doorway. Keep those thresholds clear as well.
+    const adjacent = model.openings.filter(
+      (edge) => edge !== d && Math.hypot(edge.x - d.x, edge.z - d.z) < 0.5 * (d.w + edge.w) + width + 0.58,
+    )
+    const stairs = model.stairs.filter((t) => Math.hypot(t.x - d.x, t.z - d.z) < d.w / 2 + width + 1.762)
     const clear = (side, dir, angle) => {
       for (let step = 0; step <= 10; step++) {
         const t = step / 10,
@@ -58,17 +67,59 @@ export function doorLayouts(model, nav) {
         for (let test = 1; test <= 4; test++) {
           const u = pivot(side) - side * width * test * 0.25 * Math.cos(a)
           const v = dir * (Math.sin(a) * width * test * 0.25 + Math.min(1, t * 2) * 0.142)
-          if (!nav.open(d.x + c * u + s * v, d.z - s * u + c * v, 0.034)) return false
+          const x = d.x + c * u + s * v,
+            z = d.z - s * u + c * v
+          if (!nav.open(x, z, 0.034)) return false
+          if (step === 10)
+            for (const e of adjacent) {
+              const dx = x - e.x,
+                dz = z - e.z
+              const ec = Math.cos(e.a),
+                es = Math.sin(e.a)
+              if (
+                Math.abs(dx * es + dz * ec) < 0.851 &&
+                Math.abs(dx * ec - dz * es) < Math.min(0.51, e.w / 2 - 0.076)
+              )
+                return false
+            }
+          if (step === 10)
+            for (const flight of stairs) {
+              // The first riser and approach use both lanes, exchanging
+              // sides on the return trip.
+              const sx = Math.sin(flight.heading),
+                sz = Math.cos(flight.heading)
+              for (const lane of [flight, flight.leave]) {
+                const dx = x - lane.x,
+                  dz = z - lane.z
+                const run = dx * sx + dz * sz
+                if (run > -0.369 && run < 1.358 && Math.abs(dx * sz - dz * sx) < 0.361) return false
+              }
+            }
         }
       }
       return true
     }
     let layout
-    for (const angle of [Math.PI, Math.PI / 2]) {
-      for (const dir of [preferred, -preferred]) {
+    // Opposite bedroom doors have a narrow shared corridor. Prefer
+    // an inward quarter turn to two overlapping arcs out in the hall.
+    const keepSide = (to.kind === 'bedroom' && to.recess) || (to.kind === 'bath' && from.recess)
+    for (let i = 0; i < 2; i++) {
+      for (let j = 0; j < 2; j++) {
+        const angle = (keepSide ? j : i) ? Math.PI / 2 : Math.PI
+        const dir = (keepSide ? i : j) ? -preferred : preferred
         const sides = [-1, 1].filter((h) => clear(h, dir, angle))
         if (sides.length < (twin ? 2 : 1)) continue
-        layout = { d, angle, dir, width, private: discreet, leaves: twin ? sides : [sides[0]] }
+        const hinge = to.recess ? Math.sign(to.mirror * Math.cos(to.angle - d.a)) : 0
+        layout = {
+          d,
+          c,
+          s,
+          angle,
+          dir,
+          width,
+          private: discreet,
+          leaves: twin ? sides : [sides.includes(hinge) ? hinge : sides[0]],
+        }
         break
       }
       if (layout) break
@@ -76,6 +127,37 @@ export function doorLayouts(model, nav) {
     if (layout) result.push(layout)
   }
   return result
+}
+
+// Position is the moving hinge. The slight offset keeps the panel
+// clear of its jamb when it folds flush to the wall.
+export function hingeAt({ d, dir, angle, c, s }, side, amount, out) {
+  const u = side * (d.w * 0.5 - 0.069)
+  const v = dir * 0.142 * Math.min(amount * 2, 1)
+  out.a = d.a + side * dir * angle * amount
+  out.x = d.x + c * u + s * v
+  out.z = d.z - s * u + c * v
+  return out
+}
+
+export function restingPanels(doors, add) {
+  // Proximity opens a door before a walker or camera can touch it.
+  // Reserve the actual open position when planning or moving.
+  for (const door of doors)
+    for (const side of door.leaves) {
+      const { x, z, a } = hingeAt(door, side, 1, {})
+      const w = door.width
+      add({
+        x: x - side * w * 0.5 * Math.cos(a),
+        z: z + side * w * 0.5 * Math.sin(a),
+        a,
+        w,
+        d: 0.048,
+        bottom: 0,
+        h: door.d.h - 0.08,
+        kind: 'leaf',
+      })
+    }
 }
 
 function leaf(door, side, box) {
@@ -113,14 +195,15 @@ function leaf(door, side, box) {
 }
 
 export function liveDoors(scene, materials, model, nav) {
-  const doors = doorLayouts(model, nav)
+  const doors = doorLayouts(model, nav).map((layout) => ({ ...layout }))
+  const hinge = {}
   const buffers = new Map(),
     geometry = new T.BoxGeometry()
   const pose = new T.Matrix4(),
     matrix = new T.Matrix4(),
     local = new T.Object3D()
   for (const door of doors) {
-    const { d, leaves } = door
+    const { leaves } = door
     door.parts = leaves.map((side) => {
       const parts = []
       leaf(door, side, (x, y, z, w, h, depth, finish) => {
@@ -135,8 +218,6 @@ export function liveDoors(scene, materials, model, nav) {
       })
       return { side, parts }
     })
-    door.c = Math.cos(d.a)
-    door.s = Math.sin(d.a)
     door.amount = -1
   }
   for (const b of buffers.values()) {
@@ -150,7 +231,7 @@ export function liveDoors(scene, materials, model, nav) {
   }
   function update(p, eye, dt, reduced) {
     for (const door of doors) {
-      const { d, dir, angle, c, s } = door
+      const { d, c, s } = door
       const dist = (point) => {
         const dx = point.x - d.x,
           dz = point.z - d.z
@@ -167,10 +248,9 @@ export function liveDoors(scene, materials, model, nav) {
       if (door.amount === amount) continue
       door.amount = amount
       for (const { side, parts } of door.parts) {
-        const u = side * (d.w * 0.5 - 0.069),
-          v = dir * 0.142 * Math.min(amount * 2, 1)
-        pose.makeRotationY(d.a + side * dir * angle * amount)
-        pose.setPosition(d.x + c * u + s * v, 0.003, d.z - s * u + c * v)
+        hingeAt(door, side, amount, hinge)
+        pose.makeRotationY(hinge.a)
+        pose.setPosition(hinge.x, 0.003, hinge.z)
         for (const { b, idx, m } of parts) {
           b.mesh.setMatrixAt(idx, matrix.multiplyMatrices(pose, m))
           b.dirty = true

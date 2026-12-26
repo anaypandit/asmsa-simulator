@@ -1,5 +1,5 @@
 import { half, seed } from './model.js'
-import { table, chair, book, cup, print, ink, steel, maple, paper, navy } from './furniture.js'
+import { table, chair, sofa, book, cup, print, ink, steel, maple, paper, navy } from './furniture.js'
 
 // These are anonymous examples of rooms, with no correspondence to an
 // occupant. All measurements below are model dimensions in metres.
@@ -104,13 +104,53 @@ function cooler(f, wood) {
   cup(f.at(-0.054, 0.064, 0, 0.871), '#d7b582')
   f.block(0, 0, 0.56, 0.559, 1.204)
 }
-function closet(f, wood) {
-  f.box(0, 1.094, 0, 0.642, 2.188, 0.646, wood)
-  for (const s of [-1, 1]) {
-    f.box(s * 0.158, 1.129, 0.331, 0.306, 2.11, 0.03, wood)
-    f.box(s * 0.059, 1.136, 0.361, 0.018, 0.219, 0.029, steel)
+// Keep the clear area of each closet in the same walkable space as
+// the bedroom. The recesses follow the handed pairs on the wing plans.
+function wardrobe(f, hw, hd, side, k) {
+  const { recess, closetDepth, height } = f.room
+  const a = f.at(-side * (hw - 0.086), -hd + closetDepth / 2, side * half)
+  const w = closetDepth - 0.201
+  const H = 2.133
+  const z = recess - 0.087
+  const opening = Math.min(1.143, w - 0.243)
+  const mid = -side * Math.min(0.19, (w - opening) * 0.31)
+  const top = a.at(mid, z)
+  top.box(0, (height + H) * 0.5, 0, opening, height - H, 0.083, 'plaster #e0d9ca')
+  top.box(0, H, 0.012, opening + 0.068, 0.067, 0.139, 'oak #ae8860')
+  for (const j of [-1, 1]) {
+    const width = (w - opening) * 0.5 - mid * j
+    const offset = j * (w - width) * 0.5
+    a.box(offset, height * 0.5, z, width, height, 0.085, 'plaster #e0d9ca')
+    top.box(j * opening * 0.5, H * 0.5, 0.008, 0.075, H, 0.124, 'oak #b79771')
+    a.block(offset, z, width, 0.089, height)
   }
-  f.block(0, 0, 0.659, 0.711, 2.188)
+  a.box(0, 1.938, 0.259, w - 0.032, 0.045, 0.484, maple)
+  a.rod([-w / 2, 1.791, 0.231], [w / 2, 1.791, 0.231], 0.026, steel)
+  for (const j of [-1, 1]) {
+    const end = a.at(j * (w / 2 - 0.063), 0.242)
+    end.box(0, 1.799, 0, 0.058, 0.268, 0.389, maple)
+    const tote = a.at(j * w * 0.207, 0.213)
+    tote.soft(0, 2.116, 0, 0.493, 0.316, 0.369, 'fabric ' + (j < 0 ? '#8c978e' : '#b2a38e'))
+    tote.box(0, 2.165, 0.188, 0.136, 0.042, 0.012, ink)
+  }
+  const n = 5 + (k % 4)
+  for (let i = 0; i < n; i++) {
+    const q = a.at(side * (w * 0.318 - 0.103 * i), 0.246, -side * 0.048 * i)
+    const c = 'fabric ' + tones[(i + k) % tones.length]
+    q.rod([0, 1.818, -0.018], [0, 1.677, -0.018], 0.009, steel)
+    q.soft(0, 1.389, 0, 0.077, 0.614, 0.337, c)
+    for (const j of [-1, 1]) q.soft(0, 1.519, j * 0.176, 0.084, 0.248, 0.099, c, 0, -j * 0.24)
+  }
+  a.block(0, 0.238, w, 0.458, 1.954)
+  const bag = a.at(side * w * 0.191, 0.217)
+  bag.soft(0, 0.226, 0, 0.428, 0.443, 0.352, 'fabric #343f42')
+  bag.soft(0, 0.197, 0.169, 0.339, 0.244, 0.061, 'fabric #5e747c')
+  for (const j of [-1, 1]) bag.rod([j * 0.065, 0.519, 0], [j * 0.065, 0.403, 0], 0.025, ink)
+  bag.rod([-0.074, 0.52, 0], [0.074, 0.52, 0], 0.024, ink)
+  if (recess > 1.8) {
+    const back = a.at(-side * (w / 2 - 0.226), recess * 0.475, side * half)
+    shelf(back, maple)
+  }
 }
 function shelf(f, wood) {
   for (const i of [-1, 1]) f.box(i * 0.314, 0.914, 0.034, 0.035, 1.828, 0.326, wood)
@@ -159,35 +199,34 @@ export function sleeping(f, w, d) {
   const side = f.room.mirror || 1,
     hw = w * 0.5,
     hd = d * 0.5
-  if (f.room.kind === 'double') {
-    // The shallower converted convent bays have their beds across the
-    // window wall. Clear both desks and leave an aisle to the door.
-    const wood = 'oak #4c362c'
-    for (const s of [-1, 1]) {
-      bed(
-        f.at(s * (hw - 1.291), -hd + 0.788, -s * half),
-        s < 0 ? wood : 'oak #543a2c',
-        -s,
-        tint(1 + s),
-        0.774,
-      )
-      desk(f.at(s * (hw - 0.526), 0.359, -s * half), wood, k + 1 + s)
-      print(f.at(s * (hw - 0.147), -hd + 0.814, -s * half, 1.711), 0.748, 0.856, 2 + s + k)
-    }
-    cooler(f.at(-hw + 1.34, hd - 0.474, Math.PI), wood)
-    closet(f.at(hw - 1.36, hd - 0.491, Math.PI), wood)
-    rug(f.at(0, 0.016), 2.269, 1.121, k)
-    f.target(-0.122, hd - 0.399, Math.PI - 0.114, 0.192)
+  const { recess, staff } = f.room
+  const inner = -side * (hw - recess)
+  const outer = side * (hw - 0.714)
+  const centre = side * recess * 0.5
+  wardrobe(f, hw, hd, side, k)
+  bed(f.at(outer, -hd + 1.287), maple, side, tint(1), 0.755)
+  print(f.at(side * (hw - 0.126), -hd + 1.294, -side * half, 1.695), 1.154, 0.775, k + 2)
+  if (staff) {
+    // Storage toward the hall and a single desk at the window.
+    desk(f.at(centre, hd - 0.528, Math.PI), maple, k + 1, true)
+    cooler(f.at(side * (hw - 0.474), hd - 0.541, Math.PI), maple)
+    shelf(f.at(side * (hw - 0.295), -hd + 2.895, -side * half), maple)
+    const seat = f.at(inner + side * 0.696, hd - 2.577, side * half + 0.079)
+    sofa(seat, 0.836, 'fabric #637065')
+    rug(f.at(centre, -0.023), 1.761, 1.405, k)
+    f.target(inner + side * 1.104, -hd + 0.498, 0.252 * side, 0.194)
     return
   }
-  for (const s of [-1, 1]) {
-    bed(f.at(s * (hw - 0.718), -hd + 1.299), maple, s, tint(1 + s), 0.747)
-    print(f.at(s * (hw - 0.129), -hd + 1.318, -s * half, 1.743), 1.104, 0.811, k + 2 + s)
-  }
-  desk(f.at(side * (hw - 0.524), hd - 1.222, -side * half), maple, k)
-  desk(f.at(0, -hd + 0.553), maple, k + 3, true)
-  closet(f.at(-side * (hw - 1.483), hd - 0.563), maple)
-  shelf(f.at(-side * (hw - 0.299), -hd + 2.802, side * half), maple)
-  rug(f.at(0.011, -0.348), 1.916, 1.517, k)
-  f.target(side * 0.279, hd - 0.526, Math.PI + 0.059 * side, 0.211)
+  // Two high Twin XL beds run along the long wall. Their perpendicular
+  // desks leave an aisle from the entry to the window and the closet.
+  bed(f.at(outer, hd - 1.283, Math.PI), maple, -side, tint(3), 0.794)
+  print(f.at(side * (hw - 0.126), hd - 1.358, -side * half, 1.717), 1.123, 0.801, k + 5)
+  const underWindow = inner + side * 1.209
+  desk(f.at(underWindow, -hd + 0.515), maple, k + 3, true)
+  const station = -hd + f.room.closetDepth + 0.828
+  desk(f.at(inner + side * 0.494, station, side * half), maple, k)
+  const gap = d - 4.73
+  if (gap > 0.749) shelf(f.at(side * (hw - 0.298), 0.013, -side * half), maple)
+  rug(f.at(centre + side * 0.085, -0.026), 1.209, 1.773, k)
+  f.target(inner + side * 1.321, hd - 0.589, Math.PI - 0.133 * side, 0.174)
 }

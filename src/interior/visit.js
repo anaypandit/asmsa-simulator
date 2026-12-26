@@ -10,7 +10,9 @@ export function visit(building, id, previous, entry, position) {
   const { nav, model } = previous?.floor === floor ? previous : buildLevel(floor)
   const wanted = position || (entry ? insideThreshold(entry, nav) : nav.targets.get(id))
   const target =
-    wanted && nav.open(wanted.x, wanted.z) ? wanted : nav.targets.get(floor.main || floor.rooms[0].id)
+    wanted && nav.open(wanted.x, wanted.z)
+      ? wanted
+      : nav.targets.get(id) || nav.targets.get(floor.main || floor.rooms[0].id)
   const p = { ...target, face: target.yaw, gait: newStride(), speed: 0, vy: 0, jump: 0 }
   return {
     model,

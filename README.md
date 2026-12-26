@@ -10,7 +10,7 @@ To play offline, [download the standalone simulator](https://github.com/anaypand
 
 ## Inside the buildings
 
-Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#inside). Search for an activity, room or building. Try **ceramics**, **MakerSpace** or **Student Union**. Select the layers icon to open a floor guide. Use **Walk here** for a guided approach or the room button to travel instantly. Where there is a continuous route, the walk can cross floors and go outside to another building. Moving manually cancels the guided walk.
+Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#inside). Search for an activity, room or building. Try **ceramics**, **MakerSpace** or **Student Union**. Select the layers icon to open a floor guide. Use **Walk here** for a guided approach. Choose **Go inside** to arrive instantly or **Teleport** to jump between rooms in the same building. Where there is a continuous route, the walk can cross floors and go outside to another building. Moving manually cancels the guided walk.
 
 | [B. Alan Sugg Library](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/reading) | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#inside/auditorium/nave) |
 | --- | --- |
@@ -18,7 +18,7 @@ Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#in
 
 Walk through a modeled entrance or press **E** when prompted. Inside, **M** opens the floor guide. Pick a level, zoom in to see furniture, then choose a room. Use the link button to share it. **G** returns outside. The guide also works in overhead mode.
 
-The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,134 selectable spaces**. The count includes stairs, corridors and landings. Six main campus entries have 593 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
+The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,146 selectable spaces**. The count includes stairs, corridors and landings. Six main campus entries have 605 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
 
 - Visit the [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#inside/cic/rehearsal), [biology lab](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/a2-biology-0), [Student Union](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) or [administration lobby](https://anaypandit.github.io/asmsa-simulator/#inside/administration/welcome).
 - Compare the [2025 greenhouse](https://anaypandit.github.io/asmsa-simulator/#inside/greenhouse/plants) with its [possible relocation](https://anaypandit.github.io/asmsa-simulator/#changes/greenhouse-option). Explore the [former hospital](https://anaypandit.github.io/asmsa-simulator/#inside/hospital-steps/l1-entry) as history.
@@ -50,7 +50,9 @@ In [Measure](https://anaypandit.github.io/asmsa-simulator/#measure) pick two col
 
 ### Compare a view with a photograph
 
-Choose **[Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)** or press **P**. Ten camera angles match public photographs, including the [street entrance](https://anaypandit.github.io/asmsa-simulator/#view/arrival) and a [view over the rooftops](https://anaypandit.github.io/asmsa-simulator/#view/overlook). Compare the [upper campus panorama](https://anaypandit.github.io/asmsa-simulator/#view/panorama) with ASMSA’s 2024 view or walk the [residence court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court). Four views use the recorded local time for the light and tower clock. A fifth uses an estimated October afternoon time. Select **Original photo** to open the source in a new tab. Change the light, zoom in, or step into the scene. The [alignment notes](docs/VIEWPOINTS.md) explain the reference dates and how closely the cameras match.
+Open [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) or press **P**. Select **Inside** for 14 views, including the [café](https://anaypandit.github.io/asmsa-simulator/#view/dining), [Sugg Library](https://anaypandit.github.io/asmsa-simulator/#view/library), [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel), [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) and [chemistry lab](https://anaypandit.github.io/asmsa-simulator/#view/elements). A **Compare photo** button on the floor guide opens a matching view where one is available. Zoom, pan and choose **Walk here** to face the detail you were inspecting. Press Escape to return to your previous view.
+
+**Outside** has ten views including the [street entrance](https://anaypandit.github.io/asmsa-simulator/#view/arrival), [upper campus panorama](https://anaypandit.github.io/asmsa-simulator/#view/panorama) and [residence court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court). Four views use the recorded local time for the light and clock tower. A fifth uses an estimated October afternoon time. **Original photo** opens the publisher’s image online. The [alignment notes](docs/VIEWPOINTS.md) give the dates, sources and limits of the comparison.
 
 [![The modeled Student Center from the position of a September 2025 photograph](docs/viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
@@ -136,7 +138,7 @@ npm start
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
 
-With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, ten photo views, location links, map gestures, room entry, floor guides, room links, search, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
+With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, indoor and outdoor photo views, location links, map gestures, room entry, floor guides, room links, search, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
 ```sh
 npx playwright-core install firefox webkit
@@ -156,7 +158,7 @@ The Node tests cover terrain, the scan decoder, every retained coordinate, ruler
 - `src/parking.js`, `shops.js`, `cedar-lots.js`, `alumni.js` and `pine-terrace.js` describe the parking areas and changes in level. `retaining.js` defines the grade on each side of a wall. `vehicles.js` fits five original vehicle models to their parking spaces.
 - `src/route.js` and `walk.js` plan and follow routes. `view.js`, `camera.js`, `avatar.js` and `walkers.js` handle rendering and motion. `stride.js` sets the pace from actual travel and solves the hip, knee and ankle positions against the walking surface. `player-shadow.js` projects the moving silhouette onto steps, pavement and walls without redrawing the campus shadow map.
 - `src/maps.js`, `overhead.js`, `places.js`, `atlas.js`, `pin-layout.js`, `orbit.js`, `aerial.js` and `scan.js` implement the maps, aerial camera, selection and lidar comparison. `ranging.js` and `ruler.js` handle scan point selection and measurement. `changes.js` and `design.js` keep construction notes and the proposed exterior in a separate layer. `main.js`, `index.html` and `style.css` handle controls and menus. `options.js` and `settings.js` manage preferences, `mouse.js` handles optional mouse capture, and `taps.js` and `trail.js` connect walking gestures with the destination marker.
-- `src/viewpoints.js` and `gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
+- `src/viewpoints.js`, `src/interior/viewpoints.js` and `src/gallery.js` set the reference cameras and control the photo viewer. Run `node tools/check-views.js` to [check alignment](docs/VIEWPOINTS.md#reproducing-the-checks).
 - `build.js` creates the offline and hosted builds. `tools/` contains optional [data preparation and measurement scripts](docs/SURVEY.md#reproduce-the-checks). See [materials and licenses](docs/MATERIALS.md) for optional texture and preview generation. The regular build does not need Python.
 
 ## Next accuracy checks

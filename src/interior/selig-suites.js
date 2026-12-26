@@ -1,4 +1,4 @@
-import { half, sequence, seed } from './model.js'
+import { frame, half, sequence, seed } from './model.js'
 import { book, cup, ink, navy, moss, paper, steel, print } from './furniture.js'
 
 const espresso = 'oak #382f2b',
@@ -67,9 +67,9 @@ function drawer(q) {
   q.poly(arc, '#131114')
   q.box(0, -0.118, 0.014, 0.744, 0.005, 0.003, edge)
 }
-function bed(f, variant) {
-  const cover = 'fabric ' + covers[variant],
-    accent = 'fabric ' + jackets[(variant + 2) % jackets.length]
+function bed(f, variant, corner = false) {
+  const cover = corner ? 'fabric #262729' : 'fabric ' + covers[variant],
+    accent = corner ? 'fabric #45473b' : 'fabric ' + jackets[(variant + 2) % jackets.length]
   f.box(0, 0.598, 0, 2.061, 0.067, 0.98, dark)
   for (const s of [-1, 1]) {
     const x = s * 1.034
@@ -99,14 +99,30 @@ function bed(f, variant) {
   f.soft(0, 0.781, 0.006, 2.008, 0.106, 0.968, cover)
   f.soft(-0.269, 0.82, 0.002, 1.501, 0.094, 0.977, cover)
   f.soft(-0.27, 0.733, 0.467, 1.509, 0.262, 0.073, cover)
-  f.soft(0.401, 0.851, 0, 0.192, 0.093, 0.973, 'fabric #d5d3ca')
-  f.soft(0.743, 0.901, -0.017, 0.465, 0.186, 0.727, 'fabric #dedacf', 0.027, 0.009, -0.183)
+  f.soft(0.401, 0.851, 0, 0.192, 0.093, 0.973, corner ? 'fabric #43413e' : 'fabric #d5d3ca')
+  f.soft(
+    0.743,
+    0.901,
+    -0.017,
+    0.465,
+    0.186,
+    0.727,
+    corner ? 'fabric #494739' : 'fabric #dedacf',
+    0.027,
+    0.009,
+    -0.183,
+  )
   f.soft(0.817, 0.994, -0.213, 0.233, 0.352, 0.413, accent, 0.059, -0.065, -0.369)
-  if (variant === 1 || variant === 4) {
+  if (!corner && (variant === 1 || variant === 4)) {
     f.panel(-0.086, 0.871, -0.004, 0.737, 0.842, 'selig-stars', constellation, 0, -half)
     f.panel(-0.087, 0.733, 0.507, 0.754, 0.183, 'selig-stars-edge', constellation)
   }
-  if (variant !== 0) {
+  if (corner) {
+    f.panel(-0.291, 0.87, 0, 1.368, 0.934, 'selig-planets', planets, 0, -half)
+    f.panel(-0.291, 0.733, 0.507, 1.368, 0.231, 'selig-planets-hem', planets)
+    f.soft(0.672, 0.997, 0.083, 0.332, 0.264, 0.359, 'fabric #d5cfc8', 0.069, -0.117, -0.286)
+    f.soft(0.589, 0.971, 0.227, 0.259, 0.245, 0.265, accent, 0.154, -0.071, -0.128)
+  } else if (variant !== 0) {
     // A folded blanket wraps over the exposed edge of the mattress.
     f.soft(-0.719, 0.899, 0.014, 0.442, 0.077, 1.008, accent)
     f.soft(-0.719, 0.775, 0.499, 0.449, 0.29, 0.071, accent)
@@ -118,14 +134,13 @@ function bed(f, variant) {
   f.block(0, 0, 2.12, 1.01, 0.896)
   f.shade(0, 0.044, 2.155, 1.033, 0.774)
 }
-function desk(q, variant) {
-  const width = 1.259
+function desk(q, variant, width = 1.259) {
   q.box(0, 0.739, 0, width, 0.057, 0.657, espresso)
   q.box(0, 0.637, -0.302, width, 0.189, 0.048, dark)
   q.box(0, 1.119, -0.316, width, 0.702, 0.032, dark)
   q.box(0, 1.394, -0.153, width, 0.039, 0.341, espresso)
   for (const s of [-1, 1]) {
-    const x = s * 0.608
+    const x = s * (width / 2 - 0.0215)
     q.box(x, 1.135, -0.154, 0.033, 0.749, 0.348, espresso)
     q.box(x, 0.646, -0.004, 0.033, 0.163, 0.619, espresso)
     for (const z of [-0.291, 0.291]) q.box(x, 0.293, z, 0.029, 0.577, 0.029, ink)
@@ -166,24 +181,26 @@ function desk(q, variant) {
   }
   for (let i = 0; i < 6; i++) {
     const h = 0.209 + ((i * 3) % 5) * 0.016
-    q.box(-0.556 + 0.039 * i, 1.416 + h * 0.5, -0.164, 0.036, h, 0.189, jackets[(variant + i) % 6])
-    q.box(-0.556 + 0.039 * i, 1.467, -0.068, 0.028, 0.014, 0.006, paper)
+    const x = 0.0735 - width / 2 + 0.039 * i
+    q.box(x, 1.416 + h * 0.5, -0.164, 0.036, h, 0.189, jackets[(variant + i) % 6])
+    q.box(x, 1.467, -0.068, 0.028, 0.014, 0.006, paper)
   }
-  book(q.at(0.417, 0.087, 0.159, 0.768), 0.229, jackets[variant])
-  const pot = q.at(-0.454, -0.071, 0, 0.768)
+  book(q.at(width / 2 - 0.213, 0.087, 0.159, 0.768), 0.229, jackets[variant])
+  const pot = q.at(0.175 - width / 2, -0.071, 0, 0.768)
   pot.cyl(0, 0.064, 0, 0.106, 0.128, 'metal #6b7f7b')
   pot.cyl(0, 0.129, 0, 0.094, 0.004, ink)
   for (let i = 0; i < 4; i++)
     pot.rod([0, 0.117, 0], [i * 0.026 - 0.039, 0.2 + (i % 2) * 0.044, 0.013], 0.008, jackets[(i + 2) % 6])
 }
-function storage(f, variant) {
+function wardrobe(f) {
   f.box(0, 1.008, 0, 0.879, 1.971, 0.495, dark)
   for (const s of [-1, 1]) {
     f.box(s * 0.216, 1.033, 0.251, 0.423, 1.907, 0.039, espresso)
     f.cyl(s * 0.048, 1.029, 0.291, 0.018, 0.198, steel)
   }
   f.block(0, 0, 0.879, 0.539, 1.986)
-  const q = f.at(-0.779, 0)
+}
+function fridge(q, variant) {
   q.soft(0, 0.448, 0, 0.551, 0.874, 0.535, ink)
   q.box(0, 0.453, 0.251, 0.545, 0.822, 0.051, 'metal #777b7b')
   q.box(0, 0.747, 0.28, 0.546, 0.016, 0.023, ink)
@@ -239,14 +256,210 @@ function stringLights(g, length, warm) {
     g.ball(x, y - 0.014, z, 0.031, 0.036, 0.028, warm ? 'glow #ffdda1' : 'glow #adfff8')
   }
 }
+
+function planets(g, W, H) {
+  const rnd = seed('orbit quilt')
+  const across = 12,
+    rows = Math.ceil((across * H) / W)
+  g.strokeStyle = '#b0b3af'
+  g.lineWidth = H > W / 2 ? 1.426 : 1.111
+  for (let i = 0; i < across * rows; i++) {
+    const r = W * (0.012 + 0.014 * rnd())
+    g.save()
+    g.translate(
+      (W * ((i % across) + 0.35 + 0.32 * rnd())) / across,
+      (H * (Math.floor(i / across) + 0.37 + 0.29 * rnd())) / rows,
+    )
+    g.rotate(rnd() * 2.5 - 1.25)
+    if (i % 7 === 0) {
+      g.fillStyle = '#939d9a'
+      g.fillRect(-r, 0, 2 * r, 1)
+      g.fillRect(0, -r, 1, 2 * r)
+      g.restore()
+      continue
+    }
+    g.beginPath()
+    g.arc(0, 0, r, 0, Math.PI * 2)
+    g.stroke()
+    g.beginPath()
+    if (i % 3 === 0) g.ellipse(0, 0, 1.54 * r, 0.366 * r, 0, 0, Math.PI * 2)
+    else
+      for (const j of [-1, 1]) {
+        g.moveTo(-0.879 * r, j * 0.419 * r)
+        g.quadraticCurveTo(0, (j * 0.419 + 0.417) * r, 0.879 * r, j * 0.419 * r)
+      }
+    g.stroke()
+    g.restore()
+  }
+}
+
+// Original landscape studies and astronomy prints, with no resident
+// names, photographs or exact personal artwork from the reference.
+function collage(g, W, H) {
+  const rnd = seed('hill prints')
+  g.scale(W, H)
+  let index = 0
+  for (const [x, y, w, h] of [
+    [0.023, 0.05, 0.353, 0.553],
+    [0.413, 0.083, 0.165, 0.205],
+    [0.634, 0.075, 0.152, 0.212],
+    [0.838, 0.072, 0.141, 0.213],
+    [0.481, 0.329, 0.418, 0.422],
+    [0.058, 0.688, 0.168, 0.264],
+    [0.255, 0.687, 0.202, 0.258],
+  ]) {
+    g.save()
+    g.translate(x, y)
+    g.scale(w, h)
+    g.rotate(rnd() * 0.054 - 0.027)
+    g.fillStyle = '#e1ded5'
+    g.fillRect(0, 0, 1, 1)
+    const gradient = g.createLinearGradient(0, 0, 0.3, 1)
+    gradient.addColorStop(0, index % 2 ? '#322a43' : '#142e3d')
+    gradient.addColorStop(0.49, index === 4 || index === 2 ? '#d2793d' : index % 2 ? '#52628e' : '#59a8b8')
+    gradient.addColorStop(1, '#dfc6a4')
+    g.fillStyle = gradient
+    g.fillRect(0.023, 0.015, 0.954, 0.932)
+    g.fillStyle = '#ffe5af'
+    g.beginPath()
+    g.ellipse(index % 2 ? 0.307 : 0.639, 0.324, 0.142, (0.142 * w) / h, 0, 0, 2 * Math.PI)
+    g.fill()
+    for (const [i, ink] of ['#69746c', '#335363', '#132f42'].entries()) {
+      g.fillStyle = ink
+      g.beginPath()
+      g.moveTo(0.023, 0.947)
+      for (let j = 0; j <= 24; j++)
+        g.lineTo(
+          0.023 + (0.954 * j) / 24,
+          0.433 + 0.116 * i + 0.098 * Math.sin((0.272 + 0.057 * index) * j + i + index) + rnd() * 0.071,
+        )
+      g.lineTo(0.977, 0.947)
+      g.closePath()
+      g.fill()
+    }
+    g.fillStyle = '#bac7c3'
+    g.fillRect(0.116, 0.806, 0.471, 0.019)
+    g.fillRect(0.116, 0.854, 0.751, 0.008)
+    if (index === 0 || index === 5) {
+      g.save()
+      g.translate(0.391, 0.405)
+      g.scale(0.477 / 128, 0.519 / 160)
+      art(g, 128, 160)
+      g.restore()
+    }
+    index++
+    g.restore()
+    if (w > 0.3)
+      for (const s of [0, 1]) {
+        g.save()
+        g.translate(x + w * s, y)
+        g.rotate(s ? 0.567 : -0.567)
+        g.fillStyle = '#3d7291'
+        g.fillRect(-0.033, -0.011, 0.066, 0.022)
+        g.restore()
+      }
+  }
+}
+
+function cornerWindow(f, win) {
+  const q = frame(f.model, win.x, win.z, win.a, 0, f.room)
+  // A deeper interior ledge leaves a little space for books and planters.
+  const h = 0.797
+  q.box(0, (h + win.base) / 2, 0.086, win.w + 0.049, h - win.base, 0.043, 'plaster #e7e5da')
+  q.box(0, h - 0.019, 0.097, win.w + 0.087, 0.038, 0.218, 'stone #baaa8e')
+  q.box(0, h + 0.031, 0.046, win.w, 0.062, 0.084, 'metal #393a39')
+  q.box(0, win.head + 0.008, 0.131, win.w + 0.066, 0.074, 0.126, 'metal #575149')
+  q.box(0, win.head - 0.064, 0.113, win.w - 0.051, 0.143, 0.026, 'fabric #dad8cf')
+  q.box(0, win.head - 0.134, 0.119, win.w - 0.042, 0.014, 0.034, steel)
+  const row = q.at(-win.w * 0.5 + 0.104, 0.125, 0, h)
+  for (let i = 0; i < 4; i++) {
+    const y = 0.173 + 0.029 * (i % 3)
+    row.box(i * 0.042, y * 0.5, 0, 0.041, y, 0.142, jackets[(i + 1) % jackets.length])
+    row.box(i * 0.042, y - 0.036, 0.073, 0.032, 0.008, 0.004, paper)
+  }
+  const pot = row.at(0.234, 0)
+  pot.cyl(0, 0.041, 0, 0.102, 0.082, paper)
+  pot.cyl(0, 0.083, 0, 0.097, 0.006, espresso)
+  for (const s of [-1, 0, 1]) pot.ball(0.019 * s, 0.102, 0, 0.033, 0.062, 0.037, moss, 0, 0, -s * 0.649)
+  const photo = q.at(0.412, 0.112, -0.086, h)
+  photo.box(0, 0.069, 0, 0.113, 0.138, 0.031, dark)
+  photo.panel(0, 0.071, 0.017, 0.098, 0.127, 'selig-atoms', art)
+}
+
+function coffee(q) {
+  q.soft(0.072, 0.021, 0, 0.191, 0.042, 0.267, '#dddcd9')
+  q.soft(0.072, 0.158, -0.078, 0.164, 0.297, 0.121, '#eeece6')
+  q.soft(0.072, 0.267, 0.004, 0.187, 0.119, 0.219, paper)
+  q.cyl(0.072, 0.326, 0, 0.154, 0.014, ink)
+  q.cyl(0.072, 0.203, 0.076, 0.066, 0.029, ink)
+  cup(q.at(0.061, 0.061, 0, 0.042), '#c0cbcb')
+  const jar = q.at(-0.139, 0.073)
+  jar.cyl(0, 0.064, 0, 0.094, 0.127, '#b2523a')
+  for (const i of [-1, 0, 1]) {
+    jar.rod([0, 0.098, 0], [i * 0.036, 0.249, 0], 0.009, 'oak #b48757')
+    jar.ball(i * 0.036, 0.253, 0, 0.032, 0.056, 0.018, 'oak #c9a578', 0, 0, -i * 0.214)
+  }
+}
+
+function dayBag(g) {
+  const canvas = 'fabric #872e55'
+  for (const x of [-0.123, 0.123]) {
+    g.rod([x, 0.027, -0.118], [x, 0.214, -0.158], 0.039, ink)
+    g.rod([x, 0.214, -0.158], [x, 0.411, -0.093], 0.038, ink)
+  }
+  g.soft(0, 0.225, 0, 0.343, 0.448, 0.187, canvas)
+  g.soft(0, 0.218, 0.052, 0.301, 0.413, 0.143, ink)
+  g.soft(0, 0.154, 0.13, 0.269, 0.227, 0.109, canvas)
+  g.box(0, 0.154, 0.186, 0.085, 0.042, 0.006, 'oak #a28663')
+  g.rod([-0.056, 0.443, 0], [0, 0.489, 0], 0.023, ink)
+  g.rod([0.056, 0.443, 0], [0, 0.489, 0], 0.023, ink)
+  g.shade(0, 0.014, 0.404, 0.337, 0.67)
+  g.block(0, 0.014, 0.345, 0.307, 0.49)
+}
+
+function cornerSingle(f, x, z, windows) {
+  // The public room example suggests this corner arrangement. The
+  // other layouts put the desk opposite the wardrobe.
+  const v = f.room.variant
+  const bedAt = f.at(0.439, -z + 0.798)
+  bed(bedAt, v, true)
+  wardrobe(f.at(-x + 0.391, 0.55, half))
+  desk(f.at(x - 0.469, 1.277, -half), v, 0.997)
+  const cold = f.at(x - 0.389, 0.48, -half)
+  fridge(cold, v)
+  coffee(cold.at(0, 0, 0, 0.889))
+  for (const win of windows) cornerWindow(f, win)
+  f.panel(0.816, 1.724, -z + 0.119, 1.494, 1.066, 'selig-art-study', collage)
+  const strand = f.at(0.774, -z + 0.145)
+  for (const [g, length, n] of [
+    [strand, 1.956, 29],
+    [f.at(x - 0.139, -0.815, -half), 1.942, 29],
+  ]) {
+    g.box(0, 2.57, 0, length, 0.011, 0.012, '#d9e0db')
+    sequence(-length / 2, length / 2, n, (t) =>
+      g.ball(t, 2.561, 0.004, 0.016, 0.017, 0.016, 'glow #b9fff3'),
+    )
+    g.light(0, 2.43, 0.178, 2.36, 0.55, '#b9fff3')
+  }
+  guitar(f.at(x - 0.407, -0.356, -0.612))
+  dayBag(f.at(-0.572, -0.146, 0.077))
+  const rug = f.at(0.409, 0.064)
+  rug.box(0, 0.009, 0, 1.692, 0.018, 1.072, 'carpet #323433')
+  for (const s of [-1, 1]) rug.box(0, 0.018, s * 0.492, 1.677, 0.004, 0.008, '#55554e')
+  f.target(0.062, z - 0.469, Math.PI - 0.414, 0.248)
+}
 export function single(f, w, d) {
   const v = f.room.variant
   const x = w / 2,
     z = d / 2
+  const windows = f.model.windows.filter((a) => a.room === f.room.id)
+  if (windows.length === 2 && f.model.floor.label === '2') return cornerSingle(f, x, z, windows)
   bed(f.at(x - 1.211, -z + 0.697), v)
   desk(f.at(-x + 0.468, 0.479, half), v)
-  storage(f.at(x - 0.391, 1.094, -half), v)
-  for (const win of f.model.windows.filter((a) => a.room === f.room.id)) {
+  const storage = f.at(x - 0.391, 1.094, -half)
+  wardrobe(storage)
+  fridge(storage.at(-0.779, 0), v)
+  for (const win of windows) {
     const dx = (win.x - f.x) * Math.cos(f.a)
     const g = f.at(dx, -z + 0.174)
     if (Math.abs(win.z - f.z) < z - 0.08) continue

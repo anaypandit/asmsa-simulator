@@ -126,7 +126,12 @@ function hallway(f, w, d, H) {
       planter(q.at(-s * 2.033, 0), 1.55)
     }
   }
-  if (r.id === 'service-hall') f.target(-1.091, 0.266, 2.278, 0.098)
+  // Short perpendicular passages open on their long sides. Face the
+  // connected hall instead of pointing at the solid end wall.
+  if (r.id === 'ag-west-foyer') f.target(0.312, 0.214, -2.672, 0.123)
+  else if (r.id === 'ag-west-turn' || r.id.startsWith('studio-turn'))
+    f.target(r.id === 'ag-west-turn' ? -0.651 : -0.128, 0.779, 1.023, 0.131)
+  else if (r.id === 'service-hall') f.target(-0.754, 6.475, Math.PI - 0.053, 0.124)
   else center.target(-len / 2 + 1.705, 0, half, 0.113)
 }
 function commons(f, w, d, H) {
@@ -143,12 +148,12 @@ function commons(f, w, d, H) {
     sofa(x.at(2.444, 1.084, -half), 1.334, 'fabric #456064')
     sofa(x.at(-2.26, 1.005, half), 1.336, 'fabric #506365')
   }
-  const pier = f.at(w / 2 - 0.178, -s * 2.989, -half)
+  const pier = f.at(w / 2 - 0.178, -s * Math.min(2.989, d / 2 - 1.27), -half)
   pier.box(0, H / 2, 0, 2.362, H, 0.144, 'plaster #454e52')
   screen(pier.at(0, 0.146, 0, 1.661), 1.752, 'Student Center')
   cabinet(pier.at(0, 0.391), 2.311, 0.578, 0.531, 'oak #81583d')
-  planter(f.at(w / 2 - 0.687, s * 3.731), 1.627, 5 + s)
-  const work = f.at(-3.697, s * 2.971)
+  planter(f.at(w / 2 - 0.687, s * Math.min(3.731, d / 2 - 0.584)), 1.627, 5 + s)
+  const work = f.at(-3.697, s * Math.min(2.971, d / 2 - 1.241))
   table(work, 4.117, 0.959, 0.747, paper)
   for (const side of [-1, 1])
     for (const x of [-1.537, -0.519, 0.519, 1.537]) {

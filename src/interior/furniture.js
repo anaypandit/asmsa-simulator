@@ -304,16 +304,31 @@ export function plantPair(f, w, h = 1.51) {
 export function pendants(f, h, cutoff, span, n) {
   sequence(-span / 2, span / 2, n, (x) => {
     const g = f.at(x, 0)
-    const metal = 'metal #d2c6aa'
+    const metal = 'metal #c5b69c'
     const height = typeof h === 'function' ? h(x) : h
     g.cyl(0, height - 0.052, 0, 0.104, 0.104, ink)
     g.cyl(0, (height + cutoff) / 2, 0, 0.012, height - cutoff, graphite)
-    g.ball(0, cutoff, 0, 0.32, 0.47, 0.32, 'glow #fff5c9')
+    g.ball(0, cutoff, 0, 0.364, 0.503, 0.364, 'glow #ffe8a8')
     for (let t = 0; t < 6; t++)
       for (let j = 0; j < 8; j++) {
         const a = g.at(0, 0, (j * Math.PI) / 4 + t * 0.363)
-        const z = 0.144 + 0.117 * Math.sin((t + 0.3) * 0.586)
-        a.soft(0, cutoff + 0.26 - t * 0.096, z, 0.184, 0.161, 0.015, metal, 0, -0.87 + t * 0.29)
+        const z = 0.151 + 0.143 * Math.sin((t + 0.44) * 0.57)
+        const level = cutoff + 0.285 - t * 0.113
+        const tilt = -1.132 + t * 0.318
+        const width = 0.136 + 0.036 * Math.sin((t + 0.34) * 0.599)
+        a.soft(0, level, z, width, 0.169, 0.012, metal, 0, tilt)
+        if (t > 0 && t < 5)
+          a.box(
+            0,
+            level - 0.069 * Math.cos(tilt),
+            z - 0.069 * Math.sin(tilt) - 0.009,
+            width * 0.96,
+            0.012,
+            0.017,
+            'glow #ffd999',
+            0,
+            tilt,
+          )
       }
     g.light(0, cutoff - 0.2, 0, 3.94, 1.21)
   })

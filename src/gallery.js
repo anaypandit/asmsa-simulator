@@ -1,26 +1,37 @@
 import { previews } from './preview-data.js'
 import { localTime } from './sun.js'
 import { nextLight } from './daylight.js'
-import { viewpoints } from './viewpoints.js'
+import { indoorViews, photoPlace, frameForRoom } from './interior/viewpoints.js'
+import { viewpoints, photoPoint } from './viewpoints.js'
 import { viewpointLink } from './links.js'
 import { sites, clamp, blocked } from './campus.js'
 import { icon } from './icons.js'
 
 const $ = (id) => document.getElementById(id)
 const maxScale = 4
-export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
+export function createGallery({ state, prefs, mode, arrive, resize, notice, inside }) {
   const frame = $('photoFrame'),
     slot = $('photoStage')
   let back = 'title',
     shot = viewpoints[0],
     copied,
+    onLeave,
     focus
   const crop = (state.photoCrop = { scale: 1, u: 0.5, v: 0.5 })
   const pointers = new Map()
+  function centerThumbnail() {
+    if (!collection || sheet.scrollWidth <= sheet.clientWidth) return
+    const active = thumbs[collection.indexOf(shot)]?.getBoundingClientRect()
+    if (!active) return
+    const rail = sheet.getBoundingClientRect()
+    if (active.left < rail.left + 2 || active.right > rail.right - 2)
+      sheet.scrollLeft += (active.left + active.right - rail.left - rail.right) / 2
+  }
   function fit() {
     if (state.mode !== 'photo') return
     // A fixed, unstretched film gate. Preserve the full frame at any
     // screen ratio, even when browser text zoom changes the caption size.
+    centerThumbnail()
     const box = slot.getBoundingClientRect()
     const [w, h] = shot.lens
     const width = Math.max(1, Math.min(box.width, (w * box.height) / h)),
@@ -60,10 +71,14 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
     $('photoLight').setAttribute('aria-label', description + '. Change photo view lighting.')
     $('photoLight').title = description + ' · Cycle lighting'
     $('photoMode').textContent = prefs.flat
-      ? 'Viewpoint on map'
-      : photo
-        ? (shot.estimated ? '3D · About ' : '3D · ') + label + ' CT'
-        : '3D reconstruction'
+      ? shot.room
+        ? 'Viewpoint on floor plan'
+        : 'Viewpoint on map'
+      : shot.room
+        ? 'Approximate interior'
+        : photo
+          ? (shot.estimated ? '3D · About ' : '3D · ') + label + ' CT'
+          : '3D reconstruction'
   }
   function resetCopy() {
     clearTimeout(copied)
@@ -71,45 +86,68 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
     $('photoUrl').hidden = true
     $('photoStatus').textContent = ''
   }
-  $('contactSheet').style.setProperty('--views', viewpoints.length)
-  $('contactSheet').style.setProperty('--row', Math.ceil(viewpoints.length / 2))
-  const thumbs = viewpoints.map((v, i) => {
-    const button = document.createElement('button')
-    button.title = v.title
-    button.setAttribute('aria-label', 'View ' + (i + 1) + ', ' + v.title)
-    const image = new Image()
-    image.alt = ''
-    image.draggable = false
-    image.src = 'data:image/webp;base64,' + previews[v.code]
-    button.append(image)
-    button.onclick = () => show(v)
-    $('contactSheet').append(button)
-    return button
-  })
+  const sheet = $('contactSheet')
+  const remembered = new Map()
+  let collection, thumbs
+  function select(v) {
+    const list = v.room ? indoorViews : viewpoints
+    if (list === collection) return
+    collection = list
+    $('photoInside').setAttribute('aria-pressed', !!v.room)
+    $('photoOutside').setAttribute('aria-pressed', !v.room)
+    sheet.style.setProperty('--views', list.length)
+    sheet.style.setProperty('--row', Math.ceil(list.length / 2))
+    thumbs = list.map((frame, i) => {
+      const button = document.createElement('button')
+      button.title = frame.title
+      button.setAttribute('aria-label', 'View ' + (i + 1) + ', ' + frame.title)
+      const image = new Image()
+      image.alt = ''
+      image.draggable = false
+      image.src = 'data:image/webp;base64,' + previews[frame.code]
+      button.append(image)
+      button.onclick = () => show(frame)
+      return button
+    })
+    sheet.replaceChildren(...thumbs)
+  }
   function show(s) {
     pointers.clear()
+    select(s)
+    remembered.set(collection, s)
     shot = state.photo = s
+    // A photo has its own position so Escape can resume a paused walk.
+    state.photoRoom = s.room
+      ? photoPlace(s, state.photoRoom?.building.id === s.building ? state.photoRoom : state.indoor)
+      : null
     position()
     resetCopy()
     exposure(shot.light)
     $('photoZoom').hidden = $('photoLight').hidden = prefs.flat
-    const ordinal = viewpoints.indexOf(shot) + 1
+    const ordinal = collection.indexOf(shot) + 1
     $('photoIndex').textContent =
-      String(ordinal).padStart(2, '0') + ' / ' + String(viewpoints.length).padStart(2, '0')
+      String(ordinal).padStart(2, '0') + ' / ' + String(collection.length).padStart(2, '0')
     thumbs.forEach((el, i) => el.setAttribute('aria-pressed', i === ordinal - 1))
     $('photoName').textContent = shot.title
     $('photoDescription').textContent = shot.text
     $('photoCredit').textContent = shot.credit + ' · ' + shot.date
     $('photoSource').href = shot.url
     const destinations = { 1: 'Visit tower', 3: 'Visit auditorium', 5: 'Visit CIC' }
-    $('photoWalk').querySelector('span').textContent = shot.walk
-      ? 'Walk here'
-      : (destinations[shot.site] ?? 'Visit landmark')
+    $('photoWalk').querySelector('span').textContent =
+      shot.walk || shot.room ? 'Walk here' : (destinations[shot.site] ?? 'Visit landmark')
     const [x, , z, yaw] = shot.pose
     state.photoPin = { x, z, yaw, jump: 0 }
     fit()
   }
-  function enter(s = shot) {
+  function indoorFrame(a) {
+    const views = indoorViews.filter((v) => v.building === a?.building.id)
+    return (
+      frameForRoom(a?.building.id, a?.room.id) || views[0] || remembered.get(indoorViews) || indoorViews[0]
+    )
+  }
+  function enter(s, restore) {
+    onLeave = restore
+    if (!s) s = state.mode === 'play' && state.indoor ? indoorFrame(state.indoor) : shot
     if (state.mode !== 'photo') {
       back = state.mode === 'avatar' ? 'title' : state.mode
       focus = document.activeElement
@@ -120,21 +158,29 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
   }
   function leave() {
     mode(back)
+    onLeave?.()
+    onLeave = null
     if (focus?.getClientRects().length && focus !== document.body) focus.focus({ preventScroll: true })
   }
   const step = (n) =>
-    show(viewpoints[(viewpoints.indexOf(shot) + n + viewpoints.length) % viewpoints.length])
+    show(collection[(collection.indexOf(shot) + n + collection.length) % collection.length])
   for (const id of ['photoViews', 'showPhotos']) $(id).onclick = () => enter()
+  $('photoOutside').onclick = () => show(remembered.get(viewpoints) || viewpoints[0])
+  $('photoInside').onclick = () => show(remembered.get(indoorViews) || indoorFrame(state.indoor))
   $('photoBack').onclick = leave
   $('photoPrev').onclick = () => step(-1)
   $('photoNext').onclick = () => step(1)
   $('photoLight').onclick = () =>
     exposure(shot.captured && state.photoLight === 'Cloudy' ? 'Photo' : nextLight(state.photoLight, false))
   $('photoWalk').onclick = () => {
-    const [x, , z, yaw, el] = shot.pose
+    if (shot.room) {
+      inside.enter(state.photoRoom.building, shot.room, null, photoPoint(shot, crop))
+      return
+    }
+    const { x, z, yaw, pitch } = photoPoint(shot, crop)
     const site = sites[shot.site]
     if (shot.walk && !blocked(x, z, 0.8))
-      arrive({ x, z, yaw, pitch: 0.095 - el, name: shot.title, area: 'Photo viewpoint' })
+      arrive({ x, z, yaw, pitch, name: shot.title, area: 'Photo viewpoint' })
     else arrive(site)
   }
   $('photoCopy').onclick = async () => {
@@ -216,7 +262,7 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice }) {
       e.preventDefault()
       if (!e.repeat) {
         step(k === 'ArrowLeft' ? -1 : 1)
-        if (thumbs.includes(e.target)) thumbs[viewpoints.indexOf(shot)].focus({ preventScroll: true })
+        if (thumbs.includes(e.target)) thumbs[collection.indexOf(shot)].focus({ preventScroll: true })
       }
     }
     if (k === 'Digit0' || k === 'Home') position()

@@ -66,7 +66,7 @@ function jacket(g, w, h, variant) {
   g.fillStyle = '#fff3'
   g.fillRect(10, 0, 2, 300)
 }
-function displayCopy(q, k) {
+export function displayCopy(q, k) {
   const w = 0.157 + (k % 3) * 0.016,
     h = 0.236 + (k % 3) * 0.018,
     t = 0.032
@@ -112,9 +112,8 @@ function endpaper(g, W, H) {
     g.stroke()
   }
 }
-export function readingStack(f, index, s) {
-  const width = 1.927,
-    h = 1.292
+export function readingStack(f, index, s, width = 1.927) {
+  const h = 1.292
   stacks(f, width, h, 4, true, 3)
   if ((index + (s > 0 ? 1 : 0)) % 2 === 1) {
     displayCopy(
@@ -122,6 +121,23 @@ export function readingStack(f, index, s) {
       (index + (s < 0 ? 3 : 2)) % 6,
     )
     displayCopy(f.at(s * 0.383, -0.023, s < 0 ? Math.PI + 0.021 : -0.121, h + 0.022), index % 6)
+  }
+  // Turn a selection of books face out along the aisle.
+  for (const side of [-1, 1]) {
+    const shelf = f.at(0, side * 0.31, side > 0 ? 0 : Math.PI)
+    for (let i = 0; i < 3; i++) {
+      const n = index * 5 + i + (s < 0 ? 2 : 0) + (side < 0 ? 5 : 0)
+      if (n % 4 === 0) continue
+      const q = shelf.at(
+        ((i - 1) * width) / 3 + 0.092 * Math.cos(n * 4.451),
+        0,
+        0,
+        0.099 + (((n * 3) % 4) * (h - 0.123)) / 4,
+      )
+      const k = n % 6
+      q.box(0, 0.116, 0, 0.151, 0.231, 0.041, colors[k][0])
+      q.panel(0, 0.116, 0.022, 0.148, 0.227, 'jacket' + k, (g, W, H) => jacket(g, W, H, k))
+    }
   }
   const end = f.at(-s * (width / 2 + 0.018), 0, -s * half)
   if (index === 2 || index === 4) end.panel(0, 0.66, 0.003, 0.576, 1.228, 'blue endpaper', endpaper)

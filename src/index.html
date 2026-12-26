@@ -63,7 +63,10 @@
 <section id="photos" aria-label="Photo views" hidden>
  <div class="photoBar">
   <button id="photoBack" class="circle glass" title="Back (Esc)" aria-label="Leave photo views" data-icon="back"></button>
-  <strong>Photo views</strong>
+  <div id="photoTabs" role="group" aria-label="Photo views">
+    <button id="photoOutside" aria-pressed="true">Outside</button>
+    <button id="photoInside" aria-pressed="false">Inside</button>
+  </div>
   <button id="photoLight" class="glass" aria-label="Change lighting in this view"></button>
   <button id="photoCopy" class="circle glass" data-icon="link" title="Copy view link" aria-label="Copy view link"></button>
  </div>
@@ -216,14 +219,18 @@
     </div>
     <div id="byRoom" role="group" aria-label="Rooms on this floor"></div>
   </div>
-  <details id="modelBasis"><summary>Model notes and sources</summary>
-   <p id="basisText"></p><a id="basisLink" target="_blank" rel="noopener noreferrer">View reference<i data-icon="external"></i></a>
-  </details>
+  <div id="basisRow">
+   <details id="modelBasis"><summary>Notes and sources</summary>
+    <p id="basisText"></p>
+    <a id="basisLink" target="_blank" rel="noopener noreferrer">View reference<i data-icon="external"></i></a>
+   </details>
+   <button id="roomPhoto" type="button" hidden><i data-icon="camera"></i>Compare photo</button>
+  </div>
   <div class="floorActions">
    <div class="roomLabel"><small id="roomLevel"></small><strong id="roomChoice" aria-live="polite"></strong></div>
    <button class="soft circle" id="copyRoom" data-icon="link" title="Copy room link" aria-label="Copy room link"></button>
    <button class="soft" id="roomWalk"><i data-icon="walk"></i>Walk here</button>
-   <button class="gold" id="roomGo">Go to room<i data-icon="forward"></i></button>
+   <button class="gold" id="roomGo">Go inside<i data-icon="forward"></i></button>
   </div>
   <div id="roomNotice" class="visuallyHidden" role="status"></div>
   <input id="roomUrl" hidden readonly aria-label="Link to this room" spellcheck="false">
@@ -308,7 +315,7 @@
    </dl>
   </div>
   <details><summary>Interiors and room search</summary>
-   <p>Open <b>Interiors</b> or press <b>I</b>. Search for a room or activity. The layers icon opens the floor guide. Zoom for detail, then choose a room. Use <b>Walk here</b> to follow a route when available or go straight there with <b>Go to room</b>.</p>
+   <p>Open <b>Interiors</b> or press <b>I</b>. Search for a room or activity. The layers icon opens the floor guide. Zoom for detail, then choose a room. Use <b>Walk here</b> to follow a route when available. To go straight there, choose <b>Go inside</b> or, within the same building, <b>Teleport</b>.</p>
    <p>Walk through an entrance or press <b>E</b> at the prompt. Inside, walk up the stairs or pick a level on the floor guide. <b>C</b> changes the camera and <b>G</b> takes you outside. Historical and planned buildings have separate previews.</p>
   </details>
   <details><summary>Map, routes and tour</summary>
@@ -326,7 +333,7 @@
    <p>Use <b>Model</b> to see the same points on the reconstruction, Backspace to undo or Esc to finish.</p>
   </details>
   <details><summary>Photo views</summary>
-   <p>Press <b>P</b> to see the simulator from the viewpoints of public photographs. Use arrow keys or swipe to browse. Click, scroll or pinch to zoom. Drag or use WASD to pan, then press 0 to fit the frame. In 2D, the map marks the viewpoint. Original photos open online in a new tab.</p>
+   <p>Press <b>P</b> for reconstructions of public photographs. Choose <b>Outside</b> or <b>Inside</b>, then use the arrow keys or swipe to browse. Interior camera positions are estimates. Choose <b>Walk here</b> to explore from a room view. Click, scroll or pinch to zoom. Drag or use WASD to pan, then press 0 to fit the frame. In 2D, the campus map or floor plan marks the viewpoint. Original photos open online in a new tab.</p>
   </details>
  </div>
  <div id="aboutCampus" role="tabpanel" aria-labelledby="aboutTab" tabindex="0" hidden>

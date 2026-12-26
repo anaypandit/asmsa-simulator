@@ -264,7 +264,7 @@ export function createView(canvas, opts, prepare = null) {
       camera.aspect = (canvas.clientWidth || innerWidth) / (canvas.clientHeight || innerHeight)
     }
     const { p, mode, tour } = state
-    const indoors = mode === 'play' && state.indoor
+    const indoors = shot?.room ? state.photoRoom : mode === 'play' && state.indoor
     if (!indoors) switchShell(null)
     beads.visible = !indoors && (mode === 'play' || mode === 'aerial')
     marker.update(p, beads.visible, opts.reduced ? 0 : time * 2)
@@ -311,9 +311,9 @@ export function createView(canvas, opts, prepare = null) {
               ? 65
               : 49
     if (editing) player.coverage.value = 1
-    if (shot) setViewpoint(camera, shot, state.photoCrop)
+    if (shot && !indoors) setViewpoint(camera, shot, state.photoCrop)
     else camera.updateProjectionMatrix()
-    if (shot) {
+    if (shot && !indoors) {
       const [x, , z, yaw] = shot.pose
       target.set(x + Math.sin(yaw) * 30, 0, z + Math.cos(yaw) * 30)
     } else if (air) {
@@ -334,7 +334,7 @@ export function createView(canvas, opts, prepare = null) {
     } else if (indoors) {
       lens?.release()
       interior ??= indoorView(renderer, low, opts)
-      const inner = interior.camera(indoors, dt, time, camera.aspect, environment)
+      const inner = interior.camera(indoors, dt, time, camera.aspect, environment, shot, state.photoCrop)
       switchShell(outsideEye(camera, inner, indoors))
     } else if (playing) {
       const yaw = p.yaw,

@@ -5,6 +5,8 @@ import { build } from 'esbuild'
 import { writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { viewpoints } from '../src/viewpoints.js'
+import { indoorViews } from '../src/interior/viewpoints.js'
+const frames = [...viewpoints, ...indoorViews]
 
 const source = await build({
   stdin: {
@@ -12,7 +14,9 @@ const source = await build({
    import {createView} from './src/view.js'
    import {home} from './src/campus.js'
    import {viewpoints} from './src/viewpoints.js'
-   window.preview=()=>{
+   import {indoorViews,photoPlace} from './src/interior/viewpoints.js'
+   import {warmFinishes} from './src/interior/finishes.js'
+   window.preview=async()=>{
      const canvas=document.querySelector('canvas')
      const view=createView(canvas,{light:'Day',walkers:false,reduced:true})
      const p={...home,jump:0,face:home.yaw}
@@ -21,14 +25,20 @@ const source = await build({
      out.height=106
      const g=out.getContext('2d',{alpha:false})
      g.imageSmoothingQuality='high'
-     return Object.fromEntries(viewpoints.map(photo=>{
+     if(!await warmFinishes())throw new Error('Finish decode failed')
+     let photoRoom
+     return Object.fromEntries([...viewpoints,...indoorViews].map(photo=>{
        const [w,h]=photo.lens
        canvas.width=540
        canvas.height=Math.round(540*h/w)
        view.resize()
-       view.render({mode:'photo',photo,photoLight:photo.light,p,tour:0},.016,0)
-       const sw=canvas.height*out.width/out.height
-       g.drawImage(canvas,(canvas.width-sw)/2,0,sw,canvas.height,0,0,out.width,out.height)
+       photoRoom=photo.room ? photoPlace(photo,photoRoom) : null
+       const state={mode:'photo',photo,photoRoom,photoLight:photo.light,p,tour:0}
+       view.render(state,.016,0)
+       if(photoRoom)view.render(state,.016,0)
+       const sw=Math.min(canvas.width,canvas.height*out.width/out.height)
+       const sh=sw*out.height/out.width
+       g.drawImage(canvas,(canvas.width-sw)/2,(canvas.height-sh)/2,sw,sh,0,0,out.width,out.height)
        return [photo.code,out.toDataURL('image/webp',.8).split(',')[1]]
      }))
    }
@@ -58,7 +68,7 @@ try {
     '// Generated from the game itself by tools/prepare-views.js.',
     'export const previews = {',
   ]
-  for (const { code } of viewpoints) {
+  for (const { code } of frames) {
     const data = views[code]
     const bytes = Buffer.from(data, 'base64')
     assert.ok(bytes.length > 900 && bytes.toString('ascii', 8, 12) === 'WEBP', code)
@@ -67,7 +77,7 @@ try {
   }
   output.push('}', '')
   writeFileSync('src/preview-data.js', output.join('\n'))
-  console.log(viewpoints.length, 'previews', size, 'bytes')
+  console.log(frames.length, 'previews', size, 'bytes')
 } finally {
   await browser.close()
 }

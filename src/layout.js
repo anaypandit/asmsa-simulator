@@ -53,6 +53,23 @@ export function volume(axis, kind, u1, u2, v1, v2, base, top) {
 }
 // The glazed lounge widens toward the upper lawn. Side strips and the
 // central volume share this outer line with the glass walls below the eaves.
+// Hursley’s dining-room view shows three four-light bays across
+// the courtyard, with double doors in both outer bays. Fit the pattern
+// between the surveyed corners. The clear openings are estimates.
+export const diningFront = {
+  x: -41.44,
+  center: 0.045,
+  width: 15.87,
+  doors: [-5.245, 5.335],
+  clear: 2.49,
+  doorHead: 2.206,
+  posts: [-7.788, -2.6, 2.69, 7.878],
+}
+export const diningLights = Array.from({ length: 12 }, (_, i) => ({
+  z: diningFront.center + ((i - 5.5) * diningFront.width) / 12,
+  rails: i % 2 === 0 ? [4.05, 6.24, 7.61] : [4.92, 6.99],
+}))
+
 export const loungeSides = [-1, 1].map((sign) => {
   const a = [-41.44, sign < 0 ? -7.89 : 7.98],
     b = [-23.62, sign < 0 ? -5.68 : 5.84]

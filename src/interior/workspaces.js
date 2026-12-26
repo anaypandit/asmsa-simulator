@@ -320,7 +320,9 @@ function study(f, w, d) {
       table(f.at(x, -d / 2 + 2.223), 1.738, 0.679, 0.431, walnut)
       planter(f.at(s * (w / 2 - 0.672), -d / 2 + 0.737), 1.55)
     }
-    if (clubs && f.room.id !== 's1rear') print(f.at(s * 2.59, -d / 2 + 0.129, 0, 1.66), 1.359, 0.831, s + 5)
+    // The glazed portion of the north club room extends past the left table.
+    if (clubs && f.room.id !== 's1rear' && (f.room.id !== 'n3rear' || s > 0))
+      print(f.at(s * 2.59, -d / 2 + 0.129, 0, 1.66), 1.359, 0.831, s + 5)
   }
   if (!shallow || clubs) {
     if (clubs) topicBoard(f.at(-2.853, d / 2 - 0.131, Math.PI, 1.62), 2.527, 'Club projects')

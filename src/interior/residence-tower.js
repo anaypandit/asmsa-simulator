@@ -20,59 +20,106 @@ import {
 
 const walnut = 'oak #864c2d'
 const trim = 'metal #585b5d'
+// A study nook at the third-floor turn. Loose furniture and finishes
+// here and in the lounge are representative.
+export function quietCommon(f, w, d) {
+  const desk = f.at(0, -d / 2 + 0.59)
+  table(desk, 2.244, 0.706, 0.747, 'oak #ad754b')
+  for (const s of [-1, 1]) {
+    const place = desk.at(s * 0.556, 0)
+    chair(place.at(0.03, 0.618, Math.PI + s * 0.115), '#4d6163')
+    book(place.at(0.012, 0.011, s * 0.092, 0.749), 0.206, s < 0 ? '#314c69' : '#5a4743')
+  }
+  const seating = f.at(-w / 2 + 0.58, 0.51, half)
+  sofa(seating, 1.903, 'fabric #636f65')
+  print(seating.at(0, -0.472, 0, 1.733), 1.522, 0.812, 6)
+  const side = seating.at(-1.323, 0.052)
+  table(side, 0.551, 0.551, 0.539, walnut, true)
+  cup(side.at(0.026, 0.039, 0.24, 0.54), '#405664')
+  planter(f.at(w / 2 - 0.451, d / 2 - 0.576), 1.416)
+  const read = f.at(w / 2 - 0.34, -0.224, -half)
+  cabinet(read, 1.667, 0.439, 0.693, 'oak #a1774b')
+  for (let i = 0; i < 3; i++)
+    book(read.at(0.355, 0, -0.061 * i, 0.696 + i * 0.036), 0.192, '#753720', 0.035)
+  print(read.at(-0.078, -0.229, 0, 1.69), 0.734, 0.882, 15)
+  f.target(-0.069, d / 2 - 0.667, Math.PI - 0.066, 0.172)
+}
+
+function sideTable(q) {
+  // The end tables are open through the middle with a lower shelf.
+  for (const s of [-1, 1]) {
+    q.box(0, 0.266, s * 0.419, 0.747, 0.383, 0.044, walnut)
+    for (const i of [-1, 1]) q.cyl(i * 0.314, 0.049, s * 0.387, 0.028, 0.098, steel)
+    q.box(0, 0.269 + s * 0.19, 0, 0.753, 0.034, 0.884, walnut)
+  }
+  q.block(0, 0, 0.751, 0.884, 0.48)
+}
 export function endLounge(f, w, d, H) {
   // The public lounge photograph looks out toward the lawn between
   // the two wings. The lounge at the opposite end is reflected.
   const s = f.room.id.startsWith('n') ? -1 : 1
   const end = f.at(s * (w / 2 - 0.143), 0, -s * half)
   end.box(0, H / 2, 0, d - 0.146, H, 0.097, 'plaster #3e4446')
-  const tv = end.at(0.24 * s, 0.127, 0, 1.564)
+  end.box(0, 0.068, 0.057, d - 0.139, 0.136, 0.019, trim)
+  const closet = end.at(-s * (d / 2 - 0.733), 0.057)
+  closet.box(0, 1.078, 0, 0.999, 2.156, 0.071, trim)
+  closet.box(0, 1.062, 0.038, 0.914, 2.104, 0.034, 'oak #ac7849')
+  closet.cylinder(0.362 * s, 1.058, 0.067, 0.061, 0.034, 0.061, steel, 0, half)
+  closet.box(0.317 * s, 1.058, 0.102, 0.138, 0.024, 0.024, steel)
+  const tv = end.at(-0.491 * s, 0.127, 0, 1.477)
   tv.box(0, 0, -0.059, 0.526, 0.32, 0.079, ink)
-  screen(tv, 1.027, 'Dolphin Bay', false)
+  screen(tv, 0.924, 'Dolphin Bay', false)
   tv.box(0, -0.334, -0.028, 0.67, 0.046, 0.093, ink)
-  const shelf = end.at(0.24 * s, 0.419)
-  cabinet(shelf, 2.117, 0.567, 0.591, walnut)
+  const shelf = end.at(-0.491 * s, 0.383)
+  cabinet(shelf, 2.117, 0.534, 0.591, walnut)
   shelf.box(0, 0.592, 0, 2.185, 0.048, 0.637, walnut)
   shelf.box(-0.24, 0.668, 0, 0.467, 0.082, 0.29, ink)
   shelf.box(-0.24, 0.704, 0, 0.474, 0.025, 0.297, trim)
   shelf.box(-0.051, 0.674, 0.147, 0.036, 0.014, 0.007, 'glow #edbd84')
   for (const i of [0, 1, 2, 3])
     book(shelf.at(0.556, 0.018, 0.031 * i, 0.616 + i * 0.035), 0.187, i % 2 ? '#503635' : '#735442', 0.034)
-  const outer = f.at(-s * (w / 2 - 0.256), -d / 2 + 0.279)
-  outer.box(0, H / 2, 0, 0.463, H, 0.488, 'brick #c7a168')
-  outer.box(0, 0.063, 0, 0.498, 0.126, 0.508, trim)
-  outer.block(0, 0, 0.47, 0.488, H)
-  const club = f.at(-0.423 * s, -0.019, s * half)
+  const outer = f.at(-s * (w / 2 - 1.241), -d / 2 + 0.236)
+  outer.box(0, H / 2, 0, 0.631, H, 0.451, 'brick #c7a168')
+  outer.box(0, 0.063, 0, 0.641, 0.126, 0.459, trim)
+  outer.block(0, 0, 0.634, 0.453, H)
+  const cloth = 'lozenge #847f59'
+  const club = f.at(0.29 * s, -0.392, s * half)
+  sofa(club, 1.979, cloth)
   for (const k of [-1, 1]) {
-    sofa(club.at(k * 0.516, 0), 0.967, 'dots #83855c')
-    const q = club.at(k * 1.314, 0)
-    q.box(0, 0.25, 0, 0.527, 0.492, 0.821, walnut)
-    q.box(0, 0.512, 0, 0.559, 0.042, 0.858, 'oak #884a33')
-    q.block(0, 0, 0.538, 0.859, 0.528)
-    if (k === 1) book(q.at(-0.03, 0.122, -0.131, 0.535))
+    const q = club.at(k * 1.39, 0)
+    sideTable(q)
+    sofa(q.at(0, 0.876, -k * half), 0.732, cloth)
   }
-  const group = f.at(-s * (w / 2 - 0.659), 0.073, s * half)
-  table(group, 1.734, 0.793, 0.743, paper)
-  for (const k of [-1, 1]) chair(group.at(k * 1.023, 0.063, -k * half + 0.039), '#59707c')
+  const group = f.at(-s * (w / 2 - 1.125), -0.116, s * half)
+  table(group, 1.836, 0.793, 0.743, paper)
+  for (const k of [-1, 1]) {
+    chair(group.at(k * 1.168, 0.063, -k * half + 0.039), '#59707c')
+    chair(group.at(0.11 * k, 0.661 * k, k > 0 ? Math.PI - 0.075 : 0.031), '#5e6871')
+  }
   book(group.at(0.227, 0.039, 0.061, 0.747))
   cup(group.at(-0.516, -0.062, 0, 0.746), '#29486e')
-  for (const z of [-1.286, 1.156]) {
-    f.box(0, H - 0.049, z, w - 0.391, 0.099, 0.244, trim)
-    for (const x of [-1.424, 0, 1.424]) {
-      f.cyl(x, H - 0.101, z, 0.155, 0.042, steel)
-      f.cyl(x, H - 0.128, z, 0.123, 0.017, 'glow #fff0cb')
-      f.light(x, H - 0.168, z, 2.772, 0.953)
+  // Recessed runs of three spotlights in the lowered ceiling.
+  const y = H - 0.184
+  for (let j = -1; j <= 1; j++) {
+    const z = j * 1.682 - 0.243
+    f.box(s * 0.215, y + 0.091, z, 3.928, 0.179, 1.43, 'plaster #d8c19b')
+    f.box(s * 0.215, y + 0.046, z + 0.839, 3.928, 0.061, 0.244, trim)
+    for (const x of [-1.308, 0, 1.308]) {
+      const u = x + s * 0.215
+      f.cyl(u, y + 0.01, z + 0.839, 0.138, 0.042, steel)
+      f.cyl(u, y - 0.012, z + 0.839, 0.098, 0.012, 'glow #ffeac3')
+      f.light(u, y - 0.055, z + 0.839, 2.521, 0.911)
     }
   }
-  f.target(0.246 * s, d / 2 - 0.465, Math.PI - 0.034 * s, 0.143)
+  f.target(-0.236 * s, d / 2 - 0.522, Math.PI + 0.096 * s, 0.139)
 }
 export function towerBay(f, w, d, H) {
   const study = f.room.id.endsWith('alcove')
   const high = f.model.floor.label === '2'
   if (study) {
-    const q = f.at(0.216, 0.522, -half)
-    table(q, 1.61, 0.517, 0.757, maple)
-    chair(q.at(0.29, 0.435, Math.PI - 0.037), '#2c4d5f')
+    const q = f.at(0.317, 0.995, -half)
+    table(q, 1.357, 0.487, 0.757, maple)
+    chair(q.at(0.167, 0.509, Math.PI - 0.037), '#2c4d5f')
     book(q.at(-0.341, 0.032, 0.059, 0.759), 0.209)
     f.target(-0.128, -0.983, 0.749, 0.176)
   } else {

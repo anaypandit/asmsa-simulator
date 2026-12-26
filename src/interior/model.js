@@ -197,8 +197,16 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
   function shade(u, v, w, d, opacity = 0.42, r = 0) {
     model.shadows.push({ x: x + c * u + s * v, z: z - s * u + c * v, w, d, a: a + r, opacity })
   }
-  function light(u, h, v, radius = 2.5, power = 1, color = '#fff0d3') {
-    model.lights.push({ x: x + c * u + s * v, z: z - s * u + c * v, y: h + y, radius, power, color })
+  function light(u, h, v, radius = 2.5, power = 1, color = '#fff0d3', specular = false) {
+    model.lights.push({
+      x: x + c * u + s * v,
+      z: z - s * u + c * v,
+      y: h + y,
+      radius,
+      power,
+      color,
+      specular,
+    })
   }
   function action(u, v, kind, label, to, r = 0) {
     model.actions.push({
@@ -232,6 +240,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     cyl,
     cylinder,
     ball,
+    bowl: primitive('bowl'),
     beam,
     rod,
     poly,

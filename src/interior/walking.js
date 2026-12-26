@@ -1,3 +1,4 @@
+import { doorLayouts, restingPanels } from './doors.js'
 import { roomAt, clamp } from './model.js'
 
 // Keep arms clear of door jambs while permitting single-file walking
@@ -28,7 +29,7 @@ export function navigation(model) {
   const buckets = new Map(),
     { floor } = model
   const hash = (x, z) => Math.floor(x / 2.5) + Math.floor(z / 2.5) * 256
-  for (const b of model.obstacles) {
+  function register(b) {
     oriented(b)
     const rx = Math.abs(b.c) * b.hw + Math.abs(b.s) * b.hd + 0.45
     const rz = Math.abs(b.s) * b.hw + Math.abs(b.c) * b.hd + 0.45
@@ -39,6 +40,7 @@ export function navigation(model) {
         buckets.get(k).push(b)
       }
   }
+  model.obstacles.forEach(register)
   model.rises.forEach(oriented)
   function upright(x, z) {
     let high = 0
@@ -68,6 +70,8 @@ export function navigation(model) {
   function open(x, z, r = radius) {
     return safe(x, z, r) && !!roomAt(floor, x, z)
   }
+  const doors = doorLayouts(model, { open })
+  restingPanels(doors, register)
   // A landing can be a shortcut in plan view but crossing its middle
   // activates a different floor. Only an explicit change-of-level leg
   // should do that. Manual movement still uses the physical surfaces.
@@ -300,6 +304,7 @@ export function navigation(model) {
     open,
     move,
     cameraLength,
+    doors,
     targets,
     missing,
     route,

@@ -1,3 +1,4 @@
+import { setViewpoint } from '../viewpoints.js'
 import { visitors } from './visitors.js'
 import { optics } from './optics.js'
 import * as T from 'three'
@@ -27,6 +28,10 @@ export function outsideEye(cam, inner, place) {
   cam.rotation.set(inner.rotation.x, inner.rotation.y + axis.a, inner.rotation.z, 'YXZ')
   cam.fov = inner.fov
   cam.aspect = inner.aspect
+  if (inner.view?.enabled) {
+    cam.view ??= {}
+    Object.assign(cam.view, inner.view)
+  } else if (cam.view) cam.view.enabled = false
   cam.updateProjectionMatrix()
   return hiddenShell(building.id, inner.position)
 }
@@ -98,7 +103,7 @@ export function indoorView(renderer, compact, prefs) {
     }
     route.dispose()
   }
-  function camera(place, dt, time, aspect, environment) {
+  function camera(place, dt, time, aspect, environment, shot, crop) {
     const { model, nav, p, eyeMode, trail } = place
     const changedRoom = model !== current
     if (changedRoom) {
@@ -115,6 +120,7 @@ export function indoorView(renderer, compact, prefs) {
     smooth +=
       prefs.reduced || Math.abs(y - smooth) > 0.32 ? y - smooth : (y - smooth) * (1 - Math.exp(-dt * 17))
     const rot = p.pitch
+    if (!shot && eye.view?.enabled) eye.clearViewOffset()
     eye.aspect = aspect
     eye.fov = eyeMode
       ? T.MathUtils.radToDeg(
@@ -126,7 +132,8 @@ export function indoorView(renderer, compact, prefs) {
     eye.updateProjectionMatrix()
     actor.root.visible = !eyeMode
     contact.visible = !eyeMode
-    if (eyeMode) {
+    if (shot) setViewpoint(eye, shot, crop)
+    else if (eyeMode) {
       eye.position.set(p.x, smooth + 1.608 + p.jump, p.z)
       eye.rotation.set(-rot + 0.095, p.yaw + Math.PI, 0, 'YXZ')
     } else {

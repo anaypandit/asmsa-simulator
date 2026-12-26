@@ -165,7 +165,11 @@ function office(f, w, d) {
     cabinet(q, Math.min(d - 1.064, 2.211), 0.483, 0.876, wood)
     q.box(0.284, 1.072, 0.017, 0.301, 0.376, 0.307, '#253c4c')
     q.box(0.284, 1.076, 0.175, 0.213, 0.147, 0.019, '#eae7da')
-    if (d > 3.9 && w < 6) chair(f.at(-w / 2 + 0.677, d / 2 - 0.939, Math.PI - 0.507), '#4b5c5d', 'soft')
+    if (d > 3.9 && w < 6) {
+      // The south gallery enters this office at the end of the wall.
+      const inset = f.room.id === 'ag-office-a' ? 1.872 : 0.939
+      chair(f.at(-w / 2 + 0.677, d / 2 - inset, Math.PI - 0.507), '#4b5c5d', 'soft')
+    }
     if (d > 4.8) planter(f.at(w / 2 - 0.616, d / 2 - 0.655), 1.426)
   }
   if (w > 6) {
@@ -200,7 +204,8 @@ function wash(f, w, d) {
   q.box(0, 1.588, -0.206, 0.682, 0.976, 0.023, '#bccbd0')
   q.mirror(0, 1.588, -0.191, 0.682, 0.976)
   q.box(0, 2.133, -0.179, 0.83, 0.066, 0.109, 'glow #fffbed')
-  f.target(0.136, d / 2 - 0.475, Math.PI + 0.186, 0.457)
+  if (w > 2 * d) f.target(w / 2 - 1.26, 0.128, -half - 0.086, 0.341)
+  else f.target(0.136, d / 2 - 0.475, Math.PI + 0.186, 0.457)
 }
 function utility(f, w, d) {
   const kind = f.room.kind,
@@ -222,7 +227,8 @@ function utility(f, w, d) {
       }
     }
     shelves.block(0, 0, span, 0.456, 2.062)
-    f.target(0, d / 2 - 0.496, Math.PI, 0.301)
+    if (d < 2 && w > 3) f.target(-w / 2 + 0.571, d / 2 - 0.419, half + 0.386, 0.285)
+    else f.target(0, d / 2 - 0.496, Math.PI, 0.301)
     return
   }
   const size = kind === 'ag-mail' ? 1.037 : Math.min(w - 0.38, 3.792)
@@ -310,7 +316,7 @@ function reception(f, w, d, H) {
   computer(desk.at(-0.376, 0.116, Math.PI, 0.945))
   cup(desk.at(0.827, 0, 0, 0.946), paper)
   chair(desk.at(-0.086, -0.843), ink, 'office')
-  sofa(f.at(w / 2 - 0.636, -0.493, -half), 1.844, 'fabric #5b8173')
+  sofa(f.at(w / 2 - 0.636, 0.076, -half), 1.844, 'fabric #5b8173')
   planter(f.at(w / 2 - 0.573, d / 2 - 0.568), 1.631)
   const hub = f.at(0.242, 0.046)
   hub.cyl(0, H - 0.413, 0, 0.029, 0.831, trim)

@@ -2,6 +2,7 @@ import { buildingById } from './interior/catalog.js'
 import { gardenStops } from './pollinators.js'
 import { lighting } from './options.js'
 import { projects } from './changes.js'
+import { indoorViews } from './interior/viewpoints.js'
 import { viewpoints } from './viewpoints.js'
 import { sites, bounds } from './campus.js'
 
@@ -134,7 +135,7 @@ export function readLink(hash) {
     return project ? { mode, project } : null
   }
   if (mode === 'view' && b === undefined) {
-    const shot = a === undefined ? viewpoints[0] : viewpoints.find((s) => s.code === a)
+    const shot = a === undefined ? viewpoints[0] : [...viewpoints, ...indoorViews].find((s) => s.code === a)
     return shot ? { mode, shot } : null
   }
   if (a === undefined && ['aerial', 'map', 'tour', 'changes', 'scan', 'measure'].includes(mode))

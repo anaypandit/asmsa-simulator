@@ -1,0 +1,185 @@
+import { buildingById } from './catalog.js'
+import { photoPoint } from '../viewpoints.js'
+import { visit } from './visit.js'
+
+// Indoor frames use local floor coordinates. Focal length, station point
+// and principal point are visual estimates. Dates marked Uploaded refer
+// to publication. Two Selig references have a camera date.
+const media = 'https://www.asmsa.org/wp-content/uploads/'
+const student = (suffix) => ({
+  building: 'student-center',
+  credit: 'Timothy Hursley via ASMSA',
+  date: 'Uploaded Feb 2019',
+  url: media + '2019/02/TH140519_PSW_ASMSA_P' + suffix + '_EDIT.jpg',
+})
+const builder = 'https://eastharding.com/wp-content/uploads/2022/'
+
+export const indoorViews = [
+  {
+    ...student('0662'),
+    code: 'dining',
+    title: 'Dolphin Bay Café',
+    room: 'cafe',
+    text: 'The tall glass wall faces the residence court. Look up at the timber ceiling, steel beams and pendant lights.',
+    pose: [-24.51, 1.596, -4.708, -1.256, -0.001, 0],
+    lens: [600, 400, 353, 303, 243],
+  },
+  {
+    ...student('0383'),
+    code: 'cafe',
+    title: 'Above the dining tables',
+    room: 'cafe',
+    text: 'From the courtyard end of the café, the library windows frame a view of the second floor above the lobby.',
+    pose: [-38.18, 1.594, 3.28, 1.834, -0.006, 0],
+    lens: [600, 400, 476, 313, 247],
+  },
+  {
+    ...student('0496'),
+    code: 'lobby',
+    title: 'Student Center lobby',
+    room: 'atrium',
+    text: 'The open staircase rises beside a bed of smooth stones. Follow the curve of the light above the seating toward the café.',
+    pose: [-11.174, 1.568, -3.5, -0.931, -0.017, 0],
+    lens: [600, 400, 416, 307, 233],
+  },
+  {
+    ...student('0113'),
+    code: 'library',
+    title: 'Sugg Library',
+    room: 'reading',
+    text: 'The low stacks leave the views across the reading room open. The windows on the left overlook the café.',
+    pose: [-18.946, 1.552, 5.269, 3.152, 0.001, 0],
+    lens: [600, 440.356, 364, 306, 241],
+  },
+  {
+    ...student('0685'),
+    code: 'lounge',
+    title: 'Residence lounge',
+    room: 'n1lounge',
+    text: 'An end lounge looks out across the court. The model repeats this arrangement in both wings.',
+    pose: [-77.483, 1.552, -18.951, 0.092, 0.0013, 0.0005],
+    lens: [600, 400, 269, 329, 197],
+  },
+  {
+    code: 'morris',
+    title: 'Morris Rehearsal Studio',
+    building: 'cic',
+    room: 'rehearsal',
+    credit: 'Mike Kemp via ASMSA',
+    date: 'Uploaded Sep 2020',
+    url: media + '2020/09/50061306098_6c0084a7c4_k.jpg',
+    text: 'In the Creativity & Innovation Complex, music stands face a low conducting platform. The seats are set for a rehearsal.',
+    pose: [-6.52, 1.618, 12.311, 4.732, -0.233, -0.002],
+    lens: [880, 587.39, 433, 443, 292],
+  },
+  {
+    code: 'chapel',
+    title: 'Selig Auditorium',
+    building: 'auditorium',
+    room: 'balcony',
+    also: ['nave'],
+    credit: 'East Harding Construction',
+    date: 'Uploaded Oct 2022',
+    url: builder + '10/3-scaled.jpg',
+    text: 'Look down the vaulted hall from the balcony. Here the chairs face the stage. The photo shows banquet tables.',
+    pose: [0.123, 1.603, -6.959, 0.0017, -0.123, -0.0004],
+    lens: [480, 640, 452, 241, 322],
+  },
+  {
+    code: 'union',
+    title: 'Student Union',
+    building: 'selig-hall',
+    room: 'union',
+    credit: 'Mike Kemp via ASMSA',
+    date: 'Oct 2022',
+    url: media + '2023/02/Selig-Hall-Student-Union.jpg',
+    text: 'The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative.',
+    pose: [1.041, 1.623, 2.805, 1.581, -0.181, -0.003],
+    lens: [880, 585, 682, 441, 273],
+  },
+  {
+    code: 'selig',
+    title: 'Selig Hall corridor',
+    building: 'selig-hall',
+    room: 'selig-2',
+    also: ['hall-2'],
+    credit: 'East Harding Construction',
+    date: 'Uploaded Aug 2022',
+    url: builder + '08/3-2-scaled.jpeg',
+    text: 'Dark borders trace the terrazzo floor between the gray door frames. Room spacing and labels are approximate.',
+    pose: [14.696, 1.694, 0.226, -1.552, -0.055, -0.001],
+    lens: [853, 640, 741, 428, 297],
+  },
+  {
+    code: 'suite',
+    title: 'Selig Hall single',
+    building: 'selig-hall',
+    room: 'h2n7',
+    credit: 'Aaron Brewer via ASMSA',
+    date: 'Aug 2022',
+    url: media + '2023/02/Selig-Hall-Student-Room.jpg',
+    text: 'A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative.',
+    pose: [14.869, 1.404, -1.291, 2.728, -0.169, 0.002],
+    lens: [880, 587, 503, 448, 287],
+  },
+  {
+    code: 'life',
+    title: 'Life sciences',
+    building: 'academic-building',
+    room: 'a2-biology-1',
+    credit: 'ASMSA',
+    date: 'Uploaded Mar 2022',
+    url: 'https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg',
+    text: 'Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate.',
+    pose: [-7.673, 1.564, -2.66, -1.936, -0.025, -0.005],
+    lens: [880, 628.203, 645, 440, 314],
+  },
+  {
+    code: 'elements',
+    title: 'Advanced chemistry',
+    building: 'academic-building',
+    room: 'a2-chemistry-7',
+    credit: 'ASMSA',
+    date: 'Uploaded May 2024',
+    url: 'https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg',
+    text: 'Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain.',
+    pose: [12.735, 1.668, 5.856, 2.758, 0.011, 0.006],
+    lens: [880, 628.633, 1276, 440, 314],
+  },
+  {
+    code: 'landing',
+    title: 'Oaklawn landing',
+    building: 'cic',
+    room: 'west-lobby',
+    credit: 'ASMSA',
+    date: 'Uploaded Dec 2022',
+    url: 'https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg',
+    text: 'The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing.',
+    pose: [-13.448, 0.357, -10.658, 1.59, 0.127, -0.009],
+    lens: [880, 628.633, 668, 440, 314],
+  },
+  {
+    code: 'serving',
+    title: 'Café serving line',
+    building: 'student-center',
+    room: 'n1rear',
+    credit: 'Timothy Hursley',
+    date: 'Architect’s gallery',
+    url: 'https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg',
+    text: 'Blue and green bowls sit beside the salad bar. The metal hood and the serving counters face the island. The equipment layout is approximate.',
+    pose: [-20.409, 1.612, -6.694, 2.608, -0.001, -0.002],
+    lens: [900, 600, 703.445, 450, 260],
+  },
+].map((shot) => ({ light: 'Day', ...shot }))
+
+export function frameForRoom(building, room) {
+  return indoorViews.find(
+    (shot) => shot.building === building && (shot.room === room || shot.also?.includes(room)),
+  )
+}
+
+export function photoPlace(shot, previous) {
+  const a = visit(buildingById(shot.building), shot.room, previous, null, photoPoint(shot))
+  a.eyeMode = true
+  return a
+}

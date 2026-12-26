@@ -23,20 +23,22 @@ const declarations = `
   }
 `
 
-// Start just above the floor. Intersect the reflected ray with visible
+// Start just off the surface. Intersect the reflected ray with visible
 // scene depth, then narrow the bracket so thin table legs do not smear.
 // A surface hidden from this eye is unknown. Fade that ray and hits at
 // the screen edge into the existing prefiltered environment lighting.
 const reflection = `
   vec2 project(vec3 q){
-    return .5-.5*q.xy/(clip.zw*q.z);
+    return .5-.5*(q.xy/(clip.zw*q.z)+axisOffset);
   }
-  vec3 reflected(vec3 p,vec3 original,float gloss){
+  vec3 reflected(vec3 p,vec3 original,float gloss, vec3 normalEye){
     if(gloss<.12)return vec3(0.);
     vec3 v=normalize(p);
-    float incident=-dot(v,up);
+    bool steel=abs(gloss-238./255.)<.004;
+    vec3 surface=steel?normalEye:up;
+    float incident=-dot(v,surface);
     if(incident<.058||incident>.984)return original;
-    vec3 ray=reflect(v,up);
+    vec3 ray=reflect(v,surface);
     float last=.012;
     for(int i=1;i<=22;i++){
       float t=float(i);
@@ -62,7 +64,7 @@ const reflection = `
           float confidence=(1.-smoothstep(.415,.497,margin))*
             (1.-smoothstep(.034+high*.008,.207+high*.023,error))*
             (1.-smoothstep(16.,29.,high));
-          vec2 radius=vec2(.018,.042)*min(1.,high/max(.2,-hit.z))*(1.68-gloss);
+          vec2 radius=vec2(.018,.042)*min(1.,high/max(.2,-hit.z))*(steel?.53:1.68-gloss);
           vec3 color=texture2D(frameTex,at).rgb*2.;
           color+=texture2D(frameTex,at+radius*vec2(.123,-.639)).rgb;
           color+=texture2D(frameTex,at+radius*vec2(-.198,.553)).rgb;
@@ -113,7 +115,7 @@ export function indirect(compact, openAir = false) {
           ? 'gl_FragColor=vec4(ao,0.,0.,1.);'
           : `
         vec4 scene=texture2D(frameTex,uv);
-        gl_FragColor=vec4(reflected(P,scene.rgb,1.-scene.a),ao);
+        gl_FragColor=vec4(reflected(P,scene.rgb,1.-scene.a,${openAir ? 'up' : 'n'}),ao);
         #include <colorspace_fragment>
       `
       }
@@ -161,6 +163,7 @@ export function resolveLight(compact, landscape) {
         float f=clamp(1.+dot(normalize(point(uv)),up),0.,1.);
         float gloss=1.-raw.a;
         float weight=smoothstep(.1,.22,gloss)*gloss*gloss*(.092+.476*pow(f,3.75));
+        ${landscape ? '' : 'if(abs(gloss-238./255.)<.004)weight=.368;'}
         color=mix(color,data.rgb,weight);
       `
       }

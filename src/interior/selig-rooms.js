@@ -8,6 +8,34 @@ import { kitchen, lawn, dining, office, nook, reading, meeting, wellbeing } from
 const border = 'stone #696864',
   wall = 'plaster #e9e8e3'
 
+function hallFrame(q, w) {
+  const enamel = 'metal #dadad7'
+  for (const side of [-1, 1]) {
+    q.box((side * w) / 2, 1.139, 0.109, 0.094, 2.267, 0.017, enamel)
+    q.box(side * (w / 2 - 0.047), 1.124, 0.086, 0.012, 2.248, 0.048, 'metal #a4a5a3')
+  }
+  q.box(0, 2.278, 0.109, w + 0.096, 0.073, 0.017, enamel)
+  q.box(0, 2.235, 0.079, w - 0.086, 0.014, 0.068, steel)
+  // Keep the closer on the fixed head, clear of the moving leaf.
+  q.box(0.291, 2.214, 0.077, 0.277, 0.036, 0.058, 'metal #8d8d8c')
+  q.rod([0.328, 2.217, 0.109], [0.101, 2.23, 0.135], 0.016, steel)
+}
+
+function levelMarker(f, x, wallX, h) {
+  const g = f.at(x, 0, half)
+  const level = f.model.floor.label
+  g.box(0, h - 0.126, 0, 0.397, 0.249, 0.087, 'metal #bdbfbd')
+  for (const s of [-1, 1]) {
+    const side = g.at(0, s * 0.047, s > 0 ? 0 : Math.PI)
+    side.box(0, h - 0.126, 0, 0.386, 0.234, 0.013, 'glow #f4f7f2')
+    side.label(0, h - 0.126, 0.009, 0.369, 0.229, 'Level ' + level, null, '#00755b', 0, true)
+  }
+  const q = f.at(wallX, f.room.d / 2 - 0.084, Math.PI)
+  q.box(0, 1.537, 0, 0.173, 0.205, 0.022, '#333536')
+  q.label(0, 1.564, 0.013, 0.166, 0.143, level, null, '#ffffff')
+  q.label(0, 1.476, 0.013, 0.148, 0.059, 'LEVEL ' + level, null, '#ffffff')
+}
+
 // The center strip, narrow stone bands and recessed tile grid follow the
 // restoration photos. Keep the light bays centered over the terrazzo.
 function hall(f, w, d, H) {
@@ -25,11 +53,15 @@ function hall(f, w, d, H) {
   for (let j = 0; j < m; j++) {
     const x = spacing * (j + 0.5) - w * 0.5
     f.box(x, 0.002, 0, 0.004, 0.003, d - 0.668, '#9b988e')
+    if (upper)
+      for (const side of [-1, 1])
+        f.box(x + side * spacing * 0.25, H - 0.008, 0, 0.014, 0.014, d - 0.134, '#babbb6')
     if (j % 2 === 0) {
       f.box(x, H - 0.019, 0, 0.645, 0.036, 0.648, 'metal #a5a39f')
       f.box(x, H - 0.04, 0, 0.599, 0.017, 0.597, 'glow #fffbee')
-      f.light(x, H - 0.102, 0, 2.05, 0.718)
-    } else if (j % 4 === 3) {
+      if (upper) f.light(x, H - 0.102, 0, 2.284, 0.947, '#f7f9ff')
+      else f.light(x, H - 0.102, 0, 2.05, 0.718)
+    } else if (j % 4 === 3 && (!upper || j < m - 2)) {
       f.box(x, H - 0.033, 0, 0.419, 0.037, 0.351, '#aaa7a2')
       for (let i = -4; i <= 4; i++) f.box(x + i * 0.042, H - 0.057, 0, 0.017, 0.012, 0.316, '#5e605d')
     }
@@ -51,14 +83,20 @@ function hall(f, w, d, H) {
         const q = face(end - 0.216)
         q.box(0, 1.437, 0.086, 0.177, 0.214, 0.023, '#3d4041')
         q.box(0, 1.409, 0.099, 0.162, 0.122, 0.015, '#686864')
-        q.box(-0.057, 1.509, 0.098, 0.029, 0.007, 0.008, '#d6d3c7')
+        if (!upper) q.box(-0.057, 1.509, 0.098, 0.029, 0.007, 0.008, '#d6d3c7')
+        if (upper) {
+          hallFrame(face(opening.t), opening.w)
+          const label = (reverse ? e.room : e.other).name
+          q.label(0, 1.498, 0.111, 0.151, 0.079, label, null, '#ffffff')
+        }
       }
       start = opening.t + opening.w * 0.5
     }
   }
   if (upper) {
+    levelMarker(f, w / 2 - 2.026, w / 2 - 0.419, H)
+    levelMarker(f, -w / 2 + 2.505, -w / 2 + 3.268, H)
     // A shallow end panel corresponds to the west exterior stair bay.
-    // Only the two public thresholds are interactive in this model.
     const q = f.at(-w / 2 + 0.121, 0, half)
     q.box(0, 1.17, 0, 1.297, 2.34, 0.081, '#767571')
     q.box(0, 1.131, 0.036, 1.186, 2.25, 0.057, 'metal #555b5f')

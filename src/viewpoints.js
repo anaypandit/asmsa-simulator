@@ -1,3 +1,5 @@
+import { Euler, Vector3 } from 'three'
+
 // A pinhole fit to publicly identifiable exterior corners, roof breaks and
 // glazing. Each pose is [x, height above datum, z, yaw, elevation, roll] in
 // metres and radians. Intrinsics are [frame width, height, f, cx, cy] in
@@ -141,6 +143,17 @@ export const viewpoints = [
     lens: [1500, 1000, 2921.05091, 756.42377, 504.34266],
   },
 ]
+
+// Follow the centre of the visible crop when stepping out of a
+// photograph. For shifted lenses that ray is off the optical axis.
+export function photoPoint(shot, { u = 0.5, v = 0.5 } = {}) {
+  const [x, , z, yaw, elevation, roll] = shot.pose
+  const [w, h, f, cx, cy] = shot.lens
+  const ray = new Vector3(w * u - cx, cy - h * v, -f)
+    .normalize()
+    .applyEuler(new Euler(elevation, yaw + Math.PI, roll, 'YXZ'))
+  return { x, z, yaw: Math.atan2(ray.x, ray.z), pitch: 0.095 - Math.asin(ray.y) }
+}
 
 export function setViewpoint(camera, shot, { scale = 1, u = 0.5, v = 0.5 } = {}) {
   const [x, y, z, yaw, elevation, roll] = shot.pose

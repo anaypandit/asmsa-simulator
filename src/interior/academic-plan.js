@@ -413,6 +413,9 @@ function teaching(f, L, { front, west, east, mid }) {
           : { floor: 'carpet #8c877f' }
     room(f, id, name, kind, boxes[i], {
       ...opt,
+      // These two rooms have their own lab ceiling grids and diffusers.
+      ...(id === 'a2-biology-1' ? { lamps: false } : {}),
+      ...(id === 'a2-chemistry-7' ? { lamps: false, wall: 'plaster #9ba49f' } : {}),
       stand: i === 6 || i === 8,
       angle: i === 4 ? -half : north ? 0 : Math.PI,
       windows: glazing,

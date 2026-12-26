@@ -1,9 +1,9 @@
-import { origin } from '../layout.js'
+import { diningFront, origin } from '../layout.js'
 import { exit, finish, level, link, room } from './plan.js'
+import { wing } from './student-wing.js'
 
 const quiet = 'carpet #958e7e'
 const hall = 'stone #a49e8e'
-const floor = 'wood #ab8562'
 // Match the outer frame, the narrow low window and the two-storey
 // projecting bay in student-tower.js. The top level has its own
 // taller ceiling below the butterfly roof.
@@ -133,165 +133,6 @@ function easternWindows(L, base) {
       .filter((s) => s.width > 0.26)
   }
 }
-// Each side of the upper lawn has two staggered six-bay bars. The
-// changing wall line and level of the upper lawn come from the exterior.
-// Each pair of rooms is an illustrative furnished suite. The simulated
-// distribution, labels and bath locations carry no real assignments.
-function wing(f, L, s) {
-  const side = s < 0 ? 'North' : 'South',
-    slug = (s < 0 ? 'n' : 's') + L
-  const rooms = (id, name, kind, a, b, c, d, extra = {}) =>
-    room(f, slug + id, name, kind, [a, s < 0 ? -d : c, b, s < 0 ? -c : d], extra)
-  const join = (from, to, w, at, style) => link(f, slug + from, slug + to, w, at, style)
-  const a = -79.94,
-    m = -51.835,
-    b = -23.65
-  const outer = s < 0 ? 26.85 : 26.98,
-    inner = s < 0 ? 13.55 : 13.67
-  const far = s < 0 ? 25.42 : 25.57,
-    near = s < 0 ? 12.09 : 12.24
-  const central = (outer + inner) / 2,
-    mid = (far + near) / 2
-  const dx = (m - a) / 6,
-    dx2 = (b - m) / 6,
-    x1 = a + 2 * dx,
-    x2 = b - 2 * dx2
-  const hallOpts = { finish: hall, windows: false, wing: true }
-  rooms('walk', side + ' wing', 'corridor', m, b, mid - 1.26, mid + 1.26, hallOpts)
-  rooms('end', side + ' hall', 'corridor', a, m, central - 1.26, central + 1.26, {
-    ...hallOpts,
-    windows: 'curtain',
-  })
-  join('walk', 'end', 0, null, 'open')
-  link(f, slug + 'walk', slug + 'hub', 0, null, 'open')
-  const lounge = (id, k, name, left, right, lo, hi, which, away, windows) => {
-    const angle = away * s > 0 ? 0 : Math.PI
-    rooms(id, name, k, left, right, lo, hi, {
-      angle,
-      windows,
-      lamps: k !== 'lounge',
-      endLounge: k === 'lounge',
-      ceiling: k === 'lounge' ? 'plaster #efe4d1' : undefined,
-      floor: k === 'laundry' ? 'rubber #797875' : floor,
-    })
-    join(which, id, 1.36, null, k === 'lounge' ? 'glass' : 'door')
-  }
-  lounge('lounge', 'lounge', side + ' lounge', a, a + dx, inner, central - 1.26, 'end', 1, 'curtain')
-  lounge('laundry', 'laundry', 'Laundry', a + dx, x1, inner, central - 1.26, 'end', 1, 'narrow')
-  // The two west doors are separate. One is in the glazed corridor,
-  // the other in the narrow strip by the metal stair enclosure.
-  const stairZ = s < 0 ? -22.344 : 22.239
-  rooms('stair', side + ' stair', 'wingStair', -80.311, a + dx, central + 1.26, outer, {
-    angle: s > 0 ? Math.PI : 0,
-    stack: side + ' stair',
-    stair: true,
-    lamps: false,
-    windows: (edge, start) => {
-      if (Math.abs(edge.x + 80.311) > 0.01 || Math.abs(edge.dz) < 0.95 || L === 1) return false
-      return [
-        {
-          mid: (stairZ - edge.z) / edge.dz - start,
-          width: 1.314,
-          style: 'black',
-          base: 0.064,
-          head: f.height - 0.12,
-        },
-      ]
-    },
-  })
-  join('end', 'stair', 1.202, [a + 0.802, s * (central + 1.26)])
-  if (L === 1) {
-    exit(f, slug + 'end', a, s < 0 ? -20.177 : 20.061, 1.112, { id: slug + 'west', clear: 2.114 })
-    exit(f, slug + 'stair', -80.311, stairZ, 1.157, { id: slug + 'steps', clear: 2.114 })
-  }
-  lounge('quiet', 'study', 'Quiet study', a + dx, x1, central + 1.26, outer, 'end', -1, 'blind')
-  // A small offset at the middle of the building keeps the two
-  // corridor centre lines true to their corresponding wing.
-  function pair(ax, bx, lo, hi, dir, hall, key) {
-    const p = (ax + bx) / 2,
-      depth = hi - lo
-    const front = dir === 1 ? lo : hi,
-      back = dir === 1 ? hi : lo
-    const bend = front + dir * 2.13
-    const place = (x, v) => [x, s * v]
-    const id = slug + key
-    for (const k of [-1, 1]) {
-      const left = k === -1 ? ax : bx
-      const r = id + (k < 0 ? 'a' : 'b')
-      const pts = [
-        place(left, front),
-        place(p + 1.09 * k, front),
-        place(p + 1.09 * k, bend),
-        place(p, bend),
-        place(p, back),
-        place(left, back),
-      ]
-      if (-k * s * dir < 0) pts.reverse()
-      room(f, r, 'Twin room', 'bedroom', pts, {
-        floor: 'wood #b29677',
-        windows: (edge) => {
-          if (Math.abs(edge.dx) < 0.9) return false
-          return [
-            { mid: edge.len / 2, width: L === 1 ? 1.37 : 1.58, base: 0.86, head: 2.76, style: 'blind' },
-          ]
-        },
-        compact: true,
-        angle: s * dir > 0 ? Math.PI : 0,
-        mirror: k * (s * dir > 0 ? -1 : 1),
-        pair: key,
-      })
-      link(f, slug + hall, r, 1.01, place(p + k * 2.656, front))
-    }
-    rooms(
-      key + 'bath',
-      'Shared bath',
-      'bath',
-      p - 1.09,
-      p + 1.09,
-      Math.min(front, bend),
-      Math.max(front, bend),
-      { compact: true, windows: false, angle: dir * s > 0 ? 0 : Math.PI, depth, floor: 'stone #e1e2df' },
-    )
-    for (const k of ['a', 'b'])
-      link(
-        f,
-        id + k,
-        id + 'bath',
-        0.935,
-        place(p + (k === 'a' ? -1 : 1) * 1.09, front + 1.32 * dir),
-        'frame',
-      )
-  }
-  for (const q of [-1, 1]) {
-    const count = q > 0 ? 3 : 2,
-      left = q > 0 ? a : x1,
-      right = q > 0 ? b : x2
-    for (let i = 0; i < count; i++) {
-      const p = left + (i * (m - left)) / count
-      if (q < 0 || i > 0)
-        pair(
-          p,
-          p + (m - left) / count,
-          q < 0 ? inner : central + 1.26,
-          q < 0 ? central - 1.26 : outer,
-          q,
-          'end',
-          'w' + (q < 0 ? 'i' : 'o') + i,
-        )
-      const t = m + (i * (right - m)) / count
-      pair(
-        t,
-        t + (right - m) / count,
-        q < 0 ? near : mid + 1.26,
-        q < 0 ? mid - 1.26 : far,
-        q,
-        'walk',
-        'e' + (q < 0 ? 'i' : 'o') + i,
-      )
-    }
-  }
-  pair(x2, b, near, mid - 1.26, -1, 'walk', 'ei2')
-}
 function upper(L) {
   const id = String(L),
     label = ['', 'Dolphin Bay Café', 'Library and studies', 'Upper gallery'][L]
@@ -333,39 +174,46 @@ function upper(L) {
       // The food service side of the pavilion is continuous with
       // the lower lobby. Equipment arrangements are interpretive.
       const steel = { floor: 'sealed #8d8a80', windows: false }
-      place('rear', 'Servery', 'servery', -23.65, -18.69, 5.64, 16.13, {
-        windows: studyPanes,
-        floor: 'sealed #605d54',
+      // The first-floor plan places the passage against the garden
+      // glazing. Hursley's photo constrains the prep wall and two islands.
+      const passage = -21.163,
+        prep = -14.869
+      place('rear', 'Servery', 'servery', passage, prep, 5.64, 16.13, {
+        windows: false,
+        floor: 'sealed #595448',
+        wall: 'plaster #f0deb9',
         lamps: false,
-        ceiling: 'plaster #282827',
+        ceiling: 'plaster #181816',
       })
-      place('way', 'North passage', 'corridor', -18.69, -16.28, 5.64, 16.13, { windows: false })
-      place('front', 'Kitchen', 'sc-kitchen', -16.28, -9.56, 5.64, 20.194, {
+      place('way', 'North passage', 'corridor', -23.65, passage, 5.64, 16.13, { windows: studyPanes })
+      place('front', 'Kitchen', 'sc-kitchen', prep, -9.56, 5.64, 20.194, {
         ...steel,
         windows: frontWindows,
       })
-      place('hub', 'North hall', 'corridor', -23.65, -16.28, 16.13, 20.194, { windows: false })
-      place('store', 'Pantry', 'archive', -16.28, -9.56, 20.194, k, { ...steel, windows: frontWindows })
+      place('hub', 'North hall', 'corridor', -23.65, prep, 16.13, 20.194, { windows: false })
+      place('store', 'Pantry', 'sc-pantry', prep, -9.56, 20.194, k, { ...steel, windows: frontWindows })
       place('closet', 'Supplies', 'ag-stock', -23.65, -21.273, 20.194, k, steel)
       place('wash', 'Washroom', 'ag-wash', -21.273, -18.587, 20.194, k, {
         windows: false,
         floor: 'tile #bdb6ac',
       })
-      place('work', 'Dining office', 'ag-office', -18.587, -16.28, 20.194, k, {
+      place('work', 'Dining office', 'ag-office', -18.587, prep, 20.194, k, {
         windows: false,
         floor: quiet,
       })
-      link(f, slug + 'rear', centre, 3.862, null, 'arch')
+      link(f, slug + 'rear', centre, 5.629, null, 'arch')
       link(f, slug + 'way', centre, 0, null, 'open')
-      link(f, slug + 'way', slug + 'rear', 1.869, [-18.69, -10.712], 'arch')
-      link(f, slug + 'way', slug + 'front', 1.427, [-16.28, -9.178])
+      link(f, slug + 'rear', slug + 'front', 1.136, [prep, -10.893]).finish = 'oak #dfac59'
       link(f, slug + 'hub', slug + 'way', 0, null, 'open')
       link(f, slug + 'front', slug + 'store', 1.38)
       for (const id of ['wash', 'work', 'closet']) link(f, slug + 'hub', slug + id, 1.084)
       wing(f, L, s)
       continue
     }
-    place('hub', name + ' commons', 'hub', -23.65, -9.56, 16.13, k, { floor: quiet, windows: frontWindows })
+    // The second-floor library reaches the inner edge of the wing
+    // corridor. Its vestibules sit just beyond the main stair landing.
+    const end = L === 2 ? 17.368 : 16.13
+    place('hub', name + ' commons', 'hub', -23.65, -9.56, end, k, { floor: quiet, windows: frontWindows })
     if (L > 1) {
       place('alcove', 'Window study', 'towerBay', -9.56, -8.065, 20.4, 24.22, {
         lamps: false,
@@ -384,9 +232,9 @@ function upper(L) {
       })
       link(f, slug + 'hub', slug + 'alcove', 0, null, 'open')
     }
-    const left = L === 2 ? -16.664 : -18.69,
-      right = L === 2 ? -14.8 : -15.08
-    place('way', name + ' passage', 'corridor', left, right, 5.64, 16.13, { windows: false })
+    const left = L === 2 ? -17.706 : -18.69,
+      right = L === 2 ? -15.855 : -15.08
+    place('way', name + ' passage', 'corridor', left, right, 5.64, end, { windows: false })
     link(f, slug + 'hub', slug + 'way', 0, null, 'open')
     link(f, slug + 'way', centre, 0, null, 'open')
     const program =
@@ -399,7 +247,7 @@ function upper(L) {
           : s < 0
             ? ['Club room', 'clubs', 'Project room', 'meeting']
             : ['Study room', 'study', 'Lounge', 'lounge']
-    place('rear', program[0], program[1], -23.65, left, 5.64, 16.13, {
+    place('rear', program[0], program[1], -23.65, left, 5.64, end, {
       angle: L === 2 ? 0 : Math.PI / 2,
       windows: studyPanes,
       floor: quiet,
@@ -409,7 +257,7 @@ function upper(L) {
     })
     if (L === 2) link(f, slug + 'rear', centre, 0, null, 'open')
     const split = L === 1
-    place('front', program[2], program[3], right, -9.56, 5.64, split ? 11.72 : 16.13, {
+    place('front', program[2], program[3], right, -9.56, 5.64, split ? 11.72 : end, {
       angle: -Math.PI / 2,
       windows: frontWindows,
       floor: quiet,
@@ -423,7 +271,12 @@ function upper(L) {
       link(f, slug + 'way', slug + 'health', 1.233)
     }
     link(f, slug + 'way', slug + 'front', 1.57, null, 'glass')
-    link(f, slug + 'way', slug + 'rear', 1.53, null, 'glass')
+    if (L === 2) {
+      const opening = link(f, slug + 'way', slug + 'rear', 1.182, [left, s < 0 ? -6.82 : 7.754], 'glass')
+      // Glazed return beside the library entry. Leave a solid back
+      // wall for the magazine shelves farther down the same aisle.
+      opening.sidelight = { run: s < 0 ? -2.712 : 2.712, head: 2.834, columns: 2, rails: [2.227] }
+    } else link(f, slug + 'way', slug + 'rear', 1.53, null, 'glass')
     wing(f, L, s)
   }
   if (L === 1) {
@@ -452,14 +305,30 @@ function upper(L) {
         stack: 'library',
         ceiling: 'deck #a96c33',
         floor: 'sealed #575550',
-        windows: 'cafe',
+        windows: (edge, start, end) => {
+          if (edge.dz > -0.99) return 'cafe'
+          const span = end - start
+          return [
+            {
+              mid: span / 2,
+              width: span - 0.113,
+              base: 0.07,
+              head: 8.35,
+              columns: span > 4 ? 6 : 1,
+              style: 'cafe',
+              rails: [2.55, 3.18],
+            },
+          ]
+        },
         lamps: false,
       },
     )
-    exit(f, 'cafe', -41.44, -4.36, 2.06, {
-      id: 'upper',
-      transom: { style: 'cafe', columns: 2, rails: [3.18, 4.04, 5.56, 7.06] },
-    })
+    for (const z of diningFront.doors)
+      exit(f, 'cafe', diningFront.x, z, diningFront.clear, {
+        id: z < 0 ? 'upper' : 'upper-south',
+        clear: diningFront.doorHead,
+        transom: { style: 'cafe', columns: 2, rails: [2.55, 3.18] },
+      })
     link(f, 'atrium', 'cafe', 9.885, null, 'arch')
     f.links.at(-1).top = 3.75
   } else if (L === 2) {
@@ -471,10 +340,10 @@ function upper(L) {
           ? [
               {
                 mid: (end - start) / 2,
-                width: 9.648,
+                width: 8.977,
                 base: 0.137,
                 head: 3.322,
-                columns: 10,
+                columns: 8,
                 rails: [],
                 style: 'black',
                 interior: true,

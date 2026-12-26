@@ -4,6 +4,7 @@ import { trip, offersWalk, joinRooms, indoorLeg } from './trips.js'
 import { exitLocation, nearby, walkingDoor, crossingPoint } from './portals.js'
 import { drawPlan, mapPoint } from './map.js'
 import { planControls } from './plan-control.js'
+import { frameForRoom } from './viewpoints.js'
 import { findRooms } from './search.js'
 import { previews } from './previews-data.js'
 import { icon } from '../icons.js'
@@ -73,6 +74,7 @@ export function interiors({
   arrive,
   openMap,
   getView,
+  showPhoto,
   locate,
   refreshScene,
   placeOutside,
@@ -93,7 +95,10 @@ export function interiors({
   const sameLevel = () => state.indoor?.floor === floor
   function enter(b, id = b.entry, entry = null, point = null) {
     clearPath()
-    const a = visit(b, id, state.indoor, entry, point)
+    // Reuse the furnished scene when leaving a fitted photo camera.
+    const previous = point && state.photoRoom?.building === b ? state.photoRoom : state.indoor
+    const a = visit(b, id, previous, entry, point)
+    if (point) a.eyeMode = true
     state.indoor = a
     locate(b)
     mode('play')
@@ -245,6 +250,15 @@ export function interiors({
     $('roomUrl').hidden = true
     $('roomChoice').textContent = placeTitle(r, floor)
     $('roomLevel').textContent = 'Floor ' + floor.label
+    const frame = frameForRoom(building.id, r.id)
+    $('roomPhoto').hidden = !frame
+    $('roomPhoto').onclick = frame
+      ? () =>
+          showPhoto(frame, () => {
+            show()
+            draw()
+          })
+      : null
     for (const { key, room } of keys) {
       key.setAttribute('aria-pressed', room === r)
       if (scroll && room === r) {
@@ -299,7 +313,8 @@ export function interiors({
     const legs = trip(state.indoor, state.p, b, id)
     if (!legs.length) {
       $('roomNotice').classList.remove('visuallyHidden')
-      $('roomNotice').textContent = 'No walking route from here. Choose another room or use Go to room.'
+      const action = $('roomGo').firstChild.textContent
+      $('roomNotice').textContent = 'No walking route from here. Choose another room or use ' + action + '.'
       $('roomNotice').scrollIntoView({ block: 'nearest' })
       return
     }
@@ -500,10 +515,11 @@ export function interiors({
     }
     if (a) {
       const label = areaName(a)
-      if ($('area').textContent !== label) {
-        $('area').textContent = label
-        $('area').title = a.building.name + ' · ' + levelText(a.floor) + ' · ' + a.room.name
-      }
+      const area = $('area')
+      if (area.textContent !== label) area.textContent = label
+      // Different levels and buildings can share a short label.
+      const title = a.building.name + ' · ' + levelText(a.floor) + ' · ' + a.room.name
+      if (area.title !== title) area.title = title
       if (lastEntry !== a || lastFloor !== a.floor) {
         lastFloor = a.floor
         const b = $('floorBtn')

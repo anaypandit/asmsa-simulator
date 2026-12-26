@@ -100,7 +100,13 @@ export function sightLines(model) {
 export function viewCone(eye) {
   const m = eye.projectionMatrix.elements
   const pitch = Math.abs(eye.rotation.x)
-  const depth = Math.cos(pitch) - Math.sin(pitch) / m[5]
-  const span = depth < 0.014 ? Math.PI : Math.atan2(1 / m[0], depth) + 0.12
+  // Keep both off-centre photo crops and reflected window views
+  // conservative. An edge far from the optical axis can see another
+  // doorway even when the middle of the frame is a solid wall.
+  const h = (1 + Math.abs(m[8])) / m[0],
+    v = (1 + Math.abs(m[9])) / m[5],
+    roll = Math.abs(Math.sin(eye.rotation.z))
+  const depth = Math.cos(pitch) - Math.sin(pitch) * (v + roll * h)
+  const span = depth < 0.014 ? Math.PI : Math.atan2(h + roll * v, depth) + 0.12
   return [eye.position.x, eye.position.z, eye.rotation.y + Math.PI, span]
 }

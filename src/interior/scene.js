@@ -19,6 +19,31 @@ function buildMeshes(scene, model, materials) {
     ball: new T.SphereGeometry(0.5, 12, 8),
     panel: new T.PlaneGeometry(),
   }
+  if (model.pieces.some((p) => p.kind === 'bowl')) {
+    // Closed section through a foot, a round lip and a concave well.
+    const profile = [
+      [0, -0.5],
+      [0.213, -0.5],
+      [0.231, -0.419],
+      [0.314, -0.337],
+      [0.389, -0.186],
+      [0.449, 0.013],
+      [0.491, 0.291],
+      [0.5, 0.462],
+      [0.488, 0.5],
+      [0.475, 0.484],
+      [0.463, 0.278],
+      [0.419, 0.024],
+      [0.361, -0.162],
+      [0.275, -0.302],
+      [0.165, -0.376],
+      [0, -0.394],
+    ]
+    shapes.bowl = new T.LatheGeometry(
+      profile.map(([x, y]) => new T.Vector2(x, y)),
+      24,
+    )
+  }
   const grouped = new Map(),
     meshes = [],
     extra = new Set(),

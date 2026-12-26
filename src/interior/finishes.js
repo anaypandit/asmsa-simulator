@@ -1,3 +1,4 @@
+import { bindingsAtlas } from './printed-media.js'
 import { lightVolume } from './irradiance.js'
 import { windowMaterial } from './optics.js'
 import * as T from 'three'
@@ -23,6 +24,8 @@ const specs = {
   fabric: [0.66, '#bfbfbd', 0.92],
   denim: [0.5, '#c1c2ba', 0.85],
   dots: [0.52, '#abc2ab', 0.87],
+  lozenge: [0.396, '#888463', 0.91],
+  brushed: [0.836, '#b6b6b4', 0.183],
   mesh: [0.304, '#b5b5b5', 0.48],
   fitness: [1.2192, '#b3b3b4', 0.79],
   grano: [1.016, '#bababa', 0.67],
@@ -32,15 +35,30 @@ const specs = {
 const textures = new Map()
 function finishPattern(type) {
   const rnd = seed(type)
+  if (type === 'books') return paint(1024, 1024, (g, w, h) => bindingsAtlas(g, w, h, rnd))
   return paint(512, 512, (g, W, H) => {
     const rect = (color, x, y, w, h) => {
       g.fillStyle = color
       g.fillRect(x, y, w, h)
     }
-    if (type === 'mesh') {
+    if (type === 'brushed') {
+      // Long, fine abrasive strokes interrupt the reflections on the
+      // steel counters. Keep edges continuous across repeats.
+      for (let j = 0; j < H; j++) {
+        const gray = Math.round(177 + 14 * (rnd() - 0.5))
+        rect('rgb(' + [gray, gray, gray - 2].join(',') + ')', 0, j, W, 1)
+        for (let k = 0; k < 6; k++) {
+          const x = rnd() * W,
+            w = 13 + rnd() * 128
+          const color = rnd() < 0.5 ? '#fff1' : '#1214120b'
+          rect(color, x, j, w, 1)
+          if (x + w > W) rect(color, x - W, j, w, 1)
+        }
+      }
+    } else if (type === 'mesh') {
       // Perforated steel infill with mipmapped holes. The most distant
       // holes average toward a single silhouette along the rail.
-      rect('#b5b5b5', 0, 0, W, H)
+      rect('#c8c7c2', 0, 0, W, H)
       g.globalCompositeOperation = 'destination-out'
       g.fillStyle = 'black'
       g.beginPath()
@@ -48,8 +66,8 @@ function finishPattern(type) {
         for (let col = -1; col < 32; col++) {
           const x = col * 16 + 8 * (row % 2),
             y = row * 16 + 8
-          g.moveTo(x + 5.02, y)
-          g.arc(x, y, 5.02, 0, Math.PI * 2)
+          g.moveTo(x + 5.37, y)
+          g.arc(x, y, 5.37, 0, Math.PI * 2)
         }
       g.fill()
       g.globalCompositeOperation = 'source-over'
@@ -110,41 +128,29 @@ function finishPattern(type) {
           rect('#fff7d4', x + 0.7, y + 0.8, 62, 19.5)
           rect('rgb(' + [v, v - 13, v - 30].join(',') + ')', x + 1, y + 1.4, 61.4, 18)
         }
-    } else if (type === 'books') {
-      for (let j = 0; j < 5; j++) {
-        const foot = H - (j * H) / 5
-        rect('#423831', 0, foot - H / 5, W, H / 5)
-        for (let x = 0; x < W; ) {
-          const w = Math.floor(4 + rnd() * 11),
-            h = 62 + Math.floor(rnd() * 29)
-          const c = [
-            '#102738',
-            '#2d4c65',
-            '#b66c41',
-            '#557477',
-            '#6c3830',
-            '#a9b0b0',
-            '#242a39',
-            '#d6c8a6',
-            '#aa8747',
-            '#e1dcc4',
-            '#1a425b',
-            '#832727',
-          ][Math.floor(rnd() * 12)]
-          rect(c, x, foot - h, w - 1, h - 3)
-          rect('#fff3', x + 1, foot - h, 1, h - 3)
-          if (rnd() < 0.85) {
-            rect('#faf6df', x, foot - 22, w - 1, 12)
-            rect('#2228', x + 1, foot - 17, w - 3, 2)
-          }
-          for (let n = 0; n < 7; n++)
-            rect('#f4ebce91', x + 1, foot - h + 6 + 3 * n, (w - 2) * (0.42 + rnd() * 0.6), 1.5)
-          x += w
-        }
-        rect('#dfdcd7', 0, foot - 4, W, 4)
-      }
     } else {
       rect('#bfbfbd', 0, 0, W, H)
+      if (type === 'lozenge') {
+        // Offset diamonds woven into the lounge seating. Keep whole
+        // repeats along both axes to avoid seams at the corners.
+        rect('#4c5141', 0, 0, W, H)
+        for (let j = 0; j <= 16; j++)
+          for (let i = -1; i <= 16; i++) {
+            const x = i * 32 + 16 * (j % 2),
+              y = j * 32
+            g.beginPath()
+            g.moveTo(x, y - 30)
+            g.lineTo(x + 15, y)
+            g.lineTo(x, y + 30)
+            g.lineTo(x - 15, y)
+            g.fillStyle = ['#ac9956', '#92a488', '#9a8851', '#7c886b'][(i + 2 * j + 4) % 4]
+            g.fill()
+            g.strokeStyle = '#443e31'
+            g.lineWidth = 1.9
+            g.stroke()
+            rect('#ffffff30', x - 9, y - 1, 17, 2)
+          }
+      }
       if (type === 'dots') {
         for (let i = 0; i < 18; i++)
           for (let j = 0; j < 15; j++) {
@@ -170,10 +176,44 @@ function finishPattern(type) {
     g.putImageData(data, 0, 0)
   })
 }
+const decoding = []
+// Data URLs still decode asynchronously. Start with a one-pixel sample
+// of the physical finish so a cold room never flashes black. A normal
+// map starts level. WebGL texture storage is immutable after upload.
+function imageTexture(type, normal, url) {
+  const swatch = document.createElement('canvas')
+  swatch.width = swatch.height = 1
+  const g = swatch.getContext('2d')
+  g.fillStyle = normal ? '#8080ff' : specs[type][1]
+  g.fillRect(0, 0, 1, 1)
+  const t = new T.Texture(swatch)
+  t.needsUpdate = true
+  const image = new Image()
+  decoding.push(
+    new Promise((resolve) => {
+      image.onload = () => {
+        t.dispose()
+        t.image = image
+        t.needsUpdate = true
+        resolve(true)
+      }
+      image.onerror = () => resolve(false)
+      image.src = url
+    }),
+  )
+  return t
+}
+export async function warmFinishes() {
+  for (const type of Object.keys(specs)) {
+    if (files[type]) texture(type)
+    if (files[type + 'Normal']) texture(type, true)
+  }
+  return (await Promise.all(decoding)).every(Boolean)
+}
 function texture(type, normal = false) {
   const key = type + (normal ? 'Normal' : '')
   if (textures.has(key)) return textures.get(key)
-  const t = files[key] ? new T.TextureLoader().load(files[key]) : finishPattern(type)
+  const t = files[key] ? imageTexture(type, normal, files[key]) : finishPattern(type)
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.colorSpace = normal ? T.NoColorSpace : T.SRGBColorSpace
   t.anisotropy = 4
@@ -249,13 +289,20 @@ export function irradiance(model, compact) {
     interiorDay: { value: 1 },
     windowTint: { value: new T.Color('#fff6df') },
   }
+  if (!compact) {
+    const emitters = model.lights.filter((l) => l.specular).slice(0, 24)
+    if (emitters.length)
+      uniforms.spots = { value: emitters.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
+  }
   return { uniforms, map }
 }
 function shade(shader, uniforms, repeat, normal, type) {
   Object.assign(shader.uniforms, uniforms)
   // Opaque finishes carry a specular mask in unused render-target
-  // alpha. It is sampled on level surfaces only, never on walls or skin.
+  // alpha. The floor wears a finish only at ground level. The marker
+  // 17/255 identifies stainless panels, which reflect in any orientation.
   const polish = { sealed: 1, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
+  const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
   const vary = 'varying vec3 hallPosition;\n'
   const uv = repeat
     ? `
@@ -274,7 +321,9 @@ function shade(shader, uniforms, repeat, normal, type) {
       #ifdef USE_INSTANCING
         // Each tile contains five shelves. Keep spines on the board even
         // when adjacent bookcases use different shelf heights and widths.
-        vMapUv.y = (position.y+.5+floor(fract(instanceMatrix[3].y*3.7917)*5.))*.2;
+        float bank = dot(instanceMatrix[3].xyz,vec3(.147,.958,.568));
+        vMapUv.x += fract(bank*2.728);
+        vMapUv.y = (position.y+.5+floor(fract(bank*3.7917)*5.))*.2;
       #endif
     `
         : ''
@@ -298,6 +347,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   shader.fragmentShader =
     vary +
     `
+    ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
     uniform vec4 interiorFrame;
     uniform sampler2D interiorField;
     uniform float interiorDay;
@@ -330,6 +380,29 @@ function shade(shader, uniforms, repeat, normal, type) {
     vec3 roomLight=(fill + warm + bounce)*contact*occlusion*front;
     outgoingLight*=roomLight;
     ${
+      spots
+        ? `
+      // Project each real track light onto the reflection lobe.
+      // The subtle ripples in sheet steel stretch its bright glints.
+      vec3 eye=normalize(hallPosition-cameraPosition);
+      vec3 ray=reflect(eye,n);
+      float gleam=0.;
+      for(int i=0;i<${spots};i++){
+         vec3 delta = spots[i].xyz-hallPosition;
+         float d2=max(.07,dot(delta,delta));
+         vec3 incomingDir=delta*inversesqrt(d2);
+         vec3 miss=ray-incomingDir;
+         float spread=dot(miss,miss);
+         ${type === 'brushed' ? 'spread-=.836*miss.y*miss.y;' : ''}
+         float core=1./(1.+spread*${type === 'brushed' ? '109.' : '532.'});
+         gleam+=core*core*max(0.,dot(n,incomingDir))*spots[i].w/(1.+.238*d2);
+      }
+      outgoingLight+=vec3(1.,.893,.724)*gleam*3.92;
+    `
+        : ''
+    }
+
+    ${
       type === 'slats'
         ? `
       // Indirect light from the concealed strip along the base of each
@@ -340,7 +413,7 @@ function shade(shader, uniforms, repeat, normal, type) {
         : ''
     }
     #include <opaque_fragment>
-    ${polish ? `gl_FragColor.a=1.-${polish.toFixed(4)}*smoothstep(.932,.99,n.y)*(1.-smoothstep(.016,.049,abs(hallPosition.y)));` : ''}
+    ${type === 'brushed' ? 'gl_FragColor.a=17./255.;' : polish ? `gl_FragColor.a=1.-${polish.toFixed(4)}*smoothstep(.932,.99,n.y)*(1.-smoothstep(.016,.049,abs(hallPosition.y)));` : ''}
   `,
     )
   if (type === 'slats') {
@@ -377,18 +450,22 @@ export function finishes(model, compact, environment, outdoor) {
           side: T.DoubleSide,
         })
       else {
-        const metal = type === 'metal'
+        const metal = type === 'metal' || type === 'brushed'
         const opts = {
-          roughness: spec ? spec[2] : metal ? 0.31 : 0.65,
-          metalness: metal ? 0.69 : 0.025,
+          roughness: spec ? spec[2] : type === 'glaze' ? 0.142 : metal ? 0.31 : 0.65,
+          metalness: type === 'brushed' ? 0.875 : metal ? 0.69 : 0.025,
           envMap: environment?.texture || null,
-          envMapIntensity: metal ? 0.91 : 0.196,
+          envMapIntensity: type === 'glaze' ? 0.586 : metal ? 0.91 : 0.196,
         }
         const family =
           type === 'vinyl' ? 'wood' : type === 'slats' ? 'deck' : type === 'sealed' ? 'stone' : type
         const normal = !!files[family + 'Normal']
         if (spec) opts.map = texture(family)
-        if (type === 'mesh') opts.alphaTest = 0.45
+        if (type === 'mesh') {
+          opts.alphaTest = 0.39
+          // Preserve open area when a sample covers several holes.
+          opts.alphaToCoverage = !compact
+        }
         if (normal) {
           opts.normalMap = texture(family, true)
           opts.normalScale = new T.Vector2().setScalar(
@@ -417,7 +494,13 @@ export function finishes(model, compact, environment, outdoor) {
               'diffuseColor.rgb *= mix(vec3(.2705,.2423,.1946),texture2D(map,vMapUv).rgb,.103);',
             )
         }
-        mat.customProgramCacheKey = () => 'hall-' + type + '-' + normal
+        mat.customProgramCacheKey = () =>
+          'hall-' +
+          type +
+          '-' +
+          normal +
+          '-' +
+          (type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length || 0 : 0)
       }
       table.set(type, mat)
     }

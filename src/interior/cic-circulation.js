@@ -42,7 +42,8 @@ function core(f, w, d, H) {
     travel: 3.254,
     land: 1.178,
     steps: 13,
-    metal: 'metal #706146',
+    closed: true,
+    metal: 'metal #938e7f',
     tread: 'stone #bbb4a7',
     panel: 'mesh #786948',
   })
@@ -62,16 +63,23 @@ function core(f, w, d, H) {
   } else {
     // A round ochre ceiling feature and bronze perforated balustrade
     // are visible in ASMSA's photograph looking up the last flight.
-    const canopy = g.at(-8.695, -8.359)
-    canopy.cyl(0, H - 0.188, 0, 4.521, 0.376, sage)
-    canopy.cyl(0, H - 0.389, 0, 4.488, 0.036, 'plaster #888059')
+    // The event hall name is also visible over a recessed entrance.
+    const lintel = g.at(-5.35, -6.455, -half)
+    const clear = 2.546
+    lintel.box(0, (H + clear) / 2, 0, 3.621, H - clear, 0.146, 'plaster #e6decd')
+    lintel.block(0, 0, 3.621, 0.146, H, 0, clear, 'wall')
+    lintel.label(0, 3.437, 0.082, 2.784, 0.261, 'OAKLAWN FOUNDATION', null, '#4d4339')
+    lintel.label(0, 3.199, 0.082, 2.419, 0.241, 'COMMUNITY CENTER', null, '#4d4339')
+    const canopy = g.at(-8.151, -9.361)
+    canopy.cyl(0, H - 0.188, 0, 3.937, 0.376, sage)
+    canopy.cyl(0, H - 0.389, 0, 3.901, 0.036, 'plaster #888059')
     for (let i = 0; i < 7; i++) {
       const a = (i * Math.PI * 2) / 7
-      spot(canopy.at(1.647 * Math.cos(a), 1.647 * Math.sin(a)), H - 0.402, 0.884)
+      spot(canopy.at(1.431 * Math.cos(a), 1.431 * Math.sin(a)), H - 0.402, 0.884)
     }
     for (const z of [-10.909, -6.632, -5.197]) {
       for (const x of [-14.81, -12.28, -10.09, -7.723, -6.42]) {
-        if (Math.hypot(x + 8.695, z + 8.359) > 2.359) spot(g.at(x, z), H)
+        if (Math.hypot(x - canopy.x, z - canopy.z) > 2.08) spot(g.at(x, z), H)
       }
     }
     diffuser(g.at(-11.988, -10.099), H)
@@ -163,7 +171,7 @@ function letters(f) {
 }
 function entry(f, w, d, H) {
   const g = world(f)
-  letters(g.at(-2.162, -6.293, -half))
+  g.label(-2.162, 2.502, -6.293, 1.127, 0.206, 'Oaklawn', '#233f50', '#fff5db', -half)
   bench(g.at(-3.731, -2.477, Math.PI), 2.018)
   print(g.at(-3.705, -2.04, Math.PI, 1.731), 1.838, 1.093, 6)
   for (const z of [-7.601, -5.471, -3.138]) {

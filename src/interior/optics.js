@@ -35,7 +35,11 @@ export function windowMaterial(outdoor) {
         vec3 eye=normalize(-pos);
         vec3 n=normalize(normalEye);
         float sheen=pow(1.-abs(dot(n,eye)),3.);
-        vec3 color=through*vec3(.947,.989,.992)*(1.04+.205*light.x);
+        // An eye adapted to indoor illumination sees a bright outdoor
+        // field. Roll off highlights while retaining details of the lawn.
+        vec3 color=through*vec3(.947,.989,.992)*(1.045+light.x*(.845+.365*light.y));
+        vec3 excess=max(vec3(0.),color-.71);
+        color=min(color,vec3(.71))+excess/(1.+excess*3.06);
         vec3 coat=mix(vec3(.138,.139,.133),vec3(.58,.686,.727),light.x);
         color=mix(color,coat,.052+sheen*.281);
         gl_FragColor=vec4(color,1.);
@@ -116,6 +120,7 @@ export function optics(renderer, compact) {
         1 / eye.projectionMatrix.elements[0],
         1 / eye.projectionMatrix.elements[5],
       )
+      uniforms.axisOffset.value.fromArray(eye.projectionMatrix.elements, 8)
       up.set(0, 1, 0).transformDirection(eye.matrixWorldInverse)
       quad.material = effects
       renderer.setRenderTarget(lightPass)

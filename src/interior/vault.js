@@ -197,16 +197,17 @@ function ceilingFixture(f, x, z) {
   for (let j = 0; j < 24; j++) {
     const angle = (j * Math.PI) / 12
     p.beam(ring(angle), ring(angle + Math.PI / 12), 0.041, black, 0.054)
-    if (j % 4) continue
     const w = Math.cos(angle),
       d = Math.sin(angle)
-    if (j % 8 === 0)
-      p.rod([0.047 * w, y - 0.052, 0.047 * d], [0.221 * w, middle + 0.434, 0.221 * d], 0.0195, '#827e75')
-    const q = p.at(w * 0.221, d * 0.221, half - angle, middle)
-    q.cyl(0, 0, 0, 0.041, 0.881, 'glow #fff9d7')
+    if (j % 8 === 0) p.rod([0.047 * w, y - 0.052, 0.047 * d], ring(angle), 0.011, '#827e75')
+    if (j % 3) continue
+    // Alternating drops, as in the restoration lighting close-up.
+    const q = p.at(w * 0.208, d * 0.208, half - angle, middle)
+    const offset = j % 6 ? 0.075 : -0.089
+    q.cyl(0, offset, 0, 0.038, 0.817, 'glow #fff5da')
     for (const side of signs) {
-      q.box(side * 0.018, 0, 0, 0.009, 0.877, 0.016, brass)
-      q.cyl(0, 0.429 * side, 0, 0.058, 0.036, brass)
+      q.box(side * 0.017, offset, 0, 0.007, 0.812, 0.013, brass)
+      q.cyl(0, offset + 0.403 * side, 0, 0.048, 0.029, brass)
     }
     q.cyl(0, 0, 0, 0.058, 0.053, black)
   }
@@ -291,16 +292,18 @@ function railSection(q, w, n) {
     [2.941, 0.048, 0.206, 'oak #986e45'],
     [3.081, 0.104, 0.193, walnut],
     [3.876, 0.165, 0.121, walnut],
-    [3.961, 0.061, 0.192, 'oak #916a49'],
+    [3.961, 0.061, 0.201, 'oak #885636'],
   ])
     q.box(0, h, 0, w + 0.014, H, d, mat)
   const spacing = w / n
   for (let i = 0; i < n; i++) spindle(q.at((i + 0.5) * spacing - w / 2, 0), spacing)
-  q.box(0, 3.705, -0.078, w, 1.158, 0.017, 'glass #c5dad4')
-  sequence(-w / 2, w / 2, Math.ceil(n / 4) + 1, (x) =>
-    q.box(x, 3.71, -0.085, 0.016, 1.16, 0.025, 'metal #827962'),
+  // The frameless glass projects only slightly above the historic cap.
+  q.box(0, 3.12, -0.139, w, 0.036, 0.044, 'metal #777b78')
+  q.box(0, 3.608, -0.139, w, 0.981, 0.012, 'glass #dae4e3')
+  sequence(-w / 2, w / 2, Math.ceil(w / 1.38) + 1, (x) =>
+    q.box(x, 3.608, -0.139, 0.005, 0.982, 0.014, 'metal #777b78'),
   )
-  q.box(0, 4.29, -0.077, w, 0.021, 0.03, 'metal #a09a8b')
+  q.box(0, 4.101, -0.139, w, 0.004, 0.009, '#b0a086')
 }
 
 function gallery(f) {
@@ -368,7 +371,7 @@ function gallery(f) {
     outline.map(([x, z]) => [x, 2.79, z]),
     pale,
   )
-  rail.block(0, -1.42, 10.39, 2.974, 4.29, 0, 2.763, 'gallery')
+  rail.block(0, -1.42, 10.39, 2.974, 4.104, 0, 2.763, 'gallery')
   sequence(-4.2, 4.2, 4, (x) => {
     rail.cyl(x, 2.779, -1.28, 0.239, 0.032, fillet)
     rail.cyl(x, 2.757, -1.28, 0.199, 0.017, 'glow #fff7df')
@@ -382,7 +385,7 @@ function seating(f) {
   const rnd = seed('assembly')
   const back = 'leather #36373b'
   for (const side of signs) {
-    sequence(-6.461, 4.384, 10, (z) => {
+    sequence(-5.372, 5.473, 10, (z) => {
       for (let i = 0; i < 6; i++) {
         const x = side * (1.082 + 0.553 * i)
         const q = f.at(x, z + (rnd() - 0.5) * 0.045, (rnd() - 0.5) * 0.034)

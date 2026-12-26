@@ -16,7 +16,8 @@ const buildingNames = {
 }
 const related = {
   cafe: 'cafeteria dining meal breakfast lunch dinner dining hall dolphin bay',
-  servery: 'buffet dining service salad bar',
+  servery: 'buffet dining service salad bar serving line',
+  'sc-pantry': 'kitchen dry food storage',
   bedroom: 'dorm dormitory bedroom double suite dorm room',
   double: 'dorm dormitory bedroom double suite residence hall',
   lounge: 'common room',
@@ -104,6 +105,11 @@ function indexed() {
             : r.id === 'digital'
               ? 'digital photography graphic design'
               : '',
+          r.kind === 'libraryAnnex'
+            ? r.id === 'n2rear'
+              ? 'sugg library magazines periodicals cart checkout returns scanner'
+              : 'sugg library computers'
+            : '',
           r.id === 'studio-1' ? 'dumbbells exercise balls rack' : '',
           r.id === 'pine-lobby' || (r.kind === 'hub' && f.label === '3')
             ? 'vending machine snacks drinks'
@@ -127,10 +133,7 @@ export function findRooms(query) {
   for (const { b, f, r, name, tags, building, combined, short, full } of indexed()) {
     if (!words.every((word) => combined.includes(word))) continue
     const key = b.id + '/' + f.id + '/' + name
-    if (found.has(key)) {
-      found.get(key).total++
-      continue
-    }
+    const group = found.get(key)
     const entry = r.id === b.entry
     const match =
       entry && (short === wanted || full === wanted)
@@ -148,7 +151,10 @@ export function findRooms(query) {
       match * 10 +
       (entry ? 0 : b.highlights.includes(r.id) ? 1 : 2) +
       (b.group === 'history' ? 4 : b.group === 'project' ? 3 : 0)
-    found.set(key, { r, b, f, score, total: 1 })
+    // Prefer the highlighted example even if another room on this
+    // level shares its name and happens to appear first in the plan.
+    if (group && group.score <= score) group.total++
+    else found.set(key, { r, b, f, score, total: (group?.total || 0) + 1 })
   }
   return [...found.values()].sort((a, b) => a.score - b.score)
 }

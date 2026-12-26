@@ -7,7 +7,7 @@ import { navigatorTo } from '../src/route.js'
 import { directory, buildingById, buildingAt } from '../src/interior/catalog.js'
 import { roomAt } from '../src/interior/model.js'
 import { buildLevel } from '../src/interior/level.js'
-import { doorLayouts } from '../src/interior/doors.js'
+import { doorLayouts, restingPanels } from '../src/interior/doors.js'
 import { sightLines } from '../src/interior/sight.js'
 import {
   entrances,
@@ -111,13 +111,31 @@ for (const b of directory)
         assert.ok(nav.open(target.x, target.z) && roomAt(f, target.x, target.z) === r, r.id)
         const path = nav.route(main, target)
         assert.ok(path.length >= 2, 'Route to ' + r.id)
-        assert.ok(Number.isFinite(nav.upright(target.x, target.z)), r.name)
+        const y = nav.upright(target.x, target.z)
+        assert.ok(Number.isFinite(y), r.name)
+        // Include headroom and the actual first-person pitch. A valid
+        // standing spot beside a wall can still give a useless first view.
+        const tilt = target.pitch - 0.095
+        const facing = {
+          x: Math.sin(target.yaw) * Math.cos(tilt),
+          y: -Math.sin(tilt),
+          z: Math.cos(target.yaw) * Math.cos(tilt),
+        }
+        const view = nav.cameraLength({ ...target, y: y + 1.608 }, facing, 1)
+        assert.ok(view > 0.86, 'Clear eye-level view in ' + r.id)
       }
       const ways = new Map()
       for (const e of f.parts)
         for (const d of e.doors) {
           if (d.external) continue
           const key = d.from + ' / ' + d.to
+          if (d.style !== 'open') {
+            const x = -e.dz * 0.563,
+              z = e.dx * 0.563
+            const near = { x: d.x + x, z: d.z + z },
+              far = { x: d.x - x, z: d.z - z }
+            assert.ok(nav.canWalk(near, far) && nav.canWalk(far, near), 'Through the middle of ' + key)
+          }
           ways.set(key, ways.get(key) || crosses(nav, d, e))
         }
       for (const [name, valid] of ways) assert.ok(valid, name)
@@ -162,6 +180,15 @@ for (const b of directory)
         const view = sight(p.x, p.z, Math.atan2(pane.x - p.x, pane.z - p.z), 0.14)
         assert.ok(view.exterior && view.rooms.has(pane.room), 'Exterior glass in ' + pane.room)
       }
+      restingPanels(nav.doors, (panel) => {
+        assert.ok(!nav.open(panel.x, panel.z, 0.014), 'An open door still has solid geometry')
+      })
+      for (const s of model.stairs) {
+        assert.ok(
+          nav.open(s.x, s.z) && nav.canWalk(s, s.foot) && nav.canWalk(s.foot, s.turn),
+          'Stair approach ' + s.room,
+        )
+      }
       for (const door of doorLayouts(model, nav)) {
         assert.ok(
           !door.d.external && door.width > 0.56 && door.width < 1.42,
@@ -170,6 +197,31 @@ for (const b of directory)
       }
     }
   })
+
+test('The residence wings have walkable closet bays, matching window openings and shared fixtures', () => {
+  const b = buildingById('student-center')
+  for (const floor of b.floors.slice(-3)) {
+    const { nav, model } = buildLevel(floor)
+    for (const r of floor.rooms.filter((r) => r.recess)) {
+      const c = Math.cos(r.angle)
+      const x = r.x - r.mirror * c * (r.w / 2 - r.recess + 0.388)
+      const z = r.z + c * (-r.d / 2 + r.closetDepth / 2 + 0.16)
+      assert.ok(nav.open(x, z) && nav.route(nav.targets.get(r.id), { x, z }).length, 'Wardrobe in ' + r.id)
+      assert.ok(
+        model.windows.some((t) => t.room === r.id),
+        'Daylight in ' + r.id,
+      )
+      assert.ok(
+        nav.doors.some((t) => t.d.to === r.id),
+        'Door to ' + r.id,
+      )
+    }
+    for (const r of floor.rooms.filter((r) => r.kind === 'bath')) {
+      assert.equal(nav.doors.filter((t) => t.d.to === r.id).length, r.shared ? 2 : 1)
+      assert.equal(model.mirrors.filter((m) => m.room === r.id).length, r.shared ? 2 : 1)
+    }
+  }
+})
 
 test('All street and courtyard doors can be approached on foot and crossed from either side', () => {
   const route = navigatorTo(home)
@@ -310,6 +362,12 @@ import { findRooms } from '../src/interior/search.js'
 import { previews } from '../src/interior/previews-data.js'
 import { projects } from '../src/changes.js'
 import { wayfinding } from '../src/interior/level.js'
+
+test('A group of identical room names keeps its highlighted example and total', () => {
+  const [hit] = findRooms('dorm')
+  assert.equal(hit.r.id, 'n1wi0a')
+  assert.equal(hit.total, hit.f.rooms.filter((room) => room.name === hit.r.name).length)
+})
 
 test('Previews, search aliases and current building names point to real destinations in the model', () => {
   for (const [term, id, room] of [

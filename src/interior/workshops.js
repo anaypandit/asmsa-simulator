@@ -168,7 +168,7 @@ function project() {
   east('meeting', 'Meeting room', 'meeting', -d, -1.92, -2.721, { windows: front })
   east('desk', 'Shared office', 'office', -1.92, 2.26, -1.174)
   east('wash', 'Washroom', 'wash', 2.26, 4.07, 2.939, { floor: 'stone #d5d5ce' })
-  east('coats', 'Coat room', 'coats', 4.07, d, 5.352, { floor: 'rubber #98938b' })
+  east('coats', 'Coat room', 'coats', 4.07, d, 5.116, { floor: 'rubber #98938b' })
   link(fl, 'hall', 'passage', 0, null, 'open')
   link(fl, 'storage', 'passage', 1.146, [q, 0.927])
   for (const { from, x: u, id, w, h } of [...shopDesign.bays, ...shopDesign.doors])

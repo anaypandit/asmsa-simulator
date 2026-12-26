@@ -40,6 +40,7 @@ const utilities = new Set([
   'laundry',
   'kitchen',
   'sc-kitchen',
+  'sc-pantry',
   'servery',
   'archive',
   'ws-wash',

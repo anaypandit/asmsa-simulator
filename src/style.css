@@ -1724,7 +1724,7 @@ body[data-mode='aerial'] #notice {
     display: none;
   }
 }
-@media (min-width: 520px) and (max-height: 675px) and (orientation: landscape) {
+@media (min-width: 440px) and (max-height: 675px) and (orientation: landscape) {
   #map[open] {
     display: grid;
     grid-template-columns: min(43vw, calc(118dvh - 165px)) minmax(0, 1fr);
@@ -2257,13 +2257,17 @@ body.firstPerson #cameraHint kbd {
     max-width: min(100%, 48dvh);
   }
 }
-@media (orientation: landscape) and (max-height: 484px) {
+@media (min-width: 440px) and (orientation: landscape) and (max-height: 484px) {
+  #map[open] {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
   #map .dest {
     align-items: end;
   }
   #map #detail {
-    max-height: 44dvh;
+    max-height: 100%;
     margin: 0;
+    align-self: start;
   }
 }
 
@@ -2323,10 +2327,29 @@ body[data-mode='photo'] :is(#world, #flat) {
 .photoBar {
   grid-area: bar;
   gap: 8px;
+  container-type: inline-size;
 }
-.photoBar strong {
-  font-size: 16px;
+#photoTabs {
+  display: flex;
+  padding: 3px;
   margin-right: auto;
+  border-radius: 50px;
+  background: #fff1;
+  box-shadow: inset 0 0 0 1px #ffffff20;
+}
+#photoTabs button {
+  font-size: 14px;
+  min-height: 38px;
+  padding: 0 13px;
+  color: #dce1e7;
+}
+#photoTabs button:is(:hover, :focus-visible) {
+  background: #fff2;
+}
+#photoTabs button[aria-pressed='true'] {
+  background: #f8f9fb;
+  color: #131923;
+  box-shadow: 0 2px 6px #0c142530;
 }
 #photoLight {
   gap: 7px;
@@ -2335,6 +2358,26 @@ body[data-mode='photo'] :is(#world, #flat) {
 }
 #photoLight svg {
   color: var(--gold);
+}
+@container (max-width: 395px) {
+  #photoLight span {
+    display: none;
+  }
+  #photoLight {
+    padding: 0;
+    width: 44px;
+  }
+  #photoTabs button {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+@container (max-width: 302px) {
+  #photoTabs button {
+    padding: 0 7px;
+    font-size: 12px;
+    min-height: 35px;
+  }
 }
 #photoStage {
   grid-area: stage;
@@ -2525,9 +2568,6 @@ body[data-mode='photo'] :is(#world, #flat) {
   .photoSelect {
     order: 2;
   }
-  .photoBar strong {
-    font-size: 15px;
-  }
   #photoLight span {
     display: none;
   }
@@ -2605,9 +2645,6 @@ body[data-mode='photo'] :is(#world, #flat) {
   .photoBar button {
     flex: none;
   }
-  .photoBar strong {
-    font-size: 14px;
-  }
   .photoStory h2 {
     font-size: 22px;
   }
@@ -2641,8 +2678,15 @@ body[data-mode='photo'] :is(#world, #flat) {
 
 #contactSheet {
   display: grid;
-  grid-template-columns: repeat(var(--views), minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(var(--views), minmax(42px, 1fr));
+  gap: 6px;
+  padding: 3px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scroll-padding-inline: 3px;
+  flex-shrink: 0;
 }
 #contactSheet button {
   min-height: 42px;
@@ -2673,8 +2717,8 @@ body[data-mode='photo'] :is(#world, #flat) {
 }
 @media (min-aspect-ratio: 31/20) and (min-height: 760px) and (min-width: 1000px) {
   #contactSheet {
-    grid-template-columns: repeat(var(--row), minmax(0, 1fr));
-    gap: 9px;
+    grid-template-columns: repeat(var(--row), minmax(41px, 1fr));
+    gap: 5px;
   }
   #contactSheet button {
     aspect-ratio: 1.37;
@@ -2687,7 +2731,7 @@ body[data-mode='photo'] :is(#world, #flat) {
   #contactSheet {
     grid-column: 1/-1;
     grid-row: 1;
-    max-width: 642px;
+    max-width: 728px;
     justify-self: center;
     width: 100%;
   }
@@ -2723,13 +2767,13 @@ body[data-mode='photo'] :is(#world, #flat) {
   }
 }
 
-/* The ten thumbnails share two rows on tall phones. Keep room for
+/* The thumbnails share two rows on tall phones. Keep room for
    the whole frame and the actions when height is scarce. */
-@media (max-width: 534px) and (min-height: 720px) and (orientation: portrait),
+@media (max-width: 701px) and (min-height: 720px) and (orientation: portrait),
   (min-aspect-ratio: 31/20) and (min-height: 660px) and (max-height: 759px) {
   #contactSheet {
-    grid-template-columns: repeat(var(--row), minmax(0, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(var(--row), minmax(41px, 1fr));
+    gap: 5px;
   }
   #contactSheet button {
     height: clamp(44px, 5.65vh, 58px);

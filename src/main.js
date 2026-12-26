@@ -1,6 +1,7 @@
 import { exitLocation } from './interior/portals.js'
 import { interiors } from './interior/directory.js'
 import { stepInside, stopInside } from './interior/visit.js'
+import { warmFinishes } from './interior/finishes.js'
 import { drawPlan } from './interior/map.js'
 import { sceneTaps, walkSpot, roomForPin } from './taps.js'
 import { preferences, travelSpeed } from './options.js'
@@ -70,6 +71,7 @@ const inside = interiors({
   clearPath,
   arrive,
   openMap,
+  showPhoto: (shot, onLeave) => gallery.enter(shot, onLeave),
   getView: () => view,
   locate: (b) => {
     if (b.site != null) selected = sites[b.site]
@@ -209,6 +211,7 @@ function mode(name) {
   dialogs.forEach((d) => d.close())
   if (state.mode === 'aerial' && name !== 'aerial' && state.measuring) aerial.stopRuler()
   const restore = state.mode === 'photo' && name !== 'photo'
+  if (restore) state.photoRoom = null
   if (name === 'title') {
     syncExit()
     state.indoor = null
@@ -551,7 +554,7 @@ const aerial = createAerial({
 })
 for (const button of ['fly', 'overview']) click(button, () => aerial.enter())
 click('inspect', () => aerial.enter(selected))
-const gallery = createGallery({ state, prefs, mode, arrive, notice, resize })
+const gallery = createGallery({ state, prefs, mode, arrive, notice, resize, inside })
 function finishTour() {
   visitIndex = -1
   $('visit').hidden = true
@@ -1087,10 +1090,9 @@ function frame(now) {
           if (!prefs.flat) maps($('radar'), p, line, 'mini')
           const name = areaAt(p.x, p.z),
             label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
-          if ($('area').textContent !== label) {
-            $('area').textContent = label
-            $('area').title = name
-          }
+          const area = $('area')
+          if (area.textContent !== label) area.textContent = label
+          if (area.title !== name) area.title = name
         }
         prevMap = time
       }
@@ -1105,7 +1107,8 @@ function frame(now) {
       }
     }
     if (prefs.flat) {
-      if (state.mode === 'photo') {
+      if (state.mode === 'photo' && state.photoRoom) drawPlan($('flat'), 'flat', state.photoRoom)
+      else if (state.mode === 'photo') {
         const { x, z } = state.photoPin,
           site = sites[state.photo.site]
         const target = { x: site.tx, z: site.tz }
@@ -1172,6 +1175,7 @@ $('world').addEventListener('webglcontextrestored', () => {
 try {
   view = createView($('world'), prefs)
   view.customize(prefs)
+  if (!prefs.flat) void warmFinishes()
 } catch (e) {
   console.warn('Using overhead mode', e)
   fallback()

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { viewpoints, setViewpoint } from '../src/viewpoints.js'
+import { viewpoints, setViewpoint, photoPoint } from '../src/viewpoints.js'
+import { photoPlace, indoorViews, frameForRoom } from '../src/interior/viewpoints.js'
+import { outsideEye } from '../src/interior/view.js'
+import { roomAt } from '../src/interior/model.js'
 import { previews } from '../src/preview-data.js'
 import { viewpointLink, readLink } from '../src/links.js'
 import { sites, blocked, surface } from '../src/campus.js'
@@ -37,7 +40,7 @@ test('Photo time uses Central timestamps and keeps the October offset correction
 
 test('Every photo link identifies a static reference and a reachable place to walk', () => {
   assert.equal(new Set(viewpoints.map((v) => v.code)).size, 10)
-  assert.deepEqual(Object.keys(previews).sort(), viewpoints.map((v) => v.code).sort())
+  assert.deepEqual(Object.keys(previews).sort(), [...viewpoints, ...indoorViews].map((v) => v.code).sort())
   assert.equal(readLink('#view').shot, viewpoints[0])
   for (const hash of [
     '#view/',
@@ -64,7 +67,7 @@ test('Every photo link identifies a static reference and a reachable place to wa
 
 test('Photo framing projects the optical axis to the fitted principal point, including zoom and pan', () => {
   const camera = new PerspectiveCamera(46, 1, 0.08, 3200)
-  for (const shot of viewpoints) {
+  for (const shot of [...viewpoints, ...indoorViews]) {
     const [w, h, , cx, cy] = shot.lens
     for (const crop of [
       { scale: 1, u: 0.5, v: 0.5 },
@@ -73,10 +76,70 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
       const { scale, u, v } = crop
       setViewpoint(camera, shot, crop)
       camera.updateMatrixWorld()
+      const centre = new Vector3(0, 0, 0.5).unproject(camera).sub(camera.position).normalize()
+      const { yaw, pitch } = photoPoint(shot, crop)
+      const tilt = 0.095 - pitch
+      const walking = new Vector3(
+        Math.sin(yaw) * Math.cos(tilt),
+        Math.sin(tilt),
+        Math.cos(yaw) * Math.cos(tilt),
+      )
+      assert.ok(centre.distanceTo(walking) < 1e-9, shot.code)
       const focus = new Vector3(0, 0, -31).applyMatrix4(camera.matrixWorld).project(camera)
       assert.ok(Math.abs(focus.x - 2 * (cx / w - u) * scale) < 1e-9)
       assert.ok(Math.abs(focus.y + 2 * (cy / h - v) * scale) < 1e-9)
       assert.ok(Math.abs(camera.aspect - w / h) < 1e-9)
     }
   }
+})
+
+test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
+  assert.equal(indoorViews.length, 14)
+  let previous
+  for (const shot of indoorViews) {
+    assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
+    const src = new URL(shot.url)
+    assert.equal(src.protocol, 'https:')
+    assert.ok(['www.asmsa.org', 'eastharding.com', 'www.polkstanleywilcox.com'].includes(src.host))
+    const bytes = Buffer.from(previews[shot.code], 'base64')
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+    const a = photoPlace(shot, previous)
+    const [x, y, z] = shot.pose
+    assert.equal(a.building.id, shot.building)
+    assert.equal(roomAt(a.floor, x, z)?.id, shot.room)
+    assert.equal(a.eyeMode, true)
+    const point = photoPoint(shot)
+    assert.equal(a.p.yaw, point.yaw)
+    assert.equal(a.p.pitch, point.pitch)
+    for (const room of [shot.room, ...(shot.also || [])]) {
+      assert.ok(a.building.rooms.has(room))
+      assert.ok(frameForRoom(shot.building, room))
+    }
+    assert.equal(a.p.x, x)
+    assert.equal(a.p.z, z)
+    assert.ok(a.nav.open(x, z), shot.code)
+    assert.ok(Math.abs(y - a.nav.upright(x, z) - 1.608) < 0.24)
+    assert.ok(a.nav.route(a.p, a.nav.targets.get(shot.room)).length, shot.code)
+    if (previous?.floor === a.floor) {
+      assert.equal(previous.model, a.model)
+      assert.notEqual(previous.p, a.p)
+    }
+    previous = a
+  }
+})
+
+test('Window view shares photo perspective and releases the crop on resuming a walk', () => {
+  const eye = new PerspectiveCamera(60, 1, 0.038, 184),
+    outside = new PerspectiveCamera(45, 1, 0.1, 3000)
+  const shot = indoorViews.find((s) => s.code === 'library')
+  const a = photoPlace(shot)
+  setViewpoint(eye, shot, { scale: 3, u: 0.76, v: 0.45 })
+  outsideEye(outside, eye, a)
+  for (const i of [0, 5, 8, 9])
+    assert.ok(Math.abs(outside.projectionMatrix.elements[i] - eye.projectionMatrix.elements[i]) < 1e-12)
+  eye.clearViewOffset()
+  outsideEye(outside, eye, a)
+  assert.ok(!outside.view?.enabled)
+  assert.equal(outside.projectionMatrix.elements[8], 0)
+  assert.equal(outside.projectionMatrix.elements[9], 0)
 })

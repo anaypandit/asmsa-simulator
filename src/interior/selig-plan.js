@@ -65,7 +65,13 @@ function circulation(f, L) {
     lower ? 'Lower hall' : 'Selig corridor',
     'corridor',
     [lower ? -4.93 : L === 1 ? -10.91 : -16.96, lo, lower ? 0.61 : east, hi],
-    { selig: 'hall', lamps: false, windows: false, wall: 'plaster #f2f0eb' },
+    {
+      selig: 'hall',
+      lamps: false,
+      windows: false,
+      wall: 'plaster #f2f0eb',
+      ...(L >= 2 ? { ceiling: 'plaster #eeefed', floor: 'stone #d4cbbd' } : {}),
+    },
   )
   room(f, lift, 'Elevator lobby', 'seligLobby', [-2.67, hi, 0.61, 5.01], { selig: 'lift', windows: false })
   link(f, hall, lift, 0, null, 'open')
@@ -246,7 +252,11 @@ function upperFloor(f, L) {
     })
     link(f, hall, id, 1.168)
   }
-  for (const door of f.links) door.finish = 'metal #aba9a4'
+  for (const door of f.links) {
+    door.finish = 'metal #aba9a4'
+    // Upper corridors use small wall-mounted identification plates.
+    if (door.from === hall && door.style === 'door') door.plaque = false
+  }
 }
 function floor(L) {
   const f = level(

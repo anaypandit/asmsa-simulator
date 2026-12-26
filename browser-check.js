@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { directory } from './src/interior/catalog.js'
 import { sites } from './src/campus.js'
 import { destinationLink, viewpointLink, measurementLink, sampleSpan } from './src/links.js'
+import { indoorViews } from './src/interior/viewpoints.js'
 import { viewpoints } from './src/viewpoints.js'
 import { localTime } from './src/sun.js'
 
@@ -371,6 +372,23 @@ try {
     assert.equal(await page.locator('#contactSheet [aria-pressed=true]').count(), 1)
     await page.keyboard.press('ArrowRight')
   }
+  await page.click('#photoInside')
+  for (const shot of indoorViews) {
+    assert.equal(await page.textContent('#photoName'), shot.title)
+    assert.equal(await page.textContent('#photoMode'), 'Approximate interior')
+    assert.equal(await page.getAttribute('#photoSource', 'href'), shot.url)
+    const rect = await page.locator('#world').boundingBox()
+    assert.ok(Math.abs(rect.width / rect.height - shot.lens[0] / shot.lens[1]) < 0.002)
+    assert.equal(await page.locator('#contactSheet [aria-pressed=true]').count(), 1)
+    await page.keyboard.press('ArrowRight')
+  }
+  await page.locator('#contactSheet button').nth(3).click()
+  await page.click('#photoCopy')
+  assert.equal(await page.evaluate(() => window.testLink), viewpointLink(indoorViews[3]))
+  const libraryFrame = await sample()
+  await page.click('#photoIn')
+  assert.notDeepEqual(libraryFrame, await sample())
+  await page.click('#photoOutside')
   await page.locator('#contactSheet button').nth(1).click()
   await page.click('#photoCopy')
   assert.equal(await page.evaluate(() => window.testLink), viewpointLink(viewpoints[1]))
@@ -457,6 +475,21 @@ try {
   await page.click('#copyPlace')
   await page.waitForSelector('#placeUrl')
   assert.equal(await page.inputValue('#placeUrl'), destinationLink(sites[5]))
+  await page.goto(url + '#view/library')
+  await page.waitForSelector('#photoInside[aria-pressed=true]')
+  await page.click('#photoWalk')
+  await page.waitForSelector('#floorBtn')
+  await page.keyboard.press('m')
+  await page.waitForSelector('#roomPhoto')
+  assert.equal(await page.locator('#modelBasis').evaluate((node) => node.open), false)
+  await page.click('#roomPhoto')
+  assert.equal(await page.textContent('#photoName'), 'Sugg Library')
+  await page.click('#photoBack')
+  await page.waitForSelector('#interiors[open]')
+  assert.equal(await page.getAttribute('#room-reading', 'aria-pressed'), 'true')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('p')
+  assert.equal(await page.textContent('#photoName'), 'Sugg Library')
   await page.goto(url + '#view/pine')
   await page.waitForSelector('#photoWalk')
   await page.click('#photoCopy')
@@ -533,6 +566,14 @@ try {
   await page.locator('#locations button').nth(4).click()
   await page.click('#mapEnter')
   await page.waitForFunction(() => document.querySelector('#floorBtn').textContent.includes('Academic'))
+  // Two stops with the same compact name must still announce the correct level.
+  for (const n of [2, 3]) {
+    await page.goto(url + '#inside/selig-hall/hall-' + n)
+    await page.waitForFunction((floor) => {
+      const area = document.querySelector('#area')
+      return area.textContent === 'Selig corridor' && area.title.includes('Floor ' + floor + ' · ')
+    }, n)
+  }
   await page.goto(url + '#inside/academic-building/a2-biology-0')
   await page.waitForFunction(() => document.querySelector('#area').textContent === 'Biology lab')
   const roomFrame = await sample()
@@ -613,6 +654,11 @@ try {
   assert.equal(await mobile.textContent('#photoFit'), '2×')
   await mobile.tap('#photoFit')
   await mobile.tap('#photoPrev')
+  assert.equal(await mobile.textContent('#photoName'), viewpoints.at(-1).title)
+  await mobile.tap('#photoInside')
+  await mobile.tap('#photoPrev')
+  assert.equal(await mobile.textContent('#photoName'), indoorViews.at(-1).title)
+  await mobile.tap('#photoOutside')
   assert.equal(await mobile.textContent('#photoName'), viewpoints.at(-1).title)
   await mobile.tap('#photoBack')
   await mobile.tap('#overview')
@@ -810,6 +856,11 @@ if (engine === 'chrome') {
     assert.match(await page.textContent('#note-little-pine'), /Plan outline.*33 spaces.*two chargers/)
     assert.match(await page.textContent('#note-little-pine'), /sidewalk and crossing/)
     assert.equal(await page.locator('#note-little-pine a').count(), 3)
+    await page.goto(url + '#view/library')
+    await page.waitForSelector('#photos')
+    assert.match(await page.textContent('#photoMode'), /floor plan/)
+    await page.click('#photoWalk')
+    await page.waitForSelector('#floorBtn')
     await page.goto(url + '#view/cic')
     await page.waitForSelector('#photos')
     assert.ok(await page.isVisible('#flat'))

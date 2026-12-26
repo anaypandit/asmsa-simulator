@@ -10,6 +10,7 @@ const source = await build({
   stdin: {
     contents: `
     import { buildingById } from './src/interior/catalog.js'
+    import { warmFinishes } from './src/interior/finishes.js'
     import { visit } from './src/interior/visit.js'
     import { createView } from './src/view.js'
     import { home } from './src/campus.js'
@@ -26,6 +27,7 @@ const source = await build({
     ctx.imageSmoothingQuality='high'
     const state={mode:'play',p:{...home,gait:newStride(),jump:0,vy:0,speed:0,face:home.yaw,pitch:.095}, zoom:6,lensZoom:1}
     window.capture=async (id,room,location)=>{
+      if(!await warmFinishes())throw new Error('Finish decode failed')
       const building=buildingById(id)
       state.indoor=visit(building,room??building.entry)
       if(location)Object.assign(state.indoor.p,location)

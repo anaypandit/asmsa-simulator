@@ -1,22 +1,8 @@
 import { readingStack } from './library-display.js'
+import { referenceDesk, studyArea } from './library-service.js'
 import { half, seed, sequence } from './model.js'
 import { returnStair } from './stairs.js'
-import {
-  table,
-  chair,
-  planter,
-  cabinet,
-  stacks,
-  sofa,
-  book,
-  cup,
-  pendants,
-  lineLight,
-  computer,
-  maple,
-  paper,
-  navy,
-} from './furniture.js'
+import { table, chair, planter, sofa, book, cup, pendants, lineLight, paper, navy } from './furniture.js'
 
 const metal = 'metal #44484c'
 const pale = 'plaster #f6f5ee'
@@ -41,7 +27,7 @@ function hubStair(f) {
     rocks: true,
     mirrored: true,
     tread: 'stone #8b887f',
-    panel: 'mesh #5d5e5f',
+    panel: 'mesh #818384',
     extraFloor: gallery ? opening : [],
     extraCeiling: f.room.kind === 'library' ? opening : [],
   })
@@ -83,8 +69,72 @@ function cove(f, H) {
     f.box(cx, H - 0.154, (s * (rz + 1.525)) / 2, 0.104, 0.188, rz - 1.525, pale)
   }
 }
+// A low, pale surround of river stones extends along the public side
+// of the first flight in the lobby photo. Keep the seat ends, landing
+// posts and the pedestrian route around the nosing separate.
+function stairGarden(f) {
+  const p = f.at(2.565, -2.069)
+  const stone = 'stone #c7c1ad'
+  p.box(0, 0.077, 0, 4.265, 0.154, 1.123, stone)
+  p.box(0, 0.149, 0, 4.038, 0.031, 0.926, '#383833')
+  for (const s of [-1, 1]) {
+    if (s < 0) p.box(0, 0.158, s * 0.519, 4.257, 0.038, 0.099, stone)
+    p.box(2.07 * s, 0.158, 0, 0.115, 0.038, 0.95, stone)
+  }
+  p.block(0, 0, 4.265, 1.123, 0.184)
+  const rnd = seed('atrial stones')
+  const shades = ['#444747', '#5e5e59', '#4e5051', '#70706c', '#3f464b']
+  for (let row = 0; row < 8; row++) {
+    for (let i = 0; i < 31; i++) {
+      const size = 0.105 + rnd() * 0.06
+      p.ball(
+        (i - 15) * 0.129 + ((row % 2) - 0.5) * 0.053 + (rnd() - 0.5) * 0.064,
+        0.174 + rnd() * 0.026,
+        (row - 3.5) * 0.113 + (rnd() - 0.5) * 0.032,
+        size,
+        0.072 + rnd() * 0.037,
+        size * 0.86,
+        shades[Math.floor(rnd() * shades.length)],
+        rnd() * Math.PI,
+      )
+    }
+  }
+  // Run the pebbles under the open risers too. The stair already
+  // owns this footprint for walking and camera collision.
+  const bed = f.at(2.453, -0.775)
+  bed.box(0, 0.065, 0, 4.045, 0.13, 1.524, stone)
+  bed.box(0.036, 0.136, -0.074, 3.936, 0.031, 1.639, '#383833')
+  for (let row = 0; row < 10; row++) {
+    for (let i = 0; i < 27; i++) {
+      const size = 0.125 + rnd() * 0.064
+      bed.ball(
+        (i - 13) * 0.143 + ((row % 2) - 0.5) * 0.056 + (rnd() - 0.5) * 0.049,
+        0.176 + rnd() * 0.018,
+        (row - 5.09) * 0.158 + (rnd() - 0.5) * 0.043,
+        size,
+        0.074 + rnd() * 0.036,
+        size * 0.844,
+        shades[Math.floor(rnd() * shades.length)],
+        rnd() * Math.PI,
+      )
+    }
+  }
+  const q = f.at(-0.225, -2.126, -half)
+  sofa(q, 1.1, 'dots #417983')
+  const tableEdge = q.at(-0.865, 0)
+  tableEdge.box(0, 0.24, 0, 0.59, 0.483, 0.826, 'oak #734532')
+  tableEdge.box(0, 0.481, 0, 0.62, 0.037, 0.838, 'oak #845239')
+  tableEdge.block(0, 0, 0.621, 0.843, 0.51)
+  book(tableEdge.at(-0.022, 0.115, 0.14, 0.501), 0.194, '#264b6a', 0.042)
+  book(tableEdge.at(0.007, 0.118, 0.38, 0.543), 0.17, paper)
+  // The clear guard meets the end of the trough.
+  const pane = f.at(0.347, -2.244, half)
+  pane.box(0, 0.545, 0, 1.437, 1.071, 0.021, 'glass #b5cfcb')
+  pane.box(0, 0.071, 0, 1.452, 0.083, 0.074, pier)
+}
 export function atrium(f, w, d, H) {
   hubStair(f)
+  stairGarden(f)
   cove(f, H)
   const turn = f.at(east, 0, half)
   glass(turn, 3.012, H)
@@ -135,9 +185,21 @@ export function atrium(f, w, d, H) {
 // Tiles run through both reading bays and stop at the stair cutout.
 function squares(f, w, d, well = false) {
   const rnd = seed(f.room.id)
-  const palette = ['#9e9c93', '#acadab', '#73746d', '#97968a', '#808079', '#b2b680', '#c2c4b6', '#adb647']
-  const nx = Math.round(w / 0.752),
-    nz = Math.round(d / 0.752)
+  const palette = [
+    '#9e9c93',
+    '#acadab',
+    '#44413c',
+    '#827f75',
+    '#6e716d',
+    '#a2aa77',
+    '#c2c4b6',
+    '#b5bd41',
+    '#8d8e89',
+    '#aca99b',
+    '#413e39',
+  ]
+  const nx = Math.round(w / 0.597),
+    nz = Math.round(d / 1.157)
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < nz; j++) {
       const color = palette[Math.floor(rnd() * palette.length)]
@@ -159,16 +221,11 @@ function glass(q, w, h, low = false) {
   if (low) q.box(0, 1.068, 0, w, 0.047, 0.067, metal)
   q.block(0, 0, w, 0.115, h, 0, -0.31, 'rail')
 }
-function readingDesk(q, span, n, computerDesk = false) {
-  table(q, span, 0.713, 0.754, maple)
+function readingDesk(q, span, n) {
+  table(q, span, 0.713, 0.754, '#d6d5cd')
   sequence(-(span / 2 - 0.629), span / 2 - 0.629, n, (x, k) => {
-    chair(
-      q.at(x, 0.593, Math.PI + (k % 2 ? 0.072 : -0.05)),
-      k % 2 ? '#474b4b' : '#395e69',
-      computerDesk ? 'office' : 'chair',
-    )
-    if (computerDesk) computer(q.at(x, -0.149, 0, 0.755), 'Library', k === 1)
-    else if (k % 2 === 0) book(q.at(x + 0.116, 0.047, 0.196, 0.756), 0.209, navy, 0.047)
+    chair(q.at(x, 0.593, Math.PI + (k % 2 ? 0.072 : -0.05)), k % 2 ? '#474b4b' : '#395e69', 'chair')
+    if (k % 2 === 0) book(q.at(x + 0.116, 0.047, 0.196, 0.756), 0.209, navy, 0.047)
     else cup(q.at(x + 0.126, -0.054, 0, 0.756), '#92734c')
   })
 }
@@ -178,10 +235,10 @@ export function library(f, w, d, H) {
   // Glazed bay overlooking the dining pavilion. The long reading
   // aisle and the opposite glazed stair enclosure are parallel.
   readingDesk(f.at(-6.471, 0, half), 4.591, 3)
-  for (let i = 0; i < 6; i++)
-    for (const x of [-3.95, -0.814]) {
-      const z = -4.202 + i * 1.457
-      readingStack(f.at(x, z), i, x < -2 ? -1 : 1)
+  for (let i = 0; i < 5; i++)
+    for (const x of [-3.958, -0.911]) {
+      const z = -4.165 + i * 1.495
+      readingStack(f.at(x, z), i, x < -2 ? -1 : 1, 2.124)
     }
   glass(f.at(east, 0, -half), 6.89, 3.77)
   for (const s of [-1, 1]) {
@@ -189,7 +246,7 @@ export function library(f, w, d, H) {
     for (const x of [1.759, 3.583, 5.976]) spot(f, x, s * 2.922, H)
     f.light(-4.969, 3.266, s * 1.99, 3.664, 1.044)
   }
-  f.target(-2.382, 5.339, Math.PI - 0.005, -0.036)
+  f.target(-2.434, 5.498, Math.PI - 0.005, 0.049)
 }
 export function gallery(f, w, d, H) {
   hubStair(f)
@@ -225,41 +282,15 @@ export function gallery(f, w, d, H) {
     side.light(j * 1.711, 0.218, 0.15, 2.682, 0.655)
   }
   for (const x of [-5.9, -0.913]) for (const z of [-3.548, -1.186, 1.186, 3.548]) spot(f, x, z, H)
-  pendants(f.at(-2.382, -0.612, half), H, 0.517, 3.641, 2)
+  pendants(f.at(-2.842, -2.154, half), H, 0.495, 3.187, 2)
   f.target(1.584, 3.778, -half - 0.734, 0.284)
 }
 export function libraryAnnex(f, w, d, H) {
   const n = f.room.id.startsWith('n')
-  const s = n ? 1 : -1
   squares(f, w, d)
   const q = f.at(0, 0, n ? 0 : Math.PI)
-  const far = q.at(0, -d / 2 + 0.352)
-  const end = far.at(-s * 1.641, 0)
-  stacks(end, 2.972, 2.038, 6)
-  stacks(far.at(1.647 * s, 0), 2.964, 2.038, 6)
-  for (const x of [-2.562, -0.131, 2.487])
-    for (const z of [-4.036, -1.74, 0.534, 2.808, 4.611]) spot(q, x, z, H)
-  if (n) {
-    const reception = q.at(-1.391, 2.542)
-    cabinet(reception, 3.334, 0.872, 0.857, 'oak #b07b4e')
-    reception.box(0, 0.966, 0.346, 3.366, 0.239, 0.114, 'oak #8e572e')
-    reception.box(0, 1.099, 0.33, 3.434, 0.046, 0.348, 'oak #c69b71')
-    computer(reception.at(0.464, 0.072, Math.PI, 0.862), 'Library')
-    chair(reception.at(0.348, -0.827), '#535b59', 'office')
-    book(reception.at(-0.641, 0.337, 0.13, 1.127))
-    readingDesk(q.at(-2.94, -1.486, half), 3.582, 3, true)
-    stacks(q.at(1.937, -1.914), 2.124, 1.313, 4, true)
-    stacks(q.at(1.937, -0.306), 2.124, 1.313, 4, true)
-  } else {
-    for (let j = 0; j < 3; j++) stacks(q.at(0.454, 4.118 - j * 1.624), 3.734, 1.288, 4, true)
-    for (const x of [-1.723, 1.726]) {
-      const t = q.at(x, -2.291)
-      table(t, 1.981, 0.946, 0.748, maple)
-      for (const side of [-1, 1])
-        for (const dx of [-0.531, 0.531])
-          chair(t.at(dx, 0.781 * side, side === 1 ? Math.PI : 0), side === 1 ? '#466073' : '#778052')
-      book(t.at(0.448, -0.088, 0.257, 0.75), 0.209, navy)
-    }
-  }
-  q.target(-0.419, 4.921, Math.PI + 0.018, 0.111)
+  for (const x of [-2.019, -0.029, 2.019])
+    for (const z of [-4.796, -2.416, -0.066, 2.381, 4.677]) spot(q, x, z, H)
+  if (n) referenceDesk(q, w, d)
+  else studyArea(q, w, d)
 }

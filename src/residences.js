@@ -2,10 +2,11 @@ import { northAxis, drawNorthStair } from './path-stairs.js'
 import { treadFinish } from './pavement-finish.js'
 import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
+import { wingPlan, wingWindows } from './wing-bays.js'
 import { loungeProfile, loungeHeight } from './roofs.js'
 import { switchbacks } from './terraces.js'
 import { frame, colors as C, range, span } from './construction.js'
-import { blocks, loungeSides } from './layout.js'
+import { blocks, loungeSides, diningFront, diningLights } from './layout.js'
 import { random } from './campus.js'
 
 const pale = '#ebdfc6',
@@ -194,30 +195,55 @@ export function residences(art) {
         const side = wall(high ? 'z+' : 'z-', high ? zMax : zMin)
         side.panel(block.x, block.w, 213.22, 213.47, 0.118, trim)
         side.panel(block.x, block.w, 216.83, 216.96, 0.086, '#c6ae86')
-        const topBand = outward ? 224.3 : 223.1
-        const offset = outward ? 1.29 - (1 - index) * 0.96 : 1.02 + (1 - index) * 1.4
+        // Carry the bedroom bays and end lounge glazing around the
+        // staggered bars. The short pane on the western return sits
+        // forward of the brick face, on the pier drawn in court-ends.
+        const line = high ? zMax : zMin
+        const eave = sign < 0 ? (outward ? 27.18 : 11.17) : outward ? 27.34 : 11.33
+        const projection = Math.abs(Math.abs(line) - eave) - 0.1
+        const topBand = 222.697 + Math.abs(line) * 0.0848 - 0.048
+        const bays = [1, 2, 3].map((level) => wingWindows(index === 1, outward, level))
+        side.panel(block.x, block.w, 213.47, topBand - 1.51, 0.017, pale, buffBrick)
         side.panel(block.x, block.w, topBand - 1.51, topBand, 0.086, outward ? '#727b7b' : '#8b4a38')
-        range(a, b, 6, (t, n) => {
-          if (n % 3 === 1) side.panel(t, 2.03, 217.1, topBand, 0.116, '#82916a')
-          if (!outward)
-            for (let i = -6; i <= 6; i++)
-              side.panel(t + i * 0.336, 0.029, topBand - 1.49, topBand, 0.098, '#753e34')
-          for (let j = 0; j < 3; j++) {
-            const y = 214.09 + j * 3.16
-            side.pane(t, j === 0 ? 1.37 : 1.58, y, y + 1.96, {
-              offset: n % 3 === 1 && j ? 0.135 : j === 2 ? 0.108 : 0.006,
-              rails: [y + 1.44],
-              tint: tint(),
-              trim,
-              frame: 0.056,
+        if (!outward) {
+          const start = index ? a : wingPlan.loungeEnd
+          for (let x = start + 0.12; x < b; x += 0.336)
+            side.panel(x, 0.029, topBand - 1.49, topBand, 0.098, '#753e34')
+        }
+        const corner = sign < 0 ? 13.073 : 13.2
+        const setback = Math.abs(line) - corner
+        for (const [n, bay] of bays[0].entries()) {
+          const { x, lounge, narrow } = bay
+          const width = bays[1][n].width
+          const face = narrow ? setback + 0.031 : 0.143
+          if (lounge) {
+            const head = narrow ? 223.127 : 223.421
+            side.panel(x, width + 0.072, 213.171, head, face - 0.014, metal)
+            if (narrow)
+              side.panel(wingPlan.west + 1.241, 0.638, 213.164, 223.216, setback + 0.025, base, buffBrick)
+          } else {
+            side.panel(x, width + 0.188, 217.156, topBand - 0.047, 0.116, olive)
+            if (!outward || n % 2 === 1) {
+              const prev = bays[1][n - 1]
+              const rib = prev ? (prev.x + prev.width / 2 + x - width / 2) / 2 : x - 1.783
+              side.panel(rib, 0.079, 213.28, topBand, 0.2, C.zinc)
+              const k = 222.843 + 0.08484 * eave - 0.212
+              bar([...side.uv(rib, 0.096), k - 1.9], [...side.uv(rib, projection), k], 0.07, metal)
+            }
+          }
+          for (const row of bays) {
+            const pane = row[n]
+            side.pane(pane.x, pane.width, pane.low, pane.high, {
+              offset: lounge || row !== bays[0] ? face : 0.036,
+              rails: pane.rails,
+              columns: pane.columns,
+              tint: lounge ? '#567278' : tint(),
+              trim: lounge ? '#82908f' : trim,
+              frame: lounge ? 0.074 : 0.06,
+              sill: !lounge,
             })
           }
-          if (n % 2 === 1 || !outward) {
-            side.panel(t - 1.84, 0.079, 213.28, topBand, 0.2, C.zinc)
-            const k = outward ? 225.02 : 223.68
-            bar([...side.uv(t - 1.84, 0.096), k - 1.9], [...side.uv(t - 1.84, offset), k], 0.07, metal)
-          }
-        })
+        }
       }
     }
     flush(null, sign < 0 ? 'north-wing' : 'south-wing')
@@ -233,19 +259,24 @@ export function residences(art) {
     for (const u of [6.86, 11.02]) bar([-23.79, s * 8.92, 220.87], [-23.79, s * u, 223.46], 0.078, C.zinc)
     rear.panel(s * 8.92, 0.082, 213.12, 221.07, 0.19, trim)
   }
-  const lounge = wall('x-', -41.44)
-  lounge.panel(0.045, 15.87, 212.44, 221.92, 0.025, '#5b6869', glass)
-  lounge.pane(0.045, 15.79, 213.15, 221.61, {
-    columns: 15,
-    rails: [215.77, 216.32, 217.18, 218.71, 220.31, 221.21],
+  const lounge = wall('x-', diningFront.x)
+  lounge.panel(diningFront.center, diningFront.width, 212.44, 221.92, 0.025, '#5b6869', glass)
+  lounge.pane(diningFront.center, diningFront.width - 0.08, 213.15, 221.61, {
+    columns: diningLights.length,
+    rails: [215.77, 216.32],
     tint: '#516e71',
     trim: metal,
     sill: false,
     offset: 0.036,
   })
-  lounge.door(-4.36, 2.06, 213.15, 3.1, 0.19)
-  lounge.panel(0.045, 15.78, 212.89, 213.16, 0.25, '#aea38c')
-  lounge.panel(-4.36, 2.26, 212.99, 213.15, 0.47, C.cap)
+  for (const { z, rails } of diningLights)
+    for (const rail of rails)
+      lounge.panel(z, diningFront.width / 12, 213.2 + rail, 213.24 + rail, 0.086, metal, simple, 0.069)
+  lounge.panel(diningFront.center, 15.78, 212.89, 213.16, 0.25, '#aea38c')
+  for (const z of diningFront.doors) {
+    lounge.door(z, diningFront.clear, 213.15, 3.1, 0.19)
+    lounge.panel(z, diningFront.clear + 0.17, 212.99, 213.15, 0.47, C.cap)
+  }
   for (const axis of loungeSides) {
     const F = frame(art, axis)
     const side = F.wall(axis.sign === 1 ? 'z+' : 'z-', 0)
@@ -294,6 +325,6 @@ export function residences(art) {
     bar([-41.66, z, 220.35], [-42.71, z, 221.56], 0.064, metal)
     lounge.panel(z, 0.097, 221.46, 221.67, 1.34, metal)
   })
-  span(-7.82, 7.91, 6, (z) => lounge.panel(z, 0.096, 213.32, 221.86, 0.25, metal))
+  for (const z of diningFront.posts) lounge.panel(z, 0.143, 213.32, 221.86, 0.25, metal)
   flush(null, 'cafe-shades')
 }

@@ -1,4 +1,4 @@
-# Comparing ten campus photographs with the model
+# Comparing the campus model with photographs
 
 [Open Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Roof and terrain measurements](SURVEY.md) · [Building sources](SOURCES.md)
 
@@ -6,7 +6,7 @@ Press **P** from the title or while exploring. Each view places the simulator’
 
 [![Student Center and clock tower as seen from across the lawn](viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
-## What to compare
+## Outside
 
 | View in the simulator | Reference and date | Details to check |
 | --- | --- | --- |
@@ -38,14 +38,39 @@ The October 8, 2024 photograph records 1:23:59 pm with UTC−06, which conflicts
 
 The September 30, 2025 courtyard image reports UTC−06 during daylight saving time in Arkansas (UTC−05). Its diffuse light is approximated with the Cloudy preset. The four other views also use presets. Changing the light returns the tower to the current time in Hot Springs. For dated views, keep cycling through the presets to get back to the original time.
 
+## Inside
+
+Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Photo views. Inside a room, **P** opens a matching perspective when available. You can also choose **Compare photo** in the floor guide. The photos stay on their publishers’ sites. Switching between the simulator and the original makes it easier to compare the architecture.
+
+| View in the simulator | Reference and date | Details to check |
+| --- | --- | --- |
+| [Dolphin Bay Café](https://anaypandit.github.io/asmsa-simulator/#view/dining) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0662_EDIT.jpg), uploaded Feb 2019 | The tall glass wall faces the residence court. Look up at the timber ceiling, steel beams and pendant lights. |
+| [Above the dining tables](https://anaypandit.github.io/asmsa-simulator/#view/cafe) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0383_EDIT.jpg), uploaded Feb 2019 | From the courtyard end of the café, the library windows frame a view of the second floor above the lobby. |
+| [Student Center lobby](https://anaypandit.github.io/asmsa-simulator/#view/lobby) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0496_EDIT.jpg), uploaded Feb 2019 | The open staircase rises beside a bed of smooth stones. Follow the curve of the light above the seating toward the café. |
+| [Sugg Library](https://anaypandit.github.io/asmsa-simulator/#view/library) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0113_EDIT.jpg), uploaded Feb 2019 | The low stacks leave the views across the reading room open. The windows on the left overlook the café. |
+| [Residence lounge](https://anaypandit.github.io/asmsa-simulator/#view/lounge) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0685_EDIT.jpg), uploaded Feb 2019 | An end lounge looks out across the court. The model repeats this arrangement in both wings. |
+| [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | In the Creativity & Innovation Complex, music stands face a low conducting platform. The seats are set for a rehearsal. |
+| [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/10/3-scaled.jpg), uploaded Oct 2022 | Look down the vaulted hall from the balcony. Here the chairs face the stage. The photo shows banquet tables. |
+| [Student Union](https://anaypandit.github.io/asmsa-simulator/#view/union) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Union.jpg), Oct 2022 | The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative. |
+| [Selig Hall corridor](https://anaypandit.github.io/asmsa-simulator/#view/selig) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/08/3-2-scaled.jpeg), uploaded Aug 2022 | Dark borders trace the terrazzo floor between the gray door frames. Room spacing and labels are approximate. |
+| [Selig Hall single](https://anaypandit.github.io/asmsa-simulator/#view/suite) | [Aaron Brewer via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Room.jpg), Aug 2022 | A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative. |
+| [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg), uploaded Mar 2022 | Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate. |
+| [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), uploaded May 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
+| [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), uploaded Dec 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
+| [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. The metal hood and the serving counters face the island. The equipment layout is approximate. |
+
+Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
+
+The exterior alignment statistics below apply only to the ten outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. The two ASMSA Selig photographs use their camera dates.
+
 ## Using the views
 
 - **Browse** with the arrows, thumbnails or a horizontal swipe. Click a detail, pinch, scroll or press + or − to zoom. Drag or use W A S D to pan while enlarged. Use 0 or Home to see the whole frame again.
 - **Change the light** to inspect details in a shadow. This affects only the photo view. Use the link icon to share the camera position. It opens with the full frame and its initial light.
-- **Walk here** starts on the ground at one of five walkable camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
+- **Walk here** starts in the room or at one of five walkable outdoor camera positions. For elevated or off-route viewpoints use **Visit tower**, **Visit auditorium** or **Visit CIC** to go to the nearest featured destination. These options refer to movement in the simulator.
 - **Back**, Escape or P leaves the gallery. In the 2D fallback you can locate the viewpoint on the map and open the same source.
 
-## How close is the framing?
+## How close is the outdoor framing?
 
 The [control table](view-control.csv) pairs 283 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the ten fitted cameras is **0.398% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.495%**. The 90th percentile is **1.130%** and the largest miss is **1.950%**.
 
@@ -86,5 +111,6 @@ To refresh the reflections and thumbnails after a visual change, use Google Chro
 ```sh
 node tools/prepare-glass.js
 node tools/prepare-views.js
+node tools/prepare-interiors.js
 npm run build
 ```
