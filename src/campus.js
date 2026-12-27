@@ -143,7 +143,7 @@ export const sites = [
     46.24,
     63,
     21,
-    'The former hospital was transferred to the city in 2025. The exterior is shown for historical context. Demolition is planned.',
+    'ASMSA vacated the city-owned hospital in May 2025. The game shows its historic exterior. Demolition is planned.',
   ],
   [
     'Cedar Wing',
@@ -177,7 +177,7 @@ export const sites = [
     'Whittington Avenue · legacy',
     ...formerWalks[1][0],
     ...world(legacyAxis, 1.46, -0.652),
-    'The 1927 hospital later housed ASMSA. Look up the stone steps toward the canopy and the crosses high on the parapet. The city took ownership in 2025 and plans to demolish the complex.',
+    'The 1927 hospital later housed ASMSA. Look up the stone steps toward the canopy and the crosses high on the parapet. ASMSA moved out in May 2025. The city plans to demolish the complex.',
   ],
   [
     'Greenhouse · 2025',

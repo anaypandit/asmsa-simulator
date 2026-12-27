@@ -20,31 +20,6 @@ import {
 
 const walnut = 'oak #864c2d'
 const trim = 'metal #585b5d'
-// A study nook at the third-floor turn. Loose furniture and finishes
-// here and in the lounge are representative.
-export function quietCommon(f, w, d) {
-  const desk = f.at(0, -d / 2 + 0.59)
-  table(desk, 2.244, 0.706, 0.747, 'oak #ad754b')
-  for (const s of [-1, 1]) {
-    const place = desk.at(s * 0.556, 0)
-    chair(place.at(0.03, 0.618, Math.PI + s * 0.115), '#4d6163')
-    book(place.at(0.012, 0.011, s * 0.092, 0.749), 0.206, s < 0 ? '#314c69' : '#5a4743')
-  }
-  const seating = f.at(-w / 2 + 0.58, 0.51, half)
-  sofa(seating, 1.903, 'fabric #636f65')
-  print(seating.at(0, -0.472, 0, 1.733), 1.522, 0.812, 6)
-  const side = seating.at(-1.323, 0.052)
-  table(side, 0.551, 0.551, 0.539, walnut, true)
-  cup(side.at(0.026, 0.039, 0.24, 0.54), '#405664')
-  planter(f.at(w / 2 - 0.451, d / 2 - 0.576), 1.416)
-  const read = f.at(w / 2 - 0.34, -0.224, -half)
-  cabinet(read, 1.667, 0.439, 0.693, 'oak #a1774b')
-  for (let i = 0; i < 3; i++)
-    book(read.at(0.355, 0, -0.061 * i, 0.696 + i * 0.036), 0.192, '#753720', 0.035)
-  print(read.at(-0.078, -0.229, 0, 1.69), 0.734, 0.882, 15)
-  f.target(-0.069, d / 2 - 0.667, Math.PI - 0.066, 0.172)
-}
-
 function sideTable(q) {
   // The end tables are open through the middle with a lower shelf.
   for (const s of [-1, 1]) {
@@ -78,23 +53,23 @@ export function endLounge(f, w, d, H) {
   shelf.box(-0.051, 0.674, 0.147, 0.036, 0.014, 0.007, 'glow #edbd84')
   for (const i of [0, 1, 2, 3])
     book(shelf.at(0.556, 0.018, 0.031 * i, 0.616 + i * 0.035), 0.187, i % 2 ? '#503635' : '#735442', 0.034)
-  const outer = f.at(-s * (w / 2 - 1.241), -d / 2 + 0.236)
+  const outer = f.at(-s * (w / 2 - 1.241), -d / 2 + 0.333)
   outer.box(0, H / 2, 0, 0.631, H, 0.451, 'brick #c7a168')
   outer.box(0, 0.063, 0, 0.641, 0.126, 0.459, trim)
   outer.block(0, 0, 0.634, 0.453, H)
   const cloth = 'lozenge #847f59'
-  const club = f.at(0.29 * s, -0.392, s * half)
+  const club = f.at(0.29 * s, -0.568, s * half)
   sofa(club, 1.979, cloth)
   for (const k of [-1, 1]) {
     const q = club.at(k * 1.39, 0)
     sideTable(q)
     sofa(q.at(0, 0.876, -k * half), 0.732, cloth)
   }
-  const group = f.at(-s * (w / 2 - 1.125), -0.116, s * half)
+  const group = f.at(-s * (w / 2 - 0.956), -0.116, s * half)
   table(group, 1.836, 0.793, 0.743, paper)
   for (const k of [-1, 1]) {
     chair(group.at(k * 1.168, 0.063, -k * half + 0.039), '#59707c')
-    chair(group.at(0.11 * k, 0.661 * k, k > 0 ? Math.PI - 0.075 : 0.031), '#5e6871')
+    chair(group.at(0.11 * k, k > 0 ? 0.699 : -0.565, k > 0 ? Math.PI - 0.075 : 0.031), '#5e6871')
   }
   book(group.at(0.227, 0.039, 0.061, 0.747))
   cup(group.at(-0.516, -0.062, 0, 0.746), '#29486e')
@@ -127,11 +102,11 @@ export function towerBay(f, w, d, H) {
       const u = f.at(w / 2 - 0.101, k * (d * 0.25 + (high ? 0.38 : -0.44)), -half)
       u.box(0, high ? 1.533 : 2.533, 0, 0.849, 0.049, 0.086, trim)
     }
-    f.target(-0.202, 0.269, half + 0.059, 0.23)
+    f.target(-0.276, 1.303, Math.PI - 0.354, 0.138)
   }
   lineLight(f.at(0, 0, half), 1.626, H, 0.103)
 }
-function mailboxes(q) {
+export function mailboxes(q) {
   // Anonymous mail slots with no names or room numbers.
   q.box(0, 1.155, 0, 5.656, 1.782, 0.387, '#67665e')
   const step = 0.276
@@ -146,60 +121,114 @@ function mailboxes(q) {
   q.box(0, 0.335, 0.261, 5.767, 0.052, 0.255, 'metal #a5a197')
   q.block(0, 0.069, 5.672, 0.514, 2.051)
 }
+export function towerStair(f, w, d, H) {
+  // Keep both lanes within the north enclosure on all five levels.
+  // Dimensions of the concrete treads and rails are estimates.
+  returnStair(f.at(-1.172, 0, -half), {
+    w: 3.102,
+    travel: 2.908,
+    land: 1.374,
+    steps: 11,
+    metal: 'metal #4d5253',
+    panel: 'mesh #66696b',
+    tread: 'stone #aba396',
+    closed: true,
+    wallRail: 0.086,
+    enclosed: true,
+  })
+  const x = -w / 2 + 1.133
+  const id = f.model.floor.label
+  lineLight(f.at(x - 0.209, 0, half), 2.261, H, 0.188)
+  if (!f.room.up) lineLight(f.at(2.271, 0, half), 2.193, H, 0.91)
+  const sign = f.at(x, -d / 2 + 0.129, 0, 1.582)
+  sign.box(0, 0, 0, 0.758, 0.749, 0.047, 'metal #40535a')
+  sign.label(0, 0.061, 0.026, 0.66, 0.437, id, null, '#f8f7ea', 0, true)
+  sign.label(0, -0.239, 0.026, 0.602, 0.098, 'Student Center', null, '#ead7b0')
+  for (const s of [-1, 1]) {
+    const a = f.at(1.96, s * (d / 2 - 0.11), s < 0 ? 0 : Math.PI)
+    // Bracketed landing lights above the half-turn on each floor.
+    if (!f.room.up) continue
+    const y = f.room.up.rise * 0.5 + 1.741
+    a.box(0, y, 0, 1.196, 0.219, 0.083, 'metal #565954')
+    a.box(0, y, 0.044, 1.137, 0.143, 0.034, 'glow #fff8e5')
+    a.light(0, y, 0.135, 2.049, 0.462)
+  }
+  f.target(-w / 2 + 0.499, 0.703, half + 0.258, 0.064)
+}
+
+function elevatorWall(f, w, d, H) {
+  const south = f.at(0, d / 2 - 0.115, Math.PI)
+  const level = f.model.floor.label
+  const veneer = 'oak #be926a'
+  for (let i = -4; i <= 4; i++) {
+    south.box(i * 0.721, H / 2, 0, 0.714, H - 0.011, 0.058, veneer)
+    south.box(i * 0.721, 0.077, 0.032, 0.72, 0.154, 0.021, trim)
+  }
+  // The plan identifies an elevator lobby. The two fronts and the
+  // return panels are interpretive. Both use the same floor picker.
+  for (const i of [-1, 1]) {
+    const lift = south.at(i * 1.283, 0.168)
+    elevator(lift, level)
+    lift.box(0, 2.786, 0, 2.463, 0.102, 0.318, 'metal #a7a59d')
+    lift.box(0, 2.732, 0.13, 2.271, 0.018, 0.042, 'glow #fff5d8')
+    lift.light(0, 2.666, 0.311, 1.964, 0.303)
+    for (const side of [-1, 1]) lift.box(side * 1.114, 1.359, 0.137, 0.022, 2.719, 0.024, trim)
+    const cap = south.at(i * 2.853, 0.031)
+    cap.label(0, 1.623, 0, 0.434, 0.396, level, null, '#352f26', 0, true)
+  }
+}
+
 export function tower(f, w, d, H) {
   const level = f.model.floor.label
-  const lower = level === 'B2'
-  const upper = level === '3'
-  returnStair(f.at(-1.879, -3.331, -half), {
-    w: 2.821,
-    travel: 3.003,
-    land: 1.287,
-    steps: 11,
-    metal: 'metal #42474b',
-    panel: 'mesh #606264',
-    tread: 'stone #948f80',
-  })
-  const lift = f.at(-w / 2 + 0.261, -3.711, half)
-  elevator(lift, level)
-  // The narrow front lites, switchback and lift keep their position at
-  // every stop while the reading bay projects only at levels 1 and 2.
-  for (const k of [-1, 1]) {
-    const p = f.at(-w / 2 + 0.196, k * 1.998)
-    p.box(0, H / 2, 0, 0.274, H, 0.845, 'brick #d5ab72')
-    p.block(0, 0, 0.274, 0.845, H)
+  const low = level === 'B2',
+    high = level === '3',
+    west = -w / 2
+  elevatorWall(f, w, d, H)
+  // Match the stone threshold and keep a narrow border on either side.
+  const floor = 'stone #766e60'
+  for (const s of [-1, 1]) {
+    f.box(0, 0.003, s * 0.932, w - 0.179, 0.006, 0.041, floor)
+    lineLight(f.at(-0.128, s * 0.899), w - 1.139, H, high ? 0.938 : 0.179)
   }
-  const line = d / 2 - 0.217
-  const south = f.at(0, line, Math.PI)
-  for (let i = 0; i < 6; i++) south.box((i - 2.5) * 1.487, H / 2, 0, 1.481, H, 0.147, 'oak #b47b40')
-  const mailbox = level === '1'
-  const titleHeight = mailbox ? 2.672 : 2.031
-  south.label(0, titleHeight, 0.085, 4.311, 0.515, 'STUDENT CENTER', null, '#fff4e1')
-  if (mailbox) mailboxes(south.at(0, 0.323))
-  else {
-    south.label(
+  const wall = f.at(1.07, -d / 2 + 0.097)
+  wall.box(0, H / 2, 0, 3.534, H, 0.047, 'plaster #dad5c5')
+  wall.box(0, 0.072, 0.033, 3.534, 0.144, 0.026, trim)
+  for (let i = -1; i <= 1; i++) {
+    const row = low ? 1 : level === 'B1' ? 2 : 2 + Number(level)
+    const art = wall.at(i * 1.146, 0.025, 0, 1.608)
+    print(art, 0.874, 1.143, 2 * row + i)
+    const caption = art.at(0.261, 0.001, 0, -0.688)
+    caption.box(0, 0, 0, 0.286, 0.089, 0.008, paper)
+    for (let j = 0; j < 3; j++)
+      caption.box(-0.039 + j * 0.015, 0.018 - j * 0.014, 0.006, 0.143 + j * 0.03, 0.005, 0.003, '#8c8a80')
+  }
+  if (low) {
+    const back = f.at(west + 0.136, 0, half)
+    for (let i = -2; i <= 2; i++) back.box(i * 0.639, H / 2, 0, 0.633, H, 0.058, 'oak #be926a')
+    back.label(0, 1.802, 0.031, 2.83, 0.368, 'STUDENT CENTER', null, '#282f32', 0, true)
+    back.label(
       0,
-      1.427,
-      0.088,
-      3.998,
-      0.241,
-      lower ? 'DOLPHIN BAY   /   SUGG LIBRARY' : 'NICHOLS HALL   /   FARIS HALL',
+      1.429,
+      0.031,
+      2.786,
+      0.176,
+      '01    Dining      /      02    Sugg Library',
       null,
-      '#fdf3db',
+      '#303538',
     )
-    for (const k of [-1, 1]) sofa(south.at(1.463 * k, 0.561), 2.238, 'fabric #44585b')
+    f.target(2.371, -0.568, -half + 0.32, 0.053)
+    return
   }
-  for (const s of [-1, 1]) planter(south.at(s * 3.689, 0.956), 1.39, s + 11)
-  for (const z of [-1.222, 1.239, 3.363]) lineLight(f.at(0, z), 6.91, H, upper ? 0.797 : 0.182)
-  for (const x of [-2.967, 3.438]) lineLight(f.at(x, -3.442, half), 2.288, H, upper ? 0.777 : 0.196)
-  if (lower) {
-    const wall = f.at(-w * 0.5 + 0.147, 0.012, half)
-    print(wall.at(-3.044, 0, 0, 1.671), 2.121, 1.348, 5)
-    wall.label(0, 1.61, 0.024, 2.98, 0.567, 'Dining & Library   ↗', '#22445a', '#fee6a3')
-    f.target(2.964, 0.142, -half - 0.588, 0.031)
+  const center = west - 1.226
+  if (level === 'B1') {
+    lineLight(f.at(center, 0), 1.537, H, 0.156)
   } else {
-    if (upper) {
-      for (const z of [-4.833, -1.721, 1.717, 4.831]) f.box(0, H - 0.089, z, w, 0.18, 0.133, trim)
+    lineLight(f.at(center, 0, half), 5.73, H, high ? 0.94 : 0.187)
+    for (const s of [-1, 1]) {
+      const end = f.at(center, 3.483 * s, s < 0 ? 0 : Math.PI)
+      print(end.at(-0.177, 0.005, 0, 1.704), 1.254, 0.878, Number(level) + Number(s > 0) + 1)
+      planter(end.at(0.595, 0.552), 1.388, Number(level) + s)
     }
-    f.target(-3.419, 0.207, half - 0.146, -0.041)
   }
+  f.target(west - 0.916, -0.131, half - 0.211, 0.033)
 }

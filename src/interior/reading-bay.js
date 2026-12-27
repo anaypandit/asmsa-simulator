@@ -11,6 +11,7 @@ const steel = 'metal #818384'
 const web = 'metal #656970'
 const edge = 'metal #4b4d50'
 const head = 'plaster #e8e0c9'
+export const diningSoffit = 2.355
 
 function glazing(frame, width, bottom, top) {
   const f = frame.at(0, 0, Math.PI)
@@ -64,10 +65,10 @@ export function diningBeam(f) {
   for (const y of [3.106, 3.656]) f.box(0, y, 0.116, 11.177, 0.047, 0.236, web)
   f.box(0, 3.717, 0.251, span + 0.08, 0.134, 0.584, edge)
   f.box(0, 3.745, 0.337, span + 0.106, 0.042, 0.533, silver)
-  const bottom = 2.355
+  const bottom = diningSoffit
   const reach = 1.494
-  f.box(0, (3.115 + bottom) / 2, 0.156 - reach / 2, 11.086, 3.115 - bottom, reach, head)
-  f.block(0, 0.156 - reach / 2, 11.086, reach, 3.115, 0, bottom, 'soffit')
+  f.box(0, (3.163 + bottom) / 2, 0.156 - reach / 2, 11.086, 3.163 - bottom, reach, head)
+  f.block(0, 0.156 - reach / 2, 11.086, reach, 3.163, 0, bottom, 'soffit')
   for (const x of [-4.231, -2.12, 0, 2.12, 4.231]) {
     f.cyl(x, bottom - 0.001, -0.928, 0.157, 0.018, silver)
     f.cyl(x, bottom - 0.009, -0.928, 0.119, 0.014, 'glow #fff7de')

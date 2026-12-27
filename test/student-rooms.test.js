@@ -1,0 +1,171 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readLink } from '../src/links.js'
+import { buildingById } from '../src/interior/catalog.js'
+import { findRooms } from '../src/interior/search.js'
+import { frame, roomAt } from '../src/interior/model.js'
+import { buildLevel } from '../src/interior/level.js'
+import { westLights } from '../src/wing-bays.js'
+
+const b = buildingById('student-center')
+const room = (id) => b.rooms.get(id).room
+
+test('Student services, named lounges and the library can be found without a room code', () => {
+  for (const [description, id] of [
+    ['Abernathy', 'n2hub'],
+    ['Wes Burton', 's2hub'],
+    ['school nurse', 's1health'],
+    ['mailboxes', 's1post'],
+    ['student center ATM', 's1post'],
+    ['library office', 'n2support'],
+    ['student center vending', 'n3hub'],
+  ])
+    assert.equal(findRooms(description)[0]?.r.id, id, description)
+  for (const p of ['n', 's']) {
+    for (const [old, id] of [
+      ['2front', '2hub'],
+      ['3front', '3hub'],
+      ['3rear', '3quiet'],
+    ]) {
+      assert.equal(readLink('#inside/student-center/' + p + old)?.room, p + id)
+    }
+  }
+  // Keep the coverage caveats in the same data the floor picker uses.
+  for (const r of [
+    's1health',
+    's1office',
+    's1post',
+    's1hub',
+    'n2hub',
+    's2hub',
+    'n2support',
+    's2support',
+    'n1eo2b',
+  ])
+    assert.match(room(r).basis, /estimated/i, r)
+})
+
+test('The two staggered bathrooms reverse across the library. The cross halls continue into the residential wings.', () => {
+  for (const k of ['n2', 's2', 'n3', 's3']) {
+    const a = room(k + 'private-a'),
+      b = room(k + 'private-b')
+    const near = room(k + 'wide-a'),
+      far = room(k + 'wide-b')
+    assert.equal(a.x0 > b.x0, k.startsWith('n'))
+    assert.equal(near.x1, far.x1)
+    assert.equal(room(k + 'cross').z0, room(k + 'walk').z0)
+    assert.equal(room(k + 'cross').z1, room(k + 'walk').z1)
+    assert.ok(room(k + 'cross').d > 1.5)
+    assert.ok(near.closet > 0.96 && far.closet > 0.96)
+  }
+  assert.equal(room('n1eo2bath').shared, false)
+  assert.equal(room('n1eo2b').kind, 'ag-stock')
+  assert.equal(room('s1eo2bath').shared, true)
+})
+
+function reachable(nav, floor, r, x, z, limit = 0.68) {
+  const p = nav.closest({ x, z }, limit)
+  return (
+    !!p && nav.open(p.x, p.z, 0.244) && roomAt(floor, p.x, p.z) === r && nav.nearest(p, 0.21, true) >= 0
+  )
+}
+
+test('Every Student Center threshold is clear in both directions. The tower stairs and lift serve every floor.', () => {
+  for (const [i, floor] of b.floors.entries()) {
+    const { model, nav } = buildLevel(floor)
+    assert.ok(
+      model.actions.some((a) => a.kind === 'floors'),
+      floor.label,
+    )
+    const tower = model.stairs.filter((a) => a.room.startsWith('tower-stair-'))
+    for (const j of [i - 1, i + 1].filter((j) => j >= 0 && j < b.floors.length)) {
+      const link = tower.find((t) => t.sign === j - i)
+      assert.equal(link?.to, 'tower-stair-' + b.floors[j].label.toLowerCase())
+    }
+    for (const edge of floor.parts)
+      for (const door of edge.doors) {
+        if (door.external) continue
+        const x = 0.617 * Math.sin(edge.a),
+          z = 0.617 * Math.cos(edge.a)
+        const a = { x: door.x - x, z: door.z - z },
+          c = { x: door.x + x, z: door.z + z }
+        assert.ok(nav.canWalk(a, c) && nav.canWalk(c, a), door.from + ' to ' + door.to)
+      }
+    if (floor.label === '1') {
+      for (const s of [-1, 1]) {
+        const end = s < 0 ? 'n1' : 's1',
+          glazing = westLights(s)
+        for (const [id, at] of [
+          ['west', glazing.entry],
+          ['steps', glazing.steps],
+        ]) {
+          const door = floor.exits.find((d) => d.id === end + id)
+          assert.equal(door.at[1], s * at)
+        }
+      }
+    }
+  }
+})
+
+test('Seats, drawers and closet approaches stay clear in both mirrored arrangements and in the shorter gallery rooms', () => {
+  let drawers = 0
+  for (const floor of b.floors.slice(2)) {
+    const { model, nav } = buildLevel(floor)
+    for (const r of floor.rooms.filter((r) => r.kind === 'bedroom' && !r.studentSpace)) {
+      const f = frame(model, r.x, r.z, r.angle, 0, r)
+      const half = (r.galleryPair ? r.d : r.w) / 2
+      const end = (r.galleryPair ? r.w : r.d) / 2
+      const side = r.mirror
+      const beds = r.staff
+        ? [-end + 1.287]
+        : r.galleryPair
+          ? [-end + 1.232, end - 1.232]
+          : [-end + 1.287, end - 1.329]
+      for (const center of beds)
+        for (const k of [-1, 1]) {
+          const [x, z] = f.point(side * (half - 0.67 - 0.462), center + k * 0.463)
+          assert.ok(reachable(nav, floor, r, x, z, 0.65), r.id + ' bed ' + center + ' drawer ' + k)
+          drawers++
+        }
+      const [x, z] = f.point(side * (r.recess - half - 0.39), -end + r.closetDepth / 2)
+      assert.ok(reachable(nav, floor, r, x, z, 0.55), r.id + ' closet')
+      const seats = model.seats.filter((p) => p.room === r.id)
+      assert.ok(seats.length > 0)
+      for (const t of seats) assert.ok(reachable(nav, floor, r, t.x, t.z), r.id + ' study seat')
+    }
+  }
+  assert.ok(drawers >= 480)
+})
+
+test('The library and café have reachable seats, and both ends of the gallery have windows', () => {
+  for (const f of b.floors.slice(2)) {
+    const { model, nav } = buildLevel(f)
+    const cases =
+      f.label === '1' ? ['cafe'] : f.label === '2' ? ['reading', 'n2rear', 's2rear', 'n2support'] : []
+    for (const id of cases) {
+      const seats = model.seats.filter((t) => t.room === id)
+      assert.ok(seats.length > 0)
+      for (const p of seats) {
+        const accessible = Array.from({ length: 40 }, (_, k) => p.a + (k * Math.PI) / 20).some((a) => {
+          if (id === 'cafe' && Math.cos(a - p.a) > 0.55) return false
+          return [0.49, 0.54, 0.61].some((d) => {
+            const x = p.x + d * Math.sin(a),
+              z = p.z + d * Math.cos(a)
+            return (
+              nav.open(x, z, 0.244) && nav.nearest({ x, z }, 0.21, true) >= 0 && roomAt(f, x, z)?.id === id
+            )
+          })
+        })
+        assert.ok(accessible, id + ' ' + p.x + ',' + p.z)
+      }
+    }
+    if (f.label === '1') continue
+    for (const s of ['n', 's']) {
+      const k = s + f.label
+      const glazed = (id) => model.windows.some((w) => w.room === k + id)
+      assert.equal(glazed('private-a'), s === 'n')
+      assert.equal(glazed('private-b'), s === 's')
+      assert.ok(glazed('way'))
+    }
+  }
+})

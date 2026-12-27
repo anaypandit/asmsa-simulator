@@ -29,7 +29,7 @@ export function carton(f, w = 0.53, d = 0.41, h = 0.36, i = 0) {
   }
 }
 export function tub(f, w = 0.54, d = 0.422, h = 0.354, c = '#3a606b') {
-  f.soft(0, h * 0.471, 0, w - 0.035, h * 0.92, d - 0.029, c)
+  f.soft(0, h * 0.46, 0, w - 0.035, h * 0.92, d - 0.029, c)
   for (const s of sides) {
     f.box(0, h * 0.855, s * (d / 2 - 0.01), w - 0.016, 0.032, 0.023, '#718186')
     f.box(0, h * 0.708, s * (d / 2 - 0.011), w * 0.37, 0.052, 0.029, ink)
@@ -115,7 +115,7 @@ export function rack(f, w = 2.2, d = 0.747, type = 'bins', tall = true) {
     f.box(0, y, 0, w - 0.024, 0.044, d - 0.054, 'oak #b6a27d')
     for (const t of sides)
       f.box(0, y - 0.012, t * (d / 2 - 0.019), w, 0.074, 0.036, type === 'timber' ? '#995634' : '#7d8c90')
-    if (j < n) shelfLoad(f.at(0, 0, 0, y + 0.029), w - 0.134, d - 0.073, type, rnd, j)
+    if (j < n) shelfLoad(f.at(0, 0, 0, y + 0.022), w - 0.134, d - 0.073, type, rnd, j)
   }
   f.block(0, 0, w, d, h)
   f.shade(0, 0, w - 0.145, d - 0.112, 0.43)
@@ -146,7 +146,7 @@ export function trolley(f, packed = false, c = beam) {
   if (packed) {
     carton(f.at(-0.22, 0.025, 0.08, 0.79), 0.413, 0.348, 0.325, 2)
     tub(f.at(0.221, -0.025, 0, 0.79), 0.411, 0.451, 0.218)
-    carton(f.at(0.168, 0.019, -0.082, 0.21), 0.53, 0.341, 0.296)
+    carton(f.at(0.168, 0.019, -0.082, 0.202), 0.53, 0.341, 0.296)
   }
   f.block(0, 0, w, d, packed ? 1.109 : 0.939)
 }

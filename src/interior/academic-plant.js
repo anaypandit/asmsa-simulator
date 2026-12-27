@@ -58,7 +58,7 @@ function panels(f, width, height, d, count) {
     at.box(0, height + 0.038, 0.042, (width / count) * 0.258, 0.023, 0.005, sky)
   }
 }
-function heater(f, w, d, h, detail, toHeader) {
+export function heater(f, w, d, h, detail, toHeader, ceiling = 3.48) {
   pad(f, w, d)
   panels(f, w, h, d, 2)
   const face = f.at(0, d / 2 + 0.052)
@@ -73,7 +73,7 @@ function heater(f, w, d, h, detail, toHeader) {
   q.box(0, 0.105, -d * 0.181, w * 0.697, 0.142, d * 0.482, ice)
   q.box(0, 0.203, -d * 0.181, w * 0.638, 0.064, d * 0.418, iron)
   const flue = q.at(0, -d * 0.181)
-  const height = 3.48 - h - 0.154
+  const height = ceiling - h - 0.154
   const r = detail ? 0.308 : 0.214
   flue.cyl(0, height / 2 + 0.108, 0, r, height - 0.216, ice)
   for (const y of [0.258, height * 0.57, height - 0.094]) flue.cyl(0, y, 0, r + 0.034, 0.058, grey)
@@ -90,13 +90,13 @@ function heater(f, w, d, h, detail, toHeader) {
     pipe.block(0, end / 2, 0.109, -end, top + 0.054, 0, top - 0.054, 'soffit')
   }
 }
-function receiver(f, h, diameter, col) {
+export function receiver(f, h, diameter, col, ceiling = 3.48) {
   const r = diameter
   f.cyl(0, 0.083, 0, r + 0.14, 0.166, 'sealed #8a8a84')
   f.cyl(0, 0.191, 0, r - 0.16, 0.217, grey)
   f.cyl(0, h / 2 + 0.164, 0, r, h - 0.348, col)
   f.ball(0, h, 0, r, 0.318, r, col)
-  f.cyl(0, (h + 3.48) / 2, 0, 0.127, 3.48 - h, steel)
+  f.cyl(0, (h + ceiling) / 2, 0, 0.127, ceiling - h, steel)
   for (const y of [0.321, h * 0.444, h * 0.814, h - 0.034]) f.cyl(0, y, 0, r + 0.022, 0.043, ice)
   f.box(0, 1.477, r / 2, 0.178, 0.21, 0.028, paper)
   f.block(0, 0, r + 0.087, r + 0.087, h + 0.188)

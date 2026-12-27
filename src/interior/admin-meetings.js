@@ -35,14 +35,14 @@ export function worktop(f, dark = false) {
   const wood = dark ? 'oak #a87a55' : linen
   f.box(0, h - 0.022, 0, w, 0.044, 0.741, wood)
   f.box(0, h - 0.058, 0, w - 0.036, 0.033, 0.699, steel)
-  f.box(0, 0.451, -0.307, w - 0.092, 0.4, 0.042, wood)
+  f.box(0, 0.451, -0.307, w - 0.092, 0.514, 0.054, wood)
   for (const s of [-1, 1]) {
     const g = f.at(s * 0.728, 0)
     g.box(0, 0.358, 0, 0.054, 0.629, 0.458, black)
     g.box(0, 0.035, 0, 0.071, 0.06, 0.679, steel)
   }
   const pedestal = f.at(-0.471, 0.028)
-  pedestal.box(0, 0.341, 0, 0.361, 0.623, 0.524, '#444643')
+  pedestal.box(0, 0.347, 0, 0.361, 0.69, 0.524, '#444643')
   for (let j = 0; j < 3; j++) {
     const y = 0.146 + j * 0.198
     pedestal.box(0, y, 0.258, 0.356, 0.188, 0.041, 'metal #c1c2ba')

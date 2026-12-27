@@ -94,10 +94,33 @@ function trim(f, up) {
   }
 }
 
+// Flat tinted channels clamp the perforated panels to the outer posts.
+// Keep the fixing plates on the same pitch as the two flights, including
+// the small difference in floor-to-floor height above the library.
+function screenFixings(stair, rise) {
+  const halfRise = rise / 2
+  const divisions = Math.ceil(Math.hypot(flight, halfRise) / 1.04)
+  const channel = 'metal #595d60'
+  for (const side of [-1, 1]) {
+    const x = side * (width / 2 - 0.058)
+    const h = (t) => 0.082 + (side > 0 ? t : 2 - t) * halfRise
+    for (let i = 0; i <= divisions; i++) {
+      const t = i / divisions
+      const p = stair.at(x, -t * flight, side * half, h(t))
+      p.box(0, 0.48, 0.022, 0.105, 0.623, 0.018, channel)
+      for (const y of [0.215, 0.394, 0.573, 0.752])
+        p.cylinder(0, y, 0.034, 0.023, 0.012, 0.023, rim, 0, half)
+    }
+    for (const y of [0.157, 0.823])
+      stair.beam([x, h(0) + y, 0], [x, h(1) + y, -flight], 0.033, channel, 0.035)
+  }
+}
+
 export function hubStair(f) {
   const gallery = f.room.kind === 'gallery'
   const library = f.room.kind === 'library'
-  returnStair(f.at(shaftX, 0, half), {
+  const stair = f.at(shaftX, 0, half)
+  returnStair(stair, {
     w: width,
     travel: flight,
     land: turn,
@@ -110,6 +133,7 @@ export function hubStair(f) {
     extraFloor: gallery ? [curved, opening] : [curved],
     extraCeiling: library ? [curved, opening] : [curved],
   })
+  if (f.room.up) screenFixings(stair, f.room.up.rise)
   if (f.room.down) trim(f, false)
   if (f.room.up) trim(f, true)
 }

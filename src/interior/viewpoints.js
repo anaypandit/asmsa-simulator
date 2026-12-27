@@ -172,6 +172,18 @@ export const indoorViews = [
     pose: [-20.409, 1.612, -6.694, 2.608, -0.001, -0.002],
     lens: [900, 600, 703.445, 450, 260],
   },
+  {
+    code: 'twin',
+    title: 'Student Center twin',
+    building: 'student-center',
+    room: 's3ei1a',
+    credit: 'ASMSA',
+    date: 'Uploaded Feb 2019',
+    url: media + '2019/02/23682445468_ba1fed6ffc_k.jpg',
+    text: 'A lofted bed, open shelves and a writing desk share the window wall. The furniture follows a school photo. The room location and décor are illustrative.',
+    pose: [-41.165, 1.652, 15.143, 3.113, 0.001, -0.008],
+    lens: [900, 600.73, 602, 455, 321],
+  },
 ].map((shot) => ({ light: 'Day', ...shot }))
 
 export function frameForRoom(building, room) {

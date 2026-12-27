@@ -1,4 +1,5 @@
 import { frame } from './construction.js'
+import { westLights } from './wing-bays.js'
 import { endPiers } from './layout.js'
 
 // The west ends look similar on a plan but the metal stair enclosures,
@@ -9,8 +10,8 @@ export function courtEnd(art, side) {
   const { wall, box, bar } = frame(art)
   const { blade, corner, metal, stair } = endPiers.find((b) => b.side === side)
   const base = side < 0 ? 213.181 : 213.204
-  const shift = side < 0 ? 0 : -0.116
-  const at = (t) => side * (t + shift)
+  const glazing = westLights(side)
+  const at = (t) => side * t
   const panel = (b, color, mat, low = 212.683) => {
     box(b.x - b.w / 2, b.x + b.w / 2, b.z - b.d / 2, b.z + b.d / 2, low, b.y + b.h + 206, color, mat)
   }
@@ -38,7 +39,7 @@ export function courtEnd(art, side) {
   // Standing seams are visible down the outside strip and over the bay.
   const cl = wall('x-', -80.565)
   const top = (t) => 222.832 + 0.08484 * t
-  for (let t = 23.122 + shift; t < 26.84; t += 0.339) {
+  for (let t = Math.abs(stair.z) + 0.778; t < 26.84; t += 0.339) {
     cl.panel(side * t, 0.027, 213.047, top(t), 0.054, '#3e4449')
   }
   for (let t = 12.946; t < 23.16; t += 0.667) {
@@ -93,9 +94,9 @@ export function courtEnd(art, side) {
     where.panel(t - side * 0.37, 0.026, y + 0.898, y + 1.23, 0.346, seal)
   }
   door(ws, stair.z, foot, 1.157)
-  const outer = at(20.847),
-    inner = at(14.73 - shift + (side > 0 ? 0.107 : 0))
-  const middle = at(19.377)
+  const outer = at(glazing.outer),
+    inner = at(glazing.inner),
+    middle = at(glazing.end)
   const yEnd = 223.328
   for (const [a, b, off] of [
     [outer, middle, 0.012],
@@ -114,33 +115,57 @@ export function courtEnd(art, side) {
       front.panel((a + b) / 2, Math.abs(b - a), y - 0.048, y + 0.046, 0.061, trim, art.simple, 0.164)
     }
   }
-  for (const t of [20.832, 19.367, 18.003, 14.75]) {
-    const v = t === 14.75 ? inner : at(t)
+  for (const v of [outer, middle, at(glazing.centre), inner]) {
     front.panel(v, 0.072, base, yEnd, 0.212, trim)
   }
-  const rib = at(16.421)
+  const rib = at(glazing.rib)
   front.panel(rib, 0.286, base, 223.456, 0.349, '#a2aeb0')
   front.panel(rib, 0.182, base - 0.035, 223.486, 0.386, '#b0babb')
   // Offset rails follow the rhythm of the three stacked lites.
   for (const y of [215.239, 218.149, 221.243]) {
     for (const [a, b] of [
-      [outer, at(18.028)],
+      [outer, at(glazing.centre)],
       [rib, inner],
     ]) {
       front.panel((a + b) / 2, Math.abs(a - b), y - 0.031, y + 0.037, 0.064, trim, art.simple, 0.129)
     }
   }
   for (const y of [214.41, 216.46, 219.283, 222.47])
-    front.panel(at(17.19), 1.49, y - 0.029, y + 0.035, 0.188, trim)
-  door(front, at(20.177), base, 1.112)
+    front.panel(
+      (rib + at(glazing.centre)) * 0.5,
+      glazing.centre - glazing.rib - 0.084,
+      y - 0.029,
+      y + 0.035,
+      0.188,
+      trim,
+    )
+  door(front, at(glazing.entry), base, 1.112)
   // Low sill and framed returns visible to either side of the door.
-  front.panel(at(17.091), 4.65, 212.63, base + 0.042, 0.119, '#aeaa9e')
+  front.panel((middle + inner) / 2, glazing.end - glazing.inner, 212.63, base + 0.042, 0.119, '#aeaa9e')
   for (const y of [217.25, 220.237]) {
-    front.panel(at(17.016), 4.43, y - 0.388, y - 0.037, 0.074, '#34434c', art.simple, 0.086)
-    front.panel(at(17.016), 4.43, y - 0.411, y - 0.361, 0.078, trim, art.simple, 0.104)
+    front.panel(
+      (middle + inner) / 2,
+      glazing.end - glazing.inner - 0.207,
+      y - 0.388,
+      y - 0.037,
+      0.074,
+      '#34434c',
+      art.simple,
+      0.086,
+    )
+    front.panel(
+      (middle + inner) / 2,
+      glazing.end - glazing.inner - 0.207,
+      y - 0.411,
+      y - 0.361,
+      0.078,
+      trim,
+      art.simple,
+      0.104,
+    )
   }
-  front.panel(at(19.362), 0.183, base, 217.19, 0.191, seal, art.simple, 0.067)
-  front.panel(at(20.197), 1.434, 216.91, 217.236, 0.179, seal)
+  front.panel(middle, 0.183, base, 217.19, 0.191, seal, art.simple, 0.067)
+  front.panel((middle + outer) / 2, glazing.outer - glazing.end, 216.91, 217.236, 0.179, seal)
   // The shared entrance pad continues to both door sills under the overhang.
   // Small shielded lamp on the blade.
   const b = wall('x-', -81.464)

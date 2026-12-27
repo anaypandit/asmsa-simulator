@@ -392,7 +392,7 @@ export function elevator(f, number, caption = 'Floors') {
   f.box(0.963, 1.143, 0.146, 0.135, 0.416, 0.036, 'metal #3e4246')
   for (const y of [1.078, 1.19]) f.cylinder(0.963, y, 0.174, 0.057, 0.033, 0.057, 'glow #ffe8ab', 0, half)
   f.box(0, 2.52, 0.153, 0.866, 0.247, 0.045, ink)
-  f.label(0, 2.52, 0.181, 0.799, 0.225, '↕  ' + number + '   ' + caption, null, '#ffe5a0', 0, true)
+  f.label(0, 2.52, 0.177, 0.799, 0.225, '↕  ' + number + '   ' + caption, null, '#ffe5a0', 0, true)
   f.block(0, 0.069, 2.34, 0.35, 2.74)
   f.action(0, 0.9, 'floors', 'Change floor')
 }

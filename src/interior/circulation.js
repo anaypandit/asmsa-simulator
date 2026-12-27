@@ -1,20 +1,5 @@
 import { frame, half, seed, sequence } from './model.js'
-import { vending } from './vending.js'
-import {
-  steel,
-  navy,
-  teal,
-  paper,
-  table,
-  chair,
-  sofa,
-  cabinet,
-  screen,
-  print,
-  planter,
-  book,
-  stacks,
-} from './furniture.js'
+import { steel, navy, paper, print, planter, sofa } from './furniture.js'
 
 const wood = 'oak #926648',
   dark = 'metal #343f46'
@@ -33,7 +18,7 @@ function hallSign(f, text) {
   const w = Math.max(1.28, Math.min(2.073, text.length * 0.076 + 0.232))
   f.box(0, h, 0, w, 0.306, 0.049, '#293b4a')
   for (const j of [-1, 1]) {
-    f.cyl(j * w * 0.367, h + 0.264, 0, 0.014, 0.229, steel)
+    f.cyl(j * w * 0.367, h + 0.275, 0, 0.014, 0.254, steel)
     f.label(0, h, 0.026 * j, w * 0.956, 0.289, text, null, paper, j === 1 ? 0 : Math.PI)
   }
 }
@@ -55,6 +40,15 @@ function hallway(f, w, d, H) {
   const center = f.at(0, 0, long ? 0 : half)
   const len = long ? w : d,
     span = long ? d : w
+  // Keep the seats in the two recessed returns above the Sugg
+  // Library. The path around the glass stair is clear on both sides.
+  if (r.gallerySeat) {
+    const { x, z, side } = r.gallerySeat
+    const sofaWall = frame(f.model, x, z, side > 0 ? Math.PI : 0, 0, r)
+    sofa(sofaWall.at(0, 0.572), 2.357, 'fabric #516565')
+    planter(sofaWall.at(-side * 1.873, 0.543), 1.516)
+    print(sofaWall.at(0, 0.091, 0, 1.641), 1.825, 0.749, side > 0 ? 5 : 2)
+  }
   const rng = seed(r.id)
   if (!r.central) trim(f, w, d, r.selig)
   // Decorate only the solid area between openings. Each inward wall
@@ -85,8 +79,8 @@ function hallway(f, w, d, H) {
           const at = (length - length / n) / 2
           sequence(-at, at, n, (x) => {
             const variation = Math.floor(rng() * 12)
-            print(wall.at(x, 0.121, 0, 1.597), Math.min(length * 0.62, 1.215), 0.868, variation)
-            wall.box(x + 0.271, 1.078, 0.114, 0.204, 0.097, 0.026, '#574b43')
+            print(wall.at(x, 0.091, 0, 1.597), Math.min(length * 0.62, 1.215), 0.868, variation)
+            wall.box(x + 0.271, 1.078, 0.084, 0.204, 0.097, 0.026, '#574b43')
           })
         }
       }
@@ -133,50 +127,8 @@ function hallway(f, w, d, H) {
   else if (r.id === 'service-hall') f.target(-0.754, 6.475, Math.PI - 0.053, 0.124)
   else center.target(-len / 2 + 1.705, 0, half, 0.113)
 }
-function commons(f, w, d, H) {
-  const s = f.room.id.startsWith('n') ? -1 : 1
-  const high = f.model.floor.label
-  // Open space between the central passage and the wing.
-  const q = f.at(2.677, 0)
-  q.box(0, 0.004, 0, 5.989, 0.008, 6.299, 'carpet #79776a')
-  for (const t of [-1, 1]) {
-    const x = q.at(0, t * 2.042, t === 1 ? Math.PI : 0)
-    sofa(x, 2.873, 'dots #526c77')
-    table(x.at(0, 1.051), 1.344, 0.628, 0.41, wood)
-    book(x.at(0.225, 1.053, -0.266, 0.416), 0.216, teal)
-    sofa(x.at(2.444, 1.084, -half), 1.334, 'fabric #456064')
-    sofa(x.at(-2.26, 1.005, half), 1.336, 'fabric #506365')
-  }
-  const pier = f.at(w / 2 - 0.178, -s * Math.min(2.989, d / 2 - 1.27), -half)
-  pier.box(0, H / 2, 0, 2.362, H, 0.144, 'plaster #454e52')
-  screen(pier.at(0, 0.146, 0, 1.661), 1.752, 'Student Center')
-  cabinet(pier.at(0, 0.391), 2.311, 0.578, 0.531, 'oak #81583d')
-  planter(f.at(w / 2 - 0.687, s * Math.min(3.731, d / 2 - 0.584)), 1.627, 5 + s)
-  const work = f.at(-3.697, s * Math.min(2.971, d / 2 - 1.241))
-  table(work, 4.117, 0.959, 0.747, paper)
-  for (const side of [-1, 1])
-    for (const x of [-1.537, -0.519, 0.519, 1.537]) {
-      chair(work.at(x, side * 0.806, side > 0 ? Math.PI : 0), x > 0 ? '#526666' : '#638f92')
-    }
-  const back = f.at(-4.781, -s * (d / 2 - 0.449), s === 1 ? 0 : Math.PI)
-  if (high === '3') {
-    vending(back.at(0, 0.162))
-  } else {
-    stacks(back, 3.118, 1.413, 4)
-    print(back.at(0, -0.338, 0, 2.014), 2.138, 0.741, s + 8)
-  }
-  f.target(-5.779, 0.008, half - 0.045, 0.117)
-}
 export function circulation(f, w, d, H) {
-  switch (f.room.kind) {
-    case 'hub':
-      commons(f, w, d, H)
-      break
-    case 'corridor':
-      hallway(f, w, d, H)
-      break
-    default:
-      return false
-  }
+  if (f.room.kind !== 'corridor') return false
+  hallway(f, w, d, H)
   return true
 }

@@ -13,6 +13,31 @@ export const wingPlan = {
 }
 const { west, stairEnd, loungeEnd, jog, seam, east } = wingPlan
 
+// West returns. Bay divisions follow the floor drawings while the
+// end piers and stair lights remain fixed to the scanned projections.
+// Use the same jambs for the indoor glass, exterior faces and exits.
+export function westLights(side) {
+  return side < 0
+    ? {
+        inner: 14.73,
+        rib: 16.421,
+        centre: 18.003,
+        end: 19.422,
+        outer: 20.889,
+        entry: 20.177,
+        steps: 22.344,
+      }
+    : {
+        inner: 14.837,
+        rib: 16.467,
+        centre: 18.091,
+        end: 19.51,
+        outer: 20.937,
+        entry: 20.258,
+        steps: 22.239,
+      }
+}
+
 // x positions run from the far end of the court toward the centre.
 function run(x1, x2, count) {
   return Array.from({ length: count }, (_, i) => x1 + ((i + 0.5) * (x2 - x1)) / count)

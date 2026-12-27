@@ -45,7 +45,7 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior) {
   })
   // Keep the exterior rhythm at washrooms. A translucent-looking
   // lower panel screens the fixture without losing the clerestory.
-  if (exterior && f.room.kind === 'ag-wash' && base < 1.913) {
+  if (exterior && (f.room.kind === 'ag-wash' || f.room.kind === 'bath') && base < 1.913) {
     const top = Math.min(2.027, head)
     f.box(0, (base + top) / 2, 0.027, w - 0.045, top - base, 0.011, 'plaster #c6d2cf')
     f.box(0, top, 0.036, w - 0.041, 0.021, 0.024, trim)

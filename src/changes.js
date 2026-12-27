@@ -59,7 +59,7 @@ export const projects = [
     d: 52,
     w: 16,
     r: 25,
-    text: 'ASMSA broke ground on Dec. 10, 2026 and expects to finish in mid-2028.',
+    text: 'ASMSA broke ground on Dec. 10, 2026. The school expects to finish the 7,200 sq ft center in mid-2028.',
   },
   {
     code: 'field',
@@ -148,7 +148,7 @@ export const projects = [
     w: 40,
     r: 66,
     roof: 6,
-    text: 'ASMSA returned this complex to the city in 2025. In December 2026 the school still described demolition as a future step.',
+    text: 'ASMSA vacated the city-owned hospital in May 2025. The school described demolition as a future step in December 2026.',
   },
   {
     code: 'greenhouse-option',

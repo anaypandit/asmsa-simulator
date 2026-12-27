@@ -102,14 +102,17 @@ export function doorLayouts(model, nav) {
     let layout
     // Opposite bedroom doors have a narrow shared corridor. Prefer
     // an inward quarter turn to two overlapping arcs out in the hall.
-    const keepSide = (to.kind === 'bedroom' && to.recess) || (to.kind === 'bath' && from.recess)
+    const keepSide =
+      !!to.studentSpace || (to.kind === 'bedroom' && to.recess) || (to.kind === 'bath' && from.recess)
     for (let i = 0; i < 2; i++) {
       for (let j = 0; j < 2; j++) {
         const angle = (keepSide ? j : i) ? Math.PI / 2 : Math.PI
         const dir = (keepSide ? i : j) ? -preferred : preferred
         const sides = [-1, 1].filter((h) => clear(h, dir, angle))
         if (sides.length < (twin ? 2 : 1)) continue
-        const hinge = to.recess ? Math.sign(to.mirror * Math.cos(to.angle - d.a)) : 0
+        const hinge = to.recess
+          ? (to.bathJamb ? -1 : 1) * Math.sign(to.mirror * Math.cos(to.angle - d.a))
+          : 0
         layout = {
           d,
           c,

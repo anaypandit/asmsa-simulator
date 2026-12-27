@@ -16,12 +16,12 @@ const groups = {
   ],
   'student-center/residence-2': [
     ['reading', 'chair', 'study', [0, 2]],
-    ['s2hub', 'chair', 'talk', [2, 6], [3]],
-    ['n2hub', 'chair', 'talk', [3, 7], [6]],
+    ['s2hub', 'chair', 'talk', [1, 3], [2]],
+    ['n2hub', 'chair', 'talk', [0, 2], [3]],
   ],
   'student-center/residence-3': [
-    ['n3hub', 'chair', 'talk', [2, 6], [7]],
-    ['s3hub', 'chair', 'study', [3, 7], [2]],
+    ['n3hub', 'chair', 'talk', [1, 3], [2]],
+    ['s3hub', 'chair', 'study', [0, 2], [1]],
   ],
   'cic/community': [
     ['oaklawn', 'banquet', 'talk', [18, 21, 43, 46], [19, 24, 27, 36, 39]],

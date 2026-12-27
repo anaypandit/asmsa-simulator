@@ -1,5 +1,8 @@
 import { half, seed, sequence } from './model.js'
 import { steel, paper, ink, oak, table, stacks, book, chair, screen, computer } from './furniture.js'
+import { worktop } from './admin-meetings.js'
+import { cabinet, print } from './furniture.js'
+import { carton, rack } from './workshop-fixtures.js'
 import { issues } from './printed-media.js'
 import { displayCopy, readingStack } from './library-display.js'
 
@@ -65,7 +68,7 @@ function desk(f) {
   }
   const sign = f.at(0.53, 0.448, 0, 0.888)
   sign.box(0, 0, 0, 0.336, 0.192, 0.009, '#90bbd3')
-  sign.label(0, 0, 0.007, 0.316, 0.141, 'Book returns', null, '#162b3b')
+  sign.label(0, 0, 0.006, 0.316, 0.141, 'Book returns', null, '#162b3b')
   f.box(0.521, 0.677, 0.067 + 0.376, 0.387, 0.077, 0.014, '#2a241e')
   f.box(0.521, 0.634, 0.456, 0.392, 0.015, 0.039, steel)
   computer(f.at(0.217, 0.124, Math.PI, 0.763), 'Library', true)
@@ -195,58 +198,85 @@ function doorLettering(g, W, H) {
 }
 export function referenceDesk(f, w, d) {
   const edge = d * 0.5
-  f.panel(w / 2 + 0.021, 1.556, edge - 2.411, 1.113, 0.743, 'sugg lettering', doorLettering, half)
+  f.panel(w / 2 + 0.008, 1.556, edge - 2.447, 1.062, 0.743, 'sugg lettering', doorLettering, half)
   desk(f.at(-0.921, edge - 3.028, half))
-  bookCart(f.at(0.25, edge - 5.278, half - 0.21))
-  periodicals(f.at(w * 0.5 - 0.296, -2.192, -half), 4.237)
-  for (let i = 0; i < 3; i++) readingStack(f.at(-0.721, -0.93 - 1.473 * i), i + 1, -1)
-  stacks(f.at(0, -edge + 0.319), w - 0.436, 2.094, 6)
+  bookCart(f.at(0.079, edge - 5.128, half - 0.196))
+  periodicals(f.at(w * 0.5 - 0.296, -1.906, -half), 3.298)
+  readingStack(f.at(-0.593, -2.167), 1, -1, 2.513)
+  stacks(f.at(-1.306, -edge + 0.319), 2.89, 2.173, 6)
+  stacks(f.at(-w / 2 + 0.316, -2.256, half), 2.24, 2.173, 6)
   f.target(2.061, edge - 1.158, -2.194, 0.303)
 }
 
 function desktop(g, on) {
   const alloy = 'metal #cbcdcc'
-  g.box(0, 0.012, 0, 0.213, 0.022, 0.17, alloy)
+  g.box(0, 0.011, 0, 0.213, 0.022, 0.17, alloy)
   g.box(0, 0.123, -0.024, 0.123, 0.219, 0.026, alloy, 0, -0.123)
   g.soft(0, 0.326, 0, 0.536, 0.369, 0.044, alloy)
   screen(g.at(0, 0.013, 0, 0.348), 0.524, 'Library', on)
-  g.box(0, 0.023, 0.246, 0.342, 0.019, 0.123, paper)
-  for (let k = 0; k < 4; k++) g.box(0, 0.034, 0.207 + k * 0.024, 0.329, 0.005, 0.018, '#c5c6c2')
-  g.ball(0.217, 0.018, 0.258, 0.058, 0.041, 0.108, '#e5e5df')
+  g.box(0, 0.0095, 0.246, 0.342, 0.019, 0.123, paper)
+  for (let k = 0; k < 4; k++) g.box(0, 0.0205, 0.207 + k * 0.024, 0.329, 0.005, 0.018, '#c5c6c2')
+  g.ball(0.217, 0.0205, 0.258, 0.058, 0.041, 0.108, '#e5e5df')
 }
 export function studyArea(f, w, d) {
-  // The outer row of windows is on +x when facing away from the
-  // reading stacks on this side of the room.
+  // Standing at the back and looking towards the reference desk,
+  // the computers are to the right of the aisle. The side seats face
+  // the ends of the tables. Keep a clear path to the back door.
+  const edge = d / 2
   for (let j = 0; j < 2; j++) {
-    const row = f.at(0.666, 3.616 - j * 2.801)
-    table(row, 2.474, 1.304, 0.749, 'oak #dcb17b')
+    const row = f.at(-0.008, edge - 1.598 - j * 3.074)
+    table(row, 2.375, 1.274, 0.749, 'oak #dcb17b')
     for (const s of [-1, 1])
       for (const k of [-1, 1]) {
-        const p = row.at(k * 0.589, 0.207 * s, s > 0 ? 0 : Math.PI)
-        desktop(p.at(0, 0, 0, 0.753), s === k)
-        chair(p.at(0, 0.777, Math.PI + 0.053 * s * k), '#404b54', 'office')
+        const p = row.at(k * 0.578, 0.171 * s, s > 0 ? 0 : Math.PI)
+        desktop(p.at(0, 0, 0, 0.749), s === k)
+        chair(p.at(0, 0.738, Math.PI + 0.043 * s * k), '#404b54', 'office')
       }
+    chair(row.at(1.445, 0, -half + 0.012), '#507181')
   }
-  for (const [x, width, round] of [
-    [-1.377, 1.394, true],
-    [1.478, 1.824, false],
-  ]) {
-    const t = f.at(x, -2.476)
-    table(t, width, round ? width : 0.939, 0.748, '#dddbd4', round)
+  const group = f.at(1.076, -edge + 1.607)
+  table(group, 1.548, 0.867, 0.748, '#dad7cc')
+  for (const i of [-1, 1])
     for (const s of [-1, 1]) {
-      if (round) {
-        chair(t.at(0, s * 0.912, s > 0 ? Math.PI : 0), s === 1 ? '#89a236' : '#515154', 'office')
-        chair(t.at(s * 0.922, 0, -s * half), '#565863')
-      } else
-        for (const k of [-1, 1])
-          chair(
-            t.at(0.49 * k, 0.809 * s, s > 0 ? Math.PI : 0),
-            s === k ? '#95a63d' : '#56718b',
-            k > 0 ? 'office' : 'chair',
-          )
+      chair(
+        group.at(i * 0.39, 0.687 * s, s > 0 ? Math.PI : 0),
+        i === s ? '#94a635' : '#56718b',
+        i > 0 ? 'office' : 'chair',
+      )
     }
-    book(t.at(0.241, -0.026, -0.315, 0.753), 0.228, ink)
-  }
-  stacks(f.at(0, -d * 0.5 + 0.319), w - 0.536, 2.073, 6)
-  f.target(-2.161, 4.671, 2.432, 0.262)
+  book(group.at(0.241, -0.026, -0.315, 0.75), 0.228, ink)
+  const round = f.at(-1.078, -edge + 1.785)
+  table(round, 1.034, 1.034, 0.748, '#dbdad0', true)
+  for (const s of [-1, 1])
+    chair(round.at(0, 0.755 * s, s > 0 ? Math.PI : 0), s > 0 ? '#89a236' : '#515154', 'office')
+  book(round.at(-0.12, 0.068, 0.086, 0.75), 0.212, '#856246')
+  stacks(f.at(0.677, -edge + 0.313), 4.007, 2.154, 6)
+  stacks(f.at(w * 0.5 - 0.296, -edge + 1.782, -half), 2.267, 2.154, 6)
+  f.target(2.168, edge - 0.808, -Math.PI + 0.488, 0.227)
+}
+
+// The room uses behind the end doors and the contents here are estimates.
+export function libraryOffice(f, w, d) {
+  worktop(f.at(0.414, -d / 2 + 0.548), true)
+  stacks(f.at(-1.651, -d / 2 + 0.327), 2.084, 2.086, 6)
+  print(f.at(0.247, -d / 2 + 0.092, 0, 1.794), 1.062, 0.681, 1)
+  cabinet(f.at(-1.641, d / 2 - 0.401, Math.PI), 2.29, 0.562, 0.873, oak)
+  book(f.at(-1.81, d / 2 - 0.4, 0.06, 0.874), 0.23, ink)
+  book(f.at(-1.86, d / 2 - 0.44, -0.036, 0.906), 0.191, '#a77947')
+  bookCart(f.at(w / 2 - 0.42, -0.774, -half))
+  f.target(w / 2 - 1.214, d / 2 - 0.482, -1.99, 0.228)
+}
+export function libraryStorage(f, w, d) {
+  const x = w / 2,
+    z = d / 2
+  rack(f.at(-x + 1.117, -z + 0.529), 1.897, 0.723, 'boxes')
+  stacks(f.at(0.968, -z + 0.303), 3.594, 2.138, 6)
+  stacks(f.at(x - 0.303, 0.296, -half), 1.955, 2.138, 6)
+  const top = f.at(0.651, z - 0.556, Math.PI)
+  table(top, 2.734, 0.862, 0.803, oak)
+  for (const [i, y] of [0.804, 0.835, 0.866].entries())
+    book(top.at(0.219 + i * 0.021, 0.014, 0.254 - i * 0.09, y), 0.235, ['#354753', '#b26c37', '#855232'][i])
+  carton(top.at(-0.523, 0, -0.015, 0.805), 0.481, 0.388, 0.295)
+  bookCart(f.at(-2.475, -0.033, half))
+  f.target(-x + 1.037, z - 0.796, 2.049, 0.206)
 }

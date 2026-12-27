@@ -559,7 +559,7 @@ function cedarLevel(L) {
   return f
 }
 const historicalNote =
-  'The city took ownership in 2025. Demolition is planned. These scenes combine periods and do not show current conditions.'
+  'ASMSA vacated the city-owned complex in May 2025. Demolition is planned. This reconstruction combines several periods.'
 const levels = (a, n, fn) => Array.from({ length: n }, (_, i) => fn(a + i))
 export function plans() {
   return [

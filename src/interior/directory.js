@@ -251,7 +251,7 @@ export function interiors({
     $('roomChoice').textContent = placeTitle(r, floor)
     $('roomLevel').textContent = r.classCode
       ? 'Room ' + r.classCode + ' · ' + r.classSource
-      : 'Floor ' + floor.label
+      : 'Floor ' + floor.label + (r.basis ? ' · ' + r.basis : '')
     const frame = frameForRoom(building.id, r.id)
     $('roomPhoto').hidden = !frame
     $('roomPhoto').onclick = frame
