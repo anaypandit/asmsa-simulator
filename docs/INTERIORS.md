@@ -282,8 +282,14 @@ These are **fit residuals**. The walls were placed using the same drawings, so s
 
 ## How to check a room
 
-1. Open **Interiors** and choose a building. **Model notes and sources** explains the source type for that entry. Select a level, then a room. Zoom the floor guide to see furniture and walkable passages.
-2. Choose **Walk here** to test a route where available. Use **Go to room** for a direct view. Copy a room link to identify a discrepancy precisely.
-3. For a code check, run `npm test`. The [interior tests](../test/interior.test.js) exercise outlines, entrances, reachable targets, stair transitions, sight lines and search. [Floor guide](../test/floor-plan.test.js), [room journeys](../test/trips.test.js) and [Wellness](../test/wellness.test.js) checks cover selection, continuous walks, equipment and glazing. These tests check agreement within the model. They cannot verify an undocumented real room.
+1. Open **Interiors** and choose a building. **Notes and sources** explains the source type for that entry. Select a level, then a room. Zoom the floor guide to see furniture and walkable passages.
+2. Select the distance to preview a route where available. Choose a numbered step to see its floor or the outdoor crossing. Choose **Rooms** to go back, or **Walk here** to travel. **Go inside** and **Teleport** take you directly to the selected space. Copy a room link to identify a discrepancy precisely.
+3. For a code check, run `npm test`. The [interior tests](../test/interior.test.js) exercise outlines, entrances, reachable targets, stair transitions, sight lines and search. [Floor guide](../test/floor-plan.test.js), [room journeys](../test/trips.test.js), [route previews](../test/preview.test.js) and [Wellness](../test/wellness.test.js) checks cover selection, continuous walks, equipment and glazing. These tests check agreement within the model. They cannot verify an undocumented real room.
+
+### Reading a route
+
+The guide and the moving character share the same walking grid, stair choices, outdoor door selection and elevator preference. [Preview calculations](../src/interior/preview.js) follow a copy of the starting position. A blue line shows the final approach. The detailed steps show the earlier floors and use the campus map’s amber line outdoors. Each step is a section of the journey, so one step may cover a whole floor.
+
+The distance adds up the horizontal model segments, including the runs and turns of stairs. It excludes vertical elevator travel and the short transitions between separate models. Rounding each section separately can give a slightly different total. Shelf positions, door clearances, accessible routes and floor heights are approximate. These are in-game directions only. Historical and design interiors remain separate from the grounds. The historical Cedar Wing’s guide switches floors without inventing a walk between them.
 
 The most useful future evidence would be current school-approved floor plans and dated photos of public entrances and common rooms. A few measured dimensions per level would make it possible to check the fit of older concepts against the completed buildings.

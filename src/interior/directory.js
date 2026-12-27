@@ -4,6 +4,7 @@ import { visit, atDoor, stopInside, goInside } from './visit.js'
 import { trip, offersWalk, joinRooms, indoorLeg } from './trips.js'
 import { exitLocation, nearby, walkingDoor, crossingPoint } from './portals.js'
 import { drawPlan, mapPoint } from './map.js'
+import { itinerary } from './itinerary.js'
 import { planControls } from './plan-control.js'
 import { frameForRoom } from './viewpoints.js'
 import { findRooms } from './search.js'
@@ -93,6 +94,7 @@ export function interiors({
     lastEntry = null,
     lastFloor
   const guideOpen = () => modal.open && !$('levelGuide').hidden
+  const journey = itinerary($, state, prefs, draw)
   const plan = planControls($, draw, chooseRoom)
   const sameLevel = () => state.indoor?.floor === floor
   function enter(b, id = b.entry, entry = null, point = null, setup) {
@@ -168,6 +170,7 @@ export function interiors({
       stepRide(state.indoor, 0, prefs, note, notice, true)
       if (b === state.indoor.building) id = state.indoor.room.id
     }
+    journey.reset(true)
     building = b
     plan.expand(false)
     const picked = b.rooms.get(id)
@@ -213,6 +216,7 @@ export function interiors({
       selected,
       sameLevel() ? state.indoor.nav.targets : null,
       plan.focus,
+      journey.step,
     )
   }
   function chooseFloor(f, id) {
@@ -277,6 +281,7 @@ export function interiors({
       ? () =>
           showPhoto(frame, () => {
             show()
+            journey.request(building, selected)
             draw()
           })
       : null
@@ -290,6 +295,7 @@ export function interiors({
           list.scrollTop += b.top - p.top - (p.height - b.height) / 2
       }
     }
+    journey.request(building, selected)
     draw()
   }
   $('roomGo').onclick = () => enter(building, selected.id)
@@ -335,7 +341,7 @@ export function interiors({
   // an old doorway after a different route has been selected.
   function walkTrip(b, id) {
     const name = b.rooms.get(id).room.name
-    const legs = trip(state.indoor, state.p, b, id)
+    const legs = journey.legs ?? trip(state.indoor, state.p, b, id)
     if (!legs.length) {
       $('roomNotice').classList.remove('visuallyHidden')
       const action = $('roomGo').firstChild.textContent
@@ -468,6 +474,7 @@ export function interiors({
     }
   }
   function browse(restore = false) {
+    journey.reset(true)
     const lastScroll = $('directoryList').scrollTop
     $('indoorCategory').hidden = $('directoryBack').hidden = $('levelGuide').hidden = true
     $('directory').hidden = false

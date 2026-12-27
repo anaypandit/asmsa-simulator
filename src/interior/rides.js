@@ -67,7 +67,7 @@ export function stepRide(a, dt, prefs, note, notice, skip = false) {
   }
 }
 
-export function takeElevator(a, car, destination, prefs, note, notice, onward) {
+export function boarding(a, car, destination) {
   if (a.ride || a.nav.through || !car?.elevator || !a.floor.rooms.includes(car)) return false
   const options = stops(a.building, car)
   const from = options.findIndex((o) => o.floor === a.floor),
@@ -75,20 +75,27 @@ export function takeElevator(a, car, destination, prefs, note, notice, onward) {
   if (to === from || to < 0 || from < 0) return false
   const target = a.nav.targets.get(car.id)
   if (!target) return false
-  const fast = prefs.flat || prefs.reduced
   const e = car.elevator
   // Keep the eye and avatar clear of the moving leaves. From a
   // landing, take the same navigable path a manual walk would use.
   const depth = (e.x - a.p.x) * Math.sin(e.yaw) + (e.z - a.p.z) * Math.cos(e.yaw)
   const aboard = a.room === car && depth > 0.552
+  return { from, to, target, aboard, destination: options[to] }
+}
+
+export function takeElevator(a, car, destination, prefs, note, notice, onward) {
+  const ride = boarding(a, car, destination)
+  if (!ride) return false
+  const { from, to, target, aboard } = ride
+  const fast = prefs.flat || prefs.reduced
   const start = () => {
     stopInside(a)
     a.p.speed = a.p.jump = a.p.vy = 0
     a.ride = {
       id: car.id,
-      destination: options[to],
+      destination: ride.destination,
       onward,
-      labels: e.labels,
+      labels: car.elevator.labels,
       display: a.floor.label,
       from,
       to,

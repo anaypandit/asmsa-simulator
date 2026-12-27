@@ -262,6 +262,62 @@ function route(g, point, p, trail) {
   g.fillStyle = '#225ba4'
   g.fill()
 }
+// Draw in screen space so the path stays legible on small plans and
+// reserve its path before placing text, arrows and door symbols.
+function previewLine(g, point, line, marks, width, height, onFloor) {
+  const points = line.map((q) => point(q.x, q.z))
+  const first = points[0],
+    last = points.at(-1)
+  g.beginPath()
+  g.moveTo(...first)
+  for (let i = 1; i < points.length; i++) g.lineTo(...points[i])
+  g.lineWidth = 6.8
+  g.strokeStyle = '#fffffff5'
+  g.stroke()
+  g.lineWidth = 3.7
+  g.strokeStyle = '#1b61cd'
+  g.stroke()
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1],
+      dx = points[i][0] - x,
+      dy = points[i][1] - y
+    const len = Math.hypot(dx, dy)
+    const n = Math.ceil(len / 7)
+    for (let j = 0; j < n; j++) {
+      const u = x + (dx * j) / n,
+        v = y + (dy * j) / n
+      if (u > -12 && u < width + 12 && v > -12 && v < height + 12) marks.push([u, v, 4.7])
+    }
+    if (len < 42) continue
+    const arrows = Math.ceil(len / 95)
+    g.save()
+    g.translate(x, y)
+    g.rotate(Math.atan2(dy, dx))
+    g.lineWidth = 1.7
+    g.strokeStyle = '#fff'
+    for (let j = 0; j < arrows; j++) {
+      const x = (len * (j + 0.5)) / arrows
+      g.beginPath()
+      g.moveTo(x - 2, -2.4)
+      g.lineTo(x + 0.7, 0)
+      g.lineTo(x - 2, 2.4)
+      g.stroke()
+    }
+    g.restore()
+  }
+  const marker = ([x, y], r, fill, stroke) => {
+    marks.push([x, y, r])
+    g.beginPath()
+    g.arc(x, y, r, 0, 2 * Math.PI)
+    g.fillStyle = fill
+    g.fill()
+    g.lineWidth = 2.2
+    g.strokeStyle = stroke
+    g.stroke()
+  }
+  if (!onFloor) marker(first, 4.1, '#fff', '#1b61cd')
+  marker(last, 5.8, '#174c9d', '#fff')
+}
 function stairDrawing(g, point, scale, stairs, symbols) {
   // Positive yaw turns +z toward +x. Each painted flight occupies
   // just its own lane and runs from the floor to the return landing.
@@ -320,7 +376,16 @@ function dimensions(c, mode) {
   return [W, H, c.width / W]
 }
 
-export function drawPlan(c, mode, place, floor = place.floor, selected = place?.room, points, focus) {
+export function drawPlan(
+  c,
+  mode,
+  place,
+  floor = place.floor,
+  selected = place?.room,
+  points,
+  focus,
+  preview,
+) {
   const [W, H, dpr] = dimensions(c, mode)
   if (W < 2 || H < 2) return
   const g = c.getContext('2d')
@@ -355,7 +420,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
     g.fill()
     visible.push({ room, x, z, w, d })
   }
-  const setup = place?.building?.floors.includes(floor) ? place.model?.setup : undefined
+  const setup = preview?.setup ?? (place?.building?.floors.includes(floor) ? place.model?.setup : undefined)
   const { stairs, actions, furniture } = wayfinding(floor, undefined, setup)
   if (plan ? focus?.zoom > 1 && scale >= 12 : onFloor) {
     for (const o of plan ? furniture : place.model.obstacles) {
@@ -413,7 +478,8 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
   const clear = ([x, y], gap) => marks.every(([a, b, r]) => Math.hypot(a - x, b - y) > gap + r + 1.65)
   if (onFloor) marks.push([...point(place.p.x, place.p.z), mini ? 9 : 10])
   let dot = null
-  if (plan && selected) {
+  if (plan && preview) previewLine(g, point, preview.line, marks, W, H, onFloor)
+  else if (plan && selected) {
     const t = planAnchor(selected)
     if (Math.min(selected.w, selected.d) * scale < 24 || t !== selected) {
       const target = points?.get(selected.id)
@@ -424,7 +490,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
   }
   for (const item of candidates) {
     const [x, y] = item.p
-    if (x < 0 || y < 0 || x > W || y > H || !clear(item.p, radius)) continue
+    if (x < radius || y < radius || x > W - radius || y > H - radius || !clear(item.p, radius)) continue
     if (dot && Math.hypot(dot[0] - x, dot[1] - y) < radius + 7.15) continue
     symbols.push(item)
     marks.push([x, y, radius])
@@ -442,11 +508,14 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
       if (!names.length || names.length * font + 6 > d) continue
       const space = names.length * font + 3
       const labelWidth = Math.min(w - 5, Math.max(...names.map((n) => g.measureText(n).width)))
+      if (x - labelWidth * 0.5 < 2 || x + labelWidth * 0.5 > W - 2) continue
       const inside = (dx, dy) => contains(r.points, r.x + dx / scale, r.z + dy / scale)
       const adjust = Math.min(space, (d - space) * 0.433)
       const mid = [0, -adjust, adjust].find(
         (shift) =>
           Math.abs(shift) + space * 0.5 < d * 0.49 &&
+          z + shift - space * 0.5 > 2 &&
+          z + shift + space * 0.5 < H - 2 &&
           (r.points.length === 4 ||
             [-0.5, 0, 0.5].every(
               (f) =>
@@ -503,7 +572,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
     g.stroke()
   }
   if (onFloor) {
-    if (place.trail.length) route(g, point, place.p, place.trail)
+    if (place.trail.length && !preview) route(g, point, place.p, place.trail)
     positionMarker(g, point, place.p, mini)
   }
 }

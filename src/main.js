@@ -1318,9 +1318,13 @@ export function launch(data) {
   addEventListener('hashchange', openLocation)
   openLocation()
   requestAnimationFrame(frame)
-  requestAnimationFrame(() => {
+  const ready = () => {
     $('splash').hidden = true
     document.body.classList.remove('opening')
     setTimeout(() => $('firstFrame')?.remove(), prefs.reduced ? 0 : 500)
-  })
+  }
+  // A deep link can expose the controls before a busy GPU presents its
+  // first frame. Only the title has a still to fade and needs to wait.
+  if (state.mode === 'title' && !paused()) requestAnimationFrame(ready)
+  else ready()
 }

@@ -28,7 +28,7 @@ function openings(b) {
 }
 const interiorCost = (entry, pt, floor) =>
   dist(entry.door, pt) + 3.61 * Math.abs(floor.base - entry.floor.base)
-function chooseDoors(start, player, building, destination) {
+function* chooseDoors(start, player, building, destination, planner) {
   const from = start
     ? openings(start.building).map((g) => ({ ...g, cost: interiorCost(g.entry, start.p, start.floor) }))
     : [{ apron: player, cost: 0 }]
@@ -42,7 +42,7 @@ function chooseDoors(start, player, building, destination) {
   let pair,
     score = Infinity
   for (const origin of flip ? from : to) {
-    const field = navigatorTo(origin.apron)
+    const field = planner(origin.apron)
     for (const end of flip ? to : from) {
       if (origin.cost + end.cost + dist(origin.apron, end.apron) >= score) continue
       const path = field(end.apron)
@@ -53,6 +53,7 @@ function chooseDoors(start, player, building, destination) {
       pair = flip ? [origin, end] : [end, origin]
       score = cost
     }
+    yield
   }
   return pair
 }
@@ -63,6 +64,14 @@ function chapelLink(up, leaving) {
 // Each leg ends at a real door or at the selected room. Keep poses
 // and room IDs only. Routes on higher floors are calculated on arrival.
 export function trip(a, player, b, id) {
+  const journey = prepareTrip(a, player, b, id)
+  let result = journey.next()
+  while (!result.done) result = journey.next()
+  return result.value
+}
+// Previews can yield between outdoor distance fields while the guide
+// stays responsive. Walking without a preview uses the same decisions.
+export function* prepareTrip(a, player, b, id, planner = navigatorTo) {
   const target = b.rooms.get(id)
   if (!target || !offersWalk(a, b, target.floor)) return []
   const last = { kind: 'room', room: id }
@@ -84,7 +93,7 @@ export function trip(a, player, b, id) {
     destination = hall.rooms.get(link.room)
   }
   if (start?.building !== building) {
-    const pair = chooseDoors(start, player, building, destination)
+    const pair = yield* chooseDoors(start, player, building, destination, planner)
     if (!pair) return []
     const [from, to] = pair
     if (from.entry) legs.push({ kind: 'exit', ...from, room: from.entry.door.from })
@@ -110,27 +119,29 @@ export function joinRooms(a, b, id) {
 // From the car, or with the optional preference, travel on the
 // same line as far as the destination floor. Continue the original
 // leg through the room, bridge or street door once the doors reopen.
+export function elevatorCandidates(a, target, prefs) {
+  if (
+    !prefs ||
+    a.nav.through ||
+    !target ||
+    target.floor === a.floor ||
+    !(prefs.elevators || a.room.elevator || target.room.elevator)
+  )
+    return []
+  const wanted = target.room.elevator?.line
+  const cars = a.floor.rooms.filter((r) => r.elevator && (wanted == null || r.elevator.line === wanted))
+  const distance = (r) => (r === a.room ? 0 : Math.hypot(a.p.x - r.elevator.x, a.p.z - r.elevator.z))
+  return cars.sort((l, r) => distance(l) - distance(r))
+}
 export function indoorLeg(a, step, name, finish, travel) {
   const target = a.building.rooms.get(step.room)
-  if (
-    travel &&
-    !a.nav.through &&
-    target &&
-    target.floor !== a.floor &&
-    (travel.prefs.elevators || a.room.elevator || target.room.elevator)
-  ) {
+  for (const car of elevatorCandidates(a, target, travel?.prefs)) {
     const { prefs, note, notice } = travel
-    const wanted = target.room.elevator?.line
-    const cars = a.floor.rooms.filter((r) => r.elevator && (wanted == null || r.elevator.line === wanted))
-    const distance = (r) => (r === a.room ? 0 : Math.hypot(a.p.x - r.elevator.x, a.p.z - r.elevator.z))
-    cars.sort((l, r) => distance(l) - distance(r))
-    for (const car of cars) {
-      const resume = () => {
-        if (a.room === target.room && step.kind === 'room') return
-        if (!indoorLeg(a, step, name, finish)) notice('Choose a new point on the floor guide.')
-      }
-      if (takeElevator(a, car, target.floor, prefs, note, notice, resume)) return true
+    const resume = () => {
+      if (a.room === target.room && step.kind === 'room') return
+      if (!indoorLeg(a, step, name, finish)) notice('Choose a new point on the floor guide.')
     }
+    if (takeElevator(a, car, target.floor, prefs, note, notice, resume)) return true
   }
   if (step.kind === 'room') return walkToRoom(a, step.room, name)
   const point =
