@@ -1,7 +1,7 @@
 // Keep preferences separate from navigation, sound and device state.
 // A visitor can opt into remembering a short allowlist on this browser.
 const storageKey = 'asmsa-simulator.play.v1'
-const bools = ['eye', 'hints', 'walkers', 'cap', 'walk', 'reduced']
+const bools = ['eye', 'hints', 'walkers', 'cap', 'walk', 'reduced', 'elevators']
 export const lighting = ['Day', 'Sunset', 'Dusk', 'Night', 'Local', 'Cloudy']
 
 export const walkSpeed = 1.45
@@ -33,6 +33,7 @@ export function preferences(palettes, reduced, getStore = () => window.localStor
     eye: false,
     hints: true,
     walkers: true,
+    elevators: false,
     cap: false,
     walk: false,
     turn: 100,

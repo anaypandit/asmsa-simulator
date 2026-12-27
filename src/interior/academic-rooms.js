@@ -17,7 +17,6 @@ import {
   cabinet,
   book,
   cup,
-  elevator,
   computer,
   print,
   stacks,
@@ -179,8 +178,6 @@ function entrance(f, w, d, H) {
   band.box(0, 1.521, 0.064, 0.942, 0.017, 0.008, 'metal #dfc285')
 }
 function liftBank(f, w, d, H) {
-  const side = f.at(-w / 2 + 0.225, 1.762, half)
-  for (const s of [-1, 1]) elevator(side.at(s * 1.282, 0), f.model.floor.label)
   sequence(-3.414, 3.405, 4, (z) => panel(f.at(0.194, z), H))
   f.target(0.462, 3.537, Math.PI + 0.446, 0.158)
 }

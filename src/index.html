@@ -192,6 +192,15 @@
  <label class="row">Baseball cap <input type="checkbox" id="cap"></label>
  <div class="actions"><button class="soft" id="rotate">Turn around</button><button class="gold" id="done">Done</button></div>
 </section>
+<dialog id="elevator" class="panel" aria-labelledby="liftName" aria-describedby="liftContext">
+  <div class="liftTop">
+    <div><span id="liftBuilding"></span><h2 id="liftName">Choose a floor</h2></div>
+    <button class="close" data-icon="close" aria-label="Close floor selector"></button>
+  </div>
+  <p id="liftContext" class="visuallyHidden"></p>
+  <div id="liftButtons" role="group" aria-label="Elevator stops"></div>
+  <button class="soft" id="liftGuide"><i data-icon="layers"></i>Floor guide</button>
+</dialog>
 <dialog id="interiors" class="panel" aria-labelledby="insideTitle">
  <div class="insideHeading">
    <button id="directoryBack" class="soft circle" aria-label="All buildings" data-icon="back" hidden></button>
@@ -281,6 +290,7 @@
    <label>People on campus<input type="checkbox" id="walkers"></label>
    <label>Overhead 2D view<input type="checkbox" id="overhead"></label>
    <label>Control hints<input type="checkbox" id="hints"></label>
+   <label>Prefer elevators<input type="checkbox" id="elevators"></label>
   </div>
   <div class="remember">
    <label for="remember">Remember on this device</label><input type="checkbox" id="remember" aria-describedby="rememberDetail">
@@ -318,7 +328,7 @@
   </div>
   <details><summary>Interiors and room search</summary>
    <p>Open <b>Interiors</b> or press <b>I</b>. Search for a room or activity. The layers icon opens the floor guide. Zoom for detail, then choose a room. Use <b>Walk here</b> to follow a route when available. To go straight there, choose <b>Go inside</b> or, within the same building, <b>Teleport</b>.</p>
-   <p>Walk through an entrance or press <b>E</b> at the prompt. Inside, walk up the stairs or pick a level on the floor guide. <b>C</b> changes the camera and <b>G</b> takes you outside. Historical and planned buildings have separate previews.</p>
+   <p>Walk through an entrance or press <b>E</b> at the prompt. Inside, take the stairs, press <b>E</b> by an elevator or pick a level on the floor guide. <b>C</b> changes the camera and <b>G</b> takes you outside. Historical and planned buildings have separate previews.</p>
   </details>
   <details><summary>Map, routes and tour</summary>
    <p>Pick a landmark or open ground. Choose <b>Show route</b>, then <b>Auto-walk</b> to follow the gold trail. Move manually to take over, or choose <b>Teleport</b> on the map to jump there. <b>Copy link</b> saves a link to the destination.</p>

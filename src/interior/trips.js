@@ -2,6 +2,7 @@ import { dist } from '../campus.js'
 import { navigatorTo } from '../route.js'
 import { buildingById } from './catalog.js'
 import { entrances, threshold, crossingPoint } from './portals.js'
+import { takeElevator } from './rides.js'
 import { canWalkTo, visit, walkToRoom } from './visit.js'
 
 const outdoor = (b) => b?.group === 'campus' || b?.group === 'survey'
@@ -106,7 +107,31 @@ export function joinRooms(a, b, id) {
   if (point) Object.assign(dest.p, point, { yaw: point.yaw + Math.PI, face: point.yaw + Math.PI })
   return dest
 }
-export function indoorLeg(a, step, name, finish) {
+// From the car, or with the optional preference, travel on the
+// same line as far as the destination floor. Continue the original
+// leg through the room, bridge or street door once the doors reopen.
+export function indoorLeg(a, step, name, finish, travel) {
+  const target = a.building.rooms.get(step.room)
+  if (
+    travel &&
+    !a.nav.through &&
+    target &&
+    target.floor !== a.floor &&
+    (travel.prefs.elevators || a.room.elevator || target.room.elevator)
+  ) {
+    const { prefs, note, notice } = travel
+    const wanted = target.room.elevator?.line
+    const cars = a.floor.rooms.filter((r) => r.elevator && (wanted == null || r.elevator.line === wanted))
+    const distance = (r) => (r === a.room ? 0 : Math.hypot(a.p.x - r.elevator.x, a.p.z - r.elevator.z))
+    cars.sort((l, r) => distance(l) - distance(r))
+    for (const car of cars) {
+      const resume = () => {
+        if (a.room === target.room && step.kind === 'room') return
+        if (!indoorLeg(a, step, name, finish)) notice('Choose a new point on the floor guide.')
+      }
+      if (takeElevator(a, car, target.floor, prefs, note, notice, resume)) return true
+    }
+  }
   if (step.kind === 'room') return walkToRoom(a, step.room, name)
   const point =
     step.kind === 'exit'

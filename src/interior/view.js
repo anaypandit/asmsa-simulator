@@ -130,7 +130,19 @@ export function indoorView(renderer, compact, prefs) {
     } else {
       target.set(p.x, smooth + 1.35 + p.jump * 0.7, p.z)
       cameraRay(p.yaw, clamp(rot, -0.235, 0.87), dir)
-      const length = nav.cameraLength(target, dir, place.zoom)
+      let length = nav.cameraLength(target, dir, place.zoom)
+      // A moving cab is temporarily an enclosed room. Keep a trailing
+      // camera on the passenger side even when facing the rear mirror.
+      if (place.ride && place.room.elevator) {
+        const e = place.room.elevator,
+          s = Math.sin(e.yaw),
+          c = Math.cos(e.yaw)
+        const outward = dir.x * s + dir.z * c
+        if (outward > 0) {
+          const margin = (e.x - target.x) * s + (e.z - target.z) * c - 0.227
+          length = Math.min(length, Math.max(0.025, margin / outward))
+        }
+      }
       zoom = Math.min(length, zoom + dt * 7.35)
       const amount = T.MathUtils.smoothstep(zoom, 0.87, 1.81)
       // Fade over time so a wall holding the camera at a fixed distance
@@ -173,7 +185,7 @@ export function indoorView(renderer, compact, prefs) {
       route.instanceMatrix.needsUpdate = true
     }
     stage.relight(renderer, place.building.axis, environment, p)
-    stage.doors.update(p, eye, dt, prefs.reduced)
+    stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
     people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced)
     exterior = stage.update(eye, stage.reflectors)
     if (!eyeMode || stage.reflectors?.visible()) {

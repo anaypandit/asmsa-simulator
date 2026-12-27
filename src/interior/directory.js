@@ -1,3 +1,4 @@
+import { elevatorAt, stops, takeElevator, stepRide } from './rides.js'
 import { directory, buildingAt, buildingById } from './catalog.js'
 import { visit, atDoor, stopInside, goInside } from './visit.js'
 import { trip, offersWalk, joinRooms, indoorLeg } from './trips.js'
@@ -65,6 +66,7 @@ const tag = (b, room) =>
 // a campus doorway and the room list ultimately call the same enter().
 export function interiors({
   $,
+  note,
   state,
   prefs,
   notice,
@@ -160,6 +162,11 @@ export function interiors({
     modal.scrollTop = 0
   }
   function guide(b = state.indoor.building, id = state.indoor.room.id, byLift = false) {
+    if (state.indoor?.ride) {
+      state.indoor.ride.onward = null
+      stepRide(state.indoor, 0, prefs, note, notice, true)
+      if (b === state.indoor.building) id = state.indoor.room.id
+    }
     building = b
     plan.expand(false)
     const picked = b.rooms.get(id)
@@ -180,8 +187,9 @@ export function interiors({
       key.setAttribute('aria-label', key.title)
       key.onclick = () => {
         const here = state.indoor
-        const spot =
-          byLift && f.rooms.find((r) => Math.hypot(r.x - picked.room.x, r.z - picked.room.z) < 0.62)
+        const spot = picked.room.elevator
+          ? f.rooms.find((r) => r.elevator?.line === picked.room.elevator.line)
+          : byLift && f.rooms.find((r) => Math.hypot(r.x - picked.room.x, r.z - picked.room.z) < 0.62)
         const destination =
           spot?.id || (floor === f ? selected.id : here?.floor === f ? here.room.id : defaultRoom(f))
         chooseFloor(f, destination)
@@ -346,18 +354,24 @@ export function interiors({
         })
         return
       }
-      const moving = indoorLeg(state.indoor, leg, name, () => {
-        if (leg.kind === 'exit') {
-          state.indoor = null
-          placeOutside(leg.apron)
-        } else {
-          state.indoor = joinRooms(state.indoor, leg.to, leg.id)
-          locate(leg.to)
-          refreshScene()
-          notice(leg.to.short + ' · ' + badges[leg.to.group], true)
-        }
-        next()
-      })
+      const moving = indoorLeg(
+        state.indoor,
+        leg,
+        name,
+        () => {
+          if (leg.kind === 'exit') {
+            state.indoor = null
+            placeOutside(leg.apron)
+          } else {
+            state.indoor = joinRooms(state.indoor, leg.to, leg.id)
+            locate(leg.to)
+            refreshScene()
+            notice(leg.to.short + ' · ' + badges[leg.to.group], true)
+          }
+          next()
+        },
+        { prefs, note, notice },
+      )
       if (!moving) notice('Choose another starting point or teleport to ' + name + '.')
       hud()
     }
@@ -467,11 +481,78 @@ export function interiors({
     else modal.querySelector('.close').focus({ preventScroll: true })
   }
   function walkPoint(c, x, y) {
+    if (state.indoor?.ride) return
     const a = state.indoor
     const pt = prefs.flat
       ? mapPoint(c, 'flat', a, x, y)
       : getView()?.indoorTarget(a, x / c.clientWidth, y / c.clientHeight)
     walk(pt)
+  }
+  function ride(a, car, dest) {
+    if (a !== state.indoor) return
+    $('notice').hidden = true
+    if (!takeElevator(a, car, dest, prefs, note, notice)) notice('Move closer to the elevator.')
+    hud()
+    $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
+  }
+
+  function chooseStop(a, car) {
+    const panel = $('elevator'),
+      list = $('liftButtons')
+    const options = stops(a.building, car).reverse()
+    $('liftBuilding').textContent = a.building.short + ' · ' + car.name
+    $('liftContext').textContent = 'Current floor ' + a.floor.label + ' · ' + a.floor.name
+    list.replaceChildren()
+    for (const { floor } of options) {
+      const b = make('button')
+      b.dataset.level = floor.label
+      const active = a.floor === floor
+      const num = make('b', floor.label)
+      const name = make('span', floor.name)
+      b.append(num, name)
+      if (active) {
+        b.setAttribute('aria-current', 'location')
+        b.disabled = true
+        const check = make('i')
+        check.innerHTML = icon('check')
+        b.append(check)
+      } else {
+        b.onclick = () => {
+          panel.close()
+          ride(a, car, floor)
+        }
+      }
+      b.setAttribute(
+        'aria-label',
+        (active ? 'Current floor ' : 'Floor ') + floor.label + ' · ' + floor.name,
+      )
+      list.append(b)
+    }
+    const enabled = [...list.querySelectorAll('button:enabled')]
+    panel.onkeydown = (event) => {
+      if (event.altKey || event.metaKey || event.ctrlKey) return
+      const i = enabled.indexOf(document.activeElement),
+        key = event.key
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) {
+        event.preventDefault()
+        const next =
+          key === 'Home'
+            ? 0
+            : key === 'End'
+              ? enabled.length - 1
+              : (i + (key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1) + enabled.length) % enabled.length
+        enabled[next].focus()
+      } else if (!event.repeat && /^[0-9]$/.test(key)) {
+        enabled.find((b) => b.dataset.level === key)?.click()
+      }
+    }
+    $('liftGuide').onclick = () => {
+      panel.close()
+      guide(a.building, car.id)
+    }
+    dialog('elevator')
+    const current = list.querySelector('[aria-current]')
+    ;(current.previousElementSibling || current.nextElementSibling).focus()
   }
   function change(delta) {
     const a = state.indoor,
@@ -482,6 +563,9 @@ export function interiors({
       notice(b.floors.length === 1 ? 'Single floor' : index < 0 ? 'Lowest floor' : 'Top floor')
       return
     }
+    if (a.ride) return
+    const car = elevatorAt(a)
+    if (car) return ride(a, car, dest)
     enter(b, defaultRoom(dest))
     notice(levelText(dest), true)
   }
@@ -493,7 +577,14 @@ export function interiors({
       else browse()
       return
     }
+    if (a.ride) {
+      stepRide(a, 0, prefs, note, notice, true)
+      hud()
+      return
+    }
     const action = atDoor(a)
+    const car = elevatorAt(a, action)
+    if (car) return chooseStop(a, car)
     if (!action || action.kind === 'floors') {
       guide(a.building, action?.room || a.room.id, !!action)
       return
@@ -513,9 +604,15 @@ export function interiors({
   function hud(suppress = false) {
     const a = state.indoor
     const entry = a ? atDoor(a) : !suppress && nearby(state.p)
-    const visible = !!entry && !a?.goal
+    const visible = (!!entry || !!a?.ride) && !a?.goal
     const go = $('interact')
     go.hidden = !visible
+    go.classList.toggle('riding', !!a?.ride)
+    if (a?.ride)
+      go.style.setProperty(
+        '--ride',
+        Math.min(100, Math.round((100 * a.ride.time) / (a.ride.delay + 1.18 + a.ride.duration))) + '%',
+      )
     const stop = $('cancelInsideWalk')
     stop.hidden = !a?.goal
     if (a?.goal) {
@@ -527,13 +624,24 @@ export function interiors({
       }
     }
     if (visible) {
-      const text = a
-        ? entry.label
-        : entry.building.group === 'history'
-          ? 'View past · ' + entry.building.short
-          : 'Enter ' + entry.building.short
+      const r = a?.ride
+      const text = r
+        ? (r.from < r.to ? '↑  ' : '↓  ') +
+          r.display +
+          '   →   ' +
+          r.destination.floor.label +
+          '   ·   Skip ride'
+        : a
+          ? entry.label
+          : entry.building.group === 'history'
+            ? 'View past · ' + entry.building.short
+            : 'Enter ' + entry.building.short
       const el = go.querySelector('span')
-      if (el.textContent !== text) el.textContent = text
+      if (el.textContent !== text) {
+        el.textContent = text
+        if (r) go.setAttribute('aria-label', 'Skip ride and arrive on floor ' + r.destination.floor.label)
+        else go.removeAttribute('aria-label')
+      }
     }
     if (a) {
       const label = areaName(a)

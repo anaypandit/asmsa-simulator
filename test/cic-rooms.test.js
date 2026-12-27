@@ -22,27 +22,20 @@ const room = (id) => cic.rooms.get(id).room
 
 test('The CIC floor plates close around a common elevator shaft and the curved Morris return', () => {
   const shaft = rectangle(-7.627, -2.281, -4.97, 0.073)
-  checkOutlines(
-    lower,
-    [
-      rectangle(-19.36, 7.376, -15.91, 17.58),
-      rectangle(-15.91, cicDoorLine, -5.342, 17.58),
-      rectangle(-5.342, cicDoorLine, 17.17, rearFace),
-      rectangle(17.17, -6.548, 20.47, rearFace),
-    ],
-    [shaft],
-  )
-  checkOutlines(
-    upper,
-    [
-      rectangle(turnEntry, turnEdge, crossEnd, cicDoorLine),
-      rectangle(crossEnd, deckFront, -4.62, cicDoorLine),
-      rectangle(-15.91, cicDoorLine, -4.62, 17.58),
-      rectangle(-4.62, -15.15, 17.17, 17.92),
-      rectangle(17.17, -9.014, 20.47, 20.14),
-    ],
-    [shaft],
-  )
+  checkOutlines(lower, [
+    rectangle(-19.36, 7.376, -15.91, 17.58),
+    rectangle(-15.91, cicDoorLine, -5.342, 17.58),
+    rectangle(-5.342, cicDoorLine, 17.17, rearFace),
+    rectangle(17.17, -6.548, 20.47, rearFace),
+  ])
+  checkOutlines(upper, [
+    rectangle(turnEntry, turnEdge, crossEnd, cicDoorLine),
+    rectangle(crossEnd, deckFront, -4.62, cicDoorLine),
+    rectangle(-15.91, cicDoorLine, -4.62, 17.58),
+    rectangle(-4.62, -15.15, 17.17, 17.92),
+    rectangle(17.17, -9.014, 20.47, 20.14),
+  ])
+  for (const f of [lower, upper]) assert.deepEqual(f.rooms.find((r) => r.elevator).points, shaft)
   for (const [first, second] of [
     ['plaza', 'west-lobby'],
     ['technology-lift', 'gallery-lift'],

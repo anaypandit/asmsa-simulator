@@ -101,11 +101,11 @@ console.log(
 )
 
 // A001 states 10,146 ft². Compare the two offset rectangular bays,
-// including the unwalkable lift core and the inset at the entry.
+// counting the lift core separately and the inset at the entry.
 const academic = buildingById('academic-building')
 const room = (id) => academic.rooms.get(id).room
 const base = academic.rooms.get('entry').floor
-const sum = base.rooms.reduce((v, r) => v + area(r), 0)
+const sum = base.rooms.filter((r) => !r.elevator).reduce((v, r) => v + area(r), 0)
 const lift = room('ag-files').w * (room('entry').z0 - room('ag-files').z1)
 const recess = (room('entry').w - room('vestibule').w) * (room('vestibule').z1 - room('entry').z1)
 const west = room('a1-ceramics-0')

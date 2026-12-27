@@ -1,4 +1,4 @@
-import { exit, level, link, room } from './plan.js'
+import { exit, level, link, room, cab } from './plan.js'
 
 // Match the outer frame, the narrow low window and the two-storey
 // projecting bay in student-tower.js. The top level has its own
@@ -63,6 +63,9 @@ export function tower(f, L) {
     keywords: 'lift elevator hall lobby',
     ceiling: L === 3 ? 'deck #b77239' : 'plaster #efece4',
   })
+  // FA-3, 2nd floor. One clear gap at the east end of the south
+  // partition, roughly 95/380 of the lobby length back from the glass.
+  cab(f, id, [-3.538, south, -0.738, 4.543], [-2.138, south, Math.PI, 1.202])
   const opening = link(f, id, step, 1.213, [-6.124, north], 'door')
   opening.finish = 'metal #797c7a'
   if (L < 0) exit(f, id, -0.44, 0, 2.124, { id: 'court', clear: 2.18, transom: { columns: 2, rails: [] } })

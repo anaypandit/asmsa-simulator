@@ -1,7 +1,6 @@
 import { half } from './model.js'
 import { returnStair } from './stairs.js'
 import {
-  elevator,
   lineLight,
   chair,
   table,
@@ -159,23 +158,29 @@ export function towerStair(f, w, d, H) {
 function elevatorWall(f, w, d, H) {
   const south = f.at(0, d / 2 - 0.115, Math.PI)
   const level = f.model.floor.label
-  const veneer = 'oak #be926a'
-  for (let i = -4; i <= 4; i++) {
-    south.box(i * 0.721, H / 2, 0, 0.714, H - 0.011, 0.058, veneer)
-    south.box(i * 0.721, 0.077, 0.032, 0.72, 0.154, 0.021, trim)
+  // Leave the one off-centre door clear. Narrow vertical oak joints
+  // follow the wall past the door and pick up above the transom.
+  const center = -1.636
+  for (const [x0, x1, base] of [
+    [-w / 2 + 0.074, center - 0.604, 0],
+    [center - 0.604, center + 0.604, 2.218],
+    [center + 0.604, w / 2 - 0.074, 0],
+  ]) {
+    const n = Math.max(1, Math.round((x1 - x0) / 0.704))
+    const width = (x1 - x0) / n
+    for (let j = 0; j < n; j++) {
+      const at = x0 + width * (j + 0.5)
+      south.box(at, (H + base) / 2, 0, width - 0.006, H - base - 0.012, 0.058, 'oak #be926a')
+      if (!base) south.box(at, 0.077, 0.032, width, 0.154, 0.021, trim)
+    }
   }
-  // The plan identifies an elevator lobby. The two fronts and the
-  // return panels are interpretive. Both use the same floor picker.
-  for (const i of [-1, 1]) {
-    const lift = south.at(i * 1.283, 0.168)
-    elevator(lift, level)
-    lift.box(0, 2.786, 0, 2.463, 0.102, 0.318, 'metal #a7a59d')
-    lift.box(0, 2.732, 0.13, 2.271, 0.018, 0.042, 'glow #fff5d8')
-    lift.light(0, 2.666, 0.311, 1.964, 0.303)
-    for (const side of [-1, 1]) lift.box(side * 1.114, 1.359, 0.137, 0.022, 2.719, 0.024, trim)
-    const cap = south.at(i * 2.853, 0.031)
-    cap.label(0, 1.623, 0, 0.434, 0.396, level, null, '#352f26', 0, true)
-  }
+  const cap = south.at(0.962, 0.04)
+  cap.label(0, 1.775, 0, 1.04, 0.661, level, null, '#42392b', 0, true)
+  cap.label(0, 1.314, 0, 1.87, 0.173, f.model.floor.name, null, '#42392b')
+  const hood = south.at(center, 0.134)
+  hood.box(0, 2.786, 0, 2.463, 0.102, 0.318, 'metal #a7a59d')
+  hood.box(0, 2.732, 0.13, 2.271, 0.018, 0.042, 'glow #fff5d8')
+  hood.light(0, 2.666, 0.311, 1.964, 0.303)
 }
 
 export function tower(f, w, d, H) {
@@ -216,7 +221,7 @@ export function tower(f, w, d, H) {
       null,
       '#303538',
     )
-    f.target(2.371, -0.568, -half + 0.32, 0.053)
+    f.target(0.467, -0.568, 0.46, 0.053)
     return
   }
   const center = west - 1.226

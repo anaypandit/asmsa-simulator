@@ -1,4 +1,4 @@
-import { half, sequence, seed } from './model.js'
+import { sequence, seed } from './model.js'
 
 export const steel = 'metal #b3b6b4',
   ink = '#23262a',
@@ -409,24 +409,6 @@ export function ring(f, d, H, drop) {
   }
   f.light(0, y - 0.29, 0, d + 1.33, 1.2)
 }
-export function elevator(f, number, caption = 'Floors') {
-  f.box(0, 1.37, 0, 2.34, 2.74, 0.264, 'stone #969793')
-  f.box(0, 1.132, 0.151, 1.62, 2.264, 0.088, '#222629')
-  for (const s of [-1, 1]) {
-    f.box(s * 0.365, 1.104, 0.185, 0.721, 2.197, 0.048, 'metal #afb0aa')
-    f.box(s * 0.757, 1.147, 0.21, 0.068, 2.294, 0.08, 'metal #757e7d')
-    f.box(s * 0.705, 1.123, 0.21, 0.019, 2.204, 0.021, 'metal #c7cbc4')
-  }
-  f.box(0, 2.277, 0.214, 1.581, 0.081, 0.063, 'metal #72797c')
-  f.box(0, 0.013, 0.22, 1.67, 0.026, 0.23, steel)
-  f.box(0.963, 1.143, 0.146, 0.135, 0.416, 0.036, 'metal #3e4246')
-  for (const y of [1.078, 1.19]) f.cylinder(0.963, y, 0.174, 0.057, 0.033, 0.057, 'glow #ffe8ab', 0, half)
-  f.box(0, 2.52, 0.153, 0.866, 0.247, 0.045, ink)
-  f.label(0, 2.52, 0.177, 0.799, 0.225, '↕  ' + number + '   ' + caption, null, '#ffe5a0', 0, true)
-  f.block(0, 0.069, 2.34, 0.35, 2.74)
-  f.action(0, 0.9, 'floors', 'Change floor')
-}
-
 // Provide an independent teaching wall in the classrooms with long
 // ribbon windows. Leave glazing visible above and either side of it.
 export function boardStand(f, w) {

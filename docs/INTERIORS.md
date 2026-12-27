@@ -4,15 +4,15 @@
 
 This is an unofficial walking model of the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. The indoor research was reviewed on **December 27, 2026**. A person can walk a route in the simulation where real access is restricted, the use has changed or the building only exists in an earlier survey or a proposed design. Use the [school’s directions](https://www.asmsa.org/campus-map-and-directions/) and visitor guidance for a visit.
 
-The directory has 14 entries, 46 levels and 1,282 destinations. These are **simulation counts**. They include stairs, corridors, landings and shared areas. The six main campus entries account for 737 destinations. The historical group alone accounts for 506. Residence wings share the Student Center entry. The chapel and the adjoining hall have separate entries.
+The directory has 14 entries, 46 levels and 1,305 destinations. These are **simulation counts**. They include stairs, corridors, landings, elevator stops and shared areas. The six main campus entries account for 760 destinations. The historical group alone accounts for 506. Residence wings share the Student Center entry. The chapel and the adjoining hall have separate entries.
 
 | Model entry | Levels | Destinations | Basis |
 | --- | --- | ---: | --- |
-| [Student Center](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/cafe) | B2, B1, 1–3 | 337 | Campus |
-| [Creativity & Innovation Complex](https://anaypandit.github.io/asmsa-simulator/#inside/cic/oaklawn) | 1–2 | 62 | Campus |
+| [Student Center](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/cafe) | B2, B1, 1–3 | 342 | Campus |
+| [Creativity & Innovation Complex](https://anaypandit.github.io/asmsa-simulator/#inside/cic/oaklawn) | 1–2 | 64 | Campus |
 | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#inside/auditorium/nave) | Main, balcony | 10 | Campus |
-| [Helen Selig Hall](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) | G, 1–3 | 68 | Campus |
-| [Academic Building](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/entry) | B, 1–5 | 205 | Campus |
+| [Helen Selig Hall](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) | G, 1–3 | 72 | Campus |
+| [Academic Building](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/entry) | B, 1–5 | 217 | Campus |
 | [Campus Administration](https://anaypandit.github.io/asmsa-simulator/#inside/administration/welcome) | 1–3 | 55 | Campus |
 | [Greenhouse](https://anaypandit.github.io/asmsa-simulator/#inside/greenhouse/plants) | 1 | 1 | 2025 survey |
 | [West shed](https://anaypandit.github.io/asmsa-simulator/#inside/shop-west/grounds) and [East shed](https://anaypandit.github.io/asmsa-simulator/#inside/shop-east/furniture) | 1 each | 3 each | 2025 survey |
@@ -27,6 +27,20 @@ The directory has 14 entries, 46 levels and 1,282 destinations. These are **simu
 The exterior coordinate frame comes from [public elevations, lidar and image alignment](SURVEY.md). Outdoor lidar provides rooflines, slope and some window or stair positions. It cannot see through roofs to verify internal partitions. Dimensioned sheets take priority for the items they actually cover. School descriptions establish uses, and published photographs guide materials, furniture types and visible geometry. Several sources show earlier conditions.
 
 Rooms without adequate evidence use estimated partitions, generic equipment, representative furnishings and original artwork. The simulation simplifies some narrow openings, changes of level and stair connections to keep the walking paths usable. Furniture positions, floor connections, doors, hidden rooms and room uses are approximate unless a particular source below supports them. No as-built survey of all interiors was available. Floor guides are for exploring the model.
+
+## Elevators
+
+There are six modeled cars across five current campus buildings. Each stop counts once in the room list, so six cars contribute 26 destinations. Each car follows the same opening on all of its floors. When you choose a floor from the hall, the normal walking controls can interrupt boarding. The floor guide and stairs remain available.
+
+| Building | Simulated floors | Evidence and limits |
+| --- | --- | --- |
+| [Student Center](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/tower) | B2, B1, 1–3 | The [architect](https://www.polkstanleywilcox.com/project/arkansas-school-for-mathematics-sciences-the-arts/) describes the connection between the campuses. The [2024 plans, pages 27–29](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=28) show one door gap near the glazed end of the lobby. In the model its center is roughly a quarter of the way along that wall. The size of the car and the intermediate stop are estimates. |
+| [CIC](https://anaypandit.github.io/asmsa-simulator/#inside/cic/technology-lift) | 1–2 | The [two CIC plans](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=30) put the elevator opposite the washrooms. Both floor outlines now include the same rectangular shaft. |
+| [Helen Selig Hall](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/lift-0) | G, 1–3 | The model uses the back of the reconstructed lobby on each floor. The depth, opening and finishes are approximate. |
+| [Academic Building](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/crossing1) | B, 1–5 | The [existing-condition drawing A001](#academic-building) shows two gaps in one shaft wall. The door centers lie about 16% and 67% along that wall from the north. Each opening spans roughly 21% of the length. The individual car outlines and labels A and B are illustrative. |
+| [Campus Administration](https://anaypandit.github.io/asmsa-simulator/#inside/administration/lift2) | 1–3 | The [2024 plan, page 16](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=16) and [earlier concept](https://www.asmsa.org/wp-content/uploads/2022/03/March-2022-ASMSA-Quarterly-Report1.pdf#page=13) inform the location of the core near the turn in the building. The car uses the reconstructed outline. |
+
+The doors, controls, mirrors, travel times, sounds and service patterns are original simulation choices. These models cannot establish actual access, stop availability or equipment details. Historical lobbies open the archival floor guide. The [ride tests](../test/elevators.test.js) check every pair of different floors in both directions, alignment, passage through each opening, interruption, reduced motion and the overhead fallback.
 
 ## Student Center
 
@@ -133,9 +147,9 @@ The [architect’s drawing folder](https://www.dropbox.com/scl/fo/k9gjm27ca6wkkb
 
 The [control table](plan-control.csv) uses PDF points on the 2,592 × 1,728 point sheet for rows marked A001. The origin is at the top left, with `u` increasing rightward and `v` downward. The model uses the centers between paired wall strokes on the vector drawing and fits them to the long exterior wall faces of the staggered wings. The [script](../tools/check-plans.js) checks 54 such lines. Most match within the rounding of the model coordinates because the model takes its dimensions directly from these lines. The largest difference is 58 mm at the lobby, where the model retains the exterior alignment. This comparison checks transcription only. It cannot establish physical accuracy.
 
-The first-floor room outlines add up to 9,937 square feet. The lift shaft occupies another 135 and the two recesses beside the vestibule account for 68. The corresponding two full rectangles total 10,140 square feet. Sheet A001 states 10,146. Variations in facade projections, wall thickness and corners remain possible. The model keeps the hinged and angled entrances, the break room, the waiting room counter and the separate stair closet. Small cabinets and recesses are simplified. The two former boardrooms reflect the 2026 teaching uses above. The fit-out remains approximate.
+Excluding the two simulated cars, the first-floor room outlines add up to 9,937 square feet. The lift shaft occupies another 135 and the two recesses beside the vestibule account for 68. The corresponding two full rectangles total 10,140 square feet. Sheet A001 states 10,146. Variations in facade projections, wall thickness and corners remain possible. The model keeps the hinged and angled entrances, the break room, the waiting room counter and the separate stair closet. Small cabinets and recesses are simplified. The two former boardrooms reflect the 2026 teaching uses above. The fit-out remains approximate.
 
-The [upper-floor tests](../test/academic-upper.test.js) take sections on both sides of every partition corner. On levels 3–5 the floors cover 929.47 square metres plus the 12.57 square metre lift shaft. Level 2 adds the 8.70 × 11.24 metre projection. These values check the simulated outline only.
+The [upper-floor tests](../test/academic-upper.test.js) take sections on both sides of every partition corner. On levels 3–5 the floor plates cover 929.47 square metres plus the 12.57 square metre lift shaft. Level 2 adds the 8.70 × 11.24 metre projection. These values check the simulated outline only.
 
 The [east stair](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/east-stair1) and [west stair](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/landing1) follow A200 sections S-1 and S-2. A001 labels a typical 23-riser return. The 15 ft rise from level 1 to 2 includes a further short run at the top. The model uses 12, 11 and 3 risers with a landing at each turn and the upper door at the opposite end. Above level 2 it uses 12 and 11. The basement connects only to the east stair. Its longer lower run and short return use 17 and 7 risers. Counts, tread lengths, light locations and rails are interpretations of the section. [Walking tests](../test/academic-stairs.test.js) cover both directions and changing destinations between turns.
 

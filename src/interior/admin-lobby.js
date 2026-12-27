@@ -118,7 +118,6 @@ export function lift(f, H) {
   g.box(0, H - 0.052, 1.132, 2.37, 0.064, 1.58, steel)
   g.box(0, H - 0.088, 1.132, 2.21, 0.041, 1.405, 'glow #fff7e7')
   g.light(0, H - 0.205, 1.131, 2.74, 1.21)
-  g.action(0.492, 0.84, 'floors', 'Choose a floor')
   g.target(-0.419, 1.683, pi - 0.439, 0.15)
 }
 

@@ -18,7 +18,9 @@ Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#in
 
 Walk through a modeled entrance or press **E** when prompted. Inside, **M** opens the floor guide. Pick a level, zoom in to see furniture, then choose a room. Use the link button to share it. **G** returns outside. The guide also works in overhead mode.
 
-The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,282 selectable spaces**. The count includes stairs, corridors and landings. Six main campus entries have 737 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
+Try the [Student Center tower](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/tower). Press **E** or choose **Take elevator**, then choose **2** for the library level. You can also walk into the car before choosing a floor. **E** during the ride skips ahead. In a cab, **[** and **]** move to the adjacent stop. Reduced motion and the overhead view skip the ride animation. Enable **Settings → Prefer elevators** to use them on guided walks between floors where available. A guided walk starting in a car already uses it. [How the elevator locations were estimated](docs/INTERIORS.md#elevators).
+
+The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled levels and 1,305 selectable spaces**. The count includes stairs, corridors, landings and elevator stops. Six main campus entries have 760 destinations. The rest belong to surveyed outbuildings, historical reconstructions and design previews. Indoor layouts and furnishings are approximate.
 
 - Start at the [Student Center mail area](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/s1post). Walk upstairs to the [Sugg Library](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/reading), the [Abernathy Theater Room](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/n2hub) or a [third-floor twin room](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/s3ei1a). The floor guide marks estimates for room use and placement.
 - Enter the [Academic lobby](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/entry) or take the [east stair](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/east-stair1) from the [lower level](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/lower-service) up through the teaching floors.
@@ -84,6 +86,7 @@ Open [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 | Interiors | I | Door icon |
 | Enter or interact | E at a prompt | Tap the prompt |
 | Map or floor guide | M or click the minimap | Tap the map icon |
+| Choose an elevator stop | E at the cab, then arrows and Enter | Tap the prompt and a floor |
 | Switch indoor levels | [ and ] | Select a level in the guide |
 | Leave a building | G | Outside icon |
 | Photo views | P, then ← or → to browse | Tap the camera, then swipe |
@@ -164,7 +167,7 @@ Run `node tools/check-plans.js --detail` to compare wall locations with the publ
 
 ## Project layout
 
-- `src/interior/catalog.js` lists the buildings. Plans feed the floor guide, walkable geometry and rendering. `level.js` builds a level on demand. `visit.js`, `stairs.js` and `trips.js` link rooms, floors and outdoor walks. `scene.js`, `optics.js`, `mirrors.js` and `window-rooms.js` handle lighting, reflections and views through glass.
+- `src/interior/catalog.js` lists the buildings. Plans feed the floor guide, walkable geometry and rendering. `level.js` builds a level on demand. `visit.js`, `rides.js`, `stairs.js` and `trips.js` link rooms, floors and outdoor walks. `scene.js`, `optics.js`, `mirrors.js` and `window-rooms.js` handle lighting, reflections and views through glass.
 - `src/walk-edges.js`, `walk-faces.js` and `verge.js` shape the paving margins. `native-garden.js`, `garden-beds.js` and `pollinators.js` build and locate the eight garden stops.
 - `src/elevation.js`, `relief.js`, `valley.js` and `skyline.js` render terrain and surroundings from preprocessed public data.
 - `src/layout.js`, `roofs.js`, `buildings.js` and the individual building modules define campus architecture. `grounds.js`, `path-grades.js`, `path-stairs.js`, `landings.js`, `plaza-walk.js` and `campus.js` supply the paths, stairs, obstacles and landmarks.

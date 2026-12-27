@@ -1,3 +1,4 @@
+import { cabInterior, liftStops } from './cab.js'
 import { cicRoom } from './cic-rooms.js'
 import { seligRoom } from './selig-rooms.js'
 import { adminRoom } from './admin-rooms.js'
@@ -35,7 +36,8 @@ export function populate(floor, rooms, setup) {
     const w = swap ? fit.d : fit.w,
       d = swap ? fit.w : fit.d
     const f = frame(model, fit.x, fit.z, a, 0, room)
-    if (room.kind === 'vault') vault(f)
+    if (room.kind === 'elevator') cabInterior(model, room)
+    else if (room.kind === 'vault') vault(f)
     else if (room.kind === 'balcony') galleryFlight(f)
     else if (cicRoom(f, w, d, room.height)) continue
     else if (adminRoom(f, w, d, room.height)) continue
@@ -50,6 +52,7 @@ export function populate(floor, rooms, setup) {
     else if (room.kind.startsWith('wc-')) fitness(f, w, d, room.height)
     else if (room.kind.startsWith('ws-')) workshopDetail(f, w, d, room.height)
   }
+  liftStops(model, rooms || floor.rooms)
   return model
 }
 // Keep only lightweight wayfinding data for floors viewed on the map.

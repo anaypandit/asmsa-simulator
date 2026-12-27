@@ -1,5 +1,5 @@
 import { frame, half, sequence } from './model.js'
-import { elevator, lineLight, print, steel } from './furniture.js'
+import { lineLight, print, steel } from './furniture.js'
 import { cedarStair, eastStair } from './selig-stairs.js'
 import { single, wash } from './selig-suites.js'
 import { union, games } from './selig-union.js'
@@ -135,22 +135,14 @@ function hall(f, w, d, H) {
   f.target(x, 0.049, ground ? half : -half, 0.066)
 }
 function lift(f, w, d, H) {
-  const level = f.model.floor.label
-  // Leave space behind the doors for a continuous shaft. The same
-  // face and call button line up on the four levels.
-  const depth = 1.52
-  const doors = d / 2 - depth
-  const rear = doors + depth / 2
-  f.box(0, H / 2, rear, w - 0.144, H, depth - 0.204, wall)
-  f.block(0, rear, w - 0.144, depth - 0.204, H, 0, 0, 'wall')
-  elevator(f.at(0, doors, Math.PI), 'Level', level)
-  lineLight(f.at(0, -depth / 2), 1.359, H, 0.109)
+  const doors = d / 2
+  lineLight(f, 1.359, H, 0.109)
   for (const s of [-1, 1]) {
     const x = s * (w / 2 - 0.272)
     f.box(x, H / 2, doors, 0.398, H, 0.256, 'plaster #dedbd2')
     f.box(x, 0.071, doors - 0.104, 0.399, 0.142, 0.068, border)
     f.block(x, doors, 0.399, 0.269, H, 0, 0, 'wall')
-    print(f.at(s * (w / 2 - 0.12), -0.841, -s * half, 1.538), 0.771, 1.104, s + 3)
+    print(f.at(s * (w / 2 - 0.12), -0.081, -s * half, 1.538), 0.771, 1.104, s + 3)
   }
   f.target(-0.178, -d / 2 + 0.371, 0.04, 0.081)
 }

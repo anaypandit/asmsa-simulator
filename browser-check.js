@@ -640,6 +640,27 @@ try {
       return area.textContent === 'Selig corridor' && area.title.includes('Floor ' + floor + ' · ')
     }, n)
   }
+  // Board at the courtyard, ride to the top and use the guide from
+  // within the same car. The floor list remains a native dialog.
+  await page.goto(url + '#inside/student-center/tower')
+  await page.waitForFunction(() => document.querySelector('#interact span').textContent === 'Take elevator')
+  await page.keyboard.press('e')
+  await page.waitForSelector('#elevator[open]')
+  assert.equal(await page.locator('#liftButtons button').count(), 5)
+  assert.equal(await page.locator('#liftButtons [aria-current]').getAttribute('data-level'), 'B2')
+  await page.click('#liftButtons [data-level="3"]')
+  await page.waitForFunction(() =>
+    document.querySelector('#area').title.endsWith('Floor 3 · Upper gallery · Elevator'),
+  )
+  await page.waitForFunction(
+    () => document.querySelector('#interact span').textContent === 'Choose a floor',
+  )
+  await page.click('#interact')
+  await page.click('#liftGuide')
+  await page.waitForSelector('#room-elevator-3[aria-pressed="true"]')
+  await page.getByRole('button', { name: /^Floor 2 ·/ }).click()
+  await page.waitForSelector('#room-elevator-2[aria-pressed="true"]')
+  await page.keyboard.press('Escape')
   await page.goto(url + '#inside/academic-building/a2-biology-0')
   await page.waitForFunction(() => document.querySelector('#area').textContent === 'Biology lab')
   const roomFrame = await sample()
@@ -965,6 +986,13 @@ if (engine === 'chrome') {
     assert.match(await page.textContent('#photoMode'), /map/)
     await page.click('#photoWalk')
     assert.match(await page.textContent('#notice'), /Creativity/)
+    await page.goto(url + '#inside/academic-building/elevator-b-b')
+    await page.waitForSelector('#interact')
+    await page.click('#interact')
+    await page.click('#liftButtons [data-level="4"]')
+    await page.waitForFunction(() =>
+      document.querySelector('#area').title.endsWith('Floor 4 · Science and engineering · Elevator B'),
+    )
     await page.goto(url + '#inside/student-center/cafe')
     await page.waitForSelector('#floorBtn')
     assert.ok(await page.isVisible('#flat'))

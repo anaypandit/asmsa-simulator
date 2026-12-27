@@ -46,6 +46,7 @@ export function getRoom(a) {
 export function atDoor(a) {
   if (a.nav.through) return
   const { p, model } = a
+  if (a.room.elevator) return model.actions.find((d) => d.room === a.room.id && d.kind === 'floors')
   let nearest,
     score = Infinity
   for (const door of model.actions) {
@@ -63,6 +64,7 @@ export function atDoor(a) {
 }
 
 export function stopInside(a) {
+  if (a.ride) a.ride.onward = null
   a.trail = []
   a.free = false
   a.goal = null

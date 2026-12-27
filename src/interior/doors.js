@@ -1,3 +1,4 @@
+import { sliders, sliderLeaf, sliderOpening, sliderPosition } from './sliders.js'
 import * as T from 'three'
 import { clamp } from './model.js'
 
@@ -199,6 +200,7 @@ function leaf(door, side, box) {
 
 export function liveDoors(scene, materials, model, nav) {
   const doors = doorLayouts(model, nav).map((layout) => ({ ...layout }))
+  doors.push(...sliders(model))
   const hinge = {}
   const buffers = new Map(),
     geometry = new T.BoxGeometry()
@@ -209,7 +211,8 @@ export function liveDoors(scene, materials, model, nav) {
     const { leaves } = door
     door.parts = leaves.map((side) => {
       const parts = []
-      leaf(door, side, (x, y, z, w, h, depth, finish) => {
+      const build = door.sliding ? sliderLeaf : leaf
+      build(door, side, (x, y, z, w, h, depth, finish) => {
         const { mat, color } = materials.find(finish)
         if (!buffers.has(mat)) buffers.set(mat, { colors: [], mat })
         const b = buffers.get(mat)
@@ -232,7 +235,7 @@ export function liveDoors(scene, materials, model, nav) {
     scene.add(m)
     b.mesh = m
   }
-  function update(p, eye, dt, reduced) {
+  function update(p, eye, dt, reduced, ride) {
     for (const door of doors) {
       const { d, c, s } = door
       const dist = (point) => {
@@ -243,15 +246,23 @@ export function liveDoors(scene, materials, model, nav) {
       }
       const near = Math.min(dist(p), dist(eye.position))
       const t = clamp((2.447 - near) / 1.044, 0, 1)
-      const wanted = reduced ? Number(t > 0.12) : t * t * (3 - 2 * t)
+      const wanted = door.sliding
+        ? sliderOpening(door, p, ride, reduced)
+        : reduced
+          ? Number(t > 0.12)
+          : t * t * (3 - 2 * t)
       const closed = door.amount > wanted
       const factor = 1 - Math.exp(-dt * 8)
-      let amount = closed && !reduced ? door.amount + (wanted - door.amount) * factor : wanted
+      let amount =
+        closed && !reduced && !(door.sliding && ride)
+          ? door.amount + (wanted - door.amount) * factor
+          : wanted
       if (Math.abs(amount - wanted) < 0.002) amount = wanted
       if (door.amount === amount) continue
       door.amount = amount
       for (const { side, parts } of door.parts) {
-        hingeAt(door, side, amount, hinge)
+        if (door.sliding) sliderPosition(door, side, amount, hinge)
+        else hingeAt(door, side, amount, hinge)
         pose.makeRotationY(hinge.a)
         pose.setPosition(hinge.x, 0.003, hinge.z)
         for (const { b, idx, m } of parts) {

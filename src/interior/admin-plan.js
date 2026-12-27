@@ -75,6 +75,8 @@ function administrationLevel(L) {
   })
   add(car, 'Elevator', 'lift', [lift, [left, liftV], atWingU(left, 39.281), atWingU(liftX, 39.281)], 0, {
     floor: 'stone #aaa699',
+    keywords: 'lift cab floor selector',
+    elevator: { landing: hub, x: -12.773, z: liftV, yaw: Math.PI, width: 1.468, head: 2.34, line: '' },
   })
   add(
     street,

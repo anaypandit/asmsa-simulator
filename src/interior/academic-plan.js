@@ -1,5 +1,5 @@
 import { academicAxis } from '../layout.js'
-import { exit, finish, level, link, room } from './plan.js'
+import { exit, finish, level, link, room, cab } from './plan.js'
 import { teachingFloor } from './academic-upper.js'
 import { half } from './model.js'
 
@@ -96,6 +96,12 @@ function stair(f, L, east) {
   )
   return id
 }
+// The openings on A001 are offset towards the north wall of each
+// car. The centre partition and both stop sequences are estimates.
+function lifts(f, lobby) {
+  cab(f, lobby, [-3.914, -3.7, -1.555, -1.036], [-1.555, -2.852, Math.PI / 2, 1.124], 'A')
+  cab(f, lobby, [-3.914, -1.036, -1.555, 1.628], [-1.555, -0.129, Math.PI / 2, 1.124], 'B')
+}
 // The lower sketch is less detailed than A001. Keep the single stair
 // and offset its lower landing by the extra five treads shown on A200.
 // A service bay continues the plant room with no divider between them.
@@ -112,6 +118,7 @@ function basement() {
     ...opts,
     lamps: false,
   })
+  lifts(f, 'lower-recess')
   link(f, 'lower-recess', hall, 0, null, 'open')
   const plant = (id, name, boundary, fit) =>
     room(f, 'lower-' + id, name, 'ag-plant', boundary, {
@@ -220,8 +227,6 @@ function entranceLevel(f) {
   link(f, mid, east, 0, null, 'open')
   link(f, west, stair(f, 1, false), 1.044, [-9.286, 1.628], 'frame')
   link(f, east, stair(f, 1, true), 1.044, [9.908, -3.259], 'frame')
-  // The lift shafts use solid walls. Open the level directory at the
-  // lift doors to move without climbing a flight.
   return { front, mid, west, east }
 }
 
@@ -538,6 +543,7 @@ function teachingLevel(L) {
   )
   if (L === 1) groundFloor(f, entranceLevel(f))
   else teachingFloor(f, L, academicPanes(L), stair)
+  lifts(f, 'crossing' + L)
   identifyClassrooms(f)
   return f
 }

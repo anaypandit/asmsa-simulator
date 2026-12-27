@@ -14,7 +14,8 @@ for (const floor of academic.floors.filter((f) => Number(f.label) >= 2)) {
     const exterior = [rectangle(-22.59, -7.25, 1.15, 12.55), rectangle(1.15, -12.22, 24.88, 7.67)]
     if (floor.label === '2') exterior.push(rectangle(-7.11, 12.55, 1.59, 23.79))
     const shaft = rectangle(-3.914, -3.7, -1.555, 1.628)
-    checkOutlines(floor, exterior, [shaft])
+    checkOutlines(floor, exterior)
+    checkOutlines({ rooms: floor.rooms.filter((r) => r.elevator) }, [shaft])
   })
 }
 

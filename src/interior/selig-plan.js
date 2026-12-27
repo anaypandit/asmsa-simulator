@@ -1,7 +1,7 @@
 import { landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
 import { seligAxis, chapelAxis, local, world } from '../layout.js'
 import { bridgeDoor, passageDoor, passageWidth } from './vault-stair.js'
-import { exit, finish, level, link, room } from './plan.js'
+import { exit, finish, level, link, room, cab } from './plan.js'
 
 // Dimensions follow the model of the former convent. Public outlines
 // (ASMSA, June 2024, pp. 23–25) guide the stairs, hall and partial basement.
@@ -99,11 +99,12 @@ function circulation(f, L) {
       ...(L >= 2 ? { ceiling: 'plaster #f1f2ef', floor: 'sealed #dfd6c6' } : {}),
     },
   )
-  room(f, lift, 'Elevator lobby', 'seligLobby', [-2.67, hi, 0.61, 5.01], {
+  room(f, lift, 'Elevator lobby', 'seligLobby', [-2.67, hi, 0.61, 3.49], {
     selig: 'lift',
     windows: false,
     lamps: false,
   })
+  cab(f, lift, [-2.67, 3.49, 0.61, 5.01], [-1.03, 3.49, Math.PI, 1.26])
   link(f, hall, lift, 0, null, 'open')
   room(
     f,

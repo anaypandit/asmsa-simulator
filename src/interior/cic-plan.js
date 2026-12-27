@@ -30,7 +30,7 @@ import {
 import { technology } from './cic-technology.js'
 import { cicAxis } from '../layout.js'
 import { half } from './model.js'
-import { exit, finish, level, link, room } from './plan.js'
+import { exit, finish, level, link, room, cab } from './plan.js'
 
 // Fit the two published room silhouettes to the wall faces, jambs and
 // reveals of the exterior model. The outlines are diagrammatic. In
@@ -190,6 +190,7 @@ function serviceCore(f, upper) {
     [-9.975, 0.073, -7.627, upper ? 4.277 : 9.874],
     { ...passage, cicUse: 'passage', floor: upper ? oak : porcelain },
   )
+  cab(f, lift, [-7.627, -2.281, -4.97, 0.073], [-7.627, -1.104, -Math.PI / 2, 1.122])
   open(f, lobby, lift)
   open(f, lift, hall)
   for (let i = 0; i < 2; i++) {

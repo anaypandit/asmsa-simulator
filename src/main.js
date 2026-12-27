@@ -1,5 +1,6 @@
 import { exitLocation } from './interior/portals.js'
 import { interiors } from './interior/directory.js'
+import { stepRide } from './interior/rides.js'
 import { stepInside, stopInside } from './interior/visit.js'
 import { warmFinishes } from './interior/finishes.js'
 import { drawPlan } from './interior/map.js'
@@ -60,9 +61,10 @@ let tapHint,
   explainedTap = false
 let sprinting = false,
   ctx
-const dialogs = [$('map'), $('preferences'), $('interiors')]
+const dialogs = [$('map'), $('preferences'), $('interiors'), $('elevator')]
 const inside = interiors({
   $,
+  note,
   state,
   prefs,
   notice,
@@ -124,7 +126,7 @@ function look(dx, dy) {
   const walker = state.indoor?.p ?? p
   if (state.indoor) {
     state.indoor.orientation = null
-    if (state.indoor.goal) state.indoor.free = true
+    if (state.indoor.goal || state.indoor.ride) state.indoor.free = true
   }
   walker.yaw -= dx * 0.006 * gain
   walker.pitch = clamp(walker.pitch + dy * 0.004 * gain, eyeMode() ? -1.27 : -0.43, 1.23)
@@ -198,6 +200,7 @@ function refresh() {
   $('lighting').value = prefs.light
   $('hints').checked = prefs.hints
   $('reduce').checked = prefs.reduced
+  $('elevators').checked = prefs.elevators
   $('walkers').disabled = prefs.reduced || prefs.flat
   $('walkers').checked = !prefs.reduced && !prefs.flat && prefs.walkers
   $('turnSpeed').disabled = prefs.flat
@@ -326,6 +329,10 @@ $('reduce').onchange = (e) => {
   prefs.reduced = e.target.checked
   settings.persist()
   refresh()
+}
+$('elevators').onchange = (e) => {
+  prefs.elevators = e.target.checked
+  settings.persist()
 }
 $('walkers').onchange = (e) => {
   prefs.walkers = e.target.checked
@@ -700,6 +707,7 @@ click('endTour', () => {
   $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
 })
 function jump() {
+  if (state.indoor?.ride) return
   const walker = state.indoor?.p ?? p
   if (walker.jump <= 0 && walker.vy === 0) {
     walker.vy = state.indoor ? 4.34 : 5.95
@@ -1001,8 +1009,19 @@ const held = (k) => Number(keys.has(k))
 function tick(dt) {
   if (state.indoor) {
     const here = state.indoor
+    if (here.ride) {
+      if (
+        held('KeyW') ||
+        held('KeyS') ||
+        held('KeyA') ||
+        held('KeyD') ||
+        Math.hypot(stick.x, stick.y) > 0.05
+      )
+        here.ride.onward = null
+      return stepRide(here, dt, prefs, note, notice)
+    }
     stepInside(here, dt, held, stick, sprinting, prefs, note, notice)
-    if (here !== state.indoor) return
+    if (here !== state.indoor || here.ride) return
     inside.through(held('KeyW') - held('KeyS') + stick.y, held('KeyD') - held('KeyA') + stick.x)
     return
   }

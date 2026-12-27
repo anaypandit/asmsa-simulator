@@ -44,6 +44,7 @@ test('Remembering settings is opt-in and stores no route, sound or device fallba
     light: 'Local',
     Jacket: 3,
     cap: true,
+    elevators: true,
   })
   assert.equal(save(), true)
   assert.equal(store.getItem(), null)
@@ -52,10 +53,21 @@ test('Remembering settings is opt-in and stores no route, sound or device fallba
   const keys = Object.keys(JSON.parse(store.getItem()))
   assert.deepEqual(
     keys.sort(),
-    ['eye', 'hints', 'walkers', 'cap', 'walk', 'reduced', 'turn', 'light', ...Object.keys(choices)].sort(),
+    [
+      'eye',
+      'hints',
+      'walkers',
+      'cap',
+      'walk',
+      'reduced',
+      'elevators',
+      'turn',
+      'light',
+      ...Object.keys(choices),
+    ].sort(),
   )
   const replay = open(true)
-  assert.ok(replay.prefs.reduced)
+  assert.ok(replay.prefs.reduced && replay.prefs.elevators)
   assert.ok(replay.prefs.remember && replay.prefs.walk && replay.prefs.cap)
   assert.ok(!replay.prefs.sound && !replay.prefs.flat)
   assert.equal(replay.prefs.Jacket, 3)

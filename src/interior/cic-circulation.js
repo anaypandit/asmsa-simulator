@@ -6,7 +6,6 @@ import {
   cabinet,
   chair,
   computer,
-  elevator,
   lineLight,
   maple,
   planter,
@@ -164,8 +163,7 @@ function lift(f, w, d, H) {
     x = f.room.x1 - 0.103,
     z = f.z
   const wall = g.at(x - 0.035, z, -half)
-  wall.box(0, 1.41, 0.063, d - 0.067, 2.812, 0.09, brass)
-  elevator(wall.at(0, 0.112), 'Level', f.model.floor.label)
+  wall.box(0, 2.531, 0, d - 0.072, 0.55, 0.063, brass)
   wall.box(0, H - 0.149, 0.217, d, 0.291, 0.443, 'oak #af8a66')
   wall.box(0, H - 0.302, 0.315, d - 0.235, 0.019, 0.059, wash)
   for (const v of [-0.681, 0.681]) spot(wall.at(v, 1.251), H)

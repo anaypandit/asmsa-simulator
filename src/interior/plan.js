@@ -19,6 +19,26 @@ export function link(floor, from, to, width = 1.45, at = null, style = 'door') {
   floor.links.push(opening)
   return opening
 }
+// A stop is an ordinary furnished room in the floor mesh. The same
+// threshold locates the opening in the partition, the sliding doors,
+// the landing controls and the player's arrival in the next car.
+export function cab(floor, landing, outline, [x, z, yaw, width], line = '') {
+  const id = ['elevator', line.toLowerCase(), floor.label.toLowerCase()].filter(Boolean).join('-')
+  const elevator = { landing, x, z, yaw, width, line, head: 2.218 }
+  const r = room(floor, id, line ? 'Elevator ' + line : 'Elevator', 'elevator', outline, {
+    lamps: false,
+    windows: false,
+    height: 2.592,
+    ceiling: 'metal #b9b7b0',
+    wall: 'metal #7b7871',
+    floor: 'stone #9e978b',
+    keywords: 'lift cab floor selector',
+    elevator,
+  })
+  const opening = link(floor, landing, r.id, width, [x, z], 'arch')
+  opening.clear = elevator.head
+  return r
+}
 export function exit(floor, from, x, z, width = 1.65, options = {}) {
   floor.exits.push({ from, at: [x, z], width, ...options })
 }
@@ -132,6 +152,10 @@ export function finish(building) {
   for (const floor of building.floors) {
     for (const room of floor.rooms) {
       if (rooms.has(room.id)) throw Error('Duplicate room ' + room.id + ' in ' + building.id)
+      if (room.elevator)
+        room.elevator.labels = building.floors
+          .filter((f) => f.rooms.some((r) => r.elevator?.line === room.elevator.line))
+          .map((f) => f.label)
       rooms.set(room.id, { floor, room })
     }
     Object.assign(floor, bounds(floor.rooms.flatMap((r) => r.points)))
