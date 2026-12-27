@@ -345,6 +345,23 @@ function shades(f) {
   }
 }
 export function decorate(f, w, d, H) {
+  // Fit desks and teaching walls inside the shallower part of stepped bays.
+  if (f.room.setback) {
+    // Follow the alcove rather than leaving a slot behind the bed.
+    // This low seat represents the inferred joinery beneath the light.
+    if (f.room.kind === 'hist-twin' && f.room.setback > 0.348) {
+      const returns = f.room.points.filter(([x]) => x === f.room.x1).map(([, z]) => z)
+      const len = returns[1] - returns[0] - 0.212
+      const depth = f.room.setback - 0.098
+      const seat = f.at((returns[0] + returns[1]) / 2 - f.room.z, -d / 2 + depth / 2 + 0.102)
+      seat.box(0, 0.214, 0, len, 0.423, depth, walnut)
+      seat.box(0, 0.431, 0, len, 0.065, depth + 0.039, oakTrim)
+      seat.soft(0, 0.502, 0, len - 0.038, 0.087, depth - 0.029, 'fabric #657367')
+      seat.block(0, 0, len, depth, 0.546)
+    }
+    d -= f.room.setback
+    f = f.at(0, f.room.setback / 2)
+  }
   if (f.room.building === 'pine') shades(f)
   if (f.model.floor.exits.some((e) => e.from === f.room.id && e.route)) connectorDoors(f)
   switch (f.room.kind.slice(5)) {

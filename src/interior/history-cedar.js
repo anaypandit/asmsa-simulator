@@ -5,11 +5,9 @@ import {
   sides,
   oakTrim,
   sage,
-  clock,
   bench,
   print,
   plaque,
-  radiator,
   lamp,
   looseBooks,
   oldScreen,
@@ -83,16 +81,58 @@ function sedan(f, paint) {
   f.shade(0, 0, 1.928, 4.554, 0.733)
 }
 
+// Representative grounds equipment in the room marked on the garage
+// plan. No contemporary inventory or manufacturer is implied.
+function mowerRoom(f, w, d) {
+  const a = w / 2,
+    b = d / 2
+  cabinet(f.at(0, -b + 0.411), w - 0.619, 0.608, 0.931, 'metal #7c8d87')
+  for (const s of sides) {
+    const p = f.at(s * 1.317, -b + 0.385, 0, 0.938)
+    p.box(0, 0.159, 0, 0.645, 0.307, 0.346, 'metal #7d493c')
+    p.box(0, 0.32, 0, 0.67, 0.064, 0.384, 'metal #8a4a3a')
+    p.rod([-0.114, 0.407, 0], [0.114, 0.407, 0], 0.041, tire)
+    for (const k of sides) p.box(k * 0.136, 0.376, 0, 0.047, 0.076, 0.034, steel)
+  }
+  for (const s of sides) {
+    const g = f.at(s * 1.269, -0.101, 0.24 * s)
+    const color = s < 0 ? 'metal #884336' : 'metal #486d59'
+    g.cyl(0, 0.163, -0.219, 0.689, 0.146, color)
+    g.soft(0, 0.28, -0.248, 0.449, 0.149, 0.403, tire)
+    g.cyl(0, 0.39, -0.247, 0.346, 0.103, tire)
+    g.cyl(0, 0.449, -0.247, 0.271, 0.023, steel)
+    for (const i of sides) {
+      g.rod([0.223 * i, 0.172, -0.071], [0.283 * i, 1.032, 0.792], 0.032, steel)
+      for (const z of [-0.477, 0.058]) {
+        const r = z < 0 ? 0.101 : 0.147
+        g.cylinder(0.304 * i, r, z, 2 * r, 0.073, 2 * r, tire, half, half)
+        g.cylinder(0.344 * i, r, z, 1.22 * r, 0.026, 1.22 * r, hub, half, half)
+      }
+    }
+    g.rod([-0.285, 1.032, 0.792], [0.285, 1.032, 0.792], 0.047, tire)
+    g.soft(0, 0.28, 0.24, 0.413, 0.319, 0.56, 'fabric #434840')
+    g.block(0, 0.109, 0.718, 1.402, 1.066)
+    g.shade(0, -0.079, 0.739, 0.946)
+  }
+  for (let i = 0; i < 5; i++) {
+    const z = 0.69 - 0.354 * i
+    f.rod([a - 0.216, 0.043, z], [a - 0.139, 1.679, z], 0.039, oakTrim)
+    f.box(a - 0.223, 0.106, z, 0.071, 0.16, 0.313, '#82755a')
+  }
+  f.target(0.129, b - 0.644, Math.PI + 0.12, 0.367)
+}
+
 function garage(f, w, d, H) {
   const a = w / 2,
     b = d / 2
   const concrete = 'stone #aaa795',
     edge = '#e0c373'
+  const lane = (z) => [z < -0.251 ? -7.485 : -a, z < -7.441 ? 6.885 : z > 6.929 && z < 12.79 ? 6.445 : a]
   // Long rows of square piers and exposed concrete downstands.
   sequence(-10.951, 11.317, 4, (z) => {
-    const inset = z < -6.148 ? 4.78 : 0
-    f.box(inset / 2, H - 0.143, z, w - inset - 0.147, 0.284, 0.366, concrete)
-    for (const x of [-6.614, 1.153, 8.176]) {
+    const [lo, hi] = lane(z)
+    f.box((lo + hi) / 2, H - 0.143, z, hi - lo - 0.178, 0.284, 0.366, concrete)
+    for (const x of [-5.693, 0.367, 5.887]) {
       const g = f.at(x, z)
       g.box(0, H * 0.5, 0, 0.497, H, 0.493, concrete)
       g.box(0, 0.375, 0, 0.521, 0.734, 0.524, edge)
@@ -102,31 +142,23 @@ function garage(f, w, d, H) {
       g.shade(0, 0, 0.636, 0.632, 0.521)
     }
   })
-  for (const x of [-6.614, 1.153, 8.176]) f.box(x, H - 0.083, 0, 0.327, 0.161, d - 0.167, concrete)
-  for (const z of [-13.263, -7.092, 0.172, 7.244, 13.457])
+  for (const x of [-5.693, 0.367, 5.887]) f.box(x, H - 0.083, 0, 0.327, 0.161, d - 0.167, concrete)
+  for (const z of [-13.263, -7.092, 0.172, 7.244, 13.457]) {
+    const [lo, hi] = lane(z)
     for (const x of [-9.409, -2.717, 4.668, 10.121])
-      if (x > -7.435 || z > -6.148) lineLight(f.at(x, z), 2.014, H, 0.182)
-  for (const s of sides) {
-    const wall = f.at(s * (a - 0.138), 0, -s * half)
-    for (const t of sides) {
-      const recess = t < 0 && s < 0
-      const length = recess ? 5.803 : t < 0 ? 8.41 : 14.45
-      const g = wall.at((recess ? -11.982 : t < 0 ? -10.627 : 7.226) * s, recess ? 4.78 : 0)
-      g.box(0, 0.356, 0.027, length, 0.677, 0.047, concrete)
-      g.box(0, 0.815, 0.018, length, 0.192, 0.033, '#5d7873')
-    }
-    for (let i = 0; i < 7; i++) {
-      const z = s * (1.053 + i * 2.204),
-        inset = z < -6.148 ? 4.78 : 0
-      f.box(inset / 2, 0.002, z, w - inset - 0.219, 0.003, 0.013, '#827e74')
-    }
+      if (x > lo + 1.113 && x < hi - 1.113) lineLight(f.at(x, z), 2.014, H, 0.182)
   }
+  for (const s of sides)
+    for (let i = 0; i < 7; i++) {
+      const z = s * (1.053 + i * 2.204)
+      const [lo, hi] = lane(z)
+      f.box((lo + hi) / 2, 0.002, z, hi - lo - 0.219, 0.003, 0.013, '#827e74')
+    }
   const stalls = [
-    [4.527, -7.183, 'metal #b6ae96', -0.089, -0.014],
-    [-9.413, 0.159, 'metal #46606c', 0.095, 0.019],
+    [3.567, -4.891, 'metal #b6ae96', -0.089, -0.014],
+    [-9.413, 2.345, 'metal #46606c', 0.095, 0.019],
     [4.527, 0.159],
     [-9.413, 7.648],
-    [4.527, 7.648, 'metal #784344', -0.119, -0.021],
   ]
   for (const [x, z, paint, dx, dz] of stalls) {
     for (const s of sides) f.box(x, 0.004, z + s * 1.559, 5.01, 0.006, 0.058, '#d2c8a7')
@@ -153,7 +185,7 @@ function reception(f, w, d, H) {
   f.box(0, 0.004, -1.525, w - 0.224, 0.008, d - 3.189, 'carpet #b8a28d')
   f.box(0, H / 2, -b + 0.132, w - 0.211, H - 0.031, 0.034, teal)
   f.box(0, 0.093, -b + 0.151, w - 0.211, 0.173, 0.025, '#274d46')
-  const counter = f.at(-0.961, 1.213)
+  const counter = f.at(-0.892, 1.213)
   counter.box(0, 0.595, 0, 2.658, 1.183, 0.146, 'plaster #e7dabd')
   counter.box(0, 0.061, 0.011, 2.662, 0.115, 0.161, '#335948')
   counter.box(0, 1.194, 0, 2.717, 0.067, 0.289, oakTrim)
@@ -238,60 +270,79 @@ function bay(f, H, i) {
   chair(f.at(0.981, 0.327, -half - 0.144), i % 2 ? '#516662' : '#827262', 'soft')
   curtain(f.at(-1.531, 0.118), H)
 }
-function ward(f, w, d, H) {
-  const a = w * 0.5,
-    b = d * 0.5
-  if (f.room.kind === 'hist-single') {
-    bay(f.at(-a + 1.887, -0.316, half), H, 1)
-    print(f.at(a - 0.129, 0, -half, 1.689), 1.38, 0.89, 1)
-    bench(f.at(a - 0.543, -0.173, -half), 1.854, 'fabric #7b5b44')
-    radiator(f.at(0, -b + 0.241), 2.186)
-    f.target(0.182, b - 0.724, Math.PI + 0.258, 0.292)
+// The side bays are only about three metres deep in the old
+// diagram. Keep the cross-passage to the tower clear at their end.
+function patient(f, w, d, H) {
+  const a = w / 2,
+    b = d / 2
+  if (d < 3.6) {
+    const at = f.at(-a + 1.896, 0.007, half)
+    hospitalBed(at, '#8ba6a7')
+    lamp(at.at(-0.829, -0.631, 0, 0.77), paper)
+    cabinet(at.at(-0.829, -0.631), 0.518, 0.464, 0.769, '#849687')
+    const g = f.at(a - 2.756, -b + 0.517)
+    bench(g, 1.4, 'fabric #80785e')
+    print(g.at(0, -0.393, 0, 1.604), 1.298, 0.93, 2)
+    f.target(a - 0.794, 0.513, -half - 0.138, 0.226)
     return
   }
+  if (w < 5.04) {
+    hospitalBed(f.at(-a + 1.197, -b + 1.27), '#8babb2')
+    const side = f.at(-a + 0.453, -b + 0.512)
+    cabinet(side, 0.434, 0.634, 0.802, '#799387')
+    lamp(side.at(0, 0.04, 0, 0.803), paper)
+    bench(f.at(a - 0.602, -b + 1.62, -half), 1.853, 'fabric #7a6854')
+    print(f.at(a - 0.133, -b + 1.62, -half, 1.579), 1.446, 0.967, 1)
+    f.target(0.091, b - 0.661, Math.PI + 0.265, 0.242)
+    return
+  }
+  const near = -b + (w >= 7.6 ? 1.593 : 1.684)
+  if (w >= 7.6) {
+    for (const s of sides) bay(f.at(s * (a - 2.357), near), H, s > 0 ? 1 : 0)
+  } else {
+    bay(f.at(-a + 2.011, near), H, 1)
+    const g = f.at(a - 0.647, near, -half)
+    bench(g, 1.751, 'fabric #6c8880')
+    print(g.at(0, -0.511, 0, 1.524), 1.39, 0.891, 1)
+  }
+  if (d > 6.2) {
+    const wall = f.at(-a + 0.448, b - 1.574, half)
+    cabinet(wall, 2.146, 0.598, 0.876, '#829086')
+    looseBooks(wall.at(0.411, 0, 0, 0.877), 2)
+    lamp(wall.at(-0.66, 0.031, 0, 0.878), paper)
+    if (w > 5.4) linenCart(f.at(a - 0.833, b - 1.582, 0.089))
+  }
+  f.target(0.023, Math.min(b - 0.632, f.room.points.length > 4 ? 0.502 : 2.741), Math.PI + 0.173, 0.255)
+}
+function nursingGallery(f) {
+  const g = f.at(0, 0, -half)
+  const desk = g.at(0, 0, Math.PI)
+  cabinet(desk, 4.034, 0.827, 1.064, '#69877e')
   for (const s of sides) {
-    const g = f.at((a - 0.168) * s, 0, -s * half)
-    g.box(0, 0.692, 0, d - 0.571, 1.215, 0.062, '#aac2b7')
-    g.box(0, 1.291, 0.049, d - 0.622, 0.092, 0.064, oakTrim)
-    const count = f.room.era === 4 ? 3 : 2
-    sequence(-3.701, 3.701, count, (u, i) => {
-      bay(g.at(u, 1.792), H, i + (s > 0 ? 1 : 0))
-      print(g.at(u, 0.019, 0, 1.87), 0.977, 0.741, i)
-    })
+    chair(desk.at(s * 0.891, -0.954, 0.041 * s), '#6a766d', 'office')
+    book(desk.at(0.822 * s, -0.057, 0.077 * s, 1.064), 0.216, paper)
+    lamp(desk.at(1.531 * s, 0.022, 0, 1.065), sage)
   }
-  const desk = f.at(0, -0.683, Math.PI)
-  cabinet(desk, 3.989, 0.726, 1.028, '#6f9189')
-  const front = f.at(0, -0.287)
-  for (let i = -3; i <= 3; i++) {
-    front.box(0.541 * i, 0.542, 0, 0.517, 0.743, 0.047, '#9aaea0')
-    front.box(0.541 * i, 0.546, 0.021, 0.466, 0.681, 0.024, '#728d81')
-  }
-  front.box(0, 0.119, 0.009, 3.995, 0.071, 0.058, oakTrim)
-  front.box(0, 0.916, 0.007, 3.995, 0.059, 0.071, oakTrim)
-  linenCart(f.at(2.879, 1.229, 0.24))
-  if (f.room.era === 5) linenCart(f.at(-4.236, 1.883, -half + 0.199))
-  const end = f.at(-0.053, -1.705)
-  table(end, 3.859, 0.77, 0.792, oakTrim)
-  for (const s of sides) {
-    chair(end.at(0.903 * s, -0.753), '#6c847a', 'office')
-    book(end.at(1.407 * s, 0, 0.093 * s, 0.796), 0.233, paper, 0.037, 0.348)
-    lamp(desk.at(s * 1.514, 0.014, 0, 1.031), sage)
-  }
-  clock(f.at(0, -b + 0.147, 0, 2.036), 0.545)
-  f.target(1.143, b - 0.823, Math.PI + 0.789, 0.228)
+  linenCart(g.at(-3.144, -0.243, -half + 0.11))
+  f.target(-0.226, 7.519, Math.PI - 0.153, 0.126)
 }
 
 export function cedarDetail(f, w, d, H) {
   switch (f.room.kind.slice(5)) {
+    case 'station':
+      nursingGallery(f)
+      break
+    case 'patient':
+      patient(f, w, d, H)
+      break
+    case 'mower':
+      mowerRoom(f, w, d)
+      break
     case 'garage':
       garage(f, w, d, H)
       break
     case 'reception':
       reception(f, w, d, H)
-      break
-    case 'ward':
-    case 'single':
-      ward(f, w, d, H)
       break
     default:
       return false

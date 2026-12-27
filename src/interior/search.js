@@ -157,9 +157,12 @@ export function findRooms(query) {
               : words.every((w) => name.includes(w) || tags.includes(w))
                 ? 3
                 : 4
+    // A full course name from the timetable should beat a partial
+    // historical room name, especially when I or II specifies a class.
+    const phrase = match === 3 && words.length > 1 && (' ' + tags + ' ').includes(' ' + wanted + ' ')
     const score =
-      match * 10 +
-      (match === 3 && words.length > 1 && (' ' + tags + ' ').includes(' ' + wanted + ' ') ? -3 : 0) +
+      match * 10 -
+      (phrase ? (r.classSource ? 8 : 3) : 0) +
       (entry ? 0 : b.highlights.includes(r.id) ? 1 : 2) +
       (b.group === 'history' ? 4 : b.group === 'project' ? 3 : 0)
     // Prefer the highlighted example even if another room on this

@@ -7,6 +7,7 @@ import {
   indoorViews,
   roomViews,
   designViews,
+  historyViews,
   frameForRoom,
 } from '../src/interior/viewpoints.js'
 import { outsideEye } from '../src/interior/view.js'
@@ -112,11 +113,18 @@ test('Each indoor view starts in the named space with a walkable path back to it
     assert.equal(new URL(view.url).hash, i < 4 ? '#page=48' : '#page=49')
     assert.equal(view.design, true)
   }
+  assert.equal(historyViews.length, 9)
+  for (const view of historyViews) {
+    assert.equal(view.history, true)
+    assert.equal(new URL(view.url).host, 'www.hotspringsar.gov')
+    assert.equal(new URL(view.url).hash, '#page=' + view.page)
+  }
   for (const shot of roomViews) {
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
     const src = new URL(shot.url)
     assert.equal(src.protocol, 'https:')
-    assert.ok(['www.asmsa.org', 'eastharding.com', 'www.polkstanleywilcox.com'].includes(src.host))
+    if (!shot.history)
+      assert.ok(['www.asmsa.org', 'eastharding.com', 'www.polkstanleywilcox.com'].includes(src.host))
     const bytes = Buffer.from(previews[shot.code], 'base64')
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     const a = photoPlace(shot, previous)

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { directory } from './src/interior/catalog.js'
 import { sites } from './src/campus.js'
 import { destinationLink, viewpointLink, measurementLink, sampleSpan } from './src/links.js'
-import { indoorViews, designViews } from './src/interior/viewpoints.js'
+import { indoorViews, designViews, historyViews } from './src/interior/viewpoints.js'
 import { viewpoints } from './src/viewpoints.js'
 import { localTime } from './src/sun.js'
 
@@ -404,6 +404,16 @@ try {
     assert.equal(await page.getAttribute('#photoDesign', 'aria-pressed'), 'true')
     await page.keyboard.press('ArrowRight')
   }
+  await page.click('#photoHistory')
+  for (const shot of historyViews) {
+    assert.equal(await page.textContent('#photoName'), shot.title)
+    assert.match(await page.textContent('#photoMode'), /Historical/)
+    assert.match(await page.textContent('#photoSource'), /^PDF · 29 MB/)
+    assert.equal(await page.getAttribute('#photoSource', 'href'), shot.url)
+    assert.equal(await page.locator('#photoTabs [aria-pressed=true]').count(), 1)
+    assert.equal(await page.getAttribute('#photoHistory', 'aria-pressed'), 'true')
+    await page.keyboard.press('ArrowRight')
+  }
   await page.click('#photoInside')
   assert.equal(await page.textContent('#photoName'), indoorViews[3].title)
   assert.match(await page.textContent('#photoSource'), /^Original photo/)
@@ -742,6 +752,9 @@ try {
   await mobile.tap('#photoDesign')
   await mobile.tap('#photoPrev')
   assert.equal(await mobile.textContent('#photoName'), designViews.at(-1).title)
+  await mobile.tap('#photoHistory')
+  await mobile.tap('#photoPrev')
+  assert.equal(await mobile.textContent('#photoName'), historyViews.at(-1).title)
   await mobile.tap('#photoOutside')
   assert.equal(await mobile.textContent('#photoName'), viewpoints.at(-1).title)
   await mobile.tap('#photoBack')

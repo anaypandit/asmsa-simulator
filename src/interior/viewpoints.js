@@ -265,7 +265,111 @@ export const designViews = [
   url: media + '2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=' + (i < 4 ? 48 : 49),
 }))
 
-export const roomViews = [...indoorViews, ...designViews]
+// These are interpreted scenes, linked to their specific plan sheet
+// or inspection photograph. A plan does not supply a camera station.
+export const historyViews = [
+  {
+    code: 'former-entry',
+    title: 'The old front desk',
+    building: 'hospital-steps',
+    room: 'l1-entry',
+    text: 'Start in the Whittington Avenue entrance of the former Residential Life Building. The desk and floor pattern are estimates.',
+    page: 182,
+    pose: [1.88, 1.613, -1.57, 1.1, -0.068, 0],
+    lens: [900, 600, 476, 450, 300],
+  },
+  {
+    code: 'former-lab',
+    title: 'Computer lab',
+    building: 'hospital-steps',
+    room: 'l1-computer',
+    text: 'The first-floor drawing places the lab between two classrooms. The monitors recall the school’s early years.',
+    page: 182,
+    pose: [-6.76, 1.613, 17.15, 4.571, -0.13, 0],
+    lens: [900, 600, 476, 450, 300],
+  },
+  {
+    code: 'former-library',
+    title: 'Former RLB library',
+    building: 'hospital-steps',
+    room: 'l4-library',
+    text: 'Photo 27 shows a square column and a deep beam in the empty library. This view imagines the furnished room.',
+    page: 207,
+    pose: [-16.716, 1.61, -4.278, 5.435, -0.06, 0],
+    lens: [900, 600, 485, 450, 300],
+  },
+  {
+    code: 'former-music',
+    title: 'Music complex',
+    building: 'hospital-steps',
+    room: 'l5-music',
+    text: 'The fifth-floor plan labels a music complex and photography classroom. The pianos and riser are illustrative.',
+    page: 186,
+    pose: [-8.6, 1.61, -4.55, 3.637, -0.095, 0],
+    lens: [900, 600, 489, 450, 300],
+  },
+  {
+    code: 'pine-cafe',
+    title: 'Pine Wing cafeteria',
+    building: 'pine-wing',
+    room: 'l3-cafeteria',
+    text: 'Before 2012, students ate in the Pine Street Wing. The plan shows the cafeteria beside the link to the dining room.',
+    page: 184,
+    pose: [19.832, 1.61, -2.518, 4.494, -0.055, 0],
+    lens: [900, 600, 512, 450, 300],
+  },
+  {
+    code: 'pine-lounge',
+    title: 'Fourth-floor lounge',
+    building: 'pine-wing',
+    room: 'l4-lounge',
+    text: 'The fourth-floor lounge spans three bays. On the next three levels, the lounge moves along this side of the hall.',
+    page: 185,
+    pose: [9.2, 1.613, -1.633, 2.882, -0.108, 0],
+    lens: [900, 600, 476, 450, 300],
+  },
+  {
+    code: 'cedar-office',
+    title: 'Cedar Street office',
+    building: 'cedar-wing',
+    room: 'l1-office',
+    text: 'Photo 2 shows blinds, a low counter and a dark green wall. The room’s location on the garage plan is estimated.',
+    page: 203,
+    pose: [-7.65, 1.61, -11.604, 3.533, -0.109, 0],
+    lens: [900, 600, 539, 450, 300],
+  },
+  {
+    code: 'cedar-records',
+    title: 'City records room',
+    building: 'cedar-wing',
+    room: 'l3-records',
+    text: 'The city’s third-floor diagram distinguishes records storage from the parks department area. The stacks are illustrative.',
+    page: 184,
+    pose: [4.7, 1.613, -10.728, -0.11, -0.037, 0],
+    lens: [900, 600, 476, 450, 300],
+  },
+  {
+    code: 'cedar-ward',
+    title: 'Former hospital ward',
+    building: 'cedar-wing',
+    room: 'l4-ward',
+    text: 'The fourth-floor drawing identifies intensive care spaces. This narrow bay imagines the hospital era before ASMSA.',
+    page: 185,
+    pose: [-9.34, 1.613, -8.028, -0.138, -0.131, 0],
+    lens: [900, 600, 476, 450, 300],
+  },
+].map((view) => ({
+  ...view,
+  history: true,
+  light: 'Day',
+  credit: 'City report · p. ' + view.page,
+  date: 'Dec 2025',
+  url:
+    'https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=' +
+    view.page,
+}))
+
+export const roomViews = [...indoorViews, ...designViews, ...historyViews]
 
 export function frameForRoom(building, room) {
   return roomViews.find(

@@ -1,17 +1,6 @@
 import { half, sequence, seed } from './model.js'
-import { paper, ink, steel, chair, table, lineLight } from './furniture.js'
-import {
-  bronze,
-  oakTrim,
-  sage,
-  marine,
-  stone,
-  sides,
-  oldScreen,
-  clock,
-  print,
-  looseBooks,
-} from './history-details.js'
+import { paper, ink, steel, table, lineLight } from './furniture.js'
+import { bronze, oakTrim, sage, marine, stone, sides } from './history-details.js'
 
 const enamel = 'metal #91978e',
   iron = 'metal #646e6a'
@@ -113,6 +102,11 @@ function stores(f, w, d, H, type) {
   const a = w / 2,
     b = d / 2,
     archive = type === 'archive'
+  if (d < 3.2 && w > 8) {
+    for (let i = -1; i <= 1; i++) shelf(f.at(i * w * 0.312, -b + 0.548), w * 0.293, 0.779, type, true)
+    f.target(-a + 0.889, 0.826, half + 0.331, 0.134)
+    return
+  }
   if (w > 14 && d > 10) {
     // Clear cross-aisles at the ends and a continuous central opening.
     for (const s of sides) {
@@ -166,28 +160,10 @@ function stores(f, w, d, H, type) {
       for (const s of sides) {
         const g = f.at(s * (a - 0.624), 0.487, -s * half)
         if (archive) drawers(g, d - 2.617, Math.max(2, Math.floor((d - 2.617) / 0.701)))
-        else shelf(g, d - 2.394, 0.626, type, true)
+        else shelf(g, d - (f.room.id === 'l1-annex' ? 2.915 : 2.394), 0.626, type, true)
       }
   }
   f.target(0.023, b - 0.616, Math.PI + 0.116, 0.228)
-}
-function ledger(f, w, d) {
-  const a = w / 2,
-    b = d / 2
-  for (const s of sides) {
-    const wall = f.at(s * (a - 0.572), 0, -s * half)
-    for (const k of sides) drawers(wall.at(3.36 * k, 0), 4.228, 7)
-    print(wall.at(0, -0.444, 0, 1.534), 1.287, 0.892, s > 0 ? 1 : 0)
-    for (const z of [-2.848, 1.309]) {
-      const desk = f.at(a * 0.452 * s, z)
-      table(desk, 1.796, 0.869, 0.766, oakTrim)
-      oldScreen(desk.at(-0.269, 0, 0.059, 0.767))
-      looseBooks(desk.at(0.477, 0.032, 0, 0.769), s + 2)
-      chair(desk.at(0.017, 0.86, Math.PI + 0.131), '#75625a', 'office')
-    }
-  }
-  clock(f.at(0, -b + 0.128, 0, 2.071), 0.532)
-  f.target(0.26, b - 0.794, Math.PI + 0.133, 0.177)
 }
 function loft(f, w, d, H) {
   const a = w / 2,
@@ -222,16 +198,46 @@ function loft(f, w, d, H) {
   for (const z of [-3.921, 3.921]) shelf(f.at(0, z), 3.512, 0.777, 'stores', true)
   f.target(a - 1.733, -0.655, -half + 0.173, 0.16)
 }
+// Shelving islands leave a clear cross-aisle and circulation around
+// the perimeter. Contents are plain, unmarked boxes.
+function repository(f, w, d) {
+  const a = w / 2,
+    b = d / 2
+  if (w >= 10) {
+    const n = Math.floor((w - 2.72) / 2.31)
+    sequence(-a + 2.089, a - 2.089, n, (x, i) => {
+      const compact = i % 3 === 1
+      if (d > 7.52) {
+        for (const s of sides) shelf(f.at(x, s * b * 0.456, half), b - 2.003, 0.799, 'archive', compact)
+      } else shelf(f.at(x, 0, half), d - 2.926, 0.799, 'archive', compact)
+    })
+    if (d > 7.52) {
+      for (const s of sides) {
+        drawers(f.at(s * a * 0.518, -b + 0.527), 4.378, 6)
+        const p = f.at(s * a * 0.499, b - 0.77)
+        table(p, 2.772, 0.832, 0.873, oakTrim)
+        for (let i = 0; i < 3; i++)
+          archiveBox(p.at((i - 1) * 0.792, 0.062, 0, 0.874), 0.531, 0.411, 0.316, i + 2)
+      }
+    }
+    f.target(-a + 0.817, d > 7.52 ? 0 : b - 0.774, half + (d > 7.52 ? -0.11 : 0.173), 0.132)
+  } else {
+    // Compact store and clerical bays.
+    const n = w > 6 ? 2 : 1
+    sequence(-1.237, 1.237, n, (x, i) => shelf(f.at(x, 0, half), d - 2.587, 0.785, 'archive', i === 0))
+    f.target(a - 0.674, b - 0.623, Math.PI + (w < 4 ? 0.273 : 0.532), 0.214)
+  }
+}
 export function storage(f, w, d, H) {
   switch (f.room.kind.slice(5)) {
+    case 'deposit':
+      repository(f, w, d)
+      break
     case 'archive':
     case 'linen':
     case 'pantry':
     case 'stores':
       stores(f, w, d, H, f.room.kind.slice(5))
-      break
-    case 'records':
-      ledger(f, w, d)
       break
     case 'loft':
       loft(f, w, d, H)

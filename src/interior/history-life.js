@@ -54,7 +54,122 @@ function wardrobe(f, w = 0.94, H = 1.943) {
   }
   f.block(0, 0.024, w + 0.041, 0.603, H)
 }
+// The paired returns beside the doors are visible on the historical
+// diagrams. Fitted storage and writing shelves are an interpretation.
+function alcove(f, a, b, side, tone) {
+  const height = f.room.height
+  const length = Math.min(1.795, b * 2 - 2.559)
+  const width = Math.min(1.018, a - 0.76)
+  const p = f.at(side * (a - 0.104 - width / 2), b - 0.106 - length / 2)
+  const wall = f.room.wall
+  const jamb = -side * (width / 2 - 0.05)
+  p.box(0, height / 2, -length / 2, width, height, 0.112, wall)
+  p.box(jamb, height / 2, 0, 0.101, height, length, wall)
+  p.box(0, height - 0.34, 0, width, 0.68, length, wall)
+  p.box(jamb - side * 0.05, 0.066, 0, 0.026, 0.13, length, walnut)
+  p.box(0, 0.066, -length / 2 - 0.06, width, 0.13, 0.026, walnut)
+  p.block(0, 0, width, length + 0.095, height)
+  const door = p.at(jamb - side * 0.053, 0, -side * half)
+  door.box(0, 1.054, 0.003, 1.193, 2.108, 0.038, oakTrim)
+  for (const s of sides) {
+    const leaf = door.at(s * 0.273, 0.034)
+    leaf.box(0, 1.028, 0, 0.538, 2.05, 0.046, walnut)
+    for (const h of [0.445, 1.45]) {
+      leaf.box(0, h, 0.023, 0.448, h > 1 ? 1.052 : 0.705, 0.017, oakTrim)
+      leaf.box(0, h, 0.033, 0.388, h > 1 ? 0.997 : 0.648, 0.015, walnut)
+    }
+    leaf.box(-s * 0.193, 0.961, 0.058, 0.027, 0.164, 0.052, brass)
+  }
+  // Keep the writing surface clear of the offset doorway.
+  // In the shallow end bays the desk fits along the window wall.
+  const desk = b < 2 ? f.at(0, -b + 0.456) : f.at(-side * (a - 0.418), b - 0.848, side * half)
+  table(desk, 1.072, 0.531, 0.749, oakTrim)
+  if (b >= 2) {
+    desk.box(0, 1.366, -0.139, 1.088, 0.043, 0.24, walnut)
+    looseBooks(desk.at(-0.204, -0.124, 0, 1.39), tone)
+  }
+  book(desk.at(-0.231, 0.057, 0.142, 0.751), 0.187, paper, 0.018, 0.217)
+  lamp(desk.at(0.314, -0.07, 0, 0.752), tone % 2 ? sage : marine)
+  if (a > 2.36) chair(desk.at(0, 0.55, Math.PI - 0.145), '#805a3e')
+}
+
+function suite(f, w, d) {
+  const a = w / 2,
+    b = d / 2
+  const tone = Math.floor(seed([f.room.era, f.room.id])() * 5)
+  const wood = 'oak #987249'
+  const divider = -Math.min(0.797, a - 3.64)
+  const wall = f.at(divider, -b + 1.223)
+  wall.box(0, f.room.height / 2, 0, 0.125, f.room.height, 2.23, f.room.wall)
+  wall.box(0, 0.07, 0, 0.167, 0.14, 2.238, walnut)
+  wall.block(0, 0, 0.135, 2.229, f.room.height)
+  bed(f.at(-a + 0.75, -b + 1.379), 'fabric ' + faded[tone], false)
+  cabinet(f.at(-a + 1.861, -b + 0.498), 0.839, 0.592, 0.602, wood)
+  lamp(f.at(-a + 1.831, -b + 0.489, 0, 0.604), sage)
+  print(f.at(divider - 0.078, -b + 1.202, -half, 1.523), 1.42, 0.977, tone % 3)
+  wardrobe(f.at(-a + 0.938, b - 0.474, Math.PI), 1.372)
+  if (a + divider > 4.31) {
+    const desk = f.at(divider - 0.52, -b + 1.36, -half)
+    table(desk, 1.39, 0.643, 0.752, wood)
+    chair(desk.at(0, 0.676, Math.PI - 0.11), '#80442d')
+    looseBooks(desk.at(-0.357, -0.106, 0, 0.754), tone)
+  }
+  const x = (a + divider) / 2
+  f.box(
+    x,
+    0.008,
+    -0.121,
+    Math.min(3.28, a - divider - 1.579),
+    0.012,
+    2.184,
+    'fabric ' + faded[(tone + 3) % 5],
+  )
+  const bench = f.at(a - 0.68, -0.055, -half)
+  sofa(bench, 1.979, 'fabric ' + faded[(tone + 1) % 5])
+  print(bench.at(0, -0.534, 0, 1.615), 1.523, 0.964, tone % 3)
+  const coffee = bench.at(0, 1.298)
+  table(coffee, 1.234, 0.563, 0.454, walnut)
+  book(coffee.at(0.216, 0.047, 0.216, 0.456), 0.204, marine)
+  cup(coffee.at(-0.296, -0.032, 0, 0.458))
+  stacks(f.at(divider + 1.224, -b + 0.357), 1.892, 0.912, 2)
+  planter(f.at(a - 0.582, -b + 0.478), 1.424)
+  clock(f.at(divider + 0.083, -b + 1.234, half, 1.938), 0.446)
+  f.target(0.041, b - 0.527, Math.PI - 0.938, 0.223)
+}
+
+// Offset Pine room entrances look past the end of a paired core.
+// The diagrams give its outline. The millwork is illustrative.
+function pairedCore(f, a, b, side, tone) {
+  const width = Math.min(2.48, 2 * a - 1.727)
+  const h = f.room.height
+  const end = b - 1.657
+  const center = side * (a - 0.11 - width / 2)
+  const face = f.at(center, end, Math.PI)
+  const plaster = f.room.wall
+  f.box(center, h / 2, b - 0.879, width, h, 1.559, plaster)
+  f.block(center, b - 0.879, width, 1.548, h)
+  face.box(0, 0.072, 0.013, width, 0.143, 0.035, walnut)
+  const leaf = f.at(center - (side * width) / 2, b - 0.865, -side * half)
+  leaf.box(0, 1.082, 0.019, 1.075, 2.164, 0.049, oakTrim)
+  leaf.box(0, 1.042, 0.052, 0.953, 2.084, 0.031, walnut)
+  leaf.box(0.374, 0.978, 0.098, 0.043, 0.196, 0.047, brass)
+  // Place a writing surface under a shallow shelf. Narrower rooms
+  // retain the same clear passage along the opposite wall.
+  const desk = face.at(0, 0.396)
+  const w = width - 0.137
+  table(desk, w, 0.659, 0.755, oakTrim)
+  chair(desk.at(0, 0.612, Math.PI - 0.051), '#735442')
+  lamp(desk.at(-w * 0.342, -0.113, 0, 0.758), tone % 2 ? marine : sage)
+  book(desk.at(w * 0.233, 0.065, -0.219, 0.756), 0.192, paper, 0.018, 0.228)
+  desk.box(0, 1.53, -0.255, w, 0.053, 0.258, walnut)
+  for (const s of sides) desk.box(s * (w / 2 - 0.187), 1.427, -0.301, 0.034, 0.207, 0.142, brass)
+  looseBooks(desk.at(0.15, -0.232, 0, 1.557), tone)
+  f.target(-side * (a - 0.818), b - 0.582, Math.PI - 0.27 * side, 0.243)
+}
+
 function twin(f, w, d) {
+  if (f.room.suite) return suite(f, w, d)
+  const side = f.room.recess ? (f.room.angle < 0 ? 1 : -1) * f.room.recess : 0
   const a = w * 0.5,
     b = d * 0.5
   const rnd = seed([f.room.id, f.room.building])
@@ -74,7 +189,7 @@ function twin(f, w, d) {
         0.014,
         'fabric #ddc6a2',
       )
-    if (d > 4.449 && s === (tone % 2 ? 1 : -1)) {
+    if (!side && !f.room.paired && d > 4.449 && s === (tone % 2 ? 1 : -1)) {
       const c = f.at(s * (a - 0.718), -b + 2.614)
       c.box(0, 0.177, 0, 0.841, 0.349, 0.441, 'oak #875839')
       c.box(0, 0.356, 0, 0.863, 0.068, 0.449, oakTrim)
@@ -87,11 +202,15 @@ function twin(f, w, d) {
     const g = f.at(s * (a - 0.128), -b + 1.435, -s * half)
     print(g.at(0, 0, 0, 1.533), 0.839, 0.597, (tone + (s === 1 ? 1 : 2)) % 3)
   }
-  const bedside = f.at(0, -b + 0.488)
-  cabinet(bedside, narrow ? 0.531 : 0.691, 0.47, 0.587, oakTrim)
-  lamp(bedside.at(-0.074, 0.011, 0, 0.59), tone % 2 ? marine : sage)
-  book(bedside.at(0.117, 0.044, 0.089, 0.59), 0.143, faded[(tone + 2) % 5], 0.022, 0.212)
-  if (d > 4.357) {
+  if (!side || b >= 2) {
+    const bedside = f.at(0, -b + 0.488)
+    cabinet(bedside, narrow ? 0.531 : 0.691, 0.47, 0.587, oakTrim)
+    lamp(bedside.at(-0.074, 0.011, 0, 0.59), tone % 2 ? marine : sage)
+    book(bedside.at(0.117, 0.044, 0.089, 0.59), 0.143, faded[(tone + 2) % 5], 0.022, 0.212)
+  }
+  if (f.room.paired) return pairedCore(f, a, b, f.room.paired, tone)
+  if (side) alcove(f, a, b, side, tone)
+  else if (d > 4.357) {
     const left = f.at(-a + 0.787, b - 0.475, Math.PI)
     wardrobe(left, Math.min(1.115, a - 0.764))
     const right = f.at(a - 0.548, b - 0.873, -half)
@@ -112,7 +231,7 @@ function twin(f, w, d) {
     lamp(writing.at(0.424, -0.052, 0, 0.737), marine)
     book(writing.at(-0.194, 0.073, 0.172, 0.741), 0.207, burgundy)
   }
-  f.target(0.021, b - 0.441, Math.PI + 0.013, 0.299)
+  f.target(side ? -side * 0.42 : 0.021, b - 0.441, Math.PI - side * 0.18 + 0.013, 0.299)
 }
 
 function corkboard(f) {
@@ -148,13 +267,15 @@ function office(f, w, d) {
   const n = Math.max(1, Math.floor((w - 0.354) / 3.022))
   const margin = w > 7 ? 1.793 : 1.541
   sequence(-a + margin, a - margin, n, (x, i) => {
-    const g = f.at(x, -b + 0.879)
+    const g = f.at(x, -b + (w < 3.31 ? 0.732 : 0.879))
     officeDesk(g, i)
-    if (d > 7.561) officeDesk(f.at(x, 0.253), i + 1)
+    if (d > 7.561 && w > 3.64) officeDesk(f.at(x, 0.253), i + 1)
   })
+  const sideDoors =
+    f.room.kind === 'hist-office' && f.room.id === 'l2-offices' && f.room.building === 'cedar'
   if (w > 4.3) {
     const k = f.at(a - 0.465, b - 0.947, -half)
-    stacks(k, 1.32, 1.692, 5)
+    if (!sideDoors) stacks(k, 1.32, 1.692, 5)
     if (w > 4.98) {
       const back = f.at(-a + 0.881, b - 0.494, Math.PI)
       cabinet(back, 1.184, 0.562, 0.921, color)
@@ -164,16 +285,18 @@ function office(f, w, d) {
   } else {
     wardrobe(f.at(-a + 0.645, b - 0.521, Math.PI), 0.772, 1.526)
   }
-  if (w < 4.25 && d > 4.181) {
+  if (w < 4.25 && d > 4.181 && d < 7) {
     chair(f.at(-a + 0.553, 0.375, half - 0.096), '#776043', 'soft')
   }
   if (!f.model.windows.some((p) => p.room === f.room.id)) corkboard(f.at(0, -b + 0.133, 0, 1.979))
-  print(f.at(-a + 0.132, 0.122, half, 1.667), 1.204, 0.832, 2)
-  clock(f.at(a - 0.131, 0.125, -half, 1.987), 0.429)
+  if (!sideDoors) {
+    print(f.at(-a + 0.132, 0.122, half, 1.667), 1.204, 0.832, 2)
+    clock(f.at(a - 0.131, 0.125, -half, 1.987), 0.429)
+  }
   if (w > 7.1) {
-    if (d > 5.8 && d < 7.5) bench(f.at(a - 0.647, 0.08, -half), 1.417, 'fabric #725748')
+    if (!sideDoors && d > 5.8 && d < 7.5) bench(f.at(a - 0.647, 0.08, -half), 1.417, 'fabric #725748')
     planter(f.at(-a + 0.614, d > 7.5 ? 1.883 : 0.736), 1.301)
-  } else planter(f.at(a - 0.522, -b + 0.57), 1.157, 9)
+  } else if (n === 1 && w > 3.32) planter(f.at(a - 0.522, -b + 0.57), 1.157, 9)
   f.target(0.082, b - 0.582, Math.PI + 0.125, 0.242)
 }
 
@@ -192,6 +315,17 @@ export function readingTable(f, w = 2.269, i = 0) {
 function study(f, w, d) {
   const a = w * 0.5,
     b = d * 0.5
+  if (w < 3.51) {
+    const desk = f.at(0, -b + 0.576)
+    table(desk, 2.097, 0.802, 0.746, oakTrim)
+    lamp(desk.at(-0.758, -0.091, 0, 0.747), marine)
+    looseBooks(desk.at(0.702, 0, 0, 0.747), 2)
+    chair(desk.at(0, 0.792, Math.PI + 0.124), '#866348', 'soft')
+    stacks(f.at(-a + 0.36, 0.843, half), 1.989, 1.631, 4)
+    print(f.at(a - 0.151, 0.352, -half, 1.58), 1.294, 0.875, 1)
+    f.target(0.472, b - 0.536, Math.PI + 0.355, 0.248)
+    return
+  }
   if (w < 5.736) {
     readingTable(f.at(-0.279, -0.267), Math.min(1.964, w - 0.816), f.room.era)
     stacks(f.at(-a + 0.844, -b + 0.341), 1.196, 1.623, 4)

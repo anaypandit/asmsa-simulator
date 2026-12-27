@@ -1,5 +1,5 @@
 import { half, sequence, seed } from './model.js'
-import { oak, paper, ink, steel, book, stacks, cabinet, chair, table, planter } from './furniture.js'
+import { oak, paper, ink, steel, book, stacks, cabinet, chair, table, planter, sofa } from './furniture.js'
 import {
   marine,
   burgundy,
@@ -90,9 +90,9 @@ function classroom(f, w, d) {
   blackboard(board.at(0, 0, 0, 1.601), Math.min(4.231, d - 0.548))
   lectern(f.at(-a + 0.916, d > 6 ? -1.071 : -0.223, half))
   const columns = d > 8 ? 5 : d > 4 ? 2 : 1,
-    rows = Math.max(2, Math.floor((w - 2.86) / 2.453))
+    rows = w > 7.93 ? Math.max(3, Math.floor((w - 2.86) / 2.453)) : 2
   for (let i = 0; i < rows; i++) {
-    const x = -a + 2.289 + (i * (w - 4.166)) / (rows - 1)
+    const x = -a + 2.289 + (i * (w - 4.021)) / (rows - 1)
     sequence(-b + 1.246, b - 1.239, columns, (z, j) => {
       if (Math.abs(x) < 1.14 && z > b - 1.579) return
       const p = f.at(x, z, half)
@@ -113,16 +113,16 @@ function lab(f, w, d) {
   blackboard(f.at(0, -b + 0.134, 0, 1.649), 5.96)
   clock(f.at(3.872, -b + 0.141, 0, 2.324), 0.504)
   for (const s of sides) {
-    const back = f.at(5.685 * s, -b + 0.474)
-    cabinet(back, 3.364, 0.59, 1.064, oakTrim)
-    stacks(back.at(0, -0.104, 0, 1.0641), 2.846, 0.734, 2)
+    const back = f.at(3.151 * s, -b + 0.474)
+    cabinet(back, 2.182, 0.59, 1.064, oakTrim)
+    stacks(back.at(0, -0.104, 0, 1.0641), 2.099, 0.734, 2)
     for (let j = 0; j < 3; j++) {
-      const g = f.at(4.188 * s, 2.726 - j * 2.421)
-      table(g, 5.903, 0.891, 0.776, 'oak #c9ad7b')
-      g.box(0, 0.489, -0.308, 5.507, 0.472, 0.077, walnut)
-      g.box(0, 0.797, -0.391, 5.91, 0.123, 0.037, oakTrim)
-      for (let i = -1; i <= 1; i++) {
-        const station = g.at(1.852 * i, 0)
+      const g = f.at(2.465 * s, 2.726 - j * 2.421)
+      table(g, 3.279, 0.891, 0.776, 'oak #c9ad7b')
+      g.box(0, 0.489, -0.308, 3.103, 0.472, 0.077, walnut)
+      g.box(0, 0.797, -0.391, 3.281, 0.123, 0.037, oakTrim)
+      for (const i of sides) {
+        const station = g.at(0.798 * i, 0)
         oldScreen(station.at(0, 0.009, 0.021 * i, 0.776), (i + j + s) % 3 === 0)
         chair(station.at(0.066, 0.854, Math.PI - 0.099 * i), s < 0 ? '#526366' : '#784c42')
         if ((i + j) % 2) book(station.at(-0.524, 0.036, -0.061 * i, 0.778), 0.211, marine)
@@ -131,11 +131,11 @@ function lab(f, w, d) {
     const wall = f.at(s * (a - 0.15), 0, -s * half)
     for (const k of [-1, 0, 1]) print(wall.at(3.053 * k, 0, 0, 1.788), 1.65, 1.033, k + 1)
   }
-  const teaching = f.at(-1.926, -b + 0.918, Math.PI)
+  const teaching = f.at(-0.343, -b + 0.918, Math.PI)
   table(teaching, 2.357, 0.756, 0.778, walnut)
   lamp(teaching.at(-0.844, 0.031, 0, 0.781))
   looseBooks(teaching.at(0.673, 0.031, 0, 0.779), 2)
-  f.target(-0.624, b - 0.515, Math.PI - 0.548, 0.225)
+  f.target(-0.497, b - 0.684, Math.PI - 0.141, 0.225)
 }
 
 // A reusable high-resolution drawing keeps the small mail slots legible
@@ -211,10 +211,10 @@ function library(f, w, d) {
   const a = w / 2,
     b = d / 2
   const back = f.at(0, -b + 0.362)
-  for (const i of [-2, -1, 0, 1, 2]) stacks(back.at(3.092 * i, 0), 2.937, 2.023, 6)
+  for (const i of [-3, -2, -1, 1, 2, 3]) stacks(back.at(3.092 * i, 0), 2.937, 2.023, 6)
   plaque(back.at(0, -0.011, 0, 2.347), 2.854, 'Library', 0.356)
   for (const s of sides) {
-    for (const x of [3.431, 5.871]) {
+    for (const x of [3.431, 5.871, 8.311]) {
       const p = f.at(s * x, -2.978, half)
       stacks(p, 3.658, 1.701, 5, true)
       plaque(p.at(-1.818, 0.009, -half, 1.459), 0.496, s > 0 ? 'Arts' : 'Science', 0.131)
@@ -225,11 +225,15 @@ function library(f, w, d) {
     planter(f.at(s * (a - 0.728), b - 0.646), 1.428)
     readingTable(f.at(s * 3.997, 1.285), 2.87, s > 0 ? 2 : 1)
     readingTable(f.at(s * 3.997, 4.333), 2.87, s > 0 ? 3 : 2)
+    readingTable(f.at(s * 7.605, 3.419), 2.611, s > 0 ? 1 : 2)
+    stacks(f.at(s * 8.345, b - 0.376, Math.PI), 3.188, 1.46, 4)
+    const reading = f.at(s * 8.303, 0.749, Math.PI)
+    sofa(reading, 2.479, s > 0 ? 'fabric #705b45' : 'fabric #496455')
   }
   // Broad square columns and a dropped cross-beam break up the
   // reading room, informed by photo 27 in the inspection's photo log.
   const H = f.room.height
-  for (const s of sides) {
+  for (const s of [-3, -1, 1, 3]) {
     const post = f.at(s * 2.229, -0.79)
     post.box(0, H / 2, 0, 0.549, H, 0.568, 'plaster #e8e2d0')
     post.box(0, 0.074, 0, 0.583, 0.148, 0.604, walnut)

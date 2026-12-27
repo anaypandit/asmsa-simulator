@@ -4,7 +4,7 @@
 
 This is an unofficial walking model of the Arkansas School for Mathematics, Sciences, and the Arts in Hot Springs. The indoor research was reviewed on **December 27, 2026**. A person can walk a route in the simulation where real access is restricted, the use has changed or the building only exists in an earlier survey or a proposed design. Use the [school’s directions](https://www.asmsa.org/campus-map-and-directions/) and visitor guidance for a visit.
 
-The directory has 14 entries, 46 levels and 1,279 destinations. These are **simulation counts**. They include stairs, corridors, landings and shared areas. The six main campus entries account for 737 destinations. The historical group alone accounts for 503. Residence wings share the Student Center entry. The chapel and the adjoining hall have separate entries.
+The directory has 14 entries, 46 levels and 1,282 destinations. These are **simulation counts**. They include stairs, corridors, landings and shared areas. The six main campus entries account for 737 destinations. The historical group alone accounts for 506. Residence wings share the Student Center entry. The chapel and the adjoining hall have separate entries.
 
 | Model entry | Levels | Destinations | Basis |
 | --- | --- | ---: | --- |
@@ -16,9 +16,9 @@ The directory has 14 entries, 46 levels and 1,279 destinations. These are **simu
 | [Campus Administration](https://anaypandit.github.io/asmsa-simulator/#inside/administration/welcome) | 1–3 | 55 | Campus |
 | [Greenhouse](https://anaypandit.github.io/asmsa-simulator/#inside/greenhouse/plants) | 1 | 1 | 2025 survey |
 | [West shed](https://anaypandit.github.io/asmsa-simulator/#inside/shop-west/grounds) and [East shed](https://anaypandit.github.io/asmsa-simulator/#inside/shop-east/furniture) | 1 each | 3 each | 2025 survey |
-| [Former Residential Life Building](https://anaypandit.github.io/asmsa-simulator/#inside/hospital-steps/l1-entry) | 1–7 | 335 | Historical |
-| [Pine Street Wing](https://anaypandit.github.io/asmsa-simulator/#inside/pine-wing/l3-cafeteria) | 2–7 | 111 | Historical |
-| [Cedar Street Wing](https://anaypandit.github.io/asmsa-simulator/#inside/cedar-wing/l1-garage) | 1–6 | 57 | Historical |
+| [Former Residential Life Building](https://anaypandit.github.io/asmsa-simulator/#inside/hospital-steps/l1-entry) | 1–7 | 304 | Historical |
+| [Pine Street Wing](https://anaypandit.github.io/asmsa-simulator/#inside/pine-wing/l3-cafeteria) | 2–7 | 109 | Historical |
+| [Cedar Street Wing](https://anaypandit.github.io/asmsa-simulator/#inside/cedar-wing/l1-garage) | 1–6 | 93 | Historical |
 | [Maintenance & Woodshop](https://anaypandit.github.io/asmsa-simulator/#inside/woodshop/studio) | 1 with loft | 15 | Design preview |
 | [Wellness Center](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/welcome) | 1 | 17 | Design preview |
 
@@ -208,6 +208,30 @@ We compared straight segments at least 0.7 points thick and over 15 points long 
 The school’s [farewell account](https://www.asmsa.org/news/farewell-ceremony-to-honor-former-hospital-complexs-legacy/) describes the move out of the former hospital. The [City’s draft cleanup application, pages 3 and 8](https://www.hotspringsar.gov/DocumentCenter/View/28042/FY26-Assessment-Hot-Springs-AR-122225-online-draft-REV#page=8) records municipal ownership since 1992 and vacancy since May 2025. ASMSA [described the return to the city and plans for demolition](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/) in December 2026. The game combines several eras in a separate historical interpretation. It does not reconstruct a single day or claim that the rooms are accessible today.
 
 The City of Hot Springs’ [December 2025 draft report](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=) includes Terracon’s inspection and earlier plans. [Pages 29–30](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=29) describe the seven main levels and six in each wing. [Pages 182–188](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=182) guide the former lobby, classrooms, booths, activity rooms, dining spaces and other historical uses. [Pages 203–207](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=203) show examples of counters, floor tile, blinds, corridors and office finishes. Room divisions, doors, use of individual bays and most furniture are interpretations. The elevated street connector is exterior scenery.
+
+### Reading the historical floors
+
+The [city’s historical floor diagrams](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=182) are schematic. Each sheet has its own origin. Plan right runs toward decreasing local Z in the main and Cedar buildings. For Pine the two long faces give a separate rotated axis. We fitted the diagrams to the exterior ends of each building and used their relative lengths for the interior walls. This can reproduce an offset or a changed room grouping without verifying a physical dimension.
+
+| Building | What to look for | Interpretation |
+| --- | --- | --- |
+| Main, 182–188 | A [computer lab](https://anaypandit.github.io/asmsa-simulator/#inside/hospital-steps/l1-computer) between two classrooms, a stepped research lab, paired recesses, broad suites, the fourth-floor library across the spine and open front lounges on 4 and 5 | Door widths, risers, stair continuity to level 1, inner walls at the back, cabinetry, desks, pianos and the star in the entrance are estimates. |
+| Pine, 183–188 | Walk through [the long fourth-floor lounge](https://anaypandit.github.io/asmsa-simulator/#inside/pine-wing/l4-lounge). Its three bays give way to a smaller lounge on each floor above. The upper rooms have offset entrances. | The enclosed returns by paired doors are drawn as fitted cupboards. The food service layout, storage below it and passage between wings are simplified. ASMSA [dates the move to the Student Center to 2012](https://www.asmsa.org/news/campus-administration-building-construction-reaching-dry-in-stage/). |
+| Cedar, 182–187 | Compare the [garage and grounds equipment](https://anaypandit.github.io/asmsa-simulator/#inside/cedar-wing/l1-mower), the third-floor records galleries and the two corridors around the [former ward](https://anaypandit.github.io/asmsa-simulator/#inside/cedar-wing/l4-station). | Room uses without clear labels, especially on 2 and 5, are examples. The vehicles and medical equipment are original illustrative models. The sixth-floor visit covers only an enclosed loft. |
+
+The [History views](VIEWPOINTS.md#historical-views) link to the report. Photo 2 shows the office counter, blinds and finishes. Photo 27 shows the vacant library. Neither establishes a complete furnished layout. Old links to spaces that have since merged are redirected to a corresponding room. The gallery's historical scenes and the walking links are for the simulator only.
+
+### Comparing historical wall positions
+
+Run `node tools/check-plans.js --detail` to inspect the 189 additional historical samples in [plan-control.csv](plan-control.csv). For the upright historical sheets, PDF points run from the upper left. Axis `u` maps to local X (down on Main and Cedar), and `v` maps to local Z (right to left). Pine uses distance along the rotated long wall, increasing toward the main block. Each row names the two endpoints used to fit the intervening mark. The main building samples are on the street side. Pine covers the ten street-facing bays on floors 4–7. Cedar includes both axes on floors 1–5.
+
+| Comparison within the fitted model | Lines | Median absolute difference | 90th percentile | Largest |
+| --- | ---: | ---: | ---: | ---: |
+| Main | 88 | <1 cm | 10 cm | 54 cm |
+| Pine | 36 | <1 cm | 2 cm | 3 cm |
+| Cedar | 65 | <1 cm | <1 cm | 71 cm |
+
+These are **fit residuals**. The walls were placed using the same drawings, so small residuals are expected. The largest differences include the width of the street entrance and an inferred fifth-floor aisle in Cedar. They do not measure construction accuracy, subsequent alterations or the accuracy of furniture positions. A measured plan would be needed to validate those distances. The [historical tests](../test/history.test.js) check the room groupings, two-way door clearances and redirects from older room links.
 
 ## How to check a room
 

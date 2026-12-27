@@ -81,7 +81,25 @@ The **PDF** button opens the original file, about 194 MB (185 MiB). If the reade
 
 The two studio views are taken from opposite ends of room 113. Look for the mirrored wall below W6 in the first view and the open partition to room 112 in the second. We used window corners, lintels, mirror edges and door openings to estimate the framing. The cameras are constrained to walkable positions. Finishes, daylight, outdoor views and reflections differ from the design illustrations.
 
+## Historical views
+
+The **History** collection covers the old hospital complex. These are interpretations of several periods. The city report (PDF, 29 MB) combines older diagrams, a 2025 inspection and site photographs. The source link goes directly to a page in the report. The model uses its own textures and objects. The cameras are estimated, including those facing the two photographed features.
+
+| View | Reference | Detail |
+| --- | --- | --- |
+| [The old front desk](https://anaypandit.github.io/asmsa-simulator/#view/former-entry) | [Diagram · 182](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=182) | Start in the Whittington Avenue entrance of the former Residential Life Building. The desk and floor pattern are estimates. |
+| [Computer lab](https://anaypandit.github.io/asmsa-simulator/#view/former-lab) | [Diagram · 182](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=182) | The first-floor drawing places the lab between two classrooms. The monitors recall the school’s early years. |
+| [Former RLB library](https://anaypandit.github.io/asmsa-simulator/#view/former-library) | [Photo 27 · 207](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=207) | Photo 27 shows a square column and a deep beam in the empty library. This view imagines the furnished room. |
+| [Music complex](https://anaypandit.github.io/asmsa-simulator/#view/former-music) | [Diagram · 186](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=186) | The fifth-floor plan labels a music complex and photography classroom. The pianos and riser are illustrative. |
+| [Pine Wing cafeteria](https://anaypandit.github.io/asmsa-simulator/#view/pine-cafe) | [Diagram · 184](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=184) | Before 2012, students ate in the Pine Street Wing. The plan shows the cafeteria beside the link to the dining room. |
+| [Fourth-floor lounge](https://anaypandit.github.io/asmsa-simulator/#view/pine-lounge) | [Diagram · 185](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=185) | The fourth-floor lounge spans three bays. On the next three levels, the lounge moves along this side of the hall. |
+| [Cedar Street office](https://anaypandit.github.io/asmsa-simulator/#view/cedar-office) | [Photo 2 · 203](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=203) | Photo 2 shows blinds, a low counter and a dark green wall. The room’s location on the garage plan is estimated. |
+| [City records room](https://anaypandit.github.io/asmsa-simulator/#view/cedar-records) | [Diagram · 184](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=184) | The city’s third-floor diagram distinguishes records storage from the parks department area. The stacks are illustrative. |
+| [Former hospital ward](https://anaypandit.github.io/asmsa-simulator/#view/cedar-ward) | [Diagram · 185](https://www.hotspringsar.gov/DocumentCenter/View/28032/St-Joseph-Hospital-ABCA-Rev-122225-DRAFT?bidId=#page=185) | The fourth-floor drawing identifies intensive care spaces. This narrow bay imagines the hospital era before ASMSA. |
+
 ## Using the views
+
+On narrow displays, **Site**, **Rooms** and **Plans** open the Outside, Inside and Design collections. **History** stays separate.
 
 - **Browse** with the arrows, thumbnails or a horizontal swipe. Click a detail, pinch, scroll or press + or − to zoom. Drag or use W A S D to pan while enlarged. Use 0 or Home to see the whole frame again.
 - **Change the light** to inspect details in a shadow. This affects only the photo view. Use the link icon to share the camera position. It opens with the full frame and its initial light.
