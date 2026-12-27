@@ -39,18 +39,26 @@ export const cabAxis = { x: 18, z: 29, a: Math.PI / 6 }
 // lamp elevation relative to the campus datum. Mount the housings on
 // the same planes as the siding and project their glow from the lens.
 export const officeFixtures = [
-  [cabAxis, 'z+', 8.65, -7.833, 7.45],
-  [cabAxis, 'z+', 6.43, 0.267, 7.376],
-  [cabAxis, 'z+', 4.032, 7.771, 7.211],
+  [cabAxis, 'z+', 8.65, -7.714, 7.66],
+  [cabAxis, 'z+', 6.43, -0.176, 7.622],
+  [cabAxis, 'z+', 4.032, 8.114, 7.392],
   [cabAxis, 'x+', 12.46, 3.326, 2.96],
-  [cabAxis, 'z-', -4.87, -9.446, 6.547],
-  [cabAxis, 'z-', -4.92, -1.794, 6.537],
-  [cabAxis, 'z-', -4.92, 5.647, 6.562],
-  [cabAxis, 'x+', 12.46, 0.208, 6.843],
+  [cabAxis, 'z-', -4.87, -9.497, 6.803],
+  [cabAxis, 'z-', -4.92, -1.827, 6.748],
+  [cabAxis, 'z-', -4.92, 5.731, 6.741],
+  [cabAxis, 'x+', 12.46, 0.194, 6.992],
   [origin, 'z+', 45.79, 0.856, 7.406],
-  [origin, 'z-', 29.67, 7.841, 6.467],
-  [origin, 'z-', 29.67, 0.713, 6.442],
+  // The two lower lamps sit by the single transomed leaf on the
+  // lawn and on the street return, clear of the double-height glass.
+  [cabAxis, 'z-', -4.92, 4.22, 3.171],
+  [origin, 'x+', 8.213, 40.856, -1.169],
 ]
+// The narrow cap projects in front of the tall end of the screen.
+// Keep collision and rendering together. The depth is estimated.
+export const screenCap = [-10.91, -7.971, -8.045, -7.496, 205.568, 206.103]
+// Share the canopy pitch with its soffit ribs and downlights.
+export const streetPorch = (x, z) => 207.27747 + 0.006892 * x - 0.05815 * z
+export const lawnPorch = (x, z) => 206.428 + 0.001424 * x + 0.082716 * z
 export const officeLights = officeFixtures.map(([axis, side, plane, t, y]) => {
   const outside = plane + (side[1] === '+' ? 0.329 : -0.329)
   const [x, z] = side[0] === 'x' ? world(axis, outside, t) : world(axis, t, outside)

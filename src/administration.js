@@ -1,3 +1,4 @@
+import { drawFlagWall } from './flag-walk.js'
 import { drawCourtStair } from './path-stairs.js'
 import { treadFinish } from './pavement-finish.js'
 import { metalStairs } from './stair-metal.js'
@@ -11,12 +12,15 @@ import {
   courtInset,
   officeCourtBays,
   officeCourtRows,
+  officeVents,
+  wallFittings,
+  highScreenEnd,
   officeEntry,
   officeWing,
   shelf,
 } from './office-entry.js'
-import { cabAxis, officeFixtures } from './layout.js'
-import { frame, range, colors as C } from './construction.js'
+import { cabAxis, officeFixtures, screenCap } from './layout.js'
+import { frame, colors as C } from './construction.js'
 
 function clockFace() {
   return new T.MeshLambertMaterial({
@@ -232,10 +236,15 @@ export function administration(art) {
   // The screen extends farther on the clock end and steps up by half
   // a metre before turning back toward the wall.
   box(-10.87, 4.116, -7.54, -7.193, 205.38, 206.912, block, masonry)
-  box(-10.87, -8.493, -7.54, -7.193, 206.9, 207.438, block, masonry)
-  box(-8.501, 4.165, -7.606, -7.172, 206.912, 207.01, C.limestone)
-  box(-10.91, -8.44, -7.603, -7.142, 207.44, 207.537, C.limestone)
-  box(-10.87, -10.494, -7.556, -4.819, 205.38, 207.446, block, masonry)
+  box(-10.87, highScreenEnd, -7.54, -7.193, 206.9, 207.479, block, masonry)
+  box(highScreenEnd - 0.004, 4.165, -7.606, -7.172, 206.912, 207.01, C.limestone)
+  box(-10.91, highScreenEnd + 0.039, -7.603, -7.142, 207.475, 207.58, C.limestone)
+  box(-10.87, -10.494, -7.556, -4.819, 205.38, 207.477, block, masonry)
+  box(-10.91, -10.445, -7.144, -4.84, 207.475, 207.58, C.limestone)
+  const [a, b, c, d, f, top] = screenCap
+  box(a + 0.051, b - 0.046, c + 0.049, d, f, top - 0.076, block, masonry)
+  box(a, b, c, d, top - 0.076, top, '#dacfb9')
+  box(a + 0.024, b - 0.028, c + 0.038, d, top - 0.114, top - 0.076, '#9d876f')
   box(3.777, 4.119, -7.517, -5.713, 205.38, 206.919, block, masonry)
   box(3.709, 4.162, -7.53, -5.684, 206.918, 207.016, C.limestone)
   // The aerial photograph shows a row of fan tops just below the
@@ -246,16 +255,43 @@ export function administration(art) {
     F.part(u, -6.512, 206.933, 0.892, 0.892, 0.029, '#24292b', simple, 0, 'cyl')
     for (let j = -3; j <= 3; j++)
       box(u - 0.431, u + 0.431, -6.529 + j * 0.128, -6.492 + j * 0.128, 206.946, 206.966, '#777b7b')
-    court.panel(u, 0.254, 207.153, 207.656, 0.181, '#5c6061')
-    court.panel(u - 0.057, 0.033, 205.923, 207.182, 0.085, '#655f59')
-    court.panel(u + 0.057, 0.033, 205.923, 207.182, 0.085, '#655f59')
+  }
+  for (const [i, u] of wallFittings.entries()) {
+    const w = i === 7 ? 0.163 : 0.231
+    court.panel(u, w, 206.612, 207.141, 0.148, '#51565a')
+    court.panel(u, w + 0.012, 207.139, 207.168, 0.165, '#737777')
+    court.panel(u, w - 0.028, 206.64, 207.097, 0.018, '#5f6567', simple, 0.148)
+    court.panel(u - 0.056, 0.032, 206.948, 207.015, 0.023, '#b7b1a6', simple, 0.166)
+    for (const t of [-0.044, 0.044]) {
+      const x = u + t
+      bar([x, -5.001, 205.794], [x, -5.001, 206.631], 0.029, '#756f66', 'cyl')
+    }
   }
   const screen = wall('z-', -7.54)
-  range(-10.61, 3.92, 8, (t) => {
-    screen.panel(t, 0.729, 205.888, 206.59, 0.034, '#b1a28c')
-    for (let j = 0; j < 10; j++)
-      screen.panel(t, 0.659, 205.919 + j * 0.064, 205.951 + j * 0.064, 0.049, '#8d8474')
-  })
+  for (const { u, width, sill, head } of officeVents) {
+    screen.panel(u, width + 0.064, sill - 0.031, head + 0.031, 0.035, '#c4b89d')
+    screen.panel(u, width, sill, head, 0.012, '#655f50', simple, 0.031)
+    const spacing = (head - sill) / 11
+    for (let j = 0; j < 11; j++) {
+      const y = sill + spacing * j
+      screen.panel(u, width - 0.014, y + 0.003, y + 0.039, 0.026, '#9b9783', simple, 0.04)
+      screen.panel(u, width - 0.014, y + 0.036, y + 0.044, 0.013, '#bbb39a', simple, 0.061)
+    }
+  }
+  // Three lines of shallow relief are visible in B and C. Keep the
+  // marks abstract where the lettering cannot be resolved.
+  for (const [y, w] of [
+    [207.328, 0.407],
+    [207.196, 0.879],
+    [207.062, 0.528],
+  ]) {
+    const n = Math.round(w / 0.054)
+    for (let i = 0; i < n; i++) {
+      const t = -9.39 + ((i - (n - 1) * 0.5) * w) / n
+      screen.panel(t, 0.034, y - 0.028, y + 0.026, 0.028, '#685c49', simple, 0.024)
+    }
+  }
+  drawFlagWall(G)
   drawCourtStair(G)
   for (const [axis, side, plane, t, y] of officeFixtures) {
     const face = (axis === cabAxis ? F : G).wall(side, plane)

@@ -1,6 +1,7 @@
 import { cabAxis, world } from '../layout.js'
 import {
   courtInset,
+  lawnFront,
   officeCourtBays,
   officeCourtRows,
   officeGlazing,
@@ -38,11 +39,12 @@ export function windows(level, datum) {
       })
     }
     const street = near(p[1], 45.79) && near(q[1], 45.79)
-    const court = near(p[1], 29.67) && near(q[1], 29.67)
+    const court = near(p[1], lawnFront.z) && near(q[1], lawnFront.z)
     const joint = near(p[1], 39.281) && near(q[1], 39.281)
     if (court && level > 1) {
-      const low = level === 2 ? 205.7 : 209.98
-      add(2.986 - p[0], 5.059, low + 0.09, low + 2.895, 5, level === 2 ? [207.753] : [211.373, 212.246])
+      const { mid, width, sill, head, rail } = lawnFront
+      if (level === 2) add(mid - p[0], width, sill + 0.055, head, 5, [rail])
+      else add(mid - p[0], width, 210.07, 212.875, 5, [211.373, 212.246])
     } else if (joint) {
       const [lo, hi] = [null, [201.52, 205.297], [205.762, 209.64], [210.037, 213.19]][level]
       add(p[0] - 9.422, 2.249, lo, hi, 3, [lo + (level === 3 ? 1.46 : 2.112), hi - 0.79])

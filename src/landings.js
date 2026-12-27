@@ -1,5 +1,6 @@
 import { gardenLevel, gardenGrade } from './garden-stair.js'
 import { southGrade } from './residence-court.js'
+import { flagWalk } from './flag-walk.js'
 import { courtStair, stairBank, northBank, northSteps, landingRecess } from './path-stairs.js'
 import { walkGrade } from './path-grades.js'
 import { wingSteps } from './lancet.js'
@@ -193,6 +194,7 @@ function stair(x, z) {
 // The bare-earth DEM interpolates through stair risers. Blend the adjacent
 // pavement into the reconstructed flights over a narrow transition strip.
 function approach(x, z, base, deck = true) {
+  const raw = base
   base = walkGrade(x, z, base)
   if (x > -39 && x < -27 && z > -34 && z < -24) base = northApproach(x, z, base)
   if (x > -4 && x < 10 && z > 44.53 && z < 51.41) {
@@ -348,6 +350,7 @@ function approach(x, z, base, deck = true) {
     const m = Math.min(1, (x - 8.04) / 0.38, (10.73 - x) / 1.57, (z - 43.73) / 1.51, (49.6 - z) / 0.57)
     base += (-4.838 - 0.023 * Math.max(0, z - 46.7) - base) * m
   }
+  if (x > -5.56 && x < 0.695 && z > 18.56 && z < 35.11) base = flagWalk(x, z, base, raw)
   if (x > -4.2 && x < 0.5 && z > 33 && z < 46.96) base = stairBank(x, z, base, deck)
   // The glazed façade is set back from the first return of the
   // sunshade. Carry the outside apron up to both doors in one plane.

@@ -64,9 +64,22 @@ export function garden(art, low) {
       if (i % 3 === 1) flowers(-3.34, z, 0.37, 5)
     }
   }
-  for (let j = 0; j < 12; j++) {
-    const [x, z] = world(cabAxis, -10.453 + j * 1.271, -7.84)
-    bush(x, z, 0.199 + rnd() * 0.224)
+  // Four irregular clusters in the photographs, separated by the
+  // screen grilles and stones. The raised end opens onto a paved apron.
+  for (const [u, v, height] of [
+    [2.13, -7.96, 0.628],
+    [-0.425, -8.02, 0.674],
+    [-3.845, -7.944, 0.549],
+    [-6.27, -8.01, 0.502],
+  ]) {
+    for (const [du, dv, h] of [
+      [0.264, 0.155, 0.69],
+      [-0.237, -0.116, 0.81],
+      [0, 0, 1],
+    ]) {
+      const [x, z] = world(cabAxis, u + du, v + dv)
+      bush(x, z, height * h, 0.35 + 0.188 * rnd())
+    }
   }
   // The boulder next to the stair has broad, irregular planes. Sink
   // the base of each stone below the mulch, with a worn, flatter top.
@@ -136,6 +149,60 @@ export function garden(art, low) {
       z = 22.12 + rnd() * 6.69
     bush(x, z, 0.53 + rnd() * 1.04)
     if (i % 3 === 1) flowers(x + 0.42, z, 0.41)
+  }
+  // Mixed planting on the exposed bank behind the flag wall.
+  // Keep the bases and the full width of the concrete walk clear.
+  const bed = random(6308)
+  for (const [x, z, w] of [
+    [-3.36, 21.691, 0.549],
+    [-3.247, 22.37, 0.807],
+    [-3.396, 23.51, 0.616],
+    [-2.948, 25.926, 0.582],
+    [-3.38, 26.238, 0.871],
+    [-3.385, 28.896, 0.923],
+    [-3.05, 29.041, 0.479],
+    [-3.467, 32.375, 0.532],
+  ]) {
+    plants.stone(
+      x,
+      z,
+      w,
+      w * 0.738,
+      w * 0.82,
+      stone[Math.floor(bed() * stone.length)],
+      bed() * PI,
+      ground(x, z) - w * 0.113,
+    )
+  }
+  for (const [x, z, h] of [
+    [-2.808, 21.81, 0.52],
+    [-3.085, 24.879, 0.576],
+    [-2.864, 27.37, 0.447],
+    [-3.274, 30.126, 0.646],
+    [-3.665, 31.911, 0.504],
+    [-3.691, 33.186, 0.47],
+  ]) {
+    bush(x, z, h, 1.26 * h)
+    for (let j = 0; j < 3; j++) {
+      const u = x + 0.154 + bed() * 0.076,
+        v = z + 0.458 * (bed() - 0.5)
+      plants.wild(
+        u,
+        v,
+        h * 0.912,
+        h * 0.75,
+        j === 1 ? '#efbabb' : '#dc7892',
+        low ? 3 : 8,
+        false,
+        ground(u, v),
+        0.084,
+      )
+    }
+  }
+  for (let j = 0; j < (low ? 21 : 47); j++) {
+    const z = 21.31 + 12.046 * bed(),
+      x = -2.51 - (z > 30 ? 0.493 : 0) - 0.654 * bed()
+    plants.blades(x, z, 0.116 + bed() * 0.171, 0.143 + bed() * 0.261)
   }
   art.flush()
 

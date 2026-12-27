@@ -1,4 +1,5 @@
 import { frame, span } from './construction.js'
+import { streetPorch, lawnPorch } from './layout.js'
 
 // Coordinates in local campus metres. The return across Pine is parallel
 // to the street here. Two photographs from opposite sides resolve the
@@ -12,6 +13,37 @@ export const officeGlazing = [
 // on the sloped tops of the shelves, so draw their outer lips below this.
 export const officeShelves = [207.671, 208.859, 211.321, 212.901]
 
+// Estimated centres in the clock-tower wing's own frame. The upper
+// end pair is narrower and clears a raised ledge. See the two
+// independent readings in test/office-screen.test.js.
+export const officeVents = [
+  ...Array.from({ length: 8 }, (_, j) => ({
+    u: 3.334 - 1.45 * j,
+    width: 0.687,
+    sill: 205.943,
+    head: 206.575,
+  })),
+  ...[-8.887, -9.848].map((u) => ({ u, width: 0.553, sill: 206.162, head: 206.764 })),
+]
+export const highScreenEnd = -8.003
+
+// Five equal bays. Two door leaves occupy the west pair, below a
+// single transom. Use the same layout indoors and outside.
+const mid = 2.986,
+  pitch = 5.059 / 5
+export const lawnFront = {
+  z: 29.67,
+  mid,
+  width: pitch * 5,
+  door: mid - pitch * 1.5,
+  opening: pitch * 2,
+  sill: 205.72,
+  rail: 207.883,
+  head: 208.559,
+}
+// The fan centres are offset from their wall fittings. Only the
+// fittings sit in the narrow masonry gaps, visible especially in D.
+export const wallFittings = [2.431, 0.941, -0.737, -1.936, -3.889, -5.162, -6.55, -7.902]
 const bronze = '#908773',
   silver = '#b6c0bf',
   reveal = '#514c42',
@@ -140,28 +172,74 @@ export function officeEntry(art) {
   street.panel(0.863, 1.17, 209.052, 210.222, 0.032, '#4e5351', simple, 0.15, 'disk')
   street.door(4.556, 2.059, 201.529, 2.745, 0.146, silver)
   // Courtyard lobby, one level higher and partly in the shade of the wing.
-  const lobby = G.wall('z-', 29.67)
-  for (const y of [205.7, 209.98]) {
-    const high = y > 209
-    lobby.pane(2.986, 5.059, y + 0.09, y + 2.895, {
-      columns: 5,
-      rails: high ? [211.373, 212.246] : [y + 2.053],
-      trim: silver,
-      tint: '#657983',
-      frame: 0.059,
-      sill: false,
-    })
-    lobby.panel(2.986, 5.141, y + 2.92, y + 4.064, 0.109, '#b5aea2')
-    if (high) for (const h of [211.384, 212.934]) shelf(lobby, 2.986, 5.09, 5, h, 0.682)
+  const { z, mid, width, door, opening, sill, rail, head } = lawnFront
+  const lobby = G.wall('z-', z)
+  const glazing = { trim: silver, tint: '#657983', frame: 0.059, sill: false }
+  lobby.pane(mid, width, 210.07, 212.875, { ...glazing, columns: 5, rails: [211.373, 212.246] })
+  lobby.pane(mid + pitch, 3 * pitch, sill + 0.055, head, { ...glazing, columns: 3, rails: [rail] })
+  lobby.pane(door, opening, rail, head, { ...glazing, offset: 0.021 })
+  lobby.pane(door, opening, sill, rail, {
+    ...glazing,
+    columns: 2,
+    frame: 0.087,
+    tint: '#223e45',
+    offset: 0.031,
+  })
+  lobby.panel(door, opening + 0.087, sill, sill + 0.166, 0.143, silver, simple, 0.03)
+  for (const side of [-1, 1]) {
+    const u = door + side * 0.124
+    lobby.panel(u, 0.033, sill + 0.792, sill + 1.284, 0.049, '#d6d3c2', simple, 0.19)
+    for (const y of [sill + 0.829, sill + 1.251])
+      lobby.panel(u, 0.033, y - 0.016, y + 0.016, 0.093, silver, simple, 0.103)
   }
-  lobby.door(1.915, 2.042, 205.72, 2.839, 0.13)
+  for (const t of [-0.5, 0.5]) {
+    const x = door + t * pitch
+    lobby.panel(x, 0.923, 206.565, 206.646, 0.042, '#b9b7ae', simple, 0.141)
+    lobby.panel(x, 0.913, rail - 0.097, rail - 0.041, 0.043, '#6b726c', simple, 0.129)
+  }
+  lobby.panel(door, opening + 0.083, rail - 0.041, rail + 0.042, 0.145, silver, simple, 0.045)
+  for (const y of [205.7, 209.98]) lobby.panel(mid, width + 0.082, y + 2.92, y + 4.064, 0.109, '#b5aea2')
+  for (const h of [211.384, 212.934]) shelf(lobby, mid, width + 0.031, 5, h, 0.682)
+  // The upper lobby band is a series of separate facing panels.
+  // The lower door pair is recessed under a dark ribbed canopy.
+  const panelMid = 2.986
+  span(0.431, 5.54, 5, (t) => lobby.panel(t, 0.018, 208.638, 209.744, 0.029, '#787b79', simple, 0.105))
+  lobby.panel(panelMid, 5.147, 209.729, 209.771, 0.088, '#706d66', simple, 0.071)
+  lobby.panel(panelMid, 5.153, 209.771, 210.008, 0.059, '#a5a29c', simple, 0.086)
+  lobby.panel(panelMid, 5.142, 210.006, 210.073, 0.097, '#8b8b89', simple, 0.063)
+  for (const [x, z] of [
+    [0.144, 29.622],
+    [5.845, 29.56],
+  ]) {
+    G.box(x - 0.089, x + 0.082, z - 0.176, z, 205.41, 213.789, '#625d55')
+    G.bar([x, z - 0.056, 213.738], [x, z - 0.838, 214.317], 0.165, '#8f8980')
+  }
+  span(0.42, 5.48, 10, (x) =>
+    G.bar(
+      [x, 29.622, lawnPorch(x, 29.622) - 0.196],
+      [x, 27.572, lawnPorch(x, 27.572) - 0.196],
+      0.042,
+      '#79736c',
+    ),
+  )
   for (const wall of [street, lobby]) {
     const view = wall === street
     const mid = view ? 4.442 : 2.986
     const width = view ? 7.157 : 5.059
     for (let j = 0; j < 5; j++) {
       const [x, z] = wall.uv(mid + ((j - 2) * width) / 5.188, view ? 1.568 : 1.745)
-      G.part(x, z, view ? 204.328 : 208.473, 0.209, 0.209, 0.045, '#fffdf4', art.light, 0, 'cyl')
+      G.part(
+        x,
+        z,
+        view ? streetPorch(x, z) - 0.211 : lawnPorch(x, z) - 0.205,
+        0.209,
+        0.209,
+        0.045,
+        '#fffdf4',
+        art.light,
+        0,
+        'cyl',
+      )
     }
   }
 }
@@ -261,6 +339,4 @@ export function officeWing(art, F) {
     left.panel(6.17, 0.297, t + 0.062, t + 0.092, 0.139, '#afa27d')
   }
   left.panel(7.368, 0.34, 202.912, 203.273, 0.053, '#6e665c', art.wave)
-  left.panel(7.711, 0.321, 203.46, 203.697, 0.17, '#655b4e')
-  left.panel(7.711, 0.278, 203.399, 203.467, 0.173, '#ffffff', art.light)
 }

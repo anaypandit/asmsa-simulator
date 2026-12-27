@@ -273,7 +273,9 @@ test('The Pine crossing connects the CIC sidewalk to the former hospital steps w
     [5, 10, 101],
     [4, 10, 180],
     [6, 7, 205],
-    [0, 9, 173],
+    // The previous path cut straight through the flag wall and planting
+    // bed. The exterior route now follows the stair and Pine sidewalk.
+    [0, 9, 189],
     [5, 9, 327],
   ]) {
     for (const [a, b] of [
@@ -286,6 +288,19 @@ test('The Pine crossing connects the CIC sidewalk to the former hospital steps w
         line.length > 1 && length >= dist(sites[a], sites[b]) - 0.001 && length < maxLength,
         [sites[a].name, sites[b].name, length].join(' '),
       )
+      if (start === 0 && end === 9) {
+        assert.ok(line.some(({ x, z }) => Math.abs(x + 1.845) < 0.51 && z > 36 && z < 44))
+        assert.ok(line.some(({ x, z }) => x < -24 && x > -63 && z > 46 && z < 51))
+        for (let i = 1; i < line.length; i++) {
+          const p = line[i - 1],
+            q = line[i]
+          assert.ok(clear(p, q))
+          for (let j = 0; j <= 40; j++) {
+            const t = j / 40
+            assert.ok(roadEdge(p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t) > 0.2)
+          }
+        }
+      }
       if (start === 5 && end === 10) {
         let crossed = false
         for (let i = 1; i < line.length; i++) {

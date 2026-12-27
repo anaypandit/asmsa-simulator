@@ -44,6 +44,7 @@ import {
   world,
   seligAxis,
   cabAxis,
+  screenCap,
   academicAxis,
   legacyAxis,
   pineAxis,
@@ -56,6 +57,7 @@ import {
   segmentBox,
   volume,
 } from './layout.js'
+import { flagWall } from './flag-walk.js'
 import { courtHandrails, northHandrails } from './path-stairs.js'
 import { officeRails, nextToStair } from './office-stair.js'
 import { pineStops } from './pine-stone.js'
@@ -233,6 +235,8 @@ export const trees = [
   [-3.72, -30.58, 5.58, 1.83],
   individualTree('island'),
   ...Array.from({ length: 4 }, (_, i) => individualTree('stand' + i)),
+  // Lower echo band seen between the flags and the long pine trunks.
+  individualTree('flagBank'),
   individualTree('overlook'),
   individualTree('overlookSide'),
   [154.316, -45.835, 4.962, 2.28],
@@ -357,6 +361,7 @@ export const lamps = [
 ]
 export const bins = [
   [0.36, 4.619, 'square'],
+  [3.719, 28.021, 'square'],
   [27.87, -15.95],
   [106.42, 66.76],
 ]
@@ -437,8 +442,8 @@ export const props = [
     w: 0.16,
     d: 0.16,
     a: 0,
-    y: ground(x, z),
-    h: top - 206 - ground(x, z),
+    y: surface(x, z),
+    h: top - 206 - surface(x, z),
   })),
   ...bins.map(([x, z, type]) => ({
     x,
@@ -482,9 +487,11 @@ export const props = [
   ...rampBarriers,
   ...officeRails,
   ...officeStones.filter((s) => s.h > 0.3).map((s) => ({ ...s, kind: 'stones', y: ground(s.x, s.z) })),
+  ...flagWall,
   ...courtHandrails,
   ...northHandrails,
-  volume(cabAxis, 'screen', -10.866, 4.164, -7.606, -4.9, 205.402, 207.52),
+  volume(cabAxis, 'screen', -10.866, 4.164, -7.606, -4.9, 205.402, 207.58),
+  volume(cabAxis, 'screen', ...screenCap),
   cicSign,
   cicReturn,
   volume(cicAxis, 'return', 17.12, 19.59, -10.63, -9.76, 192.15, 195.04),
@@ -715,6 +722,9 @@ function access() {
     // The 1.38 m returns and the passage beneath Selig’s canopy are
     // rotated off the .5 m grid. A .66 m buffer would close both routes.
     // Allow the avatar radius plus a smaller margin at these passages.
+    // The last flagpole and the handrail force a slight dogleg after
+    // the planter. Keep 43.5 cm clear as we cross the upper landing.
+    const atFlagTurn = x >= -2 && x <= -1.5 && z >= 34.5 && z <= 35.5
     const atNorthSteps = x > -86 && x < -81 && z > -28 && z < -22
     const atChapel = x > 37.5 && x < 41.5 && z > -7.5 && z < -3.4
     // On the narrow shoulder of Alumni Lane, z = -54.5 brushes the
@@ -731,7 +741,7 @@ function access() {
           byGarden(x, z) ||
           besideCicStair(x, z)
           ? 0.397
-          : atChapel || atNorthSteps
+          : atChapel || atNorthSteps || atFlagTurn
             ? 0.435
             : 0.66,
       )

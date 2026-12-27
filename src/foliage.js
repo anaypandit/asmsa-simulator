@@ -125,11 +125,12 @@ export function foliage(art, low) {
     const base = ground(x, z)
     rng = random((Math.round(x * 100) * 16807) ^ (Math.round(z * 100) * 48271))
     const lawn = crown?.name.startsWith('court')
-    leaves = lawn ? fineLeaves : fullLeaves
+    leaves = lawn || crown?.name === 'flagBank' ? fineLeaves : fullLeaves
     let c = pick(oak)
     if (index === 1) c = ['#654334', '#8c4335', '#ad5946', '#cb855d']
     if (index === 2) c = ['#583d22', '#725630', '#998233', '#c39b3a']
     if (index === 4) c = ['#4d5522', '#59672f', '#78833c', '#adad50']
+    if (crown?.name === 'flagBank') c = ['#41502c', '#526734', '#7a893c', '#a6b356']
     if (crown?.name === 'planter') c = ['#29401f', '#445d28', '#618438', '#88a745']
     if (crown?.name === 'island') c = ['#1c311b', '#284121', '#41592f', '#607d3e']
     if (crown?.name.startsWith('stand') || crown?.name.startsWith('overlook')) {

@@ -5,6 +5,8 @@ import {
   academicAxis,
   cicAxis,
   cabAxis,
+  streetPorch,
+  lawnPorch,
   seligAxis,
   chapelAxis,
   chapelCanopy,
@@ -130,22 +132,8 @@ roof(
 )
 
 // Lower and lawn-side lobby canopies slope gently away from the doors.
-roof(
-  office,
-  origin,
-  rect(0.764, 8.159, 45.783, 47.761),
-  (x, z) => 207.27747 + 0.006892 * x - 0.05815 * z,
-  'metal',
-  0.198,
-)
-roof(
-  office,
-  origin,
-  rect(0.263, 5.689, 27.517, 29.672),
-  (x, z) => 206.428 + 0.001424 * x + 0.082716 * z,
-  'metal',
-  0.189,
-)
+roof(office, origin, rect(0.764, 8.159, 45.783, 47.761), streetPorch, 'metal', 0.198)
+roof(office, origin, rect(0.263, 5.689, 27.517, 29.672), lawnPorch, 'metal', 0.189)
 
 // The stepped hip on Selig Hall is separate from the two steep gables
 // of the chapel. Exposed edges on these roofs have a pale stone trim.

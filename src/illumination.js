@@ -58,7 +58,16 @@ function nightMap() {
     for (const z of [-11, 11]) fixture(x, z, 9, 9.6, 0.77)
   }
   for (const z of [-4, 4]) fixture(-42.54, z, 9.5, 8, 0.77)
-  fixture(-2.62, 33.2, 5.42, 5.61, 0.79)
+  // The school's winter view shows the flagpoles and the planting
+  // bank illuminated from below. Approximate the spill at the grade,
+  // shrub and crown samples without introducing extra scene lights.
+  fixture(-2.62, 33.2, 5.42, 6.412, 1.488)
+  fixture(-4.221, 26.565, 3.251, 8.337, 2.472)
+  fixture(-4.778, 33.693, 1.301, 8.219, 2.19)
+  fixture(-6.766, 36.901, 7.251, 9.816, 2.763)
+  fixture(-8.432, 37.995, 10.284, 6.516, 1.897)
+  fixture(-7.723, 28.219, 5.376, 7.39, 2.061)
+  fixture(1.478, 24.668, 1.23, 7.322, 1.537)
   fixture(39.4, -6.8, 2.23, 5.14, 0.68)
   for (const u of [-12.6, -7.1, -2.6, 2.5, 7.8, 12.4]) {
     for (const side of [-1, 1]) {
@@ -68,8 +77,9 @@ function nightMap() {
     }
   }
   for (const [x, z, y] of officeLights) {
-    fixture(x, z, y, 3.376, 1.947)
-    fixture(x, z, y - 2.95, 8.06, 0.93)
+    const low = y < 4
+    fixture(x, z, y, low ? 2.72 : 3.61, low ? 1.67 : 1.964)
+    fixture(x, z, y - (low ? 1.42 : 2.95), low ? 5.172 : 8.06, low ? 0.67 : 0.93)
   }
   // Broad light pools on the lawn and walks in the school's evening views.
   for (const [x, z] of [
@@ -270,7 +280,9 @@ export function evening(scene, compact, actor) {
   for (const [x, z, y] of officeLights) {
     const flare = new T.Sprite(white)
     flare.position.set(x, y - 0.118, z)
-    flare.scale.setScalar(y > 3 ? 5.094 : 1.855)
+    // The front and lower wall lamps have smaller coronas than the
+    // lights seen against the dark sky across Pine Street.
+    flare.scale.setScalar(y < 4 ? 1.834 : y < 7.1 ? 2.483 : 4.492)
     lights.add(flare)
   }
   // The three lamps point up the sign. Restrict their strongest

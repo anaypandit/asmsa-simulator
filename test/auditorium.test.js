@@ -160,7 +160,7 @@ test('The Cedar Wing and the Student Center connect via the short flight in both
 
 test('The individually fitted crowns stay above their trunks, including on the slope', () => {
   const fitted = trees.filter((t) => t[4]?.clumps)
-  assert.equal(fitted.length, 18)
+  assert.equal(fitted.length, 19)
   let n = 0
   for (const [x, z, h, r, crown] of fitted) {
     assert.ok(crown.low > ground(x, z) + 1.5)
@@ -172,5 +172,5 @@ test('The individually fitted crowns stay above their trunks, including on the s
       n++
     }
   }
-  assert.equal(n, 1349)
+  assert.equal(n, 1381)
 })

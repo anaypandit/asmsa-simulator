@@ -150,10 +150,5 @@ export function walkGrade(x, z, base) {
   if (!total) return base
   let influence = ease((1.57 - nearest) / 1.16)
   if (Math.abs(z) < 10 && x > -5 && x < 10) influence *= ease((Math.hypot(x, z) - 8.98) / 0.86)
-  // The narrow lawn between the end wall and the flagpoles carries
-  // the east-west route around the residence wing. Feather its bank
-  // over the full available width so this crossing stays passable.
-  if (x < -1.35 && x > -5 && z > 21 && z < 31)
-    influence *= 1 - ease((-x - 1.35) / 0.81) * ease((z - 21) / 3) * ease((31 - z) / 3)
   return base + (sum / total - base) * influence
 }

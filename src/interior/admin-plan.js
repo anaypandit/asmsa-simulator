@@ -1,4 +1,5 @@
 import { cabAxis, local, world } from '../layout.js'
+import { lawnFront } from '../office-entry.js'
 import { half } from './model.js'
 import { exit, finish, level, link, room } from './plan.js'
 import { windows } from './admin-windows.js'
@@ -17,7 +18,7 @@ const left = -11.406,
 const cut = -0.16,
   stair = 3.742,
   wing = 8.213
-const lawn = 29.67,
+const lawn = lawnFront.z,
   porch = 45.79,
   turn = 35.35,
   windowBay = 43.679
@@ -133,7 +134,12 @@ function administrationLevel(L) {
     open(welcome, hub)
     open(welcome, steps, plan(1.511, turn))
     join(hub, street, 1.533, plan(4.984, liftEdge), 'glass')
-    if (court) exit(f, welcome, ...plan(1.915, lawn), 2.042, { id: 'court', clear: 2.839 })
+    if (court)
+      exit(f, welcome, ...plan(lawnFront.door, lawn), lawnFront.opening, {
+        id: 'court',
+        clear: lawnFront.head - lawnFront.sill,
+        transom: { style: 'regular', columns: 1, rails: [] },
+      })
   }
   join(hub, car, 1.618, [-12.773, liftV], 'arch')
 

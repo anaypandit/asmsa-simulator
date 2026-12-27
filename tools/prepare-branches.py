@@ -142,6 +142,13 @@ def groups(p):
         k = (nearest == i) & (distance < 5.89)
         yield 'stand'+str(i), a, b, stand[k], n
 
+    # Lower foliage behind the courtyard flags. The higher stand above
+    # stops at 214.87 m. The December view has a second layer on the
+    # bank. Fit this separately so the upper envelope does not move.
+    below = (x > -12.65) & (x < -5.1) & (z > 35.28) & (z < 42.85)
+    below &= (y > 209.85) & (y <= 214.87)
+    yield 'flagBank', -10.13, 38.641, p[below], 32
+
     # Two overlapping crowns on the opposite hillside. The western
     # peak overhangs a clearing in the lower returns. The trunk is
     # uncertain. Keep the sightline from the October 2024 photo open.
