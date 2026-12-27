@@ -190,11 +190,13 @@ export function createView(canvas, opts, prepare = null) {
     clockMinute = -1
   let fogDensity = 0.00104,
     profile,
-    afternoonLight = false
-  function lighting(now = new Date(), setting = opts.light, afternoon = false) {
+    afternoonLight = false,
+    overcastLight = false
+  function lighting(now = new Date(), setting = opts.light, afternoon = false, overcast = false) {
     profile = setting
     afternoonLight = afternoon
-    const env = daylight(setting, now, afternoon)
+    overcastLight = overcast
+    const env = daylight(setting, now, afternoon, overcast)
     environment = env
     tickClock(now, env.glow)
     currentLight = env.name
@@ -204,7 +206,7 @@ export function createView(canvas, opts, prepare = null) {
     sky.lower.value.copy(down)
     sky.dir.value.copy(env.direction)
     sky.cloudTint.value.copy(cloud)
-    sky.deck.value = setting === 'Cloudy' ? 1 : 0
+    sky.deck.value = setting === 'Cloudy' || overcast ? 1 : 0
     sky.moon.value = env.stars
     sky.solar.value = env.sun
     fogDensity = env.fog
@@ -259,10 +261,11 @@ export function createView(canvas, opts, prepare = null) {
     const instant = photoTime ? Date.parse(shot.captured) : Date.now()
     const minute = Math.floor(instant / 60000)
     const afternoon = light === 'Day' && !!shot?.afternoon
-    const changed = light !== profile || afternoon !== afternoonLight
+    const overcast = light === 'Dusk' && !!shot?.overcast
+    const changed = light !== profile || afternoon !== afternoonLight || overcast !== overcastLight
     if (clockMinute !== minute || changed) {
       const now = new Date(instant)
-      if (changed || light === 'Local' || photoTime) lighting(now, light, afternoon)
+      if (changed || light === 'Local' || photoTime) lighting(now, light, afternoon, overcast)
       else tickClock(now)
       clockMinute = minute
     }

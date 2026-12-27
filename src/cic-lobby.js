@@ -4,6 +4,12 @@
 // This is also the height of the gallery on the Whittington side.
 // Use the same fitted dimensions for the two overlapping approaches.
 export const cicDoorLine = -8.775
+// On the exposed uphill return, 41 March points give a median u
+// of -4.619 m. Follow the wall, eave and brick support independently.
+export const hallEdge = -4.62
+export const hallEave = -4.956
+export const hallPier = { left: hallEdge - 0.088, right: hallEdge + 0.262, front: -11.873 }
+export const lobbyGlassEnd = hallEdge - 0.282
 export const lowWalk = 195.276
 export const highWalk = 199.56
 export const turnHeight = 198.042
@@ -15,24 +21,24 @@ export const lobbyWidth = 3.294
 // Narrow panes alternate with these lights, including a pair at the
 // foot of the projecting room. These are exterior windows, not doors.
 export const officeLights = [
-  [-3.811, -2.024],
-  [-1.441, 0.423],
-  [1.979, 3.869],
-  [5.491, 7.341],
-  [10.024, 11.862],
+  [-3.032, -1.273],
+  [-0.725, 1.061],
+  [2.63, 4.433],
+  [6.029, 7.776],
+  [10.367, 12.154],
 ]
 export const officeSlots = [
-  [-5.012, -4.584],
-  [1.026, 1.367],
-  [4.503, 4.901],
-  [7.996, 8.368],
-  [9.009, 9.404],
+  [-3.949, -3.533],
+  [1.679, 2.101],
+  [5.087, 5.427],
+  [8.442, 8.77],
+  [9.38, 9.808],
 ]
 export const officeSill = 196.714
 export const officeHead = 197.428
 // The low planting bed is visible below these narrow lights. Its back
 // edge is hidden by the projecting roof in the vertical photograph.
-export const officeBed = { left: -5.113, right: 12.847, front: -10.172, top: 195.107 }
+export const officeBed = { left: hallPier.right - 0.018, right: 12.847, front: -10.172, top: 195.107 }
 // At the rear the lower room opens onto the covered flight. The
 // opaque green screen beyond the walk continues all the way to grade.
 export const rearDoor = 11.94
@@ -70,11 +76,12 @@ export function crossHeight(u) {
 export function highApproach({ slab, rail }) {
   slab(turnEntry, crossStart, turnEdge, cicDoorLine, turnHeight)
   for (const { a, b, y } of crossFlight) slab(a, b, turnEdge, cicDoorLine, y)
-  slab(crossEnd, -5.35, deckFront, cicDoorLine, highWalk)
+  slab(crossEnd, hallEdge, deckFront, cicDoorLine, highWalk)
   const v = turnEdge + 0.061
-  const guard = (a, b, h, k, n) => {
+  // Each turning post belongs to the run that ends at it.
+  const guard = (a, b, h, k, n, firstPost = 1) => {
     const at = (t, off) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), h + t * (k - h) + off]
-    for (let i = 0; i <= n; i++) rail(at(i / n, -0.102), at(i / n, 1.053), 0.049)
+    for (let i = firstPost; i <= n; i++) rail(at(i / n, -0.102), at(i / n, 1.053), 0.049)
     for (const off of [0.123, 0.949, 1.058]) rail(at(0, off), at(1, off), off > 1 ? 0.052 : 0.031)
     const bars = Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.128)
     for (let i = 1; i < bars; i++)
@@ -85,10 +92,10 @@ export function highApproach({ slab, rail }) {
   const a = [crossStart - 0.079, v],
     b = [x, v],
     c = [x, z]
-  guard(a, b, turnHeight + 0.094, highWalk, 3)
+  guard(a, b, turnHeight + 0.094, highWalk, 3, 0)
   for (const h of [0.541, 0.916]) rail([turnEntry, turnEdge, turnHeight + h], [...a, turnHeight + h], 0.04)
   guard(b, c, highWalk, highWalk, 1)
-  guard(c, [-5.367, z], highWalk, highWalk, 5)
+  guard(c, [hallEdge - 0.017, z], highWalk, highWalk, 5)
   const glass = cicDoorLine - 0.184
   const left = [crossStart - 0.079, glass, turnHeight + 0.986]
   const right = [x, glass, highWalk + 0.899]

@@ -298,7 +298,9 @@ export function irradiance(model, compact) {
     windowTint: { value: new T.Color('#fff6df') },
   }
   if (!compact) {
-    const emitters = model.lights.filter((l) => l.specular).slice(0, 24)
+    const panels = model.lights.filter((l) => l.specular === 'panel').slice(0, 16)
+    if (panels.length) uniforms.panels = { value: panels.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
+    const emitters = model.lights.filter((l) => l.specular === true).slice(0, 24)
     if (emitters.length)
       uniforms.spots = { value: emitters.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   }
@@ -311,6 +313,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   // 17/255 identifies stainless panels, which reflect in any orientation.
   const polish = { sealed: 1, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
   const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
+  const panels = type === 'sealed' ? uniforms.panels?.value.length : 0
   const vary = 'varying vec3 hallPosition;\n'
   const uv = repeat
     ? `
@@ -356,6 +359,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     vary +
     `
     ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
+    ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
     uniform vec4 interiorFrame;
     uniform sampler2D interiorField;
     uniform float interiorDay;
@@ -370,8 +374,8 @@ function shade(shader, uniforms, repeat, normal, type) {
     vec3 n=inverseTransformDirection(normal,viewMatrix);
     vec3 grid=(hallPosition-volumeOrigin)*volumeScale;
     vec3 stepN=n*volumeScale;
-    vec3 close=texture(lightVolume,(grid+.115*stepN).xzy).rgb;
-    vec3 along=texture(lightVolume,(grid+.524*stepN).xzy).rgb;
+    vec4 close=texture(lightVolume,(grid+.115*stepN).xzy);
+    vec4 along=texture(lightVolume,(grid+.524*stepN).xzy);
     vec3 behind=texture(lightVolume,(grid-.294*stepN).xzy).rgb;
     vec2 direction=clamp((along.rg-behind.rg)*1.34,vec2(-.39),vec2(.45));
     vec2 incoming=max(vec2(0.),mix(close.rg,along.rg,.53)+direction*.723);
@@ -382,11 +386,35 @@ function shade(shader, uniforms, repeat, normal, type) {
     float front=.977+.066*n.x-.047*n.z;
     float daylight=interiorDay;
     float sky=daylight*(incoming.g*1.201+.238*data.b);
-    vec3 warm=vec3(1.,.919,.797)*(.652*incoming.r+.159*data.g+.095*up);
+    float temperature=(mix(close.a,along.a,.53)*255.-128.)/127.;
+    vec3 lamplight=vec3(1.,.919,.797)+temperature*vec3(-.041,.062,.238);
+    vec3 warm=lamplight*(.652*incoming.r+.159*data.g+.095*up);
     vec3 bounce=vec3(.653,.785,.933)*sky+windowTint*sky*.155;
     vec3 fill=vec3(.304,.321,.338)*(.859+.141*daylight);
     vec3 roomLight=(fill + warm + bounce)*contact*occlusion*front;
     outgoingLight*=roomLight;
+    ${
+      panels
+        ? `
+    // A ceiling panel can be outside the view yet visible in the sealed
+    // terrazzo. Project its virtual image across the plane of the floor.
+    if(n.y > .94 && abs(hallPosition.y)<.036 && cameraPosition.y>.13){
+      vec3 ray=reflect(normalize(hallPosition-cameraPosition),normalize(mix(vec3(0.,1.,0.),n,.24)));
+      float sheen=0.;
+      for(int i=0;i<${panels};i++){
+        vec3 offset=panels[i].xyz-hallPosition;
+        if(abs(offset.z)>1.02)continue;
+        float dist=offset.y/max(.054,ray.y);
+        vec2 delta=abs(offset.xz-dist*ray.xz);
+        float blur=.105+.048*dist;
+        vec2 glow=1.-smoothstep(vec2(.30-blur),vec2(.30+blur),delta);
+        sheen+=glow.x*glow.y*panels[i].w/(1.+dist*dist*.019);
+      }
+      outgoingLight+=vec3(.325,.338,.349)*sheen*contact;
+    }
+    `
+        : ''
+    }
     ${
       spots
         ? `
@@ -512,7 +540,11 @@ export function finishes(model, compact, environment, outdoor) {
           '-' +
           normal +
           '-' +
-          (type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length || 0 : 0)
+          (type === 'brushed' || type === 'glaze'
+            ? uniforms.spots?.value.length || 0
+            : type === 'sealed'
+              ? uniforms.panels?.value.length || 0
+              : 0)
       }
       table.set(type, mat)
     }

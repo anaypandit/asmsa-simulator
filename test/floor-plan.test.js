@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { changeScale } from '../src/interior/plan-control.js'
-import { projection, pickRoom } from '../src/interior/map.js'
+import { projection, pickRoom, planAnchor } from '../src/interior/map.js'
 import { directory } from '../src/interior/catalog.js'
 import { contains } from '../src/interior/model.js'
 
@@ -42,8 +42,9 @@ test('A room on the enlarged floor drawing can be selected at the same pixel at 
     for (const b of directory)
       for (const f of b.floors)
         for (const r of f.rooms) {
-          if (!contains(r.points, r.x, r.z)) continue
-          const focus = { zoom: 6.61, x: r.x, z: r.z }
+          const { x, z } = planAnchor(r)
+          assert.ok(contains(r.points, x, z), b.id + ' ' + r.id)
+          const focus = { zoom: 6.61, x, z }
           const hit = pickRoom(c, f, 28.6 + width / 2, 78.12 + height / 2, focus)
           assert.equal(hit?.id, r.id, b.id + ' ' + r.id)
           n++

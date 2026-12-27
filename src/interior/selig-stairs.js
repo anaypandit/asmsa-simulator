@@ -1,11 +1,22 @@
 import { frame, clamp, sequence, half } from './model.js'
 import { returnStair } from './stairs.js'
+import { landingGlass } from '../selig-glazing.js'
 
 const plaster = 'plaster #e9e5de',
   nosing = 'metal #797673',
   rail = 'metal #575757'
 const tread = 'stone #b9b4ab',
   riser = 'stone #a29e96'
+
+// The height sampler assigns the exact centreline to the right lane.
+// Exchange levels on reaching that line uphill and on leaving it
+// downhill. This also covers a manual step ending exactly on the turn.
+function turnCrossing(x, z0, z1, width, sign) {
+  return (p, previous) => {
+    if (p.z < z0 || p.z > z1 || Math.abs(p.x - x) > width / 2) return false
+    return sign > 0 ? previous.x < x && p.x >= x : previous.x >= x && p.x < x
+  }
+}
 
 // The porch opens half a storey under the first landing. Its lower
 // flight terminates at the garden door. The upper pair of flights use
@@ -14,7 +25,7 @@ const cedar = { w: 3.064, land: 0.951, travel: 2.16, steps: 9 }
 export function cedarStair(f, w, d, H) {
   const g = f.at(0, d / 2 - 0.939)
   if (!f.room.down) garden(g, H)
-  else
+  else {
     returnStair(g, {
       ...cedar,
       closed: true,
@@ -22,9 +33,23 @@ export function cedarStair(f, w, d, H) {
       metal: rail,
       tread,
     })
+    // The bay projects farther out than the stair landing above the
+    // garden door. Finish the recess as a sill behind the guard. Don't
+    // offer a route onto the isolated strip at the rear of the slab.
+    const reach = cedar.travel + cedar.land
+    const back = g.z - f.room.z0 - 0.105
+    const recess = g.at(0, -(back + reach) / 2)
+    recess.box(0, 0.389, 0, w - 0.166, 0.779, back - reach, plaster)
+    recess.box(0, 0.795, 0, w - 0.146, 0.036, back - reach + 0.036, tread)
+    recess.block(0, 0, w - 0.146, back - reach, 0.813, 0, 0, 'rail')
+  }
   fixture(g.at(0, 0.49), H, 1.092)
-  if (f.room.down) g.target(0.34, 0.39, Math.PI + 0.132, 0.055)
-  else g.target(0.799, 0.416, Math.PI + 0.243, 0.204)
+  plaque(g.at(-w / 2 + 0.093, 0.538, half))
+  // Aim down through the return on the top floor, where there is no
+  // ascending flight to show above the turn.
+  if (!f.room.up) g.target(1.018, 0.511, Math.PI + 0.286, 0.451)
+  else if (f.room.down) g.target(1.022, 0.516, Math.PI + 0.591, 0.318)
+  else g.target(-0.401, 0.63, Math.PI + 0.249, 0.201)
 }
 
 function garden(g, H) {
@@ -100,7 +125,7 @@ function garden(g, H) {
   g.box((wall - bay) / 2, base - 0.085, -travel + 0.038, bay + wall, rise + drop - 0.17, 0.087, plaster)
   g.box((wall - bay) / 2, 0.064 - drop, -travel - 0.01, bay + wall, 0.128, 0.025, nosing)
   sequence(-w / 2 + 0.109, w / 2 - 0.109, 20, (x, i) => {
-    g.cyl(x, rise + 0.479, -reach + 0.198, i % 4 === 0 ? 0.035 : 0.017, 0.965, rail)
+    g.cyl(x, rise + 0.479, -reach + 0.052, i % 4 === 0 ? 0.035 : 0.017, 0.965, rail)
   })
   g.box((wall - bay) / 2, 0.113 - drop, -reach + 0.038, bay + wall - 0.018, 0.042, 0.035, nosing)
   balusters(g.at(wall - 0.025, -reach + 0.038, -half), wall + w / 2 - 0.116, -drop, -drop, 19)
@@ -132,11 +157,13 @@ function garden(g, H) {
   // The newel is set back far enough to allow the change of level on
   // the upper platform even with the longest frame at sprint speed.
   const bar = (x, z, b, d, h = rise + 1.19) => g.block(x, z, b, d, h, 0, -drop, 'rail')
-  for (const s of [-1, 1]) bar(s * (w / 2 - 0.054), -depth * 0.5, 0.088, depth)
-  bar(0, -travel * 0.5, 0.129, travel + 0.035)
-  bar((wall - bay) / 2, -reach + 0.038, bay + wall, 0.048, 0.971 - drop)
+  for (const s of [-1, 1]) bar(s * (w / 2 - 0.055), -depth * 0.5, 0.087, depth)
+  // Match the reachable edge of the upper return exactly. A diagonal
+  // approach to the turn should stay clear when the level changes.
+  bar(0, -travel * 0.5, 0.135, travel + 0.044)
+  bar((wall - bay) / 2, -reach + 0.052, bay + wall, 0.101, 0.971 - drop)
   bar(wall - 0.025, -(reach + travel) * 0.5, 0.049, land, 0.971 - drop)
-  bar(wall * 0.5, -travel, wall, 0.074, 0.971 - drop)
+  bar(wall * 0.5, -travel, wall, 0.044, 0.971 - drop)
   model.rises.push({
     x: g.x,
     z: g.z - depth * 0.5,
@@ -173,9 +200,7 @@ function garden(g, H) {
     middle: p(0, at),
     far: p(lane, at),
     leave: p(lane, 0.748),
-    crossed(q, previous) {
-      return q.z < g.z - travel && q.z >= g.z - reach && previous.x <= g.x && q.x > g.x && q.x - g.x < w / 2
-    },
+    crossed: turnCrossing(g.x, g.z - reach, g.z - travel, w, 1),
   })
 }
 
@@ -282,21 +307,22 @@ function flights(g, up, { axis, span, foot, turn, travel, landing, dir } = east)
     }
   }
   const back = g.at(axis, turn + dir * landing * 0.5)
+  const inset = dir < 0 ? 0.052 : 0.198
   back.box(0, up.lower - 0.103, 0, span, 0.153, landing, plaster)
   back.box(0, up.lower - 0.02, 0, span, 0.04, landing, tread)
   for (const s of [-1, 1]) {
     const x = s * (span * 0.5 - 0.109)
     back.rod(
       [x, up.lower + 0.973, -dir * landing * 0.5],
-      [x, up.lower + 0.973, dir * (landing * 0.5 - 0.198)],
+      [x, up.lower + 0.973, dir * (landing * 0.5 - inset)],
       0.043,
       rail,
     )
   }
   if (g.model.floor.id !== 'common')
     back.rod(
-      [-span * 0.5 + 0.109, up.lower + 0.973, dir * (landing * 0.5 - 0.198)],
-      [span * 0.5 - 0.109, up.lower + 0.973, dir * (landing * 0.5 - 0.198)],
+      [-span * 0.5 + 0.109, up.lower + 0.973, dir * (landing * 0.5 - inset)],
+      [span * 0.5 - 0.109, up.lower + 0.973, dir * (landing * 0.5 - inset)],
       0.043,
       rail,
     )
@@ -305,12 +331,43 @@ export function eastStair(f, w, d, H) {
   const g = frame(f.model, 0, 0, 0, 0, f.room)
   const { room, model } = g
   const low = model.floor.id === 'common'
+  // The stair glazing straddles the floor lines. Split its lighting as
+  // well as its visible surface at the solid band between the two lights.
+  const base = model.floor.base
+  if (room.id === 'selig-2') {
+    const pane = model.windows.find((p) => p.room === room.id && Math.abs(p.x - landingGlass) < 0.01)
+    const lowHead = 210.416 - base,
+      highSill = 211.68 - base
+    g.box(landingGlass, (lowHead + highSill) / 2, 4.969, 1.656, highSill - lowHead, 0.219, plaster)
+    g.box(landingGlass, highSill - 0.034, 4.931, 1.711, 0.068, 0.322, tread)
+    for (const y of [lowHead - 0.016, highSill + 0.031])
+      g.box(landingGlass, y, 5.01, 1.564, 0.058, 0.111, 'metal #393736')
+    model.windows.push({ ...pane, base: highSill })
+    pane.head = lowHead
+  } else if (room.id === 'landing') {
+    const transom = 208.23 - base,
+      threshold = 205.407 - base + 2.235
+    g.box(15.79, (transom + threshold) / 2, 4.988, 1.914, transom - threshold, 0.23, plaster)
+    g.box(15.79, transom - 0.031, 4.938, 1.965, 0.061, 0.328, tread)
+    model.windows.push({
+      x: 15.79,
+      z: 5.01,
+      a: Math.PI,
+      w: 1.89,
+      base: transom,
+      head: H - 0.14,
+      room: room.id,
+    })
+  }
   const up = split(room.up, low),
     down = split(room.down, room.id === 'landing')
   if (down) cap(g, 0, 0.084, model.floor.finish)
   if (up) {
     trim(g, up, H, low)
     flights(g, up)
+    // The split-level threshold is modeled on floor 1. Reserve its
+    // actual wall line on both sides of the change of level.
+    if (low) g.block(axis, end, span, 0.206, up.lower + 2.235, 0, 0, 'wall')
   }
   fixture(g.at(axis, 0.019), H, 1.25)
   plaque(g.at(13.787, -0.947))
@@ -372,16 +429,10 @@ export function eastStair(f, w, d, H) {
       middle: { x: axis, z },
       far: { x: to, z },
       leave: { x: to, z: foot - 0.748 },
-      crossed(p, previous) {
-        return (
-          p.z >= turn &&
-          p.z <= end &&
-          Math.abs(p.x - axis) <= span / 2 &&
-          sign * (previous.x - axis) <= 0 &&
-          sign * (p.x - axis) > 0
-        )
-      },
+      crossed: turnCrossing(axis, turn, end, span, sign),
     })
   }
-  g.target(15.862, -0.36, -0.417, 0.096)
+  if (!up) g.target(16.048, -0.369, -0.219, 0.406)
+  else if (low) g.target(14.264, -0.416, 0.137, 0.149)
+  else g.target(15.862, -0.36, -0.361, 0.223)
 }

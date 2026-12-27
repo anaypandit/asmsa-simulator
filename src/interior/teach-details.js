@@ -34,7 +34,44 @@ function lesson(g, w, h, kind, title) {
     line(blue, [66, 76], [80 + text.length * 13, 74])
   }
   const curve = (fn) => Array.from({ length: 131 }, (_, i) => [384 + i * 3, fn((i - 65) / 20)])
-  if (kind === 'geology' || title === 'Geoscience classroom') {
+  if (title === 'Humanities seminar') {
+    heading('Greek drama')
+    note('Prologue', 66, 132, green)
+    note('Chorus', 65, 179, red)
+    note('Episodes', 66, 224, blue)
+    for (let j = 0; j < 7; j++) {
+      const r = 53 + 13 * j
+      const seats = Array.from({ length: 55 }, (_, i) => {
+        const t = (i / 54) * Math.PI
+        return [570 + r * Math.cos(t), 184 - r * Math.sin(t)]
+      })
+      line(j % 2 ? blue : green, ...seats)
+    }
+    line(dark, [422, 196], [714, 196], [714, 224], [422, 224], [422, 196])
+    note('stage', 542, 217, dark, 19)
+    note('orchestra', 525, 181, red, 19)
+  } else if (title === 'English and humanities') {
+    heading('Narrator')
+    note('I      we', 92, 155, green, 38)
+    note('you', 343, 155, blue, 38)
+    note('they    she', 531, 155, red, 38)
+    note('1st', 133, 217, green, 32)
+    note('2nd', 337, 217, blue, 32)
+    note('3rd', 595, 217, red, 32)
+  } else if (title === 'Programming lab') {
+    heading('Drawing a polygon')
+    note('sides = 6', 70, 130)
+    note('turn = 360° / sides', 70, 174, green)
+    note('turn = 60°', 70, 218, red)
+    const hex = Array.from({ length: 7 }, (_, i) => [
+      614 + 105 * Math.cos((i * Math.PI) / 3),
+      144 + 105 * Math.sin((i * Math.PI) / 3),
+    ])
+    line(blue, ...hex)
+    line(red, hex[1], [751, hex[1][1]])
+    line(red, hex[1], hex[0])
+    note('60°', 706, 216, red)
+  } else if (kind === 'geology' || title === 'Geoscience classroom') {
     heading('Rock cycle')
     note('Igneous', 504, 61)
     note('Sedimentary', 624, 229)

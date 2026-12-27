@@ -1,5 +1,6 @@
-import { studio } from './cic-studio.js'
-import { half } from './model.js'
+import { codingExercise } from './cic-coursework.js'
+import { studio, photoStore } from './cic-studio.js'
+import { half, sequence, seed } from './model.js'
 import {
   book,
   cabinet,
@@ -23,7 +24,7 @@ import { circulation } from './cic-circulation.js'
 import { labs } from './cic-labs.js'
 import { notes, pencils, pinboard, sink } from './teach-details.js'
 import { canvasStudy, graphicsDisplay } from './teach-gallery.js'
-import { dspace } from './teach-fabrication.js'
+import { rack, carton, tub } from './workshop-fixtures.js'
 
 const trim = 'metal #515552'
 const surface = 'stone #d4d1c4'
@@ -33,17 +34,17 @@ const glow = 'glow #fff3d6'
 // The small galleries and workrooms use the same bench, chair and cabinet
 // heights as the teaching rooms. No identifying office or student labels.
 function lounge(f, w, d) {
-  const wall = f.at(0, -d / 2 + 0.153)
+  const wall = f.at(0, d / 2 - 0.153, Math.PI)
   canvasStudy(wall.at(0, 0, 0, 1.677), 1.512, 1, true)
-  const q = f.at(w / 2 - 0.632, 0.011, -half)
+  const q = f.at(w / 2 - 0.632, -0.736, -half)
   sofa(q, 2.006, 'fabric #716954')
-  table(q.at(-0.466, 1.083), 0.661, 0.661, 0.414, maple, true)
-  book(q.at(-0.439, 1.103, 0, 0.419), 0.191, navy)
-  planter(f.at(-0.255, -0.867), 1.395)
-  f.target(-1.016, 0.819, 1.921, 0.202)
+  table(q.at(0.556, 1.083), 0.661, 0.661, 0.414, maple, true)
+  book(q.at(0.589, 1.103, 0, 0.419), 0.191, navy)
+  planter(f.at(0.278, -1.649), 1.395)
+  f.target(-1.016, -0.612, 1.067, 0.202)
 }
 function compact(f, w, d) {
-  const art = f.room.id === 'prototype'
+  const art = f.room.id === 'team'
   const a = f.at(0, -d / 2 + 0.566)
   const width = Math.min(w - 0.451, 2.446)
   table(a, width, 0.755, 0.748, maple)
@@ -54,23 +55,47 @@ function compact(f, w, d) {
       m.cyl(0, 0.108, 0, 0.172, 0.216, ['#7c9884', '#bc7840', '#668595'][i])
       m.cylinder(0, 0.252, 0, 0.092, 0.083, 0.172, '#d3c4ad')
     }
+  } else if (f.room.id === 'computing-workroom') {
+    for (const s of [-1, 1])
+      computer(a.at(s * 0.432, -0.116, -s * 0.138, 0.753), codingExercise(5 + s), s > 0)
+    pinboard(f.at(w / 2 - 0.137, -0.848, -half), 1.714, true)
+    chair(f.at(0.501, -0.655, Math.PI - 0.123), '#526170', 'office')
+    cabinet(f.at(w / 2 - 0.378, 0.921, -half), 1.212, 0.455, 0.85, walnut)
+    planter(f.at(w / 2 - 0.381, 1.14, 0, 0.857), 0.704)
   } else {
-    computer(a.at(-0.121, -0.124, 0.013, 0.751), 'Studio', true)
+    computer(a.at(-0.157, -0.124, 0.013, 0.751), 'ASMSA', true)
+    const rack = f.at(w / 2 - 0.367, 0.245, -half)
+    stacks(rack, 1.94, 1.59, 4)
+    for (let i = 0; i < 3; i++)
+      book(rack.at(-0.457, 0, 0.097 * i, 1.59 + 0.039 * i), 0.201, i % 2 ? navy : teal, 0.038)
+    planter(rack.at(0.523, -0.032, 0, 1.596), 0.567)
+    canvasStudy(f.at(-w / 2 + 0.168, -0.715, half, 1.667), 1.469, 4, true)
+    for (let i = 0; i < 4; i++)
+      book(a.at(-0.858, -0.087, -0.157 * i, 0.75 + 0.034 * i), 0.225, i % 2 ? navy : paper, 0.033)
   }
-  notes(a.at(0.489, 0.143, -0.085, 0.752))
+  notes(a.at(f.room.id === 'computing-workroom' ? -0.928 : 0.489, 0.143, -0.085, 0.752))
   pencils(a.at(width / 2 - 0.152, -0.177, 0, 0.752))
-  chair(a.at(-0.08, 0.639, Math.PI + 0.091), '#445057', 'office')
-  if (w > 3.5 && d > 3.7) {
+  chair(
+    a.at(f.room.id === 'computing-workroom' ? -0.516 : -0.08, 0.639, Math.PI + 0.091),
+    '#445057',
+    'office',
+  )
+  if (w > 3.5 && d > 3.7 && f.room.id !== 'computing-workroom') {
     cabinet(f.at(-w / 2 + 0.374, 0.602, half), 1.543, 0.49, 0.82, walnut)
     planter(f.at(-w / 2 + 0.371, 0.966, 0, 0.824), 0.622)
     chair(f.at(w / 2 - 0.582, 0.682, -1.727), navy, 'soft')
   }
-  f.target(0.093, d / 2 - 0.596, Math.PI, 0.224)
+  f.target(
+    f.room.id === 'faculty' ? -0.68 : 0.093,
+    d / 2 - 0.596,
+    Math.PI - (f.room.id === 'faculty' ? 0.433 : 0),
+    0.224,
+  )
 }
 function print(f, w, d) {
   const a = f.at(0, -d / 2 + 0.461)
   cabinet(a, w - 0.254, 0.64, 0.748, 'oak #b8946d')
-  const copier = a.at(0.435, -0.021, 0, 0.749)
+  const copier = a.at(0.323, -0.021, 0, 0.749)
   copier.soft(0, 0.231, 0, 0.592, 0.462, 0.523, '#d5d6d0')
   copier.soft(0, 0.393, 0, 0.605, 0.148, 0.541, '#3a4241')
   copier.box(0, 0.498, 0, 0.572, 0.068, 0.466, '#ccd1ce')
@@ -78,7 +103,7 @@ function print(f, w, d) {
   copier.box(0, 0.178, 0.344, 0.348, 0.017, 0.185, '#616360')
   copier.box(-0.016, 0.193, 0.327, 0.202, 0.011, 0.143, paper)
   copier.box(-0.076, 0.409, 0.275, 0.194, 0.09, 0.029, 'glow #69989c')
-  for (const x of [-0.745, -0.362]) {
+  for (const x of [-0.494, -0.149]) {
     for (let i = 0; i < 3; i++) {
       a.box(x, 0.785 + i * 0.071, -0.063, 0.302, 0.062, 0.238, i % 2 ? '#c6caac' : paper)
     }
@@ -122,33 +147,37 @@ function fridge(a) {
   a.block(0, 0.048, 0.939, 0.858, 1.911)
 }
 function breakRoom(f, w, d) {
-  kitchenette(f.at(-0.209, -d / 2 + 0.473), 3.755)
-  fridge(f.at(-w / 2 + 0.528, 0.416, half))
+  kitchenette(f.at(0.361, -d / 2 + 0.473), 3.755)
+  fridge(f.at(-w / 2 + 0.549, -0.644, half))
   f.target(w / 2 - 0.607, 0.164, -1.838, 0.273)
 }
 function catering(f, w, d, H) {
-  kitchenette(f.at(0.14, -d / 2 + 0.472), 3.435)
-  fridge(f.at(-w / 2 + 0.651, -d / 2 + 0.542))
-  const back = f.at(0, d / 2 - 0.482, Math.PI)
-  cabinet(back, 5.031, 0.716, 0.903, '#909691')
+  // Service counter along the music-gallery wall. The two doors into
+  // the narrow return by the elevator need a clear approach.
+  const back = f.at(0, d / 2 - 0.494, Math.PI)
+  kitchenette(back.at(-0.538, 0), 3.579)
+  fridge(back.at(1.788, 0.11))
+  const side = f.at(w / 2 - 0.484, 0.161, -half)
+  cabinet(side, 3.096, 0.709, 0.893, 'metal #949b9c')
   for (let i = 0; i < 5; i++) {
-    const q = back.at((i - 2) * 0.914, 0, 0, 0.912)
+    const q = side.at((i - 2) * 0.604, 0, 0, 0.896)
     for (let j = 0; j < 3; j++) {
       q.cyl(0, 0.013 + j * 0.027, 0, 0.351, 0.026, paper)
       q.cyl(0, 0.028 + j * 0.027, 0, 0.317, 0.007, '#c0c1b7')
     }
   }
-  const island = f.at(-0.131, 0.173)
-  cabinet(island, 2.643, 0.824, 0.926, 'metal #909691')
-  island.box(0, 0.935, 0, 2.778, 0.058, 0.894, steel)
+  const island = f.at(-0.573, 0.744)
+  cabinet(island, 1.674, 0.803, 0.926, 'metal #909691')
+  island.box(0, 0.935, 0, 1.77, 0.058, 0.894, steel)
   for (const s of [-1, 1]) {
-    const q = island.at(s * 0.739, -0.067)
+    const q = island.at(s * 0.41, -0.067)
     q.box(0, 1.052, 0, 0.641, 0.176, 0.404, trim)
     q.soft(0, 1.155, 0, 0.716, 0.04, 0.425, steel)
     q.box(0, 1.187, 0, 0.117, 0.047, 0.031, ink)
+    for (const a of [-1, 1]) q.rod([a * 0.32, 1.081, -0.093], [a * 0.373, 1.081, 0.087], 0.024, steel)
   }
-  lineLight(island, 2.657, H, 0.396)
-  f.target(-2.021, 1.349, 2.352, 0.209)
+  lineLight(island, 1.824, H, 0.396)
+  f.target(0.766, -1.969, -0.306, 0.199)
 }
 
 function wash(f, w) {
@@ -184,12 +213,14 @@ function wash(f, w) {
     a.ball(0, 0.328, 0.498, 0.432, 0.337, 0.578, paper)
     a.cyl(0, 0.45, 0.509, 0.436, 0.047, paper, 0.58)
     a.cyl(0, 0.481, 0.51, 0.334, 0.024, '#b2bcba', 0.417)
-    a.block(0, 0.414, 0.497, 0.82, 0.981)
+    if (i === 2) a.block(0, 0.414, 0.497, 0.82, 0.981)
     // Open end bay and two cubicles with the same recessed toe space.
     if (i < 2) {
       a.box(0, 1.069, 1.612, width - 0.059, 1.767, 0.042, 'metal #adb1ad')
       a.box(width / 2 - 0.12, 1.114, 1.65, 0.07, 0.105, 0.045, steel)
-      a.block(0, 1.613, width - 0.033, 0.052, 1.963)
+      // A closed stall is a single solid. This also prevents a
+      // walk target landing in the gap behind its immovable door.
+      a.block(0, 0.819, width - 0.04, 1.638, 1.963)
     }
   }
   wall.box(0, 1.989, 1.613, 4.389, 0.057, 0.073, steel)
@@ -215,12 +246,56 @@ function practice(f, w, d) {
     }
   } else {
     stacks(f.at(0.022, -d / 2 + 0.39), w - 0.306, 1.904, 5)
-    cabinet(f.at(w / 2 - 0.393, 0.338, -half), 1.381, 0.511, 0.834, walnut)
+    cabinet(f.at(-w / 2 + 0.366, 0.337, half), 1.374, 0.461, 0.834, walnut)
     for (let i = 0; i < 4; i++) {
-      book(f.at(w / 2 - 0.391, 0.138, 0.074 * i, 0.837 + i * 0.03), 0.244, i % 2 ? paper : navy)
+      book(f.at(-w / 2 + 0.366, 0.138, 0.074 * i, 0.837 + i * 0.03), 0.244, i % 2 ? paper : navy)
     }
   }
-  f.target(-0.048, d / 2 - 0.424, Math.PI, 0.421)
+  f.target(
+    f.room.id === 'practice' ? -0.388 : -0.048,
+    d / 2 - (f.room.id === 'practice' ? 0.161 : 0.424),
+    Math.PI - 0.097,
+    0.421,
+  )
+}
+function cases(f, w, d) {
+  const long = f.room.id === 'music-store'
+  const q = f.at(0, -d / 2 + 0.443)
+  const finish = 'metal #272a2f'
+  for (let i = 0; i < 4; i++) {
+    const shelf = q.at(0, 0, 0, 0.112 + 0.421 * i)
+    shelf.box(0, 0, 0, w - 0.272, 0.038, 0.619, walnut)
+    const c = shelf.at(0.022, -0.058 + 0.024 * i, 0.032 * i, 0.026)
+    c.soft(0, 0.127, 0, 0.731, 0.253, 0.379, finish)
+    c.box(0, 0.161, 0, 0.738, 0.022, 0.384, steel)
+    for (const s of [-1, 1]) {
+      c.box(s * 0.242, 0.158, 0.198, 0.061, 0.078, 0.018, steel)
+      c.rod([s * 0.09, 0.144, 0.194], [s * 0.09, 0.144, 0.233], 0.019, ink)
+    }
+    c.rod([-0.092, 0.144, 0.233], [0.092, 0.144, 0.233], 0.029, ink)
+  }
+  for (const s of [-1, 1]) q.box(s * (w / 2 - 0.141), 0.759, 0, 0.032, 1.518, 0.602, steel)
+  q.block(0, 0, w - 0.257, 0.629, 1.799)
+  if (long) {
+    const rail = f.at(w / 2 - 0.12, 0.203, -half)
+    rail.box(0, 1.714, 0, 4.43, 0.121, 0.053, oak)
+    for (let i = -3; i <= 3; i++) {
+      const t = rail.at(i * 0.641, 0)
+      t.rod([0, 1.714, 0], [0, 1.719, 0.115], 0.025, steel)
+      if (i === 1 || i === -3) continue
+      for (const s of [-1, 1]) t.rod([s * 0.123, 1.586, 0.085], [0, 1.762, 0.086], 0.014, ink)
+      t.soft(0, 1.002, 0.089, 0.454, 1.192, 0.096, i % 2 ? navy : '#36393d')
+      t.box(0, 1.016, 0.146, 0.011, 1.129, 0.015, steel)
+      t.box(-0.122, 1.371, 0.145, 0.146, 0.065, 0.018, paper)
+    }
+    rail.block(0, 0.057, 4.453, 0.182, 1.797, 0, 0.364)
+  }
+  f.target(
+    long ? -0.157 : 0,
+    d / 2 - (long ? 1.364 : 0.27),
+    Math.PI - (long ? 0.122 : 0.035),
+    long ? 0.122 : 0.382,
+  )
 }
 function equipment(f, w, d) {
   const north = f.room.id === 'equipment-north'
@@ -245,7 +320,7 @@ function equipment(f, w, d) {
     }
   }
   for (const s of [-1, 1]) {
-    const dolly = f.at(0.011, s * (d / 2 - 0.848), s < 0 ? 0 : Math.PI)
+    const dolly = f.at(north ? -0.371 : 0.011, s * (d / 2 - 0.848), s < 0 ? 0 : Math.PI)
     dolly.box(0, 0.162, 0, 1.815, 0.078, 0.743, trim)
     for (const x of [-0.783, 0.783]) {
       dolly.box(x, 0.061, 0, 0.091, 0.123, 0.694, ink)
@@ -274,56 +349,22 @@ function bridge(a) {
   for (let i = 0; i < 19; i++) a.box((i - 9) * 0.079, 0.021, 0, 0.074, 0.011, 0.312, maple)
   for (let i = 0; i < 5; i++) a.box((i - 2) * 0.288, 0.318, 0, 0.014, 0.019, 0.25, oak)
 }
-function exhibition(f, w, d, H) {
-  const samples = ['#516e73', '#a4aa75', '#cc975b', '#9e6a4c', '#845f59']
-  const loc = [-6.23, -3.497, -0.77, 4.758, 8.165]
-  const wall = f.at(0, -d / 2 + 0.132)
-  for (const [i, x] of loc.entries()) {
-    const bay = wall.at(x - f.x, 0)
-    // Backs and reveals define the bays on the workshop side of the loop.
-    bay.box(0, 1.41, 0, 2.394, 2.82, 0.058, walnut)
-    for (const s of [-1, 1]) bay.box(s * 1.187, 1.407, 0.386, 0.071, 2.812, 0.768, oak)
-    bay.box(0, 2.786, 0.386, 2.358, 0.086, 0.768, walnut)
-    bay.box(0, 2.731, 0.625, 2.215, 0.027, 0.058, glow)
-    bay.light(0, 2.663, 0.59, 2.379, 0.639)
-    bay.box(0, 1.714, 0.078, 2.305, 1.974, 0.078, 'fabric #e2dac7')
-    cabinet(bay.at(0, 0.398), 2.291, 0.746, 0.847, i % 2 ? maple : walnut, false)
-    bay.block(0, 0.393, 2.458, 0.768, 0.846)
-    const top = bay.at(0, 0.471, 0, 0.867)
-    if (i === 1 || i === 4) {
-      canvasStudy(bay.at(0, 0.223, 0, 1.931), 1.435, i === 1 ? 2 : 1, true)
-      for (let j = 0; j < 7; j++) {
-        const q = top.at((j - 3) * 0.213, 0, 0.056 * j)
-        for (let k = 0; k < 4; k++) {
-          q.box(0, 0.038 + k * 0.064, 0, 0.171, 0.063, 0.171, samples[(i + j + k) % 5], k * 0.127)
-        }
-      }
-    } else if (i === 2) {
-      pinboard(bay.at(0, 0.193), 1.949, true)
-      for (let j = 0; j < 5; j++) {
-        const col = samples[j],
-          off = Math.sin(j) * 0.059
-        top.cyl((j - 2) * 0.361, 0.134 + off, 0, 0.19, 0.267 + off * 2, col)
-        top.cylinder((j - 2) * 0.361, 0.332 + 2 * off, 0, 0.094, 0.132, 0.191, col)
-      }
-    } else {
-      bridge(top)
-      graphicsDisplay(bay.at(0, 0.182, 0, 1.957), 1.728, i)
-    }
-    bay.box(0, 0.702, 0.796, 0.644, 0.099, 0.022, navy)
-    bay.label(
-      0,
-      0.703,
-      0.81,
-      0.581,
-      0.085,
-      ['Structures', 'Color studies', 'Product design', 'Prototypes', 'Composition'][i],
-      null,
-      paper,
-    )
-  }
-  for (let i = 0; i < 6; i++) lineLight(f.at((i - 2.5) * 2.899, 0.614), 2.693, H, 0.261)
-  f.target(-w / 2 + 0.715, 1.112, half + 0.322, 0.147)
+function exhibition(f, w, d) {
+  // A single lit display case is recessed beside the project gallery.
+  const bay = f.at(0, -d / 2 + 0.127)
+  bay.box(0, 1.41, 0, 2.394, 2.82, 0.058, walnut)
+  for (const s of [-1, 1]) bay.box(s * 1.187, 1.407, 0.386, 0.071, 2.812, 0.768, oak)
+  bay.box(0, 2.786, 0.386, 2.358, 0.086, 0.768, walnut)
+  bay.box(0, 2.731, 0.625, 2.215, 0.027, 0.058, glow)
+  bay.light(0, 2.663, 0.59, 2.379, 0.639)
+  bay.box(0, 1.714, 0.078, 2.305, 1.974, 0.078, 'fabric #e2dac7')
+  cabinet(bay.at(0, 0.398), 2.291, 0.746, 0.847, walnut, false)
+  bay.block(0, 0.387, 2.458, 0.727, 0.846)
+  bridge(bay.at(0, 0.471, 0, 0.854))
+  graphicsDisplay(bay.at(0, 0.182, 0, 1.957), 1.728, 0)
+  bay.box(0, 0.702, 0.796, 0.644, 0.099, 0.022, navy)
+  bay.label(0, 0.703, 0.81, 0.581, 0.085, 'Structures', null, paper)
+  f.target(-0.482, d / 2 - 0.255, Math.PI - 0.49, 0.276)
 }
 function team(f, w, d) {
   const wall = f.at(0, -d / 2 + 0.174)
@@ -374,15 +415,134 @@ const details = {
   wash,
   catering,
   practice,
+  cases,
   equipment,
-  gallery: exhibition,
+  gallery,
+  exhibit: exhibition,
   studio,
+  photoStore,
+  stock,
+  itStore,
+  workroom,
+  closet,
+  recess,
   team,
-  design: dspace,
 }
 export function cicRoom(f, w, d, H) {
   const use = f.room.cicUse
   if (!use) return false
   details[use](f, w, d, H)
   return true
+}
+
+function gallery(f, w, d, H) {
+  const n = 6
+  for (let i = 0; i < n; i++) lineLight(f.at(((i - 2.5) * w) / n, 0.051), w / n - 0.287, H, 0.233)
+  for (const s of [-1, 1]) {
+    f.box(0, 0.002, s * (d / 2 - 0.251), w, 0.004, 0.071, 'stone #887969')
+    f.box(0, 0.003, s * (d / 2 - 0.336), w, 0.004, 0.018, oak)
+  }
+  const wall = f.at(-1.387, d / 2 - 0.155, Math.PI)
+  for (let k = -2; k <= 2; k++) {
+    const face = wall.at(k * 1.492, 0.005, 0, 1.639)
+    if (k % 2) graphicsDisplay(face, 1.321, k + 3)
+    else canvasStudy(face, 1.076, k + 2, true)
+  }
+  f.target(-w / 2 + 0.821, 0.193, half + 0.055, 0.183)
+}
+
+function recess(f, w, d, H) {
+  f.cyl(0, H - 0.032, 0, 0.224, 0.043, trim)
+  f.cyl(0, H - 0.052, 0, 0.195, 0.012, glow)
+  f.light(0, H - 0.111, 0, 2.433, 0.819)
+  f.target(0, 0, 0.208, 0.141)
+}
+
+function stock(f, w, d) {
+  const rng = seed(f.room.id)
+  const face = f.at(0, -d / 2 + 0.391)
+  if (f.room.id === 'cic-service') {
+    for (const s of [-1, 1]) {
+      const q = face.at(s * 0.547, 0)
+      q.box(0, 1.082, 0, 0.982, 1.793, 0.281, trim)
+      q.box(0, 1.086, 0.144, 0.927, 1.732, 0.044, 'metal #a2a39b')
+      q.block(0, 0, 0.984, 0.319, 1.986)
+      for (let i = 0; i < 11; i++) q.box(0, 0.397 + i * 0.027, 0.171, 0.698, 0.015, 0.023, steel)
+      q.box(0.382, 1.129, 0.19, 0.033, 0.151, 0.062, ink)
+    }
+    face.box(0, 2.277, 0, w - 0.327, 0.252, 0.314, steel)
+    for (let i = 0; i < 7; i++) face.cyl((i - 3) * 0.263, 2.064, 0, 0.041, 0.204, steel)
+  } else if (f.room.id === 'prototype') {
+    cabinet(face, w - 0.351, 0.507, 0.878, maple)
+    bridge(face.at(0.338, 0, 0, 0.879))
+    for (let i = 0; i < 3; i++) {
+      const m = face.at(-1.067 + i * 0.267, 0.014, 0.127 * i, 0.881)
+      m.cyl(0, 0.108, 0, 0.16, 0.216, ['#7c9884', '#bc7840', '#668595'][i])
+      m.cylinder(0, 0.252, 0, 0.092, 0.083, 0.172, '#d3c4ad')
+    }
+    pinboard(face.at(0, -0.228), 1.816, true)
+  } else {
+    const paperStore = f.room.id === 'cic-supplies'
+    for (let i = 0; i < 4; i++) {
+      const q = face.at(0, 0, 0, 0.14 + i * 0.503)
+      q.box(0, 0, 0, w - 0.364, 0.041, 0.489, i % 2 ? maple : oak)
+      for (let j = -1; j <= 1; j++) {
+        const p = q.at(j * 0.818, 0, rng() * 0.116 - 0.058, 0.026)
+        if (paperStore || rng() > 0.46) carton(p, 0.662, 0.412, 0.216 + rng() * 0.161, j + i + 1)
+        else tub(p, 0.688, 0.38, 0.321, rng() > 0.5 ? navy : teal)
+      }
+    }
+    for (const s of [-1, 1]) face.box(s * (w / 2 - 0.168), 0.898, 0, 0.051, 1.782, 0.494, steel)
+    face.block(0, 0, w - 0.302, 0.494, 1.794)
+  }
+  const clear = f.room.id === 'cic-service' || f.room.id === 'prototype'
+  f.target(
+    f.room.id === 'prototype' ? 0.13 : -0.106,
+    d / 2 - 0.16,
+    f.room.id === 'cic-service' ? 2.69 : 2.54,
+    clear ? 0.311 : 0.36,
+  )
+}
+function workroom(f, w, d) {
+  const wall = f.at(0, -d / 2 + 0.53)
+  cabinet(wall, w - 0.817, 0.711, 0.886, maple)
+  const paperPile = wall.at(-1.861, 0, 0, 0.891)
+  for (let i = 0; i < 3; i++)
+    book(paperPile.at(0, 0, 0.031 * i, i * 0.042), 0.262, i % 2 ? paper : teal, 0.041)
+  const files = wall.at(0.116, -0.218, 0, 1.788)
+  files.box(0, 0, 0, w - 0.815, 0.877, 0.271, walnut)
+  sequence(-2.153, 2.153, 8, (x, i) => {
+    files.box(x, 0, 0.15, 0.607, 0.849, 0.063, maple)
+    files.box(x + (i % 2 ? -0.233 : 0.233), -0.293, 0.191, 0.027, 0.16, 0.034, steel)
+  })
+  for (let i = 0; i < 3; i++)
+    tub(wall.at(-0.706 + 0.668 * i, 0, 0, 0.888), 0.548, 0.427, 0.291, i % 2 ? navy : teal)
+  // Open paper sorter in the back of the workroom.
+  const unit = f.at(w / 2 - 0.615, d / 2 - 0.568, Math.PI)
+  unit.box(0, 0.636, 0, 0.915, 1.251, 0.713, trim)
+  unit.box(0, 1.258, 0, 0.938, 0.096, 0.711, paper)
+  for (let i = 0; i < 5; i++) {
+    unit.box(0, 0.19 + i * 0.181, 0.337, 0.876, 0.159, 0.08, steel)
+    unit.box(0, 0.19 + i * 0.181, 0.385, 0.336, 0.047, 0.045, trim)
+  }
+  unit.soft(0.127, 1.374, -0.132, 0.73, 0.206, 0.416, '#dadbd5')
+  unit.block(0, 0, 0.931, 0.731, 1.46)
+  f.target(-2.09, d / 2 - 0.497, 2.029, 0.238)
+}
+function itStore(f, w, d) {
+  rack(f.at(w / 2 - 0.529, 0.006, -half), 2.418, 0.747, 'bins')
+  for (const s of [-1, 1]) {
+    const q = f.at(-w / 2 + 0.542, -d / 2 + 0.478, 0)
+    carton(q.at(0, 0, 0.068 * s, s < 0 ? 0 : 0.477), 0.621, 0.592, 0.468, s + 1)
+  }
+  f.target(-0.312, 1.218, 2.754, 0.245)
+}
+function closet(f, w, d) {
+  const q = f.at(0, d / 2 - 0.569, Math.PI)
+  for (let i = 0; i < 4; i++) {
+    q.box(0, 0.362 + i * 0.463, 0, 0.772, 0.038, 0.618, maple)
+    carton(q.at(0, 0, 0, 0.386 + i * 0.463), 0.556, 0.461, 0.296, i)
+  }
+  q.block(0, 0, 0.777, 0.616, 2.09)
+  f.target(0, -0.849, 0, 0.113)
 }

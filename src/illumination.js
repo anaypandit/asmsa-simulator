@@ -3,7 +3,7 @@ import { shadeVolume, ambientShader } from './occlusion.js'
 import { surface as ground, lamps } from './campus.js'
 import { world, cabAxis, cicAxis, officeLights } from './layout.js'
 import { paint } from './paint.js'
-import { stairPoint, stepLights, plazaPoint } from './cic-plaza.js'
+import { stairPoint, stepLights, plazaPoint, wallSpots } from './cic-plaza.js'
 import { cicSign } from './landings.js'
 
 // Soft pools of light for the paths, entrance recesses and roof overhangs.
@@ -135,14 +135,24 @@ function nightMap() {
       fixture(x, z, -12.147 - (r - 7.39) * 0.427, 0.977, 1.83)
     }
   }
+  // A warm linear light at the end of the upper gallery grazes
+  // the ribbed wall. Small downlights illuminate the recessed offices.
+  for (const u of [-3.7, 0.23, 4.18, 8.06, 11.66]) {
+    const [x, z] = world(cicAxis, u, -10.39)
+    fixture(x, z, -8.43, 4.34, 1.382)
+  }
+  for (const u of [17.76, 19.51]) {
+    const [x, z] = world(cicAxis, u, -9.574)
+    fixture(x, z, -4.215, 4.164, 2.86)
+  }
   for (const v of [-5.51, 1.11, 6.26, 13.59, 18.7]) {
     const [x, z] = world(cicAxis, 18.73, v)
-    fixture(x, z, -5.56, 4.94, 2.62)
-    fixture(x, z, -8.51, 3.62, 1.08)
+    fixture(x, z, -5.56, 3.375, 1.381)
+    fixture(x, z, -8.51, 2.739, 0.689)
   }
-  for (const offset of [-3.329, -1.791, -0.335, 0.819]) {
+  for (const offset of wallSpots) {
     const [x, z] = world(cicSign, offset, 0.57)
-    fixture(x, z, -13.12, 2.58, 1.66)
+    fixture(x, z, -13.12, 1.857, 0.781)
   }
   const map = new T.DataTexture(bytes, w, h, T.RGBAFormat)
   map.magFilter = map.minFilter = T.LinearFilter
@@ -226,6 +236,20 @@ export function evening(scene, compact, actor) {
     flare.scale.setScalar(y > 3 ? 4.167 : 1.367)
     lights.add(flare)
   }
+  // The three lamps point up the sign. Restrict their strongest
+  // component to the front masonry so the roadway stays dark.
+  const wallWash = `
+    vec2 local=footPoint.xz-vec2(${cicSign.x},${cicSign.z});
+    vec2 across=vec2(${Math.cos(cicSign.a)},${-Math.sin(cicSign.a)});
+    float x=dot(local,across);
+    float h=max(0.,footPoint.y+13.114);
+    float litFace=smoothstep(.61,.87,dot(worldFacing.xz,vec2(-across.y,across.x)));
+    float spread=.486+h*.488;
+    float field=0.;
+    ${wallSpots.map((u) => `field+=exp(-.876*pow(abs(x-(${u}))/spread,2.));`).join('\n')}
+    outgoingLight+=diffuseColor.rgb*vec3(1.15,.916,.394)*litFace*poolPower*
+                     field*1.937/(.972+h*h*1.845);
+  `
   const seen = new Set()
   scene.traverse((o) => {
     const m = o.material
@@ -240,7 +264,8 @@ export function evening(scene, compact, actor) {
     seen.add(m)
     const install = m.onBeforeCompile,
       key = m.customProgramCacheKey()
-    m.customProgramCacheKey = () => key + '-light-field-' + Number(compact)
+    m.customProgramCacheKey = () =>
+      key + '-light-field-' + Number(compact) + (m.userData.nameWall ? '-wall' : '')
     m.onBeforeCompile = (shader) => {
       install.call(m, shader)
       shader.uniforms.massMap = mass
@@ -281,6 +306,7 @@ export function evening(scene, compact, actor) {
         float groundFacing=smoothstep(.62,.934,worldFacing.y);
         float directed=mix(1.,mix(.54,1.073,groundFacing),office);
         outgoingLight+=diffuseColor.rgb*warm*poolPower*lamp*directed;
+        ${m.userData.nameWall ? wallWash : ''}
       }
       #include <opaque_fragment>`,
         )

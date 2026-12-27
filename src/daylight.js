@@ -105,7 +105,24 @@ export function nextLight(value, local = true) {
   return !local && next === 'Local' ? 'Cloudy' : next
 }
 
-export function daylight(setting, instant, afternoon = false) {
+export function daylight(setting, instant, afternoon = false, overcast = false) {
+  // An estimate for the cloud layer over Whittington Avenue in the
+  // school's dusk photograph. No reliable capture time is embedded.
+  if (setting === 'Dusk' && overcast)
+    return {
+      name: 'Dusk',
+      direction: new Vector3(21, 28, -43).setLength(66),
+      power: 0.182,
+      fill: 1.046,
+      fog: 0.00204,
+      glow: 0.707,
+      intensity: 0.781,
+      stars: 0,
+      sun: 0,
+      colors: ['#243959', '#65799a', '#bbc7f1', '#aabbdf', '#8586a7', '#8096b5', '#ffe3ac', '#ffb05f'].map(
+        (v) => new Color(v),
+      ),
+    }
   // Diffuse daylight on the courtyard, inspired by ASMSA's September
   // photograph. This is a fixed artistic preset, independent of solar time.
   if (setting === 'Cloudy')

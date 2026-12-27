@@ -109,7 +109,7 @@ export const indoorViews = [
     date: 'Uploaded Aug 2022',
     url: builder + '08/3-2-scaled.jpeg',
     text: 'Dark borders trace the terrazzo floor between the gray door frames. Room spacing and labels are approximate.',
-    pose: [14.696, 1.694, 0.226, -1.552, -0.055, -0.001],
+    pose: [14.537, 1.637, 0.168, -1.563, -0.036, -0.001],
     lens: [853, 640, 741, 428, 297],
   },
   {
@@ -157,7 +157,7 @@ export const indoorViews = [
     date: 'Uploaded Dec 2022',
     url: 'https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg',
     text: 'The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing.',
-    pose: [-13.91, -0.131, -7.778, 1.618, 0.218, -0.004],
+    pose: [-13.843, -0.064, -7.348, 1.563, 0.199, -0.004],
     lens: [694, 496, 584, 345, 247],
   },
   {

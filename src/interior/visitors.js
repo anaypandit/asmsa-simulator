@@ -24,7 +24,7 @@ const groups = {
     ['s3hub', 'chair', 'study', [3, 7], [2]],
   ],
   'cic/community': [
-    ['oaklawn', 'banquet', 'talk', [72, 75, 115, 118], [73, 78, 81, 108, 111]],
+    ['oaklawn', 'banquet', 'talk', [18, 21, 43, 46], [19, 24, 27, 36, 39]],
     ['rehearsal', 'dark', 'listen', [0, 15], [18]],
   ],
   'cic/technology': [

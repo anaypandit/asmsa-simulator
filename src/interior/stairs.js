@@ -442,6 +442,9 @@ export function returnStair(
     }
   }
   const q = g.at(0, -reach / 2)
+  // Height sampling and floor transfer must agree about the center
+  // line. Use the same origin so a rotated flight rounds identically.
+  const outgoing = (x) => hand * x < -1e-8
   g.model.rises.push({
     x: q.x,
     z: q.z,
@@ -452,7 +455,7 @@ export function returnStair(
     shaft: true,
     sample: (x, z) => {
       const t = reach / 2 - z
-      const upper = hand * x < 0
+      const upper = outgoing(x)
       const h = upper ? runHeight : down?.rise
       if (!upper && endShort) {
         const i = Math.floor(shortFlight.count * (1 + (t - travel) / shortFlight.length))
@@ -513,14 +516,15 @@ export function returnStair(
       crossed(p, previous) {
         const u = Math.cos(g.a),
           v = Math.sin(g.a)
-        const x = (t) => (t.x - g.x) * u - (t.z - g.z) * v
+        const x = (t) => (t.x - q.x) * u - (t.z - q.z) * v
         const z = (p.x - g.x) * v + (p.z - g.z) * u
+        const ascending = sign > 0
         return (
           z < -travel &&
           z >= -reach &&
           Math.abs(x(p)) <= w / 2 &&
-          lane * x(previous) <= 0 &&
-          lane * x(p) > 0
+          outgoing(x(previous)) === ascending &&
+          outgoing(x(p)) !== ascending
         )
       },
     })

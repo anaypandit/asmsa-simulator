@@ -639,6 +639,31 @@ try {
   console.log('Desktop, presets, pin, route, lighting and overhead passed')
   const mobile = await load(browser, true)
   await mobile.tap('#openInside')
+  // The narrowest layout used to crop both the selected room and the
+  // names in the scrollable list when the class number was present.
+  const initialViewport = mobile.viewportSize()
+  await mobile.setViewportSize({ width: 320, height: 588 })
+  await mobile.fill('#roomQuery', 'CIC 209')
+  await mobile.locator('.resultPlan').first().tap()
+  await mobile.waitForSelector('#levelGuide')
+  assert.match(await mobile.textContent('#roomChoice'), /Morris/)
+  assert.ok(
+    await mobile.evaluate(() => {
+      const choice = document.querySelector('#roomChoice')
+      const names = Array.from(document.querySelectorAll('#byRoom button span'))
+      return (
+        choice.scrollWidth <= choice.clientWidth + 1 &&
+        names.length > 0 &&
+        names.every(
+          (name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth + 1,
+        )
+      )
+    }),
+    'Room labels cropped at 320px',
+  )
+  await mobile.tap('#directoryBack')
+  await mobile.fill('#roomQuery', '')
+  await mobile.setViewportSize(initialViewport)
   await mobile.locator('.cardGuide').nth(1).tap()
   await mobile.waitForSelector('#levelGuide')
   await mobile.tap('#roomGo')

@@ -1,4 +1,4 @@
-import { projection, pickRoom } from './map.js'
+import { projection, pickRoom, planAnchor } from './map.js'
 import { icon } from '../icons.js'
 
 // Compensate for the actual pointer location when both the pinch
@@ -52,7 +52,7 @@ export function planControls($, draw, choose) {
     draw()
   }
   function reveal(selected, fromList) {
-    room = selected
+    room = planAnchor(selected)
     if (fromList && focus.zoom > 1) setZoom({ ...focus, x: room.x, z: room.z })
   }
   function expand(on) {

@@ -21,7 +21,7 @@ import {
   pineAxis,
   cabAxis,
 } from './layout.js'
-import { plazaPath, plazaPoint, cicSign } from './cic-plaza.js'
+import { plazaPath, plazaPoint, cicSign, wallBed } from './cic-plaza.js'
 
 // Centre lines estimated from the March 2025 return intensity and the July
 // 2025 orthophoto. Road edges and lane widths vary in reality. Campus map,
@@ -1027,7 +1027,7 @@ export const hardscape = [
       [-10.81, -12.02],
       [0.46, -20.13],
       [17.04, -17.35],
-      [18.65, -14.76],
+      [18.65, -15.081],
       [24.59, -17.26],
       [24.54, -10.08],
       [23.48, -10.06],
@@ -1246,16 +1246,7 @@ export const mulchBeds = [
     [115, 63.01],
     [110.13, 65.86],
   ],
-  [
-    [-4.112, 0.06],
-    [-4.02, 0.85],
-    [-3.79, 1.08],
-    [-2.77, 1.33],
-    [-1.192, 1.577],
-    [0.505, 1.536],
-    [1.585, 1.383],
-    [1.465, 0.064],
-  ].map(([u, v]) => world(cicSign, u, v)),
+  wallBed.map(([u, v]) => world(cicSign, u, v)),
 ]
 // The return intensity drops sharply at the Whittington gutter. A narrow
 // grass strip sits between that line and the walk, interrupted at the plaza.

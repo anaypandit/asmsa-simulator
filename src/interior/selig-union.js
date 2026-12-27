@@ -1,9 +1,9 @@
 import { half, sequence, seed } from './model.js'
 import { playArea, hockey, foosball } from './game-tables.js'
-import { steel, ink, paper, navy, table, sofa, book, cup } from './furniture.js'
+import { steel, ink, paper, navy, table, book, cup } from './furniture.js'
 
-const dotted = 'fabric #32465a',
-  blue = 'fabric #374c70'
+const dotted = 'dots #384f60',
+  blue = 'fabric #394e71'
 const lightSteel = 'metal #b4b2af',
   pipe = 'metal #969594'
 
@@ -53,16 +53,25 @@ function ceiling(f, w, d, H) {
       for (const s of [-1, 1]) g.cyl(s * length * 0.429, H - 0.223, 0, 0.011, 0.446, '#59575b')
       g.box(0, H - 0.442, 0, length, 0.114, 0.149, 'metal #bfbdb8')
       g.box(0, H - 0.506, 0, length - 0.038, 0.021, 0.142, 'glow #fffdf7')
-      g.light(0, H - 0.563, 0, across ? 2.722 : 1.994, across ? 1.226 : 0.644, '#f4f7ff')
+      g.light(0, H - 0.563, 0, across ? 2.722 : 1.994, across ? 1.475 : 0.644, '#eff4ff')
     }
   }
 }
-function post(g, H) {
+function post(g, H, conduit) {
   g.box(0, H * 0.5, 0, 0.439, H, 0.429, 'plaster #e0dedb')
   g.box(0, 0.055, 0, 0.478, 0.109, 0.466, '#847f77')
   g.box(0, H - 0.182, 0, 0.556, 0.347, 0.508, 'plaster #d1cfcd')
   g.shade(0, 0, 0.569, 0.574, 0.622)
   g.block(0, 0, 0.463, 0.45, H)
+  if (conduit) {
+    const face = g.at(0, 0.234)
+    for (const x of [0.046, 0.089]) {
+      face.rod([x, 0.591, 0], [x, H - 0.194, 0], 0.023, steel)
+      for (const y of [0.689, 1.294, 1.904]) face.box(x, y, 0.012, 0.033, 0.019, 0.022, lightSteel)
+    }
+    face.box(0.067, 0.52, 0, 0.128, 0.153, 0.051, steel)
+    face.box(0.067, 0.52, 0.029, 0.104, 0.125, 0.017, lightSteel)
+  }
 }
 
 // Original static illustrations replace both television programs and
@@ -246,101 +255,123 @@ function pad(f) {
     f.cyl(x, 0.041, 0, 0.022, 0.013, '#74777c')
   }
 }
-function rings(g, W, H) {
-  const rand = seed('union-rings')
-  for (let j = 0; j <= H / 6; j++) {
-    for (let i = 0; i <= W / 6; i++) {
-      g.strokeStyle = ['#819652', '#738c86', '#487184', '#405881'][Math.floor(4 * rand())]
-      g.beginPath()
-      g.arc(i * 6 + rand() * 3, j * 6 + rand() * 3, 1.19 + rand() * 1.894, 0, 2 * Math.PI)
-      g.lineWidth = 0.92
-      g.stroke()
-    }
-  }
+// Low dark feet and a continuous padded back distinguish these couches
+// from the high, loose armchairs. The woven ring pattern wraps onto the
+// curved arms, seat fronts and backs, including the parts seen up close.
+function feet(q, w) {
+  for (const s of [-1, 1])
+    for (const t of [-1, 1]) q.box(s * (w / 2 - 0.103), 0.053, t * 0.319, 0.069, 0.105, 0.067, ink)
 }
-// In the two facing clusters the loose armchairs have a narrower,
-// higher back than the matching patterned sofas.
+// Gold and blue yarn form smaller offset loops over the dark upholstery.
+// Maintain their physical scale across the differently sized cushions.
+function loops(q, x, y, z, w, h, key, angle = 0, pitch = 0) {
+  const art = (g, W, H) => {
+    const random = seed('selig-weave-' + key)
+    const step = (W / w) * 0.034
+    const yarn = ['#879749', '#839891', '#4a7284', '#395579']
+    for (let j = 0; j * step < H; j++)
+      for (let i = 0; i * step < W; i++) {
+        const u = step * (i + (j % 2) * 0.5 + random() * 0.18)
+        const v = step * (j + random() * 0.21)
+        g.strokeStyle = yarn[Math.floor(random() * yarn.length)]
+        g.lineWidth = step * (0.06 + random() * 0.059)
+        g.beginPath()
+        g.arc(u, v, step * (0.17 + random() * 0.202), 0, 2 * Math.PI)
+        g.stroke()
+      }
+  }
+  q.panel(x, y, z, w, h, 'selig-weave-' + key, art, angle, pitch)
+}
 function armchair(q, w) {
+  feet(q, w)
   for (const s of [-1, 1]) {
-    for (const t of [-1, 1]) q.cyl(s * (w * 0.5 - 0.091), 0.055, t * 0.328, 0.064, 0.111, ink)
-    const x = s * (w * 0.5 - 0.076)
-    q.soft(x, 0.372, 0, 0.152, 0.566, 0.821, dotted)
-    q.panel(x, 0.656, 0, 0.132, 0.744, 'selig-chair-edge', rings, 0, -half)
-    q.panel(x, 0.372, -0.413, 0.132, 0.502, 'selig-chair-post', rings, Math.PI)
-    q.panel(x, 0.372, 0.413, 0.132, 0.502, 'selig-chair-post', rings)
-    q.panel(s * (w * 0.5 + 0.002), 0.372, 0, 0.754, 0.498, 'selig-chair-side', rings, s * half)
+    const x = s * (w / 2 - 0.081)
+    q.soft(x, 0.365, 0, 0.163, 0.547, 0.827, dotted)
+    loops(q, x, 0.641, 0, 0.139, 0.703, 'arm-top', 0, -half)
+    loops(q, x, 0.365, -0.416, 0.139, 0.479, 'arm-end', Math.PI)
+    loops(q, s * (w / 2 + 0.002), 0.365, 0, 0.718, 0.455, 'arm-side', s * half)
   }
   q.soft(0, 0.21, 0, w - 0.112, 0.225, 0.819, dotted)
   q.soft(0, 0.391, 0.088, w - 0.287, 0.163, 0.664, dotted, 0, -0.037)
-  q.soft(0, 0.484, -0.334, w - 0.293, 0.747, 0.195, dotted, 0, -0.056)
-  q.panel(0, 0.484, -0.435, w - 0.322, 0.687, 'selig-chair-back', rings, Math.PI, 0.056)
-  q.panel(0, 0.662, -0.223, w - 0.335, 0.335, 'selig-chair-pad', rings, 0, -0.056)
-  q.panel(0, 0.474, 0.087, w - 0.344, 0.588, 'selig-chair-bottom', rings, 0, -half - 0.037)
-  q.block(0, 0, w, 0.879, 0.858)
+  q.soft(0, 0.484, -0.323, w - 0.287, 0.769, 0.203, dotted, 0, -0.056)
+  loops(q, 0, 0.484, -0.428, w - 0.356, 0.675, 'chair-back', Math.PI, 0.056)
+  loops(q, 0, 0.871, -0.343, w - 0.378, 0.17, 'chair-top', 0, -half - 0.056)
+  loops(q, 0, 0.657, -0.21, w - 0.359, 0.293, 'chair-front', 0, -0.056)
+  loops(q, 0, 0.475, 0.083, w - 0.367, 0.56, 'chair-seat', 0, -half - 0.037)
+  q.block(0, 0, w, 0.879, 0.871)
   q.shade(0, 0, w - 0.028, 0.818, 0.698)
   q.at(0, 0.082).seat(0.476, 'sofa')
 }
-function patternedSeat(q, width) {
-  const n = Math.round(width / 0.75)
-  if (n === 1) return armchair(q, width)
-  sofa(q, width, dotted)
-  const step = (width - 0.374) / n
-  for (let i = 0; i < n; i++) {
-    const x = step * (i - (n - 1) / 2)
-    q.at(x, 0.092).seat(0.489, 'sofa')
-    q.panel(x, 0.686, -0.119, step - 0.071, 0.374, 'selig-cushion', rings, 0, -0.094)
-    q.panel(x, 0.488, 0.117, step - 0.063, 0.582, 'selig-seat', rings, 0, -half - 0.029)
-  }
+function couch(q, width, seats, fabric = blue) {
+  feet(q, width)
+  q.soft(0, 0.228, 0, width, 0.263, 0.846, fabric)
+  q.soft(0, 0.512, -0.307, width - 0.032, 0.556, 0.217, fabric, 0, -0.064)
+  q.soft(0, 0.694, -0.238, width - 0.298, 0.483, 0.284, fabric, 0, -0.107)
   for (const s of [-1, 1]) {
-    const x = s * (width / 2 - 0.093)
-    q.panel(x, 0.47, 0.424, 0.154, 0.395, 'selig-arm-front', rings)
-    q.panel(x, 0.704, 0.018, 0.156, 0.716, 'selig-arm-top', rings, 0, -half)
-    q.panel(s * (width / 2 + 0.009), 0.457, 0.017, 0.732, 0.391, 'selig-arm-side', rings, s * half)
+    const x = s * (width / 2 - 0.085)
+    q.soft(x, 0.47, 0.014, 0.171, 0.444, 0.819, fabric)
+    if (fabric === dotted) {
+      loops(q, x, 0.695, 0.014, 0.141, 0.688, 'arm-top', 0, -half)
+      loops(q, x, 0.47, 0.427, 0.14, 0.378, 'sofa-end')
+      loops(q, s * (width / 2 + 0.003), 0.47, 0.014, 0.714, 0.38, 'sofa-side', s * half)
+    }
   }
-  q.panel(0, 0.572, -0.442, width - 0.108, 0.469, 'selig-back-' + n, rings, Math.PI, 0.084)
+  const step = (width - 0.342) / seats
+  for (let i = 0; i < seats; i++) {
+    const x = step * (i - (seats - 1) / 2)
+    q.soft(x, 0.406, 0.111, step - 0.007, 0.155, 0.648, fabric, 0, -0.021)
+    if (fabric === dotted) {
+      loops(q, x, 0.485, 0.112, step - 0.071, 0.541, 'sofa-seat', 0, -half - 0.021)
+      q.at(x, 0.092).seat(0.489, 'sofa')
+    }
+  }
+  if (fabric === dotted) loops(q, 0, 0.705, -0.094, width - 0.513, 0.391, 'sofa-back-' + seats, 0, -0.107)
+  q.block(0, 0, width, 0.862, 0.935)
+  q.shade(0, 0, width - 0.047, 0.806, 0.62)
 }
 export function union(f, w, d, H) {
   ceiling(f, w, d, H)
-  for (const x of [-5.773, -0.698, 3.413]) for (const z of [-1.295, 1.174]) post(f.at(x, z), H)
-  const front = f.at(-1.589, d / 2 - 0.17, Math.PI)
-  television(front, 1.739, true)
+  for (const x of [-3.498, -0.698, 2.09])
+    for (const z of [-1.295, 1.174]) post(f.at(x, z), H, x < -3 && z > 0)
+  const front = f.at(-1.49, d / 2 - 0.17, Math.PI)
+  television(front, 1.716, true)
   // The shallow pier between the screens carries the skirting around it.
-  const pier = f.at(0.771, d / 2 - 0.162)
-  pier.box(0, H / 2, 0, 0.412, H, 0.174, 'plaster #e0dedb')
-  pier.box(0, 0.058, 0, 0.427, 0.116, 0.211, '#847f77')
-  pier.block(0, 0, 0.427, 0.211, H, 0, 0, 'wall')
-  poster(front.at(-1.453, -0.046), 0)
+  const pier = f.at(0.411, d / 2 - 0.256)
+  pier.box(0, H / 2, 0, 0.636, H, 0.321, 'plaster #e0dedb')
+  pier.box(0, 0.058, 0, 0.665, 0.116, 0.356, '#847f77')
+  pier.block(0, 0, 0.665, 0.356, H, 0, 0, 'wall')
+  poster(front.at(-1.258, -0.046), 0)
   poster(front.at(1.546, -0.046), 1)
   const end = f.at(w / 2 - 0.169, 2.887, -half)
   television(end, 2.049, false)
-  poster(end.at(-1.489, -0.041), 1)
+  poster(end.at(-1.433, -0.068), 1)
   poster(end.at(1.512, -0.041), 2)
   poster(f.at(2.447, d / 2 - 0.118, Math.PI), 2)
   poster(f.at(4.961, d / 2 - 0.118, Math.PI), 0)
   for (const z of [2.474, 3.571]) {
     const q = f.at(-3.245, z, half)
-    patternedSeat(q, 0.973)
+    armchair(q, 0.973)
   }
-  patternedSeat(f.at(-2.15, 1.323), 1.991)
-  const couch = f.at(-0.662, 2.816, -half)
-  sofa(couch, 2.068, blue)
-  couch.soft(0, 0.754, -0.193, 1.713, 0.389, 0.209, blue, 0, -0.092)
+  couch(f.at(-2.15, 1.403), 1.991, 3, dotted)
+  couch(f.at(-0.662, 2.816, -half), 2.068, 3)
   pad(f.at(-0.916, 2.661, 1.096, 0.487))
   book(f.at(-0.822, 3.425, -0.182, 0.489), 0.171, '#c39865')
-  sofa(f.at(1.538, 2.701, half), 2.166, blue)
+  couch(f.at(1.538, 2.701, half), 2.166, 3)
   for (const x of [3.187, 4.34]) armchair(f.at(x, 4.286, Math.PI), 1.042)
-  patternedSeat(f.at(4.573, 1.419), 1.189)
-  coffeeTable(f.at(3.22, 2.824, half))
+  couch(f.at(4.573, 1.419), 1.189, 2, dotted)
+  coffeeTable(f.at(3.22, 2.885, half))
   // Keep a continuous central aisle between the games and east stair.
   playArea(f)
   f.target(-5.884, 2.674, half - 0.012, 0.188)
 }
 export function games(f, w, d, H) {
   ceiling(f, w, d, H)
-  foosball(f.at(1.16, -0.176))
-  hockey(f.at(-1.226, -0.163))
+  // Players stand on opposite sides of the rods and at the two ends
+  // of the air hockey table. Keep a walkable margin at both ends.
+  foosball(f.at(-0.113, 0.577))
+  hockey(f.at(0, -1.469))
   printPanel(f.at(-w * 0.5 + 0.124, -0.015, half))
-  f.target(-1.927, 1.379, half + 0.325, 0.383)
+  f.target(1.319, d / 2 - 0.426, Math.PI + 0.568, 0.339)
 }
 function printPanel(q) {
   for (const i of [-1, 0, 1]) poster(q.at(i * 0.673, 0), i + 1)

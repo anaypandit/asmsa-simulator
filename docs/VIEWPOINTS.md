@@ -76,7 +76,9 @@ The exterior alignment statistics below apply only to the twelve outdoor viewpoi
 
 ## How close is the outdoor framing?
 
-The [control table](view-control.csv) pairs 350 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.383% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.454%**. The 90th percentile is **1.100%** and the largest miss is **1.950%**.
+The [control table](view-control.csv) pairs 350 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.372% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.448%**. The 90th percentile is **1.100%** and the largest miss is **1.950%**.
+
+The two CIC cameras use the revised edge of the upper hall and the gallery, masonry and glazing described in the [survey notes](SURVEY.md). The Whittington view starts at dusk with diffuse light so the entrance lamps, lit rooms and wall lettering are visible in the same shot. Those conditions are an interpretation of the photograph. Its capture time is unknown.
 
 For the CIC plaza, points 20–27 mark the four top corners of each tapered planter. These correspond to two bands of returns at about 193.96 m NAVD88. The continuous low wall along the other bays is clearer in the school's Whittington photograph.
 
@@ -88,8 +90,8 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | Clock tower | 980 | 24 | 5.38 | 10.75 | 12.58 | 9.07 |
 | Above the lawn | 930 | 25 | 4.86 | 9.73 | 16.38 | 5.72 |
 | Pine Street | 980 | 29 | 4.75 | 9.04 | 13.83 | 5.85 |
-| Whittington Avenue | 800 | 20 | 3.23 | 4.86 | 7.33 | 4.32 |
-| The CIC plaza | 910 | 27 | 3.01 | 5.36 | 11.54 | 4.10 |
+| Whittington Avenue | 800 | 20 | 2.49 | 5.26 | 6.67 | 3.22 |
+| The CIC plaza | 910 | 27 | 2.77 | 4.63 | 11.58 | 3.91 |
 | Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
 | Residence court | 881 | 32 | 3.22 | 5.53 | 15.44 | 3.88 |
 | Café patio | 1500 | 38 | 2.61 | 6.49 | 25.09 | 2.88 |

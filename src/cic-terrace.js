@@ -2,7 +2,7 @@ import { cicAxis, local, world, segmentBox, volume } from './layout.js'
 import { datum } from './elevation.js'
 import { rearBarriers } from './cic-back.js'
 import { diagonalAxis, diagonalEdge, diagonalReturn } from './cic-diagonal.js'
-import { cicDoorLine, officeBed, turnEdge, turnEntry, turnHeight } from './cic-lobby.js'
+import { hallPier, cicDoorLine, officeBed, turnEdge, turnEntry, turnHeight } from './cic-lobby.js'
 
 // West end of the CIC plaza, between the Academic portico and the
 // glazed return. In the ground grid the whole corner reads as pavement.
@@ -126,7 +126,7 @@ export const terraceBarriers = [
     officeBed.top,
   ),
   volume(cicAxis, 'pier', -15.91, -15.38, -12.36, -10.112, 195.06, 204.39),
-  volume(cicAxis, 'pier', -5.438, -5.088, -11.873, cicDoorLine, 194.2, 198.21),
+  volume(cicAxis, 'pier', hallPier.left, hallPier.right, hallPier.front, cicDoorLine, 194.2, 198.21),
 ]
 for (const [a, b, c] of railTop) {
   terraceBarriers.push(mass(a, b, 0.088, turnHeight + 0.937, 194.85, 'rail'))

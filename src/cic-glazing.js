@@ -38,3 +38,78 @@ export const workshopLights = [
   head: 197.796,
   z: a < -5 ? 17.58 : 17.69,
 }))
+
+// The east wall looks across Whittington Avenue. Fit the seven high
+// lights and two pairs of vertical slots to IMG_2869, using the ends of
+// the projecting shades in the March cloud to check the scale. Keep
+// glass, sills, frames and the two classroom partitions in agreement.
+export const avenueLights = [
+  [-5.576, -4.021],
+  [-3.404, -2.918, true],
+  [-2.089, -1.636, true],
+  [-1.121, 0.691],
+  [1.247, 3.073],
+  [4.006, 5.776],
+  [6.31, 8.131],
+  [8.737, 9.176, true],
+  [10.194, 10.586, true],
+  [11.09, 12.88],
+  [13.501, 15.439],
+].map(([a, b, slot = false]) => ({
+  a,
+  b,
+  slot,
+  head: 198.081,
+  sill: slot ? 195.335 : 197.534,
+  rails: slot ? [195.86] : [],
+}))
+
+// Five openings and the number of framed guard panels visible in each.
+// The canopy projects beyond the end rail. The wall of the hall is visible behind it.
+export const galleryReturn = { a: 17.278, b: 20.024, z: -9.014, count: 2 }
+export const galleryFace = 20.262
+export const galleryBays = [
+  [-6.935, -3.677, 2],
+  [-0.991, 3.344, 3],
+  [3.974, 8.499, 3],
+  [10.917, 16.72, 4],
+  [17.55, 19.623, 2],
+]
+
+// Eight bays above the plaza. The bars stagger rather than running
+// across the full opening. Horizontal rails are heights over the sill.
+// The four short verticals meet a rail from one side only.
+export const hallFront = {
+  left: -1.12,
+  right: 13.588,
+  head: (x) => 204.49 - 0.018 * x,
+  cap: (x) => 206.113 - 0.088 * x,
+}
+const jambs = [hallFront.left, 0.718, 2.576, 4.398, 6.306, 8.201, 10.112, 12.026, hallFront.right]
+const rails = [
+  [0.492, 2.333],
+  [1.082, 3.625],
+  [2.346],
+  [1.052, 4.131],
+  [2.293],
+  [0.513, 3.688],
+  [1.047, 4.023],
+  [2.305],
+]
+export function hallFrame(pane, member) {
+  for (const [i, x] of jambs.entries()) {
+    const h = hallFront.head(x)
+    const major = i === 2 || i === 6
+    member(x, major ? 0.204 : 0.091, highWalk, h, major)
+    if (i === rails.length) break
+    const end = jambs[i + 1],
+      mid = (x + end) / 2,
+      w = end - x
+    pane(mid, w, highWalk, h)
+    for (const height of rails[i]) {
+      member(mid, w, highWalk + height - 0.033, highWalk + height + 0.033, false)
+    }
+    if (i === 1 || i === 4 || i === 7) member(x + w * 0.36, 0.051, highWalk, highWalk + rails[i][0], false)
+    if (i === 6) member(mid, 0.063, highWalk + rails[i][0], highWalk + rails[i][1], false)
+  }
+}

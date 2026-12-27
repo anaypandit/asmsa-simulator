@@ -1,3 +1,4 @@
+import { hallEave } from './cic-lobby.js'
 import {
   world,
   origin,
@@ -298,7 +299,7 @@ const creative = 'Creativity & Innovation'
 roof(
   creative,
   cicAxis,
-  rect(-5.48, 17.58, -15.46, 18.06),
+  rect(hallEave, 17.58, -15.46, 18.06),
   (u, v) => 207.708 - 0.08431 * u + 0.00052 * v,
   'slate',
   0.26,
@@ -306,9 +307,9 @@ roof(
 // The narrow break in the uphill eave exposes the stair landing.
 // Returns at 198.05 m belong to the turning step, below this roof.
 for (const outline of [
-  rect(-16.4, -5.46, -12.36, -10.112),
-  rect(-11.586, -5.46, -10.112, -9.196),
-  rect(-16.4, -5.46, -9.196, 17.82),
+  rect(-16.4, hallEave + 0.02, -12.36, -10.112),
+  rect(-11.586, hallEave + 0.02, -10.112, -9.196),
+  rect(-16.4, hallEave + 0.02, -9.196, 17.82),
 ])
   roof(creative, cicAxis, outline, (u, v) => 206.192 + 0.09732 * u - 0.00051 * v, 'patina', 0.18)
 // Low roof above the parking edge. This third green plane falls toward

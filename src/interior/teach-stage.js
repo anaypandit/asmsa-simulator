@@ -1,4 +1,5 @@
-import { half, sequence, seed } from './model.js'
+import { scienceFair } from './cic-showcase.js'
+import { half, seed } from './model.js'
 import { chair, ink, maple, oak, paper, planter, ring, steel, table } from './furniture.js'
 
 // A low platform changes the walking surface, including under the feet
@@ -84,34 +85,60 @@ function forumCeiling(f, w, d, H) {
   // Dark recessed channels between the tile rafts. Six wide luminous
   // hoops, seen in the concept and echoed by the fair photographs.
   const wide = (w - 0.76) / 2,
-    deep = (d - 0.79) / 3
-  for (const side of [-1, 1])
-    for (const row of [-1, 0, 1]) {
-      const q = f.at(side * wide * 0.5, deep * row)
-      const width = wide - 0.34,
-        depth = deep - 0.35
-      q.box(0, H - 0.114, 0, width, 0.219, depth, '#514e4a')
-      q.box(0, H - 0.224, 0, width - 0.044, 0.041, depth - 0.044, 'tile #e3ded2')
-      for (let i = -2; i <= 2; i++)
-        for (let j = -1; j <= 1; j++) {
-          const x = i * width * 0.195,
-            z = j * depth * 0.34
-          q.cyl(x, H - 0.247, z, 0.235, 0.038, 'metal #878681')
-          q.cyl(x, H - 0.269, z, 0.177, 0.011, 'glow #fff3d6')
-          if (i % 2 === 0) q.light(x, H - 0.292, z, 3.11, 0.45)
-        }
-      for (const s of [-1, 1]) {
-        const vent = q.at(s * width * 0.304, -depth * 0.36)
-        vent.box(0, H - 0.248, 0, 0.622, 0.018, 0.612, '#6f716e')
-        for (let k = 0; k < 5; k++)
-          vent.box(0, H - 0.265 - k * 0.013, 0, 0.562 - k * 0.1, 0.017, 0.552 - k * 0.1, 'metal #a19e93')
+    deep = d - 0.224
+  for (const side of [-1, 1]) {
+    const q = f.at(side * wide * 0.5 + (side < 0 ? 1.234 : 0), 0)
+    const width = wide - (side < 0 ? 2.835 : 0.34),
+      depth = deep - 0.35
+    q.box(0, H - 0.114, 0, width, 0.219, depth, '#514e4a')
+    q.box(0, H - 0.224, 0, width - 0.044, 0.041, depth - 0.044, 'tile #e3ded2')
+    for (let i = -2; i <= 2; i++)
+      for (let j = -1; j <= 1; j++) {
+        const x = i * width * 0.195,
+          z = j * depth * 0.34
+        q.cyl(x, H - 0.247, z, 0.235, 0.038, 'metal #878681')
+        q.cyl(x, H - 0.269, z, 0.177, 0.011, 'glow #fff3d6')
+        if (i % 2 === 0) q.light(x, H - 0.292, z, 3.11, 0.45)
       }
-      ring(q, 2.37, H - 0.24, 1.46)
+    for (const s of [-1, 1]) {
+      const vent = q.at(s * width * 0.304, -depth * 0.36)
+      vent.box(0, H - 0.248, 0, 0.622, 0.018, 0.612, '#6f716e')
+      for (let k = 0; k < 5; k++)
+        vent.box(0, H - 0.265 - k * 0.013, 0, 0.562 - k * 0.1, 0.017, 0.552 - k * 0.1, 'metal #a19e93')
     }
+    const offset = f.room.id === 'oaklawn-plaza' ? 1.009 : f.room.id === 'oaklawn-music' ? -0.628 : 0
+    ring(f.at((side < 0 ? 3.192 : 10.493) - f.x, offset), 2.37, H - 0.24, 1.46)
+  }
   for (const side of [-1, 1]) {
     const h = side > 0 ? 0.151 : 0.315
-    f.box(0, H - 0.16, side * (d * 0.5 - 0.25), w - 0.441, 0.315, 0.31, 'plaster #cecabe')
-    f.box(side * (w * 0.5 - 0.25), H - h * 0.5, 0, 0.31, h, d - 0.232, 'plaster #cecabe')
+    const outside =
+      (side < 0 && f.room.id === 'oaklawn-plaza') || (side > 0 && f.room.id === 'oaklawn-music')
+    if (outside) f.box(0.646, H - 0.16, side * (d * 0.5 - 0.25), w - 1.72, 0.315, 0.31, 'plaster #cecabe')
+    f.box(
+      side * (w * 0.5 - 0.25) + (side < 0 ? 1.145 : 0),
+      H - h * 0.5,
+      0,
+      0.31,
+      h,
+      d - 0.224,
+      'plaster #cecabe',
+    )
+    if (f.room.id !== 'oaklawn') continue
+    // Folded leaves at each return and a pair of overhead tracks mark
+    // the two divisions. The hall is open from end to end for this event.
+    const rail = f.at(0, (side * d) / 2)
+    for (const t of [-1, 1]) {
+      rail.box(0, H - 0.117, t * 0.083, w - 0.278, 0.201, 0.065, 'metal #6d6b64')
+      rail.box(0, H - 0.22, t * 0.083, w - 0.265, 0.011, 0.043, 'metal #373a35')
+      const pocket = rail.at(t * (w / 2 - 0.517), 0, -t * half)
+      pocket.box(0, (H - 0.287) / 2, 0, 1.476, H - 0.287, 0.781, 'metal #726f68')
+      for (let i = 0; i < 8; i++) {
+        const y = (H - 0.419) / 2 + 0.053
+        pocket.box(0, y, (i - 3.5) * 0.093, 1.528, H - 0.419, 0.083, 'fabric #b0a797')
+      }
+      pocket.box(0, (H - 0.317) / 2 + 0.032, 0.406, 1.502, H - 0.317, 0.082, 'fabric #948d83')
+      pocket.block(0, 0.023, 1.528, 0.865, H - 0.249)
+    }
   }
 }
 function banquetSeat(f) {
@@ -132,10 +159,19 @@ function banquetSeat(f) {
 }
 function eventTable(f, random, k) {
   const radius = 0.893
-  table(f, 2 * radius, 2 * radius, 0.752, k % 3 ? 'oak #b78f66' : 'oak #be976a', true)
+  table(f, 2 * radius, 2 * radius, 0.752, k % 3 ? 'oak #b78f66' : 'oak #be976a', true, false)
+  // Thin chords follow the edge of a round top. A square obstacle
+  // at full diameter extends into four of the chairs.
+  const bands = 9,
+    step = (2 * radius) / bands
+  for (let j = 0; j < bands; j++) {
+    const z = (j - 4) * step,
+      width = 2 * Math.sqrt(radius ** 2 - (Math.abs(z) + step * 0.44) ** 2)
+    f.block(0, z, width, step, 0.752)
+  }
   f.cyl(0, 0.422, 0, 0.182, 0.549, 'metal #534e49')
   for (let i = 0; i < 6; i++) {
-    const g = f.at(0, 0, (i * Math.PI) / 3).at(0, -1.123 - random() * 0.113, (random() - 0.5) * 0.145)
+    const g = f.at(0, 0, (i * Math.PI) / 3).at(0, -1.148 - random() * 0.087, (random() - 0.5) * 0.145)
     banquetSeat(g)
   }
   if (k % 4 === 0) {
@@ -148,7 +184,7 @@ function eventTable(f, random, k) {
 function forumStage(f, w, d, H) {
   // Two open risers continue round the short ends of the platform.
   const stage = f.at(w * 0.5 - 0.131, 0, -half)
-  const length = Math.min(9.13, d * 0.38)
+  const length = 8.14
   deck(stage.at(0, 1.61), length + 0.644, 3.22, 0.156, 'oak #866145', 'metal #968573')
   const top = deck(stage.at(0, 1.45, 0, 0.156), length, 2.9, 0.156, 'oak #b38860', 'metal #ac9470')
   for (let i = 0; i < 4; i++) banquetSeat(top.at(-0.37 + i * 0.957, -0.014))
@@ -164,29 +200,39 @@ function forumStage(f, w, d, H) {
   q.block(0, 0, 0.779, 0.598, 1.49)
   for (const s of [-1, 1]) {
     // Both projections fit between the pair of gallery doors.
-    projection(stage.at(s * 4.286, 0, 0, H * 0.576), 5.753)
+    projection(stage.at(s * 3.049, 0, 0, H * 0.576), 4.513)
     planter(stage.at(s * (length * 0.5 + 1.332), 1.245), 1.61, 35 + s)
-    for (const k of [0, 1, 2]) {
-      const a = stage.at(s * (d * 0.5 - 1.37 - k * 0.79), 0)
-      a.box(0, H * 0.46, 0.027, 0.714, H * 0.596, 0.067, 'fabric #b5ab9d')
-      a.block(0, 0.034, 0.714, 0.069, H * 0.755, 0, H * 0.16)
-    }
+  }
+}
+function wallPanels(f, w, d, H) {
+  const north = f.room.id === 'oaklawn-plaza'
+  const wall = f.at(w * 0.5 - 0.13, (north ? -1 : 1) * (d * 0.5 - 1.208), -half)
+  for (let i = 0; i < 5; i++) {
+    const a = wall.at((north ? 1 : -1) * i * 0.902, 0)
+    a.box(0, H * 0.46, 0.027, 0.794, H * 0.596, 0.067, 'fabric #b5ab9d')
+    a.block(0, 0.034, 0.794, 0.069, H * 0.755, 0, H * 0.16)
   }
 }
 export function oaklawn(f, w, d, H) {
   forumCeiling(f, w, d, H)
-  forumStage(f, w, d, H)
-  const random = seed(f.room.id)
-  // Preserve two aisles along the long walls and keep the third of
-  // the room immediately in front of the lectern clear for speakers.
-  for (let i = 0; i < 4; i++) {
-    const x = (i - 1.5) * 4.198
-    sequence(-d * 0.38, d * 0.38, 7, (z, j) => {
-      if (i === 3 && Math.abs(z) < 6.884) return
-      eventTable(f.at(x, z, 0.19 + random() * 0.34), random, i * 7 + j)
-    })
+  const center = f.room.id === 'oaklawn'
+  if (center) forumStage(f, w, d, H)
+  else wallPanels(f, w, d, H)
+  if (f.room.id === 'oaklawn-plaza') {
+    scienceFair(f, w)
+    return
   }
-  f.target(-5.142, d * 0.5 - 2.246, Math.PI - 0.568, 0.038)
+  const random = seed(f.room.id)
+  // Leave the corners of each operable partition clear and keep
+  // through aisles on both sides of the banquet seating.
+  const cols = center ? [-6.164, -2.062, 2.04] : [-5.743, -1.711, 2.321, 6.353]
+  const rows = center ? [-3.811, 0, 3.811] : [-2.186, 2.067]
+  for (const [i, x] of cols.entries()) {
+    for (const [j, z] of rows.entries())
+      eventTable(f.at(x, z, 0.19 + random() * 0.34), random, i * rows.length + j)
+  }
+  if (center) f.target(-4.187, d / 2 - 1.115, Math.PI - 0.827, 0.046)
+  else f.target(-3.618, d / 2 - 1.425, Math.PI - 0.513, 0.078)
 }
 
 function standPage(g, w, h) {
@@ -219,8 +265,7 @@ function stand(f, h, open) {
     }
   f.block(0, 0.015, 0.513, 0.329, h + 0.247)
 }
-export function uprightPiano(q) {
-  const piano = 'metal #2b2928'
+export function uprightPiano(q, piano = 'metal #2b2928') {
   q.box(0, 0.622, -0.132, 1.495, 1.198, 0.323, piano)
   q.box(0, 1.249, -0.119, 1.526, 0.059, 0.376, '#1f2020')
   q.box(0, 0.692, 0.131, 1.471, 0.099, 0.339, piano)
@@ -361,9 +406,58 @@ function tallSeat(f) {
   f.block(0, 0, 0.422, 0.422, 0.71)
 }
 
+function percussion(g, chimes) {
+  const h = chimes ? 1.843 : 1.612
+  const w = chimes ? 1.018 : 1.084
+  const brass = 'metal #cca257'
+  const frame = 'metal #363635'
+  for (const s of [-1, 1]) {
+    const x = s * w * 0.5
+    g.box(x, h * 0.5 + 0.038, 0, 0.037, h - 0.043, 0.042, frame)
+    g.box(x, 0.086, 0, 0.058, 0.051, 0.584, frame)
+    for (const k of [-1, 1]) g.cylinder(x, 0.048, k * 0.244, 0.088, 0.046, 0.088, ink, 0, 0, half)
+  }
+  g.rod([-w * 0.5, h, 0], [w * 0.5, h, 0], 0.041, steel)
+  g.rod([-w * 0.5, 0.237, 0], [w * 0.5, 0.237, 0], 0.029, frame)
+  if (chimes) {
+    for (let i = 0; i < 18; i++) {
+      const q = g.at((i - 8.5) * 0.053, i % 2 ? 0.046 : -0.047)
+      const len = 1.418 - 0.019 * i
+      q.rod([0, h, i % 2 ? -0.046 : 0.047], [0, h - 0.068, 0], 0.008, ink)
+      q.cyl(0, h - 0.054 - len / 2, 0, 0.043, len, brass)
+      q.cyl(0, h - 0.063, 0, 0.046, 0.041, 'metal #a78853')
+    }
+    g.box(0, 0.573, 0.086, 1.039, 0.076, 0.037, 'oak #855733')
+    g.rod([0.399, 0.062, 0.159], [0.486, 0.58, 0.041], 0.022, steel)
+    g.box(0.398, 0.061, 0.106, 0.057, 0.027, 0.26, frame)
+  } else {
+    for (const s of [-1, 1]) g.rod([s * 0.285, h, 0], [s * 0.197, 1.312, 0], 0.009, ink)
+    g.cylinder(0, 0.928, 0, 0.932, 0.069, 0.932, 'metal #453c33', 0, half)
+    for (let i = 0; i < 8; i++) {
+      g.cylinder(
+        0,
+        0.928,
+        0.037 + 0.004 * i,
+        0.863 - i * 0.072,
+        0.008,
+        0.863 - i * 0.072,
+        i % 2 ? 'metal #b08445' : 'metal #a57e47',
+        0,
+        half,
+      )
+    }
+    g.ball(0, 0.928, 0.077, 0.265, 0.265, 0.11, brass)
+    g.rod([0.537, 0.954, 0.046], [0.366, 1.25, 0.111], 0.019, maple)
+    g.ball(0.361, 1.253, 0.109, 0.11, 0.11, 0.115, 'fabric #e9e2d4')
+  }
+  g.block(0, 0, w + 0.051, 0.592, h + 0.019)
+}
 export function music(f, w, d, H) {
-  const podium = d * 0.219
+  const podium = 2.357
   const platform = deck(f.at(0, podium), 1.58, 1.231, 0.159, 'carpet #91362c', 'metal #682d2c')
+  // A conductor's stand and stool occupy this small dais. Route
+  // visitors around the outer edge instead of cutting a corner across it.
+  f.block(0, podium, 1.58, 1.231, 0.159)
   tallSeat(platform.at(0.391, 0.242))
   const bin = f.at(1.221, podium + 0.454)
   bin.cyl(0, 0.23, 0, 0.353, 0.461, '#333437')
@@ -376,29 +470,31 @@ export function music(f, w, d, H) {
   const random = seed(147)
   for (const s of [-1, 1]) {
     for (const [i, [r, n, spacing]] of [
-      [2.57, 3, 0.387],
-      [4.195, 4, 0.259],
-      [5.85, 4, 0.192],
-      [6.963, 3, 0.126],
+      [2.514, 3, 0.349],
+      [4.154, 4, 0.224],
+      [5.759, 4, 0.157],
+      [6.767, 2, 0.142],
     ].entries()) {
       for (let j = 0; j < n; j++) {
         const angle = s * (j + 1) * spacing
         const seat = f.at(0, podium, -angle).at(0, -r)
         chair(seat.at(0, 0, (random() - 0.5) * 0.08), '#57595a', 'dark')
-        stand(seat.at(0, 0.473, Math.PI), 0.813 + random() * 0.185, (i + j) % 3 !== 2)
+        stand(seat.at(0, 0.472, Math.PI), 0.813 + random() * 0.185, (i + j) % 3 !== 2)
       }
     }
   }
-  uprightPiano(f.at(w * 0.5 - 1.094, -d * 0.5 + 0.493, -0.081))
+  uprightPiano(f.at(w * 0.5 - 1.047, -d * 0.5 + 0.503, -0.055), 'oak #8b5330')
+  percussion(f.at(2.677, -d * 0.5 + 0.489, -0.066), false)
+  percussion(f.at(-2.128, -d * 0.5 + 0.497, 0.074), true)
   for (const i of [0, 1, 2])
     strings(
-      f.at(-w * 0.5 + 0.754 + i * 0.862, -d * 0.5 + 0.519, 0.325 - i * 0.112),
+      f.at(-w * 0.5 + 0.641 + i * 0.737, -d * 0.5 + 0.438, 0.132 - i * 0.045),
       i === 0 ? 1.58 : i === 1 ? 1.188 : 1,
     )
   // The podium backs onto the curved lobby return. Keep the fabric
   // absorbers opposite the vertical windows, clear of both entries.
   const panel = f.at(-w * 0.5 + 0.153, 0, half)
-  for (const z of [-0.871, 0.403, 1.677, 2.951, 4.225]) {
+  for (const z of [-0.861, 0.391, 1.643, 2.895]) {
     panel.box(z, 2.18, -0.063, 0.842, 1.317, 0.051, '#6a635b')
     panel.box(z, 2.18, 0, 0.987, 1.415, 0.083, 'fabric #c9c4bb')
     panel.block(z, 0.007, 0.987, 0.095, 2.899, 0, 1.473)

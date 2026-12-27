@@ -1,5 +1,14 @@
 import { datum } from './elevation.js'
-import { cicDoorLine, crossEnd, deckFront, highWalk, rearStart, rearOuter } from './cic-lobby.js'
+import {
+  hallEdge,
+  hallEave,
+  cicDoorLine,
+  crossEnd,
+  deckFront,
+  highWalk,
+  rearStart,
+  rearOuter,
+} from './cic-lobby.js'
 
 // +x heads downhill, +z toward Pine Street. A positive yaw turns +z toward
 // +x. The model uses metres. All elevations in this table are NAVD88 heights.
@@ -138,8 +147,8 @@ export const blocks = {
   // Two staggered volumes share an enclosed mechanical level on their roofs.
   academicWest: volume(academicAxis, 'academic', -22.59, 1.46, -7.25, 12.55, 195.31, 216.72),
   academicEast: volume(academicAxis, 'academic', 0.84, 24.88, -12.22, 7.67, 195.31, 216.72),
-  cicCity: volume(cicAxis, 'cic', -5.35, 17.17, cicDoorLine, 17.69, 193.84, 205.92),
-  cicWest: volume(cicAxis, 'cic', -15.91, -5.32, cicDoorLine, 17.58, 195.26, 204.6),
+  cicCity: volume(cicAxis, 'cic', hallEdge, 17.17, cicDoorLine, 17.69, 193.84, 205.92),
+  cicWest: volume(cicAxis, 'cic', -15.91, hallEdge + 0.03, cicDoorLine, 17.58, 195.26, 204.6),
   cicLow: volume(cicAxis, 'cic', -19.36, -15.87, 6.83, 17.58, 196.37, 199.54),
   cicStreet: volume(cicAxis, 'cic', 17.1, 20.47, -9.79, 17.34, 192.71, 203.01),
   cicStair: volume(cicAxis, 'cic', 9.25, rearStart, 17.65, 20.15, 192.71, 203.08),
@@ -226,9 +235,9 @@ export const projections = [
   cover(6, pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),
   cover(4, academicAxis, 'canopy', -7.12, 1.6, 12.45, 23.89, 199.03, 204.28),
   cover(5, cicAxis, 'overhang', rearStart, 20.54, 17.31, 20.13, 197.98, 203.1),
-  cover(5, cicAxis, 'overhang', -5.52, 17.17, -15.28, cicDoorLine, 198.21, 206.15),
-  cover(5, cicAxis, 'overhang', -15.91, -5.32, -12.36, cicDoorLine, 203.81, 204.53),
-  cover(5, cicAxis, 'deck', crossEnd, -5.35, deckFront, cicDoorLine, 198.41, highWalk),
+  cover(5, cicAxis, 'overhang', hallEave, 17.17, -15.28, cicDoorLine, 198.21, 206.15),
+  cover(5, cicAxis, 'overhang', -15.91, hallEdge + 0.03, -12.36, cicDoorLine, 203.81, 204.53),
+  cover(5, cicAxis, 'deck', crossEnd, hallEdge, deckFront, cicDoorLine, 198.41, highWalk),
   cover(0, origin, 'glazed bay', -0.56, 1.33, -1.75, 1.75, 213.12, 220.56),
   cover(1, cabAxis, 'clock', -14.14, -11.07, 1.67, 4.61, 214.01, 220.71),
   cover(10, legacyAxis, 'porch', 12.46, 24.49, -7.21, 5.83, 199.22, 200.14),

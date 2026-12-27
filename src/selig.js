@@ -1,3 +1,4 @@
+import { landingGlass, lawnWindow, seligBays } from './selig-glazing.js'
 import { archPoint, chapelBays, chapelFloor, rearLancet, sideLancet, tracery } from './lancet.js'
 import {
   loadingEdge,
@@ -151,35 +152,37 @@ export function selig(art) {
   {
     const side = F.wall('z+', 5.01)
     for (const y of [209.53, 212.65]) side.panel(0, 34.06, y, y + 0.12, 0.087, pale)
-    for (const t of [-15.21, 15.18]) {
-      const sill = t < 0 ? 209.31 : 208.247
-      side.panel(t, 2.38, sill, 215.73, 0.129, pale)
-      side.pane(t, 1.65, sill + 0.13, 215.42, {
-        offset: 0.132,
+    // Only the east end has stacked glazing. The two wide panes
+    // correspond to different intermediate landings on the stairs.
+    side.panel(landingGlass, 2.19, 207.99, 215.44, 0.09, pale)
+    for (const [base, head, rail] of [
+      [208.23, 210.416, 210.02],
+      [211.68, 215.1, 214.19],
+    ]) {
+      side.pane(landingGlass, 1.576, base, head, {
+        offset: 0.101,
+        columns: 2,
+        rails: [rail],
         tint: '#374547',
         trim: C.graphite,
-        rows: 2,
-        rails: [207.85, 210.63, 213.81].filter((y) => y > sill + 0.2),
+        frame: 0.049,
       })
-      side.panel(t, 1.8, 209.37, 209.85, 0.31, C.cap)
-      side.panel(t, 1.8, 212.58, 213.01, 0.31, C.cap)
     }
-    // Spacing of the window bays varies along the lawn elevation.
-    const bays = [-12.27, -9.19, -6.28, -3.47, -0.82, 1.958, 5.607, 8.95, 11.801]
-    for (const [index, t] of bays.entries()) {
-      for (const y of [207.08, 210.28, 213.44]) {
-        const tint = ['#393b36', '#545850', '#374042', '#48483f'][(index + Math.round(y)) % 4]
-        side.pane(t, t < 10 && t > 0 ? 1.057 : 1.18, y, y + (y > 209 && t < 10 && t > 0 ? 1.387 : 1.57), {
-          rails: [y + 1.12],
+    for (const y of [208.126, 211.576]) side.panel(landingGlass, 1.776, y, y + 0.128, 0.261, C.cap)
+    for (const level of [1, 2, 3]) {
+      for (const [index, x] of seligBays[level].entries()) {
+        const { width, base, head, rail } = lawnWindow(level, x)
+        side.pane(x, width, base, head, {
+          rails: [rail],
           trim: dark,
-          tint,
+          tint: ['#393b36', '#545850', '#374042', '#48483f'][(index + level) % 4],
           frame: 0.055,
           reveal: 0.051,
         })
       }
     }
-    for (const t of [-16.76, -7.48, 0.636, 7.69, 13.05, 16.74])
-      side.panel(t, 0.1, 206.58, 215.79, 0.15, '#817359')
+    for (const t of [-12.478, -5.903, 0.931, 8.122, 13.105])
+      side.panel(t, 0.112, 206.58, 215.79, 0.15, '#746959')
     const hip = F.wall('x+', 16.96)
     // The partial basement opens onto the low ground at the east end.
     // The end wall and elevation agree with the Union level. The door

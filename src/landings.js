@@ -26,8 +26,10 @@ import { legacyAxis, cicAxis, academicAxis, chapelAxis, seligAxis, local } from 
 import {
   signEdge,
   signStart,
-  signReturn,
   signHead,
+  signLevel,
+  signSoil,
+  wallApproach,
   signRim,
   stairSurface,
   entrySurface,
@@ -67,8 +69,7 @@ export const plazaSeat = {
   outside: 4.242,
   cap: -11.838,
 }
-const landing = -12.13,
-  street = -13.48
+const landing = signLevel - 206
 // Pine Street lobby. A 0.62 m drop across the front walk and a shorter
 // return toward the drive. The public evening view suggests four treads.
 export const officeWalk = [
@@ -134,13 +135,9 @@ export const chapelFlight = [
   [20.194, 20.546, 0.266, 0.839],
   [20.546, 20.905, 0.134, 0.839],
 ]
-// The side return slopes down beside the final bay. Interpolate one
-// planar wedge from the landing edge to the outer tread.
+// Keep the paved return level on the inside of the angled wall.
 function signApron(u, v) {
-  if (u >= signStart) return landing
-  const t = (u - signHead) / (signStart - signHead)
-  const drop = t - (v - signRim(u)) / (signEdge(signStart) - signReturn)
-  return landing + (street + 0.051 - landing) * Math.max(0, Math.min(1, drop))
+  return v < signEdge(u) ? signSoil(u) - 206 : landing
 }
 
 function stair(x, z) {
@@ -269,12 +266,20 @@ function approach(x, z, base, deck = true) {
     const drive = u < -16.28 ? 196.55 + Math.min(0.42, (-u - 16.28) * 0.184) : 195.046 - 0.0922 * u
     base += t * (drive - 206 - base)
   }
-  if (deck && x > 134 && x < 142.8 && z > 69.4 && z < 78.6) {
+  if (x > 134 && x < 142.8 && z > 69.4 && z < 78.6) {
     const [u, v] = local(cicAxis, x, z)
     // The raised corner of the CIC plaza is supported by the freestanding
     // name wall. Stop the level area at the radial edge of the last bay.
     const border = u < signStart ? signRim(u) : signEdge(u)
-    if (u > 11.62 && u < 17.25 && v > border - 0.042 && v < -8.764) {
+    if (
+      !deck &&
+      u > signHead - 0.03 &&
+      u < signStart + 0.081 &&
+      v > signRim(u) - 0.144 &&
+      v < signEdge(u) + 0.056
+    )
+      base = Math.min(base, signSoil(u) - 206 - 0.157)
+    if (deck && u > 11.62 && u < 17.25 && v > border - 0.042 && v < -8.764) {
       const t = Math.min(1, (u - 11.62) / 1.5)
       return base + (signApron(u, v) - base) * t
     }
@@ -293,6 +298,7 @@ function approach(x, z, base, deck = true) {
     }
   }
   if (x > 129 && x < 143 && z > 58 && z < 75) base = entrySurface(x, z, base, deck)
+  if (x > 137 && x < 147.5 && z > 68.8 && z < 76.5) base = wallApproach(x, z, base)
   if (x > 116 && x < 125 && z > 69 && z < 77) base = diagonalGrade(x, z, base, deck)
   if (x > 43 && x < 61 && z > -11 && z < 16) base = serviceGrade(x, z, base, !deck)
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)

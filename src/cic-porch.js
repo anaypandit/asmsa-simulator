@@ -3,6 +3,8 @@ import {
   crossEnd,
   crossStart,
   deckFront,
+  hallEdge,
+  lobbyGlassEnd,
   highApproach,
   highWalk,
   lobbyDoor,
@@ -27,7 +29,7 @@ export function lobbyFace({ wall }, trim) {
     trim,
     sill: false,
   })
-  face.pane(-8.047, 4.836, 195.346, 203.327, {
+  face.pane((lobbyGlassEnd - 10.465) / 2, lobbyGlassEnd + 10.465, 195.346, 203.327, {
     columns: 6,
     rails: [197.99, 199.496, 202.415],
     trim,
@@ -58,8 +60,8 @@ export function porch(f, art, backRoof, finish) {
     [-11.586, -10.112, -9.196],
     [-15.91, -9.196, cicDoorLine],
   ]) {
-    shed(left, -5.32, a, b, head, backRoof, green, art.simple)
-    box(left, -5.32, a, b, head - 0.059, head + 0.027, shade)
+    shed(left, hallEdge + 0.03, a, b, head, backRoof, green, art.simple)
+    box(left, hallEdge + 0.03, a, b, head - 0.059, head + 0.027, shade)
   }
   // A ribbed post stands free of the glazing in the school's dusk photo.
   box(-15.916, -15.376, -12.36, -10.112, 195.075, head, green)
@@ -67,19 +69,19 @@ export function porch(f, art, backRoof, finish) {
     part(-15.362, v, 199.447, 0.039, 0.041, 8.727, shade)
     part(-15.931, v, 199.447, 0.034, 0.043, 8.727, ridge)
   })
-  range(-15.88, -5.48, 26, (u) => {
+  range(-15.88, hallEdge - 0.13, 28, (u) => {
     const h = backRoof(u) - head
     part(u, -12.371, head + h / 2, 0.041, 0.067, h, shade)
   })
   box(-15.389, -15.311, -12.179, -12.027, 197.614, head, '#c8ae81')
   box(-15.312, -15.264, -12.131, -12.051, 197.628, head, '#ffe6a2', art.light)
-  box(-15.324, -5.42, -12.131, -12.051, head - 0.091, head - 0.056, '#ffe6a2', art.light)
+  box(-15.324, hallEdge - 0.07, -12.131, -12.051, head - 0.091, head - 0.056, '#ffe6a2', art.light)
   // The shadow line and deep fascia below the rail are also visible
   // through the stair glazing. The street side has a similar reveal.
-  box(crossEnd, -5.35, -12.096, cicDoorLine, 198.408, highWalk - 0.174, '#736e65')
-  box(crossEnd, -5.35, -12.104, -12.084, 198.412, highWalk - 0.149, '#49494c', art.wave)
-  box(crossEnd, -5.35, -12.107, deckFront, highWalk - 0.157, highWalk - 0.024, '#958370')
-  box(crossEnd, -5.35, -12.09, -12.039, 198.363, 198.415, '#ffe6a3', art.light)
+  box(crossEnd, hallEdge, -12.096, cicDoorLine, 198.408, highWalk - 0.174, '#736e65')
+  box(crossEnd, hallEdge, -12.104, -12.084, 198.412, highWalk - 0.149, '#49494c', art.wave)
+  box(crossEnd, hallEdge, -12.107, deckFront, highWalk - 0.157, highWalk - 0.024, '#958370')
+  box(crossEnd, hallEdge, -12.09, -12.039, 198.363, 198.415, '#ffe6a3', art.light)
   for (const x of [-9.801, -7.056]) {
     part(x, -10.58, 198.384, 0.168, 0.168, 0.051, '#fff2ce', art.light)
     part(x, -10.58, head - 0.078, 0.182, 0.182, 0.047, '#fff2ce', art.light)

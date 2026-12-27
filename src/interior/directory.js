@@ -409,12 +409,18 @@ export function interiors({
     const result = findRooms(input)
     if (!result.length)
       content.append(make('p', 'No rooms found. Try a building, room number or subject.', 'noResults'))
-    for (const { b, f, r, total } of result) {
+    for (const { b, f, r, total, section } of result) {
       const item = make('button', null, 'roomResult')
       const info = make('div')
       info.append(
         make('strong', r.name + (total > 1 ? ' × ' + total : '')),
-        make('small', tag(b, b.short) + ' · Floor ' + f.label + (r.classCode ? ' · ' + r.classCode : '')),
+        make(
+          'small',
+          tag(b, b.short) +
+            ' · Floor ' +
+            f.label +
+            (section ? ' · ' + section + ' · Shared hall' : r.classCode ? ' · ' + r.classCode : ''),
+        ),
       )
       item.append(info)
       item.insertAdjacentHTML('beforeend', icon('right'))

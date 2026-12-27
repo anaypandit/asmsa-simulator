@@ -9,7 +9,18 @@ import { northWalk } from './north-walk.js'
 import { cicSign } from './landings.js'
 import { officeBed } from './cic-lobby.js'
 import { diagonalShrubs } from './cic-diagonal.js'
-import { plazaPlanters, stairPoint, curveOut, curveIn, plazaPoint, bayCuts } from './cic-plaza.js'
+import {
+  plazaPlanters,
+  wallShrubs,
+  signRim,
+  signEdge,
+  signSoil,
+  stairPoint,
+  curveOut,
+  curveIn,
+  plazaPoint,
+  bayCuts,
+} from './cic-plaza.js'
 import { gardenWalls } from './garden-walls.js'
 import { plantings } from './frontage.js'
 import { foliage } from './foliage.js'
@@ -153,9 +164,14 @@ export function garden(art, low) {
       z = 59.39 + 1.74 * Math.sin(a)
     flowers(x, z, 0.44, 5)
   }
-  for (const i of [-3.816, -3.058, -2.29, -1.41, -0.719, 0.408]) {
+  for (const i of wallShrubs) {
     const [x, z] = world(cicSign, i, 0.76)
     bush(x, z, 0.28 + rnd() * 0.13, 0.455)
+  }
+  for (let j = 0; j < 6; j++) {
+    const u = 13.897 + j * 0.266
+    const [x, z] = world(cicAxis, u, j % 2 ? signRim(u) + 0.405 : signEdge(u) - 0.551)
+    bush(x, z, 0.273 + (j % 3) * 0.074, 0.538, false, signSoil(u) - 206 - 0.024)
   }
   for (const [a, b, c, d, height] of plantings) {
     const count = Math.ceil(Math.hypot(c - a, d - b) / 1.31)
@@ -296,8 +312,8 @@ export function garden(art, low) {
   // The dusk photo resolves a line of shrubs beneath the office lights.
   // Individual crowns and spacing in the shade of the canopy are estimates.
   for (const [u, h] of [
-    [-4.518, 0.801],
-    [-3.036, 0.542],
+    [-3.794, 0.801],
+    [-2.681, 0.542],
     [-1.572, 0.655],
     [-0.625, 0.388],
     [1.839, 0.516],

@@ -45,6 +45,10 @@ export function lightGrid(model, compact = false, far = false) {
     lit = new Float32Array(n),
     sky = new Float32Array(n),
     occlusion = new Float32Array(n)
+  // Store a brightness-weighted correction for warm and cool lamps in
+  // the fourth channel. Ordinary bulbs use the default #fff0d3. Most
+  // floors need no temporary color grid.
+  const tint = lights.some((l) => l.color && l.color !== '#fff0d3') ? new Float32Array(n) : null
   const wall = new Uint8Array(layer)
   const lower = (p, c) => Math.max(0, Math.floor((p - c) / step))
   const upper = (p, c, size) => Math.min(size, Math.ceil((p - c) / step))
@@ -113,6 +117,8 @@ export function lightGrid(model, compact = false, far = false) {
       ? (p.borrowed ? 0.26 : 1) * Math.min(1.982, 0.82 * Math.sqrt(p.w * (far - near)))
       : p.power * 2.524
     const value = exterior ? sky : lit
+    const rgb = !exterior && tint && p.color ? parseInt(p.color.slice(1), 16) : 0xfff0d3
+    const shift = Math.max(-1, Math.min(1, ((rgb & 255) - (rgb >> 16) + 44) / 56))
     const extent = exterior ? p.w / 2 : 0
     const reach = r + extent
     const c = exterior ? Math.cos(p.a) : 1,
@@ -146,7 +152,9 @@ export function lightGrid(model, compact = false, far = false) {
           const energy = exterior
             ? (power * falloff * falloff) / (1 + 0.176 * ds)
             : (power * falloff * (0.436 + 0.564 * saturate(0.72 + (far - y) * 1.49))) / (1 + 0.536 * ds)
-          value[i + j * w + k * layer] += energy
+          const index = i + j * w + k * layer
+          value[index] += energy
+          if (shift && tint) tint[index] += energy * shift
         }
       }
     }
@@ -157,7 +165,7 @@ export function lightGrid(model, compact = false, far = false) {
     data[i * 4] = Math.round((255 * lit[i]) / (1 + lit[i]))
     data[i * 4 + 1] = Math.round((255 * sky[i]) / (1 + sky[i]))
     data[i * 4 + 2] = Math.round(255 * occlusion[i])
-    data[i * 4 + 3] = 255
+    data[i * 4 + 3] = tint ? 128 + Math.round((127 * tint[i]) / (lit[i] + 0.082)) : 128
   }
   return { data, w, d, h, step, x0, z0, bottom }
 }

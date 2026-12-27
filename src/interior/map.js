@@ -116,8 +116,9 @@ const labels = {
   seligStair: 'Stairs',
   maker: 'Maker Space',
 }
+const hallSections = { 'oaklawn-plaza': 'Plaza end', 'oaklawn-music': 'Music end' }
 const mapName = (r, limit, lines) => {
-  const text = labels[r.kind] || r.name
+  const text = hallSections[r.id] || labels[r.kind] || r.name
   // A number keeps adjacent teaching rooms distinct at phone scale.
   // Once there is space, show it alongside the full subject.
   if (r.classCode && limit >= r.classCode.length) {
@@ -138,7 +139,7 @@ const mapName = (r, limit, lines) => {
   if (words.length > 1) {
     const prefix = words.slice(0, -1).join(' '),
       suffix = words.at(-1)
-    if (Math.max(prefix.length, suffix.length) <= limit) return [prefix, suffix]
+    if (lines >= 2 && Math.max(prefix.length, suffix.length) <= limit) return [prefix, suffix]
     if (
       words[0].length <= limit &&
       !['North', 'West', 'East', 'South', 'Upper', 'Lower'].includes(words[0])
@@ -147,10 +148,41 @@ const mapName = (r, limit, lines) => {
   }
   return []
 }
+// The bounding box center of a turning corridor or a notched lobby can
+// belong to a different room. Use the arrival, or the closest inside
+// midpoint on a horizontal section through the room.
+export function planAnchor(room) {
+  if (contains(room.points, room.x, room.z)) return room
+  if (room.arrival && contains(room.points, room.arrival[0], room.arrival[1]))
+    return { x: room.arrival[0], z: room.arrival[1] }
+  const levels = [...new Set(room.points.map((p) => p[1]))].sort((a, b) => a - b)
+  let d = Infinity,
+    best = room
+  for (let i = 1; i < levels.length; i++) {
+    const z = (levels[i - 1] + levels[i]) / 2
+    const cross = []
+    for (let j = 0; j < room.points.length; j++) {
+      const [a, b] = room.points[j],
+        [c, e] = room.points[(j + 1) % room.points.length]
+      if (b > z !== e > z) cross.push(a + ((c - a) * (z - b)) / (e - b))
+    }
+    cross.sort((a, b) => a - b)
+    for (let k = 1; k < cross.length; k += 2) {
+      const x = (cross[k] + cross[k - 1]) / 2
+      const distance = Math.hypot(x - room.x, z - room.z)
+      if (distance < d && contains(room.points, x, z)) {
+        best = { x, z }
+        d = distance
+      }
+    }
+  }
+  return best
+}
 export function projection(width, height, floor, mode, place, focus) {
   const whole = mode === 'plan',
     mini = mode === 'mini'
-  const fit = Math.min((width - 27) / floor.w, (height - 27) / floor.d)
+  const margin = clamp(Math.min(width, height) * 0.117, 16, 27)
+  const fit = Math.min((width - margin) / floor.w, (height - margin) / floor.d)
   const zoom = whole ? clamp(focus?.zoom ?? 1, 1, 12) : 1
   const scale = whole
     ? fit * zoom
@@ -346,7 +378,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
       g.restore()
     }
   }
-  const symbols = []
+  const candidates = []
   for (const e of floor.parts) {
     let start = 0
     g.strokeStyle = e.other ? '#78838c' : '#374652'
@@ -360,18 +392,41 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
       }
       start = opening.t + opening.w / 2
       if (opening.external)
-        symbols.push({ p: point(opening.x, opening.z), txt: opening.route ? '↔' : '↗' })
+        candidates.push({ p: point(opening.x, opening.z), txt: opening.route ? '↔' : '↗' })
     }
     g.stroke()
   }
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  stairDrawing(g, point, scale, stairs, symbols)
+  stairDrawing(g, point, scale, stairs, candidates)
   for (const action of actions) {
     const p = point(action.x, action.z)
     const level = action.kind !== 'link'
-    if (symbols.some((s) => Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < (mini ? 11 : 14))) continue
-    symbols.push({ p, txt: level ? '↕' : '↔', level })
+    candidates.push({ p, txt: level ? '↕' : '↔', level })
+  }
+  // Resolve touching entrance and stair markers as the plan scales.
+  // Reserve space for the player and selection without moving a door.
+  const radius = mini ? 6 : plan ? clamp(4.65 + scale * 0.39, 5.6, 7.7) : 7.7
+  const marks = [],
+    symbols = []
+  const clear = ([x, y], gap) => marks.every(([a, b, r]) => Math.hypot(a - x, b - y) > gap + r + 1.65)
+  if (onFloor) marks.push([...point(place.p.x, place.p.z), mini ? 9 : 10])
+  let dot = null
+  if (plan && selected) {
+    const t = planAnchor(selected)
+    if (Math.min(selected.w, selected.d) * scale < 24 || t !== selected) {
+      const target = points?.get(selected.id)
+      const center = target && contains(selected.points, target.x, target.z) ? target : t
+      const pos = point(center.x, center.z)
+      if (clear(pos, 5.5)) dot = pos
+    }
+  }
+  for (const item of candidates) {
+    const [x, y] = item.p
+    if (x < 0 || y < 0 || x > W || y > H || !clear(item.p, radius)) continue
+    if (dot && Math.hypot(dot[0] - x, dot[1] - y) < radius + 7.15) continue
+    symbols.push(item)
+    marks.push([x, y, radius])
   }
   if (!mini) {
     const size = clamp(scale * 0.94, 10, 14)
@@ -386,17 +441,30 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
       if (!names.length || names.length * font + 6 > d) continue
       const space = names.length * font + 3
       const labelWidth = Math.min(w - 5, Math.max(...names.map((n) => g.measureText(n).width)))
-      const marks = symbols.map((s) => s.p)
-      if (onFloor) marks.push(point(place.p.x, place.p.z))
-      const mid = [0, -space, space].find(
+      const inside = (dx, dy) => contains(r.points, r.x + dx / scale, r.z + dy / scale)
+      const adjust = Math.min(space, (d - space) * 0.433)
+      const mid = [0, -adjust, adjust].find(
         (shift) =>
           Math.abs(shift) + space * 0.5 < d * 0.49 &&
+          (r.points.length === 4 ||
+            [-0.5, 0, 0.5].every(
+              (f) =>
+                inside(labelWidth * f, shift - space * 0.5) && inside(labelWidth * f, shift + space * 0.5),
+            )) &&
+          !(
+            dot &&
+            r !== selected &&
+            Math.abs(dot[0] - x) < labelWidth * 0.5 + 8 &&
+            Math.abs(dot[1] - z - shift) < space * 0.5 + 8
+          ) &&
           !marks.some(
-            ([u, v]) =>
-              Math.abs(u - x) < labelWidth * 0.5 + 12 && Math.abs(v - z - shift) < space * 0.5 + 10,
+            ([u, v, rad]) =>
+              Math.abs(u - x) < labelWidth * 0.5 + rad + 2 &&
+              Math.abs(v - z - shift) < space * 0.5 + rad + 2,
           ),
       )
       if (mid === undefined) continue
+      if (r === selected) dot = null
       for (let j = 0; j < names.length; j++) {
         const y = z + mid + (j - (names.length - 1) / 2) * (font + 0.7)
         g.lineWidth = 3
@@ -412,7 +480,7 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
     txt,
     level,
   } of symbols) {
-    const size = mini ? 6 : 7.7
+    const size = radius
     g.beginPath()
     g.arc(x, y, size, 0, Math.PI * 2)
     g.fillStyle = level ? '#3d4b69' : '#176a63'
@@ -420,25 +488,18 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
     g.lineWidth = 1
     g.strokeStyle = '#fff'
     g.stroke()
-    g.font = '700 ' + (mini ? 10 : 13) + 'px Arial'
+    g.font = '700 ' + Math.round(size * 1.69) + 'px Arial'
     g.fillStyle = '#fff'
     g.fillText(txt, x, y + 0.3)
   }
-  if (plan && selected) {
-    const [x, z] = point(selected.x, selected.z)
-    if (
-      Math.min(selected.w, selected.d) * scale < 24 ||
-      !contains(selected.points, selected.x, selected.z)
-    ) {
-      const t = points?.get(selected.id) || selected
-      g.beginPath()
-      g.arc(...(t === selected ? [x, z] : point(t.x, t.z)), 5.5, 0, Math.PI * 2)
-      g.fillStyle = '#a3591a'
-      g.fill()
-      g.strokeStyle = '#fff'
-      g.lineWidth = 2
-      g.stroke()
-    }
+  if (dot) {
+    g.beginPath()
+    g.arc(...dot, 5.5, 0, Math.PI * 2)
+    g.fillStyle = '#a3591a'
+    g.fill()
+    g.strokeStyle = '#fff'
+    g.lineWidth = 2
+    g.stroke()
   }
   if (onFloor) {
     if (place.trail.length) route(g, point, place.p, place.trail)

@@ -192,19 +192,21 @@ export function screen(f, w = 1.54, name = 'ASMSA', on = true) {
   f.box(0, 0, 0, w + 0.04, h + 0.04, 0.063, ink)
   f.box(0, 0, 0.032, w, h, 0.005, '#171c24')
   f.box(w * 0.455, -h * 0.5 - 0.009, 0.033, 0.018, 0.005, 0.004, 'glow #95bdea')
-  if (on)
+  if (on) {
+    const illustration = typeof name === 'object' ? name : null
     f.panel(
       0,
       0,
       0.036,
       w - 0.02,
       h - 0.02,
-      'display-' + name,
-      (g, w, h) => display(g, w, h, name),
+      illustration?.key ?? 'display-' + name,
+      illustration?.paint ?? ((g, w, h) => display(g, w, h, name)),
       0,
       0,
       true,
     )
+  }
 }
 export function computer(f, design = 'ASMSA', on = false) {
   f.soft(0, 0.016, 0, 0.28, 0.027, 0.169, 'metal #494e52')

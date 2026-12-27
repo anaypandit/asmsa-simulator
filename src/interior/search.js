@@ -100,6 +100,7 @@ function indexed() {
       const tags = normal(
         [
           r.keywords,
+          r.sections?.map((section) => section.keywords).join(' '),
           related[r.kind],
           related[r.selig],
           r.id === 'fabrication'
@@ -136,9 +137,16 @@ export function findRooms(query) {
     if (!words.every((word) => combined.includes(word))) continue
     const key = b.id + '/' + f.id + '/' + name
     const group = found.get(key)
+    // Use exact room numbers ahead of partial matches (209 and 2209).
+    // A named area with no verified orientation points to its parent hall.
+    const section = r.sections?.find(({ keywords }) =>
+      words.some((word) => word !== 'room' && normal(keywords).split(' ').includes(word)),
+    )
+    const code = r.classCode?.toLowerCase()
     const entry = r.id === b.entry
     const match =
-      entry && (short === wanted || full === wanted)
+      (entry && (short === wanted || full === wanted)) ||
+      (code && (wanted === code || wanted === 'room ' + code))
         ? -1
         : name === wanted
           ? 0
@@ -151,12 +159,13 @@ export function findRooms(query) {
                 : 4
     const score =
       match * 10 +
+      (match === 3 && words.length > 1 && (' ' + tags + ' ').includes(' ' + wanted + ' ') ? -3 : 0) +
       (entry ? 0 : b.highlights.includes(r.id) ? 1 : 2) +
       (b.group === 'history' ? 4 : b.group === 'project' ? 3 : 0)
     // Prefer the highlighted example even if another room on this
     // level shares its name and happens to appear first in the plan.
     if (group && group.score <= score) group.total++
-    else found.set(key, { r, b, f, score, total: (group?.total || 0) + 1 })
+    else found.set(key, { r, b, f, score, section: section?.name, total: (group?.total || 0) + 1 })
   }
   return [...found.values()].sort((a, b) => a.score - b.score)
 }

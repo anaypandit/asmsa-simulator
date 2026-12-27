@@ -23,6 +23,8 @@ const glazingGroups = [
   ['auditorium'],
 ]
 
+const windowZone = (index) => (index + 1) / 8
+const cicZone = windowZone(glazingGroups.findIndex((names) => names[0] === 'cic'))
 const vertex = `
 attribute vec4 roomDetail;
 uniform float hiddenPart;
@@ -79,7 +81,7 @@ varying float bulb;
 void main(){
   vec3 n=normalize(face);
   vec3 uv=(point+n*.258-volumeOrigin)*volumeScale;
-  vec3 bounced=texture(lightVolume,uv.xzy).rgb;
+  vec4 bounced=texture(lightVolume,uv.xzy);
   float lamp=bounced.r;
   float occlusion=1.-.65*bounced.b;
   float diffuse=.72+.19*n.y+.11*n.z+.063*n.x;
@@ -88,7 +90,8 @@ void main(){
     float contact=texture2D(footTex,(point.xz-footFrame.xy)*footFrame.zw).r;
     diffuse*=mix(contact,1.,smoothstep(.018,.56,abs(point.y)));
   }
-  vec3 incoming=vec3(.562,.548,.532)+vec3(1.324,1.17,.982)*lamp;
+  float temperature=(bounced.a*255.-128.)/127.;
+  vec3 incoming=vec3(.562,.548,.532)+(vec3(1.324,1.17,.982)+vec3(-.048,.083,.306)*temperature)*lamp;
   vec3 tint=albedo*diffuse*incoming*occlusion;
   tint=mix(tint,albedo*2.31,bulb);
   gl_FragColor=vec4(sqrt(max(vec3(0.),tint*.412)),zone);
@@ -105,7 +108,8 @@ const inside = `
   vec4 room=texture2D(roomsBehindGlass,gl_FragCoord.xy*paneSize);
   float aligned=1.-smoothstep(.002,.023,abs(room.a-windowZone));
   float distanceFade=1.-smoothstep(72.,112.,length(exteriorPoint-cameraPosition));
-  float lighted=mix(activeLight,1.,max(large,tall));
+  bool avenue=windowZone==${cicZone};
+  float lighted=avenue ? 1. : mix(activeLight,1.,max(large,tall));
   float transmittance=mix(.135,mix(.039,1.326,lighted),atNight);
   vec3 through=room.rgb*room.rgb*2.427*transmittance;
   through*=mix(vec3(1.),tone,atNight*.57);
@@ -113,6 +117,14 @@ const inside = `
   // plaster and a warm wash even on the darker faces of the desks.
   through*=1.+office*atNight*.84;
   through+=vec3(.061,.043,.022)*office*atNight*(.54+.46*large);
+  // IMG_2869 shows the illuminated office row beneath the projecting
+  // hall. Keep its student work, desks and window frames in silhouette.
+  if (avenue) {
+    float hall=smoothstep(-7.25,-6.23,exteriorPoint.y);
+    vec3 tungsten=mix(vec3(1.115,.627,.208),vec3(.934,.572,.262),hall);
+    through*=mix(vec3(1.32,1.293,1.198),tungsten,atNight);
+    through+=mix(vec3(.088,.046,.011),vec3(.019,.009,.002),hall)*atNight;
+  }
   // Most of the transmitted image remains visible at night. As the
   // angle shallows, the reflection of the sky covers the room.
   float specular=clamp(.32+.14*sky+.55*fresnel-.218*atNight,.07,.956);
@@ -130,7 +142,7 @@ const inside = `
     transmitted*=mix(vec3(1.,.952,.767),vec3(.924,1.,.91),clear*.91);
     furnished=mix(transmitted+.053*daylight,outside*metalTint,seen)+.0034;
   }
-  baseGlass=mix(baseGlass,furnished,aligned*distanceFade*(1.-.83*closedShade));
+  baseGlass=mix(baseGlass,furnished,aligned*distanceFade*(avenue ? 1. : 1.-.83*closedShade));
 `
 
 function partColor(tint, desc) {
@@ -273,7 +285,7 @@ function groupTokens(glass, scene, target, paneSize) {
   const floors = []
   for (const [index, names] of glazingGroups.entries()) {
     const building = buildingById(names[0])
-    const zone = (index + 1) / 8
+    const zone = windowZone(index)
     const variants = new Map()
     for (const mesh of scene.children) {
       const mat = mesh.material

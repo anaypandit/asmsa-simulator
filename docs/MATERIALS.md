@@ -23,7 +23,7 @@ The following maps are [Poly Haven assets](https://polyhaven.com/license) under 
 
 ## Original work and software
 
-The building meshes, people, site fixtures, flowers, display books, posters and game interfaces are generated for this project. Other surfaces include procedural brickwork, fabrics, carpeting, aggregate, metal mesh and rubber granules. Foliage is generated from modeled branches and leaves. Sky, solar lighting, reflections, contact shadows, footsteps and ambience are simulated. The frames in the CIC project studio show other rooms and viewpoints rendered by this simulator.
+The building meshes, people, site fixtures, flowers, display books, posters and game interfaces are generated for this project. Other surfaces include procedural brickwork, fabrics, carpeting, aggregate, metal mesh and rubber granules. Foliage is generated from modeled branches and leaves. Sky, solar lighting, reflections, contact shadows, footsteps and ambience are simulated. The images on display in the CIC use rooms and viewpoints rendered by this simulator. The [exhibition displays](../src/interior/cic-showcase.js), [sample exercises](../src/interior/cic-coursework.js) and [raised lettering](../src/cic-lettering.js) were drawn for the model. The wall inscription and geometric approximation of the emblem refer to the [school’s own photograph](https://www.asmsa.org/wp-content/uploads/2019/02/IMG_2869.jpg). The model incorporates no typeface or emblem file from the school. The sample work is fictional.
 
 The university and school drawings, campus photographs, promotional film and commercial street and globe views serve as references. The distribution does not contain their source images, video, music, 3D tiles or extracted textures. See [site and building evidence](SOURCES.md), [indoor research](INTERIORS.md) and the [terrain and lidar record](SURVEY.md) for data sources and limitations.
 
@@ -31,7 +31,7 @@ The university and school drawings, campus photographs, promotional film and com
 
 ### Daylight and glass
 
-Furnishings behind the exterior glass come from the [same room descriptions](../src/interior/window-rooms.js) as the walkable interiors. Small details, people and labels are omitted from that pass. Reflections use campus views rendered from the model. The [room light grid](../src/interior/irradiance.js) separates nearby lamps from daylight so the café can light the library indirectly. The [final filter](../src/interior/halation.js) diffuses a small amount of light from the brightest surfaces. These effects approximate illumination, exposure and glass reflectivity. They are not photometric measurements.
+Furnishings behind the exterior glass come from the [same room descriptions](../src/interior/window-rooms.js) as the walkable interiors. Small details, people and labels are omitted from that pass. Reflections use campus views rendered from the model. The [room light grid](../src/interior/irradiance.js) separates nearby lamps from daylight so the café can light the library indirectly. The fourth channel of the grid stores a brightness-weighted color shift, so the LED panels in Selig Hall can light the corridor more coolly than lamps in the lounge. The [final filter](../src/interior/halation.js) diffuses a small amount of light from the brightest surfaces. These effects approximate illumination, exposure and glass reflectivity. They are not photometric measurements.
 
 ## Rebuilding the textures
 

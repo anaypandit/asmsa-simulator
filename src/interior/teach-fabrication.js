@@ -1,3 +1,4 @@
+import { blueprint, codingExercise } from './cic-coursework.js'
 import { robotics, partsBoard } from './robotics.js'
 import { half, sequence, seed } from './model.js'
 import {
@@ -10,8 +11,7 @@ import {
   navy,
   oak,
   paper,
-  planter,
-  sofa,
+  computer,
   steel,
   table,
   teal,
@@ -127,7 +127,7 @@ export function maker(f, w, d) {
     roomy = w >= 9.61,
     length = d - 3.153
   const line = w * 0.5 - 2.631
-  printerWall(f.at(-w * 0.5 + 0.605, 0, half), length + 0.156)
+  printerWall(f.at(-w * 0.5 + 0.61, roomy ? -0.92 : 0, half), length + (roomy ? -0.474 : 0.156))
   if (roomy) dividedCounter(f.at(-line, 0, half), length + 0.318)
   const work = f.at(roomy ? -line + 0.498 : -1.478, 0, half)
   const n = Math.max(2, Math.round(length / 1.738))
@@ -148,7 +148,7 @@ export function maker(f, w, d) {
   }
   const stations = f.at(w * 0.5 - 0.787, 0, -half)
   cutter(stations.at(-d * 0.278, 0))
-  rack(stations.at(d * 0.247, -0.224), 1.833, 0.726, 'tools', true)
+  rack(stations.at(d * 0.247, roomy ? 0.282 : -0.224), 1.833, 0.726, 'tools', true)
   const boardPos = f.at(w * 0.5 - 0.155, 0, -half)
   partsBoard(boardPos, Math.min(1.784, d * 0.213))
   if (roomy) {
@@ -167,7 +167,7 @@ export function maker(f, w, d) {
       for (const j of [-1, 1]) chair(p.at(l * 0.224 * j, -0.712, 0.094), ink, 'stool')
     }
   }
-  f.target(-0.04, d * 0.5 - 0.773, Math.PI + 0.398, 0.217)
+  f.target(-0.047, d * 0.5 - 0.777, Math.PI + 0.294, 0.217)
 }
 
 function truss(f, w) {
@@ -296,49 +296,34 @@ function wheels(f) {
     f.box(x, 0.689, 0, 0.208, 0.075, 0.053, steel)
   }
   pinboard(f, 1.795, true)
-  f.block(0, 0, 1.82, 0.561, 2.218)
+  f.block(0, 0, 1.82, 0.561, 0.987)
 }
 
 export function dspace(f, w, d) {
-  const axis = w * 0.265
-  // One pin-up sits between the doors of two smaller workrooms.
-  board(f.at(-1.97, -d * 0.5 + 0.143), 1.927)
-  if (w >= 8.7) {
-    const far = f.at(-w * 0.5 + 0.397, 0.037, half)
-    cabinet(far, d * 0.672, 0.479, 0.825, maple)
-    const wall = far.at(0, -0.245)
-    pinboard(wall, d * 0.61, true)
-    for (const [i, c] of [navy, '#458366', teal].entries()) {
-      const x = (i - 1) * 0.72
-      tub(far.at(x, 0.034, 0.016, 0.827), 0.566, 0.397, 0.234, c)
-    }
-    canvasStudy(f.at(w * 0.5 - 0.163, -0.154, -half, 1.7), 1.801, 2, true)
+  // The long room beside the Maker Space shares the rear strip of
+  // high windows. Reserve a through aisle past the recessed entry.
+  const a = w / 2,
+    b = d / 2
+  const side = f.at(-0.129, -b + 0.599)
+  table(side, 4.681, 0.816, 0.748, maple)
+  const rng = seed('design')
+  for (let i = 0; i < 5; i++) {
+    const desk = side.at((i - 2) * 0.918, 0)
+    computer(desk.at(0, -0.101, 0, 0.752), i % 2 ? codingExercise(5 + i) : blueprint, i !== 2)
+    chair(desk.at(0.041, 0.675, Math.PI + (rng() - 0.5) * 0.188), '#314559', 'office')
   }
-  const group = f.at(-axis + 0.308, 0.036, half)
-  table(group, 2.322, 0.957, 0.757, '#dbd7c9')
-  for (const s of [-1, 1])
-    for (const x of [-0.61, 0.61])
-      chair(group.at(x, s * 0.733, s > 0 ? Math.PI : 0.058), s > 0 ? teal : navy, 'chair')
-  const top = group.at(0, 0, 0, 0.757)
-  notes(top.at(0.626, 0.194, 0.015))
-  notes(top.at(-0.594, -0.176, Math.PI - 0.117))
-  pencils(top.at(0, 0.066))
-  for (const [j, c] of ['#eace73', '#e68753', '#9dc6c1'].entries())
-    top.box(j * 0.101 - 0.173, 0.011, -0.231, 0.071, 0.022, 0.071, c, j * 0.17)
-  if (w >= 8.7) wheels(f.at(-axis, d * 0.5 - 0.604, Math.PI - 0.121))
-  const pit = f.at(axis, 0.083, -half)
-  pit.cyl(0, 0.006, 0, 2.969, 0.012, 'carpet #405d64', 3.124)
-  sofa(pit.at(0.049, -0.985), 2.1, 'fabric #34546a')
-  table(pit.at(0, 0.084), 0.94, 0.94, 0.412, maple, true)
-  book(pit.at(0.128, 0.066, -0.198, 0.413), 0.207, navy)
-  book(pit.at(0.125, 0.066, -0.229, 0.447), 0.19, teal)
-  for (const s of [-1, 1]) {
-    const x = s * 0.883,
-      z = 0.811
-    pit.cyl(x, 0.186, z, 0.625, 0.363, s > 0 ? 'fabric #b7894e' : 'fabric #62908b')
-    pit.cyl(x, 0.37, z, 0.617, 0.073, s > 0 ? 'fabric #c09660' : 'fabric #7fa29f')
-    pit.block(x, z, 0.602, 0.602, 0.408)
+  const studio = f.at(-0.112, b - 0.453, Math.PI)
+  cabinet(studio, 3.94, 0.621, 0.826, maple)
+  pinboard(studio.at(0.047, -0.294), 3.685, true)
+  const top = studio.at(0.102, 0.061, 0, 0.832)
+  for (const [j, c] of ['#eace73', '#e68753', '#9dc6c1'].entries()) {
+    top.box(j * 0.151 - 0.172, 0.034, 0.052, 0.112, 0.067, 0.115, c, j * 0.17)
+    top.cyl(j * 0.151 - 0.172, 0.128, 0.052, 0.093, 0.119, c)
   }
-  planter(f.at(1.596, -d * 0.5 + 0.709), 1.435)
-  f.target(-4.341, d * 0.5 - 1.393, 1.959, 0.189)
+  notes(top.at(0.909, 0.06, 0.162))
+  pencils(top.at(0.698, -0.053))
+  tub(top.at(-1.348, 0), 0.639, 0.387, 0.241, teal)
+  canvasStudy(f.at(a - 0.166, 0.573, -half, 1.661), 1.665, 2, true)
+  wheels(f.at(-a + 0.685, 0.287, half - 0.072))
+  f.target(a - 0.78, -0.412, -half - 0.12, 0.213)
 }

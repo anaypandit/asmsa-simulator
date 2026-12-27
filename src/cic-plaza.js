@@ -99,7 +99,7 @@ export function entrySurface(x, z, base, deck) {
   if (u > 0 && v > 1.006) {
     const r = Math.hypot(u, v),
       a = Math.atan2(v, u) - 0.887
-    if (a >= curveStart - 0.032 && a <= curveEnd + 0.014 && r > curveIn - 0.56) {
+    if (a >= curveStart - 0.032 && a <= curveEnd + (deck ? 0.014 : 0.061) && r > curveIn - 0.56) {
       const edge = curveOut(a),
         f = unit((r - curveIn) / (edge - curveIn))
       const foot = -13.58 + Math.max(0, (-0.25 - a) * 0.364) + Math.max(0, (a - 0.107) * 0.776)
@@ -131,6 +131,21 @@ export const signReturn = centreV + (signStart - centreU) * Math.tan(curveEnd)
 // end beneath the cantilever. The low planter return meets the wall
 // before this end. The hidden extent remains an estimate.
 export const signTip = 13.24
+// Centers estimated on the front plane from ASMSA's dusk photograph.
+export const wallSpots = [-2.246, -0.577, 1.129]
+export const wallShrubs = [-3.494, -1.684, 0.175, 1.57]
+// Keep the paving edge, low stone border and planting on one outline.
+export const wallBed = [
+  [-4.112, 0.06],
+  [-4.02, 0.85],
+  [-3.79, 1.08],
+  [-2.77, 1.33],
+  [-1.192, 1.577],
+  [0.505, 1.536],
+  [2.126, 1.385],
+  [1.942, 0.76],
+  [1.513, 0.064],
+]
 export const cicSign = segmentBox(
   world(cicAxis, 20.47, -9.79),
   world(cicAxis, signTip, signEdge(signTip)),
@@ -147,3 +162,36 @@ export const cicReturn = segmentBox(
 )
 export const signHead = centreU + curveIn * Math.cos(curveEnd)
 export const signRim = (u) => centreV + (u - centreU) * Math.tan(curveEnd)
+
+// There is a narrow planted slope between the curved concrete seating
+// and the name wall. Only the apron behind the masonry is level.
+export const signLevel = 193.87
+export const signSoil = (u) => signLevel - 0.951 * unit((u - signHead) / (signStart - signHead))
+// Fit two changes of pitch across the street-side apron, using the 141
+// classified ground returns in front of the lettering. Ease back into
+// the original pavement beyond the observed area. Stop under the wall.
+export function wallApproach(x, z, base) {
+  const [s, d] = local(cicSign, x, z)
+  const t = unit(
+    Math.min(
+      (d + 0.08) / 0.29,
+      (4.35 - d) / 0.86,
+      (s + 5.11) / 0.74,
+      (2.49 - s) / 0.42,
+      (1.513 + 0.535 * d - s) / 0.121,
+    ),
+  )
+  if (!t) return base
+  const height =
+    -13.13351 +
+    0.03906 * s -
+    0.14178 * d +
+    0.02907 * Math.min(0, s + 1.1) +
+    0.03943 * Math.max(0, d - 2.24 - 0.33 * s)
+  return base + (height - base) * t * t * (3 - 2 * t)
+}
+const bedAxis = (u) => world(cicAxis, u, (signRim(u) + signEdge(u)) / 2)
+plazaBarriers.push({
+  ...segmentBox(bedAxis(signHead), bedAxis(signStart), 1.273, 1.575, -13.637),
+  kind: 'bed',
+})

@@ -69,11 +69,12 @@ export const viewpoints = [
     credit: 'ASMSA',
     date: 'Published Feb 2019',
     url: school + '2019/02/IMG_2869.jpg',
-    light: 'Night',
-    pose: [158.34341, -11.76302, 54.14532, -0.68408, 0.05589, 0.00655],
+    light: 'Dusk',
+    overcast: true,
+    pose: [158.31862, -11.81091, 53.85512, -0.67756, 0.06077, 0.00754],
     // The facilities page crops the original 3:2 image to 8:5. Restore
     // the full vertical extent and shift the principal point with it.
-    lens: [800.0, 533.33333, 636.816, 395.59808, 329.16241],
+    lens: [800.0, 533.33333, 646.99441, 396.59469, 327.69238],
   },
   {
     code: 'plaza',
@@ -84,8 +85,8 @@ export const viewpoints = [
     date: 'Nov 5, 2020',
     url: 'https://blog.mcelroymetal.com/hs-fs/hubfs/case-studies/Arkansas%20School/C%26I_Complex1.jpg?name=C%26I_Complex1.jpg&width=4487',
     light: 'Sunset',
-    pose: [188.68387, 53.47, 76.26036, -1.40566, -0.79108, -0.04913],
-    lens: [910.0, 614.9142, 904.88889, 446.71288, 313.94201],
+    pose: [188.52395, 53.44167, 76.38444, -1.40753, -0.78847, -0.0461],
+    lens: [910.0, 614.9142, 903.6077, 446.71739, 309.84125],
   },
   {
     code: 'panorama',

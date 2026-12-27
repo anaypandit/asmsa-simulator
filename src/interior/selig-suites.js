@@ -1,5 +1,5 @@
 import { frame, half, sequence, seed } from './model.js'
-import { book, cup, ink, navy, moss, paper, steel, print } from './furniture.js'
+import { book, cup, ink, navy, moss, paper, steel, print, planter } from './furniture.js'
 
 const espresso = 'oak #382f2b',
   dark = 'oak #211e1e',
@@ -95,7 +95,21 @@ function bed(f, variant, corner = false) {
         0.299,
       )
   }
-  f.soft(0, 0.727, 0.003, 2.002, 0.195, 0.961, 'fabric #dad8cb')
+  const bare = !variant && !corner
+  f.block(0, 0, 2.12, 1.01, bare ? 0.822 : 0.896)
+  f.shade(0, 0.044, 2.155, 1.033, 0.774)
+  f.soft(0, 0.727, 0.003, 2.002, 0.195, 0.961, bare ? 'glaze #b2b8bf' : 'fabric #dad8cb')
+  if (bare) {
+    // A few unstyled examples show the original bed frame, mattress,
+    // paired drawer chests and open end shelving in the contractor view.
+    for (const y of [0.658, 0.801])
+      for (const s of [-1, 1]) {
+        f.rod([-0.93, y, 0.003 + s * 0.48], [0.93, y, 0.003 + s * 0.48], 0.009, '#dadbdc')
+        f.rod([s, y, -0.415], [s, y, 0.415], 0.009, '#dadbdc')
+      }
+    f.box(0.676, 0.723, 0.486, 0.128, 0.079, 0.004, '#ecece8')
+    return
+  }
   f.soft(0, 0.781, 0.006, 2.008, 0.106, 0.968, cover)
   f.soft(-0.269, 0.82, 0.002, 1.501, 0.094, 0.977, cover)
   f.soft(-0.27, 0.733, 0.467, 1.509, 0.262, 0.073, cover)
@@ -131,8 +145,6 @@ function bed(f, variant, corner = false) {
       f.box(-0.719 + u, 0.781, 0.536, 0.011, 0.239, 0.004, paper)
     }
   }
-  f.block(0, 0, 2.12, 1.01, 0.896)
-  f.shade(0, 0.044, 2.155, 1.033, 0.774)
 }
 function desk(q, variant, width = 1.259) {
   q.box(0, 0.739, 0, width, 0.057, 0.657, espresso)
@@ -147,7 +159,7 @@ function desk(q, variant, width = 1.259) {
     q.box(x, 0.046, 0, 0.032, 0.032, 0.613, ink)
   }
   q.box(0, 0.066, -0.27, width, 0.032, 0.035, ink)
-  q.box(0, 1.368, -0.018, 0.689, 0.012, 0.022, 'glow #ffefc8')
+  if (variant) q.box(0, 1.368, -0.018, 0.689, 0.012, 0.022, 'glow #ffefc8')
   q.block(0, 0, width, 0.641, 1.494)
   const chair = q.at(0.046, 0.483, 0.039)
   chair.soft(0, 0.459, 0, 0.463, 0.092, 0.447, 'fabric #7f7d72', 0, -0.041)
@@ -366,12 +378,12 @@ function cornerWindow(f, win) {
   // A deeper interior ledge leaves a little space for books and planters.
   const h = 0.797
   q.box(0, (h + win.base) / 2, 0.086, win.w + 0.049, h - win.base, 0.043, 'plaster #e7e5da')
-  q.box(0, h - 0.019, 0.097, win.w + 0.087, 0.038, 0.218, 'stone #baaa8e')
+  q.box(0, h - 0.019, 0.134, win.w + 0.087, 0.038, 0.273, 'stone #baaa8e')
   q.box(0, h + 0.031, 0.046, win.w, 0.062, 0.084, 'metal #393a39')
   q.box(0, win.head + 0.008, 0.131, win.w + 0.066, 0.074, 0.126, 'metal #575149')
   q.box(0, win.head - 0.064, 0.113, win.w - 0.051, 0.143, 0.026, 'fabric #dad8cf')
   q.box(0, win.head - 0.134, 0.119, win.w - 0.042, 0.014, 0.034, steel)
-  const row = q.at(-win.w * 0.5 + 0.104, 0.125, 0, h)
+  const row = q.at(-win.w * 0.5 + 0.104, 0.188, 0, h)
   for (let i = 0; i < 4; i++) {
     const y = 0.173 + 0.029 * (i % 3)
     row.box(i * 0.042, y * 0.5, 0, 0.041, y, 0.142, jackets[(i + 1) % jackets.length])
@@ -381,7 +393,7 @@ function cornerWindow(f, win) {
   pot.cyl(0, 0.041, 0, 0.102, 0.082, paper)
   pot.cyl(0, 0.083, 0, 0.097, 0.006, espresso)
   for (const s of [-1, 0, 1]) pot.ball(0.019 * s, 0.102, 0, 0.033, 0.062, 0.037, moss, 0, 0, -s * 0.649)
-  const photo = q.at(0.412, 0.112, -0.086, h)
+  const photo = q.at(0.412, 0.162, -0.086, h)
   photo.box(0, 0.069, 0, 0.113, 0.138, 0.031, dark)
   photo.panel(0, 0.071, 0.017, 0.098, 0.127, 'selig-atoms', art)
 }
@@ -442,20 +454,54 @@ function cornerSingle(f, x, z, windows) {
     g.light(0, 2.43, 0.178, 2.36, 0.55, '#b9fff3')
   }
   guitar(f.at(x - 0.407, -0.356, -0.612))
-  dayBag(f.at(-0.572, -0.146, 0.077))
+  dayBag(f.at(-0.174, -0.119, 0.077))
   const rug = f.at(0.409, 0.064)
   rug.box(0, 0.009, 0, 1.692, 0.018, 1.072, 'carpet #323433')
   for (const s of [-1, 1]) rug.box(0, 0.018, s * 0.492, 1.677, 0.004, 0.008, '#55554e')
   f.target(0.062, z - 0.469, Math.PI - 0.414, 0.248)
 }
+// Mirrored pairs beside shared partitions on the upper floors. The
+// fixtures in the drawing indicate location, not a particular product.
+function wallBasin(q) {
+  const chrome = 'metal #bfc3c3'
+  q.box(0, 0.884, 0.018, 0.558, 0.15, 0.036, basin)
+  q.soft(0, 0.75, 0.216, 0.487, 0.147, 0.397, basin)
+  q.soft(0, 0.814, 0.226, 0.553, 0.084, 0.452, basin)
+  q.ball(0, 0.852, 0.268, 0.459, 0.027, 0.302, 'glaze #cdd0cb')
+  q.cyl(0, 0.868, 0.235, 0.045, 0.007, steel)
+  q.cyl(0, 0.928, 0.074, 0.039, 0.152, chrome)
+  q.soft(0, 0.985, 0.145, 0.044, 0.031, 0.156, chrome)
+  q.cyl(0, 0.968, 0.204, 0.029, 0.026, steel)
+  for (const t of [-1, 1]) {
+    q.cyl(t * 0.109, 0.876, 0.08, 0.039, 0.057, chrome)
+    q.soft(t * 0.133, 0.908, 0.084, 0.087, 0.017, 0.042, steel)
+    q.rod([t * 0.1, 0.708, 0.082], [t * 0.1, 0.542, 0.008], 0.016, chrome)
+  }
+  q.rod([0, 0.713, 0.233], [0, 0.491, 0.233], 0.055, chrome)
+  q.rod([0, 0.493, 0.233], [0, 0.493, 0.006], 0.055, chrome)
+  q.box(0, 1.536, 0.017, 0.519, 0.81, 0.032, steel)
+  q.mirror(0, 1.536, 0.037, 0.495, 0.786)
+  q.block(0, 0.228, 0.557, 0.456, 0.862)
+  q.shade(0, 0.217, 0.556, 0.429, 0.54)
+}
+
 export function single(f, w, d) {
   const v = f.room.variant
   const x = w / 2,
     z = d / 2
+  // Fine divider strips in the speckled floor continue under the rugs.
+  const joint = 'metal #b1a58f'
+  for (const t of [-1.218, 0, 1.218]) {
+    f.box(t, 0.001, 0, 0.003, 0.002, d - 0.179, joint)
+    f.box(0, 0.001, t, w - 0.164, 0.002, 0.003, joint)
+  }
+  const side = f.room.basinSide
+  wallBasin(f.at(side * (x - 0.113), -0.317, -side * half))
   const windows = f.model.windows.filter((a) => a.room === f.room.id)
-  if (windows.length === 2 && f.model.floor.label === '2') return cornerSingle(f, x, z, windows)
-  bed(f.at(x - 1.211, -z + 0.697), v)
-  desk(f.at(-x + 0.468, 0.479, half), v)
+  if (f.room.id === 'h2n7') return cornerSingle(f, x, z, windows)
+  bed(f.at(x - (w < 3 ? 1.393 : 1.211), -z + 0.697), v)
+  // Leave a continuous path around the foot of a lengthwise bed.
+  desk(f.at(-x + 0.468, 0.827, half), v)
   const storage = f.at(x - 0.391, 1.094, -half)
   wardrobe(storage)
   fridge(storage.at(-0.779, 0), v)
@@ -486,9 +532,13 @@ export function single(f, w, d) {
       rug.box(s * (width * 0.5 - 0.056), 0.017, 0, 0.012, 0.003, 1.197, '#a69e82')
       rug.box(0, 0.017, s * 0.577, width - 0.067, 0.003, 0.012, '#a69e82')
     }
-    if (x > 1.875) guitar(f.at(-x + 0.431, -0.728, 0.494))
+    if (x > 1.875 && side === 1) {
+      const corner = f.at(-x + 0.431, -0.728)
+      if (v === 1) guitar(corner.at(0, 0, 0.494))
+      else if (v === 4) planter(corner, 0.921, f.room.id)
+    }
     const wall = f.at(x - 0.108, -0.551, -half)
-    if (f.room.x1 < 16.95) {
+    if (f.room.x1 < 16.95 && side === -1) {
       print(wall.at(-0.519, 0, 0, 1.77), 0.612, 0.804, v)
       print(wall.at(0.026, 0, 0, 1.938), 0.324, 0.445, v + 2)
       print(wall.at(0.026, 0, 0, 1.518), 0.324, 0.304, v + 8)
@@ -498,50 +548,63 @@ export function single(f, w, d) {
       stringLights(f.at(x - 0.217, 0, -half), d - 0.407, v === 4)
     }
   }
-  f.target(0.209, z - 0.477, Math.PI + 0.117, 0.264)
+  f.target(0.209, z - 0.477, Math.PI + (v ? 0.117 : 0.406), v ? 0.264 : 0.39)
 }
 
-const basin = '#e7e4db'
-function vanity(f) {
+const basin = 'glaze #e7e4db'
+function vanity(f, side = 1) {
+  const chrome = 'metal #c1c3c2'
   f.box(0, 0.427, 0, 1.284, 0.788, 0.484, dark)
+  f.box(0, 0.058, 0, 1.253, 0.114, 0.412, '#34302e')
   for (const x of [-0.421, 0, 0.421]) {
     f.box(x, 0.458, 0.244, 0.412, 0.689, 0.029, espresso)
-    f.rod([x - 0.069, 0.693, 0.29], [x + 0.069, 0.693, 0.29], 0.015, steel)
+    f.rod([x - 0.069, 0.693, 0.29], [x + 0.069, 0.693, 0.29], 0.015, chrome)
     for (const i of [-1, 1])
       f.rod([x + i * 0.049, 0.693, 0.29], [x + i * 0.049, 0.693, 0.251], 0.012, steel)
   }
+  // Offset the basin and mirror slightly towards the WC to leave
+  // counter space by the door, as in East Harding's washroom photo.
+  const offset = 0.071 * side
+  const q = f.at(offset, 0)
   for (const s of [-1, 1]) {
-    f.box(s * 0.454, 0.847, 0, 0.398, 0.055, 0.559, basin)
-    f.box(0, 0.847, 0.027 + s * 0.202, 0.51, 0.055, 0.101, basin)
-    f.box(s * 0.238, 0.854, 0.027, 0.057, 0.009, 0.295, '#d4d4cd', 0, 0, s * 0.642)
-    f.box(0, 0.854, 0.027 + s * 0.133, 0.448, 0.007, 0.054, '#c6c7c1', 0, -s * 0.642)
+    f.box(s * 0.454 + offset / 2, 0.847, 0, 0.398 - s * offset, 0.055, 0.559, basin)
+    q.box(0, 0.847, 0.027 + s * 0.202, 0.51, 0.055, 0.101, basin)
+    q.box(s * 0.238, 0.854, 0.027, 0.057, 0.009, 0.295, '#d4d4cd', 0, 0, s * 0.642)
+    q.box(0, 0.854, 0.027 + s * 0.133, 0.448, 0.007, 0.054, '#c6c7c1', 0, -s * 0.642)
   }
-  f.box(0, 0.847, -0.251, 0.511, 0.055, 0.059, basin)
+  q.box(0, 0.847, -0.251, 0.511, 0.055, 0.059, basin)
   f.box(0, 0.921, -0.261, 1.306, 0.112, 0.032, basin)
-  f.soft(0, 0.831, 0.024, 0.442, 0.008, 0.231, '#dbdcd3')
-  f.cyl(0, 0.838, 0.037, 0.046, 0.005, steel)
-  f.cyl(0, 0.935, -0.138, 0.046, 0.121, steel)
-  f.box(0, 0.978, -0.079, 0.049, 0.022, 0.139, steel)
-  f.box(0, 1.021, -0.124, 0.038, 0.014, 0.112, steel)
-  f.box(0, 1.612, -0.245, 0.709, 1.078, 0.034, 'metal #94918c')
-  f.box(0, 1.612, -0.223, 0.672, 1.036, 0.017, 'metal #b0b6b9')
-  f.mirror(0, 1.612, -0.211, 0.672, 1.036)
-  f.soft(0.529, 1.317, -0.186, 0.155, 0.234, 0.124, ink)
-  f.box(0.529, 1.22, -0.127, 0.109, 0.046, 0.026, '#9ea5a2')
-  f.soft(-0.548, 1.423, -0.125, 0.276, 0.329, 0.199, ink)
-  f.box(-0.548, 1.245, -0.108, 0.167, 0.125, 0.013, paper)
+  q.soft(0, 0.831, 0.024, 0.442, 0.008, 0.231, '#dbdcd3')
+  q.cyl(0, 0.838, 0.037, 0.046, 0.005, steel)
+  q.cyl(0, 0.935, -0.138, 0.046, 0.121, chrome)
+  q.soft(0, 0.978, -0.079, 0.049, 0.022, 0.139, chrome)
+  q.cyl(0, 0.962, -0.025, 0.031, 0.023, chrome)
+  q.cyl(0, 1.004, -0.138, 0.031, 0.024, steel)
+  q.box(0, 1.021, -0.124, 0.038, 0.014, 0.112, chrome)
+  q.box(0, 1.598, -0.247, 0.656, 1.057, 0.034, steel)
+  q.mirror(0, 1.598, -0.225, 0.625, 1.026)
+  const soap = f.at(-side * 0.492, -0.186)
+  soap.soft(0, 1.324, 0, 0.143, 0.233, 0.129, '#242328')
+  soap.ball(0, 1.38, 0.036, 0.135, 0.154, 0.093, '#242328')
+  soap.soft(0, 1.272, 0.067, 0.074, 0.097, 0.038, '#88888b')
+  const towels = f.at(side * 0.581, -0.155)
+  towels.soft(0, 1.425, 0, 0.263, 0.343, 0.222, ink)
+  towels.soft(0, 1.406, 0.104, 0.236, 0.224, 0.049, '#262729')
+  towels.ball(0, 1.474, 0.12, 0.114, 0.043, 0.034, '#b8b9b5')
+  towels.box(0, 1.224, 0.053, 0.156, 0.137, 0.012, paper, 0, -0.128)
   f.block(0, 0, 1.303, 0.562, 0.882)
 }
-function shower(f, width) {
+function shower(f, width, side) {
   f.box(0, 0.029, 0, width, 0.058, 1.094, 'stone #dedbd3')
   f.cyl(0, 0.061, 0, 0.139, 0.009, steel)
   f.box(0, 0.088, 0.514, width, 0.098, 0.074, basin)
-  f.box(width * 0.5 - 0.041, 1.085, 0, 0.035, 2.152, 1.09, 'glass #aed0d6')
-  for (const z of [-0.516, 0.514]) f.box(width * 0.5 - 0.037, 1.081, z, 0.042, 2.163, 0.042, steel)
-  for (const h of [0.084, 2.136]) f.box(width * 0.5 - 0.037, h, 0, 0.046, 0.036, 1.072, steel)
+  const edge = side * (width * 0.5 - 0.037)
+  f.box(edge, 1.085, 0, 0.035, 2.152, 1.09, 'glass #aed0d6')
+  for (const z of [-0.516, 0.514]) f.box(edge, 1.081, z, 0.042, 2.163, 0.042, steel)
+  for (const h of [0.084, 2.136]) f.box(edge, h, 0, 0.046, 0.036, 1.072, steel)
   f.rod([-0.5 * width, 2.13, 0.508], [width * 0.5, 2.13, 0.508], 0.025, steel)
   for (let i = 0; i < 8; i++) {
-    const x = -0.5 * width + 0.078 + i * 0.04
+    const x = side * (-0.5 * width + 0.078 + i * 0.04)
     f.soft(x, 1.142, 0.51, 0.072, 1.903, 0.081, 'fabric #dddcd7')
     f.rod([x, 2.028, 0.523], [x, 2.143, 0.512], 0.006, steel)
   }
@@ -561,30 +624,89 @@ function toilet(f) {
   f.box(0.159, 0.751, -0.142, 0.094, 0.031, 0.037, steel)
   f.block(0, 0, 0.487, 0.648, 0.842)
 }
+// The small off-corridor washroom has two bays with a shared basin.
+// Show the cubicle doors parked along the dividers so either side
+// can be reached from the same washroom destination.
+function sharedBasin(f, x, z) {
+  const divider = (q, length, leaf = false) => {
+    const mat = leaf ? 'metal #a5a8a4' : 'metal #d1d2c9'
+    q.box(0, 1.096, 0, length, 1.856, 0.038, mat)
+    q.block(0, 0, length, 0.042, 2.032, 0, 0, 'wall')
+    if (leaf) {
+      q.box(length / 2 - 0.075, 1.003, 0.024, 0.079, 0.074, 0.016, steel)
+      q.box(length / 2 - 0.075, 1.003, 0.058, 0.014, 0.063, 0.059, steel)
+    } else {
+      for (const s of [-1, 1]) q.box(s * (length / 2 - 0.027), 1.055, 0, 0.052, 2.11, 0.063, steel)
+      q.box(0, 2.088, 0, length, 0.052, 0.065, steel)
+    }
+  }
+  divider(f.at(0.535, -0.334), 1.882)
+  divider(f.at(0.788, 0.726), 1.376)
+  divider(f.at(-x + 0.178, -0.887, half), 1.038, true)
+  divider(f.at(0.555, 0.658), 0.898, true)
+  for (const v of [-0.871, 0.163]) toilet(f.at(x - 0.473, v, -half))
+  const q = f.at(x - 0.371, (z + 0.726) / 2, -half)
+  q.soft(0, 0.818, 0, 0.736, 0.129, 0.473, basin)
+  q.soft(0, 0.884, 0.041, 0.566, 0.009, 0.289, '#c7cac4')
+  q.cyl(0, 0.891, 0.022, 0.044, 0.012, steel)
+  q.cyl(0, 0.954, -0.148, 0.044, 0.146, steel)
+  q.box(0, 1.018, -0.076, 0.054, 0.026, 0.171, steel)
+  q.cyl(0, 0.627, -0.076, 0.052, 0.268, steel)
+  q.rod([0, 0.499, -0.076], [0, 0.499, -0.252], 0.052, steel)
+  q.box(0, 1.626, -0.22, 0.612, 0.997, 0.035, 'metal #94918c')
+  q.mirror(0, 1.626, -0.199, 0.578, 0.967)
+  q.block(0, 0, 0.736, 0.479, 0.888)
+  f.target(-1.026, z - 1.012, 1.94, 0.231)
+}
 export function wash(f, w, d) {
   const x = w / 2,
     z = d / 2
-  const h = 1.273
+  const h = 1.225
   for (const [u, v, a, width] of [
     [0, -z + 0.112, 0, w - 0.199],
-    [-x + 0.09, 0, half, d - 0.184],
-    [x - 0.09, 0, -half, d - 0.184],
+    [-x + 0.113, 0, half, d - 0.208],
+    [x - 0.113, 0, -half, d - 0.208],
   ]) {
     const g = f.at(u, v, a)
-    g.box(0, h * 0.5, 0, width, h, 0.028, 'stone #938e87')
-    for (const y of [0.422, 0.845, h]) g.box(0, y, 0.016, width, 0.006, 0.004, '#cecdc4')
-    sequence(-width * 0.4, width * 0.4, 5, (t) => g.box(t, h * 0.5, 0.016, 0.004, h, 0.004, '#cecdc4'))
+    g.box(0, h * 0.5, 0, width, h, 0.028, 'plaster #928c85')
+    const tile = width / Math.round(width / 0.612)
+    for (let i = 0; i < 4; i++) {
+      g.box(0, ((i + 1) * h) / 4, 0.016, width, 0.004, 0.004, '#c7c5bf')
+      for (let t = tile * (i % 2 ? 0.5 : 1); t < width - 0.01; t += tile)
+        g.box(t - width / 2, ((i + 0.5) * h) / 4, 0.016, 0.004, h / 4, 0.004, '#c7c5bf')
+    }
   }
+  if (f.room.sharedBasin) return sharedBasin(f, x, z)
   const back = f.at(0, -z + 0.146)
-  const sw = Math.min(1.191, x - 0.119)
-  shower(back.at(-x + 0.131 + sw * 0.5, 0.562), sw)
-  toilet(back.at(x - 0.633, 0.348))
-  vanity(f.at(-x + 0.391, 0.619, half))
-  if (w > 2.5) {
-    f.rod([x - 0.177, 1.19, -0.452], [x - 0.177, 1.19, 0.169], 0.024, steel)
-    for (const t of [-0.452, 0.169]) f.rod([x - 0.177, 1.19, t], [x - 0.102, 1.19, t], 0.021, steel)
-    f.soft(x - 0.179, 0.979, -0.157, 0.029, 0.439, 0.463, 'fabric #e6e4dd')
-    f.box(x - 0.207, 0.807, -0.157, 0.009, 0.021, 0.462, '#807e79')
+  if (f.room.publicWash) {
+    // Shared washrooms have a sink and WC. The showers belong to
+    // the residential examples upstairs.
+    toilet(back.at(x - 0.706, 0.375))
+    vanity(f.at(-x + 0.407, -0.629, half))
+    const rail = f.at(x - 0.201, -z + 0.884)
+    rail.rod([0, 0.868, -0.58], [0, 0.868, 0.58], 0.037, steel)
+    for (const side of [-1, 1]) rail.rod([0, 0.868, side * 0.54], [0.091, 0.868, side * 0.54], 0.031, steel)
+    f.target(0.201, z - 0.516, Math.PI + 0.321, 0.268)
+    return
   }
-  f.target(0.214, z - 0.521, Math.PI + 0.225, 0.268)
+  const side = f.room.washSide
+  if (!side) {
+    shower(back.at(x - 0.597, 0.562), 0.918, -1)
+    toilet(f.at(x - 0.611, z - 0.521, Math.PI))
+    vanity(f.at(-x + 0.406, -0.813, half))
+    f.target(-0.197, z - 0.532, Math.PI - 0.053, 0.271)
+    return
+  }
+  // The paired vanities and WCs back onto a shared partition. Park
+  // the folded curtain at the rear to keep the short aisle clear.
+  const fixtures = f.at(side * (x - 0.406), 0, -side * half)
+  vanity(fixtures.at(side * 0.911, 0), -side)
+  toilet(fixtures.at(-side * 0.261, 0.072))
+  shower(fixtures.at(-side * 1.273, 0.285), 1.102, side)
+  const towel = f.at(-side * (x - 0.177), 0, side * half)
+  towel.rod([-0.331, 1.19, 0], [0.331, 1.19, 0], 0.024, steel)
+  for (const t of [-0.31, 0.31]) towel.rod([t, 1.19, 0], [t, 1.19, -0.075], 0.021, steel)
+  towel.soft(0, 0.979, 0.01, 0.456, 0.439, 0.029, 'fabric #e6e4dd')
+  towel.box(0, 0.807, 0.027, 0.455, 0.021, 0.009, '#807e79')
+  f.target(-side * (x - 0.529), z - 0.516, Math.PI - side * 0.337, 0.282)
 }
