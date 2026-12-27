@@ -316,6 +316,23 @@ export function maps(canvas, p, line, mode, scale = 1, viewport = full, layout =
     const coords = line.map((a) => [a.x, a.z])
     stroke(ctx, coords, '#fff7de', atlas ? 4.2 * unit : 2.7)
     stroke(ctx, coords, '#bd6307', atlas ? 2.4 * unit : 1.7)
+    // Overlay the indoor portion and its doorways on the normal gold
+    // walk. Points have already been transformed from floor coordinates.
+    if (atlas) {
+      const indoor = line.filter((p) => p.indoor)
+      if (indoor.length > 1) {
+        stroke(
+          ctx,
+          indoor.map((p) => [p.x, p.z]),
+          '#1651a0',
+          2.6 * unit,
+        )
+        for (const p of [indoor[0], indoor.at(-1)]) {
+          circle(ctx, p.x, p.z, 3.6 * unit, '#fff')
+          circle(ctx, p.x, p.z, 2.45 * unit, '#124488')
+        }
+      }
+    }
     const goal = line.at(-1)
     if (atlas) circle(ctx, goal.x, goal.z, 5 * unit, '#fff')
     circle(ctx, goal.x, goal.z, atlas ? 3.7 * unit : 2.2, '#dc730b')

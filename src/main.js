@@ -1,3 +1,4 @@
+import { mapChoices } from './interior/map-choices.js'
 import { exitLocation } from './interior/portals.js'
 import { interiors } from './interior/directory.js'
 import { stepRide } from './interior/rides.js'
@@ -425,7 +426,18 @@ function routeFor(s) {
   }
   return planner
 }
+const choicesForMap = mapChoices(
+  $,
+  state,
+  prefs,
+  (path) => {
+    previewLine = path
+    atlas.draw()
+  },
+  icon,
+)
 function selectSite(s, preview = routeFor(s)(p)) {
+  choicesForMap.reset()
   refreshLink()
   previewLine = preview
   selected = s
@@ -441,14 +453,18 @@ function selectSite(s, preview = routeFor(s)(p)) {
   }
   const metres = Math.round(preview.slice(1).reduce((sum, q, i) => sum + dist(q, preview[i]), 0))
   const length = metres > 0 ? ' · ' + metres + ' m walk' : ''
-  $('description').innerHTML = '<b>' + s.name + ' · ' + s.area + length + '</b>' + s.info
+  $('placeName').textContent = s.name
+  $('placeArea').textContent = ' · ' + s.area
+  $('placeRange').textContent = length
+  $('placeStory').textContent = s.info
+  choicesForMap.compare(s, preview)
   if (id === 8) {
     const link = document.createElement('a')
     link.href = 'https://pollinatorgarden.asmsa.org/' + (s.bed ?? '')
     link.textContent = 'ASMSA garden guide'
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
-    $('description').append(' ', link)
+    $('placeStory').append(' ', link)
   }
   $('detail').scrollTop = 0
   const active = $('locations').children[id]
@@ -502,7 +518,9 @@ const atlas = campusAtlas(
       $('landmarkSelect').value = '-2'
       for (const key of ['locations', 'pins'])
         for (const b of $(key).children) b.setAttribute('aria-pressed', 'false')
-      $('description').textContent = 'Choose open ground in the walking area or select a numbered landmark.'
+      choicesForMap.reset()
+      $('placeName').textContent = 'Choose open ground in the walking area or select a numbered landmark.'
+      $('placeArea').textContent = $('placeRange').textContent = $('placeStory').textContent = ''
       previewLine = []
       atlas.draw()
       return
@@ -667,6 +685,11 @@ function startRoute(s, stopIndex = -1) {
   if (visitIndex >= 0 && goal) toggleWalk()
 }
 function walkOutside({ entry, apron }, name, done) {
+  if (!entry) {
+    startRoute(apron)
+    if (goal === apron) toggleWalk()
+    return
+  }
   const door = {
     ...apron,
     yaw: entry.yaw,
@@ -678,7 +701,11 @@ function walkOutside({ entry, apron }, name, done) {
   startRoute(door)
   if (goal === door) toggleWalk()
 }
-click('path', () => startRoute(selected))
+click('path', () => {
+  const legs = choicesForMap.legs
+  if (legs) inside.followLegs(legs, selected.name)
+  else startRoute(selected)
+})
 click('startTour', () => startRoute(itinerary[0], 0))
 // The title tour begins on the lower lawn, even after a different
 // visit. Map tours still start wherever the player left off.

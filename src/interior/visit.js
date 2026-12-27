@@ -95,7 +95,9 @@ function nextLeg(a, id, name, continuation) {
     const line = target && a.nav.route(a.p, target)
     if (!line?.length) return false
     a.trail = line.slice(1)
-    a.goal = { target, name, continuation }
+    // Keep the final flight's upward or downward look only on the
+    // steps. Ease back toward walking height once the last turn ends.
+    a.goal = { target, name, continuation, levelOut: Boolean(a.goal?.flight) }
     return true
   }
   const sign = Math.sign(dest.floor.base - a.floor.base)
@@ -139,7 +141,7 @@ export function stepInside(a, dt, held, stick, sprinting, prefs, note, notice) {
     right = held('KeyD') - held('KeyA') + stick.x
   const input = Math.hypot(forward, right)
   const fast = sprinting || held('ShiftLeft') || held('ShiftRight')
-  const steer = !prefs.reduced && !a.free
+  const steer = !prefs.reduced && !a.free && !tx && !ty
   if (input > 0.05) stopInside(a)
   if (tx || ty) {
     a.orientation = null
@@ -152,8 +154,8 @@ export function stepInside(a, dt, held, stick, sprinting, prefs, note, notice) {
   p.speed += (speed - p.speed) * (1 - Math.exp(-dt * 17))
   if (a.goal) {
     const { target, name, flight, id, continuation } = a.goal
-    if (steer && flight) {
-      const entering = a.trail.length <= (flight.via ? 5 : 3)
+    if (steer && (flight || a.goal.levelOut)) {
+      const entering = flight && a.trail.length <= (flight.via ? 5 : 3)
       const pitch = entering ? (flight.sign > 0 ? -0.135 : 0.451) : 0.152
       p.pitch += (pitch - p.pitch) * (1 - Math.exp(-dt * 3.9))
     }

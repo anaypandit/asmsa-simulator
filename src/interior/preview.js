@@ -62,6 +62,10 @@ export function previewCache() {
 // selection can abandon this generator without moving the avatar.
 export function* previewTrip(here, player, building, id, prefs, cache = previewCache()) {
   const legs = yield* prepareTrip(here, player, building, id, cache.ground)
+  return yield* previewLegs(here, player, legs, prefs, cache)
+}
+
+export function* previewLegs(here, player, legs, prefs, cache = previewCache()) {
   if (!legs.length) return
   const steps = []
   let a = here && { ...here, p: { ...here.p }, ride: null, goal: null, trail: [] }
@@ -92,7 +96,8 @@ export function* previewTrip(here, player, building, id, prefs, cache = previewC
       const line = cache.ground(leg.apron)(apron)
       if (!line.length) return
       const entry = leg.entry
-      record('outside', line, entry.building.short)
+      record('outside', line, entry ? entry.building.short : leg.apron.name)
+      if (!entry) continue
       yield
       land(entry.building, entry.door.from)
       a.p = insideThreshold(entry, a.nav)

@@ -29,12 +29,20 @@ export function campusAtlas(p, getLine, select) {
     center.z = 4 + clamp(center.z - 4, -limit, limit)
     const buttons = $('pins').children
     const radius = w < 406 ? 13 : 15
-    const anchors = sites.map((s) => ({
+    // A tiny inset can fit the route but not twelve legible pins. The
+    // native landmark list is always visible beside maps this small.
+    const focus = w < 202 && $('landmarkSelect').offsetWidth > 0
+    const shown = focus ? sites.filter((s) => buttons[s.id].getAttribute('aria-pressed') === 'true') : sites
+    const anchors = shown.map((s) => ({
       id: s.id,
       X: w * 0.5 + (s.tx - center.x) * unit,
       Y: h * 0.5 + (s.tz - center.z) * unit,
     }))
-    const pad = { x: tools.offsetLeft + tools.offsetWidth, y: tools.offsetTop }
+    // In a short square window the zoom controls sit outside the map.
+    const pad =
+      tools.offsetLeft >= w
+        ? { x: 0, y: h }
+        : { x: tools.offsetLeft + tools.offsetWidth, y: tools.offsetTop }
     const walker = { x: w * 0.5 + (p.x - center.x) * unit, y: h * 0.5 + (p.z - center.z) * unit }
     const bar = 20 + scaleDistance(center.width) * unit
     const pins = arrangePins(anchors, w, h, radius, pad, walker, bar)

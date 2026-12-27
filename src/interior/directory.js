@@ -349,6 +349,10 @@ export function interiors({
       $('roomNotice').scrollIntoView({ block: 'nearest' })
       return
     }
+    followLegs(legs, name)
+  }
+  function followLegs(steps, name) {
+    const legs = steps.slice()
     mode('play')
     clearPath()
     function next() {
@@ -708,5 +712,19 @@ export function interiors({
     openMap(true)
   }
   new ResizeObserver(draw).observe($('insideDrawing'))
-  return { guide, browse, enter, interact, outside, change, refresh, select, hud, walkPoint, draw, through }
+  return {
+    followLegs,
+    guide,
+    browse,
+    enter,
+    interact,
+    outside,
+    change,
+    refresh,
+    select,
+    hud,
+    walkPoint,
+    draw,
+    through,
+  }
 }

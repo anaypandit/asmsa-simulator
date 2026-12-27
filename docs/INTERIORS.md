@@ -286,6 +286,12 @@ These are **fit residuals**. The walls were placed using the same drawings, so s
 2. Select the distance to preview a route where available. Choose a numbered step to see its floor or the outdoor crossing. Choose **Rooms** to go back, or **Walk here** to travel. **Go inside** and **Teleport** take you directly to the selected space. Copy a room link to identify a discrepancy precisely.
 3. For a code check, run `npm test`. The [interior tests](../test/interior.test.js) exercise outlines, entrances, reachable targets, stair transitions, sight lines and search. [Floor guide](../test/floor-plan.test.js), [room journeys](../test/trips.test.js), [route previews](../test/preview.test.js) and [Wellness](../test/wellness.test.js) checks cover selection, continuous walks, equipment and glazing. These tests check agreement within the model. They cannot verify an undocumented real room.
 
+### Between the residence court and lower lawn
+
+From the starting point, press **M** and select **Upper residence court**. **Outside** stays on the outdoor paths. **Via Student Center** shows a second option when walking through the building saves at least five modeled meters. Compare the distances, then choose **Auto-walk** to follow the indoor option. The map projects multiple floors onto a single blue line. Two dots mark the doors. Walk from the upper court toward the front of the Student Center to try the reverse journey.
+
+The [route comparison](../src/interior/court-route.js) tests both café doors and the tower lobby in the direction of travel. It includes the approaches on both sides, the B2 and 1 interiors, and the connecting stairs or elevator. **Prefer elevators** in Settings changes which connection the comparison uses. After the last stair the camera returns to level, unless you have taken control of the view or enabled reduced motion. These choices describe the simulator. Access and opening hours at the school may differ.
+
 ### Reading a route
 
 The guide and the moving character share the same walking grid, stair choices, outdoor door selection and elevator preference. [Preview calculations](../src/interior/preview.js) follow a copy of the starting position. A blue line shows the final approach. The detailed steps show the earlier floors and use the campus map’s amber line outdoors. Each step is a section of the journey, so one step may cover a whole floor.
