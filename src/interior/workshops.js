@@ -190,7 +190,7 @@ function project() {
     summary:
       'Preview the proposed woodworking classroom, storage bay and offices. The building’s opening is unverified.',
     evidence:
-      'The 4,000 sq ft outline follows the October 2026 site plan. The July 2025 drawing guides the partitions. The school’s later illustration guides the five doors and office window. The layout and furnishings are estimates.',
+      'The 4,000 sq ft outline follows the October 2026 site plan. The July 2025 drawing guides the partitions. The later illustration guides the front doors and window. The bid schedule places an ice bin in storage and appliances in the break room. Exact positions and final finishes are estimates.',
     source: procurement + 'Maintenance-Building-Construction-IFB-ASMSA-Addenda-5-07.09.2025-PDF.pdf#page=4',
   })
 }

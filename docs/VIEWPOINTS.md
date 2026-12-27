@@ -1,8 +1,8 @@
-# Comparing the campus model with photographs
+# Comparing the campus model with photographs and drawings
 
 [Open Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Roof and terrain measurements](SURVEY.md) · [Building sources](SOURCES.md)
 
-Press **P** from the title or while exploring. Each view places the simulator’s camera as close as practical to the perspective in a public photograph. **Original photo** opens the reference on the publisher’s site. The live views and thumbnails are rendered from the same 3D scene you can walk through.
+Press **P** from the title or while exploring. The **Outside** and **Inside** tabs place the simulator’s camera close to the viewpoint of a public photograph. The **Design** tab uses the architect’s renderings of the proposed Wellness Center. **Original photo** opens the reference on the publisher’s site. The live views and thumbnails are rendered from the same 3D scene you can walk through.
 
 [![Student Center and clock tower as seen from across the lawn](viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
@@ -67,6 +67,19 @@ Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Ph
 Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
 
 The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. The two ASMSA Selig photographs use their camera dates.
+
+## Wellness Center design
+
+The [Design tab](https://anaypandit.github.io/asmsa-simulator/#view/wellness-entry) follows the perspectives on pages 48 and 49 of the public ASMSA Alumni Hall bid set. Domain Architecture dated the sheets August 28, 2026. ASMSA [broke ground in December](https://www.asmsa.org/news/asmsa-breaks-ground-on-new-wellness-facility/). This is a preview. See the [drawing alignment notes](INTERIORS.md#wellness-center) for the evidence and limitations.
+
+The **PDF** button opens the original file, about 194 MB (185 MiB). If the reader ignores the page number in the link, use the sheet and position below. The simulator includes only its own rendered thumbnails. Opening the gallery does not fetch the PDF.
+
+| Sheet | Top left | Top right | Bottom left | Bottom right |
+| --- | --- | --- | --- | --- |
+| [A9.02, page 48](https://www.asmsa.org/wp-content/uploads/2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=48) | [Lobby toward gym](https://anaypandit.github.io/asmsa-simulator/#view/wellness-entry) | [Facing the studios](https://anaypandit.github.io/asmsa-simulator/#view/wellness-studios) | [Esports](https://anaypandit.github.io/asmsa-simulator/#view/wellness-esports) | [Cardio and strength](https://anaypandit.github.io/asmsa-simulator/#view/wellness-gym) |
+| [A9.03, page 49](https://www.asmsa.org/wp-content/uploads/2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=49) | [West studio](https://anaypandit.github.io/asmsa-simulator/#view/wellness-west) | [Through both studios](https://anaypandit.github.io/asmsa-simulator/#view/wellness-east) | [Green mosaic](https://anaypandit.github.io/asmsa-simulator/#view/wellness-green) | [Amber mosaic](https://anaypandit.github.io/asmsa-simulator/#view/wellness-amber) |
+
+The two studio views are taken from opposite ends of room 113. Look for the mirrored wall below W6 in the first view and the open partition to room 112 in the second. We used window corners, lintels, mirror edges and door openings to estimate the framing. The cameras are constrained to walkable positions. Finishes, daylight, outdoor views and reflections differ from the design illustrations.
 
 ## Using the views
 

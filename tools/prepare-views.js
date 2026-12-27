@@ -5,8 +5,8 @@ import { build } from 'esbuild'
 import { writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { viewpoints } from '../src/viewpoints.js'
-import { indoorViews } from '../src/interior/viewpoints.js'
-const frames = [...viewpoints, ...indoorViews]
+import { roomViews } from '../src/interior/viewpoints.js'
+const frames = [...viewpoints, ...roomViews]
 
 const source = await build({
   stdin: {
@@ -14,7 +14,7 @@ const source = await build({
    import {createView} from './src/view.js'
    import {home} from './src/campus.js'
    import {viewpoints} from './src/viewpoints.js'
-   import {indoorViews,photoPlace} from './src/interior/viewpoints.js'
+   import {roomViews,photoPlace} from './src/interior/viewpoints.js'
    import {warmFinishes} from './src/interior/finishes.js'
    window.preview=async()=>{
      const canvas=document.querySelector('canvas')
@@ -27,7 +27,7 @@ const source = await build({
      g.imageSmoothingQuality='high'
      if(!await warmFinishes())throw new Error('Finish decode failed')
      let photoRoom
-     return Object.fromEntries([...viewpoints,...indoorViews].map(photo=>{
+     return Object.fromEntries([...viewpoints,...roomViews].map(photo=>{
        const [w,h]=photo.lens
        canvas.width=540
        canvas.height=Math.round(540*h/w)
@@ -73,7 +73,9 @@ try {
     const bytes = Buffer.from(data, 'base64')
     assert.ok(bytes.length > 900 && bytes.toString('ascii', 8, 12) === 'WEBP', code)
     size += bytes.length
-    output.push('  ' + code + ":\n    '" + data.match(/.{1,128}/g).join("' +\n    '") + "',")
+    output.push(
+      '  ' + JSON.stringify(code) + ":\n    '" + data.match(/.{1,128}/g).join("' +\n    '") + "',",
+    )
   }
   output.push('}', '')
   writeFileSync('src/preview-data.js', output.join('\n'))

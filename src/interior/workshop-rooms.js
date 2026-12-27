@@ -1,3 +1,4 @@
+import { electricRange, refrigerator, countertopOven } from './workshop-appliances.js'
 import { half, sequence, seed } from './model.js'
 import {
   paper,
@@ -8,6 +9,7 @@ import {
   navy,
   screen,
   table,
+  doubleSink,
   cabinet,
   print,
   book,
@@ -119,58 +121,49 @@ function basin(f) {
   f.cyl(0.006, 0.268, -0.034, 0.04, 0.061, steel)
   for (const k of sides) f.cyl(0.094 * k, 0.041, -0.224, 0.056, 0.063, steel)
 }
-function drinkStation(f) {
-  // A small stainless unit reflects the appliance noted in Addendum 6.
-  f.soft(0, 0.521, 0, 0.648, 0.99, 0.64, 'metal #858989')
-  f.box(0, 0.658, 0.321, 0.629, 0.339, 0.023, ink)
-  f.box(0, 0.702, 0.344, 0.542, 0.16, 0.02, '#435260')
-  f.box(0, 0.423, 0.328, 0.629, 0.063, 0.066, darkGray)
-  f.box(0, 0.176, 0.329, 0.596, 0.254, 0.029, alloy)
-  for (let i = 0; i < 7; i++) f.box(0, 0.101 + i * 0.027, 0.348, 0.537, 0.012, 0.006, '#3f4342')
-  f.block(0, 0, 0.648, 0.708, 1.016)
-}
-const darkGray = '#39434b'
-function kitchen(f, w, d) {
+function kitchen(f, w, d, H) {
   const a = w / 2,
     b = d / 2
-  const g = f.at(0.452, b - 0.536, Math.PI)
-  cabinet(g, 2.968, 0.668, 0.923, warm)
-  basin(g.at(0.631, 0, 0, 0.935))
-  const top = g.at(-0.734, 0, 0, 0.939)
-  top.soft(0, 0.179, 0, 0.598, 0.358, 0.401, 'metal #979d9f')
-  top.box(-0.042, 0.184, 0.2, 0.466, 0.294, 0.025, '#262f31')
-  top.box(0.227, 0.221, 0.211, 0.066, 0.091, 0.014, '#324341')
-  for (let i = 0; i < 4; i++) top.box(0.228, 0.154 - i * 0.024, 0.218, 0.067, 0.012, 0.006, steel)
-  for (let j = 0; j < 3; j++)
-    cup(g.at(-0.266 + 0.164 * j, 0.11, 0, 0.932), [paper, '#647d70', '#967055'][j])
-  for (const j of [-1, 0, 1]) {
-    const upper = g.at(j * 0.937, -0.291, 0, 1.978)
-    upper.box(0, 0, 0, 0.933, 0.68, 0.294, '#6e5038')
-    for (const k of sides) {
-      upper.box(k * 0.233, 0, 0.154, 0.458, 0.676, 0.047, 'oak #c79970')
-      upper.box(0.041 * k, -0.164, 0.19, 0.015, 0.132, 0.028, alloy)
-    }
-    upper.box(0, -0.349, 0.049, 0.842, 0.021, 0.063, floorLamp)
-    upper.light(0, -0.451, 0.087, 0.759, 0.373)
+  const g = f.at(0, b - 0.539, Math.PI)
+  electricRange(g.at(1.48, 0), H)
+  refrigerator(g.at(-1.567, 0.069))
+  g.box(0, 1.227, -0.379, 2.074, 0.76, 0.024, 'tile #e4e2d8')
+  g.box(0, 0.067, 0, 1.971, 0.125, 0.532, '#393531')
+  g.box(0, 0.405, 0, 2.036, 0.713, 0.631, 'oak #765b47')
+  for (const k of sides) {
+    g.box(0.729 * k, 0.798, 0, 0.566, 0.109, 0.618, warm)
+    g.box(0, 0.797, 0.287 * k, 2.04, 0.106, 0.097, warm)
   }
-  const cold = f.at(-1.612, b - 0.551, Math.PI)
-  cold.soft(0, 0.895, 0, 0.862, 1.74, 0.746, 'metal #aeb2af')
-  for (const h of [0.337, 1.232]) cold.box(0, h, 0.39, 0.837, h < 0.4 ? 0.548 : 1.208, 0.061, '#bdbfbd')
-  for (const k of sides) cold.box(k * 0.043, 1.133, 0.456, 0.029, 0.663, 0.047, alloy)
-  cold.block(0, 0.034, 0.859, 0.804, 1.821)
-  drinkStation(f.at(a - 0.528, b - 1.402, -half))
-  const lunch = f.at(-0.268, -0.107)
+  for (let i = -1.5; i <= 1.5; i++) {
+    g.box(0.508 * i, 0.486, 0.318, 0.502, 0.719, 0.036, warm)
+    g.box(0.508 * i, 0.763, 0.355, 0.182, 0.021, 0.035, alloy)
+  }
+  doubleSink(g.at(0, 0, Math.PI), 2.07, 0.719)
+  g.block(0, 0, 2.07, 0.735, 0.913)
+  countertopOven(g.at(-0.738, -0.039, 0, 0.91))
+  for (let j = 0; j < 3; j++) cup(g.at(0.572 + 0.144 * j, 0.113, 0, 0.91), [paper, '#647d70', '#967055'][j])
+  for (const j of sides) {
+    const upper = g.at(j * 0.515, -0.209, 0, 1.939)
+    upper.box(0, 0, 0, 1.024, 0.698, 0.308, '#6e5038')
+    for (const k of sides) {
+      upper.box(k * 0.256, 0, 0.162, 0.502, 0.687, 0.04, 'oak #c79970')
+      upper.box(0.041 * k, -0.164, 0.189, 0.015, 0.132, 0.028, alloy)
+    }
+    upper.box(0, -0.351, 0.049, 0.875, 0.021, 0.063, floorLamp)
+    upper.light(0, -0.448, 0.087, 0.798, 0.394)
+  }
+  const lunch = f.at(-0.09, -0.426)
   table(lunch, 1.144, 1.144, 0.753, maple, true)
   for (const a of [-half, -0.076, half + 0.482]) {
     const p = lunch.at(0, 0, a)
-    chair(p.at(0, a > half ? 1.007 : 0.857, Math.PI), '#51696a')
+    chair(p.at(0, a > half ? 0.971 : 0.842, Math.PI), '#51696a')
   }
   cup(lunch.at(0.177, 0.131, 0, 0.755))
   book(lunch.at(-0.233, -0.097, -0.296, 0.755), 0.221, '#9c7658')
   board(f.at(0.447, -b + 0.131, 0, 1.544), 1.765, 0.848)
   print(f.at(-a + 0.141, 0.057, half, 1.679), 0.881, 1.032, 1)
   print(f.at(a - 0.141, -0.485, -half, 1.569), 1.032, 0.709, 5)
-  f.target(-1.331, -b + 0.475, 0.571, 0.18)
+  f.target(-1.29, -b + 0.506, 0.426, 0.178)
 }
 function shortRoom(f, w, d, coats) {
   const a = w / 2,
@@ -287,7 +280,7 @@ export function staffRoom(f, w, d, H) {
       meeting(f, w, d)
       break
     case 'ws-break':
-      kitchen(f, w, d)
+      kitchen(f, w, d, H)
       break
     case 'ws-wash':
       shortRoom(f, w, d, false)

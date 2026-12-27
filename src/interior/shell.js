@@ -60,7 +60,8 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior) {
 }
 function door(f, w, h, external, style, name, inside, reverse, link, solid) {
   const steel = external || style === 'glass'
-  const trim = link ? 'oak #5c3d29' : steel ? 'metal #515c60' : 'metal #575656'
+  const trim =
+    style === 'aluminium' ? bright : link ? 'oak #5c3d29' : steel ? 'metal #515c60' : 'metal #575656'
   const sides = external ? [1] : [-1, 1]
   for (const k of [-1, 1]) {
     f.box(k * (w / 2 - 0.029), h / 2, 0, 0.058, h, 0.203, trim)
@@ -114,7 +115,7 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid) {
       for (const delta of [-1, 1])
         f.box(t + delta * ((w / n) * 0.5 - 0.029), h / 2, 0.015, 0.061, h - 0.034, 0.082, trim)
       f.box(t, 0.108, 0.012, w / n, 0.21, 0.071, trim)
-      f.box(t, 1.04, 0.024, w / n, 0.082, 0.074, trim)
+      if (style !== 'aluminium') f.box(t, 1.04, 0.024, w / n, 0.082, 0.074, trim)
       f.box(t, h - 0.118, 0.016, w / n, 0.111, 0.089, trim)
       const j = t + (i === 1 ? -1 : 1) * ((w / n) * 0.5 - 0.132)
       for (const b of [0.877, 1.36]) f.rod([j, b, 0.046], [j, b, 0.164], 0.021, bright)
@@ -181,6 +182,7 @@ function windowsFor(room, edge, start, end) {
 // A room tucked under a mezzanine shares its lower partitions with a
 // taller hall. Cap walls and door heads alike at the underside of the deck.
 function wallHeight(room, other) {
+  if (other?.openAir) return room.height
   return Math.min(
     room.partitionHeight ?? Infinity,
     other?.partitionHeight ?? Infinity,
@@ -194,8 +196,11 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
   const mid = (start + end) / 2
   const f = at.at(mid, 0),
     H = wallHeight(room, other)
-  const spans = other ? room.interiorWindows?.(edge, start, end) || [] : windowsFor(room, edge, start, end)
-  if (other && w > 0.185) {
+  const partition = other && !other.openAir
+  const spans = partition
+    ? room.interiorWindows?.(edge, start, end) || []
+    : windowsFor(room, edge, start, end)
+  if (partition && w > 0.185) {
     const glass = edge.doors.find((d) => d.style === 'glass')
     if (glass?.sidelight) {
       const { run, head, columns, rails } = glass.sidelight
@@ -246,7 +251,7 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
     else panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior)
     if (other)
       model.internalPanes.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, room: room.id, other: other.id })
-    else
+    if (!partition)
       model.windows.push({
         x: g.x,
         z: g.z,
@@ -272,9 +277,28 @@ function plaque(room) {
 function wall(model, edge) {
   const { room, other } = edge
   const at = frame(model, edge.x, edge.z, edge.a, 0, room)
-  const thickness = other ? 0.144 : 0.206
+  const thickness = other && !other.openAir ? 0.144 : 0.206
   const paint = room.wall || cream,
     reverse = other && (other.wall || cream)
+  if (room.openAir && !other) {
+    // A preview ends at the edge of its surveyed or drawn apron. Use
+    // the real exterior view through the whole boundary, including sky.
+    const q = at.at(edge.len / 2, 0)
+    q.box(0, room.height / 2, 0, edge.len + 0.008, room.height, 0.01, 'view #fff')
+    q.block(0, 0, edge.len, 0.03, room.height, 0, 0, 'wall')
+    return
+  }
+  if (other?.openAir && other.height > room.height) {
+    at.box(
+      edge.len / 2,
+      (room.height + other.height) / 2,
+      0,
+      edge.len + 0.003,
+      other.height - room.height,
+      0.014,
+      'view #fff',
+    )
+  }
   // A short recess cut into a hand-built tall side wall can use
   // the regular glazed door and threshold on its outer edge.
   if (room.handmade && !other && edge.doors[0]?.recessHeight) {
@@ -297,7 +321,9 @@ function wall(model, edge) {
     const h = Math.min(room.height, other?.height || Infinity)
     const open = d.style === 'open',
       arch = d.style === 'arch' || open
-    const high = arch ? h : Math.min(h - lift - 0.32, d.clear || (d.external ? 2.59 : 2.272))
+    const high = arch
+      ? Math.min(h, d.clear ?? h)
+      : Math.min(h - lift - 0.32, d.clear || (d.external ? 2.59 : 2.272))
     if (lift > 0) sill(at.at(d.t, 0), d.w, 0, lift, thickness, paint, reverse)
     if (d.transom) {
       const head = d.transom.head ?? H - lift - 0.14
@@ -320,6 +346,17 @@ function wall(model, edge) {
       )
     }
     model.openings.push({ ...d, a: edge.a, h: high })
+    if (other?.openAir && d.style === 'glass') {
+      model.windows.push({
+        x: g.x,
+        z: g.z,
+        a: g.a,
+        w: d.w,
+        base: lift + 0.18,
+        head: lift + (d.transom?.head ?? high),
+        room: room.id,
+      })
+    }
     if (d.external) {
       g.block(0, 0, d.w, thickness, high, 0, 0, 'exit')
       g.action(
@@ -337,10 +374,10 @@ function wall(model, edge) {
           a: g.a,
           w: d.w,
           base: lift + 0.18,
-          head: lift + high,
+          head: lift + (d.transom?.head ?? high),
           room: room.id,
         })
-      if (d.w > 1.15 && !d.route && !lift) {
+      if (d.w > 1.15 && !d.route && !lift && d.style !== 'aluminium') {
         g.box(0, 0.009, 0.872, Math.min(d.w + 0.14, 2.36), 0.018, 1.27, 'rubber #373935')
         for (let i = 0; i < 17; i++)
           g.box(0, 0.0195, 0.32 + i * 0.068, d.w - 0.087, 0.003, 0.008, '#565653')

@@ -1,10 +1,10 @@
 import { frame, half } from './model.js'
-import { computer, chair, screen, steel, table, ink, lineLight } from './furniture.js'
+import { computer, chair, screen, steel, table, ink } from './furniture.js'
 import { angle, diag, ft } from './wellness.js'
 
 // ASMSA Alumni Hall sheets A9.02, A10.03 and A12.01. The illustrated
 // object positions are approximate. Artwork and interfaces are original.
-const gold = 'plaster #e6b639',
+const gold = 'plaster #e6b957',
   gray = 'metal #343539',
   ivory = 'fabric #c4c1b8'
 const at = (f, x, z, a = 0) => frame(f.model, x * ft, z * ft, a, 0, f.room)
@@ -117,11 +117,17 @@ function acousticTiles(f) {
       for (let k = 0; k < 4; k++) {
         const x = s * (2.185 + j * 0.36),
           y = 1.569 + 0.415 * k + (j % 2 === 0 ? 0.209 : 0)
-        const g = f.at(x, 0.051, 0, y)
+        const g = f.at(x, 0.084, 0, y - 0.067)
         const polygon = []
         for (let m = 0; m < 6; m++)
           polygon.push([0.236 * Math.cos((m * Math.PI) / 3), 0.236 * Math.sin((m * Math.PI) / 3), 0])
-        g.poly(polygon, 'fabric ' + palette[(k + 2 * j + 5 + 2 * s + 3) % 5])
+        const color = palette[(k + 2 * j + 5 + 2 * s + 3) % 5]
+        g.poly(polygon, 'fabric ' + color)
+        for (let i = 0; i < 6; i++) {
+          const a = polygon[i],
+            b = polygon[(i + 1) % 6]
+          g.poly([a, b, [b[0], b[1], -0.059], [a[0], a[1], -0.059]], 'fabric #938876')
+        }
       }
   screen(f.at(0, 0.071, 0, 2.164), 2.036, 'Esports', false)
 }
@@ -160,16 +166,44 @@ export function esports(f, H) {
   const east = at(f, 127.638, 68.308, -half)
   east.panel(0, 1.667, 0.041, 6.403, 3.307, 'wellness-circuits', circuit)
   for (let j = 0; j < 5; j++) workstation(east.at((j - 2) * 1.206, 0.61), j, j === 1)
+  // Boxed-in returns at the two ends of the sloping walls. There is
+  // no route behind the monitor in the lobby-side niche (A12.01).
+  const recess = bay(f, 21.978, 30.398)
+  recess.box(0, H / 2, 0, 1.262, H, 1.005, 'plaster #dcd9cf')
+  recess.block(0, 0, 1.321, 1.096, H)
+  const column = at(f, 126.378, 78.487)
+  column.box(0, H / 2, 0, 0.747, H, 1.207, gold)
+  column.block(0, 0, 0.817, 1.223, H)
   const side = bay(f, 22.362, 32.178)
   side.box(0, H / 2, 0, 1.529, H, 0.139, 'plaster #71695e')
   side.block(0, 0, 1.546, 0.138, H)
   side.box(0, 1.394, 0.098, 1.26, 2.709, 0.104, gold)
   screen(side.at(0, 0.192, 0, 1.673), 1.103, 'Esports')
   conference(bay(f, 36.806, 43.738))
-  // Linear lighting over the two desk banks and the table.
-  for (const v of [33.51, 39.83, 46.61, 52.891]) {
-    for (const x of [31.141, 42.424]) lineLight(bay(f, x, v), 3.067, H, 0.094)
+  // Recessed cuts follow the ceiling grid in A5.01. The east strip
+  // wraps around one ceiling tile and returns toward the corner.
+  for (const [u, v, len, angle = 0] of [
+    [31.15, 36.035, 4],
+    [33.07, 38.077, 4, half],
+    [43.15, 36.035, 8],
+    [50.99, 36.035, 8],
+    [51.07, 38.08, 4, half],
+    [49.145, 40.19, 4],
+    [39.15, 38.035, 8],
+    [43.23, 44.11, 8, half],
+    [31.236, 44.11, 8, half],
+    [33.15, 48.19, 4],
+    [37.15, 44.19, 8],
+    [37.15, 52.19, 8],
+    [41.07, 50.12, 4, half],
+  ]) {
+    const p = bay(f, u, v, angle)
+    p.box(0, H - 0.019, 0, len * ft, 0.039, 0.062, 'metal #5e5951')
+    p.box(0, H - 0.041, 0, len * ft - 0.006, 0.011, 0.041, 'glow #fff6e6')
+    p.light(0, H - 0.13, 0, 2.995, 0.887, '#ffe9cf', true)
   }
+  // Bounce from the seating and the gable-side art wall.
+  for (const s of [-1, 1]) bay(f, 44.61, 43.9 + s * 9.5).light(0, 2.431, 0, 3.868, 0.746, '#ffda9e')
   const entrance = bay(f, 25.613, 41.658)
   entrance.target(0, 0, half - 0.192, 0.071)
 }
@@ -177,7 +211,7 @@ function recordingDesk(q) {
   table(q, 1.196, 0.683, 0.749, 'oak #504a42')
   const top = q.at(0, 0, 0, 0.752)
   computer(top.at(0.038, -0.173), 'Stream', true)
-  meshSeat(q.at(0.035, 0.67, Math.PI + 0.075))
+  meshSeat(q.at(-0.023, 0.67, Math.PI + 0.075))
   // Counterbalanced boom, grille, pop filter and camera.
   const mic = top.at(-0.492, 0.074)
   mic.cyl(0, 0.017, 0, 0.09, 0.034, ink)

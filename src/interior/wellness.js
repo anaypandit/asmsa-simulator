@@ -44,37 +44,34 @@ function glass(lines, atX = false) {
     return spec
   }
 }
+// A4.01 sets the glazing sizes and sill levels. W9 and W6 follow
+// the corrections in Addendum 2, items 21–22, in the published set.
+const w2 = (start) => [start, start + 16.25, 2, 10, 5, [8 + 1 / 12]]
 const gymView = (edge, start, end) => {
   if (edge.dx > 0.99)
     return glass([
-      [3.91 + 82.53, 102.3, 1.7, 13.15, 5, [8.32, 9.95]],
-      [106, 121.32, 8.26, 13.15, 5, [9.95]],
+      w2(85.33),
+      [106.56, 107.89, 0.08, 10, 1, [2 + 1 / 12, 8 + 1 / 12]],
+      [111.06, 120.81, 8, 10, 3],
     ])(edge, start, end)
-  if (edge.dz < -0.99)
-    return glass(
-      [
-        [3.51, 18.88, 1.7, 12.8, 4, [8.25]],
-        [21.3, 38.92, 1.7, 12.8, 4, [8.25]],
-      ],
-      true,
-    )(edge, start, end)
-  if (edge.dz > 0.99) return glass([[2.07, 18.45, 8.26, 13.12, 5, [9.95]]], true)(edge, start, end)
+  if (edge.dz < -0.99) return glass([w2(3), w2(22.24)], true)(edge, start, end)
+  if (edge.dz > 0.99) return glass([[3, 19.25, 8, 10, 5]], true)(edge, start, end)
   return false
 }
 const exerciseView = (e, start, end) => {
   if (e.dx > 0.99)
     return glass([
-      [6.578, 12.994, 0.082, 9.84, 2, [3.45, 6.45]],
-      [14.38, 28.325, 0.091, 9.84, 5, [2.2, 4.4, 6.6, 8.8]],
-      [35.93, 49.962, 0.091, 9.84, 5, [2.2, 4.4, 6.6, 8.8]],
-      [51.27, 58.23, 0.092, 9.84, 2, [3.45, 6.45]],
+      [6.47, 13.21, 0.064, 10, 2, [2 + 1 / 12, 8 + 1 / 12]],
+      [14.465, 28.465, 0.07, 10, 4, [2, 4, 6, 8]],
+      [36.115, 50.115, 0.07, 10, 4, [2, 4, 6, 8]],
+      [51.36, 58.107, 0.064, 10, 2, [2 + 1 / 12, 8 + 1 / 12]],
     ])(e, start, end)
-  if (e.dx < -0.99) return glass([[3, 29, 8.4, 12.8, 7, [9.95]]])(e, start, end)
+  if (e.dx < -0.99) return glass([[3.277, 28.61, 8, 10, 8]])(e, start, end)
   if (e.dz < -0.99)
     return glass(
       [
-        [51.4, 57.5, 0.14, 9.66, 2, [6.45]],
-        [80.94, 87.04, 0.14, 9.66, 2, [6.45]],
+        [54.3, 60.3, 2, 10, 2, [8 + 1 / 12]],
+        [78.785, 84.785, 2, 10, 2, [8 + 1 / 12]],
       ],
       true,
     )(e, start, end)
@@ -99,7 +96,7 @@ function scheme() {
   const entryCorner = diag(19.72, 1.8)
   // The field-side operable partitions are drawn open in this preview.
   const flex = {
-    height: 4.273,
+    height: 4.747,
     windows: exerciseView,
     ceiling: '#e6e4da',
     floor: 'vinyl #c9b79c',
@@ -124,26 +121,21 @@ function scheme() {
   )
   space('equipment', 'Equipment store', 'equipment', [-5.58, 60.36, 0, 78.84], { floor: slab })
   space('crosshall', 'Studio corridor', 'hall', [...alcoves, [mid, e], [32.1, e]], { windows: 'high' })
+  // W3 and W7 share a 12 ft 4 in frame. Leave room for one full
+  // sidelight on each side of the 6 ft opening. The upper frame slopes
+  // under the roof and is finished on the room side in wellness-lobby.
+  const head = (23 + 5.5 / 12) * ft
+  const rails = [(2 + 1 / 12) * ft, 8 * ft, (12 + 7.5 / 12) * ft, (13 + 10 / 12) * ft, (18 + 4.5 / 12) * ft]
   const high = (edge, left, right) => {
-    if (Math.abs(edge.dx) > 0.8 && Math.abs(edge.dx) < 0.96) {
-      const w = right - left
-      return [
-        {
-          mid: w * 0.5,
-          width: w - 0.061,
-          base: 0.069,
-          head: 6.514,
-          columns: Math.max(1, Math.round(w / 0.787)),
-          style: 'curtain',
-          rails: [2.254, 3.961],
-        },
-      ]
-    }
-    return false
+    if (Math.abs(edge.dx) < 0.8 || Math.abs(edge.dx) > 0.96) return false
+    const width = (3 + 2 / 12) * ft
+    const mid = left < 0.01 ? right - left - width / 2 : width / 2
+    return [{ mid, width, base: 0.041, head, columns: 1, style: 'alloy', rails }]
   }
   space('welcome', 'Welcome lobby', 'lobby', [[mid, 49.26], entryCorner, seam, south, long, [mid, e]], {
     windows: high,
-    height: 6.948,
+    height: 25.1 * ft,
+    customCeiling: true,
     lamps: false,
     ceiling: 'deck #ad815b',
     floor: 'grano #c6c3bb',
@@ -155,14 +147,10 @@ function scheme() {
     [
       [82.53, 0],
       [123.86, 0],
-      [123.86, 20.41],
-      [113.8, 20.41],
-      [113.8, 29.307],
-      [116.644, 29.307],
-      [116.644, 39.995],
-      [113.8, 39.995],
-      [113.8, 49.03],
-      [xg, 49.03],
+      [123.86, 20.74],
+      [114.07, 20.74],
+      [114.07, 49.29],
+      [xg, 49.29],
       bay,
       seam,
       entryCorner,
@@ -176,13 +164,42 @@ function scheme() {
       floor: 'fitness #b7b7bc',
     },
   )
-  space('wash-north', 'North washroom', 'bath', [113.8, 20.41, east, 29.307], { floor: wash })
-  space('wash-south', 'South washroom', 'bath', [113.8, 39.995, east, 49.03], { floor: wash })
-  space('wash-hall', 'Washroom lobby', 'washHall', [116.644, 29.307, east, 39.995], {
+  // A3.01 shows the entries on either side of one short partition.
+  // Each room turns through a recess before reaching the basins.
+  const bath = { floor: 'grano #a19a90', lamps: false }
+  space(
+    'wash-north',
+    'North washroom',
+    'bath',
+    [
+      [114.07, 20.74],
+      [east, 20.74],
+      [east, 35.08],
+      [116.97, 35.08],
+      [116.97, 29.4],
+      [114.07, 29.4],
+    ],
+    bath,
+  )
+  space(
+    'wash-south',
+    'South washroom',
+    'bath',
+    [
+      [116.97, 35.08],
+      [east, 35.08],
+      [east, 49.29],
+      [114.07, 49.29],
+      [114.07, 40.72],
+      [116.97, 40.72],
+    ],
+    bath,
+  )
+  space('wash-hall', 'Washroom lobby', 'washHall', [114.07, 29.4, 116.97, 40.72], {
     floor: 'grano #b6b0a4',
   })
-  space('support', 'Media support', 'support', [xg, 49.03, 117.49, bay[1]], { floor: slab })
-  space('storage', 'Studio storage', 'storage', [117.49, 49.03, east, bay[1]], { floor: slab })
+  space('support', 'Media support', 'support', [xg, 49.29, 117.669, bay[1]], { floor: slab })
+  space('storage', 'Studio storage', 'storage', [117.669, 49.29, east, bay[1]], { floor: slab })
   space(
     'esports',
     'Esports lab',
@@ -208,15 +225,45 @@ function scheme() {
       floor: dark,
     },
   )
-  space('utility', 'Supply room', 'storeroom', [44.05, e, 61.82, 102.79], { floor: slab, windows: 'high' })
-  space('wash-west', 'Accessible shower', 'shower', [61.82, e, 72.76, 102.79], {
-    floor: wash,
-    windows: 'high',
-  })
-  space('wash-east', 'Shower', 'shower', [72.76, e, long[0], 102.79], { floor: wash, windows: 'high' })
+  space('utility', 'Supply room', 'storeroom', [44.05, e, 61.82, 102.24], { floor: slab })
+  // The two shower suites each have an internal return and a separate
+  // passage. A3.02 has a solid exterior wall behind the benches.
+  const suite = { floor: wash, lamps: false }
+  space('wash-west', 'Accessible shower', 'shower', [61.82, e, 72.72, 102.24], suite)
+  space('wash-east', 'Shower', 'shower', [72.72, e, long[0], 102.24], suite)
 
-  door('studio-2', 'equipment', 4.08, [0, 67.5])
-  door('studio-1', 'studio-2', 26.183, [32.1, 66.93], 'arch')
+  // Door 114-01 faces north. A1.01 and A2.01 show the route outside
+  // the corner of room 113, on the field-side apron.
+  space(
+    'west-walk',
+    'Field terrace',
+    'apron',
+    [
+      [-10, 32.35],
+      [60.6, 32.35],
+      [82.53, 21.96],
+      [82.53, 40.92],
+      entryCorner,
+      [mid, 49.26],
+      [0, 49.26],
+      [0, 60.36],
+      [-5.58, 60.36],
+      [-5.58, 71.7],
+      [-12.2, 71.7],
+      [-12.2, 50],
+      [-10, 50],
+    ],
+    {
+      openAir: true,
+      height: 9.1,
+      ceiling: 'view #fff',
+      floor: 'stone #c4baac',
+      lamps: false,
+      wall: 'brick #d8ccba',
+    },
+  )
+  door('equipment', 'west-walk', 3.16, [-2.85, 60.36]).clear = 8 * ft
+  door('studio-1', 'studio-2', 26.183, [32.1, 66.93], 'arch').clear = 10 * ft
   // W14 and W15 open to the corridor. W13 flanks the three-section
   // mirror on the lobby side and has fixed glazing on both sides.
   for (const [to, p, w, n] of [
@@ -238,10 +285,10 @@ function scheme() {
           true,
         )(edge, start, end)
       : []
-  door('welcome', 'gym', 15.042, diag(19.72, 15.135), 'arch')
-  door('gym', 'wash-hall', 0, null, 'open')
-  door('wash-hall', 'wash-north', 3.692)
-  door('wash-hall', 'wash-south', 3.692)
+  door('welcome', 'gym', 23.15, diag(19.72, 16.676), 'arch').clear = 10 * ft
+  door('gym', 'wash-hall', 0, null, 'open').clear = 10 * ft
+  door('wash-hall', 'wash-north', 3.14, [116.97, 31.5])
+  door('wash-hall', 'wash-south', 3.14, [116.97, 38.58])
   door('gym', 'support', 3.6, [xg, 52.141])
   door('esports', 'storage', 3.6, [120.23, bay[1]])
   // Sheet A4.01. W11 and W12 are 9 ft 9 in and 6 ft 9 in respectively.
@@ -255,13 +302,33 @@ function scheme() {
   storefront('stream', 24.97, 49.148, -3.75, 1)
   storefront('welcome', 19.72, 44.842, 6.75, 2)
   door('crosshall', 'utility', 3.542, [47.99, e])
-  door('welcome', 'wash-west', 3.212, [69.751, e])
-  door('welcome', 'wash-east', 3.4, [75.6, e])
-  out('welcome', diag(12.59, lobbyDepth), 6.082, 'porch')
-  out('welcome', [(mid + entryCorner[0]) / 2, (49.26 + entryCorner[1]) / 2], 5.986, 'north')
-  out('gym', [109.81, 0], 3.294, 'gym')
-  out('studio-2', [4.817, 49.26], 3.329, 'west')
-  out('studio-1', [60.097, 49.26], 3.29, 'field')
+  door('welcome', 'wash-west', 3.16, [70.145, e])
+  door('welcome', 'wash-east', 3.16, [75.267, e])
+  const lobbyGlazing = {
+    clear: 8 * ft,
+    plaque: false,
+    transom: { style: 'alloy', head, columns: 2, rails },
+  }
+  exit(f, 'welcome', ...pt(...diag(12.28, lobbyDepth)), 6 * ft, {
+    id: 'porch',
+    style: 'aluminium',
+    ...lobbyGlazing,
+  })
+  Object.assign(door('welcome', 'west-walk', 6, diag(12.28, 1.8), 'glass'), lobbyGlazing, {
+    finish: 'metal #b2b3b1',
+  })
+  const transom = {
+    plaque: false,
+    clear: 8 * ft,
+    transom: { style: 'alloy', columns: 1, head: 10 * ft, rails: [] },
+  }
+  exit(f, 'gym', ...pt(109.475, 0), 3.25 * ft, { id: 'gym', style: 'aluminium', ...transom })
+  for (const [id, x] of [
+    ['studio-2', 4.84],
+    ['studio-1', 59.73],
+  ]) {
+    Object.assign(door(id, 'west-walk', 3.25, [x, 49.26], 'glass'), transom, { finish: 'metal #b2b3b1' })
+  }
   out('crosshall', [39.726, e], 5.879, 'side')
   return f
 }
@@ -273,9 +340,9 @@ export const wellness = finish({
   axis: location,
   group: 'project',
   entry: 'welcome',
-  highlights: ['welcome', 'gym', 'studio-1', 'esports', 'stream', 'studio-2'],
+  highlights: ['welcome', 'gym', 'west-walk', 'studio-1', 'esports', 'stream', 'studio-2'],
   summary:
-    'Preview the high lobby, exercise studios, cardio and strength area, esports lab and streaming studio in ASMSA’s design.',
+    'Walk through the high lobby onto the field terrace, visit the exercise studios or try the gym, esports lab and streaming studio.',
   evidence:
     'ASMSA broke ground in December 2026 and estimated completion in mid-2028. The footprint, partitions and finishes draw on the 2026 bid documents. Equipment follows sheet A12.01. Specific products, furnishings and the view onto the earlier site are illustrative.',
   source:

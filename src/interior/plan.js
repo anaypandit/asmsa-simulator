@@ -90,7 +90,10 @@ export function partitions(floor) {
     for (const { lo, hi, other } of neighbours) {
       if (lo < start - eps) throw Error('Overlapping walls by ' + line.room.id + ' and ' + other.id)
       if (lo - start > eps) edges.push(piece(line, start, lo))
-      if (line.room.id < other.id) edges.push(piece(line, lo, hi, other))
+      // Keep the actual facade on the building side of a shared
+      // outdoor walk so its doors and windows use the same dimensions.
+      if (!!line.room.openAir !== !!other.openAir ? other.openAir : line.room.id < other.id)
+        edges.push(piece(line, lo, hi, other))
       start = hi
     }
     if (line.len - start > eps) edges.push(piece(line, start, line.len))

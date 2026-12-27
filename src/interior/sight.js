@@ -56,7 +56,7 @@ export function sightLines(model) {
       const r = node.room
       seen.add(r.id)
       // A shared atrium can see glazing from another elevation.
-      if (r.stack) exterior = true
+      if (r.stack || r.openAir) exterior = true
       const center = (lo + hi) / 2
       for (const d of node.doors) {
         if (skip && d.to === skip) continue

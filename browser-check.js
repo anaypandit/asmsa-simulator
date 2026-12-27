@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { directory } from './src/interior/catalog.js'
 import { sites } from './src/campus.js'
 import { destinationLink, viewpointLink, measurementLink, sampleSpan } from './src/links.js'
-import { indoorViews } from './src/interior/viewpoints.js'
+import { indoorViews, designViews } from './src/interior/viewpoints.js'
 import { viewpoints } from './src/viewpoints.js'
 import { localTime } from './src/sun.js'
 
@@ -393,6 +393,20 @@ try {
   const libraryFrame = await sample()
   await page.click('#photoIn')
   assert.notDeepEqual(libraryFrame, await sample())
+  await page.click('#photoDesign')
+  for (const shot of designViews) {
+    assert.equal(await page.textContent('#photoName'), shot.title)
+    assert.match(await page.textContent('#photoMode'), /Design preview/)
+    assert.match(await page.textContent('#photoSource'), /^PDF · 194 MB/)
+    assert.match(await page.getAttribute('#photoSource', 'aria-label'), /design sheet A9\.0[23]/)
+    assert.equal(await page.getAttribute('#photoSource', 'href'), shot.url)
+    assert.equal(await page.locator('#photoTabs [aria-pressed=true]').count(), 1)
+    assert.equal(await page.getAttribute('#photoDesign', 'aria-pressed'), 'true')
+    await page.keyboard.press('ArrowRight')
+  }
+  await page.click('#photoInside')
+  assert.equal(await page.textContent('#photoName'), indoorViews[3].title)
+  assert.match(await page.textContent('#photoSource'), /^Original photo/)
   await page.click('#photoOutside')
   await page.locator('#contactSheet button').nth(1).click()
   await page.click('#photoCopy')
@@ -495,6 +509,21 @@ try {
   await page.keyboard.press('Escape')
   await page.keyboard.press('p')
   assert.equal(await page.textContent('#photoName'), 'Sugg Library')
+  await page.goto(url + '#view/wellness-entry')
+  await page.waitForSelector('#photoDesign[aria-pressed=true]')
+  await page.click('#photoWalk')
+  await page.click('#floorBtn')
+  await page.waitForSelector('#roomPhoto')
+  assert.equal(await page.textContent('#roomPhoto'), 'Compare design')
+  await page.click('#roomPhoto')
+  assert.equal(await page.textContent('#photoName'), 'Wellness lobby')
+  await page.click('#photoBack')
+  await page.waitForSelector('#interiors[open]')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('p')
+  await page.waitForSelector('#photoDesign[aria-pressed=true]')
+  await page.click('#photoInside')
+  assert.equal(await page.getAttribute('#photoInside', 'aria-pressed'), 'true')
   await page.goto(url + '#view/chapel')
   await page.waitForFunction(() => document.querySelector('#photoName').textContent === 'Selig Auditorium')
   await page.click('#photoWalk')
@@ -710,6 +739,9 @@ try {
   await mobile.tap('#photoInside')
   await mobile.tap('#photoPrev')
   assert.equal(await mobile.textContent('#photoName'), indoorViews.at(-1).title)
+  await mobile.tap('#photoDesign')
+  await mobile.tap('#photoPrev')
+  assert.equal(await mobile.textContent('#photoName'), designViews.at(-1).title)
   await mobile.tap('#photoOutside')
   assert.equal(await mobile.textContent('#photoName'), viewpoints.at(-1).title)
   await mobile.tap('#photoBack')

@@ -1,5 +1,6 @@
 import { half } from './model.js'
 import {
+  doubleSink,
   book,
   cup,
   table,
@@ -26,8 +27,7 @@ import { discussion } from './workspaces.js'
 const oak = 'oak #a37e5f',
   blue = 'fabric #405966',
   sand = 'fabric #999280'
-const quartz = 'stone #e6e2d8',
-  brushed = 'brushed #a9a9a7',
+const brushed = 'brushed #a9a9a7',
   stainless = 'brushed #bec1c0'
 function pinboard(g) {
   g.box(0, 1.569, 0, 1.293, 0.888, 0.069, 'wood #856349')
@@ -100,33 +100,6 @@ function microwave(g) {
   for (let i = 0; i < 4; i++) g.box(0.213, 0.073 + i * 0.028, 0.219, 0.062, 0.009, 0.004, steel)
   g.cyl(0.171, 0.141, 0.238, 0.022, 0.191, brushed)
 }
-// The two sinks share a tap. Recess both bowls through the counter
-// so the drain and the steel reveal stay visible from the work aisle.
-function sinks(q, w, depth) {
-  const span = 0.892
-  for (const s of [-1, 1]) {
-    q.box((s * (w + span)) / 4, 0.88, 0, (w - span) / 2, 0.059, depth, quartz)
-    const strip = (depth - 0.448) / 2
-    q.box(0, 0.88, s * (0.224 + strip / 2), span, 0.059, strip, quartz)
-    q.box(0, 0.843, s * 0.219, span, 0.142, 0.014, stainless)
-    q.box(s * 0.44, 0.843, 0, 0.015, 0.142, 0.438, stainless)
-    q.box(s * 0.217, 0.776, 0, 0.43, 0.017, 0.435, 'metal #777979')
-    q.cyl(s * 0.216, 0.786, 0.042, 0.081, 0.008, ink)
-    q.cyl(s * 0.216, 0.791, 0.042, 0.064, 0.006, brushed)
-  }
-  q.box(0, 0.842, 0, 0.032, 0.114, 0.444, steel)
-  q.cyl(0, 1.006, 0.291, 0.036, 0.199, steel)
-  let p = [0, 1.105, 0.291]
-  for (let i = 1; i <= 8; i++) {
-    const a = (i * Math.PI) / 8,
-      n = [0, 1.105 + 0.118 * Math.sin(a), 0.173 + 0.118 * Math.cos(a)]
-    q.rod(p, n, 0.032, steel)
-    p = n
-  }
-  q.cyl(0, 1.063, 0.055, 0.039, 0.084, brushed)
-  q.cyl(0.042, 0.926, 0.29, 0.034, 0.043, steel)
-  q.rod([0.042, 0.926, 0.29], [0.113, 1.024, 0.291], 0.017, steel)
-}
 function island(q) {
   const w = 2.371,
     d = 1.034
@@ -141,7 +114,7 @@ function island(q) {
     q.box(x, 0.482, -0.447, 0.569, 0.708, 0.032, 'oak #546570')
     q.box(x, 0.742, -0.478, 0.186, 0.022, 0.036, steel)
   }
-  sinks(q, w, d)
+  doubleSink(q, w, d)
   const bowl = q.at(0.827, -0.042, 0, 0.909)
   bowl.bowl(0, 0.052, 0, 0.338, 0.104, 0.338, 'glaze #efece2')
   for (let i = 0; i < 7; i++) {
@@ -348,7 +321,7 @@ export function living(f, w, d, H) {
     sink.box(s * 0.381, 0.49, 0.339, 0.752, 0.702, 0.026, 'oak #9a785a')
     sink.box(s * 0.381, 0.72, 0.368, 0.173, 0.027, 0.036, steel)
   }
-  sinks(sink, 1.565, 0.708)
+  doubleSink(sink, 1.565, 0.708)
   sink.block(0, 0, 1.565, 0.708, 0.921)
   cupboards(sink, 1.56)
   back.box(0.472, 1.309, -0.36, 2.559, 0.812, 0.019, 'tile #d3cfbf')

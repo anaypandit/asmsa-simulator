@@ -217,6 +217,36 @@ export function computer(f, design = 'ASMSA', on = false) {
   f.ball(0.233, 0.028, 0.291, 0.072, 0.051, 0.118, '#2a2d2e')
   f.rod([0, 0.02, 0.169], [0, 0.019, 0.027], 0.006, ink)
 }
+// The two sinks share a tap. Recess both bowls through the counter
+// so the drain and the steel reveal stay visible from the work aisle.
+export function doubleSink(q, w, depth) {
+  const span = 0.892,
+    quartz = 'stone #e6e2d8',
+    brushed = 'brushed #a9a9a7',
+    stainless = 'brushed #bec1c0'
+  for (const s of [-1, 1]) {
+    q.box((s * (w + span)) / 4, 0.88, 0, (w - span) / 2, 0.059, depth, quartz)
+    const strip = (depth - 0.448) / 2
+    q.box(0, 0.88, s * (0.224 + strip / 2), span, 0.059, strip, quartz)
+    q.box(0, 0.843, s * 0.219, span, 0.142, 0.014, stainless)
+    q.box(s * 0.44, 0.843, 0, 0.015, 0.142, 0.438, stainless)
+    q.box(s * 0.217, 0.776, 0, 0.43, 0.017, 0.435, 'metal #777979')
+    q.cyl(s * 0.216, 0.786, 0.042, 0.081, 0.008, ink)
+    q.cyl(s * 0.216, 0.791, 0.042, 0.064, 0.006, brushed)
+  }
+  q.box(0, 0.842, 0, 0.032, 0.114, 0.444, steel)
+  q.cyl(0, 1.006, 0.291, 0.036, 0.199, steel)
+  let p = [0, 1.105, 0.291]
+  for (let i = 1; i <= 8; i++) {
+    const a = (i * Math.PI) / 8,
+      n = [0, 1.105 + 0.118 * Math.sin(a), 0.173 + 0.118 * Math.cos(a)]
+    q.rod(p, n, 0.032, steel)
+    p = n
+  }
+  q.cyl(0, 1.063, 0.055, 0.039, 0.084, brushed)
+  q.cyl(0.042, 0.926, 0.29, 0.034, 0.043, steel)
+  q.rod([0.042, 0.926, 0.29], [0.113, 1.024, 0.291], 0.017, steel)
+}
 export function cabinet(f, w = 1.8, d = 0.54, h = 0.91, color = maple, solid = true) {
   const n = Math.max(1, Math.round(w / 0.49)),
     width = w / n

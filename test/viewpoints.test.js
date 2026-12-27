@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { viewpoints, setViewpoint, photoPoint } from '../src/viewpoints.js'
-import { photoPlace, indoorViews, frameForRoom } from '../src/interior/viewpoints.js'
+import {
+  photoPlace,
+  indoorViews,
+  roomViews,
+  designViews,
+  frameForRoom,
+} from '../src/interior/viewpoints.js'
 import { outsideEye } from '../src/interior/view.js'
 import { roomAt } from '../src/interior/model.js'
 import { previews } from '../src/preview-data.js'
@@ -40,7 +46,7 @@ test('Photo time uses Central timestamps and keeps the October offset correction
 
 test('Every photo link identifies a static reference and a reachable place to walk', () => {
   assert.equal(new Set(viewpoints.map((v) => v.code)).size, 12)
-  assert.deepEqual(Object.keys(previews).sort(), [...viewpoints, ...indoorViews].map((v) => v.code).sort())
+  assert.deepEqual(Object.keys(previews).sort(), [...viewpoints, ...roomViews].map((v) => v.code).sort())
   assert.equal(readLink('#view').shot, viewpoints[0])
   for (const hash of [
     '#view/',
@@ -71,7 +77,7 @@ test('Every photo link identifies a static reference and a reachable place to wa
 
 test('Photo framing projects the optical axis to the fitted principal point, including zoom and pan', () => {
   const camera = new PerspectiveCamera(46, 1, 0.08, 3200)
-  for (const shot of [...viewpoints, ...indoorViews]) {
+  for (const shot of [...viewpoints, ...roomViews]) {
     const [w, h, , cx, cy] = shot.lens
     for (const crop of [
       { scale: 1, u: 0.5, v: 0.5 },
@@ -100,7 +106,13 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
   assert.equal(indoorViews.length, 15)
   let previous
-  for (const shot of indoorViews) {
+  assert.equal(designViews.length, 8)
+  for (const [i, view] of designViews.entries()) {
+    assert.equal(view.building, 'wellness')
+    assert.equal(new URL(view.url).hash, i < 4 ? '#page=48' : '#page=49')
+    assert.equal(view.design, true)
+  }
+  for (const shot of roomViews) {
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
     const src = new URL(shot.url)
     assert.equal(src.protocol, 'https:')

@@ -1,24 +1,15 @@
 import { machines } from './wellness-equipment.js'
-import { pong, hockey, foosball } from './game-tables.js'
+import { fieldTerrace, studioTrim } from './wellness-studios.js'
+import { lobby } from './wellness-lobby.js'
+import { hockey, foosball } from './game-tables.js'
 import { esports, stream } from './wellness-media.js'
-import { frame, half, sequence, seed } from './model.js'
+import { uprightLetters } from './wellness-signs.js'
+import { wash, showerSuite } from './wellness-wash.js'
+import { frame, half, sequence } from './model.js'
 import { angle, diag, ft } from './wellness.js'
-import {
-  chair,
-  book,
-  table,
-  planter,
-  cabinet,
-  ink,
-  paper,
-  steel,
-  navy,
-  ring,
-  lineLight,
-} from './furniture.js'
+import { cabinet, paper, steel, navy, lineLight } from './furniture.js'
 
-const carbon = 'metal #35383c',
-  warm = 'oak #654a3a'
+const warm = 'oak #654a3a'
 const honey = '#e7b341',
   graphite = '#353638'
 function at(f, x, z, a = 0) {
@@ -41,98 +32,96 @@ function truss(f, width, top) {
     f.beam([v, top - depth, 0], [w, top - 0.038, 0], 0.033, steel)
   }
 }
-function column(f, H, w) {
-  f.box(0, H / 2, 0, w, H, 0.434, warm)
-  const n = Math.round(w / 0.362)
-  for (let j = 1; j < n; j++) f.box(w * (j / n - 0.5), H / 2, 0.219, 0.011, H, 0.009, '#30251d')
-  for (let i = 0; i < H - 0.01; i += 1.332) f.box(0, i, 0.218, w, 0.019, 0.012, '#342619')
-  f.block(0, 0, w, 0.44, H)
+// Reflected ceiling A5.01. AP-1 runs across the cardio area. AP-2
+// and the joists turn through 90 degrees above the two exercise bays.
+const enamel = 'metal #e3e2de'
+function acoustic(f, H) {
+  f.box(0, H - 0.052, 0, 8 * ft, 0.046, 4 * ft - 0.026, 'fabric #dddcd6')
+  f.box(0, H - 0.021, 0, 8 * ft - 0.03, 0.042, 4 * ft - 0.052, '#c1bfb9')
 }
-function curvedSeat(f, color) {
-  const radius = 0.948
-  for (let i = -4; i <= 4; i++) {
-    const a = f.at(0, 0, i * 0.202)
-    a.soft(0, 0.246, radius, 0.271, 0.456, 0.643, 'fabric ' + color, 0, -0.013)
-    a.soft(0, 0.566, radius + 0.184, 0.26, 0.546, 0.248, 'fabric ' + color, 0, 0.034)
-    a.box(0, 0.037, radius, 0.235, 0.074, 0.42, ink)
-    if (i % 2 === 0) a.block(0, radius, 0.405, 0.651, 0.874)
+function gymCeiling(f, H) {
+  const axis = at(f, 113.73, 28.64)
+  axis.box(0, H - 0.171, 0, 0.16, 0.342, 56.74 * ft, enamel)
+  // Separate extensions over the mirror and the drinking fountains.
+  for (const z of [5.75, 10.75, 15.75, 20.74, 25.74, 30.73, 35.73, 40.72, 45.84, 51.45, 57]) {
+    const start = z < 40.8 ? 82.79 : 78.51 + (z - 43) * 0.466
+    const end = z < 20.74 ? 123.64 : z > 49.29 ? 111.8 : 113.91
+    truss(at(f, (start + end) * 0.5, z), (end - start) * ft, H)
   }
+  for (const z of [3.36, 13.27, 23.24, 33.24, 43.52, 54.75]) {
+    for (const x of z > 50 ? [95.55, 105.87] : [90.31, 99.55, 108.79]) acoustic(at(f, x, z), H)
+  }
+  for (const x of [92.08, 105.08])
+    for (const z of [8.23, 18.23, 28.22, 38.22, 49.13]) lineLight(at(f, x, z), 8 * ft, H, H - 13 * ft)
 }
-function lobby(f, H) {
-  const wide = (19.72 - 4.84) * ft
-  const middle = 12.28
-  for (const n of [7.54, 21.41, 36.83]) {
-    ring(diagonal(f, middle, n), 2.124, H, H - 4.572)
-    for (const k of [-1, 1]) {
-      const s = diagonal(f, middle + 5.74 * k, n - 3.162)
-      s.cyl(0, (4.826 + H) * 0.5, 0, 0.017, H - 4.826, ink)
-      s.cyl(0, 4.841, 0, 0.259, 0.658, '#f3ede2')
-      s.cyl(0, 4.535, 0, 0.266, 0.085, carbon)
-      s.cyl(0, 4.486, 0, 0.199, 0.026, 'glow #fff9db')
-      s.light(0, 4.462, 0, 3.261, 1.181)
-    }
+function studioCeiling(f, H, west) {
+  const a = west ? 0 : 31.96
+  for (const i of [5.64, 10.97, 16.29, 21.63, 26.96]) {
+    const x = i + a,
+      start = 49.56,
+      end = west ? 89.75 : x < 39.33 || x > 55.14 ? 83.63 : 80.88
+    truss(at(f, x, (start + end) / 2, half), (end - start) * ft, H)
   }
-  for (let i = 0; i < 8; i++) {
-    const b = diagonal(f, middle, 2.01 + 6.339 * i)
-    b.box(0, H - 0.143, 0, wide, 0.269, 0.073, '#f1eee4')
-    b.box(0, H - 0.281, 0, wide + 0.05, 0.029, 0.145, '#d0ccc3')
+  for (const x of west ? [8.31, 18.96] : [45.61, 56.24]) {
+    for (const z of [56.2, 65.56, 74.93]) acoustic(at(f, x, z, half), H)
   }
-  // Two freestanding columns and a clerestory mark the tall bay.
-  for (const v of [2.78, 28.01]) column(diagonal(f, 4.737, v, half), H, 1.047)
-  column(diagonal(f, 19.387, 29.567, -half), H, 1.181)
-  const right = diagonal(f, 19.285, 15.199, -half)
-  right.box(0, 4.014, 0, 7.432, 2.901, 0.221, 'plaster #d2d1c6')
-  right.box(0, 2.667, 0, 7.487, 0.181, 0.263, '#b7c4a6')
-  right.box(0, 2.807, 0.126, 7.432, 0.042, 0.031, 'glow #cffa9c')
-  right.label(0, 3.197, 0.117, 4.378, 0.472, 'W E L L N E S S     C E N T E R', null, '#395b41')
-  for (let i = 0; i < 10; i++) {
-    const x = (i - 4.5) * 0.717
-    right.box(x, 4.397, 0.115, 0.697, 1.074, 0.019, i % 2 ? '#dad8cf' : '#d8d7cc')
+  for (const x of west ? [3.06, 13.63, 24.23] : [40.35, 50.94, 61.51]) {
+    for (const [z, l] of [
+      [56.23, 6],
+      [65.54, 8],
+      [74.86, 6],
+    ])
+      lineLight(at(f, x, z, half), l * ft, H, H - 13 * ft)
   }
-  const high = diagonal(f, 4.838, 23.411)
-  high.box(0, 4.668, 0, 0.151, 2.186, 12.819, 'plaster #eeeae0')
-  high.box(0, 5.862, 0, 0.029, 1.956, 12.817, 'view #fff')
-  sequence(-6.388, 6.388, 14, (z) => high.box(0, 5.869, z, 0.159, 1.952, 0.049, 'metal #989c97'))
-  for (const y of [5.618, 6.814]) high.box(0, y, 0, 0.17, 0.06, 12.828, steel)
-  // Facing arcs, pedestal tables and stools on the centerline of the high bay.
-  for (const [u, v, dir, hue] of [
-    [11.49, 17.01, 1, '#71926c'],
-    [12.47, 29.71, -1, '#a39b8b'],
-  ]) {
-    const seating = diagonal(f, u, v, dir * half)
-    curvedSeat(seating, hue)
-    table(seating, 1.024, 1.024, 0.722, paper, true)
-    for (const [x, z, color] of [
-      [-0.867, -0.156, '#8e8e83'],
-      [0.883, -0.109, '#c0bdb6'],
-      [0, -0.912, '#b1b0a9'],
-    ]) {
-      const stool = seating.at(x, z)
-      stool.cyl(0, 0.231, 0, 0.451, 0.408, 'fabric ' + color)
-      stool.cyl(0, 0.438, 0, 0.455, 0.038, 'fabric ' + color)
-      stool.cyl(0, 0.039, 0, 0.412, 0.079, ink)
-      stool.block(0, 0, 0.447, 0.447, 0.456)
-      stool.shade(0, 0, 0.431, 0.431)
-    }
-  }
-  pong(at(f, 69.22, 67.86, half))
-  planter(diagonal(f, 17.712, 4.391), 1.35)
-  const desk = diagonal(f, 4.17, 33.45, half)
-  cabinet(desk, 1.662, 0.679, 0.829, warm)
-  desk.box(0, 0.936, 0.312, 1.672, 0.345, 0.079, warm)
-  desk.box(0, 1.116, 0.316, 1.751, 0.047, 0.274, paper)
-  desk.label(0, 0.793, 0.357, 1.437, 0.133, 'A S M S A', null, paper)
-  chair(desk.at(0, -0.791), '#595851', 'office')
-  book(desk.at(0.437, -0.088, 0.083, 0.834), 0.239, navy)
-  diagonal(f, middle, 42.82).target(0.118, 0, Math.PI - 0.021, 0.033)
 }
 
+// A10.01 view 6. The cabinets are recessed in the wall opposite the
+// equipment rows. Edge banding and joint positions are illustrative.
+function gymCabinet(back) {
+  const dark = 'oak #483528',
+    face = 'oak #705342'
+  const q = back.at(-0.426, 0.074)
+  q.box(0, 1.201, 0.001, 5.39, 2.405, 0.068, dark)
+  q.box(-0.642, 1.681, 0.044, 2.319, 1.468, 0.034, 'plaster #73865c')
+  for (const side of [-1, 1]) {
+    const j = q.at(-2.252 + side * 0.412, 0)
+    j.box(0, 1.205, 0.05, 0.745, 2.395, 0.086, dark)
+    for (let i = 0; i <= 6; i++) j.box(0, 0.073 + i * 0.384, 0.138, 0.755, 0.035, 0.203, face)
+    j.box(-0.368, 1.2, 0.136, 0.031, 2.39, 0.202, face)
+    const leaf = q.at(1.518 + side * 0.461, 0.096)
+    leaf.box(0, 1.212, 0, 0.91, 2.39, 0.058, face)
+    leaf.box(-side * 0.357, 1.049, 0.034, 0.058, 0.276, 0.066, 'metal #2b2924')
+  }
+  const counter = q.at(-0.643, 0.118)
+  counter.box(0, 0.491, 0, 2.282, 0.861, 0.176, dark)
+  counter.box(0, 0.94, 0.035, 2.318, 0.05, 0.238, 'stone #d0beae')
+  for (let j = -1; j <= 1; j++)
+    for (const [y, h] of [
+      [0.331, 0.489],
+      [0.752, 0.281],
+    ]) {
+      const drawer = counter.at(j * 0.758, 0.091)
+      drawer.box(0, y, 0, 0.739, h, 0.035, face)
+      drawer.box(0, y + h * 0.269, 0.036, 0.209, 0.023, 0.048, graphite)
+    }
+  q.box(0, 2.412, 0.19, 5.42, 0.035, 0.056, 'glow #f8e8cd')
+  q.light(-0.571, 2.3, 0.399, 2.62, 0.388, '#ffdc9e')
+  q.block(-0.927, 0.105, 3.78, 0.291, 2.416)
+}
 function gym(f, H) {
   const area = at(f, 97.711, 23.937)
-  for (let j = 0; j < 6; j++) truss(at(f, 98.165, 3.423 + 7.259 * j), 9.391, H)
-  for (const t of [86.73, 95.773, 106.076]) {
-    for (const z of [9.536, 29.581, 46.71]) lineLight(at(f, t, z, half), 4.57, H, 0.756)
-  }
+  // Addendum 2 identifies W9 here. The A10.01 east wall elevation
+  // places four 4 ft mirror panels below the two-foot transom.
+  const glass = at(f, 123.43, 11.125, -half)
+  const y = (4 + 2 / 12) * ft
+  glass.box(0, y, 0, 16 * ft + 0.006, (7 + 8 / 12) * ft, 0.037, steel)
+  glass.mirror(0, y, 0.023, 16 * ft, (7 + 8 / 12) * ft, 4)
+  const wash = at(f, 113.73, 35.06, -half)
+  uprightLetters(wash.at(-2.174, 0.01, 0, 2.401), 'GYM', 0.613, 1.874)
+  wash.box(0, 3.163, 0, 4.012, 0.269, 0.201, 'oak #70563e')
+  for (const s of [-1, 1]) wash.box(1.865 * s, 1.519, 0, 0.287, 3.038, 0.197, 'oak #69503b')
+  wash.box(0, (H + 3.048) / 2, -0.494, 3.448, H - 3.048, 0.94, 'plaster #c2bdb9')
+  gymCeiling(f, H)
   machines(f)
   const back = diagonal(f, 31.846, 28.198, Math.PI)
   for (let j = -4; j <= 4; j++) {
@@ -140,8 +129,9 @@ function gym(f, H) {
     q.box(0, 2.385, 0, 0.802, 4.766, 0.084, warm)
     q.box(0, 2.492, 0.042, 0.807, 0.016, 0.012, '#382d21')
   }
-  hockey(diagonal(f, 27.24, 14.68))
-  foosball(diagonal(f, 27.91, 22.01))
+  gymCabinet(back)
+  hockey(diagonal(f, 26.82, 14.29))
+  foosball(diagonal(f, 27.01, 21.3))
   const wall = diagonal(f, 22.562, 28.158, Math.PI)
   wall.box(0, 1.462, 0, 1.279, 2.924, 0.078, '#456544')
   for (const s of [-1, 1]) {
@@ -160,13 +150,8 @@ function gym(f, H) {
 
 function exercise(f, w, d, H) {
   const a = f.room.id === 'studio-2'
-  sequence(-d / 2 + 0.534, d / 2 - (a ? 0.419 : 1.418), a ? 6 : 5, (z) => truss(f.at(0, z), w - 0.103, H))
-  sequence(-w / 2 + 1.41, w / 2 - 1.41, 4, (x) => {
-    for (const s of [-1, 1]) {
-      const inset = !a && s > 0 && Math.abs(x) < 2.7 ? 0.373 : 0
-      lineLight(f.at(x, s * d * 0.231 - inset / 2, half), d * 0.387 - inset, H, 0.636)
-    }
-  })
+  studioTrim(f, H, a)
+  studioCeiling(f, H, a)
   // A movable acoustic divider is folded against the common wall.
   if (a) {
     for (const z of [-d / 2 + 1.248, 3.619]) {
@@ -177,11 +162,8 @@ function exercise(f, w, d, H) {
     }
     // A10.03. Six mirror sections on the south wall below W6.
     const mirror = at(f, 16.08, 89.746, Math.PI)
-    mirror.box(0, 1.277, 0, 7.743, 2.392, 0.042, steel)
-    mirror.mirror(0, 1.277, 0.027, 25.25 * ft, 7.66 * ft, 6)
-    const face = f.at(-w / 2 + 0.128, 0.041, half)
-    for (let j = -3; j <= 3; j++) face.box(j * 0.795, 2.122, 0, 0.791, 4.245, 0.044, warm)
-    for (const s of [-1, 1]) face.beam([s * 1.579, 0.112, 0.053], [0, 3.202, 0.053], 0.071, 'metal #ab9983')
+    mirror.box(0, 1.27, 0, 7.743, 2.392, 0.042, steel)
+    mirror.mirror(0, 1.27, 0.027, 25.25 * ft, (7 + 8 / 12) * ft, 6)
     f.target(-2.518, d * 0.316, Math.PI - 0.607, 0.1)
   } else {
     machines(f)
@@ -190,10 +172,8 @@ function exercise(f, w, d, H) {
       [59.96, 2.978],
     ]) {
       const a = at(f, x, 83.48, Math.PI)
-      a.box(0, 1.452, 0, y - 0.446, 2.904, 0.051, 'plaster #d7ac60')
+      a.box(0, H / 2, 0, y - 0.446, H, 0.051, 'plaster #d7ac60')
     }
-    const lintel = at(f, 48.45, 81.395, Math.PI)
-    lintel.box(0, H - 0.531, 0, 9.912, 1.05, 0.249, 'plaster #d8ab5d')
     const mirror = at(f, 64.438, 67.185, -half)
     mirror.box(0, 1.58, 0, 4.767, 3.16, 0.051, 'plaster #d2a44c')
     mirror.box(0, 1.309, 0.034, 3.705, 2.458, 0.031, steel)
@@ -201,56 +181,13 @@ function exercise(f, w, d, H) {
     f.target(3.429, 2.818, Math.PI + 0.89, 0.103)
   }
 }
-function wash(f, w, d) {
-  const side = f.room.id === 'wash-north' ? -1 : 1
-  const wall = f.at(w / 2 - 0.137, 0, -half)
-  const stone = side === 1 ? '#c9923b' : '#22573c'
-  const r = seed(634)
-  const paint = (g, W, H) => {
-    g.fillStyle = stone
-    g.fillRect(0, 0, W, H)
-    for (let i = 0; i < 53; i++)
-      for (let j = 0; j < 52; j++) {
-        const color = Math.exp(-((j - 25) ** 2) / 42)
-        g.fillStyle = r() < color ? '#e6dfcf' : stone
-        g.fillRect((i * W) / 53, (j * H) / 52, W / 53 - 0.9, H / 52 - 0.9)
-        g.strokeStyle = '#ddd5c061'
-        g.strokeRect((i * W) / 53, (j * H) / 52, W / 53, H / 52)
-      }
-  }
-  wall.panel(0, 1.529, 0, d - 0.085, 3.035, 'mosaic' + side, paint)
-  for (const s of [-1, 1]) {
-    const a = wall.at(s * 0.482, 0)
-    a.box(0, 1.607, 0.013, 0.673, 0.906, 0.051, steel)
-    a.box(0, 1.61, 0.047, 0.627, 0.856, 0.024, 'metal #d2d4d4')
-    a.soft(0, 0.836, 0.217, 0.545, 0.227, 0.417, paper)
-    a.cyl(0, 0.984, 0.086, 0.037, 0.176, steel)
-    a.rod([0, 1.056, 0.087], [0, 1.056, 0.212], 0.029, steel)
-    a.box(0, 0.538, 0.14, 0.276, 0.395, 0.238, paper)
-    a.block(0, 0.215, 0.588, 0.433, 1.14)
-  }
-  wall.mirror(0, 1.61, 0.063, 1.591, 0.856, 2, 0.337)
-  lineLight(wall.at(0, 0.188), 1.972, 3.041, 0.662)
-  const q = f.at(-w / 2 + 0.412, 0, half)
-  for (const j of [-1, 1]) {
-    const p = q.at(j * 0.653, 0)
-    p.cyl(0, 0.391, 0.089, 0.436, 0.059, paper, 0.607)
-    p.ball(0, 0.26, 0.071, 0.419, 0.314, 0.56, paper)
-    p.box(0, 0.656, -0.153, 0.137, 0.527, 0.051, steel)
-    p.box(0, 1.09, 0.937, 1.231, 1.815, 0.042, '#969a98')
-    p.box(0.058, 1.242, 0.964, 0.179, 0.035, 0.016, steel)
-    p.block(0, 0.342, 1.224, 1.201, 2.023)
-  }
-  q.box(0, 1.091, 0.307, 0.04, 1.831, 1.211, '#979b97')
-  f.target(-0.511, 0.035, half, 0.079)
-}
 function service(f, w, d, H) {
   const kind = f.room.kind
   if (kind === 'wc-washHall') {
-    const a = f.at(w / 2 - 0.126, 0, -half)
-    a.box(0, H / 2, 0, d - 0.105, H, 0.143, 'tile #d8d1c2')
-    a.label(0, 1.684, 0.079, 1.467, 0.364, '‹   Washrooms   ›', graphite)
-    f.target(-1.031, 0, half, 0.147)
+    const a = f.at(w / 2 - 0.117, 0, -half)
+    a.box(0, H / 2, 0, 0.557, H, 0.065, 'plaster #d7aa53')
+    a.label(0, 1.602, 0.041, 0.412, 0.087, 'WASHROOMS', null, '#3d3835')
+    f.target(0.011, -0.124, -half + 0.185, 0.133)
   } else if (kind === 'wc-hall') {
     f.target(-w / 2 + 0.661, 0.034, half, 0.113)
     const q = f.at(-0.011, d / 2 - 0.152, Math.PI)
@@ -270,66 +207,110 @@ function service(f, w, d, H) {
       )
     }
   } else if (kind === 'wc-shower') {
-    cabinet(f.at(-w / 2 + 0.476, -0.054, half), 0.782, 0.649, 0.854, warm)
-    f.soft(-w / 2 + 0.469, 0.883, -0.056, 0.523, 0.144, 0.463, paper)
-    f.box(-w / 2 + 0.123, 1.565, -0.057, 0.056, 0.821, 0.728, 'metal #c1c7c9')
-    f.at(-w / 2 + 0.154, -0.057, half).mirror(0, 1.565, 0, 0.695, 0.795)
-    const q = f.at(w / 2 - 0.771, d / 2 - 0.852, Math.PI)
-    q.box(0, 0.037, 0, 1.287, 0.073, 1.364, 'tile #ecebe5')
-    q.box(-0.617, 1.033, 0, 0.035, 2.056, 1.366, 'glass #b4d9dd')
-    q.rod([0, 0.732, -0.63], [0, 1.974, -0.63], 0.022, steel)
-    q.rod([0, 1.967, -0.636], [0, 1.967, -0.306], 0.032, steel)
-    q.cyl(0, 1.912, -0.311, 0.162, 0.083, steel)
-    q.rod([-0.572, 0.761, -0.546], [0.584, 0.761, -0.546], 0.043, steel)
-    q.block(-0.617, 0, 0.044, 1.314, 2.091)
-    f.target(0.249, -d / 2 + 0.551, -0.188, 0.233)
+    showerSuite(f, H)
   } else if (kind === 'wc-stream') {
     stream(f)
   } else {
-    const narrow = w < 2
-    const along = kind === 'wc-storage' || kind === 'wc-storeroom'
-    const face = kind === 'wc-storage' ? -1 : 1
-    const side = f.at(
-      along ? 0 : -(w / 2 - 0.359),
-      along ? (d / 2 - 0.372) * face : 0,
-      along ? (face > 0 ? Math.PI : 0) : half,
-    )
-    const length = (along ? w : d) - 0.613
-    if (!along && narrow && kind === 'wc-support') {
-      cabinet(f.at(w / 2 - 0.349, 0, -half), d - 0.6, 0.371, 0.946, graphite)
-      f.target(-0.231, 0.389, half, 0.198)
-      return
-    }
-    if (along) {
-      const q = f.at(0, face * (d / 2 - 0.411), face > 0 ? Math.PI : 0)
-      cabinet(q, length, 0.431, 0.852, warm)
-    }
-    const a = side.at(0, 0, 0, along ? 0.988 : 0)
-    const rows = along ? 3 : 5
-    for (let i = 0; i < rows; i++) {
-      const y = 0.168 + i * 0.427
-      a.box(0, y, 0, length, 0.055, 0.478, steel)
-      sequence(-length / 2 + 0.208, length / 2 - 0.208, Math.floor(length / 0.396), (x, j) => {
-        if (kind === 'wc-equipment')
-          a.ball(x, y + 0.213, 0, 0.346, 0.353, 0.339, 'rubber ' + [honey, navy, paper][j % 3])
-        else {
-          a.box(x, y + 0.18, 0, 0.346, 0.27, 0.395, '#aaa590')
-          a.box(x, y + 0.285, 0, 0.36, 0.058, 0.402, '#cfc7b3')
-        }
-      })
-    }
-    for (const s of [-1, 1]) a.box((s * length) / 2, rows * 0.217, 0, 0.038, rows * 0.453, 0.518, steel)
-    if (!along) side.block(0, 0, length, 0.491, 2.18)
-    f.target(0.214, face * (-d / 2 + 0.416), along ? (face > 0 ? 0 : Math.PI) : -0.18, 0.165)
+    storage(f, w, d)
   }
 }
+// A10.03, views 9 and 10, put shallow shelves along the east and
+// south walls of 114. Contents and the other service rooms are illustrative.
+function wallShelves(f, w, n, balls = false) {
+  const count = Math.max(2, Math.floor(w / 0.394))
+  for (let j = 0; j < n; j++) {
+    const y = (2 + (j * 4) / 3) * ft
+    f.box(0, y, 0.203, w, 0.035, 0.401, 'oak #ccad80')
+    for (const t of [-1, 0, 1]) {
+      const x = t * (w / 2 - 0.29)
+      f.box(x, y - 0.155, 0.029, 0.037, 0.307, 0.042, steel)
+      f.rod([x, y - 0.279, 0.046], [x, y - 0.016, 0.345], 0.025, steel)
+    }
+    sequence(-w / 2 + 0.228, w / 2 - 0.228, count, (x, i) => {
+      if ((i + j * 3) % 7 === 3) return
+      const q = f.at(x, 0.194, 0, y + 0.022)
+      if (balls && (j === 1 || i === 0 || i === count - 1)) {
+        const c = [honey, navy, paper][(j + i) % 3]
+        q.ball(0, 0.164, 0, 0.325, 0.331, 0.329, 'rubber ' + c)
+        q.cyl(0, 0.165, 0, 0.328, 0.014, 'rubber #626665')
+      } else if ((i + 2 * j) % 5 === 2) {
+        for (let k = -1; k <= 1; k++) {
+          q.cylinder(k * 0.107, 0.061, 0, 0.107, 0.322, 0.107, 'fabric #b8bdb8', 0, half)
+          q.cylinder(k * 0.107, 0.061, 0.161, 0.048, 0.004, 0.048, 'fabric #808b88', 0, half)
+        }
+      } else {
+        const h = (j + i) % 3 === 1 ? 0.19 : 0.267
+        q.box(0, h / 2, 0, 0.339, h, 0.336, i % 2 ? '#b7aa95' : '#b0aaa0')
+        q.box(0, h - 0.008, 0, 0.352, 0.052, 0.352, '#cfc6b3')
+        q.box(0, h * 0.47, 0.171, 0.125, 0.051, 0.006, paper)
+        q.box(0, h * 0.48, 0.176, 0.074, 0.01, 0.009, graphite)
+      }
+    })
+  }
+  f.block(0, 0.194, w, 0.397, (2 + ((n - 1) * 4) / 3) * ft + 0.36)
+}
+function storage(f, w, d) {
+  const kind = f.room.kind
+  if (kind === 'wc-equipment') {
+    wallShelves(f.at(w / 2 - 0.108, -d / 2 + 1.391, -half), 2.37, 3, true)
+    wallShelves(f.at(0, d / 2 - 0.123, Math.PI), w - 0.301, 4, true)
+    f.target(-0.282, -d / 2 + 0.619, 0.131, 0.171)
+  } else if (kind === 'wc-support') {
+    const q = f.at(w / 2 - 0.14, 0, -half)
+    cabinet(q.at(0, 0.176), d - 0.556, 0.37, 0.946, graphite)
+    for (const y of [1.474, 1.863, 2.246]) {
+      q.box(0, y, 0.158, d - 0.541, 0.033, 0.321, 'oak #ae9474')
+      for (let k = -2; k <= 2; k++) {
+        if ((k + Math.round(y * 2)) % 6 === 0) continue
+        const x = k * 0.324
+        const bin = q.at(x, 0.15, 0, y + 0.018)
+        bin.soft(0, 0.104, 0, 0.298, 0.21, 0.273, k % 2 ? 'rubber #676e70' : 'rubber #989d9b')
+        bin.box(0, 0.151, 0.14, 0.091, 0.018, 0.023, '#44494a')
+      }
+    }
+    f.target(-0.389, 0.613, 2.212, 0.321)
+  } else if (kind === 'wc-storage') {
+    wallShelves(f.at(w / 2 - 0.183, 0, -half), d - 0.372, 4)
+    wallShelves(f.at(0.248, -d / 2 + 0.127), 1.641, 4, true)
+    f.target(-0.619, 0.484, 2.27, 0.232)
+  } else {
+    const q = f.at(-0.847, d / 2 - 0.403, Math.PI)
+    cabinet(q, 2.829, 0.461, 0.896, warm)
+    for (let i = 0; i < 5; i++) {
+      const p = q.at(-0.941 + i * 0.467, 0)
+      p.box(0, 1.83, -0.073, 0.452, 1.02, 0.337, 'oak #aa8661')
+      p.box(0.123, 1.515, 0.113, 0.021, 0.162, 0.023, steel)
+    }
+    // Janitorial tub, bib tap and hanging tools.
+    const tap = f.at(1.923, d / 2 - 0.179, Math.PI)
+    tap.box(0, 0.127, 0.349, 0.805, 0.251, 0.703, 'stone #9e9b8e')
+    for (const s of [-1, 1]) tap.box(s * 0.379, 0.281, 0.349, 0.057, 0.163, 0.701, paper)
+    tap.box(0, 0.282, 0.669, 0.709, 0.156, 0.06, paper)
+    tap.box(0, 0.282, 0.048, 0.709, 0.156, 0.06, paper)
+    tap.cyl(0, 0.256, 0.364, 0.111, 0.022, steel)
+    tap.rod([0, 1.029, 0.048], [0, 1.035, 0.323], 0.035, steel)
+    tap.rod([0, 1.051, 0.32], [0, 0.961, 0.321], 0.035, steel)
+    tap.block(0, 0.341, 0.814, 0.719, 0.38)
+    for (let i = 0; i < 3; i++) {
+      const p = f.at(w / 2 - 0.139, i * 0.427, -half)
+      p.rod([0.043, 0.113, 0.142], [0, 1.669, 0.078], 0.028, i === 1 ? steel : navy)
+      p.box(0.044, 0.069, 0.14, 0.331, 0.123, 0.155, i ? graphite : honey)
+      p.block(0, 0.103, 0.348, 0.21, 1.71)
+    }
+    f.target(-1.492, -d / 2 + 0.698, 0.51, 0.259)
+  }
+}
+
 export function fitness(f, w, d, H) {
   switch (f.room.kind) {
+    case 'wc-apron':
+      fieldTerrace(f)
+      break
     case 'wc-gym':
       gym(f, H)
       break
     case 'wc-lobby':
-      lobby(f, H)
+      lobby(f)
       break
     case 'wc-exercise':
       exercise(f, w, d, H)
@@ -338,7 +319,7 @@ export function fitness(f, w, d, H) {
       esports(f, H)
       break
     case 'wc-bath':
-      wash(f, w, d)
+      wash(f, H)
       break
     default:
       service(f, w, d, H)

@@ -283,15 +283,57 @@ export function navigation(model, motionOnly = false) {
       }
     return result
   }
+  // A person can sidestep into a narrow aisle that has no sample on
+  // the routing grid. Trace a short path back out on a local grid only
+  // when there is no clear line to the main walkway. Keep the ordinary
+  // clearance, wall and stair checks for every link, including the join.
+  function leaveAisle(from, approach) {
+    if (!open(from.x, from.z)) return -1
+    const step = dx / 4,
+      reach = 80,
+      width = 2 * reach + 1
+    const seen = new Uint8Array(width * width)
+    const start = { x: from.x, z: from.z, u: reach, v: reach }
+    const fringe = [start]
+    seen[reach * width + reach] = 1
+    for (let i = 0; i < fringe.length; i++) {
+      const p = fringe[i]
+      const at = id(p.x, p.z)
+      if (connected[at] && canWalk(p, point(at))) {
+        for (let k = p; k.previous; k = k.previous) approach.push({ x: k.x, z: k.z })
+        return at
+      }
+      for (let dv = -1; dv <= 1; dv++)
+        for (let du = -1; du <= 1; du++) {
+          const u = p.u + du,
+            v = p.v + dv
+          if (u < 0 || v < 0 || u >= width || v >= width || seen[v * width + u]) continue
+          const x = from.x + (u - reach) * step,
+            z = from.z + (v - reach) * step
+          if (!open(x, z)) {
+            seen[v * width + u] = 1
+            continue
+          }
+          const q = { x, z, u, v, previous: p }
+          if (!canWalk(p, q)) continue
+          seen[v * width + u] = 1
+          fringe.push(q)
+        }
+    }
+    return -1
+  }
   function route(from, dest) {
-    const a = nearest(from, 1, true),
-      b = nearest(dest)
-    if (a < 0 || b < 0) return []
+    const b = nearest(dest)
+    if (b < 0) return []
+    const approach = []
+    let a = nearest(from, 1, true)
+    if (a < 0) a = leaveAisle(from, approach)
+    if (a < 0) return []
     expand(a, b)
     if (back[b] < 0) return []
     const points = []
     for (let k = b; k !== a; k = back[k]) points.push(point(k))
-    points.push(point(a))
+    points.push(point(a), ...approach)
     const line = [{ x: from.x, z: from.z }]
     let i = points.length - 1
     while (i >= 0) {

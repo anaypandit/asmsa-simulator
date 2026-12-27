@@ -259,6 +259,7 @@ export function interiors({
       $('roomLevel').textContent += ' · 2022 luncheon'
     const frame = frameForRoom(building.id, r.id)
     $('roomPhoto').hidden = !frame
+    $('roomPhoto').lastChild.textContent = frame?.design ? 'Compare design' : 'Compare photo'
     $('roomPhoto').onclick = frame
       ? () =>
           showPhoto(frame, () => {

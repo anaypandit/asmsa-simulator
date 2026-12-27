@@ -86,7 +86,7 @@ export function designGeometry(level) {
     [
       [-10, 32.35],
       [60.6, 32.35],
-      [82.5, 22.3],
+      [82.53, 21.96],
       [82.5, 47],
       [64.82, 50],
       [0.3, 50],
@@ -256,8 +256,9 @@ export function designGeometry(level) {
     sheet(ridge, 0.09, '#b67226', IVORY, 0.12)
   }
   band(diag(2, 45.5), diag(2, 3.87), 19, 23.62, 13)
-  band(diag(4.84, 1.8), diag(19.72, 1.8), 0, 21.74, 6, GLASS, [7.3, 12.9])
-  band(diag(19.72, 46.92), diag(4.84, 46.92), 0, 21.74, 6, GLASS, [7.3, 12.9])
+  const bays = [2 + 1 / 12, 8, 12.625, 13 + 10 / 12, 18.375]
+  band(diag(6.11, 1.8), diag(18.45, 1.8), 0.05, 23.38, 4, GLASS, bays)
+  band(diag(18.45, 46.92), diag(6.11, 46.92), 0.05, 23.38, 4, GLASS, bays)
   // Field-facing canopies and a selection of openings on each wing.
   slab(
     [
@@ -287,14 +288,26 @@ export function designGeometry(level) {
     const x = i * 1.72
     slab(box(x, 39.32, 0.095, 10), 10.79, 10.87, WAX)
   }
-  for (const x of [5, 25.6]) band([x, 49.26], [x + 12.75, 49.26], 0.18, 9.84, 2, GLASS, [3.44, 6.45])
-  band([53, 49.25], [59.8, 49.25], 0.2, 9.84, 2)
-  band([16, 90.68], [3, 90.68], 8.4, 12.8, 6, GLASS, [9.95])
-  band([29, 90.68], [16, 90.68], 8.4, 12.8, 6, GLASS, [9.95])
-  band([41.35, 90.98], [34.54, 90.98], 0, 7.85, 2)
-  for (const x of [68.34, 49.3]) band([x + 10.92, 102.79], [x, 102.79], 8.22, 12.8, 5)
-  for (const x of [51.4, 80.94]) band([0, x + 6.1], [0, x], 0.14, 9.66, 2)
-  for (const x of [3.52, 21.3]) band([82.53, x + 14.2], [82.53, x], 2.14, 12.8, 3, GLASS, [8.25])
+  // Coordinate with the walkable preview, sheet A4.01 and the two
+  // storefront corrections on page 5 of ASMSA's second addendum.
+  for (const [x, z] of [
+    [3.23, 49.26],
+    [51.36, 49.25],
+  ])
+    band([x, z], [x + 10, z], 0.12, 10, 3, GLASS, [2 + 1 / 12, 8 + 1 / 12])
+  for (const [x, z] of [
+    [14.465, 49.26],
+    [36.115, 49.25],
+  ])
+    band([x, z], [x + 14, z], 0.1, 10, 4, GLASS, [2, 4, 6, 8])
+  band([28.61, 90.68], [3.277, 90.68], 8, 10, 8)
+  band([41.35, 90.98], [34.54, 90.98], 0, 8, 2)
+  // The rear openings are recessed exterior screens, with solid
+  // walls on the shower side of the assembly.
+  for (const x of [68.34, 49.3]) band([x + 10.92, 102.79], [x, 102.79], 8.22, 12.8, 10, BRONZE)
+  for (const x of [54.3, 78.785]) band([0, x + 6], [0, x], 2, 10, 2, GLASS, [8 + 1 / 12])
+  wall([-4.45, 60.36], [-1.25, 60.36], -0.03, 8, FRAME, 0.12)
+  for (const z of [3, 22.24]) band([82.53, z + 16.25], [82.53, z], 2, 10, 5, GLASS, [8 + 1 / 12])
   wall([127.95, 40.58], [127.95, 71.2], -0.22, 16.64, BRONZE, 0.1)
   for (let j = 1; j < 4; j++) {
     const z = 40.58 + j * 7.65
@@ -310,9 +323,10 @@ export function designGeometry(level) {
   }
   wall(diag(44.0, 58.25), diag(22.82, 58.25), -0.28, 12.65, '#e9bf80', 0.12)
   wall(diag(42.1, 58.25), diag(23.71, 58.25), 13.25, 13.68, FRAME, 0.18)
-  band([127.95, 23.1], [127.95, 40.52], 7.96, 13.12, 8, GLASS, [9.6])
-  band([86.45, 0], [102.35, 0], 1.7, 13.15, 5, GLASS, [8.32, 9.95])
-  band([106, 0], [121.3, 0], 8.26, 13.15, 5, GLASS, [9.95])
+  band([123.86, 3], [123.86, 19.25], 8, 10, 5)
+  band([85.33, 0], [101.58, 0], 2, 10, 5, GLASS, [8 + 1 / 12])
+  band([106.56, 0], [111.06, 0], 0.08, 10, 2, GLASS, [2 + 1 / 12, 8 + 1 / 12])
+  band([111.06, 0], [120.81, 0], 8, 10, 3)
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))

@@ -2343,7 +2343,7 @@ body[data-mode='photo'] :is(#world, #flat) {
   padding: 0 13px;
   color: #dce1e7;
 }
-#photoTabs button:is(:hover, :focus-visible) {
+#photoTabs button[aria-pressed='false']:is(:hover, :focus-visible) {
   background: #fff2;
 }
 #photoTabs button[aria-pressed='true'] {
@@ -2359,7 +2359,7 @@ body[data-mode='photo'] :is(#world, #flat) {
 #photoLight svg {
   color: var(--gold);
 }
-@container (max-width: 395px) {
+@container (max-width: 470px) {
   #photoLight span {
     display: none;
   }
@@ -2372,11 +2372,28 @@ body[data-mode='photo'] :is(#world, #flat) {
     font-size: 13px;
   }
 }
-@container (max-width: 302px) {
+@container (max-width: 386px) {
+  #photoTabs {
+    flex: 1;
+    align-items: center;
+  }
   #photoTabs button {
-    padding: 0 7px;
+    flex: 1 0 auto;
+    padding: 0 4px;
     font-size: 12px;
     min-height: 35px;
+  }
+}
+@container (max-width: 326px) {
+  #photoTabs button {
+    padding: 0 3px;
+  }
+  #photos .photoBar :is(#photoLight, .circle) {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    flex: none;
   }
 }
 #photoStage {
@@ -2634,7 +2651,7 @@ body[data-mode='photo'] :is(#world, #flat) {
 }
 @media (orientation: landscape) and (max-height: 570px) {
   #photos {
-    grid-template-columns: minmax(0, 1fr) clamp(265px, 34vw, 328px);
+    grid-template-columns: minmax(0, 1fr) clamp(279px, 34vw, 328px);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: 'stage bar' 'stage info';
   }

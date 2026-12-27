@@ -130,6 +130,31 @@ test('The Woodshop illustration, civil plan and indoor openings use one frame', 
   assert.ok(Math.abs(win.x - shopDesign.window.x) < 0.001)
   assert.equal(s.status, 'Opening unverified')
 })
+test('Shop appliances face clear aisles in the two rooms scheduled in Addendum 6', () => {
+  const floor = buildingById('woodshop').floors[0]
+  const { model, nav } = buildLevel(floor)
+  const inches = (n) => n * 0.0254
+  for (const [room, w, h, d] of [
+    ['storage', 30, 50, 34],
+    ['break', 30, 47.25, 27.875],
+    ['break', 35.875, 69.625, 33.625],
+  ]) {
+    const items = model.obstacles.filter((o) => o.w === inches(w) && o.h === inches(h) && o.d === inches(d))
+    assert.equal(items.length, 1)
+    const item = items[0]
+    assert.equal(item.room, room)
+    const reach = item.d / 2 + 0.44
+    const x = item.x + Math.sin(item.a) * reach,
+      z = item.z + Math.cos(item.a) * reach
+    assert.ok(nav.open(x, z, 0.25))
+    assert.ok(nav.nearest({ x, z }, 0.24, true) >= 0)
+  }
+  const microwave = model.pieces.find(
+    (o) => o.room === 'break' && o.w === inches(21.75) && o.h === inches(12.875),
+  )
+  assert.ok(microwave && Math.abs(microwave.y - microwave.h / 2 - 0.91) < 0.001)
+})
+
 test('The full Woodshop façade fits the preview on small and large screens', () => {
   const s = projects.find((p) => p.code === 'woodshop')
   const { position: p, color } = woodshopGeometry(s.y).attributes

@@ -187,8 +187,88 @@ export const indoorViews = [
   },
 ].map((shot) => ({ light: 'Day', ...shot }))
 
+// The bid set shows the design, not a record of the completed building.
+// The two sheets follow reading order, left to right and top to bottom.
+export const designViews = [
+  {
+    code: 'wellness-entry',
+    title: 'Wellness lobby',
+    room: 'welcome',
+    text: 'Look past the curved seating toward the gym. ASMSA broke ground in December 2026. The view follows the proposed design.',
+    lens: [794, 446, 295, 397, 223],
+    pose: [25.35691, 1.595, 27.0903, 2.68833, 0, 0],
+  },
+  {
+    code: 'wellness-studios',
+    title: 'Facing the studios',
+    room: 'welcome',
+    text: 'High windows light the lobby above the studio entrance. The seating arrangement follows the furniture plan.',
+    lens: [793, 446, 326, 397, 228],
+    pose: [23.44193, 1.61, 13.83133, -0.35067, 0, 0],
+  },
+  {
+    code: 'wellness-esports',
+    title: 'Esports lab',
+    room: 'esports',
+    text: 'The design shows rows of stations and a shared table. The wall graphics are original illustrations.',
+    lens: [792, 446, 345, 396, 223],
+    pose: [30.9858, 1.576, 24.54958, 2.02633, 0.012, 0],
+  },
+  {
+    code: 'wellness-gym',
+    title: 'Cardio and strength',
+    room: 'gym',
+    text: 'Look across the equipment to the mirror wall. The stations follow the exercise plan, with approximate machine shapes.',
+    lens: [792, 446, 269, 396, 224],
+    pose: [28.57871, 1.567, 0.72677, 0.6181, 0, 0],
+  },
+  {
+    code: 'wellness-west',
+    title: 'West studio',
+    room: 'studio-2',
+    text: 'The mirror faces the overhead door. Above it, eight panes bring daylight in from the other side of the room.',
+    lens: [792, 446, 264, 396, 223],
+    pose: [3.24308, 1.555, 15.42291, 0.516, 0, 0],
+  },
+  {
+    code: 'wellness-east',
+    title: 'Through both studios',
+    room: 'studio-2',
+    also: ['studio-1'],
+    text: 'Look across the open partition from the west studio. The yellow wall and three mirror panels are in the east studio.',
+    lens: [792, 446, 287, 396, 223],
+    pose: [1.45999, 1.559, 25.62184, 2.3001, 0, 0],
+  },
+  {
+    code: 'wellness-green',
+    title: 'Green mosaic',
+    room: 'wash-north',
+    text: 'The mirror wall uses a band of green hexagons. The tile pattern is illustrative.',
+    lens: [794, 446, 289, 397, 223],
+    pose: [36.83515, 1.558, 8.22435, 1.9088, 0, 0],
+  },
+  {
+    code: 'wellness-amber',
+    title: 'Amber mosaic',
+    room: 'wash-south',
+    text: 'The second washroom repeats the double basin with a gold tile finish. The exact mix of tiles is approximate.',
+    lens: [794, 446, 293, 397, 223],
+    pose: [36.84735, 1.558, 13.12955, 1.2608, 0, 0],
+  },
+].map((view, i) => ({
+  ...view,
+  design: true,
+  building: 'wellness',
+  light: 'Cloudy',
+  credit: 'Domain Architecture · A9.0' + (i < 4 ? 2 : 3),
+  date: 'Aug 2026',
+  url: media + '2026/10/Construction-Documents_ASMSA_Alumni-Hall_Bid-Set.pdf#page=' + (i < 4 ? 48 : 49),
+}))
+
+export const roomViews = [...indoorViews, ...designViews]
+
 export function frameForRoom(building, room) {
-  return indoorViews.find(
+  return roomViews.find(
     (shot) => shot.building === building && (shot.room === room || shot.also?.includes(room)),
   )
 }

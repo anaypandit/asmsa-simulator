@@ -1,3 +1,4 @@
+import { iceBin } from './workshop-appliances.js'
 import { half, seed, sequence } from './model.js'
 import { paper, oak, maple, chair, table, cabinet, print, book, screen, lineLight } from './furniture.js'
 import { shopDesign } from '../woodshop.js'
@@ -504,10 +505,12 @@ export function studio(f) {
   f.target(3.504, -4.867, -0.586, 0.164)
 }
 export function store(f) {
-  for (const i of [0, 1, 2]) {
+  for (const i of [0, 1]) {
     const low = f.at(-3.04 + 2.275 * i, 5.318, Math.PI)
     rack(low, 2.112, 0.779, i === 1 ? 'bins' : 'boxes')
   }
+  iceBin(f.at(0.946, 5.467, Math.PI))
+  rack(f.at(2.239, 5.318, Math.PI), 1.324, 0.779, 'boxes')
   for (const s of sides)
     rack(f.at(-3.88, -1.395 + s * 1.608, half), 2.947, 0.687, s === 1 ? 'boxes' : 'timber')
   const g = f.at(-0.612, 1.364)

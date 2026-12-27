@@ -5,7 +5,7 @@ import { steel, ink } from './furniture.js'
 // A12.01, sheet 54. Locations are read from the printed plan in feet.
 // Generic machines follow the symbols and the A9.02 perspective. The
 // equipment schedule does not identify manufacturers or final products.
-const carbon = 'metal #393c40',
+const carbon = 'brushed #515459',
   chrome = 'metal #9aa1a4',
   gold = '#e5a842',
   leather = 'leather #292b2e',
@@ -146,16 +146,29 @@ function chestPress(f) {
   f.rod([0, 0.055, -0.361], [0, 1.809, -0.383], 0.089, carbon)
   f.soft(0, 1.008, -0.159, 0.446, 0.814, 0.159, leather, 0, -0.129)
   f.rod([0, 0.817, -0.354], [0, 0.817, -0.147], 0.064, carbon)
-  f.rod([-0.508, 1.777, -0.381], [0.509, 1.777, -0.381], 0.081, carbon)
+  // The small A9.02 rendering shows an overhead yoke with a pulley,
+  // a pad, and two silver shoulder arms passing the upright.
+  const arm = 'brushed #909193'
+  f.rod([0, 1.83, -0.377], [0, 2.06, -0.446], 0.074, arm)
+  f.rod([0, 2.06, -0.446], [0, 2.074, -0.027], 0.062, arm)
+  f.cylinder(0, 2.051, -0.025, 0.129, 0.069, 0.129, rubber, 0, 0, half)
+  f.cylinder(0, 2.05, -0.025, 0.066, 0.083, 0.066, steel, 0, 0, half)
+  f.rod([0, 2.106, -0.01], [0, 1.795, 0.241], 0.014, ink)
+  f.rod([0, 2.109, -0.022], [0.547, 1.733, -0.469], 0.015, graphite)
+  f.box(0, 1.795, 0.225, 0.936, 0.082, 0.067, arm)
+  f.box(0, 1.781, -0.38, 1.02, 0.088, 0.092, carbon)
   for (const s of [-1, 1]) {
     const x = s * 0.445
     f.box(x, 0.065, -0.207, 0.121, 0.13, 0.962, carbon)
     f.cylinder(x, 1.775, -0.38, 0.121, 0.092, 0.121, chrome, 0, 0, half)
-    f.rod([x, 1.779, -0.382], [x, 1.286, 0.34], 0.065, carbon)
+    f.beam([x, 1.779, -0.382], [x, 1.779, 0.231], 0.077, arm, 0.095)
+    f.beam([x, 1.782, 0.227], [x, 1.286, 0.34], 0.081, arm, 0.075)
+    f.cylinder(x, 1.464, 0.298, 0.087, 0.058, 0.087, gold, 0, -0.205)
+    f.cylinder(x, 1.561, 0.278, 0.089, 0.127, 0.089, rubber, 0, -0.205)
     f.rod([x, 1.287, 0.34], [x * 0.674, 1.166, 0.429], 0.046, rubber)
     f.rod([x, 1.287, 0.34], [x, 1.129, 0.34], 0.042, rubber)
   }
-  return f.block(0.1, -0.064, 1.303, 1.37, 1.906)
+  return f.block(0.1, -0.064, 1.303, 1.37, 2.124)
 }
 function legPress(f) {
   stack(f.at(0.441, -0.407, -half), 1.716)
@@ -231,8 +244,8 @@ function cableFrame(f) {
   return f.block(0, 0, 1.953, 1.541, 2.077)
 }
 function plateTree(f) {
-  f.box(0, 0.059, 0, 0.674, 0.118, 0.091, carbon)
-  f.box(0, 0.061, 0, 0.111, 0.122, 0.613, carbon)
+  f.box(0, 0.059, 0, 0.63, 0.118, 0.091, carbon)
+  f.box(0, 0.061, 0, 0.111, 0.122, 0.52, carbon)
   f.box(0, 0.684, 0, 0.082, 1.328, 0.1, chrome)
   for (let i = 0; i < 3; i++) {
     const y = 0.317 + 0.393 * i
@@ -243,7 +256,7 @@ function plateTree(f) {
       f.cylinder(s * 0.237, y, 0, d * 0.543, 0.012, d * 0.543, carbon, 0, 0, half)
     }
   }
-  return f.block(0, 0, 0.674, 0.613, 1.348)
+  return f.block(0, 0, 0.63, 0.52, 1.348)
 }
 function flatBench(f) {
   f.soft(0, 0.451, 0, 0.492, 0.13, 1.231, leather)
@@ -304,27 +317,29 @@ const build = {
   27: ballRack,
   bench: flatBench,
 }
+// XY centers taken from the equipment symbol outlines on A12.01.
+// The press's asymmetric stack offsets its local frame from that center.
 const gym = [
-  [16, 88.1, 2.4, half],
-  [17, 87.7, 7.6, half],
-  [20, 87.8, 12.8, half],
-  [20, 87.8, 18.36, half],
-  [21, 87.8, 23.41, half],
-  [22, 87.8, 28.24, half],
-  [22, 87.8, 33.41, half],
-  [22, 87.8, 38.54, half],
-  [18, 102.1, 4.74, -half],
-  [19, 102.32, 11.29, half],
-  [25, 103.4, 17.94, -half],
-  [25, 103.4, 25.56, -half],
-  [23, 102.2, 32.21, half],
-  [23, 102.1, 42.94, half],
-  [24, 115.35, 1.85],
-  [24, 115.35, 18.78],
-  ['bench', 117.8, 7.43, half],
-  ['bench', 117.8, 13.4, half],
-  [26, 112.42, 24.6, -half],
-  [26, 112.42, 44.2, -half],
+  [16, 88.82, 3.033, half],
+  [17, 87.447, 8.147, half],
+  [20, 87.427, 13.293, half],
+  [20, 87.427, 18.44, half],
+  [21, 87.46, 23.587, half],
+  [22, 87.427, 28.74, half],
+  [22, 87.427, 33.887, half],
+  [22, 87.427, 39.033, half],
+  [18, 101.333 - 0.064 / ft, 5.587 - 0.1 / ft, -half],
+  [19, 101.833, 12.1, half],
+  [25, 103.007, 18.087, -half],
+  [25, 103.007, 25.46, -half],
+  [23, 102.233, 32.86, half],
+  [23, 102.233, 42.853, half],
+  [24, 114.833, 2.087],
+  [24, 114.833, 19.447],
+  ['bench', 117.313, 7.92, half],
+  ['bench', 117.32, 14.08, half],
+  [26, 112.767, 25.133, -half],
+  [26, 112.767, 45.16, -half],
 ]
 const studio = [
   [26, 35.93, 82.302, Math.PI],

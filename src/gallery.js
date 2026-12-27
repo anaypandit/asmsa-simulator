@@ -1,7 +1,7 @@
 import { previews } from './preview-data.js'
 import { localTime } from './sun.js'
 import { nextLight } from './daylight.js'
-import { indoorViews, photoPlace, frameForRoom } from './interior/viewpoints.js'
+import { indoorViews, designViews, roomViews, photoPlace, frameForRoom } from './interior/viewpoints.js'
 import { viewpoints, photoPoint } from './viewpoints.js'
 import { viewpointLink } from './links.js'
 import { sites, clamp, blocked } from './campus.js'
@@ -70,15 +70,19 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     $('photoLight').innerHTML = icon(photo ? 'Local' : value) + '<span>' + label + '</span>'
     $('photoLight').setAttribute('aria-label', description + '. Change photo view lighting.')
     $('photoLight').title = description + ' · Cycle lighting'
-    $('photoMode').textContent = prefs.flat
-      ? shot.room
-        ? 'Viewpoint on floor plan'
-        : 'Viewpoint on map'
-      : shot.room
-        ? 'Approximate interior'
-        : photo
-          ? (shot.estimated ? '3D · About ' : '3D · ') + label + ' CT'
-          : '3D reconstruction'
+    $('photoMode').textContent = shot.design
+      ? prefs.flat
+        ? 'Design preview · Floor plan'
+        : 'Wellness Center · Design preview'
+      : prefs.flat
+        ? shot.room
+          ? 'Viewpoint on floor plan'
+          : 'Viewpoint on map'
+        : shot.room
+          ? 'Approximate interior'
+          : photo
+            ? (shot.estimated ? '3D · About ' : '3D · ') + label + ' CT'
+            : '3D reconstruction'
   }
   function resetCopy() {
     clearTimeout(copied)
@@ -90,10 +94,11 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
   const remembered = new Map()
   let collection, thumbs
   function select(v) {
-    const list = v.room ? indoorViews : viewpoints
+    const list = v.design ? designViews : v.room ? indoorViews : viewpoints
     if (list === collection) return
     collection = list
-    $('photoInside').setAttribute('aria-pressed', !!v.room)
+    $('photoInside').setAttribute('aria-pressed', list === indoorViews)
+    $('photoDesign').setAttribute('aria-pressed', list === designViews)
     $('photoOutside').setAttribute('aria-pressed', !v.room)
     sheet.style.setProperty('--views', list.length)
     sheet.style.setProperty('--row', Math.ceil(list.length / 2))
@@ -131,7 +136,20 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     $('photoName').textContent = shot.title
     $('photoDescription').textContent = shot.text
     $('photoCredit').textContent = shot.credit + ' · ' + shot.date
-    $('photoSource').href = shot.url
+    const source = $('photoSource')
+    source.firstChild.textContent = shot.design ? 'PDF · 194 MB' : 'Original photo'
+    if (shot.design) {
+      const label =
+        'Open design sheet ' +
+        shot.credit.split(' · ').at(-1) +
+        ' in the full bid set (PDF · 194 MB, new tab)'
+      source.setAttribute('aria-label', label)
+      source.title = label
+    } else {
+      source.removeAttribute('aria-label')
+      source.removeAttribute('title')
+    }
+    source.href = shot.url
     const destinations = { 1: 'Visit tower', 3: 'Visit auditorium', 5: 'Visit CIC' }
     $('photoWalk').querySelector('span').textContent =
       shot.walk || shot.room ? 'Walk here' : (destinations[shot.site] ?? 'Visit landmark')
@@ -140,7 +158,7 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     fit()
   }
   function indoorFrame(a) {
-    const views = indoorViews.filter((v) => v.building === a?.building.id)
+    const views = roomViews.filter((v) => v.building === a?.building.id)
     return (
       frameForRoom(a?.building.id, a?.room.id) || views[0] || remembered.get(indoorViews) || indoorViews[0]
     )
@@ -166,7 +184,12 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     show(collection[(collection.indexOf(shot) + n + collection.length) % collection.length])
   for (const id of ['photoViews', 'showPhotos']) $(id).onclick = () => enter()
   $('photoOutside').onclick = () => show(remembered.get(viewpoints) || viewpoints[0])
-  $('photoInside').onclick = () => show(remembered.get(indoorViews) || indoorFrame(state.indoor))
+  $('photoInside').onclick = () =>
+    show(
+      remembered.get(indoorViews) ||
+        indoorFrame(state.indoor?.building.group === 'project' ? null : state.indoor),
+    )
+  $('photoDesign').onclick = () => show(remembered.get(designViews) || designViews[0])
   $('photoBack').onclick = leave
   $('photoPrev').onclick = () => step(-1)
   $('photoNext').onclick = () => step(1)
