@@ -19,7 +19,7 @@ function sill(f, w, bottom, top, depth, paint, other) {
 }
 // Glass is transparent in the indoor scene. The view behind each pane
 // comes from a second camera at the same height and bearing on campus.
-function panes(f, w, base, head, style, depth, columns, rails, exterior) {
+function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = {}) {
   const h = head - base,
     y = (base + head) / 2
   const trim =
@@ -35,8 +35,26 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior) {
   f.box(0, y, 0, w + 0.002, h, 0.012, exterior ? 'view #ffffff' : glass)
   f.box(0, base - 0.015, 0.035, w + 0.073, 0.049, depth + 0.164, base > 0.25 ? '#dfdad0' : bright)
   for (const yy of [base + 0.026, head - 0.026]) f.box(0, yy, 0, w, 0.057, depth, trim)
-  for (const t of rails)
-    if (t > base + 0.105 && t < head - 0.105) f.box(0, t, 0.009, w, 0.04, depth - 0.018, trim)
+  // Asymmetric operable lights in the residence wings. If a room
+  // wall divides a bay, keep only the part on this side of the wall.
+  const cut = Math.max(-w / 2, Math.min(w / 2, spec.split || 0))
+  const partial = spec.split && h < 1.79
+  const seal = (x, y, width) => f.box(x, y, 0.009, width, 0.04, depth - 0.018, trim)
+  for (const t of rails) {
+    if (t <= base + 0.105 || t >= head - 0.105) continue
+    if (partial) {
+      const run = w / 2 + Math.abs(cut)
+      seal((-Math.sign(cut) * (w - run)) / 2, t, run)
+    } else seal(0, t, w)
+  }
+  if (spec.split && Math.abs(cut) < w / 2 - 0.062) {
+    const top = !partial && rails.length ? rails[0] : head
+    f.box(cut, (base + top) / 2, 0, 0.041, top - base, depth - 0.014, trim)
+  }
+  if (spec.pairs) {
+    seal(0, spec.pairs[1], w / 2)
+    for (const sign of [-1, 1]) seal(sign * w * 0.375, spec.pairs[0], w * 0.25)
+  }
   const n = columns || Math.max(1, Math.round(w / (vertical ? 1.1 : 1.34)))
   sequence((-w + m) * 0.5, (w - m) * 0.5, n + 1, (x, i) => {
     f.box(x, y, 0, m, h, depth, trim)
@@ -51,7 +69,7 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior) {
     f.box(0, top, 0.036, w - 0.041, 0.021, 0.024, trim)
   }
   if (style === 'blind') {
-    const fall = Math.min(0.43, h * 0.38)
+    const fall = f.room.windowStudy ? 0.08 : Math.min(0.43, h * 0.38)
     f.box(0, head - 0.045, 0.152, w + 0.04, 0.101, 0.103, bright)
     for (let i = 0; i < Math.floor(fall / 0.04); i++)
       f.box(0, head - 0.118 - i * 0.04, 0.158, w - 0.064, 0.019, 0.068, '#d6d3c6', 0, 0.33)
@@ -248,7 +266,7 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
     sill(g, hi - lo, 0, base, thickness, paint, reverse)
     sill(g, hi - lo, upper, H, thickness, paint, reverse)
     if (spec.install) spec.install(g, hi - lo, base, upper)
-    else panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior)
+    else panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior, spec)
     if (other)
       model.internalPanes.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, room: room.id, other: other.id })
     // A roofed terrace is another navigable room. Its common wall

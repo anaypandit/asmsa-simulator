@@ -34,19 +34,19 @@ function endGlass(f, s, L) {
 
 // The two long walls slide past one another at the jog. Intersect
 // the shared façade openings with each room's exposed edge.
-function sideGlass(f, L, inner, outer, near, far) {
+function sideGlass(f, L, inner, outer, near, far, s) {
   const facades = [
-    [inner, wingWindows(false, false, L)],
-    [outer, wingWindows(false, true, L)],
-    [near, wingWindows(true, false, L)],
-    [far, wingWindows(true, true, L)],
+    [inner, wingWindows(false, false, L, s)],
+    [outer, wingWindows(false, true, L, s)],
+    [near, wingWindows(true, false, L, s)],
+    [far, wingWindows(true, true, L, s)],
   ]
   return (e, start, end) => {
     if (Math.abs(e.dx) < 0.99) return false
     const wall = facades.find(([v]) => Math.abs(v - Math.abs(e.z)) < 0.01)
     if (!wall) return false
     const panes = []
-    for (const { x, width, low, high, columns, rails, lounge } of wall[1]) {
+    for (const { x, width, low, high, columns, rails, lounge, split } of wall[1]) {
       const mid = (x - e.x) / e.dx - start
       if (mid <= 0 || mid >= end - start) continue
       panes.push({
@@ -55,6 +55,7 @@ function sideGlass(f, L, inner, outer, near, far) {
         base: low - f.base,
         head: high - f.base,
         columns,
+        split: split && split / e.dx,
         rails: rails.map((y) => y - f.base),
         style: lounge ? 'black' : 'blind',
       })
@@ -89,7 +90,7 @@ export function wing(f, L, s) {
   const westFar = north ? 20.987 : 21.08
   const [eastNear, eastFar] = wingHall(s)
   const turnNear = eastNear + (L === 3 ? 0.34 : 0)
-  const windows = sideGlass(f, L, inner, outer, near, far)
+  const windows = sideGlass(f, L, inner, outer, near, far, s)
   const endWindows = endGlass(f, s, L)
   const facesHall = north ? Math.PI : 0
   const hall = { windows: false, wing: true, floor: 'stone #a49e8e' }
@@ -187,10 +188,11 @@ export function wing(f, L, s) {
         // The ASMSA dorm photo has a slim return over the shade.
         // Keep the head aligned with the façade and allow a plenum
         // above a plaster ceiling, independent of the slab pitch.
-        height: (L === 3 && (other === inner || other === near) ? 2.572 : 2.83) + 0.182,
+        height: L === 2 ? 2.588 : 3.012,
         ceiling: 'plaster #f6f1e8',
         wall: 'plaster #e5dac4',
-        windowStudy: slug + id === 's3ei1a',
+        windowStudy: slug + id === 's2ei0a',
+        lamps: slug + id !== 's2ei0a',
         windows,
         compact: true,
         angle,

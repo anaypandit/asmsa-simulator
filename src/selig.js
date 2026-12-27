@@ -256,7 +256,7 @@ export function selig(art) {
   F.box(-17.08, 17.08, -5.02, 5.11, 215.75, 216.11, '#a59880')
   F.box(-17.02, 17.02, -4.97, 5.09, 206.25, 206.68, '#d3c0a0')
   seligRoof(F, art, hallBrick)
-  rearElevation(F, art, pale, dark)
+  rearElevation(F, art, pale)
   westOpenings(F, art)
   {
     const hip = F.wall('x+', 16.96)
@@ -452,7 +452,7 @@ export function selig(art) {
 // The Cedar side steps down along the hill. The contractor's 2021
 // photograph shows the central stone surround, braces and rainwater
 // pipes. Glazing after the restoration remains an interpretation.
-function rearElevation({ wall, box, part, bar, grade }, art, pale, dark) {
+function rearElevation({ wall, box, part, bar, grade }, art, pale) {
   const rear = wall('z-', -4.9)
   for (const t of [-10.014, 2.387, 12.611]) {
     const low = grade(t, -5.053) + 0.063
@@ -460,17 +460,6 @@ function rearElevation({ wall, box, part, bar, grade }, art, pale, dark) {
     bar([t, -4.961, 215.769], [t, -5.389, 216.025], 0.115, '#735947')
   }
   for (const s of [-1, 1]) {
-    for (const t of [4.134, 7.486, 10.81, 14.19]) {
-      for (const y of [207.047, 210.275, 213.407]) {
-        rear.pane(s * t, 1.208, y, y + 1.592, {
-          rails: [y + 1.086],
-          trim: dark,
-          tint: y > 212 ? '#405153' : '#404341',
-          frame: 0.053,
-          reveal: 0.056,
-        })
-      }
-    }
     const outlet = s > 0 ? 203.886 : 206.348
     rear.panel(s * 16.718, 0.119, outlet, 215.85, 0.136, '#625743')
     bar([s * 16.718, -4.966, outlet + 0.071], [s * 16.718, -5.246, outlet - 0.127], 0.119, '#625743')
@@ -549,8 +538,6 @@ function westOpenings({ wall }, art) {
     west.rod(0.428, y + 0.818, 0.428, y + 1.204, 0.247, 0.034, '#bdc2bc', 'cyl')
     west.panel(-0.012, 1.517, y + 2.262, y + 2.364, 0.198, '#d1c8b2')
   }
-  for (const y of [207.067, 210.283, 213.408])
-    west.pane(-3.164, 1.178, y, y + 1.578, { rails: [y + 1.139], tint: '#3d4545', trim: '#4d493e' })
 }
 function westStair({ box, bar, part, grade }) {
   const steel = '#292e2d',

@@ -1,4 +1,4 @@
-import { landingGlass, lawnWindow, seligBays } from './selig-glazing.js'
+import { endWindows, rearWindows, landingGlass, lawnWindow, seligBays } from './selig-glazing.js'
 
 const plane = 5.01
 const depth = 0.173
@@ -37,7 +37,9 @@ function shadeMaterial(simple) {
 // use the same window centers and lintel heights.
 function openings({ box, wall }, front, { masonry, simple }, buff) {
   const east = wall('x+', 16.96)
-  box(-16.96, 16.96 - depth, -4.9, plane - depth, 201.93, 216.09, buff, masonry)
+  const west = wall('x-', -16.96),
+    rear = wall('z-', -4.9)
+  box(-16.96 + depth, 16.96 - depth, -4.9 + depth, plane - depth, 201.93, 216.09, buff, masonry)
   const fabric = shadeMaterial(simple)
   // The October and November 2024 photographs show a mix of drawn and
   // raised shades. Approximate drops keep a view into the shared spaces.
@@ -53,7 +55,7 @@ function openings({ box, wall }, front, { masonry, simple }, buff) {
     const low = levels[level - 1],
       high = levels[level]
     let from = start
-    for (const [index, { x, width, base, head, rail }] of bays.entries()) {
+    for (const [index, { x, width, base, head, rail, columns = 1 }] of bays.entries()) {
       const left = x - width / 2 - 0.026,
         right = x + width / 2 + 0.026
       pier(from, left, low, high)
@@ -62,13 +64,15 @@ function openings({ box, wall }, front, { masonry, simple }, buff) {
       from = right
       side.pane(x, width, base, head, {
         offset: -depth,
+        columns,
         trim: '#332f2c',
         tint: ['#393b36', '#545850', '#374042', '#48483f'][(index + level) % 4],
         frame: 0.048,
         reveal: 0.058,
         sill: false,
       })
-      side.panel(x, width, rail - 0.012, rail + 0.012, 0.049, '#39342f', simple, 0.045 - depth)
+      if (rail != null)
+        side.panel(x, width, rail - 0.012, rail + 0.012, 0.049, '#39342f', simple, 0.045 - depth)
       side.panel(x, width + 0.153, base - 0.109, base - 0.018, depth + 0.105, '#d6cbb7', simple, -depth)
       const drop = drops[index]
       if (!drop) continue
@@ -90,9 +94,10 @@ function openings({ box, wall }, front, { masonry, simple }, buff) {
     )
     // The panorama and the construction view toward the chapel show
     // solid brick around the corner from the tall stair glazing.
-    const base = [0, 207.06, 210.34, 213.42][level]
-    const side = [-3.09, 0].map((x) => ({ x, width: 1.24, base, head: base + 1.6, rail: base + 1.16 }))
-    row(east, -4.9, plane - depth, level, side, level === 3 ? [0.56, 0.79] : [])
+    row(rear, -16.96, 16.96, level, rearWindows(level), [])
+    row(west, -4.9 + depth, plane - depth, level, endWindows(level, false), [])
+    const side = endWindows(level, true)
+    row(east, -4.9 + depth, plane - depth, level, side, level === 3 ? [0.56, 0.79] : [])
   }
 }
 

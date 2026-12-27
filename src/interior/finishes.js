@@ -495,7 +495,13 @@ function shade(shader, uniforms, repeat, normal, type) {
     // Direct sunlight already includes a separate shadow test. Keep
     // the strength of that beam independent of the room's lamps.
     vec3 direct=reflectedLight.directDiffuse+reflectedLight.directSpecular;
-    outgoingLight=contact*((outgoingLight-direct)*roomLight+direct*.872);
+    vec3 outgoingLamp=(outgoingLight-direct);
+    // The intensity channel encodes E / (1+E). Let concentrated light
+    // from warm short-range lamps lift the immediate work surface,
+    // with a shoulder before full exposure and gentle room spill.
+    float lightPool=smoothstep(.495,.861,close.r)*smoothstep(.56,.91,-temperature);
+    vec3 nearLamp=vec3(.568,.435,.26)*lightPool*(.66+.34*max(0.,n.y));
+    outgoingLight=contact*(outgoingLamp*(roomLight+nearLamp)+direct*.872);
     ${
       washes
         ? `
@@ -739,5 +745,11 @@ export function finishes(model, compact, environment, outdoor) {
     uniforms.diffuseReturn.value.dispose()
     for (const mat of table.values()) mat.dispose()
   }
-  return { find, uniforms, dispose }
+  // Printed objects and textiles receive the same local light and
+  // contact shading as the timber, metal and plaster next to them.
+  function surface(mat) {
+    mat.onBeforeCompile = (shader) => shade(shader, uniforms, 0, false, 'print')
+    mat.customProgramCacheKey = () => 'hall-ink'
+  }
+  return { find, uniforms, dispose, surface }
 }

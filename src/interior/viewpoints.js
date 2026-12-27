@@ -128,15 +128,15 @@ export const indoorViews = [
     date: 'Aug 29, 2022',
     // EXIF Flash 0x09. Ambient RGB and relative flash strength
     // are rendering estimates from the foreground and two windows.
-    flash: [1.126, 1.161, 1.188, 2.19],
+    flash: [1.051, 1.079, 1.076, 1.927],
     captured: '2022-08-29T15:13:06-05:00',
     light: 'Photo',
     exposure: [2.8, 1 / 200, 160],
     estimated: true,
     url: media + '2023/02/Selig-Hall-Student-Room.jpg',
     text: 'A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative.',
-    pose: [14.869, 1.404, -1.291, 2.728, -0.169, 0.002],
-    lens: [880, 587, 503, 448, 287],
+    pose: [14.304, 1.562, -1.479, 2.476, -0.183, 0.006],
+    lens: [880, 587, 475, 479, 266],
   },
   {
     code: 'life',
@@ -207,13 +207,13 @@ export const indoorViews = [
     code: 'twin',
     title: 'Student Center twin',
     building: 'student-center',
-    room: 's3ei1a',
+    room: 's2ei0a',
     credit: 'ASMSA',
     date: 'Uploaded Feb 2019',
     url: media + '2019/02/23682445468_ba1fed6ffc_k.jpg',
     text: 'A lofted bed, open shelves and a writing desk share the window wall. The furniture follows a school photo. The room location and décor are illustrative.',
-    pose: [-41.165, 1.652, 15.143, 3.113, 0.001, -0.008],
-    lens: [900, 600.73, 602, 455, 321],
+    pose: [-50.899, 1.568, 15.412, 3.0325, -0.00088, -0.03033],
+    lens: [900, 600.73, 687.15, 450.509, 316.635],
   },
 ].map((shot) => ({ light: 'Day', ...shot }))
 

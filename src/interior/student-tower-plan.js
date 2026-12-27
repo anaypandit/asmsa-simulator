@@ -6,17 +6,17 @@ import { exit, level, link, room, cab } from './plan.js'
 export function tower(f, L) {
   const id = L < 0 ? 'tower' : L === 0 ? 'lower-landing' : 'lift' + L
   const bay = L === 1 || L === 2
-  const H = L === 3 ? 4.605 : f.height
+  const H = L === 3 ? 225.345 - f.base : f.height
   const windows = (edge, start, end) => {
     if (edge.dz < 0.99 || edge.x < -0.5 || L < 0 || bay) return false
     return [
       {
         mid: (end - start) / 2,
         width: L === 0 ? 2.316 : 2.91,
-        base: L === 0 ? 0.906 : 0.024,
+        base: L === 0 ? 0.906 : 220.634 - f.base,
         head: L === 0 ? 3.202 : H - 0.055,
         columns: L === 0 ? 2 : 4,
-        rails: L === 0 ? [] : [2.684, 3.077, 4.117],
+        rails: L === 0 ? [] : [223.424, 223.817, 224.857].map((y) => y - f.base),
       },
     ]
   }
@@ -77,15 +77,18 @@ export function tower(f, L) {
       ceiling: 'plaster #efece4',
       windows: (e, a, b) => {
         const front = e.dz > 0.99
-        const rails = L === 1 ? [1.114, 3.167] : [0.702, 1.533]
+        const mid = (L === 1 ? 216.387 : 217.672) - f.base
+        const outer = (L === 1 ? 214.334 : 218.503) - f.base
+        const inner = (L === 1 ? 215.753 : 219.727) - f.base
         return [
           {
             mid: (b - a) / 2,
             width: b - a - 0.078,
             base: L === 1 ? 0.211 : 0.039,
-            head: 3.347,
+            head: H - 0.046,
             columns: front ? 4 : 1,
-            rails: front ? rails.slice(L === 1 ? 1 : 0, L === 1 ? 2 : 1) : rails,
+            rails: front ? [mid] : [mid, outer],
+            pairs: front ? [outer, inner] : null,
           },
         ]
       },

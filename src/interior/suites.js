@@ -1,8 +1,11 @@
+import { studyShelf, windowDesk, readingMaterials } from './residence-study.js'
 import { half, seed } from './model.js'
 import { sofa, book, cup, ink, steel, maple, paper, navy } from './furniture.js'
 import {
   bookSpines,
-  cushion,
+  cotton,
+  bows,
+  stitch,
   drape,
   fernStudy,
   jacketBack,
@@ -35,33 +38,77 @@ function drawer(f, x, y, z, w, h, wood) {
 // The bed is centered at the origin. The outside rails face +side
 // along x and the pair of low drawers opens toward the aisle.
 export function bed(f, wood, side, color, tall) {
-  const cloth = 'fabric ' + color
   const design = Math.max(0, tones.indexOf(color)) % 3
   const trim = design === 1 ? 'fabric #35435a' : 'fabric #b7b4a8'
   const top = tall + 0.276
+  const printed = f.room.windowStudy && tall > 0.9
   for (const j of sides) {
+    const post = printed && j > 0 ? tall + 0.193 : top
     for (const i of sides) {
-      f.box(i * 0.486, top / 2, j * 1.032, 0.071, top, 0.081, wood)
-      f.cyl(i * 0.486, top + 0.021, j * 1.032, 0.034, 0.042, wood)
+      f.box(i * 0.486, post / 2, j * 1.032, 0.071, post, 0.081, wood)
+      f.cyl(i * 0.486, post + 0.021, j * 1.032, 0.034, 0.042, wood)
     }
     for (const h of [tall - 0.24, tall + 0.157]) f.box(0, h, j * 1.032, 0.906, 0.104, 0.046, wood)
     f.box(j * 0.465, tall - 0.027, 0, 0.061, 0.076, 1.992, 'metal #343233')
   }
+  const base = printed ? '#e7e4d8' : color
+  const topY = tall + 0.237
   f.soft(0, tall + 0.085, 0, 0.944, 0.182, 1.99, 'fabric #e4e0d3')
-  f.soft(0, tall + 0.189, 0.172, 0.977, 0.114, 1.584, cloth)
-  f.soft(-side * 0.478, tall + 0.052, 0.171, 0.076, 0.359, 1.486, cloth)
-  const motif = (g, w, h) => weave(g, w, h, design)
-  f.panel(0, tall + 0.247, 0.171, 0.871, 1.488, 'twin-top-' + design, motif, 0, -half)
-  f.panel(-side * 0.517, tall + 0.052, 0.171, 1.409, 0.304, 'twin-side-' + design, motif, -side * half)
-  // A rolled edge, a folded throw over the foot rail and two pillows.
-  f.soft(0, tall + 0.24, -0.484, 0.984, 0.061, 0.247, 'fabric #e5dfcf', 0, 0.032)
-  f.soft(-side * 0.019, tall + 0.261, 0.745, 1.012, 0.054, 0.31, trim)
-  f.panel(-side * 0.019, tall + 0.289, 0.745, 0.87, 0.266, 'twin-throw', stripes, 0, -half)
-  f.box(-side * 0.509, tall + 0.123, 0.745, 0.038, 0.318, 0.309, trim)
-  f.soft(0, tall + 0.232, -0.781, 0.763, 0.138, 0.365, 'fabric #eee8dc', 0, 0.037)
-  const pillow = f.at(side * 0.094, -0.742, -side * 0.127, tall + 0.443)
-  pillow.soft(0, 0, 0, 0.463, 0.328, 0.162, trim, 0, -0.432)
-  pillow.panel(0, 0.0344, 0.0746, 0.377, 0.269, 'twin-cushion', cushion, 0, -0.432)
+  f.soft(0, tall + 0.182, 0.165, 0.936, 0.086, 1.592, 'fabric ' + base)
+  f.panel(
+    0,
+    topY,
+    0.171,
+    1,
+    1.604,
+    'twin-top-' + (printed ? 'lawn' : color),
+    (g, w, h) => cotton(g, w, h, base, printed ? bows : (g, w, h) => weave(g, w, h, design)),
+    0,
+    -half,
+    false,
+    'quilt',
+  )
+  const fold = printed ? '#24282b' : design === 1 ? '#35435a' : '#b7b4a8'
+  f.soft(0, tall + 0.214, -0.584, 0.951, 0.064, 0.131, 'fabric ' + base, 0, 0.058)
+  f.soft(0, topY + 0.019, 0.715, 0.934, 0.033, printed ? 0.44 : 0.31, 'fabric ' + fold)
+  f.panel(
+    0,
+    topY + 0.046,
+    0.715,
+    1.003,
+    printed ? 0.45 : 0.321,
+    'twin-throw-' + fold,
+    (g, w, h) => cotton(g, w, h, fold, printed ? stitch : stripes),
+    0,
+    -half,
+    false,
+    'throw',
+  )
+  f.pillow(
+    0,
+    tall + 0.224,
+    -0.781,
+    0.859,
+    0.173,
+    0.423,
+    printed ? 'fabric #4c4a45' : 'fabric #eee8dc',
+    0,
+    0.087,
+  )
+  const pillow = f.at(side * 0.087, -0.767, -side * 0.127, tall + 0.429)
+  pillow.pillow(0, 0, 0, 0.553, 0.463, 0.221, printed ? 'fabric #413e38' : trim, 0, -0.4)
+  if (printed) {
+    const blue = f.at(0.299, -0.699, -0.111, tall + 0.375)
+    blue.pillow(0, 0, 0, 0.36, 0.362, 0.224, 'fabric #132440', 0, -0.533)
+    const bolster = f.at(0.067, -0.53, 0.173, tall + 0.383)
+    bolster.pillow(0, 0, 0, 0.506, 0.343, 0.221, 'fabric #252426', 0, -0.304)
+    for (let j = 0; j < 31; j++) {
+      const x = 0.18 * Math.sin(7.6 * j),
+        y = 0.097 * Math.cos(9.7 * j)
+      const z = 0.107 - (0.012 * Math.abs(x)) / 0.18 - (0.011 * Math.abs(y)) / 0.097
+      bolster.ball(x, y * 0.954 + z * 0.299, z * 0.954 - y * 0.299, 0.008, 0.008, 0.007, '#e8d2a3')
+    }
+  }
   const q = f.at(0, 0, -side * half)
   q.box(0, 0.027, 0, 1.824, 0.054, 0.829, 'oak #794829')
   q.box(0, 0.203, 0, 1.886, 0.298, 0.869, wood)
@@ -163,6 +210,11 @@ export function desk(f, wood, k, window = false) {
   f.box(s * 0.427, 0.38, -0.006, 0.35, 0.652, 0.569, wood)
   for (let i = 0; i < 3; i++) drawer(f, s * 0.427, 0.165 + 0.214 * i, 0.292, 0.333, 0.206, wood)
   f.block(0, 0, 1.24, 0.65, 0.75)
+  if (window && f.room.windowStudy) {
+    windowDesk(f)
+    studyChair(f.at(-0.326, 0.511, Math.PI + 0.126), wood, true)
+    return
+  }
   if (window) {
     f.block(s * 0.346, -0.207, 0.45, 0.061, 1.288, 0, 0.75)
     notes(f.at(s * 0.346, -0.207, 0, 1.019), 0.449, k)
@@ -343,10 +395,21 @@ function curtain(f, hand, k) {
   const drop = 0.502 * (win.head - win.base)
   const width = (win.w - 0.028) * (k % 3 ? 1 : 0.479)
   const edge = (win.w - 0.028) / 2
-  a.box(hand * (edge - 0.062), -drop / 2, 0.232, 0.071, drop, 0.023, 'fabric #222429')
-  a.panel(hand * (edge - width / 2), -drop / 2, 0.247, width, drop, 'twin-curtain-' + hand, (g, W, H) =>
-    drape(g, W, H, hand),
+  a.panel(
+    hand * (edge - width / 2),
+    -drop / 2,
+    0.234,
+    width,
+    drop,
+    'twin-curtain',
+    drape,
+    0,
+    0,
+    false,
+    hand === 1 ? 'gather-r' : 'gather-l',
   )
+  for (let j = 0; j < 12; j++)
+    a.cyl(hand * (edge - ((j + 0.5) * width) / 12), 0.002, 0.239, 0.026, 0.042, 'metal #302f30')
 }
 
 function framedFern(f) {
@@ -355,13 +418,13 @@ function framedFern(f) {
 }
 
 function mapPrint(f) {
-  const w = f.room.windowStudy ? 1.704 : 0.938
+  const w = f.room.windowStudy ? 1.145 : 0.938
   f.box(0, 0, 0.011, w, w * 0.691, 0.022, 'oak #8e6f41')
   f.panel(0, 0, 0.023, w - 0.025, w * 0.691 - 0.025, 'twin-terrain', terrain)
 }
 
 function starChart(f) {
-  const w = f.room.windowStudy ? 1.157 : 0.972
+  const w = f.room.windowStudy ? 1.075 : 0.972
   f.panel(0, 0, 0.006, w, (w * 2) / 3, 'twin-orbits', nightChart)
   for (const i of sides) f.box(0, i * (w / 3 + 0.003), 0.012, w + 0.064, 0.023, 0.024, 'oak #65371f')
 }
@@ -411,8 +474,14 @@ export function sleeping(f, w, d) {
   const centre = side * recess * 0.5
   wardrobe(f, hw, hd, side, k)
   curtain(f, staff ? side : -side, k)
-  bed(f.at(outer, -hd + (galleryPair ? 1.232 : 1.287)), frameWood, side, tint(1), 0.755)
-  const longWall = f.at(side * (hw - 0.073), 0, -side * half)
+  bed(
+    f.at(outer, -hd + (galleryPair ? 1.232 : 1.287)),
+    frameWood,
+    side,
+    tint(1),
+    f.room.windowStudy ? 0.937 : 0.755,
+  )
+  const longWall = f.at(side * (hw - 0.104), 0, -side * half)
   if (staff) {
     // Storage toward the hall and a single desk at the window.
     framedFern(longWall.at(side * (-hd + 1.294), 0, 0, 1.761))
@@ -429,7 +498,14 @@ export function sleeping(f, w, d) {
   // inside the span between closet trim and the shared bath doorway.
   bed(f.at(outer, hd - (galleryPair ? 1.232 : 1.329)), frameWood, side, tint(3), 0.794)
   const study = f.room.windowStudy
-  const underWindow = inner + side * (galleryPair ? 0.973 : study ? 0.819 : 1.041)
+  if (study) {
+    const pendant = f.at(-0.593, 0.442, 0, f.room.height)
+    pendant.box(0, -0.026, 0, 0.324, 0.052, 0.96, 'metal #dacdb6')
+    pendant.box(0, -0.056, 0, 0.297, 0.042, 0.932, 'glow #fff0c0')
+    pendant.light(0, -0.153, 0, 3.848, 1.499, '#ffda8b')
+    f.light(-0.692, 2.196, -hd + 0.973, 2.764, 1.36, '#ffcb6c')
+  }
+  const underWindow = inner + side * (galleryPair ? 0.973 : study ? 0.786 : 1.041)
   // In the shallower gallery rooms, hand the drawer pedestals
   // toward the bed. The tucked chair leaves room for the drawers
   // underneath the mattress and for a turn into the closet.
@@ -444,16 +520,24 @@ export function sleeping(f, w, d) {
     desk(f.at(inner + side * 0.437, station, side * half), hardwood, k)
     const left = side * underWindow + 0.62,
       right = side * outer - 0.53
-    const span = Math.min(0.736, right - left - 0.072)
-    if (span > 0.328) rack(f.at((side * (left + right)) / 2, -hd + 0.421), span, k)
+    const span = Math.min(study ? 0.805 : 0.736, right - left - 0.072)
+    if (span > 0.328) {
+      const shelves = f.at((side * (left + right)) / 2, -hd + 0.421)
+      if (study) studyShelf(shelves, span, binders)
+      else rack(shelves, span, k)
+    }
     if (d > 5.447) bedside(f.at(side * (hw - 0.312), 0, -side * half), k)
   }
   rug(f.at(centre + side * 0.034, -0.059), 1.584, 2.161, k)
 
-  const endWall = f.at(outer - side * (study ? 0.083 : 0.055), -hd + 0.104, 0, study ? 2.186 : 1.954)
+  const endWall = f.at(outer - side * (study ? 0.026 : 0.055), -hd + 0.104, 0, study ? 2.093 : 1.954)
   const hallBed = longWall.at(side * (hd - 1.391), 0, 0, 1.846)
-  const windowBed = longWall.at(side * (-hd + (study ? 1.034 : 1.962)), 0, 0, study ? 1.958 : 1.867)
-  if (galleryPair) {
+  const windowBed = longWall.at(side * (-hd + (study ? 1.464 : 1.962)), 0, 0, study ? 1.91 : 1.867)
+  if (study) {
+    starChart(endWall)
+    mapPrint(windowBed)
+    framedFern(hallBed)
+  } else if (galleryPair) {
     // The low windows on this return run behind the heads of the beds.
     framedFern(hallBed)
     mapPrint(windowBed)
@@ -468,17 +552,7 @@ export function sleeping(f, w, d) {
   }
   const spot = side * (hd - 1.391)
   longWall.panel(spot + side * 0.723, 1.795, 0.002, 0.373, 0.644, 'twin-tiles', tiles)
-  if (study) {
-    const g = f.at(outer, -hd + 1.46, -0.193, 1.003)
-    g.box(0, 0.018, 0, 0.408, 0.036, 0.293, ink)
-    g.box(0, 0.033, 0, 0.395, 0.029, 0.281, paper)
-    g.box(0, 0.051, 0, 0.408, 0.008, 0.293, '#d5a532')
-    g.box(-0.087, 0.056, -0.004, 0.167, 0.002, 0.092, paper)
-    g.box(-0.102, 0.06, -0.02, 0.101, 0.004, 0.011, '#6d7d8e')
-    for (let j = 0; j < 9; j++)
-      g.cylinder(-0.182 + j * 0.043, 0.036, -0.142, 0.016, 0.008, 0.016, steel, 0, half)
-    g.rod([0.064, 0.063, -0.078], [0.128, 0.063, 0.051], 0.012, ink)
-  }
+  if (study) readingMaterials(f, outer, hd)
   if (k % 2) longWall.panel(spot - side * 0.782, 1.975, 0.002, 0.266, 0.451, 'twin-tiles', tiles)
   f.target(inner + side * 1.321, hd - 0.589, Math.PI - 0.133 * side, 0.174)
 }

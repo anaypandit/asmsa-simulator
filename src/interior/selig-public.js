@@ -278,7 +278,7 @@ export function meeting(f, w, d) {
     q.box(s * 0.854, 0.751, 0, 0.236, 0.007, 0.111, brushed)
     q.box(s * 0.854, 0.755, 0, 0.195, 0.006, 0.069, ink)
   }
-  screen(f.at(-w / 2 + 0.176, -0.934, half, 1.611), 1.975, 'ASMSA')
+  screen(f.at(-w / 2 + 0.176, -0.017, half, 1.611), 1.975, 'ASMSA')
   const board = f.at(w / 2 - 0.138, -3.195, -half)
   board.box(0, 1.464, 0, 2.094, 0.991, 0.037, 'metal #8f908f')
   board.box(0, 1.464, 0.023, 2.036, 0.936, 0.018, '#dce3de')
@@ -291,8 +291,8 @@ export function meeting(f, w, d) {
   sign.label(0, 1.502, 0.031, 1.281, 0.136, 'ASMSA', null, '#e6c786')
   cabinet(sign.at(0, 0.254), 1.981, 0.507, 0.856, 'oak #84644d')
   planter(sign.at(0.622, 0.278, 0, 0.856), 0.592, 26)
-  for (const i of [-1, 0, 1])
-    print(f.at(-w / 2 + 0.137, 2.686 + i * 0.824, half, 1.598), 0.603, 0.829, 4 + i)
+  // The two wide west windows leave only narrow piers beside the screen.
+  for (const i of [-1, 1]) print(f.at(-w / 2 + 0.137, 1.286 * i, half, 1.598), 0.356, 0.53, 4 + i)
   planter(f.at(w / 2 - 0.514, -d / 2 + 0.474), 1.367, 18)
   f.target(-0.718, d / 2 - 1.431, Math.PI - 0.112, 0.149)
 }

@@ -25,6 +25,8 @@ const frames = [
   ['viewpoints', '#view/courtyard'],
   ['library', '#inside/student-center/reading'],
   ['auditorium', '#inside/auditorium/nave'],
+  ['twin', '#view/twin', '#photoWalk'],
+  ['single', '#view/suite', '#photoWalk'],
   ['cic', '#visit/cic', '#light'],
 ]
 try {
@@ -32,7 +34,7 @@ try {
     await page.goto(url + hash)
     await page.locator('#splash').waitFor({ state: 'hidden' })
     if (click) await page.click(click)
-    if (hash.startsWith('#inside')) await page.waitForSelector('body.indoors')
+    if (hash.startsWith('#inside') || click === '#photoWalk') await page.waitForSelector('body.indoors')
     await page.mouse.move(1, 850)
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(name === 'cic' ? 3100 : 1900)

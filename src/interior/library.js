@@ -274,7 +274,7 @@ function studySoffit(f) {
   // aisle onto the cross beam puts it about 1.04 m from the bay wall.
   const bottom = 2.561,
     depth = 1.039,
-    top = 3.77
+    top = f.room.up.rise
   const s = f.at(west, 0, half)
   const w = 2 * south
   s.box(0, (top + bottom) / 2, depth / 2, w, top - bottom, depth, pale)
@@ -289,30 +289,37 @@ function studySoffit(f) {
       s.cyl(x, bottom - 0.01, z, 0.103, 0.011, warm)
       s.light(x, bottom - 0.044, z, 1.807, 0.403)
     }
-  s.box(0, 3.188, depth + 0.026, w, 0.317, 0.076, metal)
-  for (const h of [3.029, 3.343]) s.box(0, h, depth + 0.005, w, 0.027, 0.203, pier)
-  s.box(0, 3.467, depth + 0.228, w, 0.031, 0.074, steel)
-  s.box(0, 3.449, depth + 0.241, w, 0.015, 0.063, warm)
+  // The louver frames and the light trough end at the gallery deck.
+  // Place their extremities relative to the slab so a change in the
+  // fitted rise cannot push them through the upper landing.
+  const rail = top - 0.166
+  s.box(0, rail - 0.093, depth + 0.026, w, 0.186, 0.076, metal)
+  for (const h of [rail - 0.18, rail]) s.box(0, h, depth + 0.005, w, 0.027, 0.203, pier)
+  s.box(0, rail + 0.089, depth + 0.228, w, 0.031, 0.074, steel)
+  s.box(0, rail + 0.071, depth + 0.241, w, 0.015, 0.063, warm)
   for (let i = -3; i <= 3; i++) {
     const x = i * 1.319
-    s.box(x, 3.449, depth + 0.026, 0.145, 0.173, 0.058, pier)
-    s.box(x, 3.467, depth + 0.138, 0.052, 0.026, 0.171, steel)
-    s.light(x, 3.495, depth + 0.259, 1.683, 0.526, '#ffefac')
+    s.box(x, rail + 0.053, depth + 0.026, 0.145, 0.147, 0.058, pier)
+    s.box(x, rail + 0.089, depth + 0.138, 0.052, 0.026, 0.171, steel)
+    s.light(x, rail + 0.117, depth + 0.259, 1.683, 0.526, '#ffefac')
   }
-  // A deeper lintel over the aisle conceals the slab and vent face.
+  // Each fascia below the short sides of the gallery is continuous
+  // with the boxed edge above, with inset grilles over the aisles.
   const left = west + depth
+  const vent = top - 0.33
+  const edge = vent - 0.131
   for (const side of [-1, 1]) {
     const beam = f.at((left + east) / 2, side * (south - 0.033))
     const span = east - left
-    beam.box(0, 3.249, 0, span, 0.932, 0.242, pale)
-    beam.block(0, 0, span, 0.242, 3.77, 0, 2.783, 'soffit')
-    beam.box(0, 3.255, 0, span, 0.298, 0.282, metal)
-    for (const h of [3.1, 3.418]) beam.box(0, h, 0, span, 0.027, 0.367, pier)
-    beam.box(0, 2.988, 0, 1.611, 0.243, 0.289, pale)
+    beam.box(0, (top + edge) / 2, 0, span, top - edge, 0.242, pale)
+    beam.block(0, 0, span, 0.242, top, 0, edge, 'soffit')
+    beam.box(0, top - 0.106, 0, span, 0.205, 0.282, metal)
+    for (const h of [top - 0.201, top - 0.015]) beam.box(0, h, 0, span, 0.027, 0.367, pier)
+    beam.box(0, vent, 0, 1.611, 0.243, 0.289, pale)
     for (const k of [-1, 1]) {
       const u = k * (span / 4 + 0.394)
-      beam.box(u, 2.953, 0, span / 2 - 0.868, 0.228, 0.261, '#545450')
-      for (let j = -2; j <= 2; j++) beam.box(u, 2.953 + j * 0.038, 0, span / 2 - 0.891, 0.012, 0.277, metal)
+      beam.box(u, vent, 0, span / 2 - 0.868, 0.217, 0.261, '#545450')
+      for (let j = -2; j <= 2; j++) beam.box(u, vent + j * 0.038, 0, span / 2 - 0.891, 0.012, 0.277, metal)
     }
   }
 }
@@ -331,11 +338,11 @@ export function library(f, w, d, H) {
       const width = sign > 0 ? 2.832 : i === 4 ? 2.682 : 2.124
       readingStack(f.at(-2.592 + sign * (0.503 + width * 0.5), z), i, sign, width)
     }
-  glass(f.at(east, 0, -half), south - north, 3.77)
+  glass(f.at(east, 0, -half), south - north, f.room.up.rise)
   for (const s of [-1, 1]) {
     for (const x of [-5.741, -3.758, -1.722, 0.215, 2.194, 4.19, 6.199]) spot(f, x, s * 5.037, H, 0.763)
     for (const x of [1.759, 3.583, 5.976]) spot(f, x, s * 3.604, H)
-    f.light(-4.554, 3.401, s * 1.99, 3.664, 1.044)
+    f.light(-4.554, f.room.up.rise - 0.106, s * 1.99, 3.664, 1.044)
   }
   f.target(-2.58, 5.404, Math.PI - 0.005, 0.049)
 }

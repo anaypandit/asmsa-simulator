@@ -86,8 +86,11 @@ function lectern(f) {
 function classroom(f, w, d) {
   const a = w / 2,
     b = d / 2
-  const board = f.at(-a + 0.127, 0, half)
-  blackboard(board.at(0, 0, 0, 1.601), Math.min(4.231, d - 0.548))
+  // The short wall of this illustrative classroom has two tall lights.
+  // Centre its writing surface on the solid bay between them.
+  const cedar = f.room.id === 'l2-class'
+  const board = f.at(-a + 0.127, cedar ? -0.848 : 0, half)
+  blackboard(board.at(0, 0, 0, 1.601), cedar ? 2.061 : Math.min(4.231, d - 0.548))
   lectern(f.at(-a + 0.916, d > 6 ? -1.071 : -0.223, half))
   const columns = d > 8 ? 5 : d > 4 ? 2 : 1,
     rows = w > 7.93 ? Math.max(3, Math.floor((w - 2.86) / 2.453)) : 2

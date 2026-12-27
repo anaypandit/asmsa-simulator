@@ -1,4 +1,4 @@
-import { landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
+import { rearWindows, endWindows, landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
 import { seligAxis, chapelAxis, local, world } from '../layout.js'
 import { bridgeDoor, passageDoor, passageWidth } from './vault-stair.js'
 import { exit, finish, level, link, room, cab } from './plan.js'
@@ -8,7 +8,6 @@ import { exit, finish, level, link, room, cab } from './plan.js'
 // Room divisions and the arrangement of individual beds are illustrative.
 const stone = 'stone #c2b8aa'
 const carpet = 'carpet #96938d'
-const north = [-14.19, -10.81, -7.486, -4.134, 4.134, 7.486, 10.81, 14.19]
 const lo = -1.04,
   hi = 1.06,
   east = 13.185
@@ -27,50 +26,40 @@ function glazing(level) {
   return (edge, start, end) => {
     if (!level) return []
     const length = end - start
-    const rear = edge.dx > 0.99
-    if (edge.dz > 0.99 && Math.abs(edge.x - 16.96) < 0.06) {
-      const sill = [0, 207.06, 210.34, 213.42][level] - bases[level]
-      // The lawn-side end of this stair wall is solid in the school panorama.
-      return [-3.09, 0]
-        .map((z) => ({
-          mid: z - edge.z - start,
-          width: 1.24,
-          base: sill,
-          head: sill + 1.6,
-          rails: [sill + 1.16],
+    const rear = edge.dx > 0.99 && Math.abs(edge.z + 4.9) < 0.06
+    const eastEnd = edge.dz > 0.99 && Math.abs(edge.x - 16.96) < 0.06
+    const westEnd = edge.dz < -0.99 && Math.abs(edge.x + 16.96) < 0.06
+    if (rear || eastEnd || westEnd) {
+      const row = rear ? rearWindows(level) : endWindows(level, eastEnd)
+      return row
+        .map(({ x, width, base, head, columns, rail }) => ({
+          mid: (rear ? x - edge.x : (x - edge.z) / edge.dz) - start,
+          // In both furnished and empty rooms the inside ledge is
+          // nearly level with the mattress. Retain the deeper reveal
+          // in the exterior brickwork.
+          width,
+          base: level > 1 && (rear || x < 0) ? (rear ? 0.842 : 0.865) : base - bases[level],
+          head: head - bases[level],
+          columns,
+          rails: rail == null ? [] : [rail - bases[level]],
           style: 'black',
         }))
-        .filter((p) => p.mid > 0.638 && p.mid < length - 0.638)
+        .filter((p) => Math.min(p.mid, length - p.mid) > p.width / 2 + 0.065)
     }
-    if (edge.dz < -0.99 && Math.abs(edge.x + 16.96) < 0.06) {
-      const mid = edge.z + 3.164 - start
-      const base = [0, 207.067, 210.283, 213.408][level] - bases[level]
-      return mid > 0.68 && mid < length - 0.68
-        ? [{ mid, width: 1.178, base, head: base + 1.578, rails: [base + 1.139], style: 'black' }]
-        : []
-    }
-    const centers = rear ? north : edge.dx < -0.99 ? [...seligBays[level], landingGlass] : []
+    if (edge.dx > -0.99) return []
     const windows = []
-    for (const x of centers) {
+    for (const x of [...seligBays[level], landingGlass]) {
       const mid = (x - edge.x) / edge.dx - start
       if (mid <= 0.365 || mid >= length - 0.365) continue
       const full = x === landingGlass
       const bay = lawnWindow(level, x)
-      const max = rear ? 1.208 : full ? 1.576 : bay.width
+      const max = full ? 1.576 : bay.width
       const width = Math.min(max, 2 * Math.min(mid, length - mid) - 0.24)
       if (width <= 0.49) continue
       const y = bases[level]
-      const base = rear
-        ? [0, 207.047, 210.275, 213.407][level] - y
-        : full
-          ? [0, 208.23 - y, 0.022, 0.022][level]
-          : bay.base - y
-      const head = rear ? base + 1.592 : full ? [0, 210.416 - y, 2.952, 215.1 - y][level] : bay.head - y
-      const rails = rear
-        ? [base + 1.086]
-        : full
-          ? [210.02 - y, 214.19 - y].filter((h) => h > base && h < head)
-          : [bay.rail - y]
+      const base = full ? [0, 208.23 - y, 0.022, 0.022][level] : bay.base - y
+      const head = full ? [0, 210.416 - y, 2.952, 215.1 - y][level] : bay.head - y
+      const rails = full ? [210.02 - y, 214.19 - y].filter((h) => h > base && h < head) : [bay.rail - y]
       windows.push({ mid, width, base, head, rails, style: 'black', columns: full ? 2 : 1 })
     }
     return windows
@@ -261,12 +250,12 @@ function publicFloor(f) {
     windows: upperGlass(1),
     floor: 'tile #cac9c1',
   })
-  room(f, 'living', 'Living room', 'lounge', [4.93, -4.9, 9.85, lo], {
+  room(f, 'living', 'Living room', 'lounge', [4.93, -4.9, 9.54, lo], {
     ...office,
     selig: 'living',
     keywords: 'kitchenette',
   })
-  room(f, 'h1n2', 'Student services', 'office', [9.85, -4.9, east, lo], { ...office, selig: 'office' })
+  room(f, 'h1n2', 'Student services', 'office', [9.54, -4.9, east, lo], { ...office, selig: 'office' })
   room(f, 'reception', 'Welcome lounge', 'reception', [east, -4.9, 16.96, lo], { ...office, selig: 'nook' })
   room(f, 'utility', 'Utility room', 'supportShop', [kitchenWall, hi, -2.67, 5.01], {
     selig: 'utility',

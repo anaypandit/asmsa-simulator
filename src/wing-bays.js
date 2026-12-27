@@ -11,7 +11,46 @@ export const wingPlan = {
   seam: -51.835,
   east: -23.65,
 }
-const { west, stairEnd, loungeEnd, jog, seam, east } = wingPlan
+const { west, stairEnd, loungeEnd, jog, seam } = wingPlan
+
+// Horizontal measurements and floor heights are estimates in the
+// campus elevation frame. The upper two rows of east-facing windows
+// have a much shorter pitch than the first two. Compare the campus
+// panorama and the independent west-end transoms in view-control.csv.
+export const studentLevels = [0, 213.22, 217.222, 220.266]
+export const entryBays = [9.63, 12.76, 15.89, 19.02]
+export const cornerLight = -21.955
+export const studyProjection = { x: -8.065, z: 22.31, width: 3.82 }
+export function bedroomWindow(level, court = false) {
+  const base = studentLevels[level]
+  const high = level !== 3 ? 2.459 : court ? 2.843 : 2.35
+  return {
+    width: 1.224,
+    low: base + 0.856,
+    high: base + high,
+    rails: level === 3 && !court ? [] : [base + (level === 3 ? 2.338 : 1.882)],
+    columns: 1,
+  }
+}
+// The windows toward town have narrower sashes and higher panels
+// under the upper rows. The photo measurements are in the facade
+// regression test, on the 973 px crop of ASMSA's November panorama.
+export function entryWindow(level) {
+  const opening = bedroomWindow(level)
+  const shift = [0, 0.041, 0.092, 0.112][level]
+  return { ...opening, width: level === 1 ? 1.113 : 1.172, low: opening.low + shift }
+}
+// The projecting reading nooks have a high transom on the two middle
+// lights and a low crossbar around the two outer lights and returns.
+export function studyWindow(level) {
+  const base = studentLevels[level]
+  return {
+    low: base + (level === 2 ? 0.12 : 0.048),
+    high: base + (level === 2 ? 2.784 : 2.79),
+    outer: base + 0.798,
+    inner: base + 2.185,
+  }
+}
 
 // West returns. Bay divisions follow the floor drawings while the
 // end piers and stair lights remain fixed to the scanned projections.
@@ -38,38 +77,40 @@ export function westLights(side) {
       }
 }
 
-// x positions run from the far end of the court toward the centre.
-function run(x1, x2, count) {
-  return Array.from({ length: count }, (_, i) => x1 + ((i + 0.5) * (x2 - x1)) / count)
-}
-const westBays = run(stairEnd, jog, 4)
-const eastBays = run(seam, east, 6)
+// Approximate centres from the lighter, single-stroke windows on
+// FA2–4, relative to the western end of each span. See sill-control.csv.
+// Take the median by bay across floors and both long sides of each
+// bar. The shorter western span uses pooled north and south samples.
+const westBays = [2.597, 6.845, 11.946, 16.264].map((dx) => stairEnd + dx)
+const northBays = [2.529, 6.838, 11.912, 16.225, 21.302, 25.659].map((dx) => seam + dx)
+const southBays = [2.629, 6.975, 12.053, 16.214, 21.419, 25.791].map((dx) => seam + dx)
 const wideCentre = (loungeEnd + (stairEnd + jog) / 2) / 2 + 0.51
 // The two upper-floor uses at the bend vary. Their window locations
 // and the short curtain wall on the court side are estimates.
-export function wingWindows(front, outward, level) {
+export function wingWindows(front, outward, level, side) {
   const upper = level === 3
   const regular = front
-    ? eastBays
+    ? side < 0
+      ? northBays
+      : southBays
     : outward
       ? [...westBays, jog + 2.18]
       : [wideCentre, ...westBays.slice(2), jog + 2.52]
-  const base = [0, 213.22, 216.97, 220.74][level]
-  const high = upper && !outward ? 223.312 : base + 2.83
-  const windows = regular.map((x) => ({
+  const base = studentLevels[level]
+  const windows = regular.map((x, i) => ({
     x,
-    width: level === 1 ? 1.12 : 1.35,
-    low: base + 0.87,
-    high,
-    rails: [high - 0.52],
-    columns: 1,
+    ...bedroomWindow(level, !outward),
+    split: (i % 2 ? 1 : -1) * 0.226,
   }))
+  // The last bay on FA2 has a wider room beside it. Its own
+  // ground-floor sill is about 30 cm east of the upper storeys.
+  if (front && outward && level === 1 && side < 0) windows[5].x = seam + 25.961
   if (!front && !outward) {
     const pane = (a, b, columns, narrow = false) => ({
       x: west + (a + b) / 2,
       width: b - a,
       low: base + 0.085,
-      high: upper ? (narrow ? 223.025 : 223.326) : base + 3.31,
+      high: upper ? (narrow ? 223.025 : 223.326) : base + (level === 2 ? 2.77 : 3.56),
       rails: [[215.239], [217.32, 218.149], [221.243]][level - 1],
       columns,
       lounge: true,

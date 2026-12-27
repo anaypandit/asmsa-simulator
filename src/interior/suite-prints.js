@@ -146,54 +146,24 @@ export function medallions(g, w, h, cool) {
   }
 }
 
-export function drape(g, w, h, hand) {
-  g.scale(w / 320, h / 253)
-  if (hand < 0) {
-    g.translate(320, 0)
-    g.scale(-1, 1)
+export function drape(g, w, h) {
+  const v = g.createLinearGradient(0, 0, w, 0)
+  for (let i = 0; i < 11; i++) {
+    v.addColorStop(i / 11, '#181719')
+    v.addColorStop((i + 0.26) / 11, '#2b2828')
+    v.addColorStop((i + 0.73) / 11, '#100f12')
   }
-  // A pale lining peeks out below the pulled edge of the curtain.
-  g.beginPath()
-  g.moveTo(7, 0)
-  g.bezierCurveTo(31, 88, 123, 186, 267, 211)
-  g.lineTo(266, 249)
-  g.lineTo(317, 253)
-  g.lineTo(319, 0)
-  g.closePath()
-  g.fillStyle = '#e7e0cd'
-  g.fill()
-  g.beginPath()
-  g.moveTo(9, 0)
-  g.bezierCurveTo(64, 96, 125, 165, 267, 208)
-  g.bezierCurveTo(270, 220, 255, 228, 252, 250)
-  g.lineTo(320, 251)
-  g.lineTo(318, 0)
-  g.closePath()
-  g.fillStyle = '#26282d'
-  g.fill()
-  g.clip()
-  for (let i = 0; i <= 17; i++) {
-    const x = i * 18
-    const edge = 266 + 0.16 * x
-    g.beginPath()
-    g.moveTo(x, 0)
-    g.quadraticCurveTo(x + 61, 129, edge, 209)
-    g.lineTo(edge - 8, 266)
-    g.lineTo(edge + 5, 266)
-    g.lineTo(edge + 4, 203)
-    g.quadraticCurveTo(x + 77, 120, x + 12, 0)
-    g.fillStyle = ['#1a1a1e', '#45464b', '#121519'][i % 3]
-    g.fill()
-    g.strokeStyle = '#78777266'
-    g.lineWidth = 1.5
-    g.stroke()
-  }
-  g.fillStyle = '#161820'
-  g.fillRect(0, 0, 320, 12)
-  g.fillRect(263, 205, 62, 6)
-  for (let i = 3; i < 320; i += 6) {
-    g.fillStyle = '#484843'
-    g.fillRect(i, 0, 2, 11)
+  v.addColorStop(1, '#202023')
+  g.fillStyle = v
+  g.fillRect(0, 0, w, h)
+  g.fillStyle = '#272425'
+  g.fillRect(0, 0, w, 13)
+  g.fillRect(0, 0.829 * h, w, 0.05 * h)
+  g.fillStyle = '#af9f83'
+  g.fillRect(1, 0, 0.009 * w, h)
+  for (let x = 6; x < w; x += 9) {
+    g.fillStyle = '#0b0d0f'
+    g.fillRect(x, 0, 5, 13)
   }
 }
 
@@ -568,36 +538,58 @@ export function jacketBack(g, w, h) {
   )
 }
 
-export function cushion(g, w, h) {
-  g.scale(w / 170, h / 118)
-  g.strokeStyle = '#b78d4e'
-  g.lineWidth = 3
-  g.setLineDash([3, 3])
-  g.strokeRect(5, 5, 160, 108)
-  g.translate(85, 59)
-  for (let i = 0; i < 8; i++) {
-    g.rotate(tau / 8)
-    path(
-      g,
-      [
-        [0, 0],
-        [-8, 16],
-        [0, 41],
-        [8, 16],
-      ],
-      '#b18046',
-    )
-    path(
-      g,
-      [
-        [0, 0],
-        [0, 41],
-        [8, 16],
-      ],
-      '#eeddb6',
-    )
+// Continuous textile from the centre seam, over the curved mattress
+// edges and down the drops. The ink repeats in the material coordinates
+// of that surface, including where it folds away from the eye.
+export function cotton(g, w, h, tone, illustrate) {
+  const rnd = seed(tone + ' woven')
+  g.fillStyle = tone
+  g.fillRect(0, 0, w, h)
+  if (illustrate) illustrate(g, w, h)
+  g.setLineDash([])
+  for (let i = 0; i < 0.125 * w * h; i++) {
+    g.fillStyle = rnd() < 0.5 ? '#fae9cb25' : '#221d2323'
+    g.fillRect(rnd() * w, rnd() * h, 1 + rnd(), 0.91)
   }
-  disc(g, 0, 0, 9, '#486166')
+  for (let v = 1; v < h; v += 3) {
+    g.fillStyle = v % 2 ? '#736a6611' : '#fff3d615'
+    g.fillRect(0, v, w, 0.9)
+  }
+  // Pressed border and twin-needle stitch.
+  g.strokeStyle = '#221c2454'
+  g.lineWidth = 1.14
+  g.strokeRect(5, 5, w - 10, h - 10)
+  g.strokeStyle = '#fffde59a'
+  g.setLineDash([2, 2])
+  g.strokeRect(7, 7, w - 14, h - 14)
+}
+export function bows(g, w, h) {
+  g.strokeStyle = '#343334'
+  g.lineWidth = 1.82
+  for (let i = -1; i < 15; i++)
+    for (let j = -1; j < 15; j++) {
+      const x = ((i + (j & 1) * 0.46) * w) / 13
+      const y = (j * h) / 13
+      g.beginPath()
+      g.moveTo(x, y)
+      g.lineTo(x + w * 0.029, y + h * 0.011)
+      g.lineTo(x + w * 0.052, y - h * 0.008)
+      g.stroke()
+    }
+}
+export function stitch(g, w, h) {
+  g.lineWidth = 0.72
+  for (const s of [-1, 1]) {
+    g.setLineDash([2.2, 1.15])
+    for (let i = -12; i < 20; i++) {
+      g.strokeStyle = '#958e868c'
+      g.beginPath()
+      const x = (w * i) / 12
+      g.moveTo(x, 0)
+      g.lineTo(x + s * h, h)
+      g.stroke()
+    }
+  }
 }
 
 export function lampFace(g, w, h) {

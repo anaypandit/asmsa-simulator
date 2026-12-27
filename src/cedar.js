@@ -3,6 +3,60 @@ import { frame, span, range } from './construction.js'
 import { cedarAxis } from './layout.js'
 import { cedarFront, cedarFlanks } from './roofs.js'
 import { paint } from './paint.js'
+import { random } from './campus.js'
+
+// Keep the brick bond continuous through the projecting bays. The
+// second UV set runs once down each panel so that the water marks
+// start at the cap and fade out before the lintel.
+function weathered(masonry) {
+  const wall = masonry.clone()
+  const drip = random(431)
+  const map = paint(384, 192, (g, w, h) => {
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, w, h)
+    function mark(x, width, height, opacity) {
+      const run = g.createLinearGradient(0, 0, 0, height)
+      run.addColorStop(0, 'rgba(28,25,16,' + opacity + ')')
+      run.addColorStop(0.52, 'rgba(59,45,36,' + opacity * 0.46 + ')')
+      run.addColorStop(1, 'rgba(59,45,36,0)')
+      g.fillStyle = run
+      g.fillRect(x - width / 2, 0, width, height)
+    }
+    mark(0.5 * w, w, h * 0.49, 0.185)
+    for (let i = 0; i < 39; i++) {
+      const x = drip() * w,
+        height = (0.11 + 0.87 * drip()) * h
+      mark(x, 6 + drip() * 16, height, 0.135)
+      for (let j = 0; j < 11; j++)
+        mark(x + (drip() - 0.5) * 13, 1 + drip() * 4, height * (0.35 + 0.84 * drip()), 0.07 + 0.06 * drip())
+    }
+  })
+  map.colorSpace = T.NoColorSpace
+  wall.aoMap = map
+  wall.onBeforeCompile = masonry.onBeforeCompile
+  return wall
+}
+
+function westTower(wall, glass, simple) {
+  // October 2025 street view and the view through ASMSA's single
+  // room photograph show the paired vertical lights on the west face.
+  // Widths and divisions are visual estimates.
+  const face = wall('x-', -14.38)
+  const pale = '#d1c7b4'
+  for (const z of [-11.27, -5.07]) {
+    face.panel(z, 1.013, 200.503, 216.917, 0.028, '#493f37')
+    for (const d of [-1, 1]) face.panel(z + d * 0.484, 0.103, 200.49, 216.936, 0.116, pale)
+    for (const [i, y] of [200.64, 202.61, 206.524, 209.91, 214.11].entries()) {
+      const top = [202.54, 206.45, 209.84, 214.04, 216.9][i]
+      face.panel(z, 0.858, y + 0.132, top - 0.135, 0.024, '#2f3433', glass, 0.031)
+      face.panel(z, 0.868, top - 0.297, top - 0.25, 0.093, '#292a28')
+      face.panel(z, 1.038, y - 0.25, y + 0.153, 0.135, pale)
+      face.panel(z, 1.065, y + 0.132, y + 0.166, 0.178, '#e2ddd1')
+    }
+    face.panel(z, 1.071, 216.73, 216.937, 0.131, pale)
+  }
+  face.panel(-8.165, 7.944, 200.323, 200.522, 0.224, '#b4ab9d', simple)
+}
 
 // Alternating shaped openings on the street screens. An original tile
 // approximates the bond in ASMSA's 2015 Cedar Street elevation photograph.
@@ -44,6 +98,7 @@ export function cedarExterior(art) {
     concrete = '#aea58e',
     dark = '#252936'
   const screen = screenBlocks()
+  const aged = weathered(masonry)
   // Recessed base along Cedar Street. The bay is closed scenery. The
   // street-grade soffit is about 198.2 m where the facade crosses it.
   box(-11.47, 12.96, -18.12, 1.18, 192.99, 214.104, buff, masonry)
@@ -70,6 +125,7 @@ export function cedarExterior(art) {
   // from the photographed elevation are intentionally restrained.
   box(-11.47, 12.96, 1.15, 17.35, 192.996, 217.561, buff, masonry)
   box(-14.38, -11.45, -12.14, -4.19, 192.999, 217.014, '#c5b18c', masonry)
+  westTower(wall, glass, simple)
   box(-11.312, 12.72, -19.63, -19.32, 214.057, 217.351, buff, masonry)
   for (const u of [-11.243, 12.699])
     box(u - 0.175, u + 0.175, -19.68, 1.451, 214.07, 217.322, buff, masonry)
@@ -83,10 +139,10 @@ export function cedarExterior(art) {
       part(t, -7.966, y, 3.375, 3.982, 0.093, '#635d56')
   }
 
-  function projecting(side, a, b, depth) {
+  function projecting(side, a, b, depth, finish = masonry) {
     const t = (a + b) * 0.5,
       w = b - a
-    side.panel(t, w - 0.084, 210.021, 214.079, depth, buff, masonry)
+    side.panel(t, w - 0.084, 210.021, 214.079, depth, buff, finish)
     side.panel(t, w + 0.122, 209.787, 210.076, depth + 0.193, concrete)
     side.panel(t, w + 0.1, 209.69, 209.817, depth + 0.196, '#dcd4c4')
     // Corbels below each stepped lintel.
@@ -147,8 +203,14 @@ export function cedarExterior(art) {
       side.panel(t, 0.463, 193.73, 217.308, 0.116, trim)
     for (const [i, [a, b]] of cedarFlanks.entries()) {
       if (dir === 'x-' && i === 1) continue
-      projecting(side, a, b, dir === 'x-' ? 0.82 : 0.893)
+      const west = dir === 'x-'
+      projecting(side, a, b, west ? 0.82 : 0.893, west ? aged : masonry)
       const t = (a + b) * 0.5
+      if (west) {
+        side.panel(t, b - a - 0.114, 214.114, 217.302, 0.039, '#c8b48e', aged)
+        side.panel(t, b - a + 0.15, 213.96, 214.27, 0.893, '#ded6c9')
+        side.panel(t, b - a + 0.133, 217.237, 217.324, 0.111, '#bcb4a8')
+      }
       for (const y of [198.54, 202.61, 206.524])
         side.panel(t, b - a + 0.235, y - 0.411, y + 0.254, 0.091, trim)
       for (const x of [a + 0.247, t, b - 0.247]) {

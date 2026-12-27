@@ -356,7 +356,7 @@ function languages(f, w, d, rnd) {
     // A long classroom between two banks of windows. Front desks for
     // instruction, with a round-table conversation area at the opposite end.
     const study = f.at(3.817, 0)
-    board(study.at(0.312, -d / 2 + 0.217), 4.542)
+    board(study.at(-0.121, -d / 2 + 0.217), 4.542)
     instructor(study.at(-2.794, -d / 2 + 1.516))
     for (const s of [-1, 1])
       for (let k = 0; k < 3; k++)
@@ -484,8 +484,13 @@ export function classroom(f, w, d, H) {
     depth = side ? w : d
   let wall = q.at(id === 'a4-classroom-7' ? 1.78 : 0, -depth * 0.5 + (id.startsWith('a4-') ? 0.208 : 0.142))
   if (id === 'bay') wall = boardStand(wall.at(0, 0.063), 4.263)
-  if (id === 'a2-class') wall = q.at(-0.191, -depth * 0.5 + 0.215)
-  if (['a4-classroom-0', 'a4-classroom-9'].includes(id)) projector(wall, H)
+  if (id === 'a2-class') wall = q.at(0.202, -depth * 0.5 + 0.215)
+  if (['a4-classroom-0', 'a4-classroom-9'].includes(id)) {
+    // Board and speakers share the solid pier between the paired
+    // windows. The two rooms face in opposite directions.
+    wall = wall.at(id === 'a4-classroom-0' ? 0.484 : -0.484, 0)
+    projector(wall, H)
+  }
   if (math) mathWall(wall, width, H)
   else if (digital) graphicsDisplay(wall.at(0, 0, 0, 1.562), 3.113, 2)
   else if (side) {
@@ -504,7 +509,14 @@ export function classroom(f, w, d, H) {
       for (const s of [-1, 1])
         canvasStudy(
           gallery.at(
-            s * 0.823 + (id === 'a4-classroom-0' ? -0.272 : id === 'a4-classroom-7' ? -1.271 : 0),
+            s * 0.823 +
+              (id === 'a4-classroom-0'
+                ? -0.272
+                : id === 'a4-classroom-7'
+                  ? -1.271
+                  : id === 'a4-classroom-9'
+                    ? 0.224
+                    : 0),
             0,
             0,
             1.638,

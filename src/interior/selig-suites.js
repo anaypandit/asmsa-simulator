@@ -1,3 +1,5 @@
+import { shirt, postcard, cap, effects } from './selig-details.js'
+import { cotton, stripes } from './suite-prints.js'
 import { shower, toilet } from './bath-fixtures.js'
 import { frame, half, sequence, seed } from './model.js'
 import { book, cup, ink, navy, moss, paper, steel, print, planter } from './furniture.js'
@@ -112,10 +114,24 @@ function bed(f, variant, corner = false) {
     return
   }
   f.soft(0, 0.781, 0.006, 2.008, 0.106, 0.968, cover)
-  f.soft(-0.269, 0.82, 0.002, 1.501, 0.094, 0.977, cover)
-  f.soft(-0.27, 0.733, 0.467, 1.509, 0.262, 0.073, cover)
+  f.soft(-0.269, 0.817, 0.002, 1.45, 0.09, 0.934, cover)
+  const tone = corner ? '#292928' : covers[variant]
+  const pattern = corner ? planets : variant === 1 || variant === 4 ? constellation : null
+  f.panel(
+    -0.25,
+    0.878,
+    0,
+    1.003,
+    1.533,
+    'selig-bedding-' + tone,
+    (g, w, h) => cotton(g, w, h, tone, pattern),
+    -half,
+    -half,
+    false,
+    'quilt',
+  )
   f.soft(0.401, 0.851, 0, 0.192, 0.093, 0.973, corner ? 'fabric #43413e' : 'fabric #d5d3ca')
-  f.soft(
+  f.pillow(
     0.743,
     0.901,
     -0.017,
@@ -127,24 +143,27 @@ function bed(f, variant, corner = false) {
     0.009,
     -0.183,
   )
-  f.soft(0.817, 0.994, -0.213, 0.233, 0.352, 0.413, accent, 0.059, -0.065, -0.369)
-  if (!corner && (variant === 1 || variant === 4)) {
-    f.panel(-0.086, 0.871, -0.004, 0.737, 0.842, 'selig-stars', constellation, 0, -half)
-    f.panel(-0.087, 0.733, 0.507, 0.754, 0.183, 'selig-stars-edge', constellation)
-  }
+  f.pillow(0.817, 0.994, -0.213, 0.233, 0.352, 0.413, accent, 0.059, -0.065, -0.369)
   if (corner) {
-    f.panel(-0.291, 0.87, 0, 1.368, 0.934, 'selig-planets', planets, 0, -half)
-    f.panel(-0.291, 0.733, 0.507, 1.368, 0.231, 'selig-planets-hem', planets)
-    f.soft(0.672, 0.997, 0.083, 0.332, 0.264, 0.359, 'fabric #d5cfc8', 0.069, -0.117, -0.286)
-    f.soft(0.589, 0.971, 0.227, 0.259, 0.245, 0.265, accent, 0.154, -0.071, -0.128)
+    cap(f.at(-0.638, 0.171, 0.073, 0.887))
+    f.pillow(0.672, 0.997, 0.083, 0.332, 0.264, 0.359, 'fabric #d5cfc8', 0.069, -0.117, -0.286)
+    f.pillow(0.589, 0.971, 0.227, 0.259, 0.245, 0.265, accent, 0.154, -0.071, -0.128)
   } else if (variant !== 0) {
     // A folded blanket wraps over the exposed edge of the mattress.
-    f.soft(-0.719, 0.899, 0.014, 0.442, 0.077, 1.008, accent)
-    f.soft(-0.719, 0.775, 0.499, 0.449, 0.29, 0.071, accent)
-    for (const u of [-0.163, -0.128, 0.128, 0.163]) {
-      f.box(-0.719 + u, 0.94, 0.006, 0.011, 0.004, 0.957, paper)
-      f.box(-0.719 + u, 0.781, 0.536, 0.011, 0.239, 0.004, paper)
-    }
+    f.soft(-0.719, 0.91, 0.005, 0.43, 0.046, 0.923, accent)
+    f.panel(
+      -0.719,
+      0.949,
+      0,
+      1.016,
+      0.449,
+      'selig-foot-' + variant,
+      (g, w, h) => cotton(g, w, h, jackets[(variant + 2) % jackets.length], stripes),
+      -half,
+      -half,
+      false,
+      'throw',
+    )
   }
 }
 function desk(q, variant, width = 1.259) {
@@ -162,7 +181,7 @@ function desk(q, variant, width = 1.259) {
   q.box(0, 0.066, -0.27, width, 0.032, 0.035, ink)
   if (variant) q.box(0, 1.368, -0.018, 0.689, 0.012, 0.022, 'glow #ffefc8')
   q.block(0, 0, width, 0.641, 1.494)
-  const chair = q.at(0.046, 0.483, 0.039)
+  const chair = q.at(0.046, width < 1 ? 0.545 : 0.483, 0.039)
   chair.soft(0, 0.459, 0, 0.463, 0.092, 0.447, 'fabric #7f7d72', 0, -0.041)
   chair.soft(0, 0.785, 0.223, 0.457, 0.384, 0.076, 'fabric #89877c', 0, 0.154)
   for (const x of [-0.193, 0.193]) {
@@ -171,6 +190,24 @@ function desk(q, variant, width = 1.259) {
   }
   chair.shade(0, 0, 0.507, 0.512, 0.363)
   chair.block(0, 0, 0.466, 0.409, 0.963)
+  if (width < 1) {
+    chair.panel(0, 0.697, 0.253, 0.484, 0.652, 'selig-shirt', shirt, 0, 0, false, 'shirt')
+    for (const s of [-1, 1]) {
+      chair.pillow(0.225 * s, 0.763, 0.253, 0.124, 0.377, 0.196, 'fabric #44455e', 0.025, 0.13, 0.155 * s)
+      chair.soft(
+        0.24 * s,
+        0.543,
+        0.244,
+        0.101,
+        0.332,
+        0.113,
+        'fabric #3e415d',
+        0.105 * s,
+        0.042,
+        -0.023 * s,
+      )
+    }
+  }
   if (!variant) return
   // A laptop, a short row of books and a pencil pot are invented props.
   q.box(0, 0.787, 0.068, 0.375, 0.019, 0.258, 'metal #aaa9a6')
@@ -218,15 +255,17 @@ function fridge(q, variant) {
   q.box(0, 0.453, 0.251, 0.545, 0.822, 0.051, 'metal #777b7b')
   q.box(0, 0.747, 0.28, 0.546, 0.016, 0.023, ink)
   q.box(0.187, 0.714, 0.282, 0.083, 0.021, 0.008, steel)
-  q.panel(-0.101, 0.615, 0.281, 0.183, 0.126, 'selig-fridge-card', (g, W, H) => {
-    g.fillStyle = '#e4dfcc'
-    g.fillRect(0, 0, W, H)
-    for (let k = 0; k < 7; k++) {
-      g.fillStyle = k % 2 ? '#9fc0c5' : '#305674'
-      g.fillRect(W * 0.103, H * (0.14 + k * 0.105), W * (0.76 - (k % 3) * 0.092), 0.043 * H)
-    }
-  })
-  q.ball(-0.087, 0.672, 0.287, 0.035, 0.035, 0.017, '#a1503f')
+  if (q.room.id === 'h2n7') q.panel(-0.127, 0.543, 0.293, 0.206, 0.19, 'selig-mountain', postcard)
+  else
+    q.panel(-0.101, 0.615, 0.281, 0.183, 0.126, 'selig-fridge-card', (g, W, H) => {
+      g.fillStyle = '#e4dfcc'
+      g.fillRect(0, 0, W, H)
+      for (let k = 0; k < 7; k++) {
+        g.fillStyle = k % 2 ? '#9fc0c5' : '#305674'
+        g.fillRect(W * 0.103, H * (0.14 + k * 0.105), W * (0.76 - (k % 3) * 0.092), 0.043 * H)
+      }
+    })
+  if (q.room.id !== 'h2n7') q.ball(-0.087, 0.672, 0.287, 0.035, 0.035, 0.017, '#a1503f')
   q.block(0, 0, 0.558, 0.55, 0.872)
   if (variant % 2) cup(q.at(-0.102, 0.106, 0, 0.886), paper)
 }
@@ -237,24 +276,36 @@ function guitar(f) {
     f.rod([s * 0.128, 0.018, -0.14], [s * 0.128, 0.018, 0.118], 0.019, ink)
     f.rod([s * 0.128, 0.018, 0.094], [s * 0.128, 0.071, 0.094], 0.018, ink)
   }
-  for (const [y, w, h] of [
-    [0.188, 0.361, 0.361],
-    [0.423, 0.274, 0.239],
-  ]) {
-    f.ball(0, y, 0, w, h, 0.114, 'oak #895324')
-    f.ball(0, y, 0.048, w * 0.968, h * 0.978, 0.059, 'oak #d9a35d')
-  }
+  f.soundBox(0, 0.286, 0, 0.362, 0.538, 0.112, 'oak #8b4c23')
+  f.soundBox(0, 0.286, 0.051, 0.364, 0.539, 0.014, 'oak #efe0be')
+  f.soundBox(0, 0.286, 0.059, 0.353, 0.531, 0.012, 'oak #e6ac60')
   f.box(0, 0.654, 0.005, 0.058, 0.507, 0.055, dark, 0, -0.052)
   f.box(0, 0.954, -0.009, 0.076, 0.146, 0.043, espresso)
   for (const s of [-1, 1])
     for (const y of [0.915, 0.958, 0.991]) f.cyl(s * 0.049, y, -0.014, 0.017, 0.026, steel)
-  f.cylinder(0, 0.376, 0.082, 0.098, 0.012, 0.098, dark, 0, half)
+  for (const [z, diameter, tone] of [
+    [0.065, 0.116, espresso],
+    [0.068, 0.111, '#e6ce9d'],
+    [0.069, 0.1, '#332722'],
+    [0.071, 0.092, '#211a19'],
+  ])
+    f.cylinder(0, 0.378, z, diameter, 0.005, diameter, tone, 0, half)
   f.box(0, 0.159, 0.079, 0.158, 0.022, 0.013, espresso)
   for (let i = 1; i < 11; i++) {
     const y = 0.851 - 0.389 * (1 - Math.pow(0.891, i))
     f.box(0, y, 0.039 - (y - 0.52) * 0.055, 0.055, 0.004, 0.004, steel)
   }
-  for (const x of [-0.016, -0.006, 0.006, 0.016]) f.beam([x, 0.16, 0.089], [x, 0.947, 0.016], 0.002, steel)
+  for (const i of [-5, -3, -1, 1, 3, 5]) {
+    const x = 0.0045 * i
+    f.ball(x * 1.37, 0.159, 0.089, 0.008, 0.008, 0.008, paper)
+    f.beam([x * 1.37, 0.16, 0.093], [x * 0.811, 0.907, 0.033], 0.0016, 'metal #d6d3c4')
+    f.beam(
+      [x * 0.811, 0.907, 0.033],
+      [Math.sign(i) * 0.043, 0.913 + 0.019 * (5 - Math.abs(i)), 0.014],
+      0.0015,
+      steel,
+    )
+  }
   f.block(0, 0, 0.364, 0.274, 1.058)
 }
 function stringLights(g, length, warm) {
@@ -377,13 +428,13 @@ function collage(g, W, H) {
 function cornerWindow(f, win) {
   const q = frame(f.model, win.x, win.z, win.a, 0, f.room)
   // A deeper interior ledge leaves a little space for books and planters.
-  const h = 0.797
-  q.box(0, (h + win.base) / 2, 0.086, win.w + 0.049, h - win.base, 0.043, 'plaster #e7e5da')
-  q.box(0, h - 0.019, 0.134, win.w + 0.087, 0.038, 0.273, 'stone #baaa8e')
+  const h = win.base + 0.019
+
+  q.box(0, h - 0.026, 0.134, win.w + 0.087, 0.052, 0.273, 'stone #baaa8e')
   q.box(0, h + 0.031, 0.046, win.w, 0.062, 0.084, 'metal #393a39')
   q.box(0, win.head + 0.008, 0.131, win.w + 0.066, 0.074, 0.126, 'metal #575149')
-  q.box(0, win.head - 0.064, 0.113, win.w - 0.051, 0.143, 0.026, 'fabric #dad8cf')
-  q.box(0, win.head - 0.134, 0.119, win.w - 0.042, 0.014, 0.034, steel)
+  q.box(0, win.head - 0.021, 0.113, win.w - 0.051, 0.055, 0.026, 'fabric #dad8cf')
+  q.box(0, win.head - 0.051, 0.119, win.w - 0.042, 0.014, 0.034, steel)
   const row = q.at(-win.w * 0.5 + 0.104, 0.188, 0, h)
   for (let i = 0; i < 4; i++) {
     const y = 0.173 + 0.029 * (i % 3)
@@ -415,15 +466,22 @@ function coffee(q) {
 }
 
 function dayBag(g) {
-  const canvas = 'fabric #872e55'
+  const canvas = 'fabric #bd396e'
   for (const x of [-0.123, 0.123]) {
     g.rod([x, 0.027, -0.118], [x, 0.214, -0.158], 0.039, ink)
     g.rod([x, 0.214, -0.158], [x, 0.411, -0.093], 0.038, ink)
   }
-  g.soft(0, 0.225, 0, 0.343, 0.448, 0.187, canvas)
-  g.soft(0, 0.218, 0.052, 0.301, 0.413, 0.143, ink)
-  g.soft(0, 0.154, 0.13, 0.269, 0.227, 0.109, canvas)
-  g.box(0, 0.154, 0.186, 0.085, 0.042, 0.006, 'oak #a28663')
+  g.pillow(0, 0.235, 0, 0.386, 0.526, 0.261, ink)
+  g.pillow(0, 0.234, 0.059, 0.332, 0.458, 0.184, canvas)
+  g.pillow(0, 0.162, 0.13, 0.28, 0.278, 0.14, canvas)
+  for (const s of [-1, 1]) {
+    g.rod([0.135 * s, 0.021, 0.156], [0.125 * s, 0.297, 0.17], 0.023, ink)
+    g.rod([0.125 * s, 0.297, 0.17], [0, 0.397, 0.136], 0.017, ink)
+    g.pillow(0.171 * s, 0.096, 0.051, 0.091, 0.184, 0.217, ink)
+    g.box(0.023 * s, 0.131, 0.199, 0.016, 0.192, 0.015, 'fabric #333035')
+  }
+  g.box(0, 0.295, 0.168, 0.066, 0.054, 0.009, 'oak #40282d')
+  g.box(0, 0.295, 0.174, 0.027, 0.033, 0.006, 'oak #b9955f', 0, 0, 0.79)
   g.rod([-0.056, 0.443, 0], [0, 0.489, 0], 0.023, ink)
   g.rod([0.056, 0.443, 0], [0, 0.489, 0], 0.023, ink)
   g.shade(0, 0.014, 0.404, 0.337, 0.67)
@@ -434,18 +492,18 @@ function cornerSingle(f, x, z, windows) {
   // The public room example suggests this corner arrangement. The
   // other layouts put the desk opposite the wardrobe.
   const v = f.room.variant
-  const bedAt = f.at(0.439, -z + 0.798)
+  const bedAt = f.at(0.601, -z + 0.819)
   bed(bedAt, v, true)
   wardrobe(f.at(-x + 0.391, 0.55, half))
   desk(f.at(x - 0.469, 1.277, -half), v, 0.997)
-  const cold = f.at(x - 0.389, 0.48, -half)
+  const cold = f.at(x - 0.389, 0.496, -half)
   fridge(cold, v)
   coffee(cold.at(0, 0, 0, 0.889))
   for (const win of windows) cornerWindow(f, win)
-  f.panel(0.816, 1.724, -z + 0.119, 1.494, 1.066, 'selig-art-study', collage)
-  const strand = f.at(0.774, -z + 0.145)
+  f.panel(1.024, 1.757, -z + 0.119, 1.419, 1.176, 'selig-art-study', collage)
+  const strand = f.at(1.048, -z + 0.145)
   for (const [g, length, n] of [
-    [strand, 1.956, 29],
+    [strand, 1.688, 28],
     [f.at(x - 0.139, -0.815, -half), 1.942, 29],
   ]) {
     g.box(0, 2.57, 0, length, 0.011, 0.012, '#d9e0db')
@@ -454,11 +512,12 @@ function cornerSingle(f, x, z, windows) {
     )
     g.light(0, 2.43, 0.178, 2.36, 0.55, '#b9fff3')
   }
-  guitar(f.at(x - 0.407, -0.356, -0.612))
-  dayBag(f.at(-0.174, -0.119, 0.077))
-  const rug = f.at(0.409, 0.064)
-  rug.box(0, 0.009, 0, 1.692, 0.018, 1.072, 'carpet #323433')
-  for (const s of [-1, 1]) rug.box(0, 0.018, s * 0.492, 1.677, 0.004, 0.008, '#55554e')
+  guitar(f.at(x - 0.387, -0.314, -0.612))
+  dayBag(f.at(-0.415, -0.231, 0.239))
+  effects(f)
+  const rug = f.at(0.599, 0.087)
+  rug.box(0, 0.009, 0, 1.564, 0.018, 1.072, 'carpet #323433')
+  for (const s of [-1, 1]) rug.box(0, 0.018, s * 0.492, 1.549, 0.004, 0.008, '#55554e')
   f.target(0.062, z - 0.469, Math.PI - 0.414, 0.248)
 }
 // Mirrored pairs beside shared partitions on the upper floors. The

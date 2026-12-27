@@ -89,7 +89,6 @@ export function endLounge(f, w, d, H) {
 }
 export function towerBay(f, w, d, H) {
   const study = f.room.id.endsWith('alcove')
-  const high = f.model.floor.label === '2'
   if (study) {
     const q = f.at(0.317, 0.995, -half)
     table(q, 1.357, 0.487, 0.757, maple)
@@ -97,10 +96,6 @@ export function towerBay(f, w, d, H) {
     book(q.at(-0.341, 0.032, 0.059, 0.759), 0.209)
     f.target(-0.128, -0.983, 0.749, 0.176)
   } else {
-    for (const k of [-1, 1]) {
-      const u = f.at(w / 2 - 0.101, k * (d * 0.25 + (high ? 0.38 : -0.44)), -half)
-      u.box(0, high ? 1.533 : 2.533, 0, 0.849, 0.049, 0.086, trim)
-    }
     f.target(-0.276, 1.303, Math.PI - 0.354, 0.138)
   }
   lineLight(f.at(0, 0, half), 1.626, H, 0.103)

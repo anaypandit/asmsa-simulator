@@ -127,7 +127,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
   // A surface can share its illustration with every matching copy in
   // the scene. A panel faces +z, and a positive pitch tips the top back
   // toward the observer (negative pi/2 lays the printed side up).
-  function panel(u, h, v, w, height, key, paint, r = 0, pitch = 0, lit = false) {
+  function panel(u, h, v, w, height, key, paint, r = 0, pitch = 0, lit = false, surface = null) {
     model.panels.push({
       room: room?.id,
       x: x + c * u + s * v,
@@ -140,6 +140,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
       a: a + r,
       pitch,
       lit,
+      surface,
     })
   }
   function label(u, h, v, w, height, text, bg = '#16354b', fg = '#f9fbfd', r = 0, lit = false) {
@@ -248,6 +249,9 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     cyl,
     cylinder,
     ball,
+    pillow: primitive('pillow'),
+    shadeCone: primitive('shadeCone'),
+    soundBox: primitive('soundBox'),
     pebble: primitive('pebble'),
     reflector: primitive('reflector'),
     bowl: primitive('bowl'),

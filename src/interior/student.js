@@ -1,3 +1,4 @@
+import { studentLevels, entryWindow, entryBays } from '../wing-bays.js'
 import { diningFront, origin } from '../layout.js'
 import { exit, finish, level, link, room } from './plan.js'
 import { readingWindow } from './reading-bay.js'
@@ -22,21 +23,29 @@ function easternWindows(L, base) {
       ...options,
     })
     const items = [bay(6.48, 1.74, 213.49, 224.22, { columns: 2, rails: [1.846] })]
-    const y = [0, 214.13, 217.93, 221.74][L]
-    for (const t of [9.13, 12.51, 15.88, 19.25])
+    const { width, low, high, rails } = entryWindow(L)
+    for (const t of entryBays)
       items.push(
-        bay(t, L === 1 ? 1.12 : 1.35, y, y + (L === 1 ? 1.89 : 1.94), {
+        bay(t, width, low, high, {
           style: 'blind',
-          rails: [y - base + 1.41],
+          split: side * 0.226,
+          rails: rails.map((y) => y - base),
         }),
       )
-    if (L === 1) items.push(bay(22.31, 3.22, 213.52, 216.58, { columns: 4, style: 'black', rails: [2.34] }))
+    if (L === 1)
+      items.push(bay(22.31, 3.22, 213.41, 216.38, { columns: 4, style: 'black', rails: [0.95, 2.621] }))
     return items
       .map((s) => {
         const lo = Math.max(0.053, s.mid - s.width / 2),
           hi = Math.min(end - start - 0.053, s.mid + s.width / 2)
         const columns = s.columns === 2 && hi - lo < 1.29 ? 1 : s.columns
-        return { ...s, columns, mid: (lo + hi) / 2, width: hi - lo }
+        return {
+          ...s,
+          columns,
+          split: s.split && s.mid + s.split - (lo + hi) / 2,
+          mid: (lo + hi) / 2,
+          width: hi - lo,
+        }
       })
       .filter((s) => s.width > 0.26)
   }
@@ -44,7 +53,7 @@ function easternWindows(L, base) {
 function upper(L) {
   const id = String(L),
     label = ['', 'Dolphin Bay Café', 'Library and studies', 'Upper gallery'][L]
-  const f = level('residence-' + L, id, label, [0, 213.22, 216.97, 220.74][L], L === 3 ? 3.08 : 3.41, {
+  const f = level('residence-' + L, id, label, studentLevels[L], [0, 3.663, 2.816, 3.08][L], {
     finish: 'stone #a49e8e',
   })
   const centre = ['', 'atrium', 'reading', 'gallery'][L]
@@ -61,20 +70,20 @@ function upper(L) {
         .map((t) => ({
           mid: edge.z - side * t - a,
           width: 1.342,
-          base: 0.205,
-          head: 2.2,
+          base: 220.945 - f.base,
+          head: 222.94 - f.base,
           style: 'black',
           rails: [],
           columns: 1,
         }))
         .filter((p) => p.mid > 0.68 && p.mid < b - a - 0.68)
-    const base = L === 1 ? 0.69 : 0.7
+    const base = (L === 1 ? 213.91 : 217.67) - f.base
     return [6.62, 8.92, 11.1]
       .map((t) => ({
         mid: edge.z - side * t - a,
         width: 0.82,
         base,
-        head: base + 2.64,
+        head: Math.min(f.height - 0.052, base + 2.64),
         style: 'black',
         rails: [base + 0.894],
       }))
@@ -150,7 +159,7 @@ function upper(L) {
         transom: { style: 'cafe', columns: 2, rails: [2.164, 2.852, 3.164] },
       })
     link(f, 'atrium', 'cafe', 9.885, null, 'arch')
-    f.links.at(-1).top = 3.75
+    f.links.at(-1).top = studentLevels[2] - studentLevels[1]
   } else if (L === 2) {
     room(f, centre, 'B. Alan Sugg Library Research Center', 'library', [-23.65, -5.64, -9.56, 5.64], {
       stack: 'library',
@@ -173,8 +182,8 @@ function upper(L) {
               {
                 mid: (b - a) / 2,
                 width: 8.515,
-                base: 0.884,
-                head: 2.591,
+                base: 221.624 - f.base,
+                head: 223.331 - f.base,
                 columns: 7,
                 rails: [],
                 style: 'regular',

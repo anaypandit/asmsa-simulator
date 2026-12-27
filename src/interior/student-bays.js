@@ -1,3 +1,4 @@
+import { bedroomWindow, cornerLight, studyProjection, studyWindow } from '../wing-bays.js'
 import { rectangle, half } from './model.js'
 import { room, link } from './plan.js'
 import { wingHall } from './student-wing.js'
@@ -115,7 +116,7 @@ export function upperBays(f, L, s, frontWindows, studyPanes) {
     if (north) backDoor.transom = { head: 2.734, style: 'black', columns: 1, rails: [] }
     link(f, slug + 'rear', avenue, 0, null, 'open')
     const opening = join('way', 'rear', 1.182, [left, north ? 6.82 : 7.754], 'glass')
-    opening.sidelight = { run: north ? -2.712 : 2.712, head: 2.834, columns: 2, rails: [2.227] }
+    opening.sidelight = { run: north ? -2.712 : 2.712, head: 2.734, columns: 2, rails: [2.227] }
   } else {
     // The third floor has a full suite and laundry facing the cross
     // hall in place of the reading room below. Its two beds in each
@@ -241,10 +242,21 @@ export function upperBays(f, L, s, frontWindows, studyPanes) {
     back = 22.219
   const outerWindow = (edge, a, b) => {
     if (Math.abs(edge.dx) < 0.99 || Math.abs(Math.abs(edge.z) - k) > 0.01) return false
-    const x = -21.955
+    const x = cornerLight
     const mid = (x - edge.x) / edge.dx - a
     if (mid < 0.76 || mid >= b - a - 0.76) return false
-    return [{ mid, width: 1.35, base: 0.928, head: 2.86, rails: [2.32], style: 'blind' }]
+    const { low, high, width, rails } = bedroomWindow(L)
+    return [
+      {
+        mid,
+        width,
+        base: low - f.base,
+        head: high - f.base,
+        rails: rails.map((y) => y - f.base),
+        split: 0.226 / edge.dx,
+        style: 'blind',
+      },
+    ]
   }
   const angle = north ? 0 : Math.PI
   add('studio', 'Residential studio', 'apartment', [west, divider, outer, k], {
@@ -295,7 +307,9 @@ export function upperBays(f, L, s, frontWindows, studyPanes) {
       (L === 2 ? (north ? 'cinema theatre movie' : 'media room') : 'club'),
   })
   open('cross', 'hub')
-  add('alcove', 'Window study', 'towerBay', [east, -8.065, 20.4, 24.22], {
+  const { x, z, width } = studyProjection
+  const aperture = studyWindow(L)
+  add('alcove', 'Window study', 'towerBay', [east, x, z - width / 2, z + width / 2], {
     lamps: false,
     floor: quiet,
     windows: (e, a, b) => [
@@ -303,9 +317,10 @@ export function upperBays(f, L, s, frontWindows, studyPanes) {
         mid: (b - a) / 2,
         width: b - a - 0.072,
         columns: e.dz > 0.99 ? 4 : 2,
-        base: L === 2 ? 0.12 : 0.035,
-        head: L === 2 ? 3.39 : 3.02,
-        rails: L === 2 ? [1.05, 3.32] : [2.24, 2.82],
+        base: aperture.low - f.base,
+        head: aperture.high - f.base,
+        rails: e.dz > 0.99 ? [] : [aperture.outer - f.base],
+        pairs: e.dz > 0.99 ? [aperture.outer - f.base, aperture.inner - f.base] : null,
         style: 'black',
       },
     ],

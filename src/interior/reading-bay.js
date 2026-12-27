@@ -1,3 +1,4 @@
+import { studentLevels } from '../wing-bays.js'
 import { sequence } from './model.js'
 
 // The glazed bay looks onto the café. Hursley's reverse photograph
@@ -94,8 +95,13 @@ export function diningBeam(f) {
   // columns. The soft plaster below it is lower than the main lobby.
   f.box(0, 3.384, 0.153, 11.12, 0.546, 0.055, steel)
   for (const y of [3.106, 3.656]) f.box(0, y, 0.116, 11.177, 0.047, 0.236, web)
-  f.box(0, 3.717, 0.251, span + 0.08, 0.134, 0.584, edge)
-  f.box(0, 3.745, 0.337, span + 0.106, 0.042, 0.533, silver)
+  const slab = studentLevels[2] - studentLevels[1]
+  f.box(0, (3.65 + slab) / 2, 0.251, span + 0.08, slab - 3.65, 0.584, edge)
+  f.box(0, slab - 0.005, 0.337, span + 0.106, 0.042, 0.533, silver)
+  for (const side of [-1, 1]) {
+    const end = span / 2 + 0.04
+    f.box((side * (5.56 + end)) / 2, (3.65 + slab) / 2, 0, 5.56 - end, slab - 3.65, 0.237, head)
+  }
   const bottom = diningSoffit
   // The return over the passage continues past the transfer beam.
   const reach = 2.312

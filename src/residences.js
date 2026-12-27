@@ -2,7 +2,16 @@ import { northAxis, drawNorthStair } from './path-stairs.js'
 import { treadFinish } from './pavement-finish.js'
 import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
-import { wingPlan, wingWindows } from './wing-bays.js'
+import {
+  bedroomWindow,
+  entryWindow,
+  entryBays,
+  studyProjection,
+  studyWindow,
+  cornerLight,
+  wingPlan,
+  wingWindows,
+} from './wing-bays.js'
 import { diningPavilion } from './dining-pavilion.js'
 import { switchbacks } from './terraces.js'
 import { frame, colors as C } from './construction.js'
@@ -23,6 +32,37 @@ export function residences(art) {
   const rnd = random(220)
   const tint = () => ['#4f7680', '#799198', '#485e62', '#526f79', '#3e5762'][Math.floor(rnd() * 5)]
 
+  function suiteGlass(side, t, opening, split, offset, front = false) {
+    const { width, low, high, rails } = opening
+    const end = rails.length === 0 || high - low < 1.79
+    side.pane(t, width, low, high, {
+      tint: tint(),
+      trim,
+      offset,
+      rails: end ? [] : rails,
+      frame: 0.051,
+      sill: !front,
+    })
+    if (front) side.panel(t, width + 0.053, low - 0.044, low, 0.106, trim, simple, offset + 0.01)
+    // Most windows have a narrow, uninterrupted vertical light next
+    // to an operable sash. Only the high return crosses both lights.
+    const top = !end ? rails[0] - 0.021 : high - 0.022
+    side.panel(t + split, 0.042, low + 0.024, top, 0.072, trim, simple, offset + 0.041)
+    if (end && rails.length) {
+      const run = width / 2 + Math.abs(split)
+      side.panel(
+        t - (Math.sign(split) * (width - run)) / 2,
+        run,
+        rails[0] - 0.023,
+        rails[0] + 0.023,
+        0.069,
+        trim,
+        simple,
+        offset + 0.04,
+      )
+    }
+  }
+
   // The two occupied wings are on the high terrace. A curtain wall at the
   // head of that court connects to the tower on the much lower lawn.
   const front = blocks.student.x + blocks.student.w / 2
@@ -31,7 +71,7 @@ export function residences(art) {
   box(-23.65, front + 0.026, -25.55, 25.61, 205.27, 213.28, base, buffBrick)
   const east = wall('x+', front)
   for (const s of [-1, 1]) {
-    const end = 22.31 * s
+    const end = studyProjection.z * s
     east.panel(s * 15.52, 20.06, 224.04, 224.92, 0.21, C.zinc)
     east.panel(s * 15.52, 20.1, 216.88, 217.01, 0.094, '#cfbb98')
     east.panel(s * 15.52, 20.1, 213.12, 213.32, 0.119, '#c8ad8a')
@@ -45,48 +85,95 @@ export function residences(art) {
       frame: 0.052,
       tint: blue,
     })
-    for (const offset of [9.13, 12.51, 15.88, 19.25]) {
+    // The panorama shows four narrow window strips separated by fine,
+    // horizontal ribs on the top floor. The lowest lites have green
+    // infill below the sill. The upper pair share a recessed back panel.
+    for (const [j, offset] of entryBays.entries()) {
       const t = offset * s
-      east.panel(t, 1.59, 217.17, 224.19, 0.081, olive)
-      ;[214.13, 217.93, 221.74].forEach((y, i) => {
-        east.pane(t, i ? 1.35 : 1.12, y, y + (i ? 1.94 : 1.89), {
-          tint: tint(),
-          trim,
-          offset: i ? 0.08 : 0,
-          rails: [y + 1.41],
-          frame: 0.068,
-        })
-        if (i) {
-          east.panel(t, 1.48, y - 0.3, y - 0.15, 0.118, '#71876d', simple, 0.066)
-          east.panel(t, 1.45, y + 2.02, y + 2.13, 0.14, C.cap, simple, 0.056)
-        }
-      })
+      east.panel(t, 1.32, 217.365, 223.272, 0.074, olive)
+      east.panel(t, 1.28, 213.375, 214.191, 0.072, olive)
+      for (const [n, lo, hi] of [
+        [1, 213.367, 215.706],
+        [2, 217.368, 223.282],
+      ]) {
+        for (const dir of [-1, 1]) east.panel(t + dir * 0.65, 0.038, lo, hi, 0.081, trim, simple, 0.093)
+        east.panel(t, 1.328, lo - 0.035, lo + 0.036, 0.129, C.cap, simple, 0.098)
+        east.panel(t, 1.328, hi - 0.031, hi + 0.031, 0.099, trim, simple, 0.067)
+        if (n === 2)
+          for (const y of [220.345, 220.481])
+            east.panel(t, 1.297, y - 0.022, y + 0.022, 0.08, '#8e9980', simple, 0.074)
+      }
+      for (let L = 1; L <= 3; L++) suiteGlass(east, t, entryWindow(L), s * 0.226, 0.083, true)
+      const right = j < entryBays.length - 1 ? entryBays[j + 1] - 0.644 : 20.413
+      const left = offset + 0.644
+      const cx = (s * (right + left)) / 2
+      east.panel(cx, right - left, 221.055, 223.366, 0.071, '#696d71')
+      for (let h = 221.098; h < 223.35; h += 0.124)
+        east.panel(cx, right - left, h, h + 0.033, 0.027, '#85898b', simple, 0.072)
     }
-    east.pane(end, 3.22, 213.52, 216.58, { columns: 4, trim: C.graphite, tint: '#6b8889', rails: [215.56] })
-    east.panel(end, 3.82, 216.96, 224.15, 1.48, metal)
-    east.pane(end, 3.69, 217.09, 224.04, {
+    east.pane(end, 3.22, 213.41, 216.38, {
       columns: 4,
-      rails: [218.02, 220.29, 220.75, 222.98, 223.56],
-      tint: blue,
-      trim,
-      offset: 1.495,
+      trim: C.graphite,
+      tint: '#6b8889',
+      rails: [214.17, 215.841],
     })
-    for (const dir of [-1, 1]) {
-      const out = wall(dir > 0 ? 'z+' : 'z-', end + 1.91 * dir)
-      out.pane(front + 0.774, 1.38, 217.04, 224.1, {
-        columns: 2,
-        rows: 2,
-        sill: false,
+    // Stacked glazed study nooks share the same dimensions and lights
+    // with the plan. The centre pair have high fanlights. The side
+    // rails wrap around the returns below them.
+    const depth = studyProjection.x - front
+    const span = studyProjection.width
+    const light = span - 0.094
+    east.panel(end, span, 216.98, 223.229, depth - 0.019, metal)
+    for (const level of [2, 3]) {
+      const { low, high, outer, inner } = studyWindow(level)
+      east.pane(end, light, low, high, {
+        columns: 4,
+        tint: blue,
         trim,
-        rails: [218.02, 220.3, 222.98],
+        offset: depth,
+        sill: false,
+        frame: 0.054,
       })
+      east.panel(end, light / 2, inner - 0.025, inner + 0.025, 0.077, trim, simple, depth + 0.043)
+      for (const side of [-1, 1]) {
+        east.panel(
+          end + side * light * 0.375,
+          light * 0.25,
+          outer - 0.025,
+          outer + 0.025,
+          0.077,
+          trim,
+          simple,
+          depth + 0.043,
+        )
+        const out = wall(side > 0 ? 'z+' : 'z-', end + (side * span) / 2)
+        out.pane(front + depth / 2, depth - 0.072, low, high, {
+          columns: 2,
+          sill: false,
+          trim,
+          tint: blue,
+          rails: [outer],
+        })
+      }
     }
-    for (const y of [216.88, 220.54, 224.09]) {
-      east.panel(end, 3.94, y - 0.115, y + 0.098, 1.62, y === 220.54 ? metal : trim)
+    for (const [low, high] of [
+      [216.96, 217.343],
+      [220.003, 220.316],
+      [223.051, 223.227],
+    ]) {
+      east.panel(end, span + 0.054, low, high, depth + 0.107, '#a8aeab')
+      east.panel(end, span + 0.089, low - 0.022, low + 0.009, depth + 0.122, metal)
     }
-    east.shade(end, 4.18, 224.16, 2.27, metal)
-    east.panel(end, 4.04, 216.89, 217.02, 1.79, '#777e77')
-    for (const j of [-1, 1]) east.panel(end + j * 1.83, 0.139, 216.89, 224.35, 0.22, '#dadcd6', simple, 1.6)
+    east.shade(end, 4.07, 223.234, 1.89, metal)
+    east.panel(end, 4.04, 216.911, 217.03, 1.72, '#777e77')
+    for (const j of [-1, 1])
+      east.panel(end + j * 0.061, 0.056, 217.043, 223.223, 0.121, '#dadcd6', simple, depth + 0.106)
+
+    // The short return beside the long wing is part of the central
+    // volume and has one more window on each of the upper levels.
+    const corner = wall(s > 0 ? 'z+' : 'z-', s > 0 ? 25.58 : -25.52)
+    corner.panel(cornerLight, 1.311, 217.154, 223.31, 0.104, olive)
+    for (const L of [2, 3]) suiteGlass(corner, cornerLight, bedroomWindow(L), 0.226, 0.128)
     bar([front + 0.13, s * 24.95, 211.62], [front + 0.13, s * 24.95, 224.74], 0.122, metal, 'cyl')
   }
   flush(null, 'student-center')
@@ -202,7 +289,7 @@ export function residences(art) {
         const eave = sign < 0 ? (outward ? 27.18 : 11.17) : outward ? 27.34 : 11.33
         const projection = Math.abs(Math.abs(line) - eave) - 0.1
         const topBand = 222.697 + Math.abs(line) * 0.0848 - 0.048
-        const bays = [1, 2, 3].map((level) => wingWindows(index === 1, outward, level))
+        const bays = [1, 2, 3].map((level) => wingWindows(index === 1, outward, level, sign))
         side.panel(block.x, block.w, 213.47, topBand - 1.51, 0.017, pale, buffBrick)
         side.panel(block.x, block.w, topBand - 1.51, topBand, 0.086, outward ? '#727b7b' : '#8b4a38')
         if (!outward) {
@@ -212,7 +299,7 @@ export function residences(art) {
         }
         const corner = sign < 0 ? 13.073 : 13.2
         const setback = Math.abs(line) - corner
-        for (const [n, bay] of bays[0].entries()) {
+        for (const [n, bay] of bays[1].entries()) {
           const { x, lounge, narrow } = bay
           const width = bays[1][n].width
           const face = narrow ? setback + 0.031 : 0.143
@@ -222,7 +309,19 @@ export function residences(art) {
             if (narrow)
               side.panel(wingPlan.west + 1.241, 0.638, 213.164, 223.216, setback + 0.025, base, buffBrick)
           } else {
-            side.panel(x, width + 0.188, 217.156, topBand - 0.047, 0.116, olive)
+            side.panel(x, width + 0.098, 217.156, topBand - 0.047, 0.116, olive)
+            side.panel(bays[0][n].x, bays[0][n].width + 0.052, 213.419, 214.087, 0.081, olive)
+            for (const j of [-1, 1])
+              side.panel(
+                x + j * (width / 2 + 0.039),
+                0.043,
+                217.159,
+                topBand - 0.044,
+                0.074,
+                trim,
+                simple,
+                0.122,
+              )
             if (!outward || n % 2 === 1) {
               const prev = bays[1][n - 1]
               const rib = prev ? (prev.x + prev.width / 2 + x - width / 2) / 2 : x - 1.783
@@ -233,14 +332,18 @@ export function residences(art) {
           }
           for (const row of bays) {
             const pane = row[n]
+            if (!lounge) {
+              suiteGlass(side, pane.x, pane, pane.split, row === bays[0] ? 0.084 : face)
+              continue
+            }
             side.pane(pane.x, pane.width, pane.low, pane.high, {
-              offset: lounge || row !== bays[0] ? face : 0.036,
+              offset: face,
               rails: pane.rails,
               columns: pane.columns,
-              tint: lounge ? '#567278' : tint(),
-              trim: lounge ? '#82908f' : trim,
-              frame: lounge ? 0.074 : 0.06,
-              sill: !lounge,
+              tint: '#567278',
+              trim: '#82908f',
+              frame: 0.074,
+              sill: false,
             })
           }
         }
@@ -282,12 +385,13 @@ export function residences(art) {
     rear.panel(s * 8.92, 0.953, 213.143, 220.961, 0.051, '#ad8054', buffBrick)
     for (const t of [6.62, 8.92, 11.1]) {
       for (const y of [213.91, 217.67]) {
-        for (const base of [y - 0.169, y + 2.621]) {
+        const h = y < 217 ? 2.64 : 2.316
+        for (const base of [y - 0.169, y + h - 0.019]) {
           rear.panel(s * t, 0.872, base, base + 0.184, 0.089, '#9d7250')
           for (let k = -3; k <= 3; k++)
             rear.panel(s * t + k * 0.114, 0.107, base, base + 0.181, 0.096, k % 2 ? '#b48759' : '#ac7f55')
         }
-        rear.pane(s * t, 0.82, y, y + 2.64, {
+        rear.pane(s * t, 0.82, y, y + h, {
           rails: [y + 0.894],
           tint: blue,
           trim,
