@@ -69,7 +69,7 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid) {
   f.box(0, h - 0.032, 0, w, 0.066, 0.206, trim)
   f.box(0, 0.008, 0, w, 0.016, 0.21, bright)
   if (external) {
-    const n = w >= 1.5 ? 2 : 1
+    const n = w >= 1.5 || link === 'auditorium/nave' ? 2 : 1
     for (let i = 0; i < n; i++) {
       const t = -w / 2 + ((i + 0.5) * w) / n
       if (solid) {
@@ -178,13 +178,22 @@ function windowsFor(room, edge, start, end) {
   )
   return list
 }
+// A room tucked under a mezzanine shares its lower partitions with a
+// taller hall. Cap walls and door heads alike at the underside of the deck.
+function wallHeight(room, other) {
+  return Math.min(
+    room.partitionHeight ?? Infinity,
+    other?.partitionHeight ?? Infinity,
+    Math.max(room.height, other?.height || 0),
+  )
+}
 function span(model, edge, at, start, end, thickness, paint, reverse) {
   const w = end - start,
     { room, other } = edge
   if (w < 0.0001) return
   const mid = (start + end) / 2
   const f = at.at(mid, 0),
-    H = Math.max(room.height, other?.height || 0)
+    H = wallHeight(room, other)
   const spans = other ? room.interiorWindows?.(edge, start, end) || [] : windowsFor(room, edge, start, end)
   if (other && w > 0.185) {
     const glass = edge.doors.find((d) => d.style === 'glass')
@@ -266,6 +275,12 @@ function wall(model, edge) {
   const thickness = other ? 0.144 : 0.206
   const paint = room.wall || cream,
     reverse = other && (other.wall || cream)
+  // A short recess cut into a hand-built tall side wall can use
+  // the regular glazed door and threshold on its outer edge.
+  if (room.handmade && !other && edge.doors[0]?.recessHeight) {
+    const face = { ...room, height: edge.doors[0].recessHeight, handmade: false, windows: false }
+    return wall(model, { ...edge, room: face })
+  }
   if (room.handmade && !other) {
     const f = at.at(edge.len / 2, 0)
     model.walls.push({ x: f.x, z: f.z, w: edge.len, d: thickness, a: f.a, h: room.height, external: true })
@@ -278,7 +293,7 @@ function wall(model, edge) {
     span(model, edge, at, start, left, thickness, paint, reverse)
     const lift = d.threshold || 0
     const g = at.at(d.t, 0, 0, lift),
-      H = d.top || Math.max(room.height, other?.height || 0)
+      H = d.top || wallHeight(room, other)
     const h = Math.min(room.height, other?.height || Infinity)
     const open = d.style === 'open',
       arch = d.style === 'arch' || open

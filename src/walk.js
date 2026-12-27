@@ -1,4 +1,5 @@
-import { dist, move, surface } from './campus.js'
+import { dist, move, footing } from './campus.js'
+import { westCeiling } from './selig-stair.js'
 import { projections, inside } from './layout.js'
 
 // Reserve the avatar's full height including a cap and the running stride.
@@ -13,11 +14,11 @@ export function ceiling(x, z) {
 // when the ground drops away. Never carry upward speed through a soffit.
 export function gravity(p, dt, fromX = p.x, fromZ = p.z) {
   if (!p.jump && !p.vy) return
-  const y = surface(fromX, fromZ) + p.jump + dt * (p.vy - 8 * dt)
+  const y = footing(p, fromX, fromZ) + p.jump + dt * (p.vy - 8 * dt)
   p.vy -= 16 * dt
-  const top = ceiling(p.x, p.z) - headroom
+  const top = (p.seligLevel == null ? ceiling(p.x, p.z) : westCeiling(p)) - headroom
   if (y >= top) p.vy = Math.min(0, p.vy)
-  p.jump = Math.max(0, Math.min(y, top) - surface(p.x, p.z))
+  p.jump = Math.max(0, Math.min(y, top) - footing(p))
   if (!p.jump) p.vy = 0
 }
 
@@ -48,9 +49,12 @@ export function follow(p, trail, distance, dt, steer = true, stepper = move, sig
       if (steer) {
         // Look several steps ahead, so one-metre bends at crossings
         // don't make the camera swing back and forth.
-        const ahead = trail.find((q) => dist(p, q) > sight) ?? trail.at(-1)
+        // On stacked switchbacks the next flight runs back above
+        // our heads. Look just around the near corner while turning.
+        const tight = p.seligLevel != null
+        const ahead = trail.find((q) => dist(p, q) > (tight ? 0.72 : sight)) ?? trail.at(-1)
         const heading = Math.atan2(ahead.x - p.x, ahead.z - p.z)
-        p.yaw = turn(p.yaw, heading, 4.5, dt)
+        p.yaw = turn(p.yaw, heading, tight ? 8.4 : 4.5, dt)
       }
       break
     }

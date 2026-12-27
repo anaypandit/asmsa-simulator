@@ -1,5 +1,19 @@
 import { landingGlass, lawnWindow, seligBays } from './selig-glazing.js'
-import { archPoint, chapelBays, chapelFloor, rearLancet, sideLancet, tracery } from './lancet.js'
+import {
+  archPoint,
+  chapelBays,
+  chapelPiers,
+  chapelFloor,
+  rearLancet,
+  sideLancet,
+  tracery,
+  courtDoor,
+  wingDoor,
+  wingLights,
+  dressingLight,
+  courtPosts,
+  wingSteps,
+} from './lancet.js'
 import {
   loadingEdge,
   sideSteps,
@@ -13,6 +27,7 @@ import { drawCut } from './cut-faces.js'
 import { drawServiceWalk } from './service-walk.js'
 import { chapelFlight, seligSteps, seligReturns } from './landings.js'
 import { treadFinish } from './pavement-finish.js'
+import { westStair as westModel } from './selig-stair.js'
 import { seligAxis, chapelAxis, chapelCanopy } from './layout.js'
 import { frame, colors as C } from './construction.js'
 
@@ -135,6 +150,95 @@ function chapelWindows(f, art) {
   }
 }
 
+// The short low wing on the courtyard side is open beneath its roof.
+// Use the same doors as the room plan, with estimated dark frames
+// and awning hardware. Roof levels follow the March survey.
+function courtSide(G, art, buff, pale) {
+  const { masonry, simple } = art
+  const { box, wall, face, bar } = G
+  const beamDark = '#4b4943'
+  const { x, z, span, w, h } = courtDoor
+  const outside = x
+  const near = z - span / 2 - 0.103,
+    far = z + span / 2 + 0.103
+  box(outside, -5.22, near, far, 205.74, 209.19, buff, masonry)
+  const trim = (wall, t, width, n) => {
+    wall.panel(t, width + 0.251, 206.494, 206.54 + h + 0.122, 0.079, pale)
+    wall.panel(t, width + 0.118, 206.51, 206.54 + h + 0.059, 0.096, beamDark)
+    wall.pane(t, width - 0.049, 206.589, 206.54 + h - 0.041, {
+      columns: n,
+      rails: [207.556],
+      offset: 0.093,
+      trim: '#413e37',
+      tint: '#53635d',
+      frame: 0.061,
+      sill: false,
+    })
+    wall.panel(t, width - 0.014, 206.54, 206.728, 0.185, beamDark)
+    wall.panel(t, width + 0.312, 206.47, 206.539, 0.264, pale)
+    for (const u of n === 1 ? [t + 0.394] : [t - 0.139, t + 0.139]) {
+      wall.panel(u, 0.027, 207.275, 207.911, 0.044, C.aluminum, simple, 0.245)
+      for (const y of [207.341, 207.857])
+        wall.panel(u, 0.025, y, y + 0.031, 0.088, C.aluminum, simple, 0.173)
+    }
+  }
+  trim(wall('x-', outside), z, w, 2)
+  trim(wall('z-', 11.47), wingDoor, 1.092, 1)
+  // A low pitched hood meets the lighter, shallower sheet awning.
+  const cap = (u, r) => [u, r, 209.432 + 0.371 * (u + 6.033)]
+  const edge = [cap(-6.782, near), cap(-6.782, far), cap(-5.185, far), cap(-5.185, near)]
+  face(edge, '#7d7769')
+  for (let i = 0; i < 4; i++) {
+    const a = edge[i],
+      b = edge[(i + 1) % 4]
+    face([a, b, [b[0], b[1], 209.108], [a[0], a[1], 209.108]], buff, masonry)
+    bar(a, b, 0.087, pale)
+  }
+  box(-6.789, -5.21, near, far, 209.039, 209.115, pale)
+  const b = z - 1.184,
+    d = z + 1.184
+  const level = (u, v) => [u, v, 209.066 + 0.047 * (u + 7.224)]
+  // Leave the posts, canopy and steps visible through the interior
+  // glazing even when the exterior masonry is culled.
+  art.flush(null, 'auditorium')
+  const awning = [level(-8.556, b), level(-8.556, d), level(-6.77, d), level(-6.77, b)]
+  face(awning, '#8e8878')
+  for (let i = 0; i < 4; i++) bar(awning[i], awning[(i + 1) % 4], 0.109, beamDark)
+  for (let i = 1; i < 8; i++) {
+    const v = b + (i * (d - b)) / 8
+    bar(level(-8.548, v), level(-6.77, v), 0.031, '#aca795')
+  }
+  for (const v of courtPosts.vs) {
+    const u = courtPosts.u
+    box(u - 0.048, u + 0.048, v - 0.049, v + 0.049, 206.452, 209.006, beamDark)
+    box(u - 0.086, u + 0.086, v - 0.085, v + 0.085, 206.449, 206.607, pale)
+    bar([u, v, 208.636], [u + 0.443, v, 208.965], 0.059, beamDark)
+  }
+  // The porch returns to the walk on the west. A corner pier
+  // supports the roof while leaving the short side approach open.
+  box(-9.184, -8.979, 9.243, 9.449, 206.312, 209.052, buff, masonry)
+  box(-9.211, -8.941, 9.209, 9.481, 206.306, 206.581, pale)
+  for (const [l, r, a, b, y] of wingSteps) {
+    box(l, r, a, b, 205.927, 206 + y - 0.03, '#a39a89', treadFinish)
+    box(l - 0.012, r, a, b, 206 + y - 0.03, 206 + y, '#c5bcb1', treadFinish)
+  }
+  for (let i = 1; i < 3; i++) {
+    const u = -9.177 + i * 1.322
+    box(u, u + 0.01, 9.362, 11.475, 206.522, 206.529, '#8a8177')
+  }
+  box(-9.467, -5.201, 9.155, 9.241, 208.917, 209.157, beamDark)
+  for (const u of [-8.742, -7.047, -5.614])
+    box(u - 0.047, u + 0.047, 9.219, 11.47, 208.839, 208.956, beamDark)
+  for (const [u, v] of [
+    [-7.432, z],
+    [-7.475, 10.344],
+  ]) {
+    box(u - 0.184, u + 0.184, v - 0.089, v + 0.089, 208.845, 208.958, beamDark)
+    box(u - 0.164, u + 0.164, v - 0.074, v + 0.074, 208.834, 208.852, '#fff4db')
+  }
+  art.flush()
+}
+
 export function selig(art) {
   const F = frame(art, seligAxis),
     G = frame(art, chapelAxis)
@@ -148,7 +252,7 @@ export function selig(art) {
   F.box(-2.48, 0.59, -1.27, 5.21, 215.88, 219.91, buff, masonry)
   F.part(-0.72, 3.1, 220.41, 1.09, 0.86, 0.93, '#9c9c92')
   rearElevation(F, art, pale, dark)
-  westStair(F, art)
+  westOpenings(F, art)
   {
     const side = F.wall('z+', 5.01)
     for (const y of [209.53, 212.65]) side.panel(0, 34.06, y, y + 0.12, 0.087, pale)
@@ -230,9 +334,10 @@ export function selig(art) {
       F.bar([t, 5.04, h + 0.03], [t, z, h - 0.093], 0.074, '#414649')
     }
   }
-  // Keep the retaining walls and real treads visible through the
-  // recessed entrance when the outside camera hides Selig Hall.
+  // Keep both exterior stairs visible from inside, including through
+  // the conference room window when the Selig facade is hidden.
   flush(null, 'selig-hall')
+  westStair(F)
   // Cap the narrow cut in the half-metre terrain mesh at the masonry.
   // Its grid is rotated relative to these walls.
   for (const [a, b, from, to, base, y] of seligReturns)
@@ -279,7 +384,7 @@ export function selig(art) {
   const { box, bar, wall, face } = G
   box(-5.23, 5.48, -9.08, 11.48, 201.59, 213.49, buff, masonry)
   box(-9.19, 9.24, 11.47, 16.59, 201.29, 209.72, buff, masonry)
-  box(-9.19, -5.21, 9.38, 11.49, 201.29, 209.05, buff, masonry)
+  courtSide(G, art, buff, pale)
   box(-9.31, 9.36, 11.32, 16.74, 209.54, 209.77, pale)
   box(-3.57, 3.72, 11.42, 15.39, 209.67, 213.72, buff, masonry)
   // Both ends of the old chapel have a stepped parapet above the slate.
@@ -400,9 +505,16 @@ export function selig(art) {
   bar(glassPoint(0, 0.51, 0.334), glassPoint(0, 0.02, 0.334), 0.044, '#c7c5b2')
   for (const s of [-1, 1]) {
     const side = wall(s > 0 ? 'x+' : 'x-', s > 0 ? 5.48 : -5.23)
-    for (const v of [-7.36, -3.01, 1.37, 5.78, 9.26]) {
-      side.panel(v, 0.43, 205.6, 213.51, 0.28, '#c9b899', masonry)
-      side.panel(v, 0.51, 213.43, 213.66, 0.36, pale)
+    for (const { v, upper, depth, base, width } of chapelPiers.filter((pier) => pier.s === s)) {
+      // The first west pier meets the top of the link. Project the
+      // remaining masonry from the sloping ground below the windows.
+      if (!upper) {
+        side.panel(v, width, base, 208.111, depth + 0.053, '#c9b899', masonry)
+        side.panel(v, 0.561, 208.058, 208.17, depth + 0.09, pale)
+      }
+      const foot = upper ? 212.47 : 208.163
+      side.panel(v, 0.454, foot, 213.235, depth, '#cdbb9e', masonry)
+      side.panel(v, 0.492, 213.179, 213.366, depth + 0.04, pale)
     }
     side.panel(0.97, 20.67, 213.18, 213.48, 0.31, '#b1a186')
   }
@@ -410,7 +522,9 @@ export function selig(art) {
   const lobby = wall('z+', 16.59)
   lobby.panel(0, 18.47, 205.63, 206.214, 0.142, '#d6d0c1')
   lobby.panel(0, 18.53, 209.51, 209.717, 0.217, '#574d41')
-  for (const t of [-7.614, -5.415, 5.225]) {
+  // Two pairs in the 2021 exterior and the school drawing. The
+  // outermost pane is occluded in the more recent lawn panorama.
+  for (const t of wingLights) {
     lobby.panel(t, 1.639, 207.383, 209.032, 0.137, pale)
     for (const d of [-1, 1])
       for (const y of [207.524, 208.15, 208.777])
@@ -424,6 +538,14 @@ export function selig(art) {
       frame: 0.042,
     })
   }
+  const returnWall = wall('z-', 11.47)
+  returnWall.panel(dressingLight, 1.639, 207.383, 209.032, 0.137, pale)
+  returnWall.pane(dressingLight, 1.224, 207.453, 208.895, {
+    trim: '#403a37',
+    tint: '#485047',
+    offset: 0.12,
+    frame: 0.042,
+  })
   for (const t of [-8.893, 8.97]) lobby.panel(t, 0.109, 206.196, 209.674, 0.194, '#473e35')
   for (const [a, b, y, width] of chapelFlight) {
     box(-0.21 - width, -0.21 + width, a, b, 205.74, 206 + y - 0.028, '#b4a993', treadFinish)
@@ -561,47 +683,11 @@ function rearElevation({ wall, box, part, bar }, art, pale, dark) {
   box(1.593, 3.121, -8.362, -5.087, 206.454, 206.562, '#cbc3af')
 }
 
-// The upper two sloped bands alternate over the same two lower ones.
-// Each level is surveyed separately. Riser counts, pickets and column
-// sections are representative. The stair is part of the exterior model.
-function westStair({ wall, box, bar, part }, art) {
+// Keep the west doors closed. Only the exterior stair is walkable.
+function westOpenings({ wall }, art) {
   const west = wall('x-', -16.96)
-  const steel = '#292e2d',
-    tread = '#616461'
-  const inside = -18.276,
-    outside = -21.001,
-    end = -22.381
-  const landings = [206.377, 209.493, 212.478]
-  const turns = [208.072, 211.048]
-  const near = -1.641,
-    far = 1.603
-  function rail(p, q, free = true) {
-    const up = (pt, y) => [pt[0], pt[1], pt[2] + y]
-    const n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.151)
-    for (const y of [0.163, 1.059]) bar(up(p, y), up(q, y), 0.046, steel)
-    for (let j = 0; j <= n; j++) {
-      const a = p.map((c, k) => c + ((q[k] - c) * j) / n)
-      const post = j === 0 || j === n || j === Math.floor(n / 2)
-      bar(up(a, post ? -0.081 : 0.163), up(a, 1.056), post ? 0.045 : 0.019, steel)
-    }
-    if (free) bar(up(p, -0.094), up(q, -0.094), 0.161, '#353b38')
-  }
-  for (const z of [near, far]) {
-    for (const [x, top] of [
-      [end, 211.071],
-      [outside, 211.048],
-      [inside, 212.48],
-    ]) {
-      part(x, z, 206.23, 0.346, 0.351, 0.179, '#998b74')
-      bar([x, z, 206.167], [x, z, top], 0.126, steel)
-      part(x, z, 206.337, 0.231, 0.241, 0.048, tread)
-    }
-    for (const y of [208.072, 211.048]) {
-      bar([end, z, y - 0.818], [end + 0.609, z, y - 0.151], 0.076, steel)
-      bar([outside, z, y - 0.818], [outside - 0.614, z, y - 0.151], 0.076, steel)
-    }
-  }
-  for (const [i, y] of landings.entries()) {
+  for (const i of [0, 2, 4]) {
+    const y = westModel.levels[i]
     west.panel(-0.012, 1.391, y, y + 2.29, 0.104, '#67665d')
     west.pane(-0.01, 1.162, y + 0.046, y + 2.18, {
       offset: 0.11,
@@ -611,36 +697,82 @@ function westStair({ wall, box, bar, part }, art) {
       rails: [y + 0.759],
       sill: false,
     })
-    west.panel(0.428, 0.063, y + 0.823, y + 1.211, 0.09, '#b8beb7', art.simple, 0.23)
+    west.panel(-0.01, 1.13, y + 0.04, y + 0.243, 0.043, '#747673', art.simple, 0.149)
+    for (const h of [0.846, 1.176])
+      west.panel(0.428, 0.035, y + h - 0.018, y + h + 0.018, 0.099, '#868c85', art.simple, 0.145)
+    west.rod(0.428, y + 0.818, 0.428, y + 1.204, 0.247, 0.034, '#bdc2bc', 'cyl')
     west.panel(-0.012, 1.517, y + 2.262, y + 2.364, 0.198, '#d1c8b2')
-    box(inside, -16.934, near, far, y - (i === 0 ? 0.262 : 0.137), y, tread)
-    for (const z of [near, far]) if (i || z === near) rail([inside, z, y], [-17.033, z, y])
-    if (i === 2) rail([inside, -0.012, y], [inside, far, y])
-    if (i === 0) rail([inside, near, y], [inside, -0.012, y])
-    if (i === 0) continue
-    const h = turns[i - 1]
-    box(end, outside, near, far, h - 0.154, h, tread)
-    rail([end, near, h], [end, far, h])
-    for (const z of [near, far]) rail([end, z, h], [outside, z, h])
-    for (const [a, b, start, finish, n] of [
-      [near, -0.077, h, y, 9],
-      [0.046, far, h, landings[i - 1], i === 1 ? 10 : 9],
-    ]) {
-      const run = (inside - outside) / n
-      const rise = (finish - start) / n
-      for (const z of [a, b]) {
-        rail([outside, z, start], [inside, z, finish])
-        bar([outside, z, start - 0.216], [inside, z, finish - 0.216], 0.142, '#3a3d3a')
-      }
-      for (let j = 0; j < n; j++) {
-        const u = outside + j * run
-        const level = start + rise * (j + 0.5)
-        box(u - 0.015, u + run + 0.014, a, b, level - 0.071, level, tread)
-        const lip = rise > 0 ? u : u + run
-        part(lip, (a + b) * 0.5, level - 0.036, 0.048, b - a, 0.074, '#868983')
-      }
-    }
   }
   for (const y of [207.067, 210.283, 213.408])
     west.pane(-3.164, 1.178, y, y + 1.578, { rails: [y + 1.139], tint: '#3d4545', trim: '#4d493e' })
+}
+function westStair({ box, bar, part, grade }) {
+  const steel = '#292e2d',
+    tread = '#81847f'
+  const { inside, outside, end, near, far, levels, flights } = westModel
+  function rail(p, q) {
+    const up = (pt, y) => [pt[0], pt[1], pt[2] + y]
+    const n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.151)
+    for (const y of [0.163, 1.059]) bar(up(p, y), up(q, y), 0.046, steel)
+    for (let j = 0; j <= n; j++) {
+      const a = p.map((c, k) => c + ((q[k] - c) * j) / n)
+      const post = j === 0 || j === n || j === Math.floor(n / 2)
+      bar(up(a, post ? -0.081 : 0.163), up(a, 1.056), post ? 0.045 : 0.019, steel)
+    }
+    bar(up(p, -0.094), up(q, -0.094), 0.161, '#353b38')
+  }
+  for (const z of [near, far]) {
+    for (const [x, top] of [
+      [end, levels[3]],
+      [outside, levels[3]],
+      [inside, levels[4]],
+    ]) {
+      const base = grade(x, z) + 0.079
+      part(x, z, base - 0.128, 0.346, 0.351, 0.239, '#998b74', treadFinish)
+      bar([x, z, base], [x, z, top], 0.126, steel)
+      part(x, z, base, 0.231, 0.241, 0.032, '#464840')
+      for (const dx of [-0.09, 0.09])
+        for (const dz of [-0.09, 0.09]) part(x + dx, z + dz, base + 0.021, 0.023, 0.023, 0.017, '#777268')
+    }
+    for (const y of [levels[1], levels[3]]) {
+      bar([end, z, y - 0.818], [end + 0.609, z, y - 0.151], 0.076, steel)
+      bar([outside, z, y - 0.818], [outside - 0.614, z, y - 0.151], 0.076, steel)
+    }
+  }
+  for (const i of [0, 2, 4]) {
+    const y = levels[i]
+    box(inside, -16.934, near, far, y - (i === 0 ? 0.262 : 0.137), y, tread, treadFinish)
+    for (const z of [near, far]) if (i || z === near) rail([inside, z, y], [-17.033, z, y])
+    if (i === 4) rail([inside, -0.012, y], [inside, far, y])
+    if (i === 0) rail([inside, near, y], [inside, -0.012, y])
+  }
+  for (const h of [levels[1], levels[3]]) {
+    box(end, outside, near, far, h - 0.154, h, tread, treadFinish)
+    rail([end, near, h], [end, far, h])
+    for (const z of [near, far]) rail([end, z, h], [outside, z, h])
+  }
+  for (const f of flights) {
+    const { a, b, steps, direction } = f
+    const start = levels[f.outer],
+      finish = levels[f.wall]
+    for (const z of [a, b]) {
+      rail([outside, z, start], [inside, z, finish])
+      bar([outside, z, start - 0.216], [inside, z, finish - 0.216], 0.142, '#3a3d3a')
+      const grip = z + (z === a ? 0.077 : -0.077)
+      bar([outside, grip, start + 0.978], [inside, grip, finish + 0.978], 0.04, '#545853', 'cyl')
+      for (const [x, y] of [
+        [outside, start],
+        [(inside + outside) * 0.5, (start + finish) * 0.5],
+        [inside, finish],
+      ])
+        bar([x, z, y + 0.978], [x, grip, y + 0.978], 0.033, steel, 'cyl')
+    }
+    for (const { left, right, y, lip } of steps) {
+      box(left, right, a, b, y - 0.071, y, tread, treadFinish)
+      if (y === levels[f.i]) continue
+      // Rolled edge and a narrow grip strip on the uphill side.
+      part(lip + direction * 0.009, (a + b) / 2, y - 0.034, 0.028, b - a, 0.073, '#acaeaa')
+      part(lip + direction * 0.052, (a + b) / 2, y + 0.0015, 0.044, b - a - 0.139, 0.004, '#474945')
+    }
+  }
 }

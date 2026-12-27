@@ -90,16 +90,24 @@ test('The walk to another building goes out through a door and can continue to a
   a = walk(a, buildingById('greenhouse'))
   walk(a, buildingById('selig-hall'), 'union')
 })
-test('The balcony uses the gallery bridge and the auditorium floor uses the passage', () => {
+test('Auditorium walks use the gallery stair internally and both direct passages to Selig Hall', () => {
   const hall = buildingById('selig-hall'),
     chapel = buildingById('auditorium')
   let a = walk(null, chapel, 'balcony')
   const internal = trip(a, home, chapel, 'stage')
   assert.deepEqual(
     internal.map((l) => l.kind),
-    ['link', 'link', 'room'],
+    ['room'],
+  )
+  assert.deepEqual(
+    trip(a, home, hall, 'union').map((l) => l.room),
+    ['balcony', 'union'],
   )
   a = walk(a, chapel, 'stage')
+  assert.deepEqual(
+    trip(a, home, hall, 'union').map((l) => l.room),
+    ['nave', 'union'],
+  )
   a = walk(a, chapel, 'balcony', true)
   a = walk(a, hall, 'union')
   a = walk(a, chapel, 'lobby')

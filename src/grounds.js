@@ -931,6 +931,21 @@ export const hardscape = [
     [-2.22, 28.33],
   ]),
   pour(seligFork, { cuts: false }),
+  // Concrete aprons under the two short roofs west of the auditorium.
+  ...[
+    [-9.487, -6.237, -4.362, -1.793],
+    [-10.748, -5.185, 9.335, 11.503],
+  ].map(([l, r, a, b]) =>
+    pour(
+      [
+        [l, a],
+        [r, a],
+        [r, b],
+        [l, b],
+      ].map(([u, v]) => world(chapelAxis, u, v)),
+      { axis: chapelAxis },
+    ),
+  ),
   pour([
     [26.41, -14],
     [32.56, -13.7],
@@ -1204,7 +1219,7 @@ export const mulchBeds = [
     [26.8, -24.82],
     [30.43, -25.89],
     [32.03, -16.8],
-    [30.28, -14.06],
+    [30.186, -14.378],
     [25.27, -16.45],
     [26.77, -20.32],
   ],

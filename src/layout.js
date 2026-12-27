@@ -1,4 +1,5 @@
 import { datum } from './elevation.js'
+import { courtPosts } from './lancet.js'
 import {
   hallEdge,
   hallEave,
@@ -107,6 +108,17 @@ function sideFill(side) {
   )
 }
 
+const chapelPost = (v) =>
+  volume(
+    chapelAxis,
+    'link',
+    courtPosts.u - 0.048,
+    courtPosts.u + 0.048,
+    v - 0.049,
+    v + 0.049,
+    206.452,
+    209.006,
+  )
 export const blocks = {
   student: volume(origin, 'center', -23.65, -9.56, -25.52, 25.58, 206.2, 224.83),
   tower: volume(origin, 'tower', -9.56, -0.44, -5.44, 5.46, 206.44, 227.58),
@@ -142,7 +154,10 @@ export const blocks = {
   seligStair: volume(seligAxis, 'selig', -22.483, -16.93, -1.763, 1.738, 206.196, 213.615),
   chapel: volume(chapelAxis, 'chapel', -5.23, 5.48, -9.08, 11.48, 206.1, 213.54),
   lobby: volume(chapelAxis, 'link', -9.19, 9.24, 11.47, 16.59, 205.94, 209.8),
-  lobbyAnnex: volume(chapelAxis, 'link', -9.19, -5.21, 9.38, 11.49, 205.94, 209.15),
+  lobbyAnnex: volume(chapelAxis, 'link', -9.184, -8.979, 9.243, 9.449, 206.312, 209.15),
+  chapelLeft: chapelPost(courtPosts.vs[0]),
+  chapelRight: chapelPost(courtPosts.vs[1]),
+  chapelPorch: volume(chapelAxis, 'chapel', -6.28, -5.21, -4.628, -1.562, 205.74, 209.6),
 
   // Two staggered volumes share an enclosed mechanical level on their roofs.
   academicWest: volume(academicAxis, 'academic', -22.59, 1.46, -7.25, 12.55, 195.31, 216.72),
@@ -230,6 +245,8 @@ export const projections = [
   cover(2, seligAxis, 'canopy', 14.004, 17.36, 5.01, 7.174, 207.691, 208.06),
   cover(2, seligAxis, 'canopy', -1.66, 1.665, -8.173, -6.14, 207.267, 207.769),
   cover(3, chapelAxis, 'canopy', ...chapelCanopy.edges, 209.06, 209.3),
+  cover(3, chapelAxis, 'canopy', -9.46, -5.08, 9.16, 11.47, 208.839, 209.15),
+  cover(3, chapelAxis, 'canopy', -8.624, -6.22, -4.334, -1.856, 208.845, 209.108),
   cover(3, chapelAxis, 'deck', 10.868, 12.481, 16.581, 19.314, 206.273, 206.506),
   bridge,
   cover(6, pineAxis, 'overhang', -15.13, 21.99, 6.32, 8.05, 205.395, 219.83),

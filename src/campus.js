@@ -28,6 +28,8 @@ import { edgeWalls, besideReturns, formerWalks } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
 import { ground } from './elevation.js'
+import { chapelPiers } from './lancet.js'
+import { westFloor, westMove } from './selig-stair.js'
 import { individualTree } from './branches.js'
 import { lawnBarriers } from './academic-lawn.js'
 import { plazaBarriers } from './cic-plaza.js'
@@ -412,6 +414,20 @@ export const props = [
     volume(seligAxis, 'post', t - 0.064, t + 0.064, -8.031, -7.868, 204.926, 207.496),
   ),
   volume(seligAxis, 'return', 16.92, 17.353, 4.56, 5.136, 204.94, 206.64),
+  ...chapelPiers
+    .filter((pier) => !pier.upper)
+    .map(({ side, outer, v, width, base }) =>
+      volume(
+        chapelAxis,
+        'pier',
+        Math.min(outer, side),
+        Math.max(outer, side),
+        v - width / 2,
+        v + width / 2,
+        base,
+        213.36,
+      ),
+    ),
   ...chapelCanopy.posts.map((t) =>
     volume(chapelAxis, 'post', t - 0.046, t + 0.046, 18.053, 18.355, 206.4, 209.13),
   ),
@@ -730,9 +746,14 @@ export function blocked(x, z, pad = 0.36) {
   const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols
   return !flood[index]
 }
+// A flat campus coordinate cannot identify a tread in a stacked flight.
+export function footing(p, x = p.x, z = p.z) {
+  return (p.seligLevel == null ? null : westFloor(p, x, z)) ?? surface(x, z)
+}
 export function move(p, dx, dz) {
   const steps = Math.ceil(Math.hypot(dx, dz) / 0.13)
   for (let i = 0; i < steps; i++) {
+    if (westMove(p, dx / steps, dz / steps)) continue
     if (!blocked(p.x + dx / steps, p.z + dz / steps)) {
       p.x += dx / steps
       p.z += dz / steps

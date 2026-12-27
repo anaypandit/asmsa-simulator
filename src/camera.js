@@ -2,13 +2,16 @@ import { surface, inside, trees, lamps, buildings, cars, props } from './campus.
 
 // The line from the shoulder pivot to the desired camera can hit overhangs
 // that don't obstruct the player's feet, notably the elevated connector.
-import { projections } from './layout.js'
+import { blocks, projections } from './layout.js'
+import { westCamera } from './selig-stair.js'
 import { contextRoofs } from './neighbors.js'
-const solids = [...buildings, ...contextRoofs, ...cars, ...props].map((b) => ({
-  ...b,
-  top: (b.y ?? surface(b.x, b.z)) + b.h + 0.5,
-  radius: Math.hypot(b.w, b.d) / 2 + 0.3,
-}))
+const solids = [...buildings, ...contextRoofs, ...cars, ...props]
+  .filter((b) => b !== blocks.seligStair)
+  .map((b) => ({
+    ...b,
+    top: (b.y ?? surface(b.x, b.z)) + b.h + 0.5,
+    radius: Math.hypot(b.w, b.d) / 2 + 0.3,
+  }))
 const foliage = trees.map(([x, z, h, r, crown]) => ({ x, z, h, r, y: surface(x, z), crown }))
 function inTree(t, x, y, z) {
   if (Math.abs(t.x - x) >= t.h || Math.abs(t.z - z) >= t.h || y >= t.y + t.h * 1.2) return false
@@ -51,6 +54,7 @@ export function cameraDistance(target, delta, distance) {
       z = target.z + delta.z * i
     if (
       y < surface(x, z) + 0.28 ||
+      westCamera(x, y, z) ||
       projections.some((b) => y > b.y - 0.17 && y < b.y + b.h + 0.18 && inside(b, x, z, 0.18)) ||
       solids.some(
         (b) =>

@@ -5,10 +5,10 @@ import { buildingById } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
 import { visitors } from '../src/interior/visitors.js'
 
-function enter(id, level) {
+function enter(id, level, setup) {
   const building = buildingById(id)
   const floor = building.floors.find((f) => f.id === level)
-  return { building, floor, ...buildLevel(floor), p: { x: -999, z: 999 }, eyeMode: true }
+  return { building, floor, ...buildLevel(floor, setup), p: { x: -999, z: 999 }, eyeMode: true }
 }
 
 // Outside the floor plan the portal traversal includes every room. This
@@ -37,15 +37,19 @@ function occupants(mesh, place) {
       root = roots[joint]
     if (!seats.has(root)) {
       const { x, z } = root.position
-      const seat = place.model.seats.find((s) => s.x === x && s.z === z)
+      const seat = [...place.model.seats, ...place.model.beyond.flatMap((b) => b.seats)].find(
+        (s) => s.x === x && s.z === z,
+      )
       assert.ok(seat && seat.y < 0.51, 'Visitor must use an existing seat away from the stage')
       assert.equal(root.rotation.y, seat.a)
       seats.set(root, seat)
     }
     if (position.getY(i) < 0.001 && skeleton.bones[joint].name === 'Heel') {
-      const { x, z } = seats.get(root)
+      const seat = seats.get(root)
+      const layer = place.model.beyond.find((b) => b.seats.includes(seat))
+      const floor = layer ? layer.offset : place.nav.upright(seat.x, seat.z)
       mesh.getVertexPosition(i, v)
-      assert.ok(Math.abs(v.y - place.nav.upright(x, z)) < 0.0001, 'Both soles should be flat on the floor')
+      assert.ok(Math.abs(v.y - floor) < 0.0001, 'Both soles should be flat on the floor')
       feet.add(joint)
     }
   }
@@ -117,6 +121,46 @@ test('Visitors are optional, animated in place and yield to the player and camer
   ]) {
     people.update(scene, enter(building, level), overview(), 6, true)
     assert.equal(mesh.visible, false)
+  }
+  people.dispose()
+})
+
+test('Looking down from the auditorium gallery preserves the audience and its floor height', () => {
+  for (const compact of [true, false]) {
+    const people = visitors(compact)
+    const scene = new Scene()
+    const eye = overview()
+    for (const setup of [undefined, 'luncheon']) {
+      const nave = enter('auditorium', 'chapel', setup)
+      const gallery = enter('auditorium', 'chapel-balcony', setup)
+      const at = (place) => {
+        eye.position.set(0.121, 1.618 + gallery.floor.base - place.floor.base, -5.397)
+        eye.lookAt(0, 1.4 + nave.floor.base - place.floor.base, 11)
+        people.update(scene, place, eye, 0, true)
+        assert.equal(scene.children.length, 1)
+        const seats = occupants(scene.children[0], place)
+        assert.equal(seats.size, compact ? 6 : 12)
+        return [...seats].map(([root, s]) => [root.id, s.x, s.z])
+      }
+      assert.deepEqual(at(nave), at(gallery))
+    }
+    people.dispose()
+  }
+})
+test('Reading bay and central gallery share café seats without duplicating actors', () => {
+  const people = visitors(false)
+  const scene = new Scene()
+  for (const id of ['residence-2', 'residence-3']) {
+    const a = enter('student-center', id)
+    const eye = overview()
+    const r = a.floor.rooms.find((r) => r.stair && r.stack === 'library')
+    eye.position.set(r.x, 1.608, r.z)
+    eye.lookAt(-33, -3, 0)
+    people.update(scene, a, eye, 0, true)
+    assert.equal(scene.children.length, 1)
+    const seats = occupants(scene.children[0], a)
+    assert.ok([...seats.values()].some((s) => s.room === 'cafe'))
+    assert.ok(seats.size <= 12)
   }
   people.dispose()
 })

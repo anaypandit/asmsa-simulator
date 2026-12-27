@@ -1,5 +1,6 @@
 import { landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
 import { seligAxis, chapelAxis, local, world } from '../layout.js'
+import { bridgeDoor, passageDoor, passageWidth } from './vault-stair.js'
 import { exit, finish, level, link, room } from './plan.js'
 
 // Dimensions follow the model of the former convent. Public outlines
@@ -180,7 +181,7 @@ function circulation(f, L) {
     { selig: 'passage', lamps: false, windows: (e) => (L === 2 && e.dx < -0.5 ? 'curtain' : false) },
   )
   link(f, landing, id, 1.58, [16.96, 0.01])
-  exit(f, id, ...chapel(-5.105, L === 1 ? -6.4 : -7.3835), L === 1 ? 2.216 : 1.173, {
+  exit(f, id, ...chapel(-5.105, L === 1 ? passageDoor : bridgeDoor), L === 1 ? passageWidth : 1.173, {
     route: L === 1 ? 'auditorium/nave' : 'auditorium/balcony',
     label: L === 1 ? 'Selig Auditorium' : 'Balcony',
     clear: 2.278,

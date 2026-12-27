@@ -10,9 +10,9 @@ const hall = buildingById('selig-hall'),
 
 // An archive or a design has no route from the present-day grounds.
 // When already viewing one of these buildings, its internal walks work
-// independently. The auditorium gallery is reached by the upper bridge.
+// independently. Both the gallery stair and the upper bridge remain walkable.
 export function offersWalk(a, b, floor) {
-  if (b === a?.building) return canWalkTo(a, floor) || b === chapel
+  if (b === a?.building) return canWalkTo(a, floor)
   return (!a || outdoor(a.building)) && outdoor(b)
 }
 
@@ -65,13 +65,13 @@ export function trip(a, player, b, id) {
   const target = b.rooms.get(id)
   if (!target || !offersWalk(a, b, target.floor)) return []
   const last = { kind: 'room', room: id }
-  if (a?.building === b && (b !== chapel || a.floor === target.floor)) return [last]
+  if (a?.building === b) return [last]
   const legs = []
   let start = a,
     building = b,
     destination = target,
     link = null
-  if (a?.building === chapel && (a.floor.viewOf || b === hall || b === chapel)) {
+  if (a?.building === chapel && (a.floor.viewOf || b === hall)) {
     const step = chapelLink(!!a.floor.viewOf, true)
     legs.push(step)
     const point = hall.rooms.get(step.id)

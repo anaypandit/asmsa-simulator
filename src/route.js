@@ -11,6 +11,7 @@ import {
   connected,
 } from './campus.js'
 import { upperRoutes } from './upland.js'
+import { westExit } from './selig-stair.js'
 import { centerFlight } from './auditorium.js'
 import { serviceCost } from './service-walk.js'
 import { centerReturn } from './frontage.js'
@@ -244,6 +245,8 @@ export function navigatorTo(goal) {
     }
   }
   return (p) => {
+    const descent = westExit(p)
+    if (descent) p = descent.at(-1)
     const { id, bend } = connection(p)
     if (id < 0 || cost[id] === 1e8) return []
     let i = id
@@ -264,7 +267,7 @@ export function navigatorTo(goal) {
     }
     if (arrival) raw.push(arrival)
     raw.push(goal)
-    const route = [raw[0]]
+    const route = descent ?? [raw[0]]
     for (let a = 0; a < raw.length - 1; ) {
       let b = Math.min(a + 16, raw.length - 1)
       while (b > a + 1 && !shortcut(raw[a], raw[b])) b--

@@ -15,11 +15,13 @@ import { structure } from './shell.js'
 import { navigation } from './walking.js'
 import { residence } from './residence-rooms.js'
 import { vault } from './vault.js'
+import { galleryFlight } from './vault-stair.js'
 
 // A floor is compiled only on demand. Switching rooms on that level
 // preserves all meshes, spatial indices and the contact light map.
-export function populate(floor, rooms) {
+export function populate(floor, rooms, setup) {
   const model = newModel(floor)
+  model.setup = setup
   structure(model, rooms)
   // Keep partition walls when objects on their far side are culled.
   for (const part of model.pieces) part.shell = true
@@ -34,11 +36,8 @@ export function populate(floor, rooms) {
       d = swap ? fit.w : fit.d
     const f = frame(model, fit.x, fit.z, a, 0, room)
     if (room.kind === 'vault') vault(f)
-    else if (room.kind === 'balcony') {
-      f.target(-0.262, 0.705, 0, 0.311)
-      f.action(-0.095, -1.016, 'floor', 'Return to the nave', 'nave')
-      f.action(-4.45, 0.147, 'link', 'Continue to Selig Hall', 'selig-hall/bridge', -Math.PI / 2)
-    } else if (cicRoom(f, w, d, room.height)) continue
+    else if (room.kind === 'balcony') galleryFlight(f)
+    else if (cicRoom(f, w, d, room.height)) continue
     else if (adminRoom(f, w, d, room.height)) continue
     else if (seligRoom(f, w, d, room.height)) continue
     else if (residence(f, w, d, room.height)) continue
@@ -55,10 +54,12 @@ export function populate(floor, rooms) {
 }
 // Keep only lightweight wayfinding data for floors viewed on the map.
 // The stair crossing closures retain scene references, so omit them here.
-const guides = new WeakMap()
-export function wayfinding(floor, known) {
+const regularPlans = new WeakMap()
+const eventPlans = new WeakMap()
+export function wayfinding(floor, known, setup = known?.setup) {
+  const guides = setup === 'luncheon' ? eventPlans : regularPlans
   if (guides.has(floor)) return guides.get(floor)
-  const model = known || populate(floor)
+  const model = known || populate(floor, undefined, setup)
   const stairs = model.stairs.map(
     ({ room, sign, w, steps, travel, treads, foot, turn, base, start, heading, middle }) => ({
       room,
@@ -86,8 +87,8 @@ export function wayfinding(floor, known) {
   return data
 }
 
-export function buildLevel(floor) {
-  const model = populate(floor)
+export function buildLevel(floor, setup) {
+  const model = populate(floor, undefined, setup)
   wayfinding(floor, model)
   const nav = navigation(model)
   // Only visible portions of neighbouring levels share the active scene.
@@ -96,8 +97,15 @@ export function buildLevel(floor) {
   model.beyond = []
   for (const layer of layers) {
     const offset = layer.floor.base - floor.base
-    const adjacent = populate(layer.floor, layer.rooms)
-    model.beyond.push({ offset, lights: adjacent.lights, windows: adjacent.windows })
+    const adjacent = populate(layer.floor, layer.rooms, setup)
+    model.beyond.push({
+      offset,
+      lights: adjacent.lights,
+      windows: adjacent.windows,
+      source: layer.floor.id,
+      owner: layer.rooms?.[0].stack,
+      seats: adjacent.seats,
+    })
     for (const key of ['pieces', 'panels']) {
       for (const part of adjacent[key]) {
         part.y += offset

@@ -226,6 +226,7 @@ function mode(name) {
 }
 function setOutdoorPosition(s) {
   Object.assign(p, {
+    seligLevel: null,
     x: s.x,
     z: s.z,
     face: s.yaw,
@@ -594,7 +595,7 @@ click('stop', () => clearPath())
 let lastAnnouncement = null
 function trace() {
   if (!goal) return
-  if (dist(p, goal) < (trail ? 0.15 : goal.arrive ? 0.384 : 1.7)) {
+  if (p.seligLevel == null && dist(p, goal) < (trail ? 0.15 : goal.arrive ? 0.384 : 1.7)) {
     const reached = goal
     if (trail && !freeLook) {
       arrivalPitch = reached.pitch ?? 0.025
@@ -843,7 +844,7 @@ function walkToTap(c, e) {
     notice('Choose open ground or a campus building')
     return
   }
-  if (dist(p, next) < 1.7) {
+  if (p.seligLevel == null && dist(p, next) < 1.7) {
     notice('You’re already here')
     return
   }
@@ -1025,7 +1026,18 @@ function tick(dt) {
     p.face = turn(p.face, arrivalYaw, 8, dt)
   }
   if (trail && length > 0.05) endWalk()
-  if (trail && (held('ArrowLeft') || held('ArrowRight'))) freeLook = true
+  if (
+    trail &&
+    (held('ArrowLeft') ||
+      held('ArrowRight') ||
+      (p.seligLevel != null && (held('ArrowUp') || held('ArrowDown'))))
+  )
+    freeLook = true
+  if (trail && p.seligLevel != null && !freeLook && !prefs.reduced) {
+    // Tilt toward the descending treads, easing back at the foot.
+    const pitch = p.seligLevel ? 0.602 : prefs.eye ? 0.185 : 0.34
+    p.pitch += (pitch - p.pitch) * (1 - Math.exp(-dt * 5.4))
+  }
   const speed = travelSpeed(prefs.walk, sprinting || held('ShiftLeft') || held('ShiftRight'), length, trail)
   p.speed += (speed - p.speed) * (1 - Math.exp(-dt * 17))
   if (trail) {
@@ -1048,7 +1060,7 @@ function tick(dt) {
   }
   trace()
   if (goal && line.length) {
-    const next = line.find((q) => dist(p, q) > 2) || goal
+    const next = line.find((q) => dist(p, q) > (p.seligLevel == null ? 2 : 0.72)) || goal
     const angle = (prefs.flat ? PI : p.yaw) - Math.atan2(next.x - p.x, next.z - p.z)
     $('direction').style.transform = 'rotate(' + angle + 'rad)'
   }
@@ -1088,7 +1100,7 @@ function frame(now) {
         inside.hud(!!goal || visitIndex >= 0)
         if (!state.indoor) {
           if (!prefs.flat) maps($('radar'), p, line, 'mini')
-          const name = areaAt(p.x, p.z),
+          const name = p.seligLevel == null ? areaAt(p.x, p.z) : 'Selig west stair',
             label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
           const area = $('area')
           if (area.textContent !== label) area.textContent = label
@@ -1195,7 +1207,7 @@ function openLocation() {
     return
   }
   if (link.mode === 'inside') {
-    if (link.building) inside.enter(link.building, link.room)
+    if (link.building) inside.enter(link.building, link.room, null, null, link.setup || null)
     else inside.browse()
     return
   }

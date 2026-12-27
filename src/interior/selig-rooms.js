@@ -160,7 +160,7 @@ function passage(f, w, d, H) {
   // The common shell supplies the same oak leaves and brass hardware
   // at either end of a building link.
   const q = frame(f.model, door.x, door.z, door.a, 0, f.room)
-  if (upper) print(q.at(1.418, 0.138, 0, 1.526), 0.744, 0.983, 11)
+  if (upper) print(q.at(1.079, 0.138, 0, 1.526), 0.744, 0.983, 11)
   // The passage flares on its lawn side. Use the exact wall segments
   // to keep the trim and small display frames on their respective sides.
   for (const edge of f.model.floor.parts) {
@@ -173,10 +173,10 @@ function passage(f, w, d, H) {
       print(g.at(x, 0.127, 0, 1.692), 0.562, 0.709, i + (edge.dx < 0 ? 4 : 1)),
     )
   }
-  for (const t of [1.247, 3.653]) lineLight(q.at(upper ? 0.854 : 0, t), 1.922, H, 0.153)
+  for (const t of [1.247, 3.653]) lineLight(q.at(upper ? -0.054 : -0.94, t), 1.922, H, 0.153)
   // Keep the gallery door in view even on a narrow portrait screen.
-  if (upper) q.target(-0.085, 3.835, Math.PI - 0.213, 0.104)
-  else q.target(0.104, 3.45, Math.PI + 0.053, 0.104)
+  if (upper) q.target(-0.127, 3.835, Math.PI - 0.028, 0.104)
+  else q.target(-0.686, 3.45, Math.PI - 0.162, 0.104)
 }
 const functions = {
   east: eastStair,

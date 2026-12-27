@@ -1,7 +1,8 @@
 import { contextRoofs } from './neighbors.js'
 import { valley, gridNorth } from './elevation.js'
 import { bounds, clamp, surface, PI, sites, obstacles } from './campus.js'
-import { buildings, inside, local, projections } from './layout.js'
+import { blocks, buildings, inside, local, projections } from './layout.js'
+import { westContact } from './selig-stair.js'
 
 // Landmark heights in the same local frame as the roof geometry. Keep the
 // marker slightly above the modeled feature to avoid obscuring its outline.
@@ -337,14 +338,15 @@ export function onFootRay(origin, dir, avatar) {
     const contact = rayBox(origin, dir, box)
     if (contact > 0.12 && contact < range) range = contact
   }
-  return firstHit(origin, dir, range, 0.121)
+  return firstHit(origin, dir, range, 0.121, false, true)
 }
 
-function firstHit(l, dir, range, spacing, raw = false) {
+function firstHit(l, dir, range, spacing, raw = false, walking = false) {
   let length = range,
     block
   for (const box of boxes) {
-    const d = rayBox(l, dir, box)
+    let d = rayBox(l, dir, box)
+    if (walking && box === blocks.seligStair && d < length) d = westContact(l, dir, d, length)
     if (d < length) {
       length = d
       block = box

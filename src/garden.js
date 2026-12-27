@@ -123,7 +123,13 @@ export function garden(art, low) {
     // Use the wider bed beside the return. The strip between the
     // entrance wall and the front paving is too narrow for shrubs.
     if (Math.abs(x - 38.9) > 2.34)
-      bush(29.32 + (j % 2) * 0.327, -14.35 + 0.443 * j, 0.38 + rnd() * 0.21, 0.58)
+      // Keep the short side approach to the covered landing clear.
+      bush(
+        j < 5 ? 27.014 + 0.507 * j : 29.32 + (j % 2) * 0.327,
+        j < 5 ? -16.578 + 0.25 * j : -14.35 + 0.443 * j,
+        0.38 + rnd() * 0.21,
+        0.58,
+      )
   }
   for (let i = 0; i < 26; i++) {
     const x = -3.74 - rnd() * 5.12,

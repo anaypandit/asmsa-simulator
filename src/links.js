@@ -23,8 +23,9 @@ export const destinations = [
 ]
 const live = 'https://anaypandit.github.io/asmsa-simulator/'
 
-export function interiorLink(building, room) {
-  return live + '#inside/' + building.id + '/' + room.id
+export function interiorLink(building, room, setup) {
+  const event = setup === 'luncheon' && building.id === 'auditorium'
+  return live + '#inside/' + building.id + '/' + room.id + (event ? '/luncheon' : '')
 }
 
 export function destinationLink(site) {
@@ -108,8 +109,12 @@ function readOrbit(place, values) {
 
 export function readLink(hash) {
   if (hash.length > 128 || !hash.startsWith('#')) return null
-  const [mode, a, b, rest] = hash.slice(1).split('/')
-  if (rest !== undefined) return null
+  const [mode, a, b, rest, extra] = hash.slice(1).split('/')
+  if (rest !== undefined) {
+    if (mode !== 'inside' || a !== 'auditorium' || rest !== 'luncheon' || extra !== undefined) return null
+    const building = buildingById(a)
+    return building.rooms.has(b) ? { mode, building, room: b, setup: rest } : null
+  }
   if (mode === 'inside') {
     if (a === undefined) return { mode }
     const building = buildingById(a)

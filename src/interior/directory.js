@@ -93,18 +93,21 @@ export function interiors({
   const guideOpen = () => modal.open && !$('levelGuide').hidden
   const plan = planControls($, draw, chooseRoom)
   const sameLevel = () => state.indoor?.floor === floor
-  function enter(b, id = b.entry, entry = null, point = null) {
+  function enter(b, id = b.entry, entry = null, point = null, setup) {
     clearPath()
     // Reuse the furnished scene when leaving a fitted photo camera.
     const previous = point && state.photoRoom?.building === b ? state.photoRoom : state.indoor
-    const a = visit(b, id, previous, entry, point)
+    const a = visit(b, id, previous, entry, point, setup)
     if (point) a.eyeMode = true
     state.indoor = a
     locate(b)
     mode('play')
     hud()
     const status = badges[b.group]
-    notice(b.short + ' · ' + status, true)
+    notice(
+      b.short + ' · ' + (a.model.setup === 'luncheon' ? '2022 luncheon · Approximation' : status),
+      true,
+    )
   }
   function through(forward, right) {
     if (prefs.flat) return false
@@ -252,6 +255,8 @@ export function interiors({
     $('roomLevel').textContent = r.classCode
       ? 'Room ' + r.classCode + ' · ' + r.classSource
       : 'Floor ' + floor.label + (r.basis ? ' · ' + r.basis : '')
+    if (state.indoor?.building === building && state.indoor.model.setup === 'luncheon')
+      $('roomLevel').textContent += ' · 2022 luncheon'
     const frame = frameForRoom(building.id, r.id)
     $('roomPhoto').hidden = !frame
     $('roomPhoto').onclick = frame
@@ -276,7 +281,11 @@ export function interiors({
   $('roomGo').onclick = () => enter(building, selected.id)
   $('copyRoom').onclick = async () => {
     const wanted = selected,
-      href = interiorLink(building, wanted)
+      href = interiorLink(
+        building,
+        wanted,
+        state.indoor?.building === building ? state.indoor.model.setup : undefined,
+      )
     try {
       await navigator.clipboard.writeText(href)
       if (wanted !== selected || !guideOpen()) return
@@ -382,7 +391,7 @@ export function interiors({
     key.title = b.summary
     key.setAttribute('aria-label', 'Enter ' + b.name)
     key.append(picture, name)
-    key.onclick = () => enter(b)
+    key.onclick = () => enter(b, b.entry, null, null, null)
     const arrow = make('button', null, 'cardGuide')
     arrow.innerHTML = icon('layers')
     arrow.title = 'Floor guide · ' + b.name

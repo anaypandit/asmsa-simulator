@@ -355,7 +355,8 @@ export function drawPlan(c, mode, place, floor = place.floor, selected = place?.
     g.fill()
     visible.push({ room, x, z, w, d })
   }
-  const { stairs, actions, furniture } = wayfinding(floor)
+  const setup = place?.building?.floors.includes(floor) ? place.model?.setup : undefined
+  const { stairs, actions, furniture } = wayfinding(floor, undefined, setup)
   if (plan ? focus?.zoom > 1 && scale >= 12 : onFloor) {
     for (const o of plan ? furniture : place.model.obstacles) {
       if (['wall', 'exit'].includes(o.kind) || o.bottom > 1.981) continue

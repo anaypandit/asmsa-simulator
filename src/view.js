@@ -9,7 +9,7 @@ import { createComparison } from './scan.js'
 import { daylight } from './daylight.js'
 import { evening } from './illumination.js'
 import * as T from 'three'
-import { surface as ground, PI, TAU, random, dist } from './campus.js'
+import { surface as ground, PI, TAU, random, dist, footing } from './campus.js'
 import { cameraDistance, cameraRay } from './camera.js'
 import { paint, makeArt, terrain } from './art.js'
 import { architecture } from './buildings.js'
@@ -166,7 +166,7 @@ export function createView(canvas, opts, prepare = null) {
       while (t < len && beads.count < 680) {
         const x = a.x + ((b.x - a.x) * t) / len,
           z = a.z + ((b.z - a.z) * t) / len
-        beads.setMatrixAt(beads.count++, m.makeTranslation(x, ground(x, z) + 0.085, z))
+        beads.setMatrixAt(beads.count++, m.makeTranslation(x, footing(b, x, z) + 0.085, z))
         t += 0.92
       }
       t -= len
@@ -286,14 +286,14 @@ export function createView(canvas, opts, prepare = null) {
     const firstPerson = playing && opts.eye
     player.root.visible = !!((playing && !firstPerson && !indoors) || editing)
     const { x, z } = p,
-      y = ground(x, z)
+      y = footing(p)
     player.root.position.set(x, y + p.jump, z)
     player.root.rotation.y = editing ? state.rotation : p.face
     let pose = null
     if ((playing && !indoors) || editing) {
       const c = Math.cos(p.face),
         s = Math.sin(p.face)
-      const level = (u, v) => ground(x + c * u + s * v, z - s * u + c * v) - y
+      const level = (u, v) => footing(p, x + c * u + s * v, z - s * u + c * v) - y
       pose = player.animate(
         time,
         playing ? p.gait : null,
@@ -512,7 +512,7 @@ export function createView(canvas, opts, prepare = null) {
     }
   }
   function resetCamera(p, distance) {
-    cameraY = ground(p.x, p.z)
+    cameraY = footing(p)
     zoom = distance
     player.coverage.value = 1
   }

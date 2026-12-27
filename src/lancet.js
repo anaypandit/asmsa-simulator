@@ -1,9 +1,36 @@
 // The chapel windows share a pointed head inside and out. Modelled heights
 // are metres above the auditorium's approximate finished floor. Bays use
 // the local v coordinates of the existing exterior model. The first bay
-// on the Selig Hall side opens into the connector instead of a window.
+// on the Selig Hall side contains the garden doors.
 export const chapelFloor = 206.54
-export const chapelBays = (side) => (side < 0 ? [-0.84, 3.57, 7.7] : [-5.18, -0.84, 3.57, 7.7])
+// Estimated doorway positions and window stations, shared
+// with the two covered entrances on the Selig Hall side.
+export const courtDoor = { x: -6.28, z: -3.095, span: 2.86, w: 1.994, h: 2.238 }
+export const courtPosts = { u: -8.064, vs: [-4.22, -1.97] }
+// The west walk is about 0.3 m below the covered landing. Interpret
+// the intervening narrow band as a single intermediate tread.
+export const wingSteps = [
+  [-9.546, -9.177, 9.362, 11.475, 0.381],
+  [-9.177, -5.211, 9.362, 11.475, 0.527],
+]
+export const wingDoor = -7.024
+export const wingLights = [-7.614, -5.415, 5.225, 7.416]
+export const dressingLight = 7.345
+// Sheet 24 shows five regular bays. The projected masonry piers in
+// the March 2025 point cloud are about 3.35 m apart. Use their centres
+// for the exterior buttresses and the ribs inside the vault.
+export const chapelRibs = [-5.121, -1.768, 1.585, 4.938, 8.291]
+export const chapelPiers = [-1, 1].flatMap((s) =>
+  chapelRibs.map((v, i) => {
+    const side = s < 0 ? -5.23 : 5.48
+    const depth = s < 0 ? 0.534 : 0.429
+    const upper = s < 0 && i === 0
+    const base = upper ? 212.47 : s < 0 ? 205.63 : 201.57
+    return { s, v, upper, side, depth, outer: side + s * (depth + 0.053), base, width: 0.527 }
+  }),
+)
+const stations = chapelRibs.map((v) => v + 1.6765)
+export const chapelBays = (side) => (side < 0 ? stations.slice(1) : stations)
 export const sideLancet = {
   radius: 0.592,
   sill: 1.21,

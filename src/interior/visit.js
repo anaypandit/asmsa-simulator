@@ -6,9 +6,17 @@ import { onMiddleRun } from './middle-walk.js'
 import { buildLevel } from './level.js'
 import { insideThreshold } from './portals.js'
 
-export function visit(building, id, previous, entry, position) {
+export function visit(
+  building,
+  id,
+  previous,
+  entry,
+  position,
+  setup = previous?.building === building ? previous.model?.setup : undefined,
+) {
   const { room, floor } = building.rooms.get(id)
-  const { nav: active, model } = previous?.floor === floor ? previous : buildLevel(floor)
+  const { nav: active, model } =
+    previous?.floor === floor && previous.model.setup === setup ? previous : buildLevel(floor, setup)
   const nav = active.through?.original || active
   const wanted = position || (entry ? insideThreshold(entry, nav) : nav.targets.get(id))
   const target =
@@ -192,7 +200,7 @@ export function stepInside(a, dt, held, stick, sprinting, prefs, note, notice) {
       }
     }
     const target = a.building.rooms.get(flight.to)
-    const upper = buildLevel(target.floor)
+    const upper = buildLevel(target.floor, a.model.setup)
     if (!upper.nav.open(p.x, p.z)) {
       p.x = x
       p.z = z

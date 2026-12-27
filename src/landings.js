@@ -1,6 +1,7 @@
 import { southGrade } from './residence-court.js'
 import { courtStair, stairBank, northBank, northSteps, landingRecess } from './path-stairs.js'
 import { walkGrade } from './path-grades.js'
+import { wingSteps } from './lancet.js'
 import { courtPads } from './grounds.js'
 import { vergeDrop } from './walk-edges.js'
 import { driveGrade } from './office-drive.js'
@@ -141,6 +142,10 @@ function signApron(u, v) {
 }
 
 function stair(x, z) {
+  if (x > 28 && x < 35.5 && z > -15.23 && z < -11.79) {
+    const [u, v] = local(chapelAxis, x, z)
+    for (const [l, r, a, b, y] of wingSteps) if (u >= l && u < r && v >= a && v < b) return y
+  }
   if (x >= -2.9 && x <= -0.79 && z >= 34.94 && z < 45.731) return courtStair(x, z)
   if (x > -16 && x < -14 && z < -66) return cedarStair(x, z)
   if (x > 97 && x < 103 && z > 33 && z < 46) return entrySteps(x, z)
@@ -248,6 +253,28 @@ function approach(x, z, base, deck = true) {
       const mix = Math.max(0, Math.min(1, (0.77 - edge) / 0.6))
       base += (pad.height - base) * mix * mix * (3 - 2 * mix)
     }
+  }
+  // The bare-earth model falls through the canopies. Match the
+  // court apron to its sill and the other walk to the lower tread.
+  if (x > 28 && x < 35.5 && z > -29.5 && z < -10.45) {
+    const [u, v] = local(chapelAxis, x, z)
+    const west = Math.max(
+      0,
+      Math.min(1, (u + 10.29) / 0.966, (-u - 5.086) / 0.839, (v + 4.68) / 0.429, (-v - 0.578) / 1.127),
+    )
+    const wing = Math.max(
+      0,
+      Math.min(1, (u + 11.108) / 1.146, (-u - 8.917) / 0.595, (v - 9.035) / 0.448, (12.579 - v) / 0.989),
+    )
+    base += west * (0.527 + 0.009 * (u + 6.28) - base)
+    base += wing * (0.238 + 0.012 * (10.5 - v) - base)
+    // Ease the planting edge up to the side of the platform. The
+    // near-wall cells of the DEM fall through its raised corner.
+    const bank = Math.max(
+      0,
+      Math.min(1, (u + 8.946) / 0.855, (-u - 4.75) / 0.658, (v - 7.894) / 1.21, (10.387 - v) / 0.845),
+    )
+    base += bank * (0.389 - base)
   }
   if (x > 36.6 && x < 42.02 && z >= -7.41 && z < -2.33) {
     const [u, v] = local(chapelAxis, x, z)

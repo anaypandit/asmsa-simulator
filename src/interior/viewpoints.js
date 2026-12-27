@@ -76,6 +76,7 @@ export const indoorViews = [
   },
   {
     code: 'chapel',
+    setup: 'luncheon',
     title: 'Selig Auditorium',
     building: 'auditorium',
     room: 'balcony',
@@ -83,9 +84,9 @@ export const indoorViews = [
     credit: 'East Harding Construction',
     date: 'Uploaded Oct 2022',
     url: builder + '10/3-scaled.jpg',
-    text: 'Look down the vaulted hall from the balcony. Here the chairs face the stage. The photo shows banquet tables.',
-    pose: [0.123, 1.603, -6.959, 0.0017, -0.123, -0.0004],
-    lens: [480, 640, 452, 241, 322],
+    text: 'The dedication luncheon used nine round tables. Choose Walk here to go downstairs among them. A regular visit shows the hall arranged for a lecture.',
+    pose: [0.121, 1.618, -5.397, -0.00112, -0.13546, -0.00149],
+    lens: [480, 640, 402.431, 242.076, 322.802],
   },
   {
     code: 'union',
@@ -193,7 +194,7 @@ export function frameForRoom(building, room) {
 }
 
 export function photoPlace(shot, previous) {
-  const a = visit(buildingById(shot.building), shot.room, previous, null, photoPoint(shot))
+  const a = visit(buildingById(shot.building), shot.room, previous, null, photoPoint(shot), shot.setup)
   a.eyeMode = true
   return a
 }

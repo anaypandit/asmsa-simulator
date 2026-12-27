@@ -1,5 +1,16 @@
-import { archPoint, chapelBays, rearLancet, sideLancet, tracery } from '../lancet.js'
+import { archPoint, chapelBays, chapelRibs, rearLancet, sideLancet, tracery, courtDoor } from '../lancet.js'
 import { half, seed, sequence } from './model.js'
+import { luncheon } from './luncheon.js'
+import {
+  deckOutline,
+  ceilingBlocks,
+  galleryFront,
+  galleryBend,
+  galleryDoors,
+  bridgeDoor,
+  passageDoor,
+  passageWidth,
+} from './vault-stair.js'
 
 // Selig Auditorium. East Harding's photographs show the wood gallery
 // beneath the cross gable and the circular window above the presentation
@@ -23,15 +34,24 @@ const signs = [-1, 1]
 
 // Solid spandrels and deep jambs let light through the curved parts too.
 // A pane always faces local +z, so the same detail works on all three walls.
-function windows(f, halfWidth, H, centres, profile) {
+function windows(f, halfWidth, H, centres, profile, low = 0, west = false) {
   const { radius: r, rise, spring: top, sill } = profile
   const width = 2 * r
-  const solid = (a, b) => f.box((a + b) / 2, H / 2, 0, b - a, H, 0.206, cream)
+  const bay = (a, b, base) => f.box((a + b) / 2, (H + base) / 2, 0, b - a, H - base, 0.206, cream)
+  const mid = 1.2 - courtDoor.z,
+    near = mid - courtDoor.span / 2,
+    far = mid + courtDoor.span / 2
+  const solid = (a, b) => {
+    if (!west || a > near || b < far) return bay(a, b, low)
+    bay(a, near, low)
+    bay(near, far, 2.603)
+    bay(far, b, low)
+  }
   let last = -halfWidth
   for (const x of centres) {
     solid(last, x - r)
     const q = f.at(x, 0)
-    q.box(0, sill / 2, 0, width, sill, 0.206, cream)
+    q.box(0, (sill + low) / 2, 0, width, sill - low, 0.206, cream)
     // A single inset pane behind the spandrels lets the view shader
     // sample the same outdoor render up to the very tip of the arch.
     q.box(0, (sill + top + rise) / 2, -0.042, width, top + rise - sill, 0.013, glass)
@@ -72,8 +92,29 @@ function windows(f, halfWidth, H, centres, profile) {
     last = x + r
   }
   solid(last, halfWidth)
-  f.box(0, 0.063, 0.117, 2 * halfWidth, 0.126, 0.029, stone)
-  f.box(0, 0.131, 0.119, 2 * halfWidth, 0.017, 0.032, fillet)
+  if (low || sill < 0.2) return
+  for (const [a, b] of west
+    ? [
+        [-halfWidth, near],
+        [far, halfWidth],
+      ]
+    : [[-halfWidth, halfWidth]]) {
+    f.box((a + b) / 2, 0.063, 0.117, b - a, 0.126, 0.029, stone)
+    f.box((a + b) / 2, 0.131, 0.119, b - a, 0.017, 0.032, fillet)
+  }
+  if (west) {
+    const d = -5.105 - courtDoor.x
+    const q = f.at(mid, -d / 2)
+    q.box(0, 2.664, 0, courtDoor.span, 0.123, d, cream)
+    q.block(0, 0, courtDoor.span, d, 2.725, 0, 2.603, 'soffit')
+    q.cyl(0, 2.59, 0, 0.236, 0.04, 'glow #fff4df')
+    q.light(0, 2.535, 0, 1.763, 0.783)
+    for (const sign of signs) {
+      const x = (sign * courtDoor.span) / 2
+      q.box(x, 1.306, 0, 0.206, 2.612, d + 0.203, cream)
+      q.box(x - sign * 0.113, 0.068, 0, 0.029, 0.136, d + 0.217, stone)
+    }
+  }
 }
 
 // The ceiling is slightly pointed at centre. A quadratic running from
@@ -83,7 +124,7 @@ function section(t, s) {
   return [s * radius * (1 - t * t), spring + (crown - spring) * t * (1.655 - 0.655 * t)]
 }
 function ceiling(f) {
-  const ribs = [-8.56, -4.21, 0.17, 4.58, 8.06]
+  const ribs = chapelRibs.map((v) => v - 1.2)
   for (const s of signs) {
     for (let i = 0; i < 28; i++) {
       const [a, b] = section(i / 28, s),
@@ -108,8 +149,8 @@ function ceiling(f) {
     const spans =
       s < 0
         ? [
-            [-10.14, -9.397],
-            [-8.051, 10.14],
+            [-10.14, bridgeDoor - 1.91],
+            [bridgeDoor - 0.49, 10.14],
           ]
         : [[-10.14, 10.14]]
     for (const [a, b] of spans) {
@@ -192,7 +233,7 @@ function ceilingFixture(f, x, z) {
   disk(-0.029, 0.23, 0.071, black)
   disk(-0.073, 0.172, 0.024, brass)
   const p = f.at(x, z)
-  const middle = 4.508
+  const middle = 4.458
   const ring = (a) => [0.221 * Math.cos(a), middle, 0.221 * Math.sin(a)]
   for (let j = 0; j < 24; j++) {
     const angle = (j * Math.PI) / 12
@@ -215,12 +256,12 @@ function ceilingFixture(f, x, z) {
 }
 
 function fixtures(f) {
-  const rows = [-6.38, -2.04, 2.37, 6.5, 9.073]
+  const rows = chapelBays(1).map((v) => v - 1.2 + 0.057)
   for (const s of signs)
     for (const z of rows) {
       ceilingFixture(f, s * 1.29, z)
-      ceilingFixture(f, s * 3.206, z)
-      if (z < 9) ceilingFixture(f, s * 4.491, z)
+      ceilingFixture(f, s * 3.088, z)
+      if (z < 8.5) ceilingFixture(f, s * 4.491, z)
     }
   for (const z of rows) f.light(0, 6.21, z, 4.7, 0.94)
   for (const x of [-2.61, -1.205, 0, 1.205, 2.61]) {
@@ -231,30 +272,37 @@ function fixtures(f) {
   }
 }
 
-function oakDoors(end) {
-  end.box(0, 1.183, 0.132, 2.34, 2.366, 0.071, '#473b35')
+function oakDoors(end, open = false) {
+  // The two-leaf door into the hall sits between the recess and
+  // west storage. The opening under the rail is wider.
+  const scale = open ? 1 : passageWidth / 2.216
+  if (!open) end.box(0, 1.183, 0.132, 2.34 * scale, 2.366, 0.071, '#473b35')
   for (const sign of signs) {
-    const q = end.at(sign * 0.553, 0.179)
-    q.box(0, 1.143, 0, 1.099, 2.28, 0.036, walnut)
+    const q = open ? end.at(sign * 1.029, 0.629, -sign * half) : end.at(sign * 0.553 * scale, 0.179)
+    if (open) q.block(0, 0, 1.098, 0.092, 2.289, 0, 0, 'wall')
+    q.box(0, 1.143, 0, 1.099 * scale, 2.28, 0.036, walnut)
     for (const col of signs)
       for (const [h, H] of [
         [0.428, 0.634],
         [1.243, 0.779],
         [1.953, 0.419],
       ]) {
-        q.box(col * 0.244, h, 0.022, 0.409, H, 0.022, 'oak #583720')
-        q.box(col * 0.244, h, 0.037, 0.373, H - 0.036, 0.019, 'oak #916246')
-        q.box(col * 0.244, h, 0.052, 0.319, H - 0.092, 0.017, walnut)
+        q.box(col * 0.244 * scale, h, 0.022, 0.409 * scale, H, 0.022, 'oak #583720')
+        q.box(col * 0.244 * scale, h, 0.037, 0.373 * scale, H - 0.036, 0.019, 'oak #916246')
+        q.box(col * 0.244 * scale, h, 0.052, 0.319 * scale, H - 0.092, 0.017, walnut)
       }
-    q.box(-sign * 0.457, 0.99, 0.034, 0.109, 0.311, 0.022, brass)
-    q.rod([-sign * 0.457, 1.05, 0.05], [-sign * 0.457, 1.05, 0.132], 0.036, brass)
-    q.rod([-sign * 0.457, 1.05, 0.131], [-sign * 0.332, 1.05, 0.131], 0.026, brass)
-    end.box(sign * 1.236, 1.397, 0.191, 0.206, 2.794, 0.18, pale)
-    end.box(sign * 1.236, 2.664, 0.21, 0.27, 0.089, 0.191, fillet)
+    q.box(-sign * 0.457 * scale, 0.99, 0.034, 0.109, 0.311, 0.022, brass)
+    q.rod([-sign * 0.457 * scale, 1.05, 0.05], [-sign * 0.457 * scale, 1.05, 0.132], 0.036, brass)
+    q.rod([-sign * 0.457 * scale, 1.05, 0.131], [-sign * 0.332 * scale, 1.05, 0.131], 0.026, brass)
+    end.box(sign * 1.236 * scale, 1.397, 0.191, 0.206 * scale, 2.794, 0.18, pale)
+    end.box(sign * 1.236 * scale, 2.664, 0.21, 0.27 * scale, 0.089, 0.191, fillet)
   }
-  end.box(0, 2.486, 0.175, 2.536, 0.239, 0.15, pale)
-  end.box(0, 2.339, 0.188, 2.423, 0.103, 0.129, walnut)
-  end.block(0, 0.156, 2.66, 0.256, 2.8)
+  end.box(0, 2.486, 0.175, 2.536 * scale, 0.239, 0.15, pale)
+  end.box(0, 2.339, 0.188, 2.423 * scale, 0.103, 0.129, walnut)
+  if (open) {
+    for (const s of signs) end.box(s * 1.074, 1.158, 0, 0.081, 2.309, 0.211, walnut)
+    end.box(0, 2.55, 0, 2.17, 0.48, 0.15, cream)
+  } else end.block(0, 0.156, 2.66 * scale, 0.256, 2.8)
 }
 
 // A carved, pointed opening in the old wood balustrade. The depth of
@@ -308,18 +356,26 @@ function railSection(q, w, n) {
 
 function gallery(f) {
   const end = f.at(0, -10.15)
-  windows(end, 5.23, 9.65, [-0.095], rearLancet)
+  windows(end, 5.23, 9.65, [-0.095], rearLancet, 1.166)
+  // Small low lancets below the triple window, partially covered by
+  // the stair. Their outer geometry is already in the campus model.
+  windows(end, 5.23, 1.166, [-3.045, -0.095, 2.845], {
+    radius: 0.266,
+    sill: 0.067,
+    spring: 0.755,
+    rise: 0.363,
+    divisions: 1,
+  })
   // The restoration views show two pairs of doors below the balcony.
-  oakDoors(end.at(-0.095, 0))
-  end.action(-0.095, 0.754, 'floor', 'View from the balcony', 'balcony', Math.PI)
-  const passage = f.at(-5.23, -7.6, half)
+  oakDoors(end.at(-0.095, galleryDoors - end.z), true)
+  const passage = f.at(-5.23, passageDoor - f.z, half)
   oakDoors(passage)
   passage.box(0, 2.494, 0.267, 0.823, 0.188, 0.037, '#17374d')
   passage.label(0, 2.494, 0.287, 0.793, 0.164, 'Selig Hall', null, '#fffefa')
   passage.action(0, 0.625, 'link', 'Continue to Selig Hall', 'selig-hall/passage', Math.PI)
   // The gallery connection is a single leaf, above and slightly
   // behind the lower pair. Its position and joinery are approximate.
-  const bridge = f.at(-5.23, -8.5835, half, 3.102)
+  const bridge = f.at(-5.23, bridgeDoor - f.z, half, 3.102)
   bridge.box(0, 1.074, 0.185, 1.132, 2.148, 0.155, walnut)
   for (const s of signs) {
     bridge.box(s * 0.594, 1.111, 0.184, 0.116, 2.222, 0.225, pale)
@@ -342,9 +398,9 @@ function gallery(f) {
   bridge.label(0, 1.615, 0.309, 0.661, 0.166, 'Selig Hall')
   // The carved rail curves back to each wall. The glass guard was
   // added on the balcony side during restoration.
-  const rail = end.at(0, 2.839)
-  const lip = 4.359,
-    bend = 0.506
+  const rail = end.at(0, galleryFront - end.z)
+  const lip = 3.712,
+    bend = galleryBend
   const arc = (s, t) => [s * (lip + bend * Math.sin(t)), bend * (Math.cos(t) - 1)]
   const run = [
     [-5.14, -bend],
@@ -362,7 +418,12 @@ function gallery(f) {
     const q = rail.at((x + u) / 2, (z + v) / 2, -Math.atan2(v - z, u - x))
     railSection(q, Math.hypot(u - x, v - z), i === 4 ? 22 : 1)
   }
-  const outline = [[-5.14, -2.842], ...run, [5.14, -2.842]]
+  const outline = [
+    [-5.14, end.z - galleryFront - 0.003],
+    ...run,
+    [5.14, end.z - galleryFront - 0.003],
+    ...deckOutline(rail),
+  ]
   rail.poly(
     outline.map(([x, z]) => [x, 3.102, z]),
     'wood #795236',
@@ -371,122 +432,166 @@ function gallery(f) {
     outline.map(([x, z]) => [x, 2.79, z]),
     pale,
   )
-  rail.block(0, -1.42, 10.39, 2.974, 4.104, 0, 2.763, 'gallery')
-  sequence(-4.2, 4.2, 4, (x) => {
-    rail.cyl(x, 2.779, -1.28, 0.239, 0.032, fillet)
-    rail.cyl(x, 2.757, -1.28, 0.199, 0.017, 'glow #fff7df')
-    rail.light(x, 2.741, -1.28, 1.664, 0.61)
-  })
+  ceilingBlocks(rail)
+  for (const x of [-4.2, -1.3, 1.4, 4.2]) {
+    rail.cyl(x, 2.779, -1.05, 0.239, 0.032, fillet)
+    rail.cyl(x, 2.757, -1.05, 0.199, 0.017, 'glow #fff7df')
+    rail.light(x, 2.741, -1.05, 1.664, 0.61)
+  }
 }
 
 // A freestanding folding chair with a gently raked back and a thin metal
 // perimeter. The lecture layout is one possible use of the open floor.
+function foldingChair(q) {
+  const back = 'leather #36373b'
+  q.seat(0.48, 'folding')
+  q.soft(0, 0.449, 0, 0.455, 0.062, 0.432, 'leather #34353b', 0, 0.043)
+  q.soft(0, 0.743, -0.236, 0.445, 0.194, 0.047, back, 0, -0.146)
+  q.box(0, 0.418, 0, 0.417, 0.027, 0.402, black)
+  q.rod([-0.203, 0.12, -0.133], [0.203, 0.12, -0.133], 0.022, black)
+  q.rod([-0.203, 0.39, 0.134], [0.203, 0.39, 0.134], 0.021, black)
+  for (const s of signs) {
+    const t = 0.203 * s
+    q.rod([t, 0.021, 0.196], [t, 0.418, -0.163], 0.025, black)
+    q.rod([t, 0.021, -0.231], [t, 0.393, 0.137], 0.021, black)
+    q.rod([t, 0.419, -0.163], [t, 0.8, -0.246], 0.024, black)
+    q.cyl(t, 0.017, 0.196, 0.035, 0.034, 'rubber #29282a')
+    q.cyl(t, 0.017, -0.231, 0.034, 0.034, 'rubber #29282a')
+    q.ball(t, 0.246, -0.008, 0.039, 0.031, 0.031, 'metal #8a8784')
+  }
+  q.shade(0, -0.026, 0.514, 0.534, 0.43)
+}
 function seating(f) {
   const rnd = seed('assembly')
-  const back = 'leather #36373b'
   for (const side of signs) {
-    sequence(-5.372, 5.473, 10, (z) => {
+    sequence(-4.237, 5.611, 10, (z) => {
       for (let i = 0; i < 6; i++) {
         const x = side * (1.082 + 0.553 * i)
         const q = f.at(x, z + (rnd() - 0.5) * 0.045, (rnd() - 0.5) * 0.034)
-        q.seat(0.48, 'folding')
-        q.soft(0, 0.449, 0, 0.455, 0.062, 0.432, 'leather #34353b', 0, 0.043)
-        q.soft(0, 0.743, -0.236, 0.445, 0.194, 0.047, back, 0, -0.146)
-        q.box(0, 0.418, 0, 0.417, 0.027, 0.402, black)
-        q.rod([-0.203, 0.12, -0.133], [0.203, 0.12, -0.133], 0.022, black)
-        q.rod([-0.203, 0.39, 0.134], [0.203, 0.39, 0.134], 0.021, black)
-        for (const s of signs) {
-          const t = 0.203 * s
-          q.rod([t, 0.021, 0.196], [t, 0.418, -0.163], 0.025, black)
-          q.rod([t, 0.021, -0.231], [t, 0.393, 0.137], 0.021, black)
-          q.rod([t, 0.419, -0.163], [t, 0.8, -0.246], 0.024, black)
-          q.cyl(t, 0.017, 0.196, 0.035, 0.034, 'rubber #29282a')
-          q.cyl(t, 0.017, -0.231, 0.034, 0.034, 'rubber #29282a')
-          q.ball(t, 0.246, -0.008, 0.039, 0.031, 0.031, 'metal #8a8784')
-        }
-        q.shade(0, -0.026, 0.514, 0.534, 0.43)
+        foldingChair(q)
       }
       f.block(side * 2.463, z - 0.021, 3.236, 0.492, 0.842)
     })
   }
 }
 
-// A new geometric rosette in green, navy and amber evokes the colored
-// glazing over the screen without reproducing an institutional seal.
+// Approximate the palette, segmented rim and shield of the round window
+// in the dedication photographs. The hills and open book are our own
+// illustration, not a scan or a reproduction of the official seal.
 function rosette(g, w, h) {
   g.save()
   g.translate(w / 2, h / 2)
   g.scale(w / 2, h / 2)
-  const ring = (r, color) => {
-    g.beginPath()
-    g.arc(0, 0, r, 0, Math.PI * 2)
-    g.fillStyle = color
-    g.fill()
-  }
-  const polygon = (points, fill, stroke = '#172939', line = 0.014) => {
-    g.beginPath()
-    for (const p of points) g.lineTo(...p)
+  const glass = g.createLinearGradient(-0.8, 0.5, 0.7, -0.72)
+  for (const [t, color] of [
+    [0, '#004636'],
+    [0.27, '#078254'],
+    [0.58, '#005d4d'],
+    [0.83, '#21c0a2'],
+    [1, '#056953'],
+  ])
+    glass.addColorStop(t, color)
+  const gold = '#ffda60'
+  const lead = '#151e2e'
+  function pane(fill, stroke = lead, width = 0.012) {
     g.closePath()
     g.fillStyle = fill
     g.fill()
     g.strokeStyle = stroke
-    g.lineWidth = line
+    g.lineWidth = width
     g.stroke()
   }
-  ring(0.998, '#243835')
-  ring(0.956, '#deb743')
-  ring(0.938, '#144342')
-  const rnd = seed('lead')
-  for (let i = 0; i < 48; i++) {
-    g.rotate(Math.PI / 24)
-    polygon(
-      [
-        [-0.039, -0.84],
-        [0, -0.92],
-        [0.039, -0.84],
-        [0, -0.76],
-      ],
-      i % 3 ? '#d7b451' : '#f3d47c',
-    )
+  function ring(r, fill) {
+    g.beginPath()
+    g.arc(0, 0, r, 0, 2 * Math.PI)
+    pane(fill)
   }
-  ring(0.745, '#f0ce71')
-  ring(0.719, '#1b334f')
-  for (let i = 0; i < 16; i++) {
-    g.rotate(Math.PI / 8)
-    polygon(
-      [
-        [0, -0.026],
-        [-0.127, -0.474],
-        [0, -0.697],
-        [0.127, -0.474],
-      ],
-      i % 2 ? '#237568' : '#164958',
-    )
-    polygon(
-      [
-        [0, -0.04],
-        [0, -0.642],
-        [0.119, -0.352],
-      ],
-      i % 2 ? '#f7ca59' : '#6eb394',
-    )
-    polygon(
-      [
-        [0, -0.04],
-        [0, -0.642],
-        [-0.119, -0.352],
-      ],
-      i % 2 ? '#b88d3b' : '#508d7d',
-    )
+  ring(0.993, lead)
+  ring(0.96, glass)
+  ring(0.721, '#192849')
+  for (let i = 0; i < 20; i++) {
+    g.rotate(Math.PI / 10)
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.arc(0, 0, 0.703, 0, Math.PI / 10)
+    pane(['#233464', '#293975', '#1a295a', '#142a56'][i % 4], '#263055', 0.005)
   }
-  ring(0.229, '#143048')
-  ring(0.184, '#f9da84')
-  ring(0.121, '#f6ae3c')
-  for (let j = 0; j < 4200; j++) {
-    const t = rnd() * Math.PI * 2,
-      r = Math.sqrt(rnd()) * 0.944
-    g.fillStyle = rnd() < 0.62 ? 'rgba(253,247,218,.14)' : 'rgba(6,24,47,.17)'
-    g.fillRect(Math.cos(t) * r, Math.sin(t) * r, 0.012, 0.014)
+  // The four principal bars divide the surrounding inscription.
+  for (let i = 0; i < 4; i++) {
+    g.rotate(Math.PI / 2)
+    g.fillStyle = lead
+    g.fillRect(-0.014, -0.98, 0.028, 0.274)
+  }
+  for (const sign of [-1, 1]) {
+    g.save()
+    g.scale(sign, 1)
+    g.strokeStyle = gold
+    g.lineWidth = 0.021
+    g.beginPath()
+    g.moveTo(0.085, 0.636)
+    g.quadraticCurveTo(0.618, 0.428, 0.558, -0.194)
+    g.stroke()
+    for (let i = 0; i < 8; i++) {
+      g.save()
+      const a = -0.321 + i * 0.219
+      g.translate(0.569 * Math.cos(a), 0.579 * Math.sin(a))
+      g.rotate(a + 0.15)
+      g.beginPath()
+      g.moveTo(-0.032, 0.122)
+      g.quadraticCurveTo(0.126, 0.006, 0.076, -0.127)
+      g.quadraticCurveTo(-0.04, -0.079, -0.032, 0.122)
+      pane(i % 2 ? '#edaf29' : gold, '#bb8329', 0.006)
+      g.restore()
+    }
+    g.restore()
+  }
+  g.beginPath()
+  g.moveTo(0, -0.602)
+  for (const s of [1, -1]) {
+    if (s < 0) g.moveTo(0, -0.602)
+    g.quadraticCurveTo(s * 0.139, -0.385, s * 0.457, -0.349)
+    g.quadraticCurveTo(s * 0.447, 0.223, 0, 0.502)
+    g.lineTo(0, -0.602)
+  }
+  pane(glass, gold, 0.038)
+  for (const s of [1, -1]) {
+    g.beginPath()
+    g.moveTo(0, 0.298)
+    g.quadraticCurveTo(s * 0.142, 0.216, s * 0.252, 0.218)
+    g.lineTo(s * 0.32, -0.117)
+    g.quadraticCurveTo(s * 0.146, -0.17, 0, -0.021)
+    pane(s > 0 ? '#ffd862' : '#eb9b28', '#233464', 0.016)
+    g.beginPath()
+    g.moveTo(0, 0.221)
+    g.quadraticCurveTo(s * 0.078, 0.143, s * 0.224, 0.166)
+    g.lineTo(s * 0.292, -0.175)
+    g.quadraticCurveTo(s * 0.146, -0.182, 0, -0.039)
+    pane(s > 0 ? '#ffeda1' : '#ffe373', '#a96028', 0.006)
+  }
+  g.fillStyle = gold
+  for (const [t, span, s] of [
+    ['ARKANSAS SCHOOL FOR', 2.641, 1],
+    ['MATHEMATICS · SCIENCES · ARTS', 2.934, -1],
+  ]) {
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    for (const [i, c] of Array.from(t).entries()) {
+      g.save()
+      g.rotate(s * span * (i / (t.length - 1) - 0.5))
+      // Draw with a larger working font to avoid subpixel font rounding.
+      g.translate(0, -s * 0.836)
+      g.scale(0.001, 0.001)
+      g.font = 'bold ' + (s > 0 ? 141 : 120) + 'px Georgia, serif'
+      g.fillText(c, 0, 0, 104)
+      g.restore()
+    }
+  }
+  const random = seed('lead')
+  for (let j = 0; j < 7700; j++) {
+    const t = random() * Math.PI * 2,
+      r = Math.sqrt(random()) * 0.944
+    g.fillStyle = random() < 0.62 ? 'rgba(239,244,239,.11)' : 'rgba(3,23,39,.17)'
+    g.fillRect(Math.cos(t) * r, Math.sin(t) * r, 0.012, 0.018)
   }
   g.restore()
 }
@@ -495,8 +600,8 @@ function slide(g, w, h) {
   // The projection is illustrative. Keep its whites less intense than
   // the daylight and leave a little light wash at the screen edges.
   const wash = g.createLinearGradient(0, 0, 0, h)
-  wash.addColorStop(0, '#b7c8d2')
-  wash.addColorStop(0.56, '#f2e4c8')
+  wash.addColorStop(0, '#bac3cb')
+  wash.addColorStop(0.56, '#d6d2ca')
   wash.addColorStop(0.78, '#bdced1')
   g.fillStyle = wash
   g.fillRect(0, 0, w, h)
@@ -521,7 +626,7 @@ function slide(g, w, h) {
     g.fill()
   }
   g.textAlign = 'center'
-  g.fillStyle = '#385569'
+  g.fillStyle = '#52697a'
   g.font = '500 ' + Math.round(0.151 * h) + 'px Georgia, serif'
   g.fillText('ASMSA', w * 0.5, h * 0.376)
   g.font = '500 ' + Math.round(0.04 * h) + 'px Arial, sans-serif'
@@ -530,7 +635,7 @@ function slide(g, w, h) {
 
 // The narrower gable extends over the presentation platform behind the
 // tall main arch. The raised stone floor joins the two virtual rooms.
-const screenWall = 13.378
+const screenWall = 13.938
 const edge = 9.12
 function proscenium(f) {
   const h = 5.176,
@@ -550,7 +655,7 @@ function proscenium(f) {
       }
       const a = pt(j, 0, 0.09),
         b = pt(j + 1, 0, 0.09)
-      const ceiling = [a, b, pt(j + 1, 0, -3.319), pt(j, 0, -3.319)]
+      const ceiling = [a, b, pt(j + 1, 0, -3.88), pt(j, 0, -3.88)]
       q.poly(ceiling, pale)
       q.poly([a, [a[0], 9.43, 0.09], [b[0], 9.43, 0.09], b], cream)
       q.beam(pt(j, 0, 0.094), pt(j + 1, 0, 0.094), 0.086, pale)
@@ -587,6 +692,63 @@ function proscenium(f) {
   wall.rod([-2.129, 4.891, 0.04], [2.127, 4.891, 0.04], 0.034, fillet)
   wall.box(0, 0.223, 0.027, 6.69, 0.126, 0.062, stone)
   wall.light(0, 5, 0.87, 4.36, 1.03)
+}
+
+// The restoration photo catches the low curved return at the left
+// wing. Its partner on the other side follows the room drawing. Both
+// open into the platform, leaving the two walls below the speakers solid.
+function wingPortals(f) {
+  const width = 1.176
+  for (const s of signs) {
+    const q = f.at(s * 3.425, 11.083, -s * half)
+    q.box(0, 0.08, 0, width, 0.16, 0.165, stone)
+    q.box(0, 0.157, -0.003, width, 0.013, 0.171, 'stone #959a8e')
+    f.model.rises.push({ x: q.x, z: q.z, a: q.a, w: width, d: 0.161, height: 0.16 })
+    for (const side of signs) {
+      const x = side * (width / 2 + 0.004)
+      q.box(x, 1.179, 0, 0.019, 2.358, 0.156, pale)
+      q.box(x, 1.177, -0.082, 0.062, 2.354, 0.033, walnut)
+    }
+    const arc = (j, v) => {
+      const u = j / 8 - 1
+      return [u * width * 0.5, 2.537 - 0.196 * u * u, v]
+    }
+    for (let j = 0; j < 16; j++) {
+      for (const v of [-0.074, 0.074]) {
+        const a = arc(j, v),
+          b = arc(j + 1, v)
+        q.poly([a, [a[0], 3.012, v], [b[0], 3.012, v], b], cream)
+      }
+      q.poly([arc(j, -0.074), arc(j, 0.074), arc(j + 1, 0.074), arc(j + 1, -0.074)], pale)
+      q.beam(arc(j, -0.079), arc(j + 1, -0.079), 0.042, walnut)
+    }
+    q.block(0, 0, width, 0.155, 3.01, 0, 2.34, 'soffit')
+    const a = q.at(0, -0.097, Math.PI)
+    a.box(0, 2.768, 0, 0.539, 0.158, 0.044, walnut)
+    a.label(0, 2.768, 0.024, 0.496, 0.141, 'Stage', null, '#f0e7d3')
+    // Park each leaf against the near return. The action space through
+    // both arches is kept clear of the lectern and the nearby cabinets.
+    const t = q.at(-s * 0.544, -0.636, s * half)
+    t.box(0, 1.125, 0, 1.085, 2.25, 0.044, walnut)
+    for (const x of [-0.261, 0.261])
+      for (const [y, h] of [
+        [0.438, 0.638],
+        [1.501, 1.258],
+      ]) {
+        t.box(x, y, 0.021, 0.444, h, 0.027, 'oak #633f2a')
+        t.box(x, y, 0.038, 0.387, h - 0.059, 0.024, 'oak #885e42')
+      }
+    t.box(s * 0.42, 1.036, 0.064, 0.126, 0.215, 0.021, brass)
+    t.rod([s * 0.42, 1.037, 0.071], [s * 0.42, 1.037, 0.134], 0.029, brass)
+    t.rod([s * 0.42, 1.037, 0.134], [s * 0.299, 1.037, 0.134], 0.023, brass)
+    t.block(0, 0, 1.091, 0.066, 2.257, 0, 0, 'wall')
+    for (const [a, b] of [
+      [11.38, 11.69],
+      [12.876, 15.141],
+    ]) {
+      f.box(s * 3.33, 0.224, (a + b) / 2 - 1.2, 0.049, 0.128, b - a, stone)
+    }
+  }
 }
 
 function lectern(q) {
@@ -665,14 +827,16 @@ export function vault(f) {
     const centres = chapelBays(side)
       .map((v) => side * (v - 1.2))
       .sort((a, b) => a - b)
-    windows(q, 10.15, spring + 0.145, centres, sideLancet)
+    windows(q, 10.15, spring + 0.145, centres, sideLancet, 0, side < 0)
   }
   ceiling(f)
   fixtures(f)
   gallery(f)
-  seating(f)
+  if (f.model.setup === 'luncheon') luncheon(f.at(0, -f.z), foldingChair)
+  else seating(f)
   proscenium(f)
+  wingPortals(f)
   stage(f)
   // Keep the trailing camera ahead of the gallery soffit on narrow screens.
-  f.target(0, -5.28, 0, 0.051)
+  f.target(0, -4.768, 0, 0.051)
 }

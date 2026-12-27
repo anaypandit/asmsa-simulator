@@ -3,6 +3,7 @@ import { tailor } from '../character-mesh.js'
 import { garmentShade } from '../character-material.js'
 import { clamp, seed } from './model.js'
 import { sightLines, viewCone } from './sight.js'
+import { lunchSeats } from './luncheon.js'
 import { seatedActor } from './visitors-pose.js'
 
 // Only these shared spaces have illustrative seating groups. The numbers
@@ -31,6 +32,7 @@ const groups = {
     ['computing', 'dark', 'study', [1, 6, 7], [3, 8]],
     ['projects', 'chair', 'study', [1, 2], [4, 7]],
   ],
+  'auditorium/luncheon': [['nave', 'folding', 'talk', ...lunchSeats]],
   'auditorium/chapel': [
     ['nave', 'folding', 'listen', [31, 32, 85, 86, 109, 110], [23, 39, 40, 93, 95, 52]],
   ],
@@ -47,48 +49,73 @@ const groups = {
 
 // Find the desktop under the fingertips. A closed book, laptop keyboard
 // or pottery mat raises one hand a little above the other.
-function desktop(pieces, seat, side) {
+function desktop(pieces, seat, side, layer, offset) {
   const c = Math.cos(seat.a),
     s = Math.sin(seat.a)
   const x = seat.x + s * 0.394 + c * side * 0.114,
     z = seat.z + c * 0.394 - s * side * 0.114
   let top = 0.728
   for (const p of pieces) {
-    if (p.room !== seat.room || p.layer || Math.abs(p.pitch) > 0.1) continue
-    const h = p.y + p.h / 2
+    if (p.room !== seat.room || p.layer !== layer || Math.abs(p.pitch) > 0.1) continue
+    const h = p.y - offset + p.h / 2
     if (h <= top || h > 0.813) continue
     const u = Math.cos(p.a) * (x - p.x) - Math.sin(p.a) * (z - p.z)
     const v = Math.sin(p.a) * (x - p.x) + Math.cos(p.a) * (z - p.z)
     if (Math.abs(u) < p.w / 2 + 0.092 && Math.abs(v) < p.d / 2 + 0.092) top = h
   }
-  return top
+  return top + offset
 }
 
 function arrange({ building, floor, model, nav }, compact) {
-  const rows = groups[building.id + '/' + floor.id]
-  if (!rows || building.group !== 'campus') return null
+  if (building.group !== 'campus') return null
   const places = []
-  for (const [room, style, activity, base, extra = []] of rows) {
-    const chairs = model.seats.filter(
-      (s) => s.room === room && s.style === style && s.y > 0.43 && s.y < 0.51,
-    )
-    for (const i of compact ? base : base.concat(extra)) {
-      const seat = chairs[i]
-      if (!seat) continue
-      const { x, z, a } = seat
-      const table = activity === 'listen' ? null : [-1, 1].map((side) => desktop(model.pieces, seat, side))
-      places.push({
-        seat,
-        activity,
-        table,
-        floor: nav.upright(x, z),
-        toeX: x + Math.sin(a) * 0.42,
-        toeZ: z + Math.cos(a) * 0.42,
-      })
+  const capacity = compact ? 6 : 12
+  function add(id, seats, layer, offset, owner) {
+    const rows =
+      groups[building.id + '/' + (id === 'chapel' && model.setup === 'luncheon' ? model.setup : id)]
+    if (!rows || !seats?.length) return
+    // Keep the same clothes and poses when crossing the gallery stair.
+    // The café and library can be seen together through the reading bay.
+    const start =
+      id === 'residence-1' ? 0 : id === 'residence-2' ? capacity - 2 : Math.floor(seed(id)() * 12)
+    let index = start
+    for (const [room, style, activity, base, extra = []] of rows) {
+      const chairs = seats.filter((s) => s.room === room && s.style === style && s.y > 0.43 && s.y < 0.51)
+      const order = compact ? base : base.concat(extra)
+      for (const i of order) {
+        const actor = index++ % capacity
+        const raw = chairs[i]
+        if (!raw) continue
+        const seat = offset ? { ...raw, y: raw.y + offset } : raw
+        const { x, z, a } = seat
+        const table =
+          activity === 'listen'
+            ? null
+            : [-1, 1].map((side) => desktop(model.pieces, seat, side, layer, offset))
+        places.push({
+          seat,
+          actor,
+          activity,
+          table,
+          visibleIn: owner || seat.room,
+          offset,
+          floor: offset || nav.upright(x, z),
+          toeX: x + Math.sin(a) * 0.42,
+          toeZ: z + Math.cos(a) * 0.42,
+        })
+      }
     }
   }
+  add(floor.id, model.seats, undefined, 0)
+  for (const layer of model.beyond) {
+    if (!layer.seats.length) continue
+    const owner = floor.viewOf
+      ? floor.main
+      : floor.rooms.find((r) => r.stair && r.stack === layer.owner)?.id
+    if (owner) add(layer.source, layer.seats, layer.source, layer.offset, owner)
+  }
   if (!places.length) return null
-  return { places, inspect: sightLines(model), start: Math.floor(seed(floor.id)() * 12) }
+  return { places, inspect: sightLines(model) }
 }
 
 // Leave navigation and picking unchanged. A camera backed up to a chair,
@@ -157,8 +184,13 @@ export function visitors(compact) {
     const [x, z, heading, span] = viewCone(eye)
     const { rooms } = plan.inspect(x, z, heading, span)
     let mask = 0
-    for (const [i, spot] of plan.places.entries()) {
-      if (!rooms.has(spot.seat.room) || !clear(spot, place, eye.position)) continue
+    for (const spot of plan.places) {
+      // Prioritize seats on this floor, then use spare actors for sight
+      // lines down into the auditorium or across the glazed reading bay.
+      if (mask & (1 << spot.actor) || !rooms.has(spot.visibleIn)) continue
+      if (spot.offset) {
+        if ((spot.seat.x - x) ** 2 + (spot.seat.z - z) ** 2 > 27 ** 2) continue
+      } else if (!clear(spot, place, eye.position)) continue
       if (
         span < Math.PI / 2 &&
         (spot.seat.x - x) * Math.sin(heading) + (spot.seat.z - z) * Math.cos(heading) < -0.8
@@ -166,7 +198,7 @@ export function visitors(compact) {
         continue
       pool ??= batch(compact)
       if (pool.mesh.parent !== scene) scene.add(pool.mesh)
-      const actor = pool.actors[(i + plan.start) % pool.actors.length]
+      const actor = pool.actors[spot.actor]
       actor.pose(spot, time)
       mask |= 1 << actor.index
     }
