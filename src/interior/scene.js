@@ -90,7 +90,11 @@ function buildMeshes(scene, model, materials) {
   }
   for (const p of model.pieces) {
     const { mat, color } = materials.find(p.mat)
-    add(p.kind + mat.id, shapes[p.kind], mat, p, color)
+    // Large tables and ceiling disks need a round silhouette up close.
+    // Keep the much more numerous rails, legs and fittings inexpensive.
+    const kind = p.kind === 'cylinder' && Math.max(p.w, p.d) > 0.69 ? 'disk' : p.kind
+    if (kind === 'disk' && !shapes.disk) shapes.disk = new T.CylinderGeometry(0.5, 0.5, 1, 64)
+    add(kind + mat.id, shapes[kind], mat, p, color)
   }
   for (const p of model.panels) {
     if (!bitmaps.has(p.key)) {

@@ -4,7 +4,9 @@ import { visit } from './visit.js'
 
 // Indoor frames use local floor coordinates. Focal length, station point
 // and principal point are visual estimates. Dates marked Uploaded refer
-// to publication. Two Selig references have a camera date.
+// to publication. The five camera dates use Central time. See the
+// viewpoint notes for missing or inconsistent offsets. In the Selig
+// Union image the very early recorded time is itself uncertain.
 const media = 'https://www.asmsa.org/wp-content/uploads/'
 const student = (suffix) => ({
   building: 'student-center',
@@ -22,8 +24,8 @@ export const indoorViews = [
     title: 'Dolphin Bay Café',
     room: 'cafe',
     text: 'The tall glass wall faces the residence court. Look up at the timber ceiling, steel beams and pendant lights.',
-    pose: [-24.51, 1.596, -4.708, -1.256, -0.001, 0],
-    lens: [600, 400, 353, 303, 243],
+    pose: [-23.712, 1.565, -4.501, -1.18, -0.001, 0],
+    lens: [600, 400, 334, 277, 247],
   },
   {
     ...student('0383'),
@@ -94,7 +96,11 @@ export const indoorViews = [
     building: 'selig-hall',
     room: 'union',
     credit: 'Mike Kemp via ASMSA',
-    date: 'Oct 2022',
+    date: 'Oct 10, 2022',
+    captured: '2022-10-10T02:45:04-05:00',
+    light: 'Photo',
+    exposure: [5, 1 / 100, 2000],
+    estimated: true,
     url: media + '2023/02/Selig-Hall-Student-Union.jpg',
     text: 'The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative.',
     pose: [1.041, 1.623, 2.805, 1.581, -0.181, -0.003],
@@ -119,7 +125,14 @@ export const indoorViews = [
     building: 'selig-hall',
     room: 'h2n7',
     credit: 'Aaron Brewer via ASMSA',
-    date: 'Aug 2022',
+    date: 'Aug 29, 2022',
+    // EXIF Flash 0x09. Ambient RGB and relative flash strength
+    // are rendering estimates from the foreground and two windows.
+    flash: [1.126, 1.161, 1.188, 2.19],
+    captured: '2022-08-29T15:13:06-05:00',
+    light: 'Photo',
+    exposure: [2.8, 1 / 200, 160],
+    estimated: true,
     url: media + '2023/02/Selig-Hall-Student-Room.jpg',
     text: 'A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative.',
     pose: [14.869, 1.404, -1.291, 2.728, -0.169, 0.002],
@@ -131,11 +144,18 @@ export const indoorViews = [
     building: 'academic-building',
     room: 'a2-biology-1',
     credit: 'ASMSA',
-    date: 'Uploaded Mar 2022',
+    date: 'Mar 9, 2022',
+    // EXIF Flash 0x0f. The foreground has neutral fill, while
+    // the teaching wall remains under much warmer ceiling lamps.
+    flash: [0.546, 0.337, 0.042, 6.79],
+    captured: '2022-03-09T13:55:13-06:00',
+    light: 'Photo',
+    exposure: [4, 1 / 60, 560],
+    estimated: true,
     url: 'https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg',
     text: 'Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate.',
-    pose: [-10.109, 1.564, -2.66, -1.936, -0.025, -0.005],
-    lens: [880, 628.203, 645, 440, 314],
+    pose: [-7.39, 1.465, -2.964, -1.898, -0.001, -0.028],
+    lens: [880, 628.203, 895, 440, 314],
   },
   {
     code: 'elements',
@@ -143,11 +163,15 @@ export const indoorViews = [
     building: 'academic-building',
     room: 'a2-chemistry-7',
     credit: 'ASMSA',
-    date: 'Uploaded May 2024',
+    date: 'May 7, 2024',
+    captured: '2024-05-07T13:17:03-05:00',
+    light: 'Photo',
+    exposure: [4.5, 1 / 30, 1000],
+    estimated: true,
     url: 'https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg',
     text: 'Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain.',
-    pose: [8.304, 1.668, 2.687, -1.954389, 0.011, 0.006],
-    lens: [880, 628.633, 1276, 440, 314],
+    pose: [11.051, 1.741, 3.716, -1.915, -0.041, -0.025],
+    lens: [880, 628.633, 1331, 440, 314],
   },
   {
     code: 'landing',
@@ -155,11 +179,17 @@ export const indoorViews = [
     building: 'cic',
     room: 'west-lobby',
     credit: 'ASMSA',
-    date: 'Uploaded Dec 2022',
+    date: 'Dec 5, 2022',
+    captured: '2022-12-05T15:07:30-06:00',
+    light: 'Photo',
+    exposure: [2.4, 1 / 60, 200],
     url: 'https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg',
     text: 'The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing.',
-    pose: [-13.843, -0.064, -7.348, 1.563, 0.199, -0.004],
-    lens: [694, 496, 584, 345, 247],
+    // A raised phone on the upper flight. Dropping into walk mode
+    // restores the avatar's usual eye level on the very same tread.
+    cameraHeight: 2.211,
+    pose: [-14.484, 0.234, -7.85, 1.4475, 0.0597, 0.0102],
+    lens: [1041, 744, 950, 498, 381],
   },
   {
     code: 'serving',
@@ -170,8 +200,8 @@ export const indoorViews = [
     date: 'Architect’s gallery',
     url: 'https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg',
     text: 'Blue and green bowls sit beside the salad bar. The metal hood and the serving counters face the island. The equipment layout is approximate.',
-    pose: [-20.409, 1.612, -6.694, 2.608, -0.001, -0.002],
-    lens: [900, 600, 703.445, 450, 260],
+    pose: [-20.322, 1.727, -6.338, 2.579, -0.001, -0.002],
+    lens: [900, 600, 635, 500, 253],
   },
   {
     code: 'twin',

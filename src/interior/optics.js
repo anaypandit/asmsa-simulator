@@ -8,10 +8,15 @@ import { vertex, indirect, resolveLight } from './post.js'
 // across the lawn instead of the back of another room's plaster wall.
 export function windowMaterial(outdoor) {
   return new T.ShaderMaterial({
-    uniforms: { campus: outdoor.sample, size: { value: outdoor.size }, light: { value: outdoor.day } },
+    uniforms: {
+      ...outdoor.glazing,
+      campus: outdoor.sample,
+      size: { value: outdoor.size },
+      light: { value: outdoor.day },
+    },
     side: T.DoubleSide,
     vertexShader: `
-      varying vec3 pos,normalEye;
+      varying vec3 pos,normalEye,worldGlass;
       void main(){
         vec4 p=vec4(position,1.);
         vec3 n=normal;
@@ -21,16 +26,27 @@ export function windowMaterial(outdoor) {
         #endif
         vec4 mv=modelViewMatrix*p;
         pos=mv.xyz;
+        worldGlass=(modelMatrix*p).xyz;
         normalEye=normalMatrix*n;
         gl_Position=projectionMatrix*mv;
       }
     `,
     fragmentShader: `
+      ${outdoor.glazing ? 'uniform vec4 wall,frame; uniform sampler2D pane;' : ''}
       uniform sampler2D campus;
       uniform vec2 size;
       uniform vec2 light;
-      varying vec3 pos,normalEye;
+      varying vec3 pos,normalEye,worldGlass;
       void main(){
+        ${
+          outdoor.glazing
+            ? `if(wall.w<-.5){
+          gl_FragColor=vec4(mix(vec3(.022,.034,.056),vec3(.719,.795,.864),light.x),1.);
+          #include <colorspace_fragment>
+          return;
+        }`
+            : ''
+        }
         vec2 uv=gl_FragCoord.xy/size;
         vec3 through=texture2D(campus,uv).rgb;
         vec3 eye=normalize(-pos);
@@ -43,6 +59,23 @@ export function windowMaterial(outdoor) {
         color=min(color,vec3(.71))+excess/(1.+excess*3.06);
         vec3 coat=mix(vec3(.138,.139,.133),vec3(.58,.686,.727),light.x);
         color=mix(color,coat,.052+sheen*.281);
+        ${
+          outdoor.glazing
+            ? `
+        // A daytime window mostly transmits the campus view. At dusk
+        // and at grazing angles its room-side image is easier to see.
+        if(wall.w>0. && abs(dot(wall.xy,worldGlass.xz)-wall.z)<.019){
+          float along=dot(vec2(wall.y,-wall.x),worldGlass.xz);
+          vec2 q=.5+(vec2(along,worldGlass.y)-frame.xy)*vec2(-frame.z,frame.w);
+          if(all(lessThan(abs(q-.5),vec2(.5)))){
+            vec3 room=texture2D(pane,q).rgb;
+            float strength=mix(.227,.051,light.x)+sheen*.209;
+            color=mix(color,room,strength*wall.w);
+          }
+        }
+        `
+            : ''
+        }
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -102,11 +135,19 @@ export function optics(renderer, compact) {
     ...uniforms,
     lighting: { value: lightPass.texture },
     bloom: scatter.bloom,
+    cameraFill: { value: new T.Vector4(0, 0, 0, 0) },
   })
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), effects)
   quad.frustumCulled = false
   stage.add(quad)
-  function begin(env) {
+  function begin(env, flash, time, photograph) {
+    if (glazing) {
+      glazing.time = time
+      glazing.photograph = photograph
+    }
+    const fill = composite.uniforms.cameraFill.value
+    if (flash) fill.fromArray(flash)
+    else fill.set(0, 0, 0, 0)
     renderer.getDrawingBufferSize(size)
     if (indoor.width !== size.x || indoor.height !== size.y) {
       backdrop.setSize(size.x, size.y)
@@ -150,5 +191,12 @@ export function optics(renderer, compact) {
     effects.dispose()
     composite.dispose()
   }
-  return { begin, resolve, dispose, outdoor: { sample: { value: backdrop.texture }, size, day } }
+  const glazing = compact
+    ? null
+    : {
+        wall: { value: new T.Vector4(0, 0, 0, 0) },
+        frame: { value: new T.Vector4() },
+        pane: { value: null },
+      }
+  return { begin, resolve, dispose, outdoor: { glazing, sample: { value: backdrop.texture }, size, day } }
 }

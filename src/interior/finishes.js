@@ -20,7 +20,9 @@ const specs = {
   leather: [0.3, '#969380', 0.57],
   rubber: [2, '#202125', 0.74],
   tile: [2.438, '#deddd8', 0.92],
+  vct: [2.438, '#dcdad5', 0.303],
   carpet: [2.44, '#929292', 0.95],
+  weave: [1.22, '#929292', 0.94],
   fabric: [0.66, '#bfbfbd', 0.92],
   denim: [0.5, '#c1c2ba', 0.85],
   dots: [0.665, '#93a3a2', 0.87],
@@ -93,6 +95,31 @@ function finishPattern(type) {
       }
       rect('#67676057', 0, 0, 0.72, H)
       if (!gym) rect('#67676057', 0, 0, W, 0.72)
+    } else if (type === 'vct') {
+      // A small joint, flecked composition tile and a satin wax finish.
+      // Eight cells match the one-foot inserts in both fitted labs.
+      const pitch = W / 8
+      rect('#aba9a1', 0, 0, W, H)
+      for (let i = 0; i < 8; i++)
+        for (let j = 0; j < 8; j++) {
+          g.save()
+          g.translate((i + 0.5) * pitch, (j + 0.5) * pitch)
+          g.rotate((((i + j) % 2) * Math.PI) / 2)
+          const tone = 215 + Math.round(rnd() * 10)
+          rect(
+            'rgb(' + [tone, tone - 1, tone - 5].join(',') + ')',
+            -pitch / 2 + 0.36,
+            -pitch / 2 + 0.36,
+            pitch - 0.72,
+            pitch - 0.72,
+          )
+          for (let n = 0; n < 155; n++) {
+            const x = (rnd() - 0.5) * (pitch - 6)
+            const y = (rnd() - 0.5) * (pitch - 3)
+            rect(rnd() > 0.52 ? '#625a450e' : '#ffffff32', x, y, 0.43 + rnd() * 2.59, rnd() + 0.47)
+          }
+          g.restore()
+        }
     } else if (type === 'tile') {
       rect('#dcdad3', 0, 0, W, H)
       for (let i = 0; i < 4; i++)
@@ -231,7 +258,60 @@ function texture(type, normal = false) {
 // Compact three-channel lighting field. R records contact occlusion, G
 // marks the light cast by interior fixtures, and B fades over the first
 // few metres from the windows. The window component follows time of day.
-export function irradiance(model, compact) {
+// A polished bench often shows a lamp behind the camera, where a
+// screen-space reflection has no samples. Draw the actual luminous
+// rectangles in plan. Green distinguishes the two sides of a wall.
+function panelImage(model) {
+  const rooms = model.floor.rooms.filter((r) => r.floor?.startsWith('vct '))
+  if (!rooms.length) return {}
+  const panels = model.pieces.filter(
+    (p) =>
+      p.kind === 'box' &&
+      p.mat === 'glow #fffced' &&
+      p.w > 1 &&
+      p.d > 0.4 &&
+      rooms.some((r) => p.room === r.id),
+  )
+  if (!panels.length) return {}
+  const x = Math.min(...rooms.map((r) => r.x0)) - 1,
+    z = Math.min(...rooms.map((r) => r.z0)) - 1
+  const canvas = document.createElement('canvas'),
+    scale = 22
+  canvas.width = Math.ceil((Math.max(...rooms.map((r) => r.x1)) + 1 - x) * scale)
+  canvas.height = Math.ceil((Math.max(...rooms.map((r) => r.z1)) + 1 - z) * scale)
+  const g = canvas.getContext('2d')
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, canvas.width, canvas.height)
+  g.scale(scale, scale)
+  g.translate(-x, -z)
+  for (const [i, room] of rooms.entries()) {
+    const code = Math.round((255 * (i + 1)) / rooms.length)
+    g.beginPath()
+    for (const [u, v] of room.points) g.lineTo(u, v)
+    g.closePath()
+    g.fillStyle = 'rgb(0,' + code + ',0)'
+    g.fill()
+    g.fillStyle = 'rgb(255,' + code + ',0)'
+    for (const p of panels)
+      if (p.room === room.id) {
+        g.save()
+        g.translate(p.x, p.z)
+        g.rotate(-p.a)
+        g.fillRect(-p.w * 0.5, -p.d * 0.5, p.w, p.d)
+        g.restore()
+      }
+  }
+  const map = new T.CanvasTexture(canvas)
+  map.flipY = false
+  return {
+    labImage: { value: map },
+    labFrame: { value: new T.Vector4(x, z, scale / canvas.width, scale / canvas.height) },
+    labHeight: { value: panels[0].y - panels[0].h / 2 },
+  }
+}
+
+export function irradiance(scene, compact) {
+  const model = scene.lightSpace || scene
   const { floor: f } = model
   const scale = Math.min(compact ? 15 : 24, (compact ? 1280 : 2048) / Math.max(f.w + 2, f.d + 2))
   const w = Math.ceil((f.w + 2) * scale),
@@ -284,7 +364,7 @@ export function irradiance(model, compact) {
   }
   for (const p of model.windows) {
     const d = Math.min(8.72, 3.7 + 0.75 * (p.head - p.base) + p.w * 0.145)
-    pool(p.x, p.z, p.a, d * 0.42 + p.w * 0.48, d, '0,0,255', p.borrowed ? 0.243 : 0.93)
+    pool(p.x, p.z, p.a, d * 0.42 + p.w * 0.48, d, '0,0,255', p.transmittance ?? (p.borrowed ? 0.243 : 0.93))
   }
   for (const l of model.lights)
     pool(l.x, l.z, 0, l.radius * 1.7, l.radius * 1.7, '0,255,0', Math.min(1, l.power * 0.82))
@@ -292,6 +372,8 @@ export function irradiance(model, compact) {
   map.flipY = false
   const uniforms = {
     ...lightVolume(model, compact),
+    ...(!compact && panelImage(model)),
+    lightOffset: { value: scene.floor.base - model.floor.base },
     interiorField: { value: map },
     interiorFrame: { value: new T.Vector4(x, z, scale / w, scale / h) },
     interiorDay: { value: 1 },
@@ -304,6 +386,8 @@ export function irradiance(model, compact) {
     if (emitters.length)
       uniforms.spots = { value: emitters.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   }
+  const washes = model.lights.filter((l) => l.specular === 'wash').slice(0, 6)
+  if (washes.length) uniforms.washes = { value: washes.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   return { uniforms, map }
 }
 function shade(shader, uniforms, repeat, normal, type) {
@@ -311,10 +395,12 @@ function shade(shader, uniforms, repeat, normal, type) {
   // Opaque finishes carry a specular mask in unused render-target
   // alpha. The floor wears a finish only at ground level. The marker
   // 17/255 identifies stainless panels, which reflect in any orientation.
-  const polish = { sealed: 1, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
+  const lamps = (type === 'resin' || type === 'vct') && uniforms.labImage
+  const polish = { sealed: 1, vct: 0.619, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
   const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
+  const washes = type === 'plaster' ? uniforms.washes?.value.length : 0
   const panels = type === 'sealed' ? uniforms.panels?.value.length : 0
-  const vary = 'varying vec3 hallPosition;\n'
+  const vary = 'varying vec3 hallPosition;\nuniform float lightOffset;\n'
   const uv = repeat
     ? `
     vec3 faceDirection = abs(normal);
@@ -353,6 +439,7 @@ function shade(shader, uniforms, repeat, normal, type) {
       roomPoint = instanceMatrix * roomPoint;
       #endif
       hallPosition = (modelMatrix * roomPoint).xyz;
+      hallPosition.y += lightOffset;
     `,
     )
   shader.fragmentShader =
@@ -360,16 +447,20 @@ function shade(shader, uniforms, repeat, normal, type) {
     `
     ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
+    ${washes ? 'uniform vec4 washes[' + washes + '];' : ''}
+    ${lamps ? 'uniform sampler2D labImage; uniform vec4 labFrame; uniform float labHeight;' : ''}
     uniform vec4 interiorFrame;
     uniform sampler2D interiorField;
     uniform float interiorDay;
     uniform vec3 windowTint;
     uniform highp sampler3D lightVolume;
+    uniform sampler2D diffuseReturn;
     uniform vec3 volumeScale,volumeOrigin;
   ` +
     shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
+    vec3 viewpoint = cameraPosition + vec3(0.,lightOffset,0.);
     vec3 data=texture2D(interiorField,(hallPosition.xz-interiorFrame.xy)*interiorFrame.zw).rgb;
     vec3 n=inverseTransformDirection(normal,viewMatrix);
     vec3 grid=(hallPosition-volumeOrigin)*volumeScale;
@@ -380,26 +471,63 @@ function shade(shader, uniforms, repeat, normal, type) {
     vec2 direction=clamp((along.rg-behind.rg)*1.34,vec2(-.39),vec2(.45));
     vec2 incoming=max(vec2(0.),mix(close.rg,along.rg,.53)+direction*.723);
     float up=max(0.,n.y);
-    float low=exp(-2.26*max(hallPosition.y,0.));
-    float contact=1.-(1.-data.r)*(.043+.889*low);
-    float occlusion=1.-.639*max(0.,along.b-.209*behind.b)-.115*close.b;
-    float front=.977+.066*n.x-.047*n.z;
+    float low=exp(-2.42*max(hallPosition.y,0.));
+    float contact=1.-(1.-data.r)*(.038+.85*low);
+    float occlusion=1.-.592*max(0.,along.b-.209*behind.b)-.108*close.b;
+    float front=.987+.047*n.x-.031*n.z;
     float daylight=interiorDay;
-    float sky=daylight*(incoming.g*1.201+.238*data.b);
+    vec2 field=texture2D(diffuseReturn,grid.xz+.62*stepN.xz).rg;
     float temperature=(mix(close.a,along.a,.53)*255.-128.)/127.;
-    vec3 lamplight=vec3(1.,.919,.797)+temperature*vec3(-.041,.062,.238);
-    vec3 warm=lamplight*(.652*incoming.r+.159*data.g+.095*up);
-    vec3 bounce=vec3(.653,.785,.933)*sky+windowTint*sky*.155;
-    vec3 fill=vec3(.304,.321,.338)*(.859+.141*daylight);
-    vec3 roomLight=(fill + warm + bounce)*contact*occlusion*front;
-    outgoingLight*=roomLight;
+    vec3 lamplight=vec3(1.,.922,.817)+temperature*vec3(-.041,.073,.242);
+    // Lit walls and work surfaces carry a little light back into the
+    // space. Preserve warm electric light with a cool daylight fill.
+    float lampResponse=.74+.26*smoothstep(-.94,.131,n.y);
+    vec3 warm=lamplight*((.698*incoming.r+.087*data.g)*lampResponse+.095*up);
+    vec3 bouncedLamp=mix(vec3(1.,.863,.72),lamplight,.581)*field.r;
+    vec3 skylight=vec3(.681,.805,.965)+windowTint*.134;
+    vec3 openSky=skylight*(.792*incoming.g+.142*data.b);
+    vec3 bouncedSky=mix(skylight,vec3(.882,.849,.809),.675)*field.g;
+    float gain=1.+.497*(1.-daylight);
+    vec3 fill=vec3(.179,.191,.207)*(.867+.133*daylight);
+    vec3 electric=gain*(warm+.31*bouncedLamp);
+    vec3 sky=daylight*(openSky+.411*bouncedSky);
+    vec3 roomLight=(fill + electric + sky)*occlusion*front;
+    // Direct sunlight already includes a separate shadow test. Keep
+    // the strength of that beam independent of the room's lamps.
+    vec3 direct=reflectedLight.directDiffuse+reflectedLight.directSpecular;
+    outgoingLight=contact*((outgoingLight-direct)*roomLight+direct*.872);
+    ${
+      washes
+        ? `
+    // At the CIC the recessed downlights graze the side of a deep
+    // header. A small cone falls on the wall, preserving the lettering.
+    if(abs(n.y)<.762){
+      float light=0.;
+      for(int i=0;i<${washes};i++){
+        vec3 v=washes[i].xyz-hallPosition;
+        if(v.y<.01 || v.y>2.35)continue;
+        float r2=max(.001,dot(v,v));
+        vec3 beam=v*inversesqrt(r2);
+        float spot=smoothstep(.64,.941,beam.y);
+        light+=washes[i].w*spot*spot*max(0.,dot(n,beam))/(.089+r2);
+      }
+      outgoingLight+=diffuseColor.rgb*light*vec3(.936,.781,.389);
+    }
+    `
+        : ''
+    }
+    // Preserve gradients when the sun and an electric source overlap.
+    // This is applied before quantization into the multisample texture.
+    float intensity=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+    float surplus=max(0.,intensity-.563);
+    outgoingLight*=1.-(surplus*surplus)/max(.0001,intensity*(.476+surplus));
     ${
       panels
         ? `
     // A ceiling panel can be outside the view yet visible in the sealed
     // terrazzo. Project its virtual image across the plane of the floor.
-    if(n.y > .94 && abs(hallPosition.y)<.036 && cameraPosition.y>.13){
-      vec3 ray=reflect(normalize(hallPosition-cameraPosition),normalize(mix(vec3(0.,1.,0.),n,.24)));
+    if(n.y > .94 && abs(hallPosition.y)<.036 && viewpoint.y>.13){
+      vec3 ray=reflect(normalize(hallPosition-viewpoint),normalize(mix(vec3(0.,1.,0.),n,.24)));
       float sheen=0.;
       for(int i=0;i<${panels};i++){
         vec3 offset=panels[i].xyz-hallPosition;
@@ -416,11 +544,30 @@ function shade(shader, uniforms, repeat, normal, type) {
         : ''
     }
     ${
+      lamps
+        ? `
+    if(n.y>.94 && viewpoint.y>hallPosition.y && hallPosition.y<labHeight) {
+      vec3 ray=reflect(normalize(hallPosition-viewpoint),n);
+      float path=(labHeight-hallPosition.y)/max(.067,ray.y);
+      vec2 uv=(hallPosition.xz-labFrame.xy)*labFrame.zw;
+      vec2 dest=uv+path*ray.xz*labFrame.zw;
+      float blur=log2(1.+${type === 'vct' ? '1.68' : '0.93'}*path);
+      vec2 panel=textureLod(labImage,dest,blur).rg;
+      float room=textureLod(labImage,uv,0.).g;
+      float allowed=1.-smoothstep(.063,.215,abs(room-panel.g));
+      float grazing=.67+.54*pow(1.-clamp(ray.y,0.,1.),2.);
+      float energy=panel.r*allowed*grazing*contact*(1.-smoothstep(5.,11.,path));
+      outgoingLight+=vec3(.999,.975,.89)*${type === 'vct' ? '0.081' : '0.139'}*energy;
+    }
+    `
+        : ''
+    }
+    ${
       spots
         ? `
       // Project each real track light onto the reflection lobe.
       // The subtle ripples in sheet steel stretch its bright glints.
-      vec3 eye=normalize(hallPosition-cameraPosition);
+      vec3 eye=normalize(hallPosition-viewpoint);
       vec3 ray=reflect(eye,n);
       float gleam=0.;
       for(int i=0;i<${spots};i++){
@@ -449,7 +596,7 @@ function shade(shader, uniforms, repeat, normal, type) {
         : ''
     }
     #include <opaque_fragment>
-    ${type === 'brushed' ? 'gl_FragColor.a=17./255.;' : polish ? `gl_FragColor.a=1.-${polish.toFixed(4)}*smoothstep(.932,.99,n.y)*(1.-smoothstep(.016,.049,abs(hallPosition.y)));` : ''}
+    ${type === 'resin' ? 'gl_FragColor.a=1.-.557*smoothstep(.941,.988,n.y);' : type === 'brushed' ? 'gl_FragColor.a=17./255.;' : polish ? `gl_FragColor.a=1.-${polish.toFixed(4)}*smoothstep(.932,.99,n.y)*(1.-smoothstep(.016,.049,abs(hallPosition.y)));` : ''}
   `,
     )
   if (type === 'slats') {
@@ -488,13 +635,29 @@ export function finishes(model, compact, environment, outdoor) {
       else {
         const metal = type === 'metal' || type === 'brushed'
         const opts = {
-          roughness: spec ? spec[2] : type === 'glaze' ? 0.142 : metal ? 0.31 : 0.65,
+          roughness: spec
+            ? spec[2]
+            : type === 'resin'
+              ? 0.31
+              : type === 'glaze'
+                ? 0.142
+                : metal
+                  ? 0.31
+                  : 0.65,
           metalness: type === 'brushed' ? 0.875 : metal ? 0.69 : 0.025,
           envMap: environment?.texture || null,
           envMapIntensity: type === 'glaze' ? 0.586 : metal ? 0.91 : 0.196,
         }
         const family =
-          type === 'vinyl' ? 'wood' : type === 'slats' ? 'deck' : type === 'sealed' ? 'stone' : type
+          type === 'vinyl'
+            ? 'wood'
+            : type === 'weave'
+              ? 'carpet'
+              : type === 'slats'
+                ? 'deck'
+                : type === 'sealed'
+                  ? 'stone'
+                  : type
         const normal = !!files[family + 'Normal']
         if (spec) opts.map = texture(family)
         if (type === 'mesh') {
@@ -509,20 +672,27 @@ export function finishes(model, compact, environment, outdoor) {
         if (normal) {
           opts.normalMap = texture(family, true)
           opts.normalScale = new T.Vector2().setScalar(
-            type === 'plaster'
-              ? 0.23
-              : type === 'vinyl'
-                ? 0.105
-                : type === 'sealed'
+            type === 'weave'
+              ? 0.158
+              : type === 'plaster'
+                ? 0.23
+                : type === 'vinyl'
                   ? 0.105
-                  : type === 'slats'
-                    ? 0.32
-                    : 0.53,
+                  : type === 'sealed'
+                    ? 0.105
+                    : type === 'slats'
+                      ? 0.32
+                      : 0.53,
           )
         }
         mat = new T.MeshStandardMaterial(opts)
         mat.onBeforeCompile = (shader) => {
           shade(shader, uniforms, spec?.[0], normal, type)
+          if (type === 'weave')
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <map_fragment>',
+              'diffuseColor.rgb *= mix(vec3(.25),texture2D(map,vMapUv).rgb,.252);',
+            )
           if (type === 'vinyl')
             shader.fragmentShader = shader.fragmentShader.replace(
               '#include <map_fragment>',
@@ -542,9 +712,13 @@ export function finishes(model, compact, environment, outdoor) {
           '-' +
           (type === 'brushed' || type === 'glaze'
             ? uniforms.spots?.value.length || 0
-            : type === 'sealed'
-              ? uniforms.panels?.value.length || 0
-              : 0)
+            : type === 'resin' || type === 'vct'
+              ? Number(!!uniforms.labImage)
+              : type === 'plaster'
+                ? uniforms.washes?.value.length || 0
+                : type === 'sealed'
+                  ? uniforms.panels?.value.length || 0
+                  : 0)
       }
       table.set(type, mat)
     }
@@ -560,7 +734,9 @@ export function finishes(model, compact, environment, outdoor) {
   }
   function dispose() {
     map.dispose()
+    uniforms.labImage?.value.dispose()
     uniforms.lightVolume.value.dispose()
+    uniforms.diffuseReturn.value.dispose()
     for (const mat of table.values()) mat.dispose()
   }
   return { find, uniforms, dispose }

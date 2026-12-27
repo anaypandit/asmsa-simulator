@@ -257,12 +257,21 @@ export function createView(canvas, opts, prepare = null) {
   function render(state, dt, time) {
     const shot = state.mode === 'photo' ? state.photo : null
     const photoTime = shot && state.photoLight === 'Photo'
-    const light = shot ? state.photoLight : state.mode === 'aerial' ? state.airLight : opts.light
+    // Interior exposures include electric lighting. Apply the sun and
+    // clock at capture time without the exterior camera's compensation.
+    const light =
+      photoTime && shot.room
+        ? 'Local'
+        : shot
+          ? state.photoLight
+          : state.mode === 'aerial'
+            ? state.airLight
+            : opts.light
     const instant = photoTime ? Date.parse(shot.captured) : Date.now()
     const minute = Math.floor(instant / 60000)
     const afternoon = light === 'Day' && !!shot?.afternoon
     const overcast = light === 'Dusk' && !!shot?.overcast
-    const exposure = photoTime ? shot.exposure : undefined
+    const exposure = photoTime && !shot.room ? shot.exposure : undefined
     const changed =
       light !== profile ||
       afternoon !== afternoonLight ||
@@ -364,6 +373,7 @@ export function createView(canvas, opts, prepare = null) {
         shot,
         state.photoCrop,
         mode === 'title' ? tours[tour].frame : null,
+        photoTime ? shot.flash : null,
       )
       switchShell(outsideEye(camera, inner, indoors))
     } else if (playing) {

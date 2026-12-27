@@ -59,7 +59,8 @@ export function indoorView(renderer, compact, prefs) {
     450,
   )
   route.frustumCulled = false
-  let exterior = true
+  let exterior = true,
+    photograph = false
   let stage,
     current,
     previousRoute,
@@ -94,8 +95,9 @@ export function indoorView(renderer, compact, prefs) {
     }
     route.dispose()
   }
-  function camera(place, dt, time, aspect, environment, shot, crop, frame) {
+  function camera(place, dt, time, aspect, environment, shot, crop, frame, flash) {
     const { model, nav, p, eyeMode, trail } = place
+    photograph = Boolean(shot)
     const changedRoom = model !== current
     if (changedRoom) {
       dropLevel()
@@ -196,7 +198,7 @@ export function indoorView(renderer, compact, prefs) {
     stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
     people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced)
     exterior = stage.update(eye, stage.reflectors)
-    if (!eyeMode || stage.reflectors?.visible()) {
+    if (!eyeMode || (!photograph && stage.reflectors?.visible())) {
       contact.position.set(p.x, y + 0.027, p.z)
       contact.material.opacity = Math.max(0.2, 1 - p.jump)
       actor.root.position.set(p.x, y + p.jump, p.z)
@@ -211,7 +213,7 @@ export function indoorView(renderer, compact, prefs) {
         (u, v) => nav.upright(p.x + c * u + s * v, p.z - s * u + c * v) - y,
       )
     }
-    pass.begin(environment)
+    pass.begin(environment, flash, time, photograph)
     return eye
   }
   function draw(backdrop) {
@@ -219,7 +221,7 @@ export function indoorView(renderer, compact, prefs) {
       const visible = actor.root.visible,
         fade = actor.coverage.value
       try {
-        actor.root.visible = contact.visible = true
+        actor.root.visible = contact.visible = !photograph
         actor.coverage.value = 1
         stage.reflectors.draw(renderer, eye, backdrop)
       } finally {

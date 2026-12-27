@@ -101,6 +101,12 @@ export function buildLevel(floor, setup) {
   for (const layer of layers) {
     const offset = layer.floor.base - floor.base
     const adjacent = populate(layer.floor, layer.rooms, setup)
+    if (floor.viewOf) {
+      // A balcony is a different walking plane in the same room. Keep
+      // the full hall's lighting domain, including seats under the rail.
+      const { floor, lights, windows, shadows, obstacles } = adjacent
+      model.lightSpace = { floor, lights, windows, shadows, obstacles }
+    }
     model.beyond.push({
       offset,
       lights: adjacent.lights,

@@ -6,10 +6,11 @@ import { sink } from './teach-details.js'
 // Relative arrangement and finishes follow the architect's P0540 photo.
 // Dimensions are estimates. Model food and tableware at their own scale
 // so approaching the bar works as well as the photograph viewpoint.
-const satin = 'brushed #8c9192'
-const bright = 'brushed #c3c9ca'
+const satin = 'brushed #858b8d'
+const bright = 'brushed #bbc4c8'
 const dark = 'metal #3e4140'
-const glass = 'glass #c5e1ef'
+const glass = 'glass #aac8cd'
+const rim = 'metal #899a99'
 const sides = [-1, 1]
 
 function base(f, width, depth, height, inset = 0.11) {
@@ -33,11 +34,22 @@ function base(f, width, depth, height, inset = 0.11) {
   }
   f.box(0, height / 2 + 0.038, 0, width - 0.075, height - 0.13, depth - 2 * inset, satin)
   f.box(0, height - 0.019, 0, width, 0.038, depth, bright)
+  // Return the steel skin around the corners. Keep a thin reveal
+  // just under the rolled edge and a darker rail above the feet.
+  for (const s of sides) {
+    const q = f.at(0, s * (depth / 2 - inset), s < 0 ? Math.PI : 0)
+    q.box(0, height - 0.046, 0.002, width - 0.083, 0.011, 0.009, dark)
+    q.box(0, 0.112, 0.003, width - 0.078, 0.021, 0.009, 'brushed #595c5b')
+    q.box(0, height - 0.011, inset, width - 0.012, 0.009, 0.005, steel)
+    q.box(0, height - 0.035, inset, width - 0.008, 0.006, 0.004, dark)
+    for (const j of sides)
+      q.box(j * (width / 2 - 0.045), (height + 0.06) / 2, 0.006, 0.018, height - 0.14, 0.013, bright)
+    if (width > 1.9) q.box(0, (height + 0.07) / 2, 0.002, 0.006, height - 0.169, 0.007, 'brushed #606365')
+  }
   // Folded edge and curved stainless gussets beneath the projecting lip.
   if (inset > 0.075)
     for (const s of sides) {
       const face = f.at(0, s * (depth / 2 - inset), s < 0 ? Math.PI : 0, height - 0.037)
-      face.box(0, 0.024, inset, width, 0.012, 0.006, steel)
       for (const x of [-width / 2 + 0.095, width / 2 - 0.095]) {
         const at = (u) => [x, -0.167 * (1 - u) ** 2, inset * u * u]
         face.poly([[x, 0, -0.006], at(0), at(0.25), at(0.5), at(0.75), at(1)], bright)
@@ -49,21 +61,22 @@ function base(f, width, depth, height, inset = 0.11) {
 
 function dishes(g) {
   base(g, 0.713, 0.698, 0.755, 0.033)
-  const blue = '#2259a5',
-    teal = '#098b94'
+  g.block(0, 0, 0.65, 0.616, 0.943, 0, 0.755)
+  const blue = '#2e60aa',
+    teal = '#159694'
   for (const [x, z, n, c] of [
-    [-0.212, -0.208, 6, blue],
-    [-0.21, 0, 7, teal],
-    [-0.221, 0.201, 6, teal],
-    [0, -0.156, 6, blue],
-    [-0.012, 0.116, 9, blue],
-    [0.208, -0.208, 6, blue],
-    [0.215, 0, 10, blue],
-    [0.207, 0.209, 7, blue],
+    [-0.198, -0.18, 6, blue],
+    [-0.237, 0.017, 4, teal],
+    [-0.216, 0.213, 5, teal],
+    [0.007, -0.153, 7, blue],
+    [-0.016, 0.098, 6, blue],
+    [0.211, -0.204, 6, blue],
+    [0.203, 0.004, 9, blue],
+    [0.207, 0.209, 5, blue],
   ]) {
     const q = g.at(x, z, 0, 0.755)
     for (let i = 0; i < n; i++) {
-      const color = i === n - 1 ? c : i === 0 && n > 3 ? paper : i === 2 && n > 7 ? teal : blue
+      const color = i === n - 1 ? c : i === 0 && n === 4 ? paper : i === 2 && n > 6 ? teal : blue
       q.bowl(0, 0.038 + i * 0.014, 0, 0.178, 0.076, 0.178, 'glaze ' + color)
     }
   }
@@ -74,8 +87,8 @@ function fruit(f, j, random) {
   f.cyl(0, 0.006, 0, 0.244, 0.012, dark)
   for (let k = 0; k < 18; k++) {
     const q = f.at(0, 0, (k * Math.PI) / 9)
-    q.rod([0, 0.012, 0.081], [0, 0.13, 0.202], 0.006, dark)
-    q.rod([0, 0.13, 0.202], [0.0691, 0.13, 0.19], 0.007, ink)
+    q.beam([0, 0.012, 0.081], [0, 0.13, 0.202], 0.006, dark)
+    q.beam([0, 0.13, 0.202], [0.0691, 0.13, 0.19], 0.007, ink)
   }
   if (j === 1) {
     for (let k = 0; k < 7; k++) {
@@ -87,7 +100,7 @@ function fruit(f, j, random) {
       )
       q.ball(0, 0.016, 0, 0.052, 0.053, 0.226, '#e0bc32')
       for (const s of sides) q.ball(0, 0.05, s * 0.103, 0.044, 0.046, 0.11, '#f5d94a', 0, s * -0.71)
-      q.ball(0, 0.09, 0.149, 0.021, 0.024, 0.028, '#726328')
+      q.pebble(0, 0.082, 0.143, 0.021, 0.024, 0.028, '#726328')
     }
     return
   }
@@ -95,9 +108,9 @@ function fruit(f, j, random) {
     const r = k < 10 ? 0.135 : k < 16 ? 0.073 : 0.023
     const y = k < 10 ? 0.097 : k < 16 ? 0.156 : 0.214
     const q = f.at(Math.sin(k * 0.628) * r, Math.cos(k * 0.628) * r, 0, y + 0.014 * random())
-    const c = j === 2 ? (k % 3 ? '#9c1c1d' : '#be3022') : k % 3 ? '#ed8921' : '#daa533'
+    const c = j === 2 ? (k % 3 ? 'glaze #8b2024' : 'glaze #b83a2c') : k % 3 ? '#ed8921' : '#daa533'
     q.ball(0, 0, 0, 0.091, 0.089, 0.089, c)
-    if (j === 2) q.rod([0, 0.039, 0], [0.009, 0.059, 0.003], 0.006, '#59452f')
+    if (j === 2) q.beam([0, 0.039, 0], [0.009, 0.059, 0.003], 0.006, '#59452f')
   }
 }
 
@@ -111,64 +124,118 @@ function pan(q, i, random) {
     ['#66a247', '#d76037', '#edc742'],
     ['#e3d3a6', '#fff2d1', '#f0e2c7'],
   ][i % 7]
-  q.soft(0, 0.005, 0, 0.319, 0.021, 0.477, bright)
+  q.soft(0, 0.007, 0, 0.319, 0.021, 0.477, bright)
   q.box(0, 0.016, 0, 0.292, 0.008, 0.449, dark)
-  q.soft(0, 0.021, 0, 0.273, 0.017, 0.436, palette[0])
-  for (let n = 0; n < 24; n++) {
-    const x = ((n % 4) - 1.5) * 0.064 + 0.018 * random()
-    const z = (Math.floor(n / 4) - 2.5) * 0.068 + 0.014 * random()
-    const c = palette[Math.floor(random() * palette.length)]
-    const leaves = i === 0 || i === 1
-    q.ball(
-      x,
-      0.027 + 0.012 * random(),
-      z,
-      leaves ? 0.092 : 0.073,
-      leaves ? 0.015 : 0.034,
-      i === 2 ? 0.038 : 0.068,
-      c,
-      random() * 3,
-      (random() - 0.5) * (leaves ? 1.614 : 0.487),
-      0.136,
-    )
-  }
-  // Tongs straddle the lip and rest against the inside of the pan.
-  const t = q.at(0.036, 0.084, random() * 0.518 - 0.259)
+  q.soft(0, 0.018, 0, 0.273, 0.014, 0.436, palette[0])
   for (const s of sides) {
-    t.rod([s * 0.005, 0.019, 0.183], [s * 0.022, 0.042, -0.072], 0.012, ink)
-    t.ball(s * 0.022, 0.042, -0.071, 0.035, 0.017, 0.057, ink, 0, 0.175)
+    q.box(0, 0.021, s * 0.23, 0.302, 0.01, 0.018, steel)
+    q.box(s * 0.151, 0.021, 0, 0.016, 0.01, 0.449, steel)
   }
-  t.cylinder(0, 0.019, 0.183, 0.013, 0.021, 0.013, ink, 0, 0, half)
+  // Use irregular, low-poly pieces for loose ingredients. Tilted slices
+  // expose the skin, cut faces and a few bright strands in the greens.
+  for (let n = 0; n < 24; n++) {
+    const x = ((n % 4) - 1.5) * 0.062 + 0.015 * (random() - 0.5)
+    const z = (Math.floor(n / 4) - 2.5) * 0.067 + 0.014 * (random() - 0.5)
+    const c = palette[Math.floor(random() * palette.length)]
+    const a = random() * 3
+    const y = 0.026 + 0.007 * random()
+    if (i === 1 && n % 3 === 1) {
+      const angle = 0.297 + 0.362 * random()
+      q.cylinder(x, y, z, 0.072, 0.015, 0.061, '#538439', a, angle)
+      q.cylinder(x, y + 0.009, z, 0.057, 0.003, 0.049, '#d8d99c', a, angle)
+    } else if (i === 2) {
+      q.pebble(x, y, z, 0.079, 0.028, 0.035, c, a, 0.485)
+      if (n % 2 === 0) q.box(x, y + 0.014, z, 0.088, 0.012, 0.013, '#f49a31', a + 1, 0.34)
+    } else if (i < 2) {
+      q.pebble(x, y, z, 0.089, 0.016, 0.074, c, a, (random() - 0.5) * 1.418, 0.136)
+      if (n % 2 === 1)
+        q.pebble(x, y + 0.007, z, 0.067, 0.013, 0.068, n % 5 === 0 ? '#733e55' : '#8cb65d', a + 1, -0.514)
+    } else {
+      q.pebble(x, y, z, 0.073, 0.037, 0.067, c, a, (random() - 0.5) * 0.65, 0.136)
+      if (n % 3 === 0) q.pebble(x + 0.013, y + 0.021, z - 0.014, 0.052, 0.026, 0.034, c, a + 1.35)
+    }
+  }
+  // The pair rests against the front rail. Separate jaws reach into the
+  // well and a riveted hinge projects towards the open side of the bar.
+  const t = q.at(0.013, 0.084, random() * 0.6 - 0.3)
+  for (const s of sides) {
+    const tip = [s * 0.026, 0.048, -0.096]
+    const bend = [s * 0.015, 0.033, 0.142]
+    const grip = [s * 0.008, 0.085, 0.208]
+    t.beam(tip, bend, 0.014, i % 2 ? dark : steel, 0.017)
+    t.beam(bend, grip, 0.016, ink, 0.018)
+    t.pebble(...tip, 0.039, 0.025, 0.069, ink, 0, 0.213)
+  }
+  t.cylinder(0, 0.085, 0.208, 0.021, 0.034, 0.021, dark, 0, 0, half)
+  t.cylinder(0, 0.085, 0.208, 0.009, 0.038, 0.009, steel, 0, 0, half)
+}
+
+function shield(t) {
+  const upper = 1.536,
+    lower = 1.228
+  const root = 0.184,
+    foot = 0.392
+  const slope = Math.atan2(foot - root, upper - lower)
+  const width = Math.hypot(upper - lower, foot - root)
+  const glassEdge = 'metal #96b5b3'
+  for (const s of sides) {
+    // Folded box sections with foot plates, through fasteners and a
+    // shallow saddle supporting the stainless fruit tray at either end.
+    const post = t.at(s * 1.49, 0)
+    post.box(0, 1.213, 0, 0.069, 0.636, 0.178, bright)
+    post.box(0, 0.899, 0, 0.113, 0.018, 0.221, satin)
+    post.box(0, 1.514, 0, 0.11, 0.032, 0.342, satin)
+    for (const j of sides) {
+      post.box(0, 1.211, j * 0.088, 0.072, 0.607, 0.011, steel)
+      for (const x of sides) post.cyl(0.044 * x, 0.91, j * 0.094, 0.012, 0.006, steel)
+    }
+
+    // Keep the corners of the sloping panes coincident with both ends
+    // of the shield. The narrow channels follow the actual glass edges.
+    t.box(0, (upper + lower) / 2, (s * (root + foot)) / 2, 3.104, width, 0.009, glass, 0, -s * slope)
+    t.box(0, lower, s * foot, 3.104, 0.007, 0.009, glassEdge)
+    t.box(0, upper, s * root, 3.116, 0.031, 0.024, rim, 0, -s * slope)
+    t.box(0, upper + 0.009, s * 0.189, 3.129, 0.048, 0.018, bright)
+    t.box(0, upper + 0.029, s * 0.198, 3.129, 0.007, 0.006, steel)
+    t.box(s * 1.561, upper + 0.009, 0, 0.015, 0.048, 0.382, bright)
+    const a = (side) => [s * 1.549, upper, side * root]
+    const b = (side) => [s * 1.549, lower, side * foot]
+    t.poly([a(-1), a(1), b(1), b(-1)], glass)
+    for (const side of sides) {
+      t.beam(a(side), b(side), 0.009, glassEdge)
+      t.box(s * 1.538, 1.379, side * 0.092, 0.043, 0.052, 0.042, satin)
+      t.cylinder(s * 1.557, 1.379, side * 0.092, 0.024, 0.019, 0.024, steel, 0, 0, half)
+    }
+    t.beam(b(-1), b(1), 0.009, glassEdge)
+  }
+  t.box(0, upper + 0.013, 0, 3.112, 0.039, 0.369, satin)
+  return upper + 0.0325
 }
 
 function salad(t, random) {
   base(t, 3.169, 1.246, 0.89, 0.202)
   const end = t.at(-1.327, -0.421, Math.PI)
-  end.box(0, 0.548, 0.002, 0.214, 0.24, 0.016, dark)
-  for (let j = 0; j < 10; j++) end.box(0, 0.45 + j * 0.022, 0.016, 0.19, 0.015, 0.034, bright, 0, 0.25)
-  for (let i = 0; i < 7; i++) pan(t.at(-1.214 + i * 0.335, 0, i % 2 ? 0 : Math.PI, 0.89), i, random)
+  end.box(0, 0.555, 0.002, 0.249, 0.266, 0.008, dark)
   for (const s of sides) {
-    t.box(s * 1.49, 1.188, 0, 0.052, 0.618, 0.194, bright)
-    t.box(s * 1.49, 0.896, 0, 0.088, 0.016, 0.221, satin)
-    t.box(0, 1.482, s * 0.189, 3.129, 0.052, 0.018, bright)
-    t.box(0, 1.354, s * 0.287, 3.104, 0.331, 0.009, glass, 0, -s * 0.683)
-    t.box(0, 1.228, s * 0.392, 3.104, 0.008, 0.009, 'metal #82afaf')
-    t.box(s * 1.561, 1.48, 0, 0.015, 0.049, 0.382, bright)
-    const a = (side) => [s * 1.549, 1.481, side * 0.183]
-    const b = (side) => [s * 1.549, 1.228, side * 0.392]
-    t.poly([a(-1), a(1), b(1), b(-1)], glass)
-    for (const side of sides) t.rod(a(side), b(side), 0.009, 'metal #8db7b8')
-    t.rod(b(-1), b(1), 0.009, 'metal #8db7b8')
+    end.box(0, 0.555 + s * 0.13, 0.007, 0.247, 0.012, 0.01, bright)
+    end.box(s * 0.119, 0.555, 0.007, 0.012, 0.254, 0.01, bright)
   }
-  t.box(0, 1.486, 0, 3.112, 0.038, 0.369, satin)
-  for (let j = 0; j < 3; j++) fruit(t.at(0.742 - j * 0.607, 0, 0, 1.505), j, random)
+  for (let j = 0; j < 11; j++) end.box(0, 0.445 + j * 0.022, 0.008, 0.23, 0.015, 0.012, bright, 0, 0.312)
+  for (let i = 0; i < 7; i++) pan(t.at(-1.214 + i * 0.335, 0, i % 2 ? 0 : Math.PI, 0.89), i, random)
+  const shelf = shield(t)
+  // The trailing camera can clear a countertop, but should never pass
+  // through the glass, fruit shelf or its supporting steel posts.
+  t.block(0, 0, 3.114, 0.789, shelf, 0, 0.89)
+  t.block(0, 0, 3.114, 0.428, shelf + 0.338, 0, shelf)
+  for (let j = 0; j < 3; j++) fruit(t.at(1.096 - j * 0.94, -0.021, 0, shelf), j, random)
   // Clear sleeve of stacked cups at the end of the fruit shelf.
-  const sleeve = t.at(-1.282, 0, 0, 1.505)
+  const sleeve = t.at(-1.282, 0, 0, shelf)
   sleeve.cyl(0, 0.009, 0, 0.139, 0.018, steel)
-  sleeve.cyl(0, 0.157, 0, 0.099, 0.293, 'glass #bfdadd')
-  sleeve.cyl(0, 0.146, 0, 0.082, 0.257, '#6caa85')
-  for (let k = 0; k < 12; k++) sleeve.cyl(0, 0.044 + k * 0.021, 0, 0.087, 0.006, paper)
+  sleeve.cyl(0, 0.18, 0, 0.107, 0.327, 'glass #bfdadd')
+  sleeve.cyl(0, 0.162, 0, 0.084, 0.291, '#7aaa99')
+  for (let k = 0; k < 12; k++) sleeve.cyl(0, 0.044 + k * 0.023, 0, 0.088, 0.004, paper)
   for (const s of sides) {
+    sleeve.box(s * 0.048, 0.178, 0, 0.006, 0.32, 0.014, steel)
     const p = t.at(1.283, s * 0.324, 0, 0.89)
     p.cyl(0, 0.088, 0, 0.103, 0.176, s === 1 ? paper : '#e4b533')
     p.cyl(0, 0.2, 0, 0.061, 0.062, s === 1 ? paper : '#efc43e')
@@ -177,29 +244,70 @@ function salad(t, random) {
   dishes(t.at(-1.941, 0))
 }
 
+function terminal(f) {
+  // Compact register at the end of the second counter. These are
+  // generic colour keys, with no names or transaction information.
+  f.soft(0, 0.042, 0, 0.356, 0.084, 0.289, ink)
+  f.block(0, 0, 0.356, 0.298, 0.353)
+  f.box(0, 0.094, -0.038, 0.31, 0.023, 0.178, dark)
+  f.box(0, 0.186, 0.038, 0.089, 0.217, 0.065, dark, 0, 0.227)
+  f.box(0, 0.248, 0.087, 0.321, 0.207, 0.039, ink, 0, -0.273)
+  f.box(0, 0.248, 0.107, 0.289, 0.178, 0.009, 'glaze #263745', 0, -0.273)
+  for (let i = 0; i < 4; i++)
+    f.box(
+      i * 0.061 - 0.092,
+      0.196,
+      0.128,
+      0.053,
+      0.05,
+      0.005,
+      ['#609196', '#b5b392', '#a4695d', '#759785'][i],
+      0,
+      -0.273,
+    )
+  f.box(0, 0.133, -0.092, 0.263, 0.054, 0.113, dark)
+  f.box(0.064, 0.182, -0.117, 0.065, 0.053, 0.004, paper, 0, -0.228)
+  f.box(0, 0.05, 0.146, 0.259, 0.036, 0.009, dark)
+}
+
 function line(f, w, random, front) {
   base(f, w, 0.913, 0.894, 0.078)
+  const reserve = front ? 0 : 0.439
+  const guard = f.at(-reserve / 2, 0)
+  const run = w - reserve
+  guard.block(0, 0.071, run, 0.526, 1.355, 0, 0.894)
   for (const s of sides) {
-    const x = s * (w / 2 - 0.076)
-    f.rod([x, 0.887, 0.321], [x, 1.328, 0.249], 0.024, steel)
-    f.rod([x, 1.328, 0.249], [x, 1.328, -0.157], 0.024, steel)
-    f.cyl(x, 0.901, 0.321, 0.062, 0.014, steel)
-  }
-  f.box(0, 1.342, 0.047, w, 0.025, 0.469, bright)
-  f.box(0, 1.16, 0.276, w - 0.11, 0.337, 0.012, glass, 0, -0.163)
-  f.box(0, 0.994, 0.303, w - 0.11, 0.008, 0.012, 'metal #8db7b8')
-  if (front) {
-    sink(f.at(-0.451, -0.05, Math.PI, 0.894))
-    for (let j = 0; j < 3; j++) {
-      const g = f.at(-1.103 + 0.128 * j, -0.073, 0, 0.894)
-      g.cyl(0, 0.085, 0, 0.081, 0.172, j === 1 ? '#dfa332' : '#912f1c')
-      g.cyl(0, 0.077, 0, 0.084, 0.084, paper)
-      g.cyl(0, 0.192, 0, 0.044, 0.054, '#b33424')
-      g.cyl(0, 0.219, 0, 0.022, 0.036, '#b33424')
+    const x = s * (run / 2 - 0.076)
+    guard.rod([x, 0.887, 0.321], [x, 1.328, 0.249], 0.024, steel)
+    guard.rod([x, 1.328, 0.249], [x, 1.328, -0.157], 0.024, steel)
+    guard.cyl(x, 0.901, 0.321, 0.062, 0.014, steel)
+    guard.cyl(x, 0.923, 0.317, 0.038, 0.033, bright)
+    for (const y of [1.023, 1.291]) {
+      const z = 0.321 - 0.163 * (y - 0.887)
+      guard.cylinder(x, y, z + 0.009, 0.036, 0.042, 0.036, bright, 0, half)
     }
   }
-  const n = front ? 4 : 5
-  for (let j = 0; j < n; j++) pan(f.at(w / 2 - 0.251 - j * 0.341, -0.031, 0, 0.891), 6 - j, random)
+  guard.box(0, 1.342, 0.047, run, 0.025, 0.469, bright)
+  guard.box(0, 1.16, 0.276, run - 0.11, 0.337, 0.012, glass, 0, -0.163)
+  guard.box(0, 0.994, 0.303, run - 0.11, 0.008, 0.012, rim)
+  guard.box(0, 1.327, 0.249, run - 0.08, 0.019, 0.026, steel)
+  if (front) {
+    sink(f.at(-0.451, -0.05, Math.PI, 0.894))
+    // The spring-wrapped upright in P0540 is visible behind the shield.
+    for (let i = 0; i < 11; i++) f.cyl(-0.451, 0.929 + i * 0.021, 0.19, 0.047, 0.007, steel)
+    for (let j = 0; j < 3; j++) {
+      const g = f.at(-1.103 + 0.128 * j, -0.073, 0, 0.894)
+      const sauce = j === 1 ? '#dfa332' : '#912f1c'
+      g.cyl(0, 0.085, 0, 0.081, 0.172, sauce)
+      g.cyl(0, 0.077, 0, 0.084, 0.084, paper)
+      g.cyl(0, 0.083, 0, 0.085, 0.031, j === 1 ? '#ae8325' : '#a64931')
+      g.cyl(0, 0.178, 0, 0.061, 0.024, sauce)
+      g.cyl(0, 0.199, 0, 0.04, 0.035, sauce)
+      g.cyl(0, 0.222, 0, 0.022, 0.031, '#b33424')
+    }
+  } else terminal(f.at(w / 2 - 0.216, 0.009, 0.143, 0.894))
+  for (let j = 0; j < 4; j++)
+    pan(guard.at(run / 2 - (front ? 0.251 : 0.213) - j * 0.341, -0.031, 0, 0.894), 6 - j, random)
 }
 
 // Original ice-cream sign over a yellow gingham wrap, as on the cold
@@ -243,12 +351,14 @@ function iceCreamSign(g, w, h) {
 function rear(f, w) {
   const rnd = seed('cafe tiles')
   for (let row = 0; row < 18; row++) {
-    const length = 0.82
+    const length = 0.713
     const shift = length * 0.333 * (row % 3)
     for (let k = 0; k <= Math.ceil(w / length); k++) {
       const a = Math.max(0, length * k - shift),
         b = Math.min(w, length * (k + 1) - shift)
-      const color = ['#55545a', '#878685', '#cfc7b1', '#e2d4b2', '#a5a4a2'][Math.floor(rnd() * 5)]
+      const color = ['#4f4d53', '#797573', '#89878b', '#a5a3a2', '#c7b697', '#d9cfbe', '#dfcfaf'][
+        Math.floor(rnd() * 7)
+      ]
       if (b > a)
         f.box((a + b - w) / 2, 0.089 + row * 0.178, -0.038, b - a - 0.005, 0.174, 0.052, 'plaster ' + color)
     }
@@ -256,11 +366,23 @@ function rear(f, w) {
   // Wire rack, small counter and cold case at the end of the queue.
   const g = f.at(-1.154, 0.496)
   base(g, 1.618, 0.772, 0.878, 0.039)
-  for (const s of sides) for (const z of [-0.317, 0.317]) g.cyl(s * 0.744, 1.315, z, 0.029, 0.879, dark)
-  for (const y of [1.316, 1.713]) {
-    g.box(0, y, 0, 1.56, 0.044, 0.69, dark)
-    for (let i = 0; i < 5; i++)
-      g.soft(-0.607 + i * 0.296, y + 0.064, 0.031, 0.24, 0.087, 0.362, i % 2 ? '#d5a754' : '#b5792f')
+  g.block(0, 0, 1.594, 0.683, 2.047, 0, 0.878)
+  for (const s of sides) {
+    for (const z of [-0.31, 0.31]) {
+      g.box(s * 0.749, 1.451, z, 0.041, 1.158, 0.044, satin)
+      g.box(s * 0.749, 1.451, z + 0.018, 0.027, 1.158, 0.011, steel)
+    }
+    g.box(s * 0.749, 2.021, 0, 0.042, 0.042, 0.653, bright)
+  }
+  g.box(0, 2.018, 0, 1.59, 0.057, 0.669, dark)
+  g.box(0, 2.018, 0.339, 1.594, 0.053, 0.017, bright)
+  g.box(0, 1.379, 0, 1.548, 0.042, 0.64, satin)
+  for (const x of [-0.489, 0, 0.489]) {
+    const pan = g.at(x, 0.018, 0, 1.398)
+    pan.soft(0, 0.055, 0, 0.421, 0.111, 0.544, satin)
+    pan.soft(0, 0.11, 0, 0.437, 0.019, 0.558, bright)
+    pan.box(0, 0.13, 0, 0.144, 0.024, 0.032, dark)
+    for (const s of sides) pan.box(s * 0.08, 0.126, 0, 0.027, 0.025, 0.039, bright)
   }
   for (const s of sides) {
     g.cyl(s * 0.351, 1.018, 0, 0.365, 0.283, satin)
@@ -269,6 +391,7 @@ function rear(f, w) {
   }
   const cooler = f.at(-2.527, 0.495)
   base(cooler, 1.018, 0.812, 0.901, 0.037)
+  cooler.block(0, 0, 1.01, 0.787, 1.308, 0, 0.901)
   cooler.box(0, 0.473, 0.374, 0.948, 0.74, 0.016, '#ead381')
   cooler.panel(0, 0.473, 0.384, 0.944, 0.736, 'cafe-ice-cream', iceCreamSign)
   for (const s of sides) {
@@ -286,29 +409,54 @@ function rear(f, w) {
 function range(q, H) {
   const w = 3.812
   base(q, w, 0.901, 0.874, 0.03)
-  q.box(0, 1.549, -0.406, w, 1.382, 0.065, satin)
-  for (const s of sides) q.box(s * 0.712, 1.506, -0.371, 0.009, 1.207, 0.009, steel)
-  q.box(0, 0.631, 0.434, w - 0.101, 0.422, 0.047, dark)
+  q.box(0, 1.549, -0.406, w, 1.382, 0.065, 'brushed #a2a19b')
+  for (const s of sides) {
+    q.box(s * 0.712, 1.506, -0.371, 0.009, 1.207, 0.009, steel)
+    q.box(s * (w / 2 - 0.031), 1.489, -0.369, 0.036, 1.257, 0.036, bright)
+  }
+  q.box(0, 0.632, 0.434, w - 0.101, 0.422, 0.047, dark)
+  q.box(0, 0.722, 0.458, w - 0.096, 0.013, 0.02, steel)
   for (let j = -2; j <= 2; j++) {
     const g = q.at(0.69 * j, 0)
     g.box(0, 0.891, 0, 0.661, 0.042, 0.709, ink)
-    g.box(0, 0.904, 0, 0.606, 0.04, 0.619, 'metal #62615c')
-    for (const s of sides) g.cylinder(s * 0.229, 0.781, 0.471, 0.054, 0.029, 0.054, ink, 0, half)
+    g.box(0, 0.904, 0, 0.606, 0.04, 0.619, 'metal #515250')
+    if (j !== 0)
+      for (let k = -4; k <= 4; k++) g.box(k * 0.066, 0.929, 0, 0.023, 0.019, 0.602, 'metal #30302f')
+    for (const s of sides) {
+      const x = s * 0.229
+      g.cylinder(x, 0.781, 0.462, 0.082, 0.019, 0.082, steel, 0, half)
+      g.cylinder(x, 0.781, 0.484, 0.063, 0.033, 0.063, ink, 0, half)
+      g.box(x, 0.801, 0.501, 0.006, 0.015, 0.004, paper)
+      g.box(x, 0.678, 0.489, 0.023, 0.021, 0.062, steel)
+    }
     g.box(0, 0.551, 0.462, 0.603, 0.177, 0.026, ink)
-    g.box(0, 0.688, 0.472, 0.518, 0.031, 0.06, steel)
+    g.box(0, 0.548, 0.477, 0.519, 0.119, 0.011, 'glaze #252625')
+    g.rod([-0.258, 0.678, 0.518], [0.258, 0.678, 0.518], 0.027, steel)
   }
-  q.box(0, (H + 2.173) / 2, 0.139, w + 0.037, H - 2.173, 1.241, satin)
-  for (const x of [-w / 2, w / 2, 0]) q.box(x, (H + 2.173) / 2, 0.76, 0.015, H - 2.173, 0.008, steel)
-  q.box(0, H - 0.147, 0.761, w, 0.013, 0.008, dark)
-  q.box(w / 2 - 0.19, 2.305, 0.766, 0.116, 0.168, 0.018, bright)
-  q.box(0, 2.139, 0.153, w, 0.068, 1.171, bright)
-  q.box(0, 2.092, 0.584, w - 0.263, 0.032, 0.082, 'glow #fff9da')
-  q.light(0, 1.984, 0.584, 1.231, 0.712)
-  for (let i = 0; i < 29; i++) q.box(-1.68 + i * 0.12, 2.098, 0.032, 0.075, 0.029, 0.76, dark)
+  const face = 0.649
+  // Shallow steel fascia with folded end returns and separate baffles.
+  const clearance = 2.141
+  const lip = clearance + 0.114
+  q.block(0, 0.101, w + 0.046, 1.138, H, 0, clearance, 'soffit')
+  q.box(0, (H + lip) / 2, 0.091, w + 0.037, H - lip, 1.116, satin)
+  for (const x of [-w / 2, w / 2, 0]) q.box(x, (H + lip) / 2, face, 0.015, H - lip, 0.012, steel)
+  q.box(0, H - 0.044, face, w, 0.021, 0.026, dark)
+  q.box(0, lip + 0.017, face, w, 0.012, 0.015, steel)
+  q.box(w / 2 - 0.144, lip + 0.102, face + 0.006, 0.073, 0.128, 0.012, bright)
+  q.box(0, lip - 0.034, 0.125, w + 0.031, 0.068, 1.092, bright)
+  q.box(0, lip - 0.086, 0.651, w + 0.046, 0.057, 0.037, satin)
+  q.box(0, lip - 0.072, -0.018, w - 0.096, 0.014, 0.71, dark)
+  for (let i = 0; i < 29; i++)
+    q.box(-1.68 + i * 0.12, lip - 0.085, -0.018, 0.086, 0.032, 0.685, 'brushed #727671', 0, 0, 0.293)
+  for (const x of [-1.248, 0, 1.248]) {
+    q.box(x, lip - 0.082, 0.491, 0.876, 0.026, 0.141, dark)
+    q.box(x, lip - 0.098, 0.491, 0.832, 0.012, 0.101, 'glow #fff9da')
+  }
+  q.light(0, lip - 0.189, 0.491, 1.231, 0.712)
 }
 
 function grid(f, w, d, H) {
-  const deck = 'metal #383633'
+  const deck = 'metal #302f2d'
   const y = H - 0.398
   // Close the light gap above the grid. Each suspension rod meets
   // the dark deck, including where a track falls between the tees.
@@ -317,45 +465,54 @@ function grid(f, w, d, H) {
   f.box(-w / 2 + 0.013, y + 0.194, 0, 0.178, 0.425, d - 0.119, 'plaster #efe9d7')
   f.box(-w / 2 + 0.028, y - 0.015, 0, 0.206, 0.032, d - 0.127, paper)
   f.block(0, 0, w - 0.14, d - 0.14, H, 0, y - 0.016, 'soffit')
-  for (let i = -8; i <= 8; i++) f.box(0, y, i * 0.61, w, 0.029, 0.011, deck)
-  for (let i = -5; i <= 5; i++) f.box(i * 0.611, y, -0.038, 0.014, 0.031, d - 0.149, deck)
-  for (const x of [-2.139, 2.139]) {
-    for (const z of [-3.355, 2.745]) {
-      if (x > 0 && z < 0) continue
-      for (let j = 0; j < 4; j++)
-        f.box(
-          x,
-          y + 0.001 - 0.012 * j,
-          z,
-          0.598 - j * 0.107,
-          0.016,
-          0.598 - j * 0.107,
-          j % 2 ? '#1a1a18' : deck,
-        )
-    }
+  for (let i = -8; i <= 8; i++) {
+    const z = i * 0.61
+    f.box(0, y + 0.017, z, w, 0.066, 0.009, deck)
+    f.box(0, y - 0.014, z, w, 0.007, 0.023, 'metal #4a4945')
   }
-  for (const x of [-2.011, 0.023, 1.544]) {
-    f.box(x, y - 0.153, 0, 0.024, 0.023, d - 0.42, steel)
+  for (let i = -5; i <= 5; i++) {
+    const x = i * 0.611
+    f.box(x, y + 0.018, -0.038, 0.009, 0.064, d - 0.149, deck)
+    f.box(x, y - 0.012, -0.038, 0.024, 0.006, d - 0.149, 'metal #464641')
+  }
+  for (const [x, z] of [
+    [-2.139, -3.355],
+    [-2.139, 2.745],
+    [2.139, 2.745],
+    [-1.528, 0.915],
+  ]) {
+    for (let j = 0; j < 4; j++)
+      f.box(
+        x,
+        y + 0.001 - 0.012 * j,
+        z,
+        0.598 - j * 0.107,
+        0.016,
+        0.598 - j * 0.107,
+        j % 2 ? '#1a1a18' : deck,
+      )
+  }
+  const tracks = [-1.909, 0.023, 1.544]
+  const rail = y - 0.153
+  for (const z of [-3.916, 4.148])
+    f.box((tracks[0] + tracks[2]) / 2, rail, z, tracks[2] - tracks[0], 0.016, 0.016, steel)
+  for (const x of tracks) {
+    f.block(x, 0, 0.124, d - 0.42, y, 0, rail - 0.131, 'soffit')
+    f.box(x, rail, 0, 0.017, 0.016, d - 0.42, steel)
+    f.box(x, rail + 0.011, 0, 0.021, 0.008, d - 0.418, dark)
     for (let i = -3; i <= 3; i++) {
       const g = f.at(x, i * 1.344 + 0.116)
-      const a = Math.sin(i * 1.7) * 0.248
-      g.cyl(0, y - 0.049, 0, 0.014, 0.214, steel)
-      g.cyl(0, y + 0.04, 0, 0.043, 0.025, steel)
-      g.cyl(0, y - 0.188, 0, 0.027, 0.078, steel)
-      g.cylinder(0, y - 0.262, 0, 0.066, 0.096, 0.066, satin, 0, 0, a)
-      g.cylinder(
-        0.056 * Math.sin(a),
-        y - 0.262 - 0.056 * Math.cos(a),
-        0,
-        0.062,
-        0.023,
-        0.068,
-        'glow #fffbea',
-        0,
-        0,
-        a,
-      )
-      g.light(0, y - 0.321, 0, 2.426, 1.147, '#fff6dd', true)
+      const a = Math.sin(i * 1.7) * 0.239
+      const axis = (t) => [Math.sin(a) * t, rail - 0.056 - Math.cos(a) * t, 0]
+      g.cyl(0, y - 0.049, 0, 0.008, 0.214, steel)
+      g.cyl(0, y + 0.04, 0, 0.03, 0.025, steel)
+      g.box(0, rail, 0, 0.038, 0.031, 0.048, dark)
+      g.cyl(0, rail - 0.036, 0, 0.013, 0.067, steel)
+      g.rod(axis(-0.01), axis(0.041), 0.056, steel)
+      g.rod(axis(0.04), axis(0.053), 0.077, dark)
+      g.rod(axis(0.052), axis(0.062), 0.081, steel)
+      g.rod(axis(0.061), axis(0.075), 0.07, 'glow #fffbea')
+      g.light(0, y - 0.313, 0, 2.426, 1.147, '#fff6dd', true)
     }
   }
 }
@@ -364,13 +521,14 @@ export function servery(f, w, d, H) {
   const rnd = seed('salad bar')
   rear(f.at(0, -d / 2 + 0.139), w - 0.238)
   range(f.at(w / 2 - 0.588, -2.929, -half), H - 0.407)
-  clock(f.at(w / 2 - 0.102, 0.922, -half, 1.984), 0.397)
+  clock(f.at(w / 2 - 0.102, 1.764, -half, 1.984), 0.397)
   const pass = f.at(w / 2 - 0.12, d / 2 - 1.823, -half)
   pass.box(0, 2.339, 0, 2.206, 0.145, 0.144, satin)
   pass.box(0, 2.258, 0.004, 2.067, 0.034, 0.098, bright)
   pass.box(0, 0.949, 0.079, 2.179, 0.043, 0.252, bright)
   pass.block(0, 0.079, 2.179, 0.252, 0.976, 0, 0.928, 'rail')
-  line(f.at(1.693, 0.534, -half), 2.622, rnd, true)
+  // Leave enough room for the kitchen leaf to swing clear of the line.
+  line(f.at(1.428, 0.732, -half), 2.622, rnd, true)
   line(f.at(0.768, -2.398, -half), 1.884, rnd, false)
   salad(f.at(-1.354, 0.437, half), rnd)
   grid(f, w, d, H)

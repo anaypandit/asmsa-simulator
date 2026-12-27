@@ -131,7 +131,7 @@ export function resolveLight(compact, landscape) {
     declarations +
     `
     uniform sampler2D lighting;
-    ${landscape?.declarations || 'uniform sampler2D bloom;'}
+    ${landscape?.declarations || 'uniform sampler2D bloom; uniform vec4 cameraFill;'}
     const int count=${compact ? 4 : 8};
     void main(){
       vec2 uv=sampleUV;
@@ -173,6 +173,15 @@ export function resolveLight(compact, landscape) {
         landscape
           ? landscape.tone
           : `
+      // A fixed photographic exposure with flash. Estimate the ambient
+      // color under the camera's white balance, then add the reflected
+      // light of a source close to the lens. Never pulse or animate it.
+      if(cameraFill.w>0.){
+        vec3 q=point(uv);
+        float falloff=cameraFill.w/(1.53+dot(q,q));
+        vec3 light=cameraFill.rgb+falloff*vec3(1.,.973,.934);
+        color*=mix(light,vec3(1.),lit);
+      }
       vec3 halo=texture2D(bloom,uv).rgb;
       color=pow(max(color,vec3(.0)),vec3(1.103))*1.038;
       color+=halo*(.083-.058*min(vec3(1.),color));

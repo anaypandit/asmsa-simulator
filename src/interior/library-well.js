@@ -116,6 +116,69 @@ function screenFixings(stair, rise) {
   }
 }
 
+// The lobby photograph shows a framed screen at the landing, with
+// bolted fixing strips along the inclined flight. Return the narrow
+// channels right around the corner. Keep the inner face just behind
+// the perforated skin, preserving the view through the small openings.
+function lobbyRail(stair, rise) {
+  const n = Math.ceil(Math.hypot(flight, rise / 2) / 1.04)
+  const height = rise / 2 + 0.082
+  const end = -flight - turn + 0.047
+  const post = width / 2 - 0.058
+  const channel = 'metal #555758'
+  const skin = 'mesh #76797b'
+  // A pale liner between the two steel webs is exposed under the return.
+  const run = -width / 4
+  stair.beam([run, rise - 0.191, 0], [run, rise / 2 - 0.191, -flight], width / 2 - 0.193, pale, 0.012)
+  const fix = (q, face) => {
+    q.box(0, 0.513, face - 0.014, 0.071, 0.912, 0.032, steel)
+    q.box(0, 0.491, face, 0.105, 0.672, 0.021, channel)
+    for (const y of [0.214, 0.394, 0.573, 0.752])
+      q.cylinder(0, y, face + 0.016, 0.024, 0.016, 0.024, rim, 0, half)
+  }
+  for (const s of [-1, 1]) {
+    const x = s * post
+    const y = (t) => 0.082 + ((s > 0 ? t : 2 - t) * rise) / 2
+    const edge = (t, h) => [x - s * 0.009, y(t) + h, -flight * t]
+    // The brushed top strip leaves a thin bright lip on each edge.
+    stair.beam([x, y(0) + 0.094, 0], [x, y(1) + 0.094, -flight], 0.105, '#655f57', 0.012)
+    for (let i = 0; i < n; i++) {
+      const a = i / n,
+        b = (i + 1) / n
+      stair.poly([edge(a, 0.167), edge(b, 0.167), edge(b, 0.802), edge(a, 0.802)], skin)
+      const q = stair.at(x, -flight * a, s * half, y(a))
+      q.box(0, -0.089, 0.048, 0.038, 0.292, 0.011, steel)
+      q.box(0, 0.508, 0.005, 0.064, 0.919, 0.029, steel)
+      q.box(0, 0.933, 0.024, 0.082, 0.056, 0.039, channel)
+    }
+    for (const h of [0.157, 0.822]) {
+      stair.beam(edge(0, h), edge(1, h), 0.049, channel, 0.042)
+      stair.beam([x, height + h, -flight], [x, height + h, end], 0.049, channel, 0.043)
+    }
+    const face = (z, h) => [x - s * 0.009, height + h, z]
+    stair.poly([face(-flight, 0.168), face(end, 0.168), face(end, 0.805), face(-flight, 0.805)], skin)
+    for (const z of [(-flight + end) / 2, end]) fix(stair.at(x, z, s * half, height), 0.056)
+    const corner = stair.at(x, -flight, s * half, height)
+    corner.box(0, 0.503, 0.009, 0.077, 1.027, 0.053, steel)
+    for (const z of [-flight, end]) stair.ball(x, height + 1.045, z, 0.056, 0.056, 0.056, rim)
+    const a = stair.at(s * (width / 2 - 0.049), -flight - turn / 2)
+    a.box(s * 0.044, height - 0.139, 0, 0.009, 0.284, turn - 0.039, 'metal #646158')
+    for (const z of [-turn / 2 + 0.047, 0, turn / 2 - 0.047])
+      a.box(s * 0.052, height - 0.139, z, 0.011, 0.316, 0.044, steel)
+    for (const h of [-0.309, 0.029]) a.box(s * 0.045, height + h, 0, 0.024, 0.026, turn + 0.032, channel)
+  }
+  const back = stair.at(0, end, Math.PI, height)
+  for (const h of [0.157, 0.822]) back.box(0, h, 0, 2 * post, 0.045, 0.049, channel)
+  for (const s of [-1, 1]) fix(back.at((s * post) / 3, 0), 0.024)
+  // Bend the center rail back onto the next flight at the landing.
+  const elbow = (a) => [0.058 * Math.cos(a), height + 1.045, -flight - 0.058 * Math.sin(a)]
+  for (let j = 0; j <= 6; j++) {
+    const a = (j * Math.PI) / 6
+    if (j) stair.rod(elbow(a - Math.PI / 6), elbow(a), 0.054, rim)
+    stair.ball(...elbow(a), 0.054, 0.054, 0.054, rim)
+  }
+}
+
 export function hubStair(f) {
   const gallery = f.room.kind === 'gallery'
   const library = f.room.kind === 'library'
@@ -134,6 +197,7 @@ export function hubStair(f) {
     extraCeiling: library ? [curved, opening] : [curved],
   })
   if (f.room.up) screenFixings(stair, f.room.up.rise)
+  if (f.room.up && !f.room.down) lobbyRail(stair, f.room.up.rise)
   if (f.room.down) trim(f, false)
   if (f.room.up) trim(f, true)
 }

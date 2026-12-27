@@ -149,7 +149,7 @@ function riverRocks(g, w, travel, hand) {
   riverBed(bed, w * 0.421, travel - 0.128, 0.179, 'river')
 }
 
-function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false) {
+function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false, gripSide = 0) {
   const span = Math.hypot(a - b, h0 - h1)
   const n = Math.max(1, Math.ceil(span / 1.04))
   for (let i = joined ? 1 : 0; i <= n; i++) {
@@ -157,6 +157,35 @@ function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false) {
       z = a + ((b - a) * i) / n
     g.box(x, y + 0.499, z, 0.038, 1.064, 0.048, metal)
     g.box(x, y + 0.068, z, 0.062, 0.032, 0.072, steel)
+  }
+  // Rectangular bronze tubes frame the perforated sheets on the CIC
+  // stair. The open band under the cap continues around the landing.
+  if (balustrade?.cap) {
+    const pt = (t, y) => [x, h0 + (h1 - h0) * t + y, a + (b - a) * t]
+    for (const y of [0.086, 0.94, 1.044]) {
+      g.beam(pt(0, y), pt(1, y), y > 1 ? 0.053 : 0.038, balustrade.cap, y > 1 ? 0.043 : 0.05)
+    }
+    for (let i = 0; i < n; i++) {
+      const u = i / n,
+        v = (i + 1) / n
+      g.poly([pt(u, 0.096), pt(v, 0.096), pt(v, 0.937), pt(u, 0.937)], balustrade.infill)
+    }
+    if (Math.abs(h0 - h1) > 0.04) {
+      // The round grip sits inside the guard, clear of the screen.
+      const shift = gripSide * 0.087
+      const grip = (t) => {
+        const p = pt(t, 0.828)
+        p[0] += shift
+        return p
+      }
+      g.rod(grip(0), grip(1), 0.044, balustrade.grip)
+      for (let i = 0; i <= n; i++) {
+        const q = grip(i / n)
+        g.rod(q, [q[0], q[1] - 0.048, q[2]], 0.017, balustrade.grip)
+        g.rod([q[0], q[1] - 0.048, q[2]], pt(i / n, 0.78), 0.019, balustrade.grip)
+      }
+    }
+    return
   }
   if (balustrade === 'uprights') {
     const cells = Math.ceil(span / 0.118)
@@ -255,13 +284,16 @@ function run(
         // A handrail fixed to the glazed side of the upper flight.
         // Leave the opposite guard and the turn's guard intact.
         const point = (t) => [v, start + 0.951 + rise * n * t, from + (to - from) * t]
-        g.rod(point(0), point(1), 0.047, steel)
+        g.rod(point(0), point(1), 0.047, panel?.grip || steel)
         for (let i = 0; i <= 4; i++) {
           const [, y, z] = point(i / 4)
           g.rod([v, y, z], [v, y - 0.087, z], 0.027, steel)
           g.rod([v, y - 0.087, z], [v + hand * wallRail, y - 0.087, z], 0.027, steel)
         }
-      } else rail(g, v, from, to, start + 0.082, start + rise * n + 0.082, metal, panel)
+      } else {
+        const lift = panel?.cap ? 0 : 0.082
+        rail(g, v, from, to, start + lift, start + rise * n + lift, metal, panel, false, -s)
+      }
     }
   }
   const reach = land + travel
@@ -285,20 +317,12 @@ function run(
     bridge.box(0, turn + 0.114, -land * 0.5 + 0.033, w, 0.026, 0.145, steel)
   }
   if (enclosed) return
+  const base = turn + (panel?.cap ? 0 : 0.082)
   for (const sign of [-1, 1]) {
     const x = sign * (w * 0.5 - 0.058)
-    rail(g, x, -travel, -reach + 0.047, turn + 0.082, turn + 0.082, metal, panel, true)
+    rail(g, x, -travel, -reach + 0.047, base, base, metal, panel, true)
   }
-  rail(
-    g.at(0, -reach + 0.047, Math.PI / 2),
-    0,
-    -w / 2 + 0.058,
-    w / 2 - 0.058,
-    turn + 0.082,
-    turn + 0.082,
-    metal,
-    panel,
-  )
+  rail(g.at(0, -reach + 0.047, Math.PI / 2), 0, -w / 2 + 0.058, w / 2 - 0.058, base, base, metal, panel)
 }
 
 // The first Academic storey is taller than the repeating bays above.
@@ -410,24 +434,33 @@ export function returnStair(
     const side = up ? hand : -hand
     wall(side * w * 0.25, -travel / 2, w / 2 - 0.067, travel)
     if (!up) {
-      rail(
-        g.at(-hand * w * 0.25, 0, Math.PI / 2),
-        0,
-        -w * 0.25 + 0.054,
-        w * 0.25 - 0.054,
-        0,
-        0,
-        metal,
-        panel,
-      )
-      g.box(-hand * w * 0.25, -0.053, -travel * 0.5, w * 0.5, 0.106, travel, tread)
-      if (deepStringer) {
-        g.box(-hand * w * 0.25, -0.167, -travel + 0.037, w * 0.5, 0.277, 0.116, metal)
-        g.box(-hand * w * 0.25, -0.249, -travel / 2, w * 0.5 - 0.09, 0.066, travel, 'plaster #e2ded0')
-        for (const v of [-hand * 0.057, -hand * (w * 0.5 - 0.042)])
-          g.box(v, -0.171, -travel / 2, 0.085, 0.256, travel, metal)
+      // The final return is open above the entire flight. A slab over
+      // the unused lane on the top landing used to cut through the
+      // head of someone approaching the turn from the floor below.
+      const angle = Math.PI / 2
+      const opposite = -hand * (w / 2 - 0.047)
+      const mid = -hand * (w / 4 - 0.006)
+      const height = deepStringer ? 0.229 : 0.126
+      g.box(mid, -height / 2, 0, w / 2 + 0.138, height, 0.13, metal)
+      rail(g.at(mid, 0, angle), 0, -w / 4 - 0.012, w / 4 + 0.012, 0, 0, metal, panel)
+      if (!enclosed) {
+        // The guard posts sit on narrow border channels. Extend the
+        // side guard to the rear wall when the turn is exposed.
+        const [left, back, right] = rectangle(g)
+        const rear = -reach + 0.036
+        g.box(opposite, -0.059, rear / 2, 0.222, 0.118, -rear + 0.052, metal)
+        rail(g, opposite, 0, rear, 0, 0, metal, panel, true)
+        if (back < -reach - 0.228) {
+          g.box(0, -0.059, rear, w + 0.126, 0.118, 0.187, metal)
+          rail(g.at(0, rear, angle), 0, -w / 2 + 0.047, w / 2 - 0.047, 0, 0, metal, panel)
+        }
+        // At the glass wall only the inclined wall-mounted handrail
+        // is needed. Guard a wider open ledge on the other layouts.
+        if (!wallRail && (hand > 0 ? right : -left) > w / 2 + 0.231) {
+          g.box(-opposite, -0.059, rear / 2, 0.222, 0.118, -rear + 0.052, metal)
+          rail(g, -opposite, 0, rear, 0, 0, metal, panel)
+        }
       }
-      if (!enclosed) rail(g, -hand * (w * 0.5 - 0.052), 0, -travel, 0, 0, metal, panel)
     } else if (!rocks) {
       rail(
         g.at(hand * w * 0.25, 0, Math.PI / 2),

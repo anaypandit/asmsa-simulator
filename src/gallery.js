@@ -72,11 +72,18 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
   function exposure(value) {
     state.photoLight = value
     const photo = value === 'Photo'
-    const label = photo ? localTime(new Date(shot.captured)).label : value
+    const label = photo
+      ? (shot.room && shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured)).label
+      : value
     const description = photo ? 'Estimated light at photo time, ' + label : 'Lighting is ' + label
     $('photoLight').innerHTML = icon(photo ? 'Local' : value) + '<span>' + label + '</span>'
     $('photoLight').setAttribute('aria-label', description + '. Change photo view lighting.')
     $('photoLight').title = description + ' · Cycle lighting'
+    // A narrow toolbar only has room for the clock icon. Keep the time
+    // visible beside the interior label, even when the icon is compact.
+    const time = $('photoTime')
+    time.hidden = prefs.flat || !shot.room || !shot.captured
+    time.textContent = time.hidden ? '' : label + (photo ? ' CT' : '')
     $('photoMode').textContent = shot.history
       ? prefs.flat
         ? 'Historical floor plan'

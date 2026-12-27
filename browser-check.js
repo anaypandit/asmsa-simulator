@@ -381,6 +381,17 @@ try {
   for (const shot of indoorViews) {
     assert.equal(await page.textContent('#photoName'), shot.title)
     assert.equal(await page.textContent('#photoMode'), 'Approximate interior')
+    if (shot.captured) {
+      const label = (shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured)).label
+      assert.equal(await page.textContent('#photoLight'), label)
+      assert.equal(await page.textContent('#photoTime'), label + ' CT')
+      if (shot.code === 'landing') {
+        for (const light of ['Day', 'Sunset', 'Dusk', 'Night', 'Cloudy', label]) {
+          await page.click('#photoLight')
+          assert.equal(await page.textContent('#photoLight'), light)
+        }
+      }
+    }
     assert.equal(await page.getAttribute('#photoSource', 'href'), shot.url)
     const rect = await page.locator('#world').boundingBox()
     assert.ok(Math.abs(rect.width / rect.height - shot.lens[0] / shot.lens[1]) < 0.002)

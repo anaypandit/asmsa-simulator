@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { reflectedRoom } from './pane.js'
 
 // Reflect the eye across a vertical plane. An asymmetric frustum whose
 // near plane is the actual glass clips away everything behind the mirror.
@@ -57,7 +58,8 @@ function panels(scene, plane, fallback) {
 }
 
 export function mirrors(scene, model, compact, outdoor) {
-  if (!model.mirrors.length) return
+  const glazing = reflectedRoom(scene, model, outdoor, reflectedCamera)
+  if (!model.mirrors.length && !glazing) return
   const fallback = new T.MeshStandardMaterial({ color: '#c8d5cf', roughness: 0.246, metalness: 0.861 })
   const walls = model.mirrors.map((m) => panels(scene, m, fallback))
   const clip = new T.Frustum(),
@@ -85,6 +87,7 @@ export function mirrors(scene, model, compact, outdoor) {
     }
     selected.sort((a, b) => b.score - a.score)
     selected.length = Math.min(selected.length, compact ? 1 : 2)
+    glazing?.collect(camera, rooms, clip, selected.length > 0)
     for (const wall of selected) {
       const p = wall.plane
       const seen = inspect(
@@ -100,7 +103,7 @@ export function mirrors(scene, model, compact, outdoor) {
   const savedSize = new T.Vector2()
   const target = (w, h) => new T.WebGLRenderTarget(w, h, { colorSpace: T.SRGBColorSpace })
   function draw(renderer, camera, backdrop) {
-    if (!selected.length) return
+    if (!selected.length) return glazing?.draw(renderer, camera)
     const old = renderer.getRenderTarget(),
       texture = outdoor.sample.value
     savedSize.copy(outdoor.size)
@@ -138,11 +141,12 @@ export function mirrors(scene, model, compact, outdoor) {
   }
   function dispose() {
     for (const wall of walls) wall.dispose()
+    glazing?.dispose()
     fallback.dispose()
     for (const slot of slots) {
       slot.campus?.dispose()
       slot.reflection.dispose()
     }
   }
-  return { collect, draw, dispose, visible: () => selected.length > 0 }
+  return { collect, draw, dispose, visible: () => selected.length > 0 || glazing?.visible() }
 }

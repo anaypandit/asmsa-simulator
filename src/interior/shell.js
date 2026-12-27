@@ -251,7 +251,9 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
     else panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior)
     if (other)
       model.internalPanes.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, room: room.id, other: other.id })
-    if (!partition)
+    // A roofed terrace is another navigable room. Its common wall
+    // still admits daylight through the glass facing the lobby.
+    if (!partition || spec.terraceLight)
       model.windows.push({
         x: g.x,
         z: g.z,
@@ -259,8 +261,9 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
         w: hi - lo,
         base,
         head: upper,
-        room: room.id,
+        room: spec.terraceLight && other ? other.id : room.id,
         borrowed: !!spec.interior,
+        ...(spec.terraceLight ? { transmittance: spec.terraceLight } : {}),
       })
     left = hi
   }

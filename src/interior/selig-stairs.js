@@ -381,10 +381,13 @@ export function eastStair(f, w, d, H) {
     balusters(g.at(x, foot, half), span * 0.25 - 0.071, 0, 0, 6)
     balusters(g.at(x, foot, -half), span * 0.25 - 0.071, 0, 0, 6)
     if (!up) {
-      g.box(x, -0.058, foot + travel * 0.5, span * 0.5, 0.116, travel, tread)
-      for (const dx of [-1, 1]) balusters(g.at(x + dx * (span * 0.25 - 0.071), foot), travel, 0, 0, 12)
-      balusters(g.at(x, turn, half), span * 0.25 - 0.072, 0, 0, 6)
-      balusters(g.at(x, turn, -half), span * 0.25 - 0.072, 0, 0, 6)
+      // Leave the lower flight open to the roof of the well, continuing
+      // the guard along the exposed outer edge of the upper landing.
+      g.box(x, -0.054, foot, span * 0.5 + 0.087, 0.108, 0.094, nosing)
+      const edge = axis - span / 2 + 0.044
+      g.box(edge, -0.043, (foot + end) / 2, 0.147, 0.091, depth, nosing)
+      balusters(g.at(edge, foot), depth - 0.043, 0, 0, 15)
+      balusters(g.at(axis - 0.071, foot, half), 0.135, 0, 0, 2)
     }
   }
   model.rises.push({

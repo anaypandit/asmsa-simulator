@@ -3,12 +3,12 @@ import { diningSoffit } from './reading-bay.js'
 import { referenceDesk, studyArea } from './library-service.js'
 import { half, seed, sequence } from './model.js'
 import { riverBed } from './stairs.js'
+import { clubSeat, endTable, loungeCorner } from './lobby-seating.js'
 import { east, west, north, south, shaftX, turnX, hubStair, insideWell } from './library-well.js'
 import {
   table,
   chair,
   planter,
-  sofa,
   book,
   cup,
   pendants,
@@ -53,6 +53,17 @@ function cove(f, H) {
     const top = (x, z) => [x, y, z]
     f.poly([top(a, b), top(c, d), top(west, d), top(west, b)], pale)
   }
+  // The recess is darker than both the outer white plaster and the
+  // light tracing its rim. Continue the panel joints into the recess.
+  const recess = Array.from({ length: n + 1 }, (_, i) => {
+    const [x, z] = p(i)
+    return [x, H - 0.011, z]
+  })
+  f.poly(recess, 'plaster #989074')
+  for (const z of [-1.589, 0, 1.589]) {
+    const x = cx - rx * Math.sqrt(1 - (z / rz) ** 2) + 0.057
+    f.box((x + cx) / 2, H - 0.014, z, cx - x, 0.006, 0.007, '#655f4c')
+  }
   const trim = (a, b, c, d) => f.box((a + c) / 2, H - 0.132, (b + d) / 2, c - a, 0.255, d - b, pale)
   for (const s of [-1, 1]) {
     trim(west, s < 0 ? -5.64 : rz, 7.045, s < 0 ? -rz : 5.64)
@@ -96,59 +107,54 @@ function lobbyFinishes(f, H) {
     }
   }
   // Buff masonry and a framed picture flank the opening to the tower.
-  const wall = f.at(6.944, 3.49, -half)
+  const wall = f.at(6.912, 3.49, -half)
   wall.box(0, 1.631, 0, 3.846, 3.021, 0.059, 'brick #e2be8d')
   print(wall.at(-0.412, 0.05, 0, 1.578), 1.146, 0.826, 1)
 }
-// A low, pale surround of river stones extends along the public side
-// of the first flight in the lobby photo. Keep the seat ends, landing
-// posts and the pedestrian route around the nosing separate.
+// The low stone trough terminates beneath the landing. Its end meets
+// the glazing just before the first mahogany table in the lobby photo.
 function stairGarden(f) {
-  const p = f.at(2.565, -2.069)
-  const stone = 'stone #c7c1ad'
-  p.box(0, 0.077, 0, 4.265, 0.154, 1.123, stone)
-  p.box(0, 0.149, 0.027, 3.952, 0.031, 0.898, '#383833')
+  const stone = 'stone #d8d1bf'
+  const coping = 'stone #c3bda9'
+  const p = f.at(3.69, -1.955)
+  p.box(0, 0.082, 0, 3.218, 0.164, 0.871, stone)
+  p.box(0, 0.159, 0.106, 2.781, 0.028, 0.667, '#46443f')
   for (const s of [-1, 1]) {
-    p.box(2.05 * s, 0.172, 0.072, 0.164, 0.048, 0.979, stone)
+    p.box(1.495 * s, 0.182, 0.105, 0.228, 0.042, 0.661, coping)
+    p.box(1.607 * s, 0.162, 0.105, 0.009, 0.014, 0.664, pier)
   }
-  p.box(0, 0.172, -0.489, 4.264, 0.048, 0.144, stone)
-  p.box(0, 0.15, -0.562, 4.26, 0.012, 0.008, pier)
-  p.block(0, 0, 4.265, 1.123, 0.184)
-  riverBed(p.at(0, 0.027), 3.936, 0.897, 0.178, 'atrial stones')
-  // Run the pebbles under the open risers too. The stair already
-  // owns this footprint for walking and camera collision.
-  const bed = f.at(2.453, -0.775)
-  bed.box(0, 0.065, 0, 4.045, 0.13, 1.524, stone)
-  bed.box(0.036, 0.136, -0.074, 3.936, 0.031, 1.639, '#383833')
-  riverBed(bed.at(0.036, -0.074), 3.936, 1.639, 0.161, 'below the stair')
-  const q = f.at(-0.225, -2.126, -half)
-  sofa(q, 1.1, 'dots #417983')
-  const tableEdge = q.at(-0.865, 0)
-  for (const s of [-1, 1]) {
-    for (const t of [-1, 1]) tableEdge.cyl(0.243 * s, 0.053, 0.357 * t, 0.034, 0.106, steel)
-    tableEdge.box(0.288 * s, 0.28, 0, 0.034, 0.379, 0.823, 'oak #734532')
-  }
-  tableEdge.box(0, 0.104, 0, 0.607, 0.03, 0.826, 'oak #704431')
-  tableEdge.box(0, 0.278, -0.391, 0.554, 0.354, 0.037, 'oak #653a2d')
-  tableEdge.box(0, 0.481, 0, 0.62, 0.037, 0.838, 'oak #845239')
-  tableEdge.block(0, 0, 0.621, 0.843, 0.51)
-  book(tableEdge.at(-0.022, 0.115, 0.14, 0.501), 0.194, '#264b6a', 0.042)
-  book(tableEdge.at(0.007, 0.118, 0.38, 0.543), 0.17, paper)
-  book(tableEdge.at(-0.073, -0.194, -0.097, 0.501), 0.218, '#853327', 0.027)
-  book(tableEdge.at(-0.059, -0.179, -0.22, 0.53), 0.192, '#d9cda0', 0.019)
-  // The clear guard meets the end of the trough.
-  const pane = f.at(0.347, -2.244, half)
-  pane.box(0, 0.545, 0, 1.437, 1.071, 0.021, 'glass #b5cfcb')
-  pane.box(0, 0.057, 0, 1.452, 0.114, 0.074, steel)
-  pane.block(0, 0, 1.452, 0.074, 1.081, 0, 0, 'rail')
+  p.box(0, 0.182, -0.331, 3.218, 0.042, 0.209, coping)
+  p.box(0, 0.162, -0.435, 3.221, 0.014, 0.009, pier)
+  for (const x of [-1.38, 0, 1.38]) p.box(x, 0.203, -0.331, 0.003, 0.002, 0.207, '#867766')
+  p.block(0, 0, 3.218, 0.871, 0.204)
+  riverBed(p.at(0, 0.106), 2.747, 0.655, 0.177, 'atrial stones')
+  // Continue the stone bed under the first run. The upper run has its
+  // own insert. Keep the glass channel clear of both beds.
+  const bed = f.at(3.661, -0.774)
+  bed.box(0, 0.071, 0, 3.158, 0.142, 1.494, stone)
+  bed.box(0.013, 0.147, 0, 3.094, 0.027, 1.505, '#383833')
+  riverBed(bed.at(0.013, 0), 3.083, 1.497, 0.168, 'below the stair')
+  const pane = f.at(2.041, -0.163, half)
+  const height = f.room.up.rise / 2 - 0.188
+  const width = 3.318
+  pane.box(0, height / 2, 0, width, height, 0.017, 'glass #b5cecf')
+  pane.box(0, 0.093, 0, width + 0.009, 0.186, 0.079, steel)
+  pane.box(0, 0.168, 0.04, width + 0.01, 0.009, 0.009, pier)
+  pane.box(0, height - 0.016, 0, width, 0.055, 0.045, metal)
+  for (const x of [-width / 2 + 0.006, -0.614, 0.503, width / 2 - 0.006])
+    pane.box(x, height / 2, 0, 0.011, height, 0.019, 'metal #889494')
+  // Only this end of the glass projects beyond the landing footprint.
+  pane.block(width / 2 - 0.188, 0, 0.376, 0.079, height, 0, 0, 'rail')
+  loungeCorner(f)
 }
 export function atrium(f, w, d, H) {
   hubStair(f)
-  stairGarden(f.at(east - 0.332, 0))
+  stairGarden(f)
   cove(f, H)
   lobbyFinishes(f, H)
   const turn = f.at(east, 0, half)
-  glass(turn, 3.012, H)
+  const landing = f.room.up.rise / 2
+  glass(turn.at(0, 0, 0, landing), 3.012, H - landing)
   turn.box(0, H - 0.153, 0.186, 3.182, 0.288, 0.183, metal)
   turn.box(0, H + 0.151, 0.136, 6.425, 0.349, 0.111, 'metal #4b4d51')
   turn.box(0, H + 0.315, 0.128, 6.443, 0.027, 0.197, pier)
@@ -158,17 +164,13 @@ export function atrium(f, w, d, H) {
     turn.box(i * 1.491, H + 0.047, 0.204, 0.173, 0.593, 0.089, metal)
   }
   turn.box(0, H - 0.027, 0.193, 3.234, 0.059, 0.301, pier)
+  // The lower posts stand just inside the glazing, clear of the chairs.
+  // The upper span stays on the library side of the landing.
   for (const s of [-1, 1]) {
-    const q = turn.at(1.467 * s, 0.047)
-    q.box(0, H / 2, 0.014, 0.132, H, 0.174, metal)
-    q.box(0, 0.122, 0.041, 0.137, 0.247, 0.31, 'stone #afaca1')
-  }
-  for (const s of [-1, 1]) {
-    // Two channels support the first return across the stone bed.
-    const q = f.at(turnX + 0.094, 1.421 * s)
-    q.box(0, 0.928, 0, 0.128, 1.855, 0.103, metal)
-    q.box(0, 0.034, 0, 0.231, 0.068, 0.241, pier)
-    q.beam([0, 1.229, 0], [0.62, 1.751, 0], 0.071, metal)
+    turn.box(1.467 * s, (H + landing) / 2, 0.062, 0.132, H - landing, 0.174, metal)
+    const q = f.at(2.132, 1.436 * s)
+    q.box(0, 0.928, 0, 0.052, 1.855, 0.05, 'metal #818589')
+    q.box(0, 0.043, 0, 0.092, 0.086, 0.086, pier)
     for (const x of [-5.329, -3.717, -1.73, 0.28, 2.528, 4.748, 6.338])
       spot(f, x, s * (x < 2 ? 4.154 : 4.629), H - 0.255)
     for (const x of [-5.322, -4.237]) spot(f, x, s * 1.697, H - 0.255)
@@ -184,17 +186,15 @@ export function atrium(f, w, d, H) {
     }
     // Keep the approach from the north passage clear. The long
     // group of patterned seats looks back toward the café.
-    const lounge = s === 1 ? f.at(3.007, 2.067) : f.at(0.121, -0.072, -half)
-    for (const i of [-1, 1]) {
-      const offset = s === 1 ? 1.23 : 0.903
-      sofa(lounge.at(i * offset, 0), s === 1 ? 1.75 : 1.089, 'dots #3d6f78')
-      table(lounge.at(i * offset, 0.969), s === 1 ? 1.123 : 0.828, 0.461, 0.406, 'oak #82543a')
-      book(lounge.at(i * offset, 1.019, 0.067, 0.407), 0.192, i === 1 ? navy : paper)
+    if (s > 0) {
+      const lounge = f.at(3.007, 2.067)
+      for (const i of [-1, 1]) {
+        clubSeat(lounge.at(i * 1.23, 0), 1.75)
+        table(lounge.at(i * 1.23, 0.969), 1.123, 0.461, 0.406, 'oak #82543a')
+        book(lounge.at(i * 1.23, 1.019, 0.067, 0.407), 0.192, i === 1 ? navy : paper)
+      }
+      endTable(lounge.at(0, -0.003), 0.644, 0.77)
     }
-    const block = lounge.at(0, -0.003)
-    block.box(0, 0.279, 0, 0.623, 0.558, 0.74, 'oak #72442e')
-    block.box(0, 0.544, 0, 0.664, 0.054, 0.766, 'oak #8a5033')
-    block.block(0, 0, 0.632, 0.753, 0.567)
     planter(f.at(s < 0 ? 3.901 : 5.166, s * 4.728), 1.392, 3 + s)
   }
   f.target(5.286, -3.118, -1.097, -0.104)
@@ -210,7 +210,7 @@ function squares(f, w, d, well = false) {
     '#6e716d',
     '#a2aa77',
     '#c2c4b6',
-    '#b5bd41',
+    '#a9b02e',
     '#8d8e89',
     '#aca99b',
     '#413e39',
@@ -229,7 +229,7 @@ function squares(f, w, d, well = false) {
         insideWell(Math.max(a, turnX - 0.046), Math.max(b, Math.min(0, b + d / nz)))
       )
         continue
-      f.box(a + w / nx / 2, 0.003, b + d / nz / 2, w / nx - 0.002, 0.006, d / nz - 0.002, 'carpet ' + color)
+      f.box(a + w / nx / 2, 0.003, b + d / nz / 2, w / nx - 0.002, 0.006, d / nz - 0.002, 'weave ' + color)
     }
 }
 function glass(q, w, h, low = false) {
@@ -270,17 +270,20 @@ function studyCabinet(q, w, h) {
 }
 function studySoffit(f) {
   // In the photograph from the café the reading desks have a low
-  // white ceiling. The reverse angle shows its steel edge, and a
-  // row of small lamps washing the wall beneath the high windows.
+  // white ceiling. Back-projecting the end of its steel edge from the
+  // aisle onto the cross beam puts it about 1.04 m from the bay wall.
   const bottom = 2.561,
-    depth = 2.186,
+    depth = 1.039,
     top = 3.77
   const s = f.at(west, 0, half)
   const w = 2 * south
   s.box(0, (top + bottom) / 2, depth / 2, w, top - bottom, depth, pale)
   s.block(0, depth / 2, w, depth, top, 0, bottom, 'soffit')
+  // Only the cabinet has a deeper ceiling return. Carrying that
+  // depth across the whole bay would obscure the clerestory.
+  s.box(4.245, (2.784 + bottom) / 2, 1.609, 0.484, 2.784 - bottom, 1.142, pale)
   studyCabinet(f.at(west + 1.137, -4.243), 2.018, bottom)
-  for (const z of [0.512, 1.738])
+  for (const z of [0.177, 0.865])
     for (const x of [-3.47, -1.161, 1.161, 3.47]) {
       s.cyl(x, bottom - 0.003, z, 0.147, 0.012, metal)
       s.cyl(x, bottom - 0.01, z, 0.103, 0.011, warm)
@@ -294,7 +297,7 @@ function studySoffit(f) {
     const x = i * 1.319
     s.box(x, 3.449, depth + 0.026, 0.145, 0.173, 0.058, pier)
     s.box(x, 3.467, depth + 0.138, 0.052, 0.026, 0.171, steel)
-    s.light(x, 3.495, depth + 0.259, 1.683, 0.526)
+    s.light(x, 3.495, depth + 0.259, 1.683, 0.526, '#ffefac')
   }
   // A deeper lintel over the aisle conceals the slab and vent face.
   const left = west + depth
@@ -340,13 +343,24 @@ export function gallery(f, w, d, H) {
   hubStair(f)
   f.block((west + east) / 2, 0, east - west, south - north, 1.161, 0, 0, 'void')
   const wallFace = west + 0.103
-  const span = east - wallFace,
-    cx = (wallFace + east) / 2
+  const overlook = 1.17
+  const span = east - wallFace - overlook,
+    cx = (wallFace + east - overlook) / 2
   glass(f.at(east, 0, -half), south - north, H, true)
   for (const s of [-1, 1]) {
     // Plaster spandrels on the short sides, with a wash of indirect
     // light along the shelf on the library side.
     const g = f.at(cx, s * south, s > 0 ? Math.PI : 0)
+    // At the end of the short wall the photograph looks between the
+    // glazing and the ceiling beam into the perpendicular passage.
+    const guard = f.at(east - overlook / 2, s * south)
+    guard.box(0, -0.167, 0, overlook, 0.318, 0.213, metal)
+    guard.box(0, 0.499, 0, overlook, 0.998, 0.016, 'glass #c9e0df')
+    guard.box(0, 1.022, 0, overlook, 0.051, 0.053, 'metal #afb4ad')
+    guard.box(0, 0.038, 0, overlook, 0.076, 0.097, pier)
+    guard.box(0, H - 0.167, 0, overlook, 0.334, 0.179, metal)
+    for (const k of [-1, 1]) guard.box(k * (overlook / 2 - 0.021), 0.514, 0, 0.039, 1.025, 0.046, steel)
+    guard.block(0, 0, overlook, 0.164, 1.055, 0, -0.314, 'rail')
     g.box(0, (H - 0.031) / 2, 0, span, H + 0.031, 0.158, 'plaster #f0ede2')
     g.box(0, -0.163, 0, span, 0.336, 0.221, metal)
     g.box(0, -0.341, 0.018, span, 0.039, 0.309, pier)
@@ -377,11 +391,11 @@ export function gallery(f, w, d, H) {
   side.box(0, 0.086, 0.132, 8.587, 0.101, 0.167, pier)
   for (let j = -2; j <= 2; j++) {
     side.box(j * 1.711, 0.068, 0.061, 0.288, 0.137, 0.258, 'metal #777a79')
-    side.light(j * 1.711, 0.218, 0.15, 2.682, 0.655)
+    side.light(j * 1.711, 0.218, 0.15, 2.682, 0.655, '#fff5c4')
   }
   // Both rows sit between the flanges of the high steel beams.
   for (const x of [-5.237, -1.43]) for (const z of [-3.548, -1.186, 1.186, 3.548]) spot(f, x, z, H)
-  pendants(f.at(-3.121, -0.326, half), H, 0.349, 4.454, 2)
+  pendants(f.at(-3.159, -0.697, half), H, 0.288, 5.212, 2)
   f.target(1.584, 3.778, -half - 0.734, 0.284)
 }
 export function libraryAnnex(f, w, d, H) {

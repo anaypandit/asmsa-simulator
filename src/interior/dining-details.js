@@ -1,7 +1,7 @@
 import { half } from './model.js'
 import { ink, paper, steel, table } from './furniture.js'
 
-const shells = ['#328599', '#4585a3', '#a2a16b', '#68676a', '#83a7af', '#69544c']
+const shells = ['#2c8496', '#76a9c4', '#8b8c57', '#68676a', '#b8b694', '#6e6559', '#83a7af']
 
 // The side views show small flared backs with tapered openings, curved
 // seats and tubular steel frames. Keep the seat anchor and order used
@@ -14,30 +14,37 @@ export function diningChair(f, k) {
     for (const end of [-1, 1]) {
       const x = s * 0.229,
         z = end * 0.217
-      f.cyl(x, 0.015, z, 0.028, 0.03, ink)
+      f.box(x, 0.014, z, 0.028, 0.028, 0.028, ink)
       f.rod([x, 0.026, z], [s * 0.188, 0.418, end * 0.157], 0.024, steel)
     }
     f.rod([s * 0.188, 0.418, -0.157], [s * 0.188, 0.418, 0.157], 0.026, steel)
     f.rod([s * 0.187, 0.418, -0.157], [s * 0.179, 0.526, -0.161], 0.022, steel)
-    // The openings are actual gaps in the shell, visible from both sides.
+    // There is an opening above the seat as well as two fans of narrow
+    // slots in the back. The outer slots are taller and wider.
     const back = (u, t, lip = 0) => [
-      s * u * (0.19 + 0.049 * t),
-      0.456 + t * (0.389 + 0.026 * u * u),
-      -0.207 - 0.061 * t + 0.066 * u * u + lip,
+      s * u * (0.203 + 0.036 * t),
+      (0.568 - 0.067 * u * u) * (1 - t) + t * (0.831 + 0.038 * u * u),
+      -0.217 - 0.061 * t + 0.076 * u * u + lip,
     ]
-    const rim = [0]
+    let start = 0
     const strip = (a, b, low, high) =>
       f.poly([back(a, low), back(b, low), back(b, high), back(a, high)], color)
-    for (const x of [0.351, 0.546, 0.739]) {
-      strip(rim.at(-1), x, 0, 1)
-      strip(x, x + 0.046, 0, 0.18)
-      strip(x, x + 0.046, 0.25 + x * 0.393, 1)
-      rim.push(x, x + 0.046)
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5
+      const x = 0.163 + t * 0.656
+      const width = 0.023 + t * 0.034
+      strip(start, x, 0, 1)
+      strip(x, x + width, 0, 0.301 - t * 0.164)
+      strip(x, x + width, 0.341 + t * t * 0.327, 1)
+      start = x + width
     }
-    strip(rim.at(-1), 1, 0, 1)
-    rim.push(1)
-    f.poly([...rim.map((u) => back(u, 1)), ...rim.reverse().map((u) => back(u, 1, 0.017))], color)
+    strip(start, 1, 0, 1)
+    const curve = [0, 0.208, 0.406, 0.615, 0.825, 1]
+    f.poly([...curve.map((u) => back(u, 1)), ...curve.reverse().map((u) => back(u, 1, 0.017))], color)
     f.poly([back(1, 0), back(1, 1), back(1, 1, 0.017), back(1, 0, 0.017)], color)
+    const foot = [s * 0.213, 0.453, -0.133]
+    f.poly([back(0.757, 0), back(1, 0), foot, [s * 0.17, 0.453, -0.174]], color)
+    f.poly([back(1, 0, 0.017), back(1, 0), foot, [s * 0.213, 0.453, -0.118]], color)
   }
   f.block(0, -0.015, 0.461, 0.454, 0.879)
 }
@@ -45,6 +52,7 @@ export function diningChair(f, k) {
 // Sage fabric ducts hung along the sloping roof. The dining photo
 // shows staggered perforations and silver loops above each seam.
 export function diningDuct(f, front, back, side, top) {
+  const flangeClip = 'metal #736e60'
   const dx = back[0] - front[0],
     dy = back[1] - front[1],
     dz = back[2] - front[2]
@@ -56,8 +64,8 @@ export function diningDuct(f, front, back, side, top) {
     dy * t + (span * up) / length,
     across,
   ]
-  duct.rod(point(0), point(1), 0.612, 'fabric #a5b185')
-  duct.rod(point(0, 0.413), point(1, 0.413), 0.017, steel)
+  duct.rod(point(0), point(1), 0.612, 'fabric #9ea879')
+  duct.rod(point(0, 0.413), point(1, 0.413), 0.033, steel)
   // Lay one repeated transparent strip on a lower facet of the tube.
   // In the strip's local frame the holes follow the grade of the duct.
   const angle = (3 * Math.PI) / 16
@@ -68,10 +76,10 @@ export function diningDuct(f, front, back, side, top) {
     height = Math.abs(grade) * width + 0.094
   function perforations(g, w, h) {
     g.fillStyle = '#2f3826'
-    for (let i = 0; i < 16; i++) {
-      const t = (i + 0.5) / 16 - 0.5
+    for (let i = 0; i < 13; i++) {
+      const t = (i + 0.5) / 13 - 0.5
       const x = w * (0.5 + t * Math.sqrt(1 - grade * grade))
-      const y = h * (0.5 + (side * grade * t * width + (i % 2 ? 0.014 : -0.014)) / height)
+      const y = h * (0.5 + (side * grade * t * width + (i % 2 ? 0.008 : -0.008)) / height)
       g.beginPath()
       g.ellipse(x, y, (0.014 * w) / width, (0.014 * h) / height, 0, 0, 2 * Math.PI)
       g.fill()
@@ -81,22 +89,31 @@ export function diningDuct(f, front, back, side, top) {
     const mid = point((i + 0.5) / 13, -0.301 * Math.sin(angle), -side * 0.301 * Math.cos(angle))
     duct.panel(...mid, width, height, 'dining-duct-' + side, perforations, yaw, pitch)
     const p = (i + 0.017) / 13
-    duct.rod(point(p - 0.001), point(p + 0.001), 0.623, '#85906f')
+    duct.rod(point(p - 0.001), point(p + 0.001), 0.623, '#848d65')
     const loop = point(p, 0.413)
-    for (const s of [-1, 1]) duct.rod(point(p, 0.191, s * 0.229), loop, 0.019, steel)
+    duct.beam(point(p - 0.002, 0.414), point(p + 0.002, 0.414), 0.048, flangeClip)
+    for (const s of [-1, 1]) {
+      const shoulder = point(p, 0.373, s * 0.161)
+      duct.beam(shoulder, loop, 0.015, steel)
+      duct.beam(point(p, 0.207, s * 0.211), shoulder, 0.015, steel)
+    }
     if (i % 2 === 0) {
       const y = top(front[0] + (loop[0] * dx) / span) - front[1]
       duct.rod(loop, [loop[0], y, 0], 0.013, steel)
     }
   }
-  duct.rod(point(0.993), point(1), 0.653, 'metal #869075')
+  duct.rod(point(0.985), point(1), 0.653, 'metal #869075')
+  for (const p of [0.973, 0.98]) duct.rod(point(p - 0.001), point(p + 0.001), 0.627, '#858961')
 }
 
 export function diningTable(f, k, round, depth = 0.828) {
-  const top = ['#cec3ae', '#d8d2bf', '#b7987f', '#d3c7b5', '#c8bba8'][k % 5]
-  if (round) return table(f, 1.159, 1.159, 0.751, top, true)
-  f.soft(0, 0.717, 0, 1.49, 0.051, depth - 0.004, 'metal #80766a')
-  f.soft(0, 0.738, 0, 1.494, 0.026, depth, top)
+  const top = ['#c6bbac', '#c7baac', '#b6987b', '#ded9cd', '#bc9582'][k % 5]
+  if (round) {
+    f.cyl(0, 0.009, 0, 0.59, 0.018, ink)
+    return table(f, 1.159, 1.159, 0.751, top, true)
+  }
+  f.soft(0, 0.721, 0, 1.49, 0.041, depth - 0.004, 'metal #70675e')
+  f.soft(0, 0.741, 0, 1.494, 0.02, depth, top)
   f.box(0, 0.673, 0, 1.217, 0.051, 0.111, steel)
   const foot = depth / 2 - 0.091
   for (const s of [-1, 1]) {
@@ -177,21 +194,95 @@ function insert(g, w, h) {
   }
 }
 
-export function dispenser(f) {
-  f.soft(0, 0.07, 0, 0.184, 0.14, 0.122, 'metal #959a95')
-  f.box(0, 0.012, 0, 0.187, 0.018, 0.124, 'metal #616560')
-  f.box(0, 0.137, 0, 0.131, 0.012, 0.052, ink)
-  for (const s of [-1, 1]) {
-    const q = f.at(0, s * 0.061, s === 1 ? 0 : Math.PI)
-    q.panel(0, 0.075, 0.001, 0.159, 0.102, 'cafe-insert', insert)
+function waterGlass(f, drink) {
+  f.cyl(0, 0.071, 0, 0.081, 0.142, 'glass #dbebee')
+  f.cyl(0, 0.007, 0, 0.077, 0.013, 'glaze #a5aaa5')
+  const step = Math.PI / 8
+  const rim = (a, radius) => [Math.sin(a) * radius, 0.142, Math.cos(a) * radius]
+  for (let i = 0; i < 16; i++) {
+    const a = i * step,
+      b = (i + 1) * step
+    f.poly([rim(a, 0.042), rim(b, 0.042), rim(b, 0.038), rim(a, 0.038)], 'glaze #c5c9be')
+    if (i % 4 === 0)
+      f.beam([0.037 * Math.sin(a), 0.012, 0.037 * Math.cos(a)], rim(a, 0.041), 0.0019, 'glaze #bfc4bc')
   }
-  f.soft(0, 0.148, 0.003, 0.106, 0.032, 0.032, paper, 0.015, 0, 0.103)
-  f.soft(0.012, 0.164, 0.011, 0.058, 0.022, 0.018, paper, -0.39, 0, -0.181)
+  const level = drink ? 0.041 : 0.083
+  f.cyl(0, 0.012 + level / 2, 0, 0.073, level, drink ? 'glaze #ba314f' : 'glass #626964')
+  for (let j = 0; j < 3; j++)
+    f.pebble(
+      0.022 * Math.sin(j * 2),
+      level + 0.013,
+      0.019 * Math.cos(j * 2),
+      0.027,
+      0.024,
+      0.031,
+      drink ? 'glaze #d5777a' : 'glass #dbe5d6',
+      j * 0.38,
+    )
+}
+
+export function dispenser(f, k) {
+  // A curved stainless lid over the darker casing, with a single folded
+  // tissue drawn from the slot. The inserts sit behind the rolled edges.
+  const lid = 'brushed #c2bdad'
+  f.box(0, 0.071, 0, 0.187, 0.131, 0.118, 'brushed #575654')
+  f.box(0, 0.007, 0, 0.194, 0.014, 0.127, 'metal #433f3c')
+  f.box(0, 0.14, 0, 0.137, 0.013, 0.123, lid)
+  f.box(0, 0.147, 0, 0.129, 0.004, 0.024, ink)
+  for (const s of [-1, 1]) {
+    f.box(s * 0.079, 0.137, 0, 0.038, 0.013, 0.123, lid, 0, 0, -s * 0.167)
+    f.box(s * 0.091, 0.073, 0, 0.007, 0.119, 0.124, 'metal #908b7f')
+    const q = f.at(0, s * 0.059, s === 1 ? 0 : Math.PI)
+    if (k % 3 !== 0) q.panel(0, 0.075, 0.001, 0.159, 0.102, 'cafe-insert', insert)
+  }
+  if (k % 4 !== 1) {
+    const a = [-0.057, 0.148, 0],
+      b = [0.053, 0.148, 0]
+    const c = [-0.065, 0.177, 0.005],
+      d = [0.062, 0.169, -0.011]
+    f.poly([a, b, d, c], paper)
+    f.poly([c, d, [0.047, 0.152, 0.022], [-0.046, 0.158, 0.031]], '#eee9d9')
+  }
+  if (k === 3 || k === 17) {
+    const berry = k === 17
+    waterGlass(berry ? f.at(0.001, -0.275) : f.at(-0.194, 0.019), berry)
+    return
+  }
   for (const s of [-1, 1]) {
     const x = s * 0.031
     f.cyl(x, 0.039, 0.112, 0.05, 0.078, 'glass #e8e5da')
-    f.cyl(x, 0.083, 0.112, 0.053, 0.019, steel)
+    f.cyl(x, 0.083, 0.112, 0.053, 0.017, steel)
+    f.cyl(x, 0.093, 0.112, 0.039, 0.004, 'metal #888879')
     f.cyl(x, 0.034, 0.112, 0.042, 0.065, s === 1 ? ink : paper)
+  }
+}
+
+export function lunchPlate(plate, n) {
+  plate.cyl(0, 0.008, 0, 0.226, 0.015, '#e8e4d7')
+  plate.cyl(0, 0.015, 0, 0.255, 0.01, paper)
+  plate.cyl(0, 0.021, 0, 0.197, 0.002, '#d9d7cc')
+  if (n % 3 === 2) {
+    // A portion of roasted vegetables on the two plates near the windows.
+    const colors = ['#b56420', '#d9902c', '#d4ab5c', '#87a657', '#6c8939']
+    for (let j = 0; j < 22; j++) {
+      const angle = j * 2.4
+      const radius = 0.017 * Math.sqrt(j)
+      const x = radius * Math.cos(angle),
+        z = radius * Math.sin(angle)
+      plate.pebble(x, 0.034, z, 0.039, 0.029, 0.032, colors[j % 5], angle, j * 0.131)
+      if (j < 9) plate.pebble(x, 0.054, z, 0.04, 0.023, 0.029, colors[j % 3], -angle, 0.318)
+    }
+    return
+  }
+  const roll = plate.at(0.016, 0.026, (n - 0.5) * 0.124)
+  roll.soft(0, 0.044, 0, 0.13, 0.043, 0.081, '#bb8042')
+  roll.soft(0, 0.067, 0, 0.134, 0.012, 0.085, '#568038', 0.12)
+  roll.soft(0, 0.076, 0, 0.124, 0.013, 0.077, '#ce532b')
+  roll.soft(0, 0.096, 0, 0.136, 0.037, 0.082, '#e7b16b')
+  for (const i of [-1, 0, 1]) roll.soft(i * 0.034, 0.115, 0, 0.006, 0.003, 0.043, '#9d642a', -0.315)
+  for (let j = 0; j < 7; j++) {
+    const bean = plate.at(0, 0, (j - 3) * 0.302)
+    bean.pebble(0, 0.033, -0.077, 0.038, 0.026, 0.024, j % 2 === 0 ? '#8fa548' : '#df8a41', j * 0.383)
   }
 }
 
@@ -203,20 +294,7 @@ export function placeSetting(q, n) {
     q.soft(0, 0.017, s * 0.147, 0.422, 0.015, 0.009, tray)
     q.soft(s * 0.207, 0.017, 0, 0.01, 0.015, 0.29, tray)
   }
-  const plate = q.at(0.023, 0.002, 0, 0.0175)
-  plate.cyl(0, 0.008, 0, 0.226, 0.015, '#e8e4d7')
-  plate.cyl(0, 0.015, 0, 0.255, 0.01, paper)
-  plate.cyl(0, 0.021, 0, 0.197, 0.002, '#d9d7cc')
-  const roll = plate.at(0.016, 0.026, (n - 0.5) * 0.124)
-  roll.soft(0, 0.044, 0, 0.13, 0.043, 0.081, '#bb8042')
-  roll.soft(0, 0.067, 0, 0.134, 0.012, 0.085, '#568038', 0.12)
-  roll.soft(0, 0.076, 0, 0.124, 0.013, 0.077, '#ce532b')
-  roll.soft(0, 0.096, 0, 0.136, 0.037, 0.082, '#e7b16b')
-  for (const i of [-1, 0, 1]) roll.soft(i * 0.034, 0.115, 0, 0.006, 0.003, 0.043, '#9d642a', -0.315)
-  for (let j = 0; j < 7; j++) {
-    const bean = plate.at(0, 0, (j - 3) * 0.302)
-    bean.ball(0, 0.038, -0.077, 0.038, 0.025, 0.024, j % 2 === 0 ? '#8fa548' : '#df8a41')
-  }
+  lunchPlate(q.at(0.023, 0.002, 0, 0.0175), n)
   q.box(0.174, 0.021, 0.007, 0.043, 0.005, 0.184, paper)
   q.rod([0.172, 0.0275, -0.074], [0.172, 0.0275, 0.054], 0.008, steel)
   for (const i of [-1, 0, 1]) q.box(0.172 + i * 0.006, 0.031, 0.065, 0.003, 0.004, 0.033, steel)

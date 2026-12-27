@@ -58,7 +58,7 @@ The September 30, 2025 courtyard image reports UTC−06 during daylight saving t
 
 ## Inside
 
-Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Photo views. Inside a room, **P** opens a matching perspective when available. You can also choose **Compare photo** in the floor guide. The photos stay on their publishers’ sites. Switching between the simulator and the original makes it easier to compare the architecture.
+On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Outside**, **Inside** and **Design**. Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Photo views. Inside a room, **P** opens a matching perspective when available. You can also choose **Compare photo** in the floor guide. The photos stay on their publishers’ sites. Switching between the simulator and the original makes it easier to compare the architecture.
 
 | View in the simulator | Reference and date | Details to check |
 | --- | --- | --- |
@@ -70,17 +70,33 @@ Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Ph
 | [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) | [ASMSA dorm photograph](https://www.asmsa.org/wp-content/uploads/2019/02/23682445468_ba1fed6ffc_k.jpg) | Window, shade, raised bed, shelves and writing desk. The room and floor are examples. Original artwork and furnishings. |
 | [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | In the Creativity & Innovation Complex, music stands face a low conducting platform. The seats are set for a rehearsal. |
 | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/10/3-scaled.jpg), uploaded Oct 2022 | The dedication luncheon used nine round tables. Choose Walk here to go downstairs among them. A regular visit shows the hall arranged for a lecture. |
-| [Student Union](https://anaypandit.github.io/asmsa-simulator/#view/union) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Union.jpg), Oct 2022 | The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative. |
+| [Student Union](https://anaypandit.github.io/asmsa-simulator/#view/union) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Union.jpg), Oct 10, 2022 | The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative. |
 | [Selig Hall corridor](https://anaypandit.github.io/asmsa-simulator/#view/selig) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/08/3-2-scaled.jpeg), uploaded Aug 2022 | Dark borders trace the terrazzo floor between the gray door frames. Room spacing and labels are approximate. |
-| [Selig Hall single](https://anaypandit.github.io/asmsa-simulator/#view/suite) | [Aaron Brewer via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Room.jpg), Aug 2022 | A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative. |
-| [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg), uploaded Mar 2022 | Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate. |
-| [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), uploaded May 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
-| [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), uploaded Dec 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
+| [Selig Hall single](https://anaypandit.github.io/asmsa-simulator/#view/suite) | [Aaron Brewer via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Room.jpg), Aug 29, 2022 | A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative. |
+| [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg), Mar 9, 2022 | Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate. |
+| [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), May 7, 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
+| [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), Dec 5, 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
 | [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. The metal hood and the serving counters face the island. The equipment layout is approximate. |
 
 Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
 
-The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. The two ASMSA Selig photographs use their camera dates.
+The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. Five indoor views use their camera dates.
+
+### Reading the indoor clock
+
+The light control cycles through the five presets and returns to the camera time for the five views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the outdoor sun and clock tower for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+
+| View | Central time used | Recorded settings | Interpretation |
+| --- | --- | --- | --- |
+| Student Union | Oct 10, 2022, 2:45 am | Nikon Z 6II, 35 mm, f/5, 1/100 s, ISO 2000 | The original says UTC−05. The hour is unusual, so the local time is flagged as uncertain. |
+| Selig Hall single | Aug 29, 2022, 3:13 pm | Canon EOS 5D Mark IV, 70 mm, f/2.8, 1/200 s, ISO 160 | The file reports UTC−06 during daylight saving time. The model assumes a local clock reading at UTC−05. The apparent field of view is much wider than the lens tag suggests. The model uses the window and furniture edges to estimate the framing. |
+| Life sciences | Mar 9, 2022, 1:55 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 560 | Camera clock assumed local at UTC−06. |
+| Advanced chemistry | May 7, 2024, 1:17 pm | Nikon D5200, 30 mm, f/4.5, 1/30 s, ISO 1000 | Camera clock assumed local at UTC−05. |
+| Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
+
+Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the five clocks.
+
+The [EXIF flash field](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-constant-property-item-descriptions#propertytagexifflash) indicates that a flash fired in the Selig single (0x09) and life sciences (0x0f) photographs. At the photo time these views include a steady foreground fill that falls off with distance. The relative strength and white balance are estimates. Switching presets or leaving the camera returns to normal illumination.
 
 ## Wellness Center design
 

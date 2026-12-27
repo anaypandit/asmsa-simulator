@@ -177,7 +177,7 @@ function upper(L) {
                 head: 2.591,
                 columns: 7,
                 rails: [],
-                style: 'black',
+                style: 'regular',
               },
             ]
           : false,

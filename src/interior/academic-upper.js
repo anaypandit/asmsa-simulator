@@ -111,7 +111,7 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
       [-16.946, -0.845],
     ],
     0,
-    { ...wet, lamps: false },
+    { ...wet, floor: 'vct #e8d5a4', ceiling: 'tile #e2d9c5', lamps: false },
   )
   door('studio-turn2', 'a2-biology-1', [-15.362, -0.845], 1.27)
   door(mid, 'a2-biology-1', [-1.555, -5.298], 1.223)
@@ -248,7 +248,7 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
       [1.15, 7.67],
     ],
     0,
-    { ...wet, lamps: false, wall: 'plaster #9ba49f' },
+    { ...wet, floor: 'vct #bdb6a1', lamps: false, wall: 'plaster #a5ada4' },
   )
   door('a2-junction', 'a2-chemistry-7', [10.344, -0.258], 1.268)
   teach(

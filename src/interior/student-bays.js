@@ -61,6 +61,8 @@ export function upperBays(f, L, s, frontWindows, studyPanes) {
       floor: stone,
       fit: rect(left, right, 5.64, cross),
       windows: frontWindows,
+      // The short return is visible past the guard over the bookcases.
+      stack: L === 3 ? 'library' : undefined,
       gallerySeat: L === 3 ? { x: east - 2.516, z: s * shoulder, side: s } : null,
     },
   )

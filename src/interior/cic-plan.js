@@ -290,6 +290,7 @@ function terraceEntry(f, lobby) {
             width: end - start,
             base: 0.038,
             head: 3.767,
+            terraceLight: 0.612,
             columns: Math.max(1, Math.round((end - start) / 1.23)),
             rails: [1.051, 2.855],
             style: 'warm',

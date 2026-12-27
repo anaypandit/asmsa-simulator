@@ -22,7 +22,8 @@ function glazing(frame, width, bottom, top) {
     center = (extension + back) / 2
   // Side returns and cap actually meet the wall, including the
   // interior shelf visible from a seat at the reading desk.
-  f.box(0, y, extension, width, h, 0.015, 'glass #aac4c4')
+  f.box(0, y, extension, width, h, 0.015, 'glass #89a6a0')
+  f.box(0, y, extension - 0.081, width, h, 0.014, 'glass #677e77')
   f.box(0, bottom - 0.033, center, width + 0.253, 0.068, depth + 0.181, silver)
   f.box(0, bottom - 0.072, center, width + 0.115, 0.047, depth + 0.063, steel)
   f.box(0, bottom + 0.006, center - 0.015, width + 0.027, 0.023, depth + 0.027, '#dfd9c8')
@@ -35,11 +36,14 @@ function glazing(frame, width, bottom, top) {
     // Narrow transparent end fins project beyond the satin mullions.
     f.box(s * (width / 2 + 0.107), y, extension + 0.143, 0.018, h, 0.408, 'glass #b5cfce')
     f.box(s * (width / 2 + 0.107), y, extension + 0.346, 0.014, h, 0.016, edge)
+    for (const yy of [top - 0.021, bottom + 0.024])
+      f.box(s * (width / 2 + 0.107), yy, extension + 0.143, 0.026, 0.026, 0.422, edge)
   }
   for (const yy of [bottom + 0.025, top - 0.021]) f.box(0, yy, extension, width, 0.042, 0.115, steel)
   for (const u of [-1, -0.8, -0.599, -0.324, -0.043, 0.235, 0.509, 0.755, 1]) {
     const x = (u * (width - 0.058)) / 2
     f.box(x, y, extension - 0.038, 0.068, h, 0.129, steel)
+    f.box(x, y, extension + 0.022, 0.079, h, 0.015, 'metal #434441')
     f.box(x, y, extension + 0.031, 0.041, h, 0.03, silver)
     f.box(x, y, extension - 0.111, 0.042, h, 0.02, silver)
   }
@@ -58,6 +62,33 @@ export const readingWindow = (e, start, end) =>
       ]
     : false
 
+// Short glazed returns close the pockets between the jambs and round
+// posts. Their transoms meet the top lights on the long dining walls.
+function endLite(f, s, h) {
+  const q = f.at(s * 5.265, 0.479, (-s * Math.PI) / 2)
+  const trim = 'metal #797c77'
+  const pane = (y, H) => q.box(0, y, 0, 0.741, H, 0.014, 'glass #9aafad')
+  pane(1.119, 2.053)
+  pane((h + 2.174) / 2, h - 2.181)
+  for (const y of [0.066, 2.164, h - 0.032]) {
+    q.box(0, y, 0, 0.813, 0.065, 0.072, trim)
+    q.box(0, y - 0.019, 0.033, 0.812, 0.015, 0.014, silver)
+  }
+  q.box(0, 0.022, 0, 0.807, 0.043, 0.075, edge)
+  for (const x of [-0.363, 0.363]) {
+    q.box(x, h / 2, 0, 0.061, h, 0.081, edge)
+    q.box(x, h / 2, 0.039, 0.044, h, 0.024, silver)
+  }
+  q.block(0, 0, 0.803, 0.081, h, 0, 0, 'wall')
+  // Wrap the exposed edge of the plaster return, leaving the full
+  // clear width of the opening between the two jambs.
+  f.box(s * 4.938, h / 2, 0, 0.012, h, 0.176, trim)
+  for (const side of [-1, 1]) {
+    f.box(s * 4.981, h / 2, side * 0.086, 0.076, h, 0.015, silver)
+    f.box(s * 5.122, 0.077, side * 0.084, 0.355, 0.154, 0.014, trim)
+  }
+}
+
 export function diningBeam(f) {
   // The beam continues past the ends of the bay to the perimeter
   // columns. The soft plaster below it is lower than the main lobby.
@@ -66,21 +97,40 @@ export function diningBeam(f) {
   f.box(0, 3.717, 0.251, span + 0.08, 0.134, 0.584, edge)
   f.box(0, 3.745, 0.337, span + 0.106, 0.042, 0.533, silver)
   const bottom = diningSoffit
-  const reach = 1.494
-  f.box(0, (3.163 + bottom) / 2, 0.156 - reach / 2, 11.086, 3.163 - bottom, reach, head)
-  f.block(0, 0.156 - reach / 2, 11.086, reach, 3.163, 0, bottom, 'soffit')
+  // The return over the passage continues past the transfer beam.
+  const reach = 2.312
+  const center = 0.974 - reach / 2
+  const casing = (x, w, near, far) => {
+    const at = (near + far) / 2
+    f.box(x, (3.08 + bottom) / 2, at, w, 3.08 - bottom, far - near, head)
+    f.box(x, bottom + 0.002, at, w, 0.009, far - near - 0.037, 'plaster #d2d0bd')
+  }
+  // Notch the finish at each side of the 9.885 m opening.
+  const jamb = 9.885 / 2
+  casing(0, 2 * jamb, 0.974 - reach, 0.974)
+  for (const s of [-1, 1]) {
+    const x = (s * (5.32 + jamb)) / 2
+    casing(x, 5.32 - jamb, 0.072, 0.974)
+    casing(x, 5.32 - jamb, 0.974 - reach, -0.072)
+  }
+  f.box(0, 3.088, center, 10.666, 0.028, reach + 0.024, silver)
+  f.block(0, center, 10.64, reach, 3.102, 0, bottom, 'soffit')
   for (const x of [-4.231, -2.12, 0, 2.12, 4.231]) {
     f.cyl(x, bottom - 0.001, -0.928, 0.157, 0.018, silver)
     f.cyl(x, bottom - 0.009, -0.928, 0.119, 0.014, 'glow #fff7de')
     f.light(x, bottom - 0.051, -0.928, 1.949, 0.462)
   }
   for (const s of [-1, 1]) {
-    const q = f.at(s * 5.393, 0)
-    q.box(0, 3.384, 0.194, 0.139, 0.501, 0.051, web)
+    endLite(f, s, bottom)
+    // Short steel returns tie the beam to the round end columns.
+    const q = f.at(s * 5.272, 0)
+    q.box(0, 3.384, 0.516, 0.093, 0.51, 0.714, web)
+    for (const y of [3.106, 3.656]) q.box(0, y, 0.543, 0.208, 0.047, 0.719, edge)
+    q.box(-s * 0.067, 3.384, 0.876, 0.135, 0.501, 0.049, web)
     for (let i = 0; i < 5; i++) {
       const y = 3.194 + 0.097 * i
-      q.cylinder(0, y, 0.223, 0.041, 0.031, 0.041, silver, 0, Math.PI / 2)
-      q.cylinder(0, y, 0.239, 0.024, 0.025, 0.024, edge, 0, Math.PI / 2)
+      q.cylinder(-s * 0.067, y, 0.909, 0.041, 0.031, 0.041, silver, 0, Math.PI / 2)
+      q.cylinder(-s * 0.067, y, 0.925, 0.024, 0.025, 0.024, edge, 0, Math.PI / 2)
     }
   }
   // Each fin has two faces as well as a top and a tapered lower edge.

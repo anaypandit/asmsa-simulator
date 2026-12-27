@@ -2471,6 +2471,26 @@ body[data-mode='photo'] :is(#world, #flat) {
   color: #ffd182;
   letter-spacing: 0.155em;
 }
+.photoTag {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+#photoTime {
+  color: #d3dce5;
+  letter-spacing: 0.024em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .photoStory .photoTag {
+    font-size: 10px;
+    gap: 2px 9px;
+    letter-spacing: 0.117em;
+  }
+}
 #photoCredit {
   font-size: 13px;
   color: #b2c7d3;
@@ -2712,7 +2732,7 @@ body[data-mode='photo'] :is(#world, #flat) {
   }
 }
 @media (max-height: 300px) {
-  #photoMode {
+  .photoTag {
     display: none;
   }
   .photoStory h2 {
