@@ -30,7 +30,8 @@ function glazing(level) {
     const rear = edge.dx > 0.99
     if (edge.dz > 0.99 && Math.abs(edge.x - 16.96) < 0.06) {
       const sill = [0, 207.06, 210.34, 213.42][level] - bases[level]
-      return [-3.09, 0, 3.09]
+      // The lawn-side end of this stair wall is solid in the school panorama.
+      return [-3.09, 0]
         .map((z) => ({
           mid: z - edge.z - start,
           width: 1.24,

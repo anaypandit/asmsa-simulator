@@ -31,7 +31,7 @@ export function shelf(wall, mid, width, columns, y, reach, left = false) {
       width + 0.15,
       y - 0.079 - drop * a,
       y - drop * a,
-      actual / 5.98,
+      actual / 7.82,
       silver,
       undefined,
       (actual * (j - 1)) / 6,
@@ -252,7 +252,14 @@ export function officeWing(art, F) {
   outer.panel(5.217, 0.234, 208.857, 209.124, 0.042, '#74695c', art.wave)
   // Light-and-dark jambs on the side of the projecting bay.
   const left = F.wall('x-', -11.406)
-  left.panel(6.769, 3.737, 213.093, 214.593, 0.053, '#ad9b79')
+  left.panel(6.769, 3.737, 211.023, 213.158, 0.059, rib, art.wave)
+  left.panel(6.769, 3.737, 213.158, 214.593, 0.053, '#ad9b79')
+  left.panel(6.769, 3.737, 213.122, 213.176, 0.081, '#756956')
+  left.panel(6.17, 0.396, 213.361, 213.743, 0.092, '#9e906f')
+  for (const t of [213.444, 213.549]) {
+    left.panel(6.17, 0.267, t, t + 0.063, 0.105, '#483e31')
+    left.panel(6.17, 0.297, t + 0.062, t + 0.092, 0.139, '#afa27d')
+  }
   left.panel(7.368, 0.34, 202.912, 203.273, 0.053, '#6e665c', art.wave)
   left.panel(7.711, 0.321, 203.46, 203.697, 0.17, '#655b4e')
   left.panel(7.711, 0.278, 203.399, 203.467, 0.173, '#ffffff', art.light)

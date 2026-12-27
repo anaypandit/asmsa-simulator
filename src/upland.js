@@ -217,7 +217,13 @@ export const buildingClearing = (x, z) =>
   z < 39.5 &&
   (z <= 10.5 || x > -252 + 0.264 * (z - 10.5)) &&
   (z >= 0 || x < -218 + z * 0.5)
-export const inGrove = (x, z) => x <= -206 && meadowClearance(x, z) > -15.5
+export const inGrove = (x, z) => {
+  if (x > -206) return false
+  // Follow the bounds of the finer hillside crown survey. The narrow
+  // drive approaches the lower edge of the grove on both bends.
+  const detailed = x >= -406 && Math.abs(z) <= 70 && (x >= -380 || z <= 33)
+  return meadowClearance(x, z) > (detailed ? -42 : -15.5)
+}
 
 // Vegetation around the gravel road was visible through the survey's
 // canopy gaps. For the near stems use the mapped tree symbols on C200

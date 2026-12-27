@@ -42,13 +42,17 @@ The October 8, 2024 photograph records 1:23:59 pm with UTC−06, which conflicts
 
 For these five dated views, [camera settings](../src/viewpoints.js) guide relative exposure. The two photographs from November 21 have different aperture and shutter settings despite being taken 25 minutes apart. The simulator estimates an exposure value at ISO 100 from `log₂(f-number² × 100 / (seconds × ISO))`. It uses only part of that difference for the [light levels](../src/daylight.js), since weather and processing also affect the original scene. The camera settings leave the calculated direction of the sun unchanged.
 
-| View | Aperture | Shutter | ISO |
-| --- | --- | --- | --- |
-| Upper campus | f/14 | 1/125 s | 100 |
-| Above the lawn | f/6.3 | 1/160 s | 100 |
-| Clock tower | f/5 | 1/13 s | 1600 |
-| Pine Street | f/6.3 | 1/20 s | 6400 |
-| Over the rooftops | f/6.3 | 1/640 s | 200 |
+| View | Aperture | Shutter | ISO | Focal length | Estimated focus distance |
+| --- | --- | --- | --- | --- | --- |
+| Upper campus | f/14 | 1/125 s | 100 | 17 mm | 29.0 m |
+| Above the lawn | f/6.3 | 1/160 s | 100 | 70 mm | 60.3 m |
+| Clock tower | f/5 | 1/13 s | 1600 | 28 mm | 33.7 m |
+| Pine Street | f/6.3 | 1/20 s | 6400 | 32 mm | 48.5 m |
+| Over the rooftops | f/6.3 | 1/640 s | 200 | 70 mm | 100.1 m |
+
+Focal length comes from the photograph metadata. The files do not give subject distance. The simulator uses the median depth of each view’s [architectural reference points](view-control.csv), measured along its optical axis. At the original lighting setting the [lens shader](../src/lens.js) estimates a [thin-lens circle of confusion](https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-28-practical-post-process-depth-field) at each visible depth. This softens the nearest leaves while keeping distant buildings in focus. The effect uses the display resolution and zoom. It is limited to a 12-pixel radius, with less blur at occlusion edges. Low-power rendering may omit it.
+
+Each exterior view also has its own shadow area centered on the ground extents of its reference points. The [camera tests](../test/optics.test.js) check those bounds and the five estimated focus distances. For a separate skyline comparison see [the wooded ridge](SURVEY.md#wooded-ridge).
 
 The September 30, 2025 courtyard image reports UTC−06 during daylight saving time in Arkansas (UTC−05). Its diffuse light is approximated with the Cloudy preset. The four other views also use presets. Changing the light returns the tower to the current time in Hot Springs. For dated views, keep cycling through the presets to get back to the original time.
 

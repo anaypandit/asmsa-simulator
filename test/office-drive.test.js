@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { blocked, move, sites, surface } from '../src/campus.js'
-import { cabAxis, world, blocks } from '../src/layout.js'
+import { cabAxis, world, blocks, officeFixtures, officeLights, local } from '../src/layout.js'
 import {
   driveway,
   driveLip,
@@ -97,4 +97,27 @@ test('The clock entrance has a recessed joining wall, three window banks and two
     officeShelves.map((y) => Math.round(y * 10)),
     [2077, 2089, 2113, 2129],
   )
+})
+
+test('Administration fixtures project from their supporting walls', () => {
+  const shells = Object.values(blocks).filter((b) => b.kind === 'cab' || b.kind === 'cabEnd')
+  assert.equal(officeLights.length, 11)
+  for (const [i, [axis, side, plane, t, y]] of officeFixtures.entries()) {
+    const [x, z, h] = officeLights[i]
+    const [a, b] = local(axis, x, z)
+    const [across, along] = side.startsWith('x') ? [a, b] : [b, a]
+    assert.ok(Math.abs(along - t) < 1e-6)
+    assert.ok(Math.abs((across - plane) * (side.endsWith('+') ? 1 : -1) - 0.329) < 1e-6)
+    assert.equal(h, y)
+    const [mx, mz] = side.startsWith('x') ? world(axis, plane, t) : world(axis, t, plane)
+    assert.ok(
+      shells.some((wall) => {
+        const [u, v] = local(wall, mx, mz)
+        const ux = Math.abs(u) - wall.w * 0.5,
+          vz = Math.abs(v) - wall.d * 0.5
+        return Math.abs(Math.max(ux, vz)) < 0.025
+      }),
+      'fixture ' + i,
+    )
+  }
 })

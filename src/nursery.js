@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { fronds } from './screen-detail.js'
 import { random, TAU, surface } from './campus.js'
 import { stoneFinish } from './pavement-finish.js'
 
@@ -36,7 +37,8 @@ function plantMesh(draw) {
 }
 function bushMesh(low, upright) {
   const rng = random(upright ? 773 : 931)
-  return plantMesh((tri, leaf) => {
+  const n = low ? 58 : 186
+  const geometry = plantMesh((tri, leaf) => {
     const width = (t) =>
       upright ? Math.max(0.012, 0.436 * (1 - t) ** 0.678) : Math.sqrt(Math.max(0.002, t - t * t)) * 0.87
     const at = (t, a, r) => [r * Math.cos(a), t, r * Math.sin(a)]
@@ -60,7 +62,6 @@ function bushMesh(low, upright) {
         }
       prev = ring
     }
-    const n = low ? 58 : 186
     for (let k = 0; k < n; k++) {
       const t = 0.044 + rng() * 0.87,
         angle = k * 2.39996
@@ -77,12 +78,13 @@ function bushMesh(low, upright) {
       )
     }
   })
+  return fronds(geometry, n, 4, low ? 12 : 25)
 }
 function sedgeMesh(low) {
   const rng = random(942)
-  return plantMesh((tri) => {
-    const n = low ? 14 : 34,
-      steps = low ? 4 : 7
+  const n = low ? 14 : 34,
+    steps = low ? 4 : 7
+  const geometry = plantMesh((tri) => {
     for (let k = 0; k < n; k++) {
       const a = k * 2.4 + rng() * 0.218,
         s = Math.sin(a),
@@ -111,6 +113,7 @@ function sedgeMesh(low) {
       }
     }
   })
+  return fronds(geometry, n, 2 * steps, low ? 6 : 11)
 }
 function stalks(low, wide) {
   const rng = random(664)

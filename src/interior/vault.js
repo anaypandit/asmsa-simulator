@@ -678,8 +678,8 @@ function proscenium(f) {
     [1.939, 0.089, 0.028, brass],
     [1.905, 0.11, 0.034, black],
   ])
-    wall.cylinder(0, 6.646, z, size, d, size, mat, 0, half)
-  wall.panel(0, 6.646, 0.131, 1.893, 1.893, 'selig-rosette', rosette, 0, 0, true)
+    wall.cylinder(0, 6.88, z, size, d, size, mat, 0, half)
+  wall.panel(0, 6.88, 0.131, 1.893, 1.893, 'selig-rosette', rosette, 0, 0, true)
   wall.box(0, 3.198, 0.16, 4.387, 2.756, 0.068, '#191e22')
   wall.panel(0, 3.198, 0.198, 4.277, 2.624, 'selig-slide', slide, 0, 0, true)
   wall.box(0, 4.632, 0.121, 4.572, 0.158, 0.229, pale)

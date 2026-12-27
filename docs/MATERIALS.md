@@ -8,6 +8,7 @@ The following maps are [Poly Haven assets](https://polyhaven.com/license) under 
 
 | Original asset | Creator credits | In the simulator |
 | --- | --- | --- |
+| [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni | Trunks and roots on campus and the uphill paths |
 | [Stone Wall](https://polyhaven.com/a/stone_wall) | Dario Barresi, Charlotte Baglioni | Weathered facing along Pine Street |
 | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | Mottling on lawn and planting beds |
 | [Clean Asphalt](https://polyhaven.com/a/clean_asphalt) | Dimitrios Savva | Streets, drives and parking |
@@ -46,6 +47,6 @@ With [sharp](https://github.com/lovell/sharp) (Apache-2.0) available locally to 
 node tools/prepare-materials.js /path/to/materials --check
 ```
 
-Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. For Stone Wall the tool combines surface brightness and two normal components in one 704 px tile. The [shader](../src/stone.js) estimates tint and weathering, with a repeat of about 2.85 m horizontally and 2.04 m vertically. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
+Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. For Stone Wall the tool combines surface brightness and two normal components in one 704 px tile. The [shader](../src/stone.js) estimates tint and weathering, with a repeat of about 2.85 m horizontally and 2.04 m vertically. The same packing reduces the two 1,024 × 2,048 px oak bark maps to one 384 × 768 px tile. [Bark shading](../src/bark.js) varies the color and relief by trunk. The texture suggests rough deciduous bark and does not identify the tree species. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
 
 To refresh the reflection captures, photo thumbnails and interior directory cards, run `node tools/prepare-glass.js`, `node tools/prepare-views.js` and `node tools/prepare-interiors.js` in that order with Chrome installed, then rebuild. These tools use the simulation itself as their image source. Run `node tools/prepare-gallery.js` after a build to capture the README screenshots.

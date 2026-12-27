@@ -7,6 +7,7 @@ import { random } from './campus.js'
 export function longBoughs(art, tree, fan, rng, low) {
   const [x, z, h, , { cx, cz, peak, low: bottom, clumps, name }] = tree
   const pine = name.startsWith('stand')
+  const side = name === 'overlookSide'
   const base = ground(x, z)
   const green = pine
     ? ['#24321a', '#354827', '#455d2a', '#587638', '#76933f', '#829e50']
@@ -67,28 +68,36 @@ export function longBoughs(art, tree, fan, rng, low) {
     mid[0] += (seed - 0.5) * 0.46
     mid[2] += (rng() - 0.5) * 0.46
     mid[1] -= pine ? 0.246 : 0.023
-    const thick = (pine ? 0.058 : 0.062) * (0.62 + r * 0.41 + reach * 0.119)
+    const thick = (pine ? 0.058 : 0.045) * (0.62 + r * 0.41 + reach * 0.119)
     const t = rng() * 6.283
     if (low) bole(foot, end, thick)
     else {
       bole(foot, mid, thick)
       bole(mid, end, thick * 0.635, '#48372c')
     }
-    const spread = r * (low ? 2.82 : 2.16) * (pine ? 1 : 0.834)
+    // Only a few low returns are present in the two large hillside
+    // crowns. Keep those branch ends, but taper the sprays below the
+    // dense foliage as seen in the view across Administration.
+    const leafRadius = pine
+      ? r
+      : side
+        ? r * (1.31 - 0.31 * Math.min(1, rank / 0.35))
+        : r * (0.192 + 0.808 * Math.min(1, rank / 0.27))
+    const spread = leafRadius * (low ? 2.82 : 2.16) * (pine ? 1 : 0.834)
     fan(u, y, v, spread, spread * (pine ? 0.825 : 0.927), t, tint, low ? 2 : 3)
     if (!low)
       for (let j = 0; j < 3; j++) {
         const angle = t + j * 2.094
         const tip = [
-          u + r * 0.685 * Math.cos(angle),
-          y + r * (rng() - 0.355) * 0.94,
-          v + r * 0.665 * Math.sin(angle),
+          u + leafRadius * 0.685 * Math.cos(angle),
+          y + leafRadius * (rng() - 0.355) * 0.94,
+          v + leafRadius * 0.665 * Math.sin(angle),
         ]
         bole(end, tip, 0.026)
         fan(
           ...tip,
-          r * 1.486,
-          r * (pine ? 1.03 : 1.44),
+          leafRadius * 1.486,
+          leafRadius * (pine ? 1.03 : 1.44),
           angle,
           green[Math.min(5, Math.floor(rank * 3.99 + rng() * 2.07))],
           2,
@@ -108,7 +117,12 @@ export function overlookShrubs(art, fan, low) {
     const z = 103.69 - i * 0.096 + 0.34 * (rng() - 0.5)
     const base = ground(x, z)
     const top =
-      15.36 + 0.141 * Math.cos((i - 4) * 0.631) - 0.03 * Math.max(0, i - 6) + 0.129 * (rng() - 0.5)
+      15.36 +
+      0.141 * Math.cos((i - 4) * 0.631) -
+      0.03 * Math.max(0, i - 6) +
+      0.129 * (rng() - 0.5) +
+      0.223 * Math.max(0, Math.min(1, (14 - i) / 5)) -
+      0.044 * Math.max(0, Math.min(1, (i - 12) / 3))
     const y = top - 0.443
     art.beam([x, base - 0.19, z], [x, y, z], 0.079, '#44361d', 'trunk')
     for (let j = 0; j < (low ? 12 : 22); j++) {

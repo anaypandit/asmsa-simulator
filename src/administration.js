@@ -15,11 +15,11 @@ import {
   officeWing,
   shelf,
 } from './office-entry.js'
-import { cabAxis, officeLights } from './layout.js'
+import { cabAxis, officeFixtures } from './layout.js'
 import { frame, range, colors as C } from './construction.js'
 
 function clockFace() {
-  return new T.MeshBasicMaterial({
+  return new T.MeshLambertMaterial({
     map: paint(512, 512, (g) => {
       g.translate(256, 256)
       circle(g, 0, 0, 256, '#757578')
@@ -53,11 +53,16 @@ function clockHands(dial) {
   const background = dial.map.image
   const map = paint(512, 512, () => {})
   const ctx = map.image.getContext('2d')
-  dial.map = map
+  dial.map = dial.emissiveMap = map
+  const shaded = new T.Color('#4e6382'),
+    backlit = new T.Color('#fff9e9')
   let last
   map.anisotropy = 4
   return (now, glow) => {
-    if (glow != null) dial.color.set('#cfd7dd').lerp(new T.Color('#fffcf2'), glow)
+    if (glow != null) {
+      dial.color.setScalar(0.935 - 0.78 * glow)
+      dial.emissive.copy(shaded).lerp(backlit, glow)
+    }
     const t = Math.floor(now.getTime() / 60000)
     if (last === t) return
     last = t
@@ -252,9 +257,14 @@ export function administration(art) {
       screen.panel(t, 0.659, 205.919 + j * 0.064, 205.951 + j * 0.064, 0.049, '#8d8474')
   })
   drawCourtStair(G)
-  for (const [x, z, y] of officeLights) {
-    G.part(x, z, 206 + y + 0.074, 0.314, 0.286, 0.157, '#777572')
-    G.part(x, z, 206 + y - 0.033, 0.282, 0.265, 0.069, '#ffffff', art.light)
+  for (const [axis, side, plane, t, y] of officeFixtures) {
+    const face = (axis === cabAxis ? F : G).wall(side, plane)
+    const low = 206 + y
+    face.panel(t, 0.281, low - 0.182, low + 0.213, 0.156, '#474741', simple, -0.024)
+    face.panel(t, 0.183, low - 0.016, low + 0.134, 0.274, '#504f4c', simple, 0.046)
+    face.panel(t, 0.314, low, low + 0.157, 0.273, '#646662', simple, 0.141)
+    face.panel(t, 0.259, low - 0.051, low + 0.063, 0.173, '#bec4bf', simple, 0.249)
+    face.panel(t, 0.231, low - 0.064, low + 0.009, 0.151, '#ffffff', art.light, 0.254)
   }
   // Raised landing and return toward the uphill driveway. The front
   // slab follows the profile used for walking. Its plate is left blank
@@ -286,17 +296,19 @@ export function administration(art) {
   ]) {
     const cl = wall(side, k)
     const mid = 218.922
-    // About three quarters of the width of the east wall in the
-    // November 2024 side photo. The four dials share a nominal diameter.
-    const diameter = 2.195
+    // White face and separate perimeter. The two October views
+    // suggest about 1.86 m across the lit area and the
+    // November front view gives a little over 2 m over the trim.
+    const diameter = 1.96
     cl.panel(t, 0.213, 214.33, mid - 0.927, 0.029, '#a68e67')
+    for (const s of [-1, 1]) cl.panel(t + s * 0.092, 0.019, 214.33, mid - 0.974, 0.042, '#9a815d')
     cl.panel(
       t,
-      diameter + 0.068,
-      mid - diameter / 2 - 0.034,
-      mid + diameter / 2 + 0.034,
+      diameter + 0.092,
+      mid - diameter / 2 - 0.046,
+      mid + diameter / 2 + 0.046,
       0.074,
-      '#e1e2da',
+      '#c0c4c0',
       simple,
       0.04,
       'disk',

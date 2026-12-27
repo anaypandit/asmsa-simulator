@@ -1,103 +1,77 @@
 import * as T from 'three'
-import { paint } from './paint.js'
 import { random, TAU } from './campus.js'
 
-// An opaque core surrounded by smaller leaf groups. The same painted
-// sprays work seen from the street or when looking down from the air.
-let material
-export function crownBrush() {
-  if (material) return material
-  const rand = random(72163)
-  const map = paint(384, 384, (g, w) => {
-    g.translate(w * 0.5, w * 0.5)
-    const groups = []
-    for (let i = 0; i < 134; i++) {
-      const a = i * 2.4,
-        d = Math.sqrt(rand()) * 135
-      const x = Math.sin(a) * d,
-        y = Math.cos(a) * d
-      const h = Math.sqrt(Math.max(0, 180 * 180 - x * x - y * y)) * 0.7 + rand() * 39
-      const r = 16 + rand() * 24
-      groups.push({ x, y, h, r })
+// Leaf clusters wrap each bough in three dimensions. A fixed whorl of
+// inclined sprays keeps its own depth when walking round or under a tree.
+// Normals flow over the volume, with darker, sheltered leaves underneath.
+export function crownGeometry(low) {
+  const pos = [],
+    uv = [],
+    normal = [],
+    colors = [],
+    indices = []
+  const rnd = random(137)
+  const count = low ? 9 : 14
+  for (let j = 0; j < count; j++) {
+    const y = 1 - (2 * (j + 0.5)) / count
+    const r = Math.sqrt(1 - y * y)
+    const a = j * 2.39996
+    const direction = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)
+    const center = direction.clone().multiplyScalar(0.508 + 0.22 * rnd())
+    const polar = new T.Vector3(-Math.sin(a), 0, Math.cos(a))
+    polar.applyAxisAngle(direction, rnd() * TAU)
+    const side = polar.clone().cross(direction)
+    const radius = (low ? 0.858 : 0.711) * (0.82 + 0.31 * rnd())
+
+    const k = pos.length / 3
+    for (const [s, t] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      const p = center
+        .clone()
+        .addScaledVector(side, s * radius)
+        .addScaledVector(polar, t * radius)
+      p.toArray(pos, pos.length)
+      uv.push((s + 1) * 0.5, (t + 1) * 0.5)
+      p.clone().addScaledVector(direction, 0.62).normalize().toArray(normal, normal.length)
+      const light = (0.76 + 0.28 * y) * (0.795 + 0.261 * rnd())
+      colors.push(light * 0.96, light, light * 0.928)
     }
-    groups.sort((a, b) => a.h - b.h)
-    for (const { x, y, h, r } of groups) {
-      const value = 122 + h * 0.77 + rand() * 19
-      const disc = (dx, dy, r, l, c, angle = 0) => {
-        const n = Math.round(c)
-        g.beginPath()
-        g.fillStyle = 'rgb(' + n + ',' + n + ',' + Math.floor(n * 0.94) + ')'
-        g.ellipse(x + dx, y + dy, r, l, angle, 0, TAU)
-        g.fill()
-      }
-      disc(0, 2, r * 0.78, r * 0.8, value * 0.68)
-      for (let j = 0; j < 63; j++) {
-        const angle = j * 2.4
-        const a = Math.sqrt(rand()),
-          d = r * a
-        const s = (0.06 + rand() * 0.185) * r
-        const dx = Math.cos(angle) * d,
-          dy = Math.sin(angle) * d
-        disc(
-          dx,
-          dy,
-          s,
-          s * (0.56 + rand() * 0.48),
-          value * (1.09 - 0.34 * a + 0.24 * rand() - (0.142 * dy) / r),
-          rand() * Math.PI,
-        )
-      }
-    }
-  })
-  map.anisotropy = 2
-  material = new T.MeshLambertMaterial({ map, alphaTest: 0.34, side: T.DoubleSide })
-  material.onBeforeCompile = (shader) => {
-    // Foliage is translucent. Soften contrast between intersecting sprays,
-    // approximating a rounded crown with normals pointing out and up.
-    shader.fragmentShader = shader.fragmentShader
+    indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
+  }
+  const mesh = new T.BufferGeometry()
+  mesh.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  mesh.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
+  mesh.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  mesh.setIndex(indices)
+  return mesh
+}
+
+export function crownBrush(map) {
+  const mat = new T.MeshLambertMaterial({ map, alphaTest: 0.163, side: T.DoubleSide, vertexColors: true })
+  mat.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader
       .replace(
         '#include <map_fragment>',
         `
-    #include <map_fragment>
-    // Recover partially covered texels at the edges of lower mip levels.
-    diffuseColor.rgb/=max(.31,pow(diffuseColor.a,1.82));
+     vec4 tuft=texture2D(map,vMapUv);
+     diffuseColor.a*=tuft.a;
+     diffuseColor.rgb*=max(.41,min(1.29,tuft.g*1.1/pow(max(tuft.a,.27),1.45)));
    `,
       )
       .replace(
         '#include <normal_fragment_begin>',
         `
-    #include <normal_fragment_begin>
-    vec3 radial=vec3((vMapUv-.5)*1.4,1.);
-    vec3 up=mat3(viewMatrix)*vec3(0.,1.,0.);
-    normal=normalize(normal*.31+vec3(radial.xy,.11)*.63+.64*up);
+     #include <normal_fragment_begin>
+     vec3 up=mat3(viewMatrix)*vec3(0.,1.,0.);
+     vec3 variation=vec3(vMapUv-.5,.17);
+     normal=normalize(normal*(gl_FrontFacing?1.:-1.)*.61+up*.509+variation*.69);
    `,
       )
   }
-  return material
-}
-export function crownGeometry() {
-  const pos = [],
-    uv = []
-  const quad = (a, b, c, d) => {
-    pos.push(...a, ...b, ...d, ...b, ...c, ...d)
-    uv.push(0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1)
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = (i * Math.PI) / 3,
-      c = Math.cos(a) * 1.16,
-      s = Math.sin(a) * 1.16
-    const f = i % 2 ? 0.26 : -0.22
-    quad(
-      [-c - f * s, -1.12, -s + f * c],
-      [c - f * s, -1.12, s + f * c],
-      [c + f * s, 1.12, s - f * c],
-      [-c + f * s, 1.12, -s - f * c],
-    )
-  }
-  quad([-1.14, 0.29, -1.14], [1.14, 0.29, -1.14], [1.14, 0.29, 1.14], [-1.14, 0.29, 1.14])
-  const geom = new T.BufferGeometry()
-  geom.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geom.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geom.computeVertexNormals()
-  return geom
+  return mat
 }

@@ -1,6 +1,18 @@
 import * as T from 'three'
 import { vertex, indirect, resolveLight } from './interior/post.js'
 
+// Thin-lens circle of confusion. The perspective matrix includes the
+// photo viewer's optical zoom. Return the radius coefficient in pixels
+// times metres and the reciprocal subject depth for the depth pass.
+export function focusParameters(shot, camera, height) {
+  if (!shot?.optics || !shot.exposure) return [0, 0]
+  const [millimetres, subject] = shot.optics
+  const lens = millimetres * 0.001
+  const pupil = lens / shot.exposure[0]
+  const pixels = height * camera.projectionMatrix.elements[5] * 0.5
+  return [(0.5 * pixels * pupil * subject) / (subject - lens), 1 / subject]
+}
+
 // A broad veil from bright windows and a tighter halo around a lamp.
 // The smaller buffer contains a thresholded, energy-limited image of
 // the scene. Use progressively wider samples without blurring detail.
@@ -23,6 +35,44 @@ const finish = {
   declarations: `
     uniform sampler2D veil;
     uniform float dark;
+    uniform vec2 focus;
+    float blurRadius(float z){
+      return min(12.,focus.x*abs(1./z-focus.y));
+    }
+    vec3 throughLens(vec2 uv,vec3 color,float z) {
+      if (focus.x<=0.)return color;
+      float own=blurRadius(z);
+      float spread=own;
+      // Look just across edges for a foreground leaf. It can soften
+      // a small part of an otherwise sharp building behind it.
+      if(focus.x>3.) {
+        for(int j=0;j<4;j++){
+          vec2 dir=(vec2(j%2,j/2)*2.-1.)*2.3;
+          float other=depthAt(uv+dir/size);
+          if(other<z)spread=max(spread,blurRadius(other));
+        }
+      }
+      if(spread<.57)return color;
+      vec3 sum=vec3(0.);
+      float weight=0.;
+      float angle=fract(dot(floor(gl_FragCoord.xy),vec2(.381966,.618034)))*6.283;
+      vec2 dir=vec2(cos(angle),sin(angle));
+      for(int j=0;j<28;j++){
+        float r=spread*sqrt((float(j)+.5)/28.);
+        vec2 q=uv+dir*r/size;
+        float other=depthAt(q);
+        float amount=smoothstep(-.52,.52,max(own,blurRadius(other))-r);
+        vec3 sampleColor=texture2D(frameTex,q).rgb;
+        sampleColor*=mix(texture2D(lighting,q).r,1.,.88*smoothstep(.66,1.,dot(sampleColor,vec3(.21,.72,.07))));
+        sum+=sampleColor*amount;
+        weight+=amount;
+        dir=mat2(-.737368879,.675490294,-.675490294,-.737368879)*dir;
+      }
+      // For an in-focus center, keep its share of the aperture wherever
+      // foreground samples did not contribute.
+      float keep=(1.-smoothstep(.48,1.73,own))*max(0.,28.-weight)+.52;
+      return mix(color,(sum+color*keep)/(weight+keep),smoothstep(.57,1.28,spread));
+    }
     vec3 halo(vec2 uv,float scale){
       vec2 d=vec2(.89,.419)*exp2(scale)*3.11/size;
       vec2 b=vec2(-d.y,d.x)*size.yx/size;
@@ -33,6 +83,7 @@ const finish = {
     }
   `,
   tone: `
+    color=throughLens(uv,color,z);
     vec3 spill=halo(uv,.82)*.41+halo(uv,2.07)*.346+halo(uv,3.58)*.244;
     color+=spill*(.046+.273*dark);
     float lum=dot(color,vec3(.215,.716,.069));
@@ -50,6 +101,14 @@ const finish = {
     float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     gl_FragColor.rgb+=(grain-.5)/255.;
   `,
+}
+const pixelLimit = (compact) => (compact ? 1560000 : 3024000)
+
+// Keep the drawing buffer within the same ceiling as the compositing
+// targets. A high-density display should retain the shadows and bloom
+// instead of silently disabling them just past the render target limit.
+export function sceneScale(width, height, density, quality, compact) {
+  return Math.min(density, quality, Math.sqrt(pixelLimit(compact) / (width * height)))
 }
 export function outdoorLens(renderer, compact) {
   const gl = renderer.getContext()
@@ -99,6 +158,7 @@ export function outdoorLens(renderer, compact) {
   const contact = make(indirect(true, true), shared)
   const resolve = make(resolveLight(true, finish), {
     ...shared,
+    focus: { value: new T.Vector2() },
     veil: { value: bright.texture },
     dark,
     lighting: { value: occlusion.texture },
@@ -108,12 +168,12 @@ export function outdoorLens(renderer, compact) {
   const scene = new T.Scene(),
     ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   scene.add(quad)
-  function draw(camera, env, world) {
+  function draw(camera, env, world, shot) {
     renderer.getDrawingBufferSize(size)
     const w = Math.max(1, size.x),
       h = Math.max(1, size.y)
     // Keep peak storage bounded even with a high devicePixelRatio.
-    if (w * h > (compact ? 1560000 : 3024000)) {
+    if (w * h > pixelLimit(compact)) {
       release()
       renderer.render(world, camera)
       return
@@ -124,6 +184,8 @@ export function outdoorLens(renderer, compact) {
     const lens = camera.projectionMatrix.elements
     clip.set(camera.near, camera.far, 1 / lens[0], 1 / lens[5])
     offset.set(lens[8], lens[9])
+    if (shot?.optics) resolve.uniforms.focus.value.fromArray(focusParameters(shot, camera, h))
+    else resolve.uniforms.focus.value.set(0, 0)
     dark.value = env.glow
     try {
       renderer.setRenderTarget(buffer)

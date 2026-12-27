@@ -25,6 +25,32 @@ def cover(aerial):
     return np.digitize(index,[-.135,-.08,-.032,.036,.1,.17,.24]).astype('uint8')
 
 
+def brush_layer(x,z,height,tops):
+    # A return close to the ground can be a trunk or a low branch.
+    # Keep patches with horizontal spread below a stand of taller trees.
+    # Estimate the patch centre from the observations rather than
+    # assigning every shrub to the centre of the two-metre square.
+    overhead = maximum_filter(tops,15)
+    low = (height>.36) & (height<4.31)
+    u,v = x[low]+424, z[low]+80
+    row,col = (v*.5).astype(int),(u*.5).astype(int)
+    bins = [[] for _ in range(112*80)]
+    for i,a,b,h in zip(row*112+col,u,v,height[low]):
+        bins[i].append((a,b,h))
+    values=np.zeros((2,len(bins)),dtype='uint8')
+    for i,group in enumerate(bins):
+        if len(group)<4:
+            continue
+        a,b,h=np.array(group).T
+        if (np.ptp(a)+np.ptp(b)<1.12 or np.percentile(h,15)>1.26 or
+                overhead[int(b.mean()*2),int(a.mean()*2)]<5.1):
+            continue
+        values[0,i]=round(np.percentile(h,80)*10)
+        values[1,i]=int((a.mean()%2)*8)+16*int((b.mean()%2)*8)
+    print(f'{len(u):,} low observations, {np.count_nonzero(values[0]):,} patches with support near the ground')
+    return values
+
+
 def hillside_grove(tiles,dem,affine):
     scan = import_module('prepare-scan')
     bounds=(-424,-80,-200,80)
@@ -58,7 +84,8 @@ def hillside_grove(tiles,dem,affine):
             continue
         crown.append([float(a),float(b),round(float(h),2),round(float(radius),2)])
     print(f'{len(pts):,} hillside observations, {len(crown)} vegetation candidates')
-    return '[\n' + ''.join('  '+dumps(tree)+',\n' for tree in crown) + ']'
+    raw = '[\n' + ''.join('  '+dumps(tree)+',\n' for tree in crown) + ']'
+    return raw, v.encode(brush_layer(x,z,height,top))
 
 
 def stockpiles(path):
@@ -94,7 +121,7 @@ def main():
     heights, affine = v.surface(args.tiles)
     land = v.sample_grid(heights.astype('float64'), affine, x, z)
     patches=stockpiles(args.cloud[0])
-    grove=hillside_grove(args.cloud,heights,affine)
+    grove,brush=hillside_grove(args.cloud,heights,affine)
     tint=v.encode(cover([args.aerial]))
     args.out.write_text(
         '// Resampled March 2025 USGS bare-earth heights. See tools/prepare-hillside.py.\n'
@@ -102,6 +129,7 @@ def main():
         f"export const hillGrid =\n  '{t.encode(land, 100)}'\n"
         f"export const hillCover =\n  '{tint}'\n"
         f"export const upperCrowns = {grove}\n"
+        f"export const lowGrowth =\n  '{brush}'\n"
         f"export const spoils =\n  '{patches}'\n", encoding='utf8')
     print(f'Hillside {land.size:,} samples, {args.out.stat().st_size:,} bytes')
 

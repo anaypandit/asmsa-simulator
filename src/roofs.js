@@ -191,7 +191,7 @@ for (const d of [-1, 1]) {
       [ridgeA, 0.05],
     ],
     (_, v) => 218.869 - 0.496 * Math.abs(v - 0.05),
-    'shingle',
+    'seligSteel',
     0.16,
   )
 }
@@ -209,7 +209,7 @@ for (const [u, r] of [
       [r, 0.05],
     ],
     (x) => 218.869 - 2.713 * Math.abs((x - r) / (u - r)),
-    'shingle',
+    'seligSteel',
     0.16,
   )
 }
@@ -221,15 +221,15 @@ for (const d of [-1, 1]) {
     chapelAxis,
     rect(0.03, 0.03 + d * 5.61, -9.28, 11.82),
     (u) => 220.29 - 1.26 * Math.abs(u - 0.03),
-    'shingle',
+    'chapel',
     0.17,
   )
   roof(
     chapel,
     chapelAxis,
-    rect(0.07, 0.07 + d * 3.78, 11.69, 15.7),
+    rect(0.07, 0.07 + d * 3.78, 11.478, 15.321),
     (u) => 218.47 - 1.265 * Math.abs(u - 0.07),
-    'shingle',
+    'chapel',
     0.16,
   )
   // Short raised stone coping at the three gable ends.
@@ -251,7 +251,7 @@ for (const d of [-1, 1]) {
     rect(0.07, 0.07 + d * 3.78, 14.96, 15.68),
     (u) => 219.25 - 1.26 * Math.abs(u - 0.07),
     'stone',
-    0.86,
+    0.23,
   )
 }
 roof('Auditorium entry', chapelAxis, rect(-9.46, -5.08, 9.16, 11.35), 209.15, 'flat', 0.22)
@@ -466,8 +466,11 @@ roof(
   'flat',
   0.23,
 )
-roof(old, legacyAxis, rect(-35.25, -29.95, -5.05, -1.15), 217.94, 'flat', 0.21)
-roof(old, legacyAxis, rect(-35.25, -29.95, 0.49, 4.29), 217.94, 'flat', 0.21)
+export const coolingBays = [
+  [-5.05, -1.15],
+  [0.49, 4.29],
+]
+for (const [a, b] of coolingBays) roof(old, legacyAxis, rect(-35.25, -29.95, a, b), 217.94, 'flat', 0.21)
 roof(old, legacyAxis, rect(-33.95, -25.1, 4.59, 6.03), 215.23, 'flat', 1.56)
 
 // Raised parapets and the two older, taller gable-end caps. Rendered

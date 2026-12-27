@@ -35,17 +35,27 @@ export const cicAxis = { x: 125, z: 88, a: 0.1165 }
 export const cabAxis = { x: 18, z: 29, a: Math.PI / 6 }
 // Pools of light visible on both long elevations in the two December
 // 2024 photographs. Fixture sizes, intensity and color are approximate.
-export const officeLights = [
-  [-7.833, 8.988, 7.45],
-  [0.267, 6.811, 7.376],
-  [7.771, 4.32, 7.211],
-  [12.62, 3.326, 2.96],
-  [-9.446, -5.248, 6.547],
-  [-1.794, -5.247, 6.537],
-  [5.647, -5.25, 6.562],
-  [12.615, 0.208, 6.843],
-].map(([u, v, y]) => [...world(cabAxis, u, v), y])
-officeLights.push([0.856, 46.147, 7.406], [7.841, 29.303, 6.467], [0.713, 29.315, 6.442])
+// Local axis, face, actual wall plane, distance along the wall and
+// lamp elevation relative to the campus datum. Mount the housings on
+// the same planes as the siding and project their glow from the lens.
+export const officeFixtures = [
+  [cabAxis, 'z+', 8.65, -7.833, 7.45],
+  [cabAxis, 'z+', 6.43, 0.267, 7.376],
+  [cabAxis, 'z+', 4.032, 7.771, 7.211],
+  [cabAxis, 'x+', 12.46, 3.326, 2.96],
+  [cabAxis, 'z-', -4.87, -9.446, 6.547],
+  [cabAxis, 'z-', -4.92, -1.794, 6.537],
+  [cabAxis, 'z-', -4.92, 5.647, 6.562],
+  [cabAxis, 'x+', 12.46, 0.208, 6.843],
+  [origin, 'z+', 45.79, 0.856, 7.406],
+  [origin, 'z-', 29.67, 7.841, 6.467],
+  [origin, 'z-', 29.67, 0.713, 6.442],
+]
+export const officeLights = officeFixtures.map(([axis, side, plane, t, y]) => {
+  const outside = plane + (side[1] === '+' ? 0.329 : -0.329)
+  const [x, z] = side[0] === 'x' ? world(axis, outside, t) : world(axis, t, outside)
+  return [x, z, y]
+})
 export const seligAxis = { x: 13.27, z: -37.48, a: -0.434 }
 export const chapelAxis = { x: 38.94, z: -24, a: 0.038 }
 // March 2025 roof returns and the three-step landing in ASMSA’s lawn photo.

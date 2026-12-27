@@ -1,4 +1,4 @@
-import { outdoorLens } from './lens.js'
+import { outdoorLens, sceneScale } from './lens.js'
 import { windowRooms } from './interior/window-rooms.js'
 import { indoorView, outsideEye } from './interior/view.js'
 import { showBuilding } from './interior/visibility.js'
@@ -178,7 +178,7 @@ export function createView(canvas, opts, prepare = null) {
     const w = canvas.clientWidth || innerWidth,
       h = canvas.clientHeight || innerHeight
     camera.aspect = w / h
-    renderer.setPixelRatio(Math.min(devicePixelRatio, quality, Math.sqrt(3400000 / (w * h))))
+    renderer.setPixelRatio(sceneScale(w, h, devicePixelRatio, quality, low))
     renderer.setSize(w, h, false)
   }
   resize()
@@ -333,8 +333,10 @@ export function createView(canvas, opts, prepare = null) {
     if (shot && !indoors) setViewpoint(camera, shot, state.photoCrop)
     else camera.updateProjectionMatrix()
     if (shot && !indoors) {
-      const [x, , z, yaw] = shot.pose
-      target.set(x + Math.sin(yaw) * 30, 0, z + Math.cos(yaw) * 30)
+      // The long-lens views reach across the hill. Keep the shadow map
+      // on the buildings used to solve the pose, including when cropped.
+      const [sx, sz] = shot.shadows
+      target.set(sx, 0, sz)
     } else if (air) {
       const l = state.lens
       camera.position.set(l.x, l.y, l.z)
@@ -447,13 +449,22 @@ export function createView(canvas, opts, prepare = null) {
               : editing
                 ? 0
                 : tours[tour][2][2]
-    const v = !air || focus.d < 56 ? 72 : focus.d < 124 ? 124 : focus.d < 292 ? 204 : 356
+    const v =
+      shot && !indoors
+        ? shot.shadows[2]
+        : !air || focus.d < 56
+          ? 72
+          : focus.d < 124
+            ? 124
+            : focus.d < 292
+              ? 204
+              : 356
     if (sun.shadow.camera.right !== v) {
       Object.assign(sun.shadow.camera, { left: -v, right: v, top: v, bottom: -v, far: 2 * v + 55 })
       sun.shadow.camera.updateProjectionMatrix()
       lastX = Infinity
     }
-    if (Math.hypot(sx - lastX, sz - lastZ) > (air ? v * 0.21 : 26)) {
+    if (Math.hypot(sx - lastX, sz - lastZ) > (air ? v * 0.21 : shot && !indoors ? 0 : 26)) {
       sun.target.position.set(sx, 0, sz)
       sun.position.copy(sun.target.position).addScaledVector(skyMat.uniforms.dir.value, (v + 20.4) / 66)
       renderer.shadowMap.needsUpdate = true
@@ -477,7 +488,7 @@ export function createView(canvas, opts, prepare = null) {
     if (!indoors || interior.visibleOutside()) {
       throughGlass(camera, selectedShell)
       if (indoors || !lens) renderer.render(scene, camera)
-      else lens.draw(camera, environment, scene)
+      else lens.draw(camera, environment, scene, photoTime ? shot : null)
     }
     if (indoors)
       interior.draw((eye) => {

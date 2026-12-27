@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { roofs } from '../src/construction.js'
+import { roofCuts } from '../src/roof-edges.js'
+import { frame, roofs } from '../src/construction.js'
 import { facets } from '../src/roofs.js'
 import { world, seligAxis, projections } from '../src/layout.js'
 import { bank, roadside, wallFaces, avenueReturn } from '../src/pine-walls.js'
@@ -10,7 +11,8 @@ import { ceiling, headroom, gravity } from '../src/walk.js'
 import { cameraDistance, cameraRay } from '../src/camera.js'
 
 test('Every roof panel can be rendered with a valid material and non-degenerate faces', () => {
-  let faces = 0
+  let faces = 0,
+    slopes = 0
   function point(p) {
     assert.equal(p.length, 3)
     assert.ok(p.every(Number.isFinite))
@@ -33,6 +35,12 @@ test('Every roof panel can be rendered with a valid material and non-degenerate 
           normal[k] += (a[(k + 1) % 3] - b[(k + 1) % 3]) * (a[(k + 2) % 3] + b[(k + 2) % 3])
       }
       assert.ok(Math.hypot(...normal) > 1e-6, JSON.stringify(ps))
+      // A double-sided face is visible either way, but the GPU's
+      // shadow receiver uses the original direction of its normal.
+      if (Math.abs(normal[1]) > 1e-7) {
+        assert.equal(normal[1] > 0, slopes % 2 === 0, JSON.stringify(ps))
+        slopes++
+      }
     },
     beam(a, b, w, c) {
       point(a)
@@ -42,6 +50,56 @@ test('Every roof panel can be rendered with a valid material and non-degenerate 
     },
   })
   assert.ok(faces >= 5 * facets.length)
+  assert.equal(slopes, facets.filter((f) => f.finish !== 'grating').length * 2)
+})
+
+test('A sloped wall faces away from its own center, including split spans', () => {
+  let n = 0
+  const art = {
+    poly([[x, y, z], [a, b, c], [u, v, w]]) {
+      const nx = (b - y) * (w - z) - (c - z) * (v - y)
+      const nz = (a - x) * (v - y) - (b - y) * (u - x)
+      assert.ok(x * nx + z * nz > 0)
+      n++
+    },
+  }
+  frame(art).shed(-4, 4, -2, 2, 206, (u, v) => 210 + Math.abs(u) * 0.3 + 0.06 * v, '#dfdfdf')
+  assert.equal(n, 18)
+})
+
+test('Only the projecting section of a coplanar roof cut has fascia', () => {
+  const sheet = (a, b, c, d, y = 8) => ({
+    group: 'test',
+    finish: 'metal',
+    vertices: [
+      [a, y, c],
+      [b, y, c],
+      [b, y, d],
+      [a, y, d],
+    ],
+  })
+  const base = sheet(0, 12, 0, 4)
+  const edge = roofCuts([base, sheet(0, 3, 4, 5), sheet(6, 9, 4, 5), sheet(3, 6, 4, 5, 9)])
+  assert.deepEqual(edge(base, [0, 2, 4], [12, 2, 4], 6), [
+    [
+      [3, 2, 4],
+      [6, 2, 4],
+    ],
+    [
+      [9, 2, 4],
+      [12, 2, 4],
+    ],
+  ])
+  assert.deepEqual(edge(base, [12, 2, 4], [0, 2, 4], 6), [
+    [
+      [12, 2, 4],
+      [9, 2, 4],
+    ],
+    [
+      [6, 2, 4],
+      [3, 2, 4],
+    ],
+  ])
 })
 
 const entry = (u, v) => world(seligAxis, u, v)

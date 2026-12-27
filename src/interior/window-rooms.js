@@ -174,8 +174,12 @@ function floorMeshes(token, compact) {
   // Keep the structural shell at all distances. Small supports only
   // matter in the rooms close enough to be seen from the grounds.
   const glazed = new Set(model.windows.map((w) => w.room))
-  const square = [[], [], []],
-    shaped = [[], [], []]
+  // The Student Center spans 80 m. A single floor-wide cutoff kept
+  // chair feet in the far wing even beside an opposite window. Group
+  // small details by wing. Never split individual pieces.
+  root.updateMatrix()
+  const bays = new Map()
+
   for (const p of model.pieces) {
     if (
       p.kind === 'reflector' ||
@@ -198,13 +202,16 @@ function floorMeshes(token, compact) {
     const shape =
       !p.shell && area > 0.086 && (p.kind === 'soft' || p.kind === 'cylinder' || p.kind === 'ball')
     const tier = slender ? 2 : area < 0.102 && !light && !p.shell ? 1 : 0
-    const batch = shape ? shaped : square
-    batch[tier].push(p)
+    const wing = isStudent ? studentSection(p.x, p.z) : 0
+    if (!bays.has(wing)) bays.set(wing, { wing, square: [[], [], []], shaped: [[], [], []] })
+    const bay = bays.get(wing)
+    const tiers = shape ? bay.shaped : bay.square
+    tiers[tier].push(p)
   }
   const frame = new T.Object3D(),
     tint = new T.Color()
   const batches = []
-  function batch(tiers, round) {
+  function batch(tiers, round, wing) {
     const total = tiers[0].length + tiers[1].length + tiers[2].length
     if (!total) return
     const radius = 0.5 / Math.cos(Math.PI / 8)
@@ -238,14 +245,21 @@ function floorMeshes(token, compact) {
     // Compute before restricting the draw range so later near views
     // always include the full bounds, even after an aerial first visit.
     mesh.computeBoundingSphere()
-    batches.push({ mesh, counts: [tiers[0].length, tiers[0].length + tiers[1].length, total] })
+    mesh.computeBoundingBox()
+    const box = mesh.boundingBox.clone().applyMatrix4(root.matrix)
+    batches.push({ mesh, box, wing, counts: [tiers[0].length, tiers[0].length + tiers[1].length, total] })
     root.add(mesh)
   }
-  batch(square, false)
-  batch(shaped, true)
-  token.range = (d) => {
-    const tier = d < 37 ? 2 : d < 72 ? 1 : 0
-    for (const { mesh, counts } of batches) mesh.count = counts[tier]
+  for (const { wing, square, shaped } of bays.values()) {
+    batch(square, false, wing)
+    batch(shaped, true, wing)
+  }
+  token.range = (eye, frustum) => {
+    for (const { mesh, box, wing, counts } of batches) {
+      const d = box.distanceToPoint(eye)
+      mesh.visible = (!wing || wing !== token.hiddenPart.value) && frustum.intersectsBox(box)
+      mesh.count = counts[d < 29 ? 2 : d < 57 ? 1 : 0]
+    }
   }
   const points = [],
     colors = [],
@@ -371,7 +385,7 @@ export function windowRooms(renderer, scene, glass, compact) {
       const visible = inView && d < 112 && frustum.intersectsBox(t.bounds)
       if (t.root) {
         t.root.visible = visible
-        if (visible) t.range?.(d)
+        if (visible) t.range?.(camera.position, frustum)
       } else if (visible) {
         t.d = d
         missing.push(t)
@@ -387,7 +401,7 @@ export function windowRooms(renderer, scene, glass, compact) {
         break
       }
       t.root = floorMeshes(t, compact)
-      t.range?.(t.d)
+      t.range?.(camera.position, frustum)
       world.add(t.root)
     }
     const dirty = renderer.shadowMap.needsUpdate

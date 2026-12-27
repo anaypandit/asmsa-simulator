@@ -1,9 +1,9 @@
 import { inGrove, replacesRoof, nearLine, driveExit } from './upland.js'
-import { crownBrush, crownGeometry } from './crowns.js'
+import { woodlandBrush, farSlopes } from './woodland.js'
 import * as T from 'three'
 import { random } from './campus.js'
 import { inflate, valley, valleyX as W, valleyZ as D } from './elevation.js'
-import { outlines, woodland } from './skyline-data.js'
+import { outlines, woodland, centres } from './skyline-data.js'
 
 // Background structures are approximate envelopes from coherent laser
 // returns. Only the campus and immediate neighbors use authored details.
@@ -153,11 +153,28 @@ function neighborhood(scene, ctx) {
   scene.add(mesh)
 }
 
-function woodedSlopes(scene, ctx, low) {
+// A four-metre square holds eight half-metre bins in each direction.
+// Use its supported peaks for location as well as crown height.
+export function nearbyCover() {
   const source = inflate(woodland)
+  const positions = inflate(centres)
+  if (source.length !== (W * D) / 4 || positions.length !== source.length)
+    throw new Error('Incomplete valley canopy')
+  function read(i) {
+    if (!source[i]) return null
+    const q = positions[i]
+    const x = 4 * (i % (W / 2)) - W + (q & 7) * 0.5 + 0.25
+    const z = 4 * Math.floor(i / (W / 2)) - D + ((q >> 3) & 7) * 0.5 + 0.25
+    const h = source[i] * 0.5 + (q >> 6) * 0.25
+    return { x, z, h }
+  }
+  return { source, read }
+}
+function woodedSlopes(scene, ctx, low) {
+  const { source, read } = nearbyCover()
   const rnd = random(3701)
   const groups = new Map()
-  const trunks = []
+  const trunks = new Map()
   const shadeMask = document.createElement('canvas')
   shadeMask.width = W
   shadeMask.height = D
@@ -168,17 +185,14 @@ function woodedSlopes(scene, ctx, low) {
   const obj = new T.Object3D(),
     shade = new T.Color()
   for (let i = 0; i < source.length; i++) {
-    const h = source[i] * 0.5
-    if (h < 3.5) continue
-    const x = 4 * (i % (W / 2)) - W + 2 + (rnd() - 0.5) * 3.25,
-      z = 4 * Math.floor(i / (W / 2)) - D + 2 + (rnd() - 0.5) * 3.25
+    const cell = read(i)
+    if (!cell) continue
+    const { x, z, h: v } = cell
     const y = valley(x, z)
-    const edge = Math.min(W - Math.abs(x), D - Math.abs(z))
-    const r = Math.min(5.7, h * 0.21 + 1.45) * (0.81 + 0.31 * rnd())
+    const r = Math.min(5.7, v * 0.21 + 1.45) * (0.81 + 0.31 * rnd())
     const key = Math.floor((x + W) / 136) + Math.floor((z + D) / 139) * 8
     if (!groups.has(key)) groups.set(key, [])
-    const v = h * (0.89 + 0.18 * rnd()) * (0.72 + 0.28 * T.MathUtils.smoothstep(edge, 0, 42))
-    const n = 0.39 + 0.13 * rnd()
+    const n = Math.min(0.391 + 0.08 * rnd(), ((1.02 + 0.156 * rnd()) * r) / v)
     const width = r * (low ? 1.29 : 1.11)
     obj.position.set(x, y + v * (1 - n), z)
     obj.scale.set(width, n * v, width * (0.8 + 0.39 * rnd()))
@@ -186,21 +200,23 @@ function woodedSlopes(scene, ctx, low) {
     obj.updateMatrix()
     const green = Math.sin(0.077 * x + z * 0.031) * 0.022 + Math.cos(z * 0.054 - x * 0.017) * 0.015
     shade.setHSL(
-      0.227 + green + 0.073 * (rnd() - 0.5),
+      0.203 + green + 0.066 * (rnd() - 0.5),
       0.25 + 0.19 * rnd(),
-      0.28 + green * 0.38 + rnd() * 0.211,
+      0.138 + green * 0.38 + rnd() * 0.171,
       T.SRGBColorSpace,
     )
-    if (low && rnd() < 0.28 && h > 10) continue
+    if (low && rnd() < 0.28 && v > 10) continue
     if (inGrove(x, z) || (x < -210 && x > -281 && z < 0 && z > -108 && nearLine(driveExit, x, z, 3.21)))
       continue
     groups.get(key).push([obj.matrix.clone(), shade.clone()])
     const nearEdge = !(source[i - 1] && source[i + 1] && source[i - W / 2] && source[i + W / 2])
     if (nearEdge || (!low && i % 3 === 2)) {
-      obj.position.set(x, y + v * 0.29 - 0.67, z)
-      obj.scale.set(0.32, v * 0.58 + 1.55, 0.32)
+      const trunk = v * (1 - 1.468 * n)
+      obj.position.set(x, y + trunk * 0.5 - 0.67, z)
+      obj.scale.set(0.32, trunk + 1.55, 0.32)
       obj.updateMatrix()
-      trunks.push(obj.matrix.clone())
+      if (!trunks.has(key)) trunks.set(key, [])
+      trunks.get(key).push(obj.matrix.clone())
     }
     g.beginPath()
     g.ellipse(x - v * 0.26, z - v * 0.16, r * 1.5, r * 0.94, 0.44, 0, Math.PI * 2)
@@ -210,15 +226,15 @@ function woodedSlopes(scene, ctx, low) {
   ctx.globalAlpha = 0.44
   ctx.drawImage(shadeMask, -W, -D, 2 * W, 2 * D)
   ctx.restore()
-  const bark = new T.InstancedMesh(
-    new T.CylinderGeometry(0.32, 0.56, 1, 4, 1, true),
-    new T.MeshLambertMaterial({ color: '#413529' }),
-    trunks.length,
-  )
-  trunks.forEach((m, i) => bark.setMatrixAt(i, m))
-  scene.add(bark)
-  const tex = crownGeometry(),
-    material = crownBrush()
+  const stem = new T.CylinderGeometry(0.32, 0.56, 1, 4, 1, true)
+  const wood = new T.MeshLambertMaterial({ color: '#413529' })
+  for (const parts of trunks.values()) {
+    const bark = new T.InstancedMesh(stem, wood, parts.length)
+    parts.forEach((m, i) => bark.setMatrixAt(i, m))
+    scene.add(bark)
+  }
+  const tex = new T.PlaneGeometry(2.16, 2.25),
+    material = woodlandBrush()
   for (const group of groups.values()) {
     const mesh = new T.InstancedMesh(tex, material, group.length)
     group.forEach(([m, c], i) => {
@@ -234,5 +250,6 @@ export function skyline(scene, ctx, low) {
   ctx.translate(W, D)
   neighborhood(scene, ctx)
   woodedSlopes(scene, ctx, low)
+  farSlopes(scene)
   ctx.restore()
 }

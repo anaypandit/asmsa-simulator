@@ -14,6 +14,7 @@ import {
   hillLeft as L,
   cell,
 } from './elevation.js'
+import { terrainSectors } from './screen-detail.js'
 import { paint } from './paint.js'
 
 // Surface type and broad changes in tone come from a classified 2025
@@ -161,8 +162,7 @@ export function district(scene, low) {
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
-    const mesh = new T.Mesh(geo, material)
-    scene.add(mesh)
+    for (const part of terrainSectors(geo, 160)) scene.add(new T.Mesh(part, material))
   }
   tile(-W, L, -D, D)
   tile(L, -A, -D, T0)

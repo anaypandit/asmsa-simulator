@@ -49,7 +49,7 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
   )
   const fork = [x, foot + Math.min((crown.low - foot) * 0.71, h * (small ? 0.13 : 0.217)), z]
   const line = (a, b, w) => beam(a, b, w, bark, 'trunk')
-  line([x, foot - 0.49, z], fork, shaft * 1.16)
+  beam([x, foot - 0.25, z], fork, shaft * 1.126, bark, 'stem')
   for (let i = 0; i < 5; i++) {
     const a = i * 1.257 + rng() * 0.14
     line(

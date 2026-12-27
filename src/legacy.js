@@ -1,3 +1,4 @@
+import { legacyPlant, agedRear } from './service-roof.js'
 import { cedarExterior } from './cedar.js'
 import { pineExterior } from './pine.js'
 import { legacyAxis, chapelAxis, blocks, porchColumns } from './layout.js'
@@ -59,16 +60,24 @@ export function legacy(art) {
     [-11.04, -8.46, -2.23, 1.73, 220.39, 223.09],
     [-1.27, 1.3, -43.03, -35.21, 219.54, 222.22],
     [-30.79, -27.73, 6.51, 33.7, 209.73, 212.73],
-    [-35.25, -29.95, -5.05, -1.15, 213.38, 217.78],
-    [-35.25, -29.95, 0.49, 4.29, 213.38, 217.78],
     [-33.95, -25.1, 4.59, 6.03, 213.14, 215.14],
     [-6.41, 1.83, 15.71, 19.33, 220.22, 224.62],
   ])
     old.box(a, b, c, d, y0, y1, sand, masonry)
+  legacyPlant(art, old)
   const chimney = frame(art, chapelAxis)
   chimney.box(15.81, 18.07, -10.69, -8.59, 209.1, 224.96, '#d0b58e', masonry)
-  chimney.part(16.93, -9.64, 225.27, 1.08, 1.08, 0.55, '#453f37', simple, 0, 'cyl')
-  chimney.part(16.93, -9.64, 225.74, 1.44, 1.44, 0.41, '#776c58', simple, 0, 'cone')
+  chimney.part(16.93, -9.64, 225.008, 2.38, 2.227, 0.161, '#524337')
+  chimney.part(16.93, -9.64, 225.346, 1.097, 1.097, 0.582, '#343436', simple, 0, 'cyl')
+  chimney.part(16.93, -9.64, 225.645, 1.644, 1.644, 0.085, '#393938', simple, 0, 'cyl')
+  chimney.part(16.93, -9.64, 225.843, 1.639, 1.639, 0.349, '#a8aeac', simple, 0, 'cone')
+  for (const [wall, t] of [
+    [chimney.wall('x-', 15.81), -9.64],
+    [chimney.wall('z+', -8.59), 16.93],
+  ]) {
+    wall.rod(t, 222.74, t, 224.966, 0.035, 0.039, '#514939')
+    wall.panel(t, 0.091, 222.65, 222.87, 0.092, '#514939')
+  }
   // The street facade steps at both flanking bays. The laser sections
   // locate those changes of depth and the three crowns above the entrance.
   // Window groups and trim are interpreted from historical street photos.
@@ -141,6 +150,7 @@ export function legacy(art) {
     const back = old.wall('x-', x)
     for (let j = 0; j < 7; j++) {
       const y = 198.03 + j * 3.217
+      if (j === 6 && b <= -23.9) continue
       range(a, b, n, (t) => back.pane(t, 1.88, y, y + 1.7, { columns: 2, trim: dark, tint: tint() }))
     }
   }
@@ -158,6 +168,7 @@ export function legacy(art) {
         }),
       )
   }
+  agedRear(art, old)
   const rear = old.wall('x-', -36.82)
   for (let j = 0; j < 2; j++)
     range(6.33, 33.69, 7, (t) =>

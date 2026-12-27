@@ -72,7 +72,7 @@ const keys = [
     [41, 48, 22],
     3.605,
     1.812,
-    0.00104,
+    0.000676,
     0,
     0.48,
     0,
@@ -199,7 +199,9 @@ export function daylight(setting, instant, afternoon = false, overcast = false, 
       const relative = exposure ? MathUtils.clamp(14.53 - exposureValue(exposure), -1, 2) : 0
       env.power *= 1.269 * 2 ** (0.593 * relative)
       env.fill *= 0.983 * 2 ** (0.188 * relative)
-      env.fog *= 0.566
+      // In the daylight views individual trees remain distinct on the
+      // ridge at 900 m. Use lighter haze than on a typical humid day.
+      env.fog = 0.000295
       env.colors[0].set('#1f73c4')
       env.colors[1].set('#85b8e2')
       env.colors[2].set('#fff3e8')

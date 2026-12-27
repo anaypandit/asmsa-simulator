@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { reach } from './woodland.js'
 import { walkDistance } from './walk-edges.js'
 import { walkFaces } from './walk-faces.js'
 import { atGarage } from './path-grades.js'
@@ -154,7 +155,8 @@ export function ridges(scene) {
       const canopy =
         (1.4 * Math.sin(x * 1.67 + z * 0.51) + 0.8 * Math.cos(z * 1.27 + x * 0.82) + 12) *
         T.MathUtils.smoothstep(j, 0, 4)
-      const value = y + canopy * forest
+      const remote = T.MathUtils.smoothstep(dist, reach - 93, reach + 110)
+      const value = y + canopy * forest * remote
       points.push(x, value, z)
       const shade =
         0.86 +
@@ -162,7 +164,8 @@ export function ridges(scene) {
         0.075 * Math.cos(z * 0.066 + x * 0.08) +
         0.06 * Math.cos(x * 1.18 + z * 0.9)
       col.set('#7c8658').lerp(new T.Color('#416245'), forest).multiplyScalar(shade)
-      col.lerp(new T.Color('#849aa7'), T.MathUtils.smoothstep(dist, 260, 2600) * 0.68)
+      col.multiplyScalar(0.44 + 0.36 * remote)
+      col.lerp(new T.Color('#849aa7'), T.MathUtils.smoothstep(dist, 1050, 2900) * 0.56)
       colors.push(col.r, col.g, col.b)
       if (j) {
         const k = j * rayCount + i,

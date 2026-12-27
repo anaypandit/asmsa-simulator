@@ -4,11 +4,17 @@ import { Euler, Vector3 } from 'three'
 // glazing. Each pose is [x, height above datum, z, yaw, elevation, roll] in
 // metres and radians. Intrinsics are [frame width, height, f, cx, cy] in
 // pixels, independent of display resolution. See docs/VIEWPOINTS.md.
+// Shadows give [x, z, half-width] in metres. Each centre bisects the
+// controls’ ground bounds. Leave room for casters beside those points.
+// Optics pair the reported focal length in millimetres with an
+// estimated focus distance in metres along the view axis. The latter
+// is the median depth of that view's recorded architectural controls.
 const school = 'https://www.asmsa.org/wp-content/uploads/'
 const office = (letter) => school + '2025/10/Campus-Administration-Building-' + letter + '.jpg'
 export const viewpoints = [
   {
     code: 'courtyard',
+    shadows: [0.3, 15.6, 48],
     title: 'Student Center',
     site: 0,
     walk: true,
@@ -22,6 +28,8 @@ export const viewpoints = [
   },
   {
     code: 'clock',
+    shadows: [15.5, 27.9, 36],
+    optics: [28, 33.7],
     title: 'Clock tower',
     site: 1,
     walk: true,
@@ -37,6 +45,8 @@ export const viewpoints = [
   },
   {
     code: 'stairs',
+    shadows: [15.5, 32, 36],
+    optics: [70, 60.3],
     title: 'Above the lawn',
     site: 1,
     text: 'The exterior stair turns at a landing. Behind it, two angled rooflines meet below the tower.',
@@ -51,6 +61,8 @@ export const viewpoints = [
   },
   {
     code: 'pine',
+    shadows: [15.5, 38.8, 36],
+    optics: [32, 48.5],
     title: 'Pine Street',
     site: 1,
     walk: true,
@@ -66,6 +78,7 @@ export const viewpoints = [
   },
   {
     code: 'cic',
+    shadows: [133.2, 88.2, 40],
     title: 'Whittington Avenue',
     site: 5,
     text: 'At the Creativity and Innovation Complex, a slate-gray gallery projects over the entrance and the name wall turns toward the steps.',
@@ -81,6 +94,7 @@ export const viewpoints = [
   },
   {
     code: 'plaza',
+    shadows: [123.9, 81.7, 52],
     title: 'The CIC plaza',
     site: 5,
     text: 'The street stair runs between two planters. The long ramp curves beside it. The low wall separates the sidewalk from two stepped bays.',
@@ -93,6 +107,8 @@ export const viewpoints = [
   },
   {
     code: 'panorama',
+    shadows: [17.6, 3.9, 60],
+    optics: [17, 29],
     title: 'Upper campus',
     site: 3,
     text: 'Follow the curve of the lawn from the clock tower to the round window of Selig Auditorium. Selig Hall stands behind it.',
@@ -107,6 +123,7 @@ export const viewpoints = [
   },
   {
     code: 'court',
+    shadows: [-44.8, -7.4, 60],
     title: 'Residence court',
     site: 9,
     walk: true,
@@ -120,6 +137,7 @@ export const viewpoints = [
   },
   {
     code: 'patio',
+    shadows: [-34.8, 0.1, 36],
     title: 'Café patio',
     site: 9,
     afternoon: true,
@@ -134,6 +152,7 @@ export const viewpoints = [
   },
   {
     code: 'shades',
+    shadows: [-40.9, -1.5, 36],
     title: 'Under the sunshades',
     site: 9,
     afternoon: true,
@@ -148,6 +167,7 @@ export const viewpoints = [
   },
   {
     code: 'arrival',
+    shadows: [19.2, 19.7, 52],
     title: 'Street entrance',
     site: 1,
     walk: true,
@@ -161,6 +181,8 @@ export const viewpoints = [
   },
   {
     code: 'overlook',
+    shadows: [23.7, 6.5, 72],
+    optics: [70, 100.1],
     title: 'Over the rooftops',
     site: 1,
     text: 'Look across Pine Street to the clock, the round auditorium window and the wooded ridge. The clock suggests early afternoon.',

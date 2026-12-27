@@ -1,4 +1,5 @@
 import { ground, datum } from './elevation.js'
+import { roofCuts } from './roof-edges.js'
 import { coordinates } from './standing-seam.js'
 import { world, origin } from './layout.js'
 import { facets } from './roofs.js'
@@ -73,9 +74,9 @@ export function frame(art, axis = origin) {
         face(
           [
             [...a, low],
-            [...b, low],
-            [...b, high(...b)],
             [...a, high(...a)],
+            [...b, high(...b)],
+            [...b, low],
           ],
           col,
           mat,
@@ -171,13 +172,17 @@ export function frame(art, axis = origin) {
 }
 
 const finishes = {
-  metal: ['#b1b2b3', '#777879', '#d1c4ad', 0.64],
+  metal: ['#85878f', '#828489', '#d1c4ad', 0.64],
   charcoal: ['#494e51', '#383d3f', '#7d7a67', 0.63],
   butterfly: ['#555955', '#423e39', '#a86943', 0.48],
+  seligSteel: ['#716e61', '#7c7468', '#8c806d', 0.2286],
   shingle: ['#605f58', '#b9ae97', '#b9aa8d', 0],
+  // October 2024 overlook, fitted across the west pitch. The same
+  // narrow pans continue on the roof above the round window.
+  chapel: ['#656466', '#353942', '#554d44', 0.31],
   // 18-inch nominal roof seam spacing inferred from repeated ridges.
   patina: ['#84aa9f', '#578274', '#588375', 0.4572],
-  slate: ['#92989e', '#575962', '#61646b', 0.4572],
+  slate: ['#a6a8ad', '#575962', '#61646b', 0.4572],
   flat: ['#bfbdb6', '#aca89b', '#83847e', 0],
   bronze: ['#e2e1d7', '#393833', '#d7d6c9', 0],
   tar: ['#968f83', '#88847b', '#898478', 0],
@@ -196,10 +201,11 @@ function seams(art, panel, spacing, trim, { points, cross: j }) {
       const [x, z] = world(panel.axis, p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
       cut.push([x, p[2] - datum + (q[2] - p[2]) * t + 0.017, z])
     })
-    if (cut.length === 2) art.beam(cut[0], cut[1], 0.034, trim)
+    if (cut.length === 2) art.beam(cut[0], cut[1], 0.034, trim, 'box', art.coated?.ridge)
   }
 }
 export function roofs(art) {
+  const exterior = roofCuts(facets)
   let last
   for (const panel of facets) {
     const { vertices, finish, thickness, group } = panel
@@ -209,18 +215,42 @@ export function roofs(art) {
     if (last !== group) art.flush()
     last = group
     const [clad, trim, soffit, spacing] = finishes[finish]
-    const top = vertices.map(([x, y, z]) => [x, y - datum, z])
+    // Keep the fan anchor fixed when reversing a polygon. Upward
+    // winding matters even with DoubleSide: the shadow pass offsets
+    // samples along the vertex normal, before face lighting is flipped.
+    const reverse = ([head, ...tail]) => [head, ...tail.reverse()]
+    const up =
+      vertices.reduce((a, [x, , z], i) => {
+        const [u, , v] = vertices[(i + 1) % vertices.length]
+        return a + z * u - x * v
+      }, 0) > 0
+    const orient = (p) => (up ? p : reverse(p))
+    const top = orient(vertices).map(([x, y, z]) => [x, y - datum, z])
     const bottom = top.map(([x, y, z]) => [x, y - thickness, z])
     const uv = spacing ? coordinates(panel, spacing) : null
-    if (spacing && art.coated) art.poly(top, clad, art.coated.material, uv.uv)
+    if (spacing && art.coated) art.poly(top, clad, art.coated.material, orient(uv.uv))
     else art.poly(top, clad)
-    art.poly(bottom, soffit)
+    art.poly(reverse(bottom), soffit)
     for (let i = 0; i < top.length; i++) {
       const j = (i + 1) % top.length
-      art.poly([top[i], top[j], bottom[j], bottom[i]], trim)
-      if (spacing || finish === 'shingle') art.beam(top[i], top[j], 0.055, trim)
+      const edges = spacing ? exterior(panel, top[i], top[j], datum) : [[top[i], top[j]]]
+      for (const [a, b] of edges) {
+        // Two narrow folds break up the deep silvery fascia visible
+        // across Pine Street. The soffit sits above its bottom edge.
+        const fascia = group === 'Clock tower' || (group === 'Campus Administration' && a[1] > 5)
+        const depth = fascia ? 0.38 : thickness
+        const lower = ([x, y, z]) => [x, y - depth, z]
+        art.poly([a, lower(a), lower(b), b], fascia ? '#a2a4a9' : trim)
+        if (fascia)
+          for (const offset of [0.152, 0.267, 0.368]) {
+            const edge = ([x, y, z]) => [x, y - offset, z]
+            art.beam(edge(a), edge(b), offset > 0.3 ? 0.029 : 0.018, offset > 0.3 ? '#83868c' : '#686b6d')
+          }
+        if (spacing || finish === 'shingle') art.beam(a, b, 0.055, trim)
+      }
     }
-    if (spacing) seams(art, panel, spacing, trim, uv)
+    // Selig Hall's close-set folds stay on the filtered surface shader.
+    if (spacing && finish !== 'seligSteel') seams(art, panel, spacing, trim, uv)
   }
   art.flush()
 }

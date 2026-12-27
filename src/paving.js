@@ -1,3 +1,4 @@
+import { uplandFloor } from './understory.js'
 import { courtFinish } from './court-landscape.js'
 import {
   pineLine,
@@ -1104,7 +1105,10 @@ export function terrain(scene, low) {
       circle(g, 18, 0, 38, lawn)
     }
     if (!near || near(-13, 66, 58)) forestFloor(g, near)
-    if (!near || near(-310, 0, 112)) clearingTints(g)
+    if (!near || near(-310, 0, 112)) {
+      clearingTints(g)
+      uplandFloor(g, near)
+    }
     for (const [x, z, r, tint] of stains) if (!near || near(x, z, r)) blur(g, x, z, r, tint)
     g.save()
     g.rotate(0.09)

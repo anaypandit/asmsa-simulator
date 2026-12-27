@@ -1,4 +1,4 @@
-import { landingGlass, lawnWindow, seligBays } from './selig-glazing.js'
+import { seligLawn } from './selig-lawn.js'
 import {
   archPoint,
   chapelBays,
@@ -25,9 +25,12 @@ import {
 } from './auditorium.js'
 import { drawCut } from './cut-faces.js'
 import { drawServiceWalk } from './service-walk.js'
+import { chapelRose } from './chapel-rose.js'
+import { chapelRoof, wingRoof } from './chapel-roof.js'
 import { chapelFlight, seligSteps, seligReturns } from './landings.js'
 import { treadFinish } from './pavement-finish.js'
 import { westStair as westModel } from './selig-stair.js'
+import { seligRoof } from './selig-roof.js'
 import { seligAxis, chapelAxis, chapelCanopy } from './layout.js'
 import { frame, colors as C } from './construction.js'
 
@@ -45,7 +48,7 @@ function chapelWindows(f, art) {
       wall.panel(x + u, width, chapelFloor + lo, chapelFloor + hi, d, paint, mat, start)
     const lintel = divisions === 3
     const depth = lintel ? 0.142 : divisions === 2 ? 0.094 : 0.079
-    const tint = louver ? '#27323a' : divisions === 1 ? '#27292d' : lintel ? '#303738' : '#67716b'
+    const tint = louver ? '#27323a' : divisions === 1 ? '#27292d' : lintel ? '#303738' : '#5f6661'
     const material = louver ? art.simple : art.glass
     const pane = 0.038
     panel(0, 2 * radius, sill, spring, pane, tint, material)
@@ -128,20 +131,19 @@ function chapelWindows(f, art) {
   for (const x of [-4.62, 4.71]) {
     for (const [width, lo, hi, depth] of [
       [1.052, 201.621, 205.291, 0.244],
-      [0.903, 205.29, 209.184, 0.206],
-      [0.788, 209.18, 211.28, 0.172],
+      [0.903, 205.29, 209.668, 0.206],
+      [0.788, 209.666, 212.304, 0.172],
     ]) {
       rear.panel(x, width, lo, hi, depth, '#d7c4a5', art.masonry)
       rear.panel(x, width + 0.048, hi - 0.14, hi, depth + 0.041, hood)
-      f.face(
-        [
-          [x - width / 2, -9.078, hi + 0.193],
-          [x + width / 2, -9.078, hi + 0.193],
-          [x + width / 2, -9.08 - depth - 0.024, hi],
-          [x - width / 2, -9.08 - depth - 0.024, hi],
-        ],
-        trim,
-      )
+      const rise = hi > 212 ? 0.335 : 0.143
+      const slope = (side, front, height) => [
+        x + side * (width / 2 + 0.024),
+        -9.08 - (front ? depth + 0.041 : 0),
+        height,
+      ]
+      f.face([slope(-1, 1, hi), slope(1, 1, hi), slope(1, 0, hi + rise), slope(-1, 0, hi + rise)], trim)
+      for (const s of [-1, 1]) f.face([slope(s, 1, hi), slope(s, 0, hi), slope(s, 0, hi + rise)], hood)
     }
   }
   for (const side of [-1, 1]) {
@@ -214,10 +216,13 @@ function courtSide(G, art, buff, pale) {
     box(u - 0.086, u + 0.086, v - 0.085, v + 0.085, 206.449, 206.607, pale)
     bar([u, v, 208.636], [u + 0.443, v, 208.965], 0.059, beamDark)
   }
-  // The porch returns to the walk on the west. A corner pier
-  // supports the roof while leaving the short side approach open.
-  box(-9.184, -8.979, 9.243, 9.449, 206.312, 209.052, buff, masonry)
+  // Narrow dark framing at the corner of the porch, visible from
+  // the lawn beside Selig Hall. Keep the existing landing clear.
   box(-9.211, -8.941, 9.209, 9.481, 206.306, 206.581, pale)
+  box(-9.184, -8.979, 9.243, 9.449, 206.581, 206.634, beamDark)
+  for (const v of [9.284, 9.409]) box(-9.129, -9.034, v - 0.036, v + 0.036, 206.603, 208.975, '#353633')
+  box(-9.471, -9.358, 9.164, 11.534, 208.923, 209.161, beamDark)
+  box(-9.152, -9.011, 9.191, 11.485, 208.843, 208.958, '#363733')
   for (const [l, r, a, b, y] of wingSteps) {
     box(l, r, a, b, 205.927, 206 + y - 0.03, '#a39a89', treadFinish)
     box(l - 0.012, r, a, b, 206 + y - 0.03, 206 + y, '#c5bcb1', treadFinish)
@@ -246,47 +251,14 @@ export function selig(art) {
   const buff = '#e6d6b6',
     pale = '#f0e7d2',
     dark = '#453d32'
-  F.box(-16.96, 16.96, -4.9, 5.01, 201.93, 216.09, buff, masonry)
+  const hallBrick = '#e4dac3'
+  const front = seligLawn(F, art, hallBrick, pale)
   F.box(-17.08, 17.08, -5.02, 5.11, 215.75, 216.11, '#a59880')
   F.box(-17.02, 17.02, -4.97, 5.09, 206.25, 206.68, '#d3c0a0')
-  F.box(-2.48, 0.59, -1.27, 5.21, 215.88, 219.91, buff, masonry)
-  F.part(-0.72, 3.1, 220.41, 1.09, 0.86, 0.93, '#9c9c92')
+  seligRoof(F, art, hallBrick)
   rearElevation(F, art, pale, dark)
   westOpenings(F, art)
   {
-    const side = F.wall('z+', 5.01)
-    for (const y of [209.53, 212.65]) side.panel(0, 34.06, y, y + 0.12, 0.087, pale)
-    // Only the east end has stacked glazing. The two wide panes
-    // correspond to different intermediate landings on the stairs.
-    side.panel(landingGlass, 2.19, 207.99, 215.44, 0.09, pale)
-    for (const [base, head, rail] of [
-      [208.23, 210.416, 210.02],
-      [211.68, 215.1, 214.19],
-    ]) {
-      side.pane(landingGlass, 1.576, base, head, {
-        offset: 0.101,
-        columns: 2,
-        rails: [rail],
-        tint: '#374547',
-        trim: C.graphite,
-        frame: 0.049,
-      })
-    }
-    for (const y of [208.126, 211.576]) side.panel(landingGlass, 1.776, y, y + 0.128, 0.261, C.cap)
-    for (const level of [1, 2, 3]) {
-      for (const [index, x] of seligBays[level].entries()) {
-        const { width, base, head, rail } = lawnWindow(level, x)
-        side.pane(x, width, base, head, {
-          rails: [rail],
-          trim: dark,
-          tint: ['#393b36', '#545850', '#374042', '#48483f'][(index + level) % 4],
-          frame: 0.055,
-          reveal: 0.051,
-        })
-      }
-    }
-    for (const t of [-12.478, -5.903, 0.931, 8.122, 13.105])
-      side.panel(t, 0.112, 206.58, 215.79, 0.15, '#746959')
     const hip = F.wall('x+', 16.96)
     // The partial basement opens onto the low ground at the east end.
     // The end wall and elevation agree with the Union level. The door
@@ -307,19 +279,7 @@ export function selig(art) {
     for (const y of [204.382, 204.733])
       hip.panel(-4.105, 0.042, y, y + 0.024, 0.112, '#898b81', simple, 0.223)
     F.box(16.96, 17.259, -4.387, -3.062, 203.403, 203.569, '#c6bca9', treadFinish)
-    for (const t of [-3.09, 0, 3.09])
-      for (const y of [207.06, 210.34, 213.42]) {
-        hip.pane(t, 1.24, y, y + 1.6, { rails: [y + 1.16], trim: dark, tint: '#485151' })
-      }
   }
-  const front = F.wall('z+', 5.01)
-  // The 2024 view across the clock tower resolves lettering between
-  // the two lower rows. Exact type and spacing are approximations.
-  front.letters(4.98, 7.699, 209.986, 0.807, 'HELEN SELIG HALL', '#9d8b72', 0.078)
-  front.letters(4.95, 7.699, 210.013, 0.807, 'HELEN SELIG HALL', '#544d42', 0.105)
-  front.panel(3.39, 0.983, 207.97, 208.536, 0.092, '#736956')
-  for (let k = 0; k < 7; k++)
-    front.panel(3.39, 0.94, 207.993 + k * 0.072, 208.024 + k * 0.072, 0.122, '#ac9d80')
   // The two shallow canopies follow separate planes. The eastern one
   // sits about 1.15 m lower over a recessed landing on the chapel side.
   for (const [u, z, y, a, b, h] of [
@@ -358,195 +318,70 @@ export function selig(art) {
     for (const v of [5.26, 6.99, 9.032]) F.bar([t, v, 206.54], [t, v, 207.34], 0.052, '#454c4d', 'cyl')
   }
   flush()
-  for (const u of [-9.9, 9.51]) {
-    F.face(
-      [
-        [u - 1.03, 3.76, 217.06],
-        [u + 1.03, 3.76, 217.06],
-        [u, 3.76, 217.86],
-      ],
-      '#3d3c39',
-    )
-    for (const d of [-1, 1])
-      F.face(
-        [
-          [u + 1.06 * d, 3.88, 217.02],
-          [u, 3.88, 217.94],
-          [u, 1.76, 218.07],
-        ],
-        '#685e50',
-      )
-  }
   const passage = G.wall('z+', -4.68)
   G.box(-11.63, -5.18, -8.12, -4.68, 202.42, 212.47, buff, masonry)
   passage.pane(-8.18, 5.18, 209.42, 211.98, { columns: 5, tint: '#505b56', trim: '#746754' })
   flush(null, 'selig-hall')
   const { box, bar, wall, face } = G
-  box(-5.23, 5.48, -9.08, 11.48, 201.59, 213.49, buff, masonry)
-  box(-9.19, 9.24, 11.47, 16.59, 201.29, 209.72, buff, masonry)
-  courtSide(G, art, buff, pale)
+  const brick = '#ddceb9'
+  box(-5.23, 5.48, -9.08, 11.48, 201.59, 213.36, brick, masonry)
+  box(-9.19, 9.24, 11.47, 16.59, 201.29, 209.72, brick, masonry)
+  courtSide(G, art, brick, pale)
   box(-9.31, 9.36, 11.32, 16.74, 209.54, 209.77, pale)
-  box(-3.57, 3.72, 11.42, 15.39, 209.67, 213.72, buff, masonry)
-  // Both ends of the old chapel have a stepped parapet above the slate.
-  function gable(v, x, rise, w, top, trim) {
-    const peak = top
-    face(
-      [
-        [x - w, v, rise],
-        [x + w, v, rise],
-        [x, v, peak],
-      ],
-      buff,
-      masonry,
-    )
-    for (const s of [-1, 1]) {
-      bar([x + s * w, v, rise], [x, v, peak], trim, pale)
-      bar([x + s * w, v, rise - 0.19], [x, v, peak - 0.19], 0.119, '#b6a78f')
-    }
-  }
-  for (const v of [-9.07, 11.49]) {
-    gable(v, 0.03, 213.49, 5.4, 220.27, 0.2)
-    const outer = v < 0 ? -9.42 : 11.97
-    for (const s of [-1, 1]) {
-      const lower = 0.03 + s * 5.52
-      face(
-        [
-          [lower, outer, 213.35],
-          [0.03, outer, 220.25],
-          [0.03, outer, 221.07],
-          [lower, outer, 214.15],
-        ],
-        buff,
-        masonry,
-      )
-      bar([lower, outer, 214.04], [0.03, outer, 221.07], 0.24, pale)
-      bar([lower, outer, 213.19], [lower, outer, 214.09], 0.33, pale)
-      face(
-        [
-          [lower, outer, 214.05],
-          [0.03, outer, 221.06],
-          [0.03, v, 220.18],
-          [lower, v, 213.21],
-        ],
-        pale,
-      )
-    }
-    // The cross is above the far gable. The nearer ridge ends in a
-    // short stone block in the November 2024 panorama and in the scan.
-    if (v < 0) {
-      box(-0.213, 0.275, -9.214, -8.796, 221.02, 221.438, pale)
-      box(-0.065, 0.127, -9.117, -8.912, 221.328, 222.553, pale)
-      box(-0.45, 0.51, -9.127, -8.903, 222.17, 222.344, pale)
-    } else box(-0.157, 0.221, 11.225, 11.921, 221.005, 221.391, pale)
-  }
-  gable(15.4, 0.07, 213.69, 3.68, 218.52, 0.213)
-  for (const s of [-1, 1]) {
-    const t = s * 3.75 + 0.07
-    bar([t, 15.7, 214.51], [0.07, 15.7, 219.21], 0.23, pale)
-    face(
-      [
-        [t, 15.61, 213.64],
-        [t, 15.61, 214.1],
-        [0.07, 15.61, 218.92],
-        [0.07, 15.61, 218.22],
-      ],
-      buff,
-      masonry,
-    )
-  }
-  const rose = wall('z+', 15.39)
-  rose.panel(0.07, 2.75, 211.81, 214.56, 0.082, pale, simple, 0.025, 'disk')
-  rose.panel(0.07, 2.565, 211.903, 214.468, 0.069, '#b5a588', simple, 0.094, 'disk')
-  rose.panel(0.07, 2.497, 211.937, 214.434, 0.07, '#d5c3a5', simple, 0.137, 'disk')
-  rose.panel(0.07, 1.985, 212.193, 214.178, 0.06, '#252a2a', simple, 0.192, 'disk')
-  rose.panel(0.07, 1.857, 212.257, 214.114, 0.069, '#293735', simple, 0.224, 'disk')
-  for (let k = 0; k < 24; k++) {
-    const angle = (k * Math.PI) / 12
-    const at = (r) => [0.07 + Math.cos(angle) * r, 15.573, 213.186 + Math.sin(angle) * r]
-    bar(at(1.023), at(1.237), 0.012, '#b19d7e')
-  }
-  // A later school photograph shows the restored patterned window.
-  // Approximate the radial lead and shield with our own geometry.
-  const glassPoint = (x, y, d = 0.304) => [0.07 + x, 15.39 + d, 213.186 + y]
-  const ring = (t, r, d) => glassPoint(Math.cos(t) * r, Math.sin(t) * r, d)
-  for (let k = 0; k < 24; k++) {
-    const a = (k * Math.PI) / 12,
-      b = a + Math.PI / 12
-    const inner = (r) => [ring(a, r), ring(b, r)]
-    const pane = (t) => ['#212f39', '#304548', '#314343', '#23343e'][t % 4]
-    face(
-      [ring(a, 0.887, 0.281), ring(b, 0.887, 0.281), ring(b, 0.681, 0.281), ring(a, 0.681, 0.281)],
-      pane(k),
-    )
-    face(
-      [glassPoint(0, 0, 0.286), ring(a, 0.646, 0.286), ring(b, 0.646, 0.286)],
-      k === 0 || k === 11 || k === 12 || k === 23 ? '#665332' : '#303c39',
-    )
-    bar(...inner(0.668), 0.032, '#9b9b8d')
-    bar(...inner(0.909), 0.043, '#1d2628')
-    if (k % 2 === 0) bar(ring(a, 0.655), ring(a, 0.91), 0.033, '#777873')
-  }
-  for (const sign of [-1, 1]) {
-    const rim = [
-      [0, 0.511],
-      [0.18, 0.374],
-      [0.416, 0.339],
-      [0.374, 0.012],
-      [0.327, -0.137],
-      [0.203, -0.316],
-      [0, -0.47],
-    ]
-    const at = ([u, v]) => glassPoint(sign * u, v, 0.334)
-    for (let i = 1; i < rim.length; i++) bar(at(rim[i - 1]), at(rim[i]), 0.06, '#c1bfa7')
-    bar(at([0, 0.02]), at([0.284, -0.211]), 0.043, '#c1bfa7')
-    bar(at([0.387, 0]), at([0.9, 0]), 0.034, '#888878')
-    for (const y of [-1, 1]) bar(at([0.291, 0.235 * y]), at([0.487, 0.426 * y]), 0.022, '#848377')
-  }
-  bar(glassPoint(0, 0.51, 0.334), glassPoint(0, 0.02, 0.334), 0.044, '#c7c5b2')
+  box(-3.57, 3.72, 11.42, 15.39, 209.67, 213.649, brick, masonry)
+  chapelRoof(G, art, brick)
+  wingRoof(G)
+  chapelRose(G)
   for (const s of [-1, 1]) {
     const side = wall(s > 0 ? 'x+' : 'x-', s > 0 ? 5.48 : -5.23)
     for (const { v, upper, depth, base, width } of chapelPiers.filter((pier) => pier.s === s)) {
       // The first west pier meets the top of the link. Project the
       // remaining masonry from the sloping ground below the windows.
       if (!upper) {
-        side.panel(v, width, base, 208.111, depth + 0.053, '#c9b899', masonry)
-        side.panel(v, 0.561, 208.058, 208.17, depth + 0.09, pale)
+        side.panel(v, width, base, 208.111, depth + 0.053, '#d1c0a6', masonry)
+        side.panel(v, 0.559, 208.064, 208.167, depth + 0.082, '#cabda8')
       }
-      const foot = upper ? 212.47 : 208.163
-      side.panel(v, 0.454, foot, 213.235, depth, '#cdbb9e', masonry)
-      side.panel(v, 0.492, 213.179, 213.366, depth + 0.04, pale)
+      // The upper coping slopes back to the wall below the gutter.
+      // The first west pier only just clears the roof of the link.
+      const head = upper ? 212.588 : 212.091
+      side.panel(v, 0.454, upper ? 212.47 : 208.163, head, depth, '#d8c7ae', masonry)
+      const cap = (sign, outer, rise) => [
+        ...side.uv(v + sign * 0.253, outer ? depth + 0.042 : 0),
+        head + rise + (outer ? 0 : 0.398),
+      ]
+      face([cap(1, 1, 0.121), cap(-1, 1, 0.121), cap(-1, 0, 0.121), cap(1, 0, 0.121)], '#cbc3b3')
+      for (const sign of [-1, 1])
+        face(
+          [cap(sign, 1, 0.121), cap(sign, 1, -0.032), cap(sign, 0, -0.43), cap(sign, 0, 0.121)],
+          '#c7b8a1',
+        )
+      side.panel(v, 0.506, head - 0.032, head + 0.121, depth + 0.042, '#c4b8a7')
     }
-    side.panel(0.97, 20.67, 213.18, 213.48, 0.31, '#b1a186')
+    side.panel(1.07, 20.02, 213.067, 213.205, s < 0 ? 0.291 : 0.142, '#604939')
   }
   chapelWindows(G, art)
   const lobby = wall('z+', 16.59)
-  lobby.panel(0, 18.47, 205.63, 206.214, 0.142, '#d6d0c1')
-  lobby.panel(0, 18.53, 209.51, 209.717, 0.217, '#574d41')
-  // Two pairs in the 2021 exterior and the school drawing. The
-  // outermost pane is occluded in the more recent lawn panorama.
-  for (const t of wingLights) {
-    lobby.panel(t, 1.639, 207.383, 209.032, 0.137, pale)
-    for (const d of [-1, 1])
-      for (const y of [207.524, 208.15, 208.777])
-        lobby.panel(t + d * 0.806, 0.318, y, y + 0.251, 0.152, '#e6d6bf')
-    lobby.pane(t, 1.224, 207.453, 208.895, {
-      trim: '#403a37',
-      tint: '#485047',
-      columns: 1,
-      rows: 1,
-      offset: 0.12,
-      frame: 0.042,
-    })
+  lobby.panel(0, 18.47, 205.63, 206.524, 0.069, '#cfc5ae')
+  lobby.panel(0, 18.53, 209.514, 209.717, 0.217, '#6a594c')
+  // The four lawn openings have thin bronze frames and keyed stones
+  // almost flush with the brick. The last is partly hidden in 2024.
+  function returnLight(plane, t) {
+    const trim = '#463c34'
+    plane.panel(t, 1.243, 207.429, 208.936, 0.029, trim)
+    plane.panel(t, 1.182, 207.474, 208.868, 0.018, '#b1ad91', art.darkGlass, 0.017)
+    plane.panel(t, 1.27, 207.407, 207.467, 0.111, '#b9af9b')
+    plane.panel(t, 1.652, 207.336, 207.416, 0.084, '#c5bbaa')
+    for (const side of [-1, 1]) {
+      plane.panel(t + 0.601 * side, 0.037, 207.454, 208.909, 0.048, trim)
+      for (let j = 0; j < 5; j++) {
+        const w = j % 2 ? 0.196 : 0.339
+        const y = 207.416 + j * 0.297
+        plane.panel(t + (0.616 + w / 2) * side, w, y, y + 0.288, 0.045, j % 2 ? '#c4b8a5' : '#c8bca8')
+      }
+    }
   }
-  const returnWall = wall('z-', 11.47)
-  returnWall.panel(dressingLight, 1.639, 207.383, 209.032, 0.137, pale)
-  returnWall.pane(dressingLight, 1.224, 207.453, 208.895, {
-    trim: '#403a37',
-    tint: '#485047',
-    offset: 0.12,
-    frame: 0.042,
-  })
-  for (const t of [-8.893, 8.97]) lobby.panel(t, 0.109, 206.196, 209.674, 0.194, '#473e35')
+  for (const t of wingLights) returnLight(lobby, t)
+  returnLight(wall('z-', 11.47), dressingLight)
   for (const [a, b, y, width] of chapelFlight) {
     box(-0.21 - width, -0.21 + width, a, b, 205.74, 206 + y - 0.028, '#b4a993', treadFinish)
     box(-0.21 - width, -0.21 + width, a, b + 0.016, 206 + y - 0.028, 206 + y, '#c6bfb3', treadFinish)
@@ -594,6 +429,8 @@ export function selig(art) {
     sill: false,
   })
   lobby.panel(-0.279, 1.012, 206.79, 206.812, 0.218, '#85857d')
+  lobby.panel(0.101, 0.174, 207.427, 207.458, 0.083, '#999991', simple, 0.184)
+  lobby.panel(0.114, 0.04, 207.662, 207.711, 0.042, '#9b9387', simple, 0.188)
   lobby.panel(0.187, 0.049, 207.19, 207.536, 0.258, C.aluminum)
   lobby.panel(0.664, 0.117, 207.55, 207.66, 0.044, dark)
   lobby.panel(-0.21, 1.376, 206.452, 206.54, 0.267, C.limestone)
@@ -612,11 +449,16 @@ export function selig(art) {
   flush(null, 'auditorium')
 }
 
-// The Cedar side steps down along the hill. The center window stack
-// stands proud of the wall and has its own low porch under the eave.
-// Window spacing is an interpretation of the oblique street view.
-function rearElevation({ wall, box, part, bar }, art, pale, dark) {
+// The Cedar side steps down along the hill. The contractor's 2021
+// photograph shows the central stone surround, braces and rainwater
+// pipes. Glazing after the restoration remains an interpretation.
+function rearElevation({ wall, box, part, bar, grade }, art, pale, dark) {
   const rear = wall('z-', -4.9)
+  for (const t of [-10.014, 2.387, 12.611]) {
+    const low = grade(t, -5.053) + 0.063
+    rear.panel(t, 0.104, low, 215.797, 0.133, '#725a48')
+    bar([t, -4.961, 215.769], [t, -5.389, 216.025], 0.115, '#735947')
+  }
   for (const s of [-1, 1]) {
     for (const t of [4.134, 7.486, 10.81, 14.19]) {
       for (const y of [207.047, 210.275, 213.407]) {
@@ -652,6 +494,10 @@ function rearElevation({ wall, box, part, bar }, art, pale, dark) {
     panel.panel(s * 1.525, 0.317, 205.114, 216.662, 0.112, '#d3c9b0')
     panel.panel(s * 1.519, 0.439, 216.29, 216.533, 0.161, pale)
     panel.panel(s * 1.523, 0.441, 207.508, 207.727, 0.157, '#ece3d5')
+    panel.panel(s * 1.188, 0.122, 207.801, 216.334, 0.139, '#bcb3a1')
+    panel.panel(s * 1.086, 0.122, 207.876, 216.334, 0.081, '#e7deca')
+    part(s * 1.147, -6.027, 217.216, 0.338, 0.41, 0.158, '#c9bea8')
+    bar([s * 1.147, -6.027, 217.258], [s * 0.058, -6.026, 218.066], 0.085, '#d2caba')
   }
   for (const [i, y] of [208.426, 211.543, 214.604].entries()) {
     const high = y + 1.491

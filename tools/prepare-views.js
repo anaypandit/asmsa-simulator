@@ -7,6 +7,19 @@ import { strict as assert } from 'node:assert'
 import { viewpoints } from '../src/viewpoints.js'
 import { roomViews } from '../src/interior/viewpoints.js'
 const frames = [...viewpoints, ...roomViews]
+const [option, name, path, scale = '1500'] = process.argv.slice(2)
+const width = Number(scale)
+if (option) {
+  assert.ok(
+    option === '--capture' &&
+      frames.some((p) => p.code === name) &&
+      path?.endsWith('.png') &&
+      Number.isInteger(width) &&
+      width >= 320 &&
+      width <= 2048,
+    'Use node tools/prepare-views.js --capture <view code> <output.png> [width from 320 to 2048]',
+  )
+}
 
 const source = await build({
   stdin: {
@@ -16,7 +29,7 @@ const source = await build({
    import {viewpoints} from './src/viewpoints.js'
    import {roomViews,photoPlace} from './src/interior/viewpoints.js'
    import {warmFinishes} from './src/interior/finishes.js'
-   window.preview=async()=>{
+   window.preview=async({name,width})=>{
      const canvas=document.querySelector('canvas')
      const view=createView(canvas,{light:'Day',walkers:false,reduced:true})
      const p={...home,jump:0,face:home.yaw}
@@ -27,15 +40,18 @@ const source = await build({
      g.imageSmoothingQuality='high'
      if(!await warmFinishes())throw new Error('Finish decode failed')
      let photoRoom
-     return Object.fromEntries([...viewpoints,...roomViews].map(photo=>{
+     const shots=[...viewpoints,...roomViews].filter(p=>!name||p.code===name)
+     return Object.fromEntries(shots.map(photo=>{
        const [w,h]=photo.lens
-       canvas.width=540
-       canvas.height=Math.round(540*h/w)
+       const size=name?width:540
+       canvas.style.width=size+'px'
+       canvas.style.height=Math.round(size*h/w)+'px'
        view.resize()
        photoRoom=photo.room ? photoPlace(photo,photoRoom) : null
        const state={mode:'photo',photo,photoRoom,photoLight:photo.light,p,tour:0}
        view.render(state,.016,0)
-       if(photoRoom)view.render(state,.016,0)
+       if(photoRoom||name)view.render(state,.016,0)
+       if(name)return [name,canvas.toDataURL("image/png").split(",")[1]]
        const sw=Math.min(canvas.width,canvas.height*out.width/out.height)
        const sh=sw*out.height/out.width
        g.drawImage(canvas,(canvas.width-sw)/2,(canvas.height-sh)/2,sw,sh,0,0,out.width,out.height)
@@ -61,25 +77,32 @@ try {
   await page.clock.setFixedTime(new Date('2025-09-30T14:13:00Z'))
   await page.setContent('<canvas></canvas>')
   await page.addScriptTag({ content: source.outputFiles[0].text })
-  const views = await page.evaluate(() => window.preview())
+  const views = await page.evaluate((settings) => window.preview(settings), { name, width })
   assert.deepEqual(errors, [])
-  let size = 0
-  const output = [
-    '// Generated from the game itself by tools/prepare-views.js.',
-    'export const previews = {',
-  ]
-  for (const { code } of frames) {
-    const data = views[code]
-    const bytes = Buffer.from(data, 'base64')
-    assert.ok(bytes.length > 900 && bytes.toString('ascii', 8, 12) === 'WEBP', code)
-    size += bytes.length
-    output.push(
-      '  ' + JSON.stringify(code) + ":\n    '" + data.match(/.{1,128}/g).join("' +\n    '") + "',",
-    )
+  if (name) {
+    const bytes = Buffer.from(views[name], 'base64')
+    assert.equal(bytes.toString('ascii', 1, 4), 'PNG')
+    writeFileSync(path, bytes)
+    console.log(name, bytes.readUInt32BE(16), bytes.readUInt32BE(20), 'px', path)
+  } else {
+    let size = 0
+    const output = [
+      '// Generated from the game itself by tools/prepare-views.js.',
+      'export const previews = {',
+    ]
+    for (const { code } of frames) {
+      const data = views[code]
+      const bytes = Buffer.from(data, 'base64')
+      assert.ok(bytes.length > 900 && bytes.toString('ascii', 8, 12) === 'WEBP', code)
+      size += bytes.length
+      output.push(
+        '  ' + JSON.stringify(code) + ":\n    '" + data.match(/.{1,128}/g).join("' +\n    '") + "',",
+      )
+    }
+    output.push('}', '')
+    writeFileSync('src/preview-data.js', output.join('\n'))
+    console.log(frames.length, 'previews', size, 'bytes')
   }
-  output.push('}', '')
-  writeFileSync('src/preview-data.js', output.join('\n'))
-  console.log(frames.length, 'previews', size, 'bytes')
 } finally {
   await browser.close()
 }

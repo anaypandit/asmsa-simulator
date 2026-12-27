@@ -21,7 +21,7 @@ SHAPE = (D*4, W*4)
 def returns(file, cache=None):
     if cache:
         key = sha256(file.read_bytes()).hexdigest()
-        data = cache / f"{key}-{W}-{D}.npz"
+        data = cache / f"{key}-{W}-{D}-2.npz"
         if data.exists():
             with np.load(data, allow_pickle=False) as record:
                 return record['dsm'], record['multi'], record['count']
@@ -38,7 +38,7 @@ def returns(file, cache=None):
             a, b = np.asarray(chunk.x)-t.EAST, np.asarray(chunk.y)-t.NORTH
             x, z = a*t.C-b*t.S, -a*t.S-b*t.C
             valid = ((np.abs(x) < W) & (np.abs(z) < D) &
-                     (np.asarray(chunk.classification) == 1))
+                     (np.asarray(chunk.classification) == 1) & (np.asarray(chunk.withheld)==0))
             if not valid.any():
                 continue
             j = ((z[valid]+D)*2).astype('int32')
@@ -189,12 +189,29 @@ def forest(dsm, multi, dem, vegetation, mask):
     high = ndi.gaussian_filter(ndi.maximum_filter(np.maximum(dsm-dem,0),5),1.75)
     good = ((vegetation>.06)&(leaf>.32) | (vegetation>.21)&(leaf>.11) |
             (leaf>1.95)) & (cover>.11) & ~roof & (high>4)
-    # Decimate after filtering so isolated wires do not create tall trees.
-    values = np.where(good, high, 0).reshape(D//2,8,W//2,8)
-    crowns = np.maximum(values.mean(axis=(1,3)),.86*values.max(axis=(1,3)))
+    def cells(a):
+        return a.reshape(D//2,8,W//2,8).transpose(0,2,1,3).reshape(D//2,W//2,64)
+
+    # Keep the local cover test, then locate the actual return clusters
+    # in each patch. An unsupported max from the next patch can generate
+    # a very tall silhouette over a wire or an empty strip of road.
     x,z = np.meshgrid(np.arange(-W,W,4)+2,np.arange(-D,D,4)+2)
-    crowns[(np.abs(x)<206) & (np.abs(z)<142)] = 0
-    return np.clip(np.rint(crowns*2),0,90).astype('uint8')
+    outside = (np.abs(x)>=206) | (np.abs(z)>=142)
+    hits = (dsm>dem+3) & (dsm<dem+44) & ~mask
+    tree = outside & cells(good).any(-1) & (cells(hits).sum(-1)>=6)
+    blocks = cells(np.where(hits, dsm, -999))[tree]
+    rank = np.argsort(blocks, axis=1, kind='stable')[:, -6:-1]
+    top = np.take_along_axis(blocks, rank, axis=1).mean(axis=1)
+    row = np.rint((rank//8).mean(axis=1)).astype(int)
+    col = np.rint((rank%8).mean(axis=1)).astype(int)
+    level = cells(dem)[tree][np.arange(len(col)),row*8+col]
+    height = np.rint((top-level)*4).astype(int)
+    usable = (height>=14) & (height<180)
+    packed = np.zeros(x.shape,dtype='uint8')
+    packed[tree] = np.where(usable, col+8*row+64*(height%2), 0)
+    crowns = np.zeros_like(packed)
+    crowns[tree] = np.where(usable, height//2, 0)
+    return crowns,packed
 
 
 def main():
@@ -208,11 +225,12 @@ def main():
     dsm,multi,dem,veg,bands = inputs(args.tiles,args.aerial,args.clouds,args.cache)
     mask = roof_mask(dsm,multi,dem,veg)
     shapes = built(mask,dsm,dem,bands)
-    trees = forest(dsm,multi,dem,veg,mask)
+    trees,centres = forest(dsm,multi,dem,veg,mask)
     args.out.write_text(
         '// Approximate silhouettes outside campus. 3DEP and USDA NAIP 2025. See docs/SURVEY.md.\n'
         'export const outlines = [\n'+''.join('  '+dumps(b)+',\n' for b in shapes)+']\n'
-        f"export const woodland =\n  '{v.encode(trees)}'\n", encoding='utf8')
+        f"export const woodland =\n  '{v.encode(trees)}'\n"
+        f"export const centres =\n  '{v.encode(centres)}'\n", encoding='utf8')
     print(f'{len(shapes):,} neighborhood roof groups, {np.count_nonzero(trees):,} wooded cells, '
           f'{args.out.stat().st_size:,} bytes')
 

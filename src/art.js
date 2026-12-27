@@ -1,3 +1,5 @@
+import { barkFinish, stemGeometry } from './bark.js'
+import { plantDetail } from './screen-detail.js'
 import { fieldstoneTexture, rubbleTexture } from './fieldstone.js'
 import { galleryFloor } from './gallery-floor.js'
 import { standingSeam } from './standing-seam.js'
@@ -57,14 +59,16 @@ export function makeArt(scene, baking = false) {
     `,
       )
   }
+  const wood = barkFinish()
   const shapes = {
+    stem: stemGeometry(),
     box: new T.BoxGeometry(),
     ball: new T.DodecahedronGeometry(0.5, 0),
     bud: new T.IcosahedronGeometry(0.5, 0),
     crown: new T.IcosahedronGeometry(0.5, 1),
     cone: new T.ConeGeometry(0.5, 1, 8),
     cyl: new T.CylinderGeometry(0.5, 0.5, 1, 12),
-    trunk: new T.CylinderGeometry(0.29, 0.5, 1, 7),
+    trunk: new T.CylinderGeometry(0.29, 0.5, 1, 7, 1, true),
     disk: new T.CircleGeometry(0.5, 56),
     plane: new T.PlaneGeometry(),
   }
@@ -73,7 +77,12 @@ export function makeArt(scene, baking = false) {
     up = new T.Vector3(0, 1, 0)
   function instance(type, color, material) {
     dummy.updateMatrix()
-    const key = type + material.id
+    const key =
+      type +
+      material.id +
+      (shapes[type].userData.fronds
+        ? '_' + Math.floor(dummy.position.x / 27) + '_' + Math.floor(dummy.position.z / 27)
+        : '')
     if (!batch.has(key)) batch.set(key, { geo: shapes[type], mat: material, items: [] })
     batch.get(key).items.push([dummy.matrix.clone(), new T.Color(color)])
   }
@@ -92,7 +101,7 @@ export function makeArt(scene, baking = false) {
     dummy.position.set((x + u) * 0.5, (y + v) * 0.5, (z + w) * 0.5)
     dummy.quaternion.setFromUnitVectors(up, delta.normalize())
     dummy.scale.set(width, h, depth)
-    instance(type, color, material)
+    instance(type, color, material === simple && (type === 'trunk' || type === 'stem') ? wood : material)
   }
   const materials = new Map()
   function poly(points, color, mat = simple, coords = null) {
@@ -113,6 +122,7 @@ export function makeArt(scene, baking = false) {
         mesh.setMatrixAt(i, matrix)
         mesh.setColorAt(i, color)
       })
+      if (geo.userData.fronds && !baking) plantDetail(mesh, items)
       mesh.castShadow = !mat.isMeshBasicMaterial && !mat.userData.skipShadow
       mesh.receiveShadow = !mat.isMeshBasicMaterial
       if (preview) mesh.userData.existing = preview

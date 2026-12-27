@@ -68,6 +68,8 @@ Open [Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
 **Outside** has twelve views including the [café patio](https://anaypandit.github.io/asmsa-simulator/#view/patio), [sunshades](https://anaypandit.github.io/asmsa-simulator/#view/shades), [street entrance](https://anaypandit.github.io/asmsa-simulator/#view/arrival), [upper campus panorama](https://anaypandit.github.io/asmsa-simulator/#view/panorama) and [residence court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court). Four views use the recorded local time for the light and clock tower. A fifth uses an estimated October afternoon time. **Original photo** opens the publisher’s image online. The [alignment notes](docs/VIEWPOINTS.md) give the dates, sources and limits of the comparison.
 
+Try [Over the rooftops](https://anaypandit.github.io/asmsa-simulator/#view/overlook) to see the clock, auditorium and wooded ridge from the hillside. The simulator uses the photograph’s 70 mm focal length and f/6.3 aperture with an estimated focus distance. See [how the skyline was checked](docs/SURVEY.md#wooded-ridge).
+
 [![The modeled Student Center from the position of a September 2025 photograph](docs/viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
 ### Controls
