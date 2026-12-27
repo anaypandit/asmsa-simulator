@@ -2,8 +2,7 @@ import { half } from './model.js'
 import { chair, ink, paper, maple, steel, book, cabinet, table, navy, teal } from './furniture.js'
 import { notes, pencils } from './teach-details.js'
 import { graphicsDisplay } from './teach-gallery.js'
-import { previews as interiors } from './previews-data.js'
-import { previews as campus } from '../preview-data.js'
+import { interiors, views as campus } from '../media.js'
 
 // A temporary project inspired by ASMSA’s digital photography and graphic
 // design courses. The campus photographs on the tables and pin-up rail

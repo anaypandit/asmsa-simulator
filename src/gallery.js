@@ -1,4 +1,4 @@
-import { previews } from './preview-data.js'
+import { views as previews } from './media.js'
 import { localTime } from './sun.js'
 import { nextLight } from './daylight.js'
 import {
@@ -182,7 +182,7 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
   }
   function enter(s, restore) {
     onLeave = restore
-    if (!s) s = state.mode === 'play' && state.indoor ? indoorFrame(state.indoor) : shot
+    if (!s) s = state.mode === 'play' && state.indoor ? indoorFrame(state.indoor) : state.titleView || shot
     if (state.mode !== 'photo') {
       back = state.mode === 'avatar' ? 'title' : state.mode
       focus = document.activeElement

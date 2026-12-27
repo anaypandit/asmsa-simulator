@@ -10,6 +10,7 @@ import {
   surface,
   connected,
 } from './campus.js'
+import { inflate } from './elevation.js'
 import { upperRoutes } from './upland.js'
 import { westExit } from './selig-stair.js'
 import { centerGarden } from './garden-stair.js'
@@ -87,9 +88,16 @@ export function crossingAt(x, z, margin = 0) {
 // of their way to avoid a short lawn. Crossings retain sidewalk priority.
 const streetCost = 209,
   pathWeight = 5
+/* global CAMPUS_COST */
 let walk
-function init() {
-  walk = new Uint8Array(N)
+export function routeCosts() {
+  if (walk) return walk
+  walk = typeof CAMPUS_COST === 'string' ? inflate(CAMPUS_COST) : calculateCosts()
+  if (walk.length !== N) throw Error('Invalid route costs')
+  return walk
+}
+function calculateCosts() {
+  const walk = new Uint8Array(N)
   const pathCost = new Uint8Array(N)
   for (let i = 0; i < N; i++) {
     const { x, z } = point(i)
@@ -124,6 +132,7 @@ function init() {
         if (walk[k] && walk[k] !== streetCost) walk[k] = pathCost[k]
       }
     }
+  return walk
 }
 // Avoid rounding a corner across a roadway when smoothing the grid path.
 function shortcut(a, b) {
@@ -222,7 +231,7 @@ function connection(p) {
   return { id: -1 }
 }
 export function navigatorTo(goal) {
-  if (!walk) init()
+  if (!walk) routeCosts()
   const { id: start, bend: arrival } = connection(goal),
     cost = new Int32Array(N).fill(1e8),
     next = new Int32Array(N).fill(-1)

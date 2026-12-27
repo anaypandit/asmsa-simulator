@@ -1,4 +1,6 @@
 import { build } from 'esbuild'
+import { finishes, interiors, views } from './src/media.js'
+import { navigationData } from './tools/navigation.js'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 
@@ -6,6 +8,8 @@ const read = (file) => readFileSync(file, 'utf8')
 const result = await build({
   entryPoints: ['src/main.js'],
   bundle: true,
+  globalName: 'ASMSALoader',
+  define: { ...navigationData(), STREAM_MEDIA: 'true' },
   write: false,
   minify: true,
   target: 'es2020',
@@ -14,8 +18,13 @@ const result = await build({
 const html = read('src/index.html')
   .replace('/*styles*/', () => read('src/style.css') + '\n' + read('src/interior/style.css'))
   .replace('/*license*/', () => read('node_modules/three/LICENSE') + '\n' + read('docs/FFLATE-LICENSE.txt'))
+  .replace('/*portrait*/', () => readFileSync('src/start-portrait.webp').toString('base64'))
+  .replace('/*landscape*/', () => readFileSync('src/start-landscape.webp').toString('base64'))
   .replace('/*hill*/', () => readFileSync('src/hill.bin').toString('base64'))
   .replace('/*scan*/', () => readFileSync('src/scan.bin').toString('base64'))
+  .replace('/*media*/', () =>
+    JSON.stringify({ finishes, interiors, views }).replace(/<\/script/gi, '<\\/script'),
+  )
   .replace('/*script*/', () => result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'))
 writeFileSync('ASMSA-Simulator.html', html)
 writeFileSync('docs/index.html', html)

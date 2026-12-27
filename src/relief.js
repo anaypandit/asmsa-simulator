@@ -48,6 +48,7 @@ export function patch(x0, z0, sample, tolerance) {
   const distances = []
   let edging = false
   const height = new Float32Array(square)
+  const samples = new Float64Array(square)
   const error = new Float32Array(square)
   const id = new Uint16Array(square)
   const coords = [],
@@ -57,7 +58,8 @@ export function patch(x0, z0, sample, tolerance) {
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
       const v = i + j * stride
-      height[v] = sample(x0 + i * cell, z0 + j * cell)
+      samples[v] = sample(x0 + i * cell, z0 + j * cell)
+      height[v] = samples[v]
       if (offsets) {
         const d = walkDistance(x0 + i * cell, z0 + j * cell)
         // Keep the full half-metre spacing at the edge of a slab.
@@ -95,8 +97,18 @@ export function patch(x0, z0, sample, tolerance) {
     coords.push(x, height[k], z)
     if (x0 < -halfWidth) uv.push((x - hillLeft) / (-hillLeft - halfWidth), 0.5 + z / (2 * hillTop))
     else uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
-    const dx = difference(sample(x - cell, z), height[k], sample(x + cell, z)),
-      dz = difference(sample(x, z - cell), height[k], sample(x, z + cell))
+    // Keep full-precision neighbors for the normal. Every interior
+    // sample has already been evaluated during adaptive subdivision.
+    const dx = difference(
+        k % stride ? samples[k - 1] : sample(x - cell, z),
+        height[k],
+        k % stride < n ? samples[k + 1] : sample(x + cell, z),
+      ),
+      dz = difference(
+        k >= stride ? samples[k - stride] : sample(x, z - cell),
+        height[k],
+        k < square - stride ? samples[k + stride] : sample(x, z + cell),
+      )
     const len = Math.sqrt(dx * dx + 1 + dz * dz)
     normals.push(dx / len, 1 / len, dz / len)
     return id[k] - 1

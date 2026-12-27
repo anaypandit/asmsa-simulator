@@ -23,12 +23,8 @@ import { shopFinish } from './shop-finish.js'
 import { createDesign } from './design.js'
 import { playerShadow } from './player-shadow.js'
 
-export const tours = [
-  ['Student Center', [43, 15, -3], [-5, 8, 1]],
-  ['Clock tower', [40, 14, 4], [13, 6, 30]],
-  ['Selig Auditorium', [13, 10, 8], [37, 6, -15]],
-  ['Academic campus', [159, 1, 42], [123, -5, 78]],
-]
+import { tours } from './start.js'
+
 export function createView(canvas, opts, prepare = null) {
   const low = matchMedia('(pointer:coarse)').matches
   const context = canvas.getContext('webgl2', {
@@ -283,7 +279,11 @@ export function createView(canvas, opts, prepare = null) {
       camera.aspect = (canvas.clientWidth || innerWidth) / (canvas.clientHeight || innerHeight)
     }
     const { p, mode, tour } = state
-    const indoors = shot?.room ? state.photoRoom : mode === 'play' && state.indoor
+    const indoors = shot?.room
+      ? state.photoRoom
+      : mode === 'title'
+        ? state.titleRoom
+        : mode === 'play' && state.indoor
     if (!indoors) switchShell(null)
     beads.visible = !indoors && (mode === 'play' || mode === 'aerial')
     marker.update(p, beads.visible, opts.reduced ? 0 : time * 2)
@@ -328,7 +328,7 @@ export function createView(canvas, opts, prepare = null) {
             ? 39
             : small
               ? 65
-              : 49
+              : (tours[tour]?.fov ?? 49)
     if (editing) player.coverage.value = 1
     if (shot && !indoors) setViewpoint(camera, shot, state.photoCrop)
     else camera.updateProjectionMatrix()
@@ -355,7 +355,16 @@ export function createView(canvas, opts, prepare = null) {
     } else if (indoors) {
       lens?.release()
       interior ??= indoorView(renderer, low, opts)
-      const inner = interior.camera(indoors, dt, time, camera.aspect, environment, shot, state.photoCrop)
+      const inner = interior.camera(
+        indoors,
+        dt,
+        time,
+        camera.aspect,
+        environment,
+        shot,
+        state.photoCrop,
+        mode === 'title' ? tours[tour].frame : null,
+      )
       switchShell(outsideEye(camera, inner, indoors))
     } else if (playing) {
       const yaw = p.yaw,
@@ -396,17 +405,17 @@ export function createView(canvas, opts, prepare = null) {
         0,
       )
     } else {
-      const [, from, to] = tours[tour]
+      const { from, to, lift, drop } = tours[tour]
       const phase = opts.reduced ? 0 : Math.sin(time * 0.123)
       camera.position.set(...from)
       target.set(...to)
       camera.position.z += phase * 2.15
       camera.position.y += phase * 0.58
-      if (small) camera.position.y += 3
+      if (small) camera.position.y += lift
       camera.lookAt(target)
       camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
       // Frame the building above the bottom-aligned controls on phones.
-      if (small) camera.rotateX(-0.108)
+      if (small) camera.rotateX(-drop)
     }
     const focus = air && state.lens.focus
     floor.focus(
@@ -437,7 +446,7 @@ export function createView(canvas, opts, prepare = null) {
               ? x
               : editing
                 ? 12
-                : tours[tour][2][0],
+                : tours[tour].to[0],
       sz = indoors
         ? camera.position.z
         : shot
@@ -448,7 +457,7 @@ export function createView(canvas, opts, prepare = null) {
               ? z
               : editing
                 ? 0
-                : tours[tour][2][2]
+                : tours[tour].to[2]
     const v =
       shot && !indoors
         ? shot.shadows[2]
@@ -519,7 +528,7 @@ export function createView(canvas, opts, prepare = null) {
       compare ??= createComparison()
       compare(renderer, camera, state.split)
     }
-    if (dt < 0.15 && dt > 0) {
+    if (mode !== 'title' && dt < 0.15 && dt > 0) {
       frames++
       cost += dt
       if (frames === 90) {

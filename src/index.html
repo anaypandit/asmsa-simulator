@@ -16,16 +16,14 @@
 <title>ASMSA Simulator · Hot Springs, Arkansas</title>
 <style>/*styles*/</style>
 </head>
-<body data-mode="title">
+<body data-mode="title" class="opening">
 <section id="simulation" aria-label="Campus simulation">
-<canvas id="world" tabindex="0" aria-label="3D campus. Use WASD to move, drag to look, M for the map, Escape for settings."></canvas>
+<canvas id="world" tabindex="-1" aria-label="3D campus. Use WASD to move, drag to look, M for the map, Escape for settings."></canvas>
 <canvas id="flat" tabindex="0" hidden aria-label="Overhead campus. Use WASD or tap a building or open ground to walk, M for the map, Escape for settings."></canvas>
-<div id="splash" role="status">
- <svg viewBox="0 0 108 60" aria-hidden="true"><use href="#mountains"/></svg>
- <strong>ASMSA <span>Simulator</span></strong>
- <div class="loadingLine" aria-hidden="true"></div>
- <small>Loading campus…</small>
-</div>
+<picture id="firstFrame" aria-hidden="true">
+ <source media="(max-aspect-ratio: 86/100)" srcset="data:image/webp;base64,/*portrait*/">
+ <img alt="" src="data:image/webp;base64,/*landscape*/" fetchpriority="high">
+</picture>
 </section>
 <div id="shade"></div>
 <main id="title">
@@ -40,6 +38,7 @@
   <h1>ASMSA <span>Simulator</span></h1><p class="school">Arkansas School for Mathematics,<br>Sciences, and the Arts</p>
  </div>
  <nav aria-label="Start">
+  <div id="splash" role="status"><span>Loading campus…</span><div class="loadingLine" aria-hidden="true"></div></div>
   <div id="entryActions">
    <button id="play">Explore campus<i data-icon="forward"></i></button>
    <button id="openInside" class="glass" title="Explore interiors (I)"><i data-icon="door"></i>Interiors</button>
@@ -57,8 +56,17 @@
  <button class="circle glass" id="sound" data-icon="muted" aria-label="Enable sound" title="Sound"></button>
  <button class="circle glass" id="settings" data-icon="settings" aria-label="Settings and controls" title="Settings (Esc)"></button>
 </header>
-<footer id="foot">
- <div id="views"><div id="viewLabel"><span id="viewName" aria-live="polite" aria-atomic="true"></span><span id="viewProgress" aria-hidden="true"></span></div><button id="prev" data-icon="left" class="glass circle" aria-label="Previous view"></button><button id="next" data-icon="right" class="glass circle" aria-label="Next view"></button></div>
+<footer id="foot" aria-label="Campus previews">
+ <div id="views">
+  <button id="prev" data-icon="left" class="glass circle" title="Previous view (←)" aria-label="Previous view"></button>
+  <button id="visitView" class="glass" aria-label="Start at Student Center">
+   <i data-icon="pin"></i>
+   <span id="viewLabel"><span id="viewName"></span><span id="viewProgress" aria-hidden="true"></span></span>
+   <i data-icon="forward"></i>
+  </button>
+  <button id="next" data-icon="right" class="glass circle" title="Next view (→)" aria-label="Next view"></button>
+ </div>
+ <span id="viewStatus" class="visuallyHidden" role="status" aria-atomic="true"></span>
 </footer>
 <section id="photos" aria-label="Photo views" hidden>
  <div class="photoBar">
@@ -307,6 +315,7 @@
   <div class="guideBlock">
    <h3>On foot</h3>
    <dl>
+    <dt>Start screen</dt><dd>Swipe or press <kbd>←</kbd> <kbd>→</kbd> to preview places. Choose the place name or press <kbd>Enter</kbd> after an arrow key to start there.</dd>
     <dt>Move</dt><dd><kbd>WASD</kbd> or left stick</dd>
     <dt>Look around</dt><dd>Drag, swipe or use arrow keys</dd>
     <dt>Walk to a point</dt><dd>Double-click or double-tap open ground</dd>
@@ -371,6 +380,7 @@
 <div id="notice" role="status" hidden></div>
 <noscript><style>body{overflow:auto;padding:2em}body > :not(noscript){display:none!important}noscript a{color:#ffe2a4}</style>This simulator needs JavaScript.  <a href="https://www.asmsa.org/campus-map-and-directions/">Open the school’s public campus map</a>.</noscript>
 <script>/*script*/</script>
+<script>ASMSALoader.launch(/*media*/);ASMSALoader=undefined</script>
 <script type="application/octet-stream" id="scanBytes">/*scan*/</script>
 <script type="application/octet-stream" id="hillBytes">/*hill*/</script>
 </body></html>

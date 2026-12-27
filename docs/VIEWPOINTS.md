@@ -167,6 +167,7 @@ To refresh the reflections and thumbnails after a visual change, use Google Chro
 ```sh
 node tools/prepare-glass.js
 node tools/prepare-views.js
+node tools/prepare-views.js --covers
 node tools/prepare-interiors.js
 npm run build
 ```

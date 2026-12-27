@@ -27,7 +27,7 @@ import { stairBlocks } from './terraces.js'
 import { edgeWalls, besideReturns, formerWalks } from './frontage.js'
 import { contextFootprints } from './neighbors.js'
 import { canopy } from './canopy.js'
-import { ground } from './elevation.js'
+import { ground, inflate } from './elevation.js'
 import { chapelPiers } from './lancet.js'
 import { westFloor, westMove } from './selig-stair.js'
 import { individualTree } from './branches.js'
@@ -597,47 +597,58 @@ export function hitsObstacles(a, b, pad = 0.36) {
 // during play, including when choosing an arbitrary pin on the atlas.
 const cols = (bounds[2] - bounds[0]) * 2 + 1
 const rows = (bounds[3] - bounds[1]) * 2 + 1
-const steep = new Uint8Array(cols * rows)
-for (let r = 0; r < rows; r++)
-  for (let i = 0; i < cols; i++) {
-    const x = bounds[0] + i / 2,
-      z = bounds[1] + r / 2
-    const grade = Math.hypot(
-      surface(x + 0.38, z) - surface(x - 0.38, z),
-      surface(x, z + 0.38) - surface(x, z - 0.38),
-    )
-    // The switchbacks have solid side walls. Adjacent treads may differ
-    // by an entire storey across a wall. Compare grades on the runs only.
-    const terrace = x >= -9.97 && x <= -1.1 && Math.abs(z) >= 4.9 && Math.abs(z) <= 21.24
-    const onRamp =
-      x >= -30 && x <= -9.5 && z >= -47.6 && z <= -25.46 && (z >= -32.23 || (x >= -18.69 && x <= -15.34))
-    // Both edges of the Selig entrance cut have collision walls too.
-    const sunkenLanding = x > 21.1 && x < 27.81 && z > -28.1 && z < -20.65
-    const byCedarStair = x >= -16.47 && x <= -14.04 && z >= -74.75 && z <= -66.56
-    if (
-      !terrace &&
-      !onRamp &&
-      !sunkenLanding &&
-      !byCedarStair &&
-      grade > 0.63 &&
-      !besideCicStair(x, z) &&
-      !besideReturns(x, z) &&
-      !besideFlight(x, z) &&
-      !nextToStair(x, z)
-    )
-      steep[r * cols + i] = 1
-  }
+// The standalone build packs these two masks losslessly. Node tools and
+// unbundled tests run the underlying algorithms on the source terrain.
+/* global CAMPUS_SLOPES, CAMPUS_REACH */
+export const steep = typeof CAMPUS_SLOPES === 'string' ? inflate(CAMPUS_SLOPES) : computeSlopes()
+function computeSlopes() {
+  const steep = new Uint8Array(cols * rows)
+  for (let r = 0; r < rows; r++)
+    for (let i = 0; i < cols; i++) {
+      const x = bounds[0] + i / 2,
+        z = bounds[1] + r / 2
+      const grade = Math.hypot(
+        surface(x + 0.38, z) - surface(x - 0.38, z),
+        surface(x, z + 0.38) - surface(x, z - 0.38),
+      )
+      // The switchbacks have solid side walls. Adjacent treads may differ
+      // by an entire storey across a wall. Compare grades on the runs only.
+      const terrace = x >= -9.97 && x <= -1.1 && Math.abs(z) >= 4.9 && Math.abs(z) <= 21.24
+      const onRamp =
+        x >= -30 && x <= -9.5 && z >= -47.6 && z <= -25.46 && (z >= -32.23 || (x >= -18.69 && x <= -15.34))
+      // Both edges of the Selig entrance cut have collision walls too.
+      const sunkenLanding = x > 21.1 && x < 27.81 && z > -28.1 && z < -20.65
+      const byCedarStair = x >= -16.47 && x <= -14.04 && z >= -74.75 && z <= -66.56
+      if (
+        !terrace &&
+        !onRamp &&
+        !sunkenLanding &&
+        !byCedarStair &&
+        grade > 0.63 &&
+        !besideCicStair(x, z) &&
+        !besideReturns(x, z) &&
+        !besideFlight(x, z) &&
+        !nextToStair(x, z)
+      )
+        steep[r * cols + i] = 1
+    }
+  return steep
+}
 export function steepGround(x, z) {
   const a = Math.round((x - bounds[0]) * 2),
     b = Math.round((z - bounds[1]) * 2)
   return steep[a + b * cols] === 1
 }
 // The route grid needs additional clearance from the edge of each drop.
-const risk = new Uint8Array(steep.length)
-for (let i = 0; i < steep.length; i++)
-  if (steep[i]) {
-    for (const d of [-cols, 0, cols]) for (let k = -1; k <= 1; k++) risk[i + d + k] = 1
-  }
+function margin(grid) {
+  const mask = new Uint8Array(grid.length)
+  for (let i = 0; i < grid.length; i++)
+    if (grid[i]) {
+      for (const d of [-cols, 0, cols]) for (let k = -1; k <= 1; k++) mask[i + d + k] = 1
+    }
+  return mask
+}
+const risk = margin(steep)
 function conflict(x, z, pad) {
   // Leave the planner a small margin when walking along a map boundary.
   const rim = Math.max(0, pad - 0.36)
@@ -686,9 +697,12 @@ function conflict(x, z, pad) {
 }
 // Flood the navigation lattice from the lawn. Narrow gaps left between
 // overlapping walls and turf on isolated ledges cannot be pin destinations.
-const flood = new Uint8Array(steep.length)
-export const connected = new Uint8Array(steep.length)
+export const connected = typeof CAMPUS_REACH === 'string' ? inflate(CAMPUS_REACH) : access()
+if (steep.length !== cols * rows || connected.length !== steep.length) throw Error('Invalid terrain masks')
+const flood = margin(connected)
 function access() {
+  const flood = new Uint8Array(steep.length)
+  const connected = new Uint8Array(steep.length)
   const start = Math.round((home.x - bounds[0]) * 2) + Math.round((home.z - bounds[1]) * 2) * cols
   const q = new Int32Array(steep.length)
   let head = 0,
@@ -734,13 +748,8 @@ function access() {
     add(i - cols)
     add(i + cols)
   }
-  flood.fill(0)
-  for (let i = 0; i < connected.length; i++)
-    if (connected[i]) {
-      for (const d of [-cols, 0, cols]) for (let k = -1; k <= 1; k++) flood[i + d + k] = 1
-    }
+  return connected
 }
-access()
 export function blocked(x, z, pad = 0.36) {
   if (conflict(x, z, pad)) return true
   const index = Math.round((x - bounds[0]) * 2) + Math.round((z - bounds[1]) * 2) * cols

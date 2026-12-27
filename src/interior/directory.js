@@ -7,7 +7,7 @@ import { drawPlan, mapPoint } from './map.js'
 import { planControls } from './plan-control.js'
 import { frameForRoom } from './viewpoints.js'
 import { findRooms } from './search.js'
-import { previews } from './previews-data.js'
+import { interiors as previews } from '../media.js'
 import { icon } from '../icons.js'
 import { interiorLink } from '../links.js'
 
@@ -98,7 +98,8 @@ export function interiors({
   function enter(b, id = b.entry, entry = null, point = null, setup) {
     clearPath()
     // Reuse the furnished scene when leaving a fitted photo camera.
-    const previous = point && state.photoRoom?.building === b ? state.photoRoom : state.indoor
+    const framing = state.mode === 'title' ? state.titleRoom : state.photoRoom
+    const previous = point && framing?.building === b ? framing : state.indoor
     const a = visit(b, id, previous, entry, point, setup)
     if (point) a.eyeMode = true
     state.indoor = a

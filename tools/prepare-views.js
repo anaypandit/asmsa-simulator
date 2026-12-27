@@ -9,7 +9,8 @@ import { roomViews } from '../src/interior/viewpoints.js'
 const frames = [...viewpoints, ...roomViews]
 const [option, name, path, scale = '1500'] = process.argv.slice(2)
 const width = Number(scale)
-if (option) {
+const cover = option === '--covers'
+if (option && !cover) {
   assert.ok(
     option === '--capture' &&
       frames.some((p) => p.code === name) &&
@@ -29,7 +30,7 @@ const source = await build({
    import {viewpoints} from './src/viewpoints.js'
    import {roomViews,photoPlace} from './src/interior/viewpoints.js'
    import {warmFinishes} from './src/interior/finishes.js'
-   window.preview=async({name,width})=>{
+   window.preview=async({name,width,cover})=>{
      const canvas=document.querySelector('canvas')
      const view=createView(canvas,{light:'Day',walkers:false,reduced:true})
      const p={...home,jump:0,face:home.yaw}
@@ -39,6 +40,22 @@ const source = await build({
      const g=out.getContext('2d',{alpha:false})
      g.imageSmoothingQuality='high'
      if(!await warmFinishes())throw new Error('Finish decode failed')
+     if(cover){
+       return Object.fromEntries([['landscape',1152,720],['portrait',360,780]].map(([orientation,w,h])=>{
+         canvas.style.width=w+'px'
+         canvas.style.height=h+'px'
+         view.resize()
+         view.render({mode:'title',p,tour:0},.016,0)
+         view.render({mode:'title',p,tour:0},.016,0)
+         out.width=w
+         out.height=h
+         // Soften the still slightly. The live renderer replaces the
+         // preview with full detail when its first frame is ready.
+         g.filter='blur(1.7px)'
+         g.drawImage(canvas,-4,-4,w+8,h+8)
+         return [orientation,out.toDataURL('image/webp',.66).split(',')[1]]
+       }))
+     }
      let photoRoom
      const shots=[...viewpoints,...roomViews].filter(p=>!name||p.code===name)
      return Object.fromEntries(shots.map(photo=>{
@@ -77,9 +94,16 @@ try {
   await page.clock.setFixedTime(new Date('2025-09-30T14:13:00Z'))
   await page.setContent('<canvas></canvas>')
   await page.addScriptTag({ content: source.outputFiles[0].text })
-  const views = await page.evaluate((settings) => window.preview(settings), { name, width })
+  const views = await page.evaluate((settings) => window.preview(settings), { name, width, cover })
   assert.deepEqual(errors, [])
-  if (name) {
+  if (cover) {
+    for (const type of ['landscape', 'portrait']) {
+      const bytes = Buffer.from(views[type], 'base64')
+      assert.ok(bytes.length > 5000 && bytes.toString('ascii', 8, 12) === 'WEBP')
+      writeFileSync('src/start-' + type + '.webp', bytes)
+      console.log(type, bytes.length, 'bytes')
+    }
+  } else if (name) {
     const bytes = Buffer.from(views[name], 'base64')
     assert.equal(bytes.toString('ascii', 1, 4), 'PNG')
     writeFileSync(path, bytes)

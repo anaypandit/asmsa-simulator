@@ -94,7 +94,7 @@ export function indoorView(renderer, compact, prefs) {
     }
     route.dispose()
   }
-  function camera(place, dt, time, aspect, environment, shot, crop) {
+  function camera(place, dt, time, aspect, environment, shot, crop, frame) {
     const { model, nav, p, eyeMode, trail } = place
     const changedRoom = model !== current
     if (changedRoom) {
@@ -127,6 +127,14 @@ export function indoorView(renderer, compact, prefs) {
     else if (eyeMode) {
       eye.position.set(p.x, smooth + 1.608 + p.jump, p.z)
       eye.rotation.set(-rot + 0.095, p.yaw + Math.PI, 0, 'YXZ')
+      if (frame) {
+        // Shift the room's vanishing point into the open part of the
+        // screen. Keep the camera upright to preserve straight walls.
+        const narrow = aspect < 0.86
+        eye.fov = narrow ? Math.min(86, frame.fov + 18) : frame.fov
+        const x = narrow ? 0 : -aspect * frame.shift
+        eye.setViewOffset(aspect, 1, x, narrow ? frame.lower : 0, aspect, 1)
+      }
     } else {
       target.set(p.x, smooth + 1.35 + p.jump * 0.7, p.z)
       cameraRay(p.yaw, clamp(rot, -0.235, 0.87), dir)

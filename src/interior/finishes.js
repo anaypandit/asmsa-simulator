@@ -4,7 +4,7 @@ import { windowMaterial } from './optics.js'
 import * as T from 'three'
 import { paint } from '../paint.js'
 import { seed } from './model.js'
-import * as files from './finish-data.js'
+import { finishes as files } from '../media.js'
 
 const specs = {
   // Physical repeat in metres and mean albedo of the source texture.

@@ -2,6 +2,7 @@ import { exitLocation } from './interior/portals.js'
 import { interiors } from './interior/directory.js'
 import { stepRide } from './interior/rides.js'
 import { stepInside, stopInside } from './interior/visit.js'
+import { installMedia } from './media.js'
 import { warmFinishes } from './interior/finishes.js'
 import { drawPlan } from './interior/map.js'
 import { sceneTaps, walkSpot, roomForPin } from './taps.js'
@@ -23,7 +24,8 @@ import { arrivalHeading } from './camera.js'
 import { siteAt } from './orbit.js'
 import { home, sites, move, clamp, dist, PI } from './campus.js'
 import { navigatorTo } from './route.js'
-import { createView, tours } from './view.js'
+import { createView } from './view.js'
+import { startScreen, titleSwipe } from './start.js'
 import { newStride, advanceStride } from './stride.js'
 import { choices } from './avatar.js'
 import { maps } from './maps.js'
@@ -154,13 +156,13 @@ function resetInputs() {
     a.p.gait = newStride()
   }
 }
-const slides = tours.map(() => $('viewProgress').appendChild(document.createElement('i')))
+const start = startScreen({ $, state, prefs, arrive, inside })
 function refresh() {
   document.body.dataset.mode = state.mode
   inside.refresh()
   document.body.classList.toggle('reduceMotion', prefs.reduced)
   document.body.classList.toggle('flatMode', prefs.flat)
-  $('title').hidden = $('foot').hidden = state.mode !== 'title'
+  $('title').hidden = state.mode !== 'title'
   $('air').hidden = state.mode !== 'aerial'
   $('photos').hidden = state.mode !== 'photo'
   $('photoViews').hidden = state.mode !== 'title'
@@ -191,9 +193,7 @@ function refresh() {
   $('lighting').disabled = $('light').disabled = prefs.flat
   $('overhead').checked = prefs.flat
   $('overhead').disabled = !view
-  $('viewName').textContent = prefs.flat ? 'Overhead view' : tours[state.tour][0]
-  $('viewProgress').hidden = $('prev').hidden = $('next').hidden = prefs.flat
-  slides.forEach((marker, i) => marker.classList.toggle('current', i === state.tour))
+  start.update()
   $('light').innerHTML = prefs.flat
     ? '2D map'
     : icon(prefs.light) + (prefs.light === 'Local' ? localTime(new Date()).label : prefs.light)
@@ -257,14 +257,6 @@ function arrive(s) {
   if (s.name) notice(s.name + ' · ' + s.area, true)
 }
 click('play', () => mode('play'))
-click('next', () => {
-  state.tour = (state.tour + 1) % tours.length
-  refresh()
-})
-click('prev', () => {
-  state.tour = (state.tour + tours.length - 1) % tours.length
-  refresh()
-})
 function dialog(id) {
   $('notice').hidden = true
   resetInputs()
@@ -277,6 +269,7 @@ function dialog(id) {
   $(id).scrollTop = 0
 }
 for (const d of dialogs) {
+  d.addEventListener('close', start.cadence.wake)
   d.querySelector('.close').onclick = () => d.close()
   d.onclick = (e) => {
     const b = d.getBoundingClientRect()
@@ -728,7 +721,7 @@ function zoom(by) {
   state.zoom = clamp(state.zoom + by, 2.6, 10)
 }
 addEventListener('keydown', (e) => {
-  if (e.altKey || e.metaKey || e.ctrlKey) return
+  if (document.body.classList.contains('opening') || e.altKey || e.metaKey || e.ctrlKey) return
   const k = e.code
   if (e.target === $('rulerUrl') || e.target === $('airUrl')) {
     if (k === 'Escape') {
@@ -788,6 +781,13 @@ addEventListener('keydown', (e) => {
     return
   }
   if (state.mode === 'title') {
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault()
+      if (!e.repeat && !prefs.flat) {
+        start.advance(k === 'ArrowRight' ? 1 : -1)
+        $('visitView').focus({ preventScroll: true })
+      }
+    }
     if ((k === 'Enter' || k === 'Space') && document.activeElement === document.body) {
       e.preventDefault()
       mode('play')
@@ -882,6 +882,15 @@ for (const c of [$('world'), $('flat')]) {
   }
   c.onpointerup = (e) => {
     const press = pointers.get(e.pointerId)
+    if (
+      state.mode === 'title' &&
+      e.isPrimary &&
+      press &&
+      !e.button &&
+      pointers.size === 1 &&
+      !press.multiple
+    )
+      start.advance(titleSwipe(e.clientX - press.bx, e.clientY - press.by, innerWidth))
     if (state.mode === 'aerial' && press && !press.moved && !e.button) aerial.hit(e.clientX, e.clientY)
     if (!prefs.flat && state.mode === 'play' && visitIndex < 0 && !mouse.active()) {
       clearTimeout(tapHint)
@@ -925,7 +934,7 @@ for (const c of [$('world'), $('flat')]) {
     pointers.delete(e.pointerId)
   }
   c.onpointerdown = (e) => {
-    if (mouse.active()) return
+    if (mouse.active() || document.body.classList.contains('opening')) return
     clearTimeout(tapHint)
     c.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, {
@@ -936,7 +945,7 @@ for (const c of [$('world'), $('flat')]) {
       by: e.clientY,
       moved: false,
     })
-    if (pointers.size > 1) for (const v of pointers.values()) v.moved = true
+    if (pointers.size > 1) for (const v of pointers.values()) v.moved = v.multiple = true
   }
   c.onpointermove = (e) => {
     const dragging = pointers.get(e.pointerId)
@@ -1085,6 +1094,7 @@ function tick(dt) {
   }
 }
 function resize() {
+  start.cadence.wake()
   view?.resize()
   aerial.resize()
   const w = $('flat').clientWidth || innerWidth,
@@ -1101,9 +1111,16 @@ let last = 0,
   prevMap = -1,
   lastLocalMinute = -1
 function frame(now) {
+  if (state.mode === 'title' && !start.cadence.next(now, prefs.reduced || prefs.flat)) {
+    requestAnimationFrame(frame)
+    return
+  }
+  // A link to a directory or map opens the dialog before the first
+  // animation frame. Draw one background frame underneath it.
+  const backdrop = state.mode === 'title' && !last
   const dt = Math.min(0.09, (now - last) / 1000)
   last = now
-  if (!paused() && !document.hidden) {
+  if ((!paused() || backdrop) && !document.hidden) {
     if (prefs.light === 'Local' && !prefs.flat) {
       const now = new Date(),
         minute = Math.floor(now.getTime() / 60000)
@@ -1206,15 +1223,12 @@ $('world').addEventListener('webglcontextrestored', () => {
 try {
   view = createView($('world'), prefs)
   view.customize(prefs)
-  if (!prefs.flat) void warmFinishes()
 } catch (e) {
   console.warn('Using overhead mode', e)
   fallback()
 }
 resize()
 refresh()
-$('splash').hidden = true
-requestAnimationFrame(frame)
 
 // Links also work in the standalone file. Only recognized names and safe,
 // walkable coordinates can become destinations. Ignore all other fragments.
@@ -1298,5 +1312,15 @@ function openLocation() {
     else openMap(true)
   }
 }
-addEventListener('hashchange', openLocation)
-openLocation()
+export function launch(data) {
+  installMedia(data)
+  if (!prefs.flat) void warmFinishes()
+  addEventListener('hashchange', openLocation)
+  openLocation()
+  requestAnimationFrame(frame)
+  requestAnimationFrame(() => {
+    $('splash').hidden = true
+    document.body.classList.remove('opening')
+    setTimeout(() => $('firstFrame')?.remove(), prefs.reduced ? 0 : 500)
+  })
+}

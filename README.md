@@ -8,6 +8,8 @@ Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot S
 
 To play offline, [download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. If GitHub shows a preview, choose **Download raw file**. All game assets are included. No account or API key is required.
 
+On the start screen, swipe or use **←** and **→** to preview eight places. Select the place name to start there, or press **Enter** after using the arrow keys. Try the aisles of Sugg Library, the Student Union, a life sciences lab and Morris Rehearsal Studio. **Photo views** opens the related reference view. **Explore campus** starts a regular walk.
+
 ## Inside the buildings
 
 Press **I** or open [Interiors](https://anaypandit.github.io/asmsa-simulator/#inside). Search for an activity, room or building. Try **ceramics**, **MakerSpace** or **Student Union**. Select the layers icon to open a floor guide. Use **Walk here** for a guided approach. Choose **Go inside** to arrive instantly or **Teleport** to jump between rooms in the same building. Where there is a continuous route, the walk can cross floors and go outside to another building. Moving manually cancels the guided walk.
@@ -76,6 +78,7 @@ Try [Over the rooftops](https://anaypandit.github.io/asmsa-simulator/#view/overl
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
+| Preview a starting location | ← or →, then Enter | Swipe and tap the place name |
 | Move | W A S D | Left stick |
 | Walk or jog | Z | Settings → Pace |
 | Walk to visible ground | Double-click | Double-tap |
@@ -154,6 +157,8 @@ npm start
 ```
 
 Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
+
+The build computes slope limits, connected ground and route costs from the current source geometry. The browser loads those same half-metre grids losslessly. The opening image comes from the simulator. Terrain construction overlaps the download of room finishes and thumbnails. Both the hosted and offline files include the survey at the end, so the ruler can become available after the walking controls.
 
 With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, indoor and outdoor photo views, location links, map gestures, room entry, floor guides, room links, search, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 
