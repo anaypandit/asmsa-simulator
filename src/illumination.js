@@ -91,6 +91,18 @@ function nightMap() {
     const [x, z] = world(cabAxis, u, v)
     fixture(x, z, ground(x, z) + 1.369, 14.072, 1.154)
   }
+  // The uphill crossing and the edge of the drive are lit in the
+  // winter street view. The broad spill also reaches the utility pole.
+  for (const [x, z, y, r, p] of [
+    [-6.44, 46.16, 2.12, 10.499, 2.815],
+    [-9.15, 49.12, -2.22, 8.997, 2.84],
+    [-4.67, 51.17, -3.37, 7.96, 2.686],
+    [6.924, 47.471, -3.647, 5.427, 2.767],
+    [37.84, 54.921, -6.112, 14.839, 1.926],
+    [25.69, 58.037, -5.797, 13.1, 2.34],
+    [14.279, 54.73, -4.579, 10.63, 1.839],
+  ])
+    fixture(x, z, y, r, p)
   fixture(-5.2, 46.914, -2.227, 13.211, 1.858)
   fixture(-16.5, 52.417, -1.479, 11.428, 1.139)
   for (const [x, z] of [
@@ -150,6 +162,19 @@ function nightMap() {
     fixture(x, z, -5.56, 3.375, 1.381)
     fixture(x, z, -8.51, 2.739, 0.689)
   }
+  // The elevated photograph shows warm light reaching the brick
+  // below the five gallery bays and a wider pool across the avenue.
+  // These represent spilled light, not surveyed pole positions.
+  for (const v of [-7.1, -3.8, 0.19, 3.92, 7.59, 11.43, 15.34, 18.77]) {
+    const [x, z] = world(cicAxis, 21.463, v)
+    fixture(x, z, -9.39, 5.537, 1.622)
+  }
+  const [u, v] = world(cicAxis, 30.74, -1.98)
+  fixture(u, v, ground(u, v) + 1.431, 11.746, 1.767)
+  for (const z of [-9.566, -13.279]) {
+    const [x, y] = world(cicAxis, 20.92, z)
+    fixture(x, y, ground(x, y) + 1.074, 5.617, 1.797)
+  }
   for (const offset of wallSpots) {
     const [x, z] = world(cicSign, offset, 0.57)
     fixture(x, z, -13.12, 1.857, 0.781)
@@ -164,6 +189,7 @@ export function evening(scene, compact, actor) {
   const mass = { value: shadeVolume(compact) }
   const visibility = ambientShader(compact)
   const strength = { value: 0 },
+    spotPower = { value: 0 },
     field = { value: null }
   const lights = new T.Group()
   scene.add(lights)
@@ -201,6 +227,17 @@ export function evening(scene, compact, actor) {
     lights.add(flare)
   }
   const white = luminous.clone()
+  // Draw the corona just in front of the emitter housing. Keep
+  // depth testing so a wall or canopy still hides the distant light.
+  white.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      'gl_Position = projectionMatrix * mvPosition;',
+      `
+      mvPosition.xyz*=1.-min(.07,.237/max(.1,-mvPosition.z));
+      gl_Position = projectionMatrix * mvPosition;
+    `,
+    )
+  }
   white.map = paint(128, 128, (g, w) => {
     const gradient = g.createRadialGradient(64, 64, 0, 64, 64, 64)
     for (const [t, c] of [
@@ -233,7 +270,7 @@ export function evening(scene, compact, actor) {
   for (const [x, z, y] of officeLights) {
     const flare = new T.Sprite(white)
     flare.position.set(x, y - 0.118, z)
-    flare.scale.setScalar(y > 3 ? 4.167 : 1.367)
+    flare.scale.setScalar(y > 3 ? 5.094 : 1.855)
     lights.add(flare)
   }
   // The three lamps point up the sign. Restrict their strongest
@@ -247,8 +284,37 @@ export function evening(scene, compact, actor) {
     float spread=.486+h*.488;
     float field=0.;
     ${wallSpots.map((u) => `field+=exp(-.876*pow(abs(x-(${u}))/spread,2.));`).join('\n')}
-    outgoingLight+=diffuseColor.rgb*vec3(1.15,.916,.394)*litFace*poolPower*
-                     field*1.937/(.972+h*h*1.845);
+    outgoingLight+=diffuseColor.rgb*vec3(1.15,.916,.394)*litFace*spotPower*
+                     field*2.622/(.972+h*h*1.845);
+  `
+  // Broad amber reflection over the avenue in the elevated view.
+  // Its brightest part lies on the road, with a short, dimmer skirt
+  // on the walk. Keep the street photograph's overcast appearance.
+  const [streetX, streetZ] = world(cicAxis, 30.07, 1.08)
+  const streetHeight = ground(streetX, streetZ)
+  const [endX, endZ] = world(cicAxis, 18.229, -9.747)
+  // A rough reflection of the light from the long, stepped frontage.
+  // The view and the pavement normal determine where a highlight falls.
+  // The neutral asphalt mask comes from the pavement finish shader.
+  const pavingLights = `
+    float stripe=smoothstep(.256,.533,albedo.r)*smoothstep(.06,.19,albedo.g-albedo.b)*(1.-turf);
+    float roadway=max(street,stripe);
+    if(roadway>.03&&groundFacing>.02){
+      vec2 localStreet=footPoint.xz-vec2(26.,54.);
+      float reach=max(0.,1.-dot(localStreet*vec2(.00085,.0046),localStreet));
+      vec3 eye=normalize(cameraPosition-footPoint);
+      vec3 grainNormal=normalize(mix(worldFacing,vec3(0.,1.,0.),.381));
+      vec3 reflected=reflect(-eye,grainNormal);
+      float grazing=1.-clamp(dot(eye,grainNormal),0.,1.);
+      vec3 building=vec3(12.5,2.4,41.33)-footPoint;
+      vec3 entrance=vec3(-3.,1.2,47.)-footPoint;
+      float spec=max(.0,dot(reflected,normalize(building)));
+      float gleam=pow(spec,9.)+.63*pow(max(0.,dot(reflected,normalize(entrance))),11.);
+      float rough=clamp(dot(diffuseColor.rgb,vec3(1.93,4.5,1.38)),.41,1.62);
+      float flux=reach*(.047+.096*gleam)*rough;
+      vec3 shine=vec3(.571,.748,1.)*flux*reach;
+      outgoingLight+=(shine+.023*warm)*roadway*groundFacing*poolPower*grazing*grazing;
+    }
   `
   const seen = new Set()
   scene.traverse((o) => {
@@ -265,11 +331,15 @@ export function evening(scene, compact, actor) {
     const install = m.onBeforeCompile,
       key = m.customProgramCacheKey()
     m.customProgramCacheKey = () =>
-      key + '-light-field-' + Number(compact) + (m.userData.nameWall ? '-wall' : '')
+      key +
+      '-light-field-' +
+      Number(compact) +
+      (m.userData.nameWall ? '-wall' : m.userData.paving ? '-paving' : '')
     m.onBeforeCompile = (shader) => {
       install.call(m, shader)
       shader.uniforms.massMap = mass
       shader.uniforms.poolPower = strength
+      shader.uniforms.spotPower = spotPower
       shader.uniforms.poolMap = field
       const pos = 'varying vec3 footPoint;\n'
       shader.vertexShader =
@@ -287,25 +357,46 @@ export function evening(scene, compact, actor) {
       shader.fragmentShader =
         pos +
         visibility +
-        'uniform float poolPower; uniform sampler2D poolMap;\n' +
+        'uniform float poolPower,spotPower; uniform sampler2D poolMap;\n' +
         shader.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
       vec3 worldFacing=inverseTransformDirection(normal,viewMatrix);
       float available=visibility(footPoint,worldFacing);
       outgoingLight*=mix(vec3(.96,.98,1.02),vec3(1.),available)*available;
+      // The directional shadow map has already tested the path to
+      // the sun. A nearby wall blocks skylight even on a sunlit face.
+      outgoingLight+=reflectedLight.directDiffuse*(1.-available)*.913;
       if(poolPower>.001) {
         vec4 lit=texture2D(poolMap,footPoint.xz/vec2(416.,288.)+.5);
         float storey=footPoint.y-(lit.a*255.-128.)*.2;
         float a=mix(lit.r,lit.g,smoothstep(0.,4.,storey));
         float warm=mix(a,lit.b,smoothstep(4.,11.,storey))*(1.-smoothstep(11.,17.,storey));
         float office=(1.-smoothstep(21.,37.,length(footPoint.xz-vec2(14.,30.))));
-        vec3 lamp=mix(vec3(1.27,.76,.334),vec3(1.11,.94,.67),office);
+        vec3 lamp=mix(vec3(1.27,.76,.334),vec3(1.063,.964,.647),office);
         // Pavement and turf receive a broad pool of bounced light, while
         // vertical brick and guardrails stay darker between the fixtures.
         float groundFacing=smoothstep(.62,.934,worldFacing.y);
-        float directed=mix(1.,mix(.54,1.073,groundFacing),office);
+        float directed=mix(1.,mix(.412,1.061,groundFacing),office);
+        // Winter light on the paved crossing, bank and retaining cut.
+        vec2 bank=footPoint.xz-vec2(30.6,39.9);
+        float verge=max(0.,1.-dot(bank*vec2(.0046,.009),bank));
+        float entry=max(0.,1.-dot(footPoint.xz-vec2(24.3,14.6),footPoint.xz-vec2(24.3,14.6))*.0085);
+        directed*=1.-.712*verge*groundFacing;
+        vec2 wallPos=footPoint.xz-vec2(37.,50.);
+        float stone=max(0.,1.-dot(wallPos*vec2(.005,.026),wallPos));
+        directed*=1.-.71*stone*(1.-groundFacing);
+        lamp*=mix(vec3(1.),vec3(1.11,.833,.487),stone*(1.-groundFacing));
+        directed+=.475*entry*entry*groundFacing;
         outgoingLight+=diffuseColor.rgb*warm*poolPower*lamp*directed;
+        vec3 r=footPoint-vec3(${streetX},${streetHeight},${streetZ});
+        float pool=max(0.,1.-dot(r*vec3(.014,.058,.0019),r));
+        outgoingLight+=diffuseColor.rgb*vec3(2.745,.923,.174)*pool*pool*groundFacing*poolPower;
+        // Light bar across the end of the covered upper walkway.
+        vec3 q=footPoint-vec3(${endX},-4.157,${endZ});
+        float endLit=max(0.,1.-dot(q*vec3(.135,.067,.23),q));
+        outgoingLight+=diffuseColor.rgb*vec3(3.92,1.937,.653)*spotPower*endLit*endLit;
+        ${m.userData.paving ? pavingLights : ''}
         ${m.userData.nameWall ? wallWash : ''}
       }
       #include <opaque_fragment>`,
@@ -313,10 +404,11 @@ export function evening(scene, compact, actor) {
       if (!m.userData.avatar) actor?.install(shader)
     }
   })
-  return (value) => {
+  return (value, overcast = false) => {
     if (value > 0.001 && !field.value) field.value = nightMap()
-    strength.value = value
-    white.opacity = value
+    strength.value = overcast ? value * 0.282 : value
+    spotPower.value = value
+    white.opacity = value * 1.382
     luminous.opacity = value
     lights.visible = value > 0.001
   }

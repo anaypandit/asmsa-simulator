@@ -40,7 +40,9 @@ export function stairBank(x, z, base, deck) {
     z > lowerEnd
       ? low + (half - low) * Math.min(1, Math.max(0, (bottom - z) / run))
       : half + (high - half) * Math.min(1, Math.max(0, (upperStart - z) / run))
-  const recess = deck ? 0 : 0.17 * Math.min(1, Math.max(0, (z - 35.09) / 0.37))
+  const recess = deck
+    ? 0
+    : 0.17 * Math.max(0, Math.min(1, (z - 35.09) / 0.37, (45.16 - z) / 0.44, (0.58 - edge) / 0.36))
   return base + (level - recess - base) * mix
 }
 
@@ -111,12 +113,15 @@ export function northBank(x, z, base, deck) {
   // its grade a little beyond both corners before returning to the bank.
   const weight = Math.max(0, Math.min(1, (3.51 - Math.abs(u)) / 0.86, (2.17 - Math.abs(v)) / 0.64))
   const y = upper - (upper - lower) * Math.max(0, Math.min(1, 0.5 + u / span))
-  const recess = deck ? 0 : 0.014 + 0.191 * Math.min(1, Math.max(0, (1.83 - Math.abs(u)) / 0.42))
+  const recess = deck
+    ? 0
+    : 0.014 + 0.191 * Math.max(0, Math.min(1, (1.83 - Math.abs(u)) / 0.42, (1.3 - Math.abs(v)) / 0.59))
   return base + weight * (y - recess - base)
 }
 // Recess the terrain only slightly at the ends. A full tread of depth
 // here creates a false step across the last half-metre cell of the walk.
 export function landingRecess(x, z, y) {
+  if (y === low && z > bottom && z <= 45.735 && x >= left && x <= right) return 0.034
   if (y === high && z >= 34.94 && z <= top && x >= left && x <= right) return 0.054
   if ((y === upper || y === lower) && x > -86 && x < -81 && z > -28 && z < -22) return 0.029
   return 0.15

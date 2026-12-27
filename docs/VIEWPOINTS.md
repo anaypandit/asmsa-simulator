@@ -40,6 +40,16 @@ The four references below include camera timestamps with a UTC−06 offset consi
 
 The October 8, 2024 photograph records 1:23:59 pm with UTC−06, which conflicts with daylight saving time. The hands on the tower appear to read about 1:20. **Over the rooftops** uses 1:23 pm Central Daylight Time (UTC−05) and identifies it as an estimate.
 
+For these five dated views, [camera settings](../src/viewpoints.js) guide relative exposure. The two photographs from November 21 have different aperture and shutter settings despite being taken 25 minutes apart. The simulator estimates an exposure value at ISO 100 from `log₂(f-number² × 100 / (seconds × ISO))`. It uses only part of that difference for the [light levels](../src/daylight.js), since weather and processing also affect the original scene. The camera settings leave the calculated direction of the sun unchanged.
+
+| View | Aperture | Shutter | ISO |
+| --- | --- | --- | --- |
+| Upper campus | f/14 | 1/125 s | 100 |
+| Above the lawn | f/6.3 | 1/160 s | 100 |
+| Clock tower | f/5 | 1/13 s | 1600 |
+| Pine Street | f/6.3 | 1/20 s | 6400 |
+| Over the rooftops | f/6.3 | 1/640 s | 200 |
+
 The September 30, 2025 courtyard image reports UTC−06 during daylight saving time in Arkansas (UTC−05). Its diffuse light is approximated with the Cloudy preset. The four other views also use presets. Changing the light returns the tower to the current time in Hot Springs. For dated views, keep cycling through the presets to get back to the original time.
 
 ## Inside
@@ -111,6 +121,8 @@ On narrow displays, **Site**, **Rooms** and **Plans** open the Outside, Inside a
 The [control table](view-control.csv) pairs 350 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.372% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.448%**. The 90th percentile is **1.100%** and the largest miss is **1.950%**.
 
 The two CIC cameras use the revised edge of the upper hall and the gallery, masonry and glazing described in the [survey notes](SURVEY.md). The Whittington view starts at dusk with diffuse light so the entrance lamps, lit rooms and wall lettering are visible in the same shot. Those conditions are an interpretation of the photograph. Its capture time is unknown.
+
+The plaza view uses clearer dusk light. The roof pans reflect a broad band of sky that shifts as the camera moves. The gallery lights and the amber spill across the street are stronger here than in the school’s photograph. Furniture positions, lamp strength and the distribution of light are estimates from the two photographs. The [roof spacing check](SURVEY.md#cic-seams) uses the original high-resolution image.
 
 For the CIC plaza, points 20–27 mark the four top corners of each tapered planter. These correspond to two bands of returns at about 193.96 m NAVD88. The continuous low wall along the other bays is clearer in the school's Whittington photograph.
 

@@ -80,8 +80,16 @@ export function driveGrade(x, z, base, bed) {
   const edge = driveLip(u)
   if (v < 3.5 || v > Math.max(9.55, edge + 3.39)) return base
   const d = v - edge
+  // The 2025 ground returns drop to the drive by z = 47.55. Ease the
+  // apron out at both the straight and diagonal edges before the grade mask ends.
   const blend = clip(
-    Math.min((x - 7.56) / 0.67, (z - 37.87) / 1.14, (49.32 - z) / 2.246, (-u - 9.312) / 2.437),
+    Math.min(
+      (x - 7.56) / 0.67,
+      (z - 37.87) / 1.14,
+      (47.55 - z) / 0.74,
+      (0.62 - d) / 0.91,
+      (-u - 9.312) / 2.437,
+    ),
   )
   const corner = 201.303 + 0.082 * clip((44 - z) / 4.66)
   base += blend * (corner - 206 - base)

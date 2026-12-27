@@ -1,4 +1,5 @@
 import { driveLip, driveWalk } from './residence-court.js'
+import { treadFinish } from './pavement-finish.js'
 import { pineEdges } from './pine-stone.js'
 import { pineLine } from './pine-street.js'
 import { cedarParking } from './cedar-edges.js'
@@ -7,7 +8,7 @@ import { upperCurbs, studentCurbs } from './parking.js'
 import { upperFixtures } from './upper-lot.js'
 import { connector } from './connector.js'
 import { wallFaces } from './pine-walls.js'
-import { roughStone } from './stone.js'
+import { roughStone, pineMasonry } from './stone.js'
 import { ground, roads, surface, widths } from './campus.js'
 import { rampRail } from './ramp-rail.js'
 import { stations, slab, coping } from './plaza-walk.js'
@@ -22,7 +23,8 @@ import {
 
 export function streetEdges(art) {
   const { beam, poly, masonry } = art
-  const stone = roughStone()
+  const stone = roughStone(),
+    pineFacing = pineMasonry()
   connector(art, stone)
   pineEdges(art)
   upperFixtures(art)
@@ -62,8 +64,8 @@ export function streetEdges(art) {
   // The distinct cuts visible from Pine Street. Both surfaces, their
   // collision boxes and the painted verge use the same surveyed breaks.
   for (const [k, line] of wallFaces.entries()) {
-    const mat = k ? stone : art.simple
-    const color = k ? '#c8b59e' : '#958a74'
+    const mat = k === 1 ? pineFacing : k ? stone : (treadFinish ?? art.simple)
+    const color = k === 1 ? '#907e69' : k ? '#c8b59e' : '#867b68'
     const tex = (p, d = 0, high = 0) => [p[0] + 0.5 * d, p[2] + high, p[1] + 0.8660254 * d]
     const lower = (p, d = 0) => tex(p, d, p[3] - p[2] - 0.36)
     for (let i = 1; i < line.length; i++) {

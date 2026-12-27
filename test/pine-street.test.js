@@ -9,10 +9,11 @@ import {
   pineBankWalk,
   pineStripes,
   officeCrossing,
+  pineInlet,
   sidewalkOffset,
   pineRoadEdge,
 } from '../src/pine-street.js'
-import { stoneBuilding, stoneRoof } from '../src/pine-stone.js'
+import { stoneBuilding, stoneRoof, pineEdges } from '../src/pine-stone.js'
 import { crossingAt, navigatorTo, roadEdge, clear } from '../src/route.js'
 
 test('The two March height grids remain registered and leave the Pine sidewalk clear', () => {
@@ -88,4 +89,26 @@ test('Routing uses the six-bar crossing at the same angle as the painted bars', 
       assert.equal(across, true)
     }
   }
+})
+
+test('Both Administration driveways meet the asphalt without crossing a raised curb', () => {
+  let count = 0
+  pineEdges({
+    shape() {},
+    poly() {},
+    beam(a, b, w) {
+      if (Math.abs(w - 0.148) > 0.0001) return
+      count++
+      const x = (a[0] + b[0]) / 2,
+        z = (a[2] + b[2]) / 2
+      assert.ok(x < 8.38 || x > 29.1 || z < 51 || z > 54, 'curb through driveway at ' + x)
+    },
+  })
+  assert.ok(count > 10)
+  for (let x of [11, 14, 16, 24, 26, 27, 28]) {
+    const a = { x, z: 55 },
+      b = { x, z: 48.8 }
+    assert.ok(clear(a, b) && clear(b, a))
+  }
+  assert.ok(!blocked(pineInlet.x, pineInlet.z))
 })

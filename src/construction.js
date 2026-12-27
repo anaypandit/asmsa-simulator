@@ -1,5 +1,6 @@
 import { ground, datum } from './elevation.js'
-import { world, origin, local } from './layout.js'
+import { coordinates } from './standing-seam.js'
+import { world, origin } from './layout.js'
 import { facets } from './roofs.js'
 
 export const colors = {
@@ -170,28 +171,20 @@ export function frame(art, axis = origin) {
 }
 
 const finishes = {
-  metal: ['#aaa9a7', '#777879', '#d1c4ad', 0.64],
+  metal: ['#b1b2b3', '#777879', '#d1c4ad', 0.64],
   charcoal: ['#494e51', '#383d3f', '#7d7a67', 0.63],
   butterfly: ['#555955', '#423e39', '#a86943', 0.48],
   shingle: ['#605f58', '#b9ae97', '#b9aa8d', 0],
   // 18-inch nominal roof seam spacing inferred from repeated ridges.
-  patina: ['#6d9a8c', '#578274', '#588375', 0.4572],
-  slate: ['#626671', '#575962', '#61646b', 0.4572],
+  patina: ['#84aa9f', '#578274', '#588375', 0.4572],
+  slate: ['#92989e', '#575962', '#61646b', 0.4572],
   flat: ['#bfbdb6', '#aca89b', '#83847e', 0],
   bronze: ['#e2e1d7', '#393833', '#d7d6c9', 0],
   tar: ['#968f83', '#88847b', '#898478', 0],
   cap: ['#d4cbba', '#bcad97', '#918875', 0],
   stone: ['#cabca0', '#c1ad93', '#978677', 0],
 }
-function seams(art, panel, spacing, trim) {
-  const points = panel.vertices.map(([x, y, z]) => [...local(panel.axis, x, z), y - datum])
-  // Seams run downhill, including on the diagonal hip triangles.
-  const a = points[0],
-    b = points[1],
-    c = points[2]
-  const du = (b[2] - a[2]) * (c[1] - a[1]) - (c[2] - a[2]) * (b[1] - a[1])
-  const dv = (b[2] - a[2]) * (c[0] - a[0]) - (c[2] - a[2]) * (b[0] - a[0])
-  const j = Math.abs(du) > Math.abs(dv) ? 1 : 0
+function seams(art, panel, spacing, trim, { points, cross: j }) {
   const min = Math.min(...points.map((q) => q[j])),
     max = Math.max(...points.map((q) => q[j]))
   for (let pos = Math.ceil(min / spacing) * spacing; pos < max; pos += spacing) {
@@ -201,7 +194,7 @@ function seams(art, panel, spacing, trim) {
       if (p[j] <= pos === q[j] <= pos) return
       const t = (pos - p[j]) / (q[j] - p[j])
       const [x, z] = world(panel.axis, p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
-      cut.push([x, p[2] + (q[2] - p[2]) * t + 0.017, z])
+      cut.push([x, p[2] - datum + (q[2] - p[2]) * t + 0.017, z])
     })
     if (cut.length === 2) art.beam(cut[0], cut[1], 0.034, trim)
   }
@@ -218,14 +211,16 @@ export function roofs(art) {
     const [clad, trim, soffit, spacing] = finishes[finish]
     const top = vertices.map(([x, y, z]) => [x, y - datum, z])
     const bottom = top.map(([x, y, z]) => [x, y - thickness, z])
-    art.poly(top, clad)
+    const uv = spacing ? coordinates(panel, spacing) : null
+    if (spacing && art.coated) art.poly(top, clad, art.coated.material, uv.uv)
+    else art.poly(top, clad)
     art.poly(bottom, soffit)
     for (let i = 0; i < top.length; i++) {
       const j = (i + 1) % top.length
       art.poly([top[i], top[j], bottom[j], bottom[i]], trim)
       if (spacing || finish === 'shingle') art.beam(top[i], top[j], 0.055, trim)
     }
-    if (spacing) seams(art, panel, spacing, trim)
+    if (spacing) seams(art, panel, spacing, trim, uv)
   }
   art.flush()
 }

@@ -30,9 +30,9 @@ const keys = [
     'Dusk',
     -3.5,
     [-19, 9, 62],
-    0.31,
-    1.337,
-    0.00148,
+    0.41,
+    1.596,
+    0.00131,
     0.738,
     0.69,
     0,
@@ -70,14 +70,14 @@ const keys = [
     'Day',
     22,
     [41, 48, 22],
-    2.56,
-    1.82,
+    3.605,
+    1.812,
     0.00104,
     0,
     0.48,
     0,
     1,
-    '#217cd1',
+    '#548ed5',
     '#e7eced',
     '#ffedd1',
     '#e3efff',
@@ -105,18 +105,25 @@ export function nextLight(value, local = true) {
   return !local && next === 'Local' ? 'Cloudy' : next
 }
 
-export function daylight(setting, instant, afternoon = false, overcast = false) {
+// Camera metadata gives the relative light admitted by the lens. The
+// scene radiance, white balance and processing are unknown. Apply only
+// part of the stop difference and keep room and shadow detail legible.
+export function exposureValue([aperture, seconds, iso]) {
+  return Math.log2((aperture ** 2 * 100) / (seconds * iso))
+}
+export function daylight(setting, instant, afternoon = false, overcast = false, exposure) {
   // An estimate for the cloud layer over Whittington Avenue in the
   // school's dusk photograph. No reliable capture time is embedded.
   if (setting === 'Dusk' && overcast)
     return {
       name: 'Dusk',
       direction: new Vector3(21, 28, -43).setLength(66),
+      overcast: true,
       power: 0.182,
       fill: 1.046,
       fog: 0.00204,
       glow: 0.707,
-      intensity: 0.781,
+      intensity: 0.529,
       stars: 0,
       sun: 0,
       colors: ['#243959', '#65799a', '#bbc7f1', '#aabbdf', '#8586a7', '#8096b5', '#ffe3ac', '#ffb05f'].map(
@@ -129,14 +136,14 @@ export function daylight(setting, instant, afternoon = false, overcast = false) 
     return {
       name: 'Cloudy',
       direction: new Vector3(21, 48, -29).setLength(66),
-      power: 0.67,
-      fill: 2.114,
+      power: 0.57,
+      fill: 1.518,
       fog: 0.00133,
       glow: 0,
       intensity: 0.438,
       stars: 0,
       sun: 0,
-      colors: ['#5084cc', '#e5e9f0', '#fff7ed', '#ebeeff', '#e2dacf', '#fbfdff', '#bbc2c5', '#1c2c3d'].map(
+      colors: ['#5084cc', '#acc7e5', '#fff7ed', '#e4eeff', '#e2dacf', '#cfddfb', '#bbc2c5', '#1c2c3d'].map(
         (v) => new Color(v),
       ),
     }
@@ -175,10 +182,10 @@ export function daylight(setting, instant, afternoon = false, overcast = false) 
   // gallery supplies no reliable capture time for the two exteriors.
   // Keep this a photographic daylight estimate, separate from Local.
   if (setting === 'Day' && afternoon) {
-    env.direction.set(-0.424, 0.659, 0.618).setLength(66)
-    env.power *= 1.323
-    env.fill *= 1.23
-    env.colors[0].set('#79acd5')
+    env.direction.set(-0.725, 0.433, 0.468).setLength(66)
+    env.power *= 1.179
+    env.fill *= 1.647
+    env.colors[0].set('#9fcae2')
     env.colors[1].set('#f1f4f1')
     env.colors[2].set('#fffaec')
     env.colors[3].set('#e6f2fb')
@@ -189,8 +196,12 @@ export function daylight(setting, instant, afternoon = false, overcast = false) 
     // illuminated tower. This is an artistic white balance and exposure,
     // independent of the calculated solar azimuth and altitude.
     if (env.name === 'Day') {
-      env.power *= 1.438
-      env.fill *= 1.223
+      const relative = exposure ? MathUtils.clamp(14.53 - exposureValue(exposure), -1, 2) : 0
+      env.power *= 1.269 * 2 ** (0.593 * relative)
+      env.fill *= 0.983 * 2 ** (0.188 * relative)
+      env.fog *= 0.566
+      env.colors[0].set('#1f73c4')
+      env.colors[1].set('#85b8e2')
       env.colors[2].set('#fff3e8')
       env.colors[3].set('#e1e9ff')
       env.colors[4].set('#ede0d0')
@@ -201,8 +212,9 @@ export function daylight(setting, instant, afternoon = false, overcast = false) 
       env.colors[3].set('#998577')
       env.colors[4].set('#a99585')
       env.colors[5].set('#251d1f')
-      env.fill = 0.931
-      env.power = 0.202
+      const relative = exposure ? MathUtils.clamp(4.42 - exposureValue(exposure), -1, 1) : 0
+      env.fill = 0.931 * 2 ** (0.438 * relative)
+      env.power = 0.202 * 2 ** (0.438 * relative)
       env.stars = 0
     }
   }

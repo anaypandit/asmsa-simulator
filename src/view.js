@@ -191,13 +191,17 @@ export function createView(canvas, opts, prepare = null) {
   let fogDensity = 0.00104,
     profile,
     afternoonLight = false,
-    overcastLight = false
-  function lighting(now = new Date(), setting = opts.light, afternoon = false, overcast = false) {
+    overcastLight = false,
+    exposureSettings
+  function lighting(now = new Date(), setting = opts.light, afternoon = false, overcast = false, exposure) {
     profile = setting
     afternoonLight = afternoon
     overcastLight = overcast
-    const env = daylight(setting, now, afternoon, overcast)
+    exposureSettings = exposure
+    const env = daylight(setting, now, afternoon, overcast, exposure)
     environment = env
+    art.coated.light(env)
+    art.galleryFloor.light(env)
     tickClock(now, env.glow)
     currentLight = env.name
     const [up, down, direct, hemi, bounce, cloud, bulb, lit] = env.colors
@@ -218,7 +222,7 @@ export function createView(canvas, opts, prepare = null) {
     sun.intensity = env.power
     stars.visible = env.stars > 0.005
     stars.material.opacity = env.stars
-    glow(env.glow)
+    glow(env.glow, env.overcast)
     art.light.color.copy(bulb)
     art.glass.emissive.copy(lit)
     art.glass.emissiveIntensity = env.intensity
@@ -262,10 +266,15 @@ export function createView(canvas, opts, prepare = null) {
     const minute = Math.floor(instant / 60000)
     const afternoon = light === 'Day' && !!shot?.afternoon
     const overcast = light === 'Dusk' && !!shot?.overcast
-    const changed = light !== profile || afternoon !== afternoonLight || overcast !== overcastLight
+    const exposure = photoTime ? shot.exposure : undefined
+    const changed =
+      light !== profile ||
+      afternoon !== afternoonLight ||
+      overcast !== overcastLight ||
+      exposure !== exposureSettings
     if (clockMinute !== minute || changed) {
       const now = new Date(instant)
-      if (changed || light === 'Local' || photoTime) lighting(now, light, afternoon, overcast)
+      if (changed || light === 'Local' || photoTime) lighting(now, light, afternoon, overcast, exposure)
       else tickClock(now)
       clockMinute = minute
     }

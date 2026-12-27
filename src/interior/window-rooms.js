@@ -136,9 +136,11 @@ const inside = `
     float h = exteriorPoint.y-7.17;
     float sheltered=loungeBay ? smoothstep(1.27,3.34,h) : .21;
     float clear=1.-atNight;
-    float seen=clamp(.158+.369*fresnel-.067*sheltered-.063*atNight,.067,.891);
+    float seen=clamp(.256+.434*fresnel-.067*sheltered-.083*atNight,.067,.891);
     vec3 metalTint=mix(vec3(.938,1.,.904),vec3(.621,.851,.716),sheltered);
-    vec3 transmitted=through*(1.+clear*(loungeBay?1.032:.65));
+    vec3 transmitted=through*(1.+clear*(loungeBay?1.273:.65));
+    transmitted*=mix(vec3(1.),vec3(.868,1.34,1.18),clear);
+    transmitted+=vec3(.006,.009,.025)*atNight;
     transmitted*=mix(vec3(1.,.952,.767),vec3(.924,1.,.91),clear*.91);
     furnished=mix(transmitted+.053*daylight,outside*metalTint,seen)+.0034;
   }

@@ -220,6 +220,8 @@ export function glazing(env, closed = false) {
         baseGlass=mix(well+.17*daylight,sheenColor,min(.94,sheen))+.004;
       }
       // Light from rooms
+      baseGlass*=mix(vec3(1.),vec3(.291,.462,.391),office*(1.-atNight));
+      baseGlass*=mix(vec3(1.),vec3(.527,.725,.696),tower*(1.-atNight));
       // The Academic Building's tall, narrow lites appear nearly
       // black in the daytime plaza view. Keep subtle interior light.
       float slot=step(7.,height)*(1.-step(.64,width));

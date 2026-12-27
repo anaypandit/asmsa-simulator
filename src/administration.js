@@ -98,8 +98,8 @@ export function administration(art) {
     G = frame(art)
   const { box, shed, wall, bar } = F
   const { masonry, simple, flush } = art
-  const block = '#e3d2b3',
-    tan = '#d2aa75',
+  const block = '#e4dabf',
+    tan = '#bfab8b',
     band = '#776956',
     aluminum = '#9dabae',
     reveal = '#555c61'

@@ -60,9 +60,37 @@ async function grass() {
     embedded('cutLawn', result)
   )
 }
+// Store diffuse luminance and the two tangent components in one
+// sample. All three channels carry the brightness so WebP's lower
+// chroma resolution softens only the fine variation in the normal.
+async function retainingStone() {
+  const read = async (kind, suffix) => {
+    const original = join(root, 'stone_wall_' + suffix + '_1k.jpg')
+    const file = existsSync(original) ? original : join(root, 'stone_wall-' + kind + '.jpg')
+    return sharp(file).removeAlpha().raw().toBuffer()
+  }
+  const [rgb, normal] = await Promise.all([read('Diffuse', 'diff'), read('nor_gl', 'nor_gl')])
+  assert.equal(rgb.length, 1024 * 1024 * 3)
+  assert.equal(normal.length, rgb.length)
+  const data = Buffer.alloc(rgb.length)
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)))
+  for (let i = 0; i < data.length; i += 3) {
+    const tone = 0.26 * rgb[i] + 0.66 * rgb[i + 1] + 0.08 * rgb[i + 2]
+    data[i] = clamp(tone + (normal[i] - 127) * 0.968)
+    data[i + 1] = clamp(tone)
+    data[i + 2] = clamp(tone + (normal[i + 1] - 127) * 0.968)
+  }
+  const result = await sharp(data, { raw: { width: 1024, height: 1024, channels: 3 } })
+    .resize(704)
+    .webp({ quality: 80, effort: 6 })
+    .toBuffer()
+  return embedded('pineStone', result)
+}
+
 const pavement =
   (await images({ grass: 'grass_ground', asphalt: 'clean_asphalt', concrete: 'granular_concrete' })) +
-  (await grass())
+  (await grass()) +
+  (await retainingStone())
 const interior = await images({
   oak: 'oak_veneer_03',
   deck: 'hinoki_planks',

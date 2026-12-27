@@ -1,3 +1,4 @@
+import { stairGuards, drawGardenStair } from './garden-stair.js'
 import { segmentBox, origin, volume } from './layout.js'
 import { ground } from './elevation.js'
 
@@ -5,6 +6,7 @@ import { ground } from './elevation.js'
 // Upper edges are visible in the lidar. The thickness, hidden backs and
 // joints are reconstructed. The adjoining deck is in north-walk.js.
 export const retaining = [
+  [-8.339, -53.238, 0.037],
   [-8.28, -52.08, 0.98],
   [-7.87, -46.03, 2.48],
   [-7.62, -40.11, 3.88],
@@ -20,12 +22,15 @@ const upper = [
   [-9.68, -25.4, 8.3],
 ]
 export const gardenBlocks = [
+  ...stairGuards,
   ...[retaining, upper].flatMap((line) =>
     line.slice(1).map((p, i) => segmentBox(line[i], p, 0.34, Math.max(p[2], line[i][2]), 0)),
   ),
   volume(origin, 'structure', -13.96, -10.19, -38.84, -31.81, 209.2, 213.33),
 ]
-export function gardenWalls({ poly, shape, beam, simple, masonry }) {
+export function gardenWalls(art) {
+  const { poly, shape, beam, simple, masonry } = art
+  drawGardenStair(art)
   const block = (x0, x1, z0, z1, y0, y1, color, mat = simple) =>
     shape('box', (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, color, 0, mat)
   const cap = '#d1c5b2'
@@ -42,8 +47,9 @@ export function gardenWalls({ poly, shape, beam, simple, masonry }) {
         c = [x + dx, y, z + dz],
         d = [u + dx, h, v + dz]
       const shade = brick ? '#d7af81' : '#e5d8bd'
+      const foot = z < -53 ? -1.78 : -0.5
       const side = (p, q) =>
-        poly([p, q, [q[0], -0.5, q[2]], [p[0], -0.5, p[2]]], shade, brick ? masonry : simple)
+        poly([p, q, [q[0], foot, q[2]], [p[0], foot, p[2]]], shade, brick ? masonry : simple)
       side(a, b)
       side(d, c)
       side(a, c)
@@ -51,14 +57,16 @@ export function gardenWalls({ poly, shape, beam, simple, masonry }) {
       poly([a, b, d, c], cap)
       beam(a, b, 0.094, brick ? '#aa8e69' : cap)
       beam(c, d, 0.094, cap)
-      if (!brick && i < line.length - 1) {
+      // The exposed bank now follows the stair. Keep the backing only
+      // for the last two spans behind the raised enclosure.
+      if (!brick && i >= line.length - 3 && i < line.length - 1) {
         const back = (s, k) => [s[0] - k, ground(s[0] - k, s[2]) - 0.055, s[2]]
         const reach = 2.72
         const f = back(c, reach),
           g = back(d, reach)
         poly([c, d, g, f], '#8f8e84')
         side(f, g)
-        if (i === 1) side(f, c)
+        if (i === line.length - 3) side(f, c)
         if (i === line.length - 2) side(d, g)
       }
     }

@@ -1,3 +1,5 @@
+import { deckSurface } from './gallery-floor.js'
+import { galleryFurniture } from './gallery-seats.js'
 import { wallLetters } from './cic-lettering.js'
 import { wallSpots, wallBed, signSoil, signLevel } from './cic-plaza.js'
 import { perforated } from './ramp-rail.js'
@@ -376,8 +378,9 @@ export function creativity(art) {
     balcony.panel(-9.69 + i * 0.4572, 0.036, 202.17, 202.97, 0.067, greenDark)
   }
   const interior = wall('x+', 17.22)
-  interior.panel(5.579, 29.184, highWalk, 202.13, 0.035, '#685947')
-  box(17.12, 20.449, galleryReturn.z, 20.14, 198.632, highWalk, '#856e59', masonry)
+  interior.panel(5.579, 29.184, highWalk, 202.13, 0.035, '#78847b')
+  box(17.12, 20.449, galleryReturn.z, 20.14, 198.632, highWalk - 0.006, '#946d55', masonry)
+  deckSurface(art, frame(art, cicAxis))
   for (const v of [-7.992, 9.61]) interior.door(v, 1.188, highWalk, 2.272, 0.044)
   const screen = perforated(simple)
   function guard(side, a, b, count) {
@@ -413,9 +416,12 @@ export function creativity(art) {
     street.panel(t, w + 0.11, 199.47, highWalk, 0.188, '#af8563')
     guard(balcony, a, b, count)
     box(17.22, 20.33, a, b, 202.1, 202.161, '#776956')
-    part(19.27, t, 202.05, 0.06, w * 0.69, 0.046, '#ffda89', art.light)
+    part(19.27, t, 202.05, 0.06, w * 0.69, 0.046, '#ffda89', art.galleryFloor?.lamps ?? art.light)
     for (const v of [a - 0.106, b + 0.106]) part(19.917, v, 200.83, 0.723, 0.19, 2.55, '#514b40')
   }
+  galleryFurniture((x, y, z, w, h, d, color, a, cyl) =>
+    part(x, z, highWalk + y, w, d, h, color, simple, a, cyl ? 'cyl' : 'box'),
+  )
   // Eleven independent horizontal shades stand just below the brick
   // band. The thin paired straps at their ends return to the wall.
   for (const { a, b, slot, sill, head, rails } of avenueLights) {

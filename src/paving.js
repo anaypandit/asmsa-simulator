@@ -1,5 +1,15 @@
 import { courtFinish } from './court-landscape.js'
-import { pineLine, pinePavement, pineRow, pineApron, pineStripes } from './pine-street.js'
+import {
+  pineLine,
+  pinePavement,
+  pineRow,
+  pineApron,
+  pineStripes,
+  uphillMouth,
+  downhillMouth,
+  pineApronPatch,
+  pineInlet,
+} from './pine-street.js'
 import { tintGrass } from './turf.js'
 import { bedEdge } from './office-stair.js'
 import { forestFloor } from './brush.js'
@@ -29,11 +39,13 @@ import {
   turnArrow,
   avenueCurb,
 } from './junction.js'
-import { serviceApron } from './auditorium.js'
+import { serviceApron, stairBank } from './auditorium.js'
 import { formerPaving } from './frontage.js'
 import { planted, soilStations } from './plaza-walk.js'
 import { lotClearing } from './little-pine.js'
-import { entryBeds } from './pine-entry.js'
+import { northAxis } from './path-stairs.js'
+import { southAxis, southHalf } from './residence-court.js'
+import { entryBeds, entryEdge } from './pine-entry.js'
 import { officeApron, rockBand, servicePave, driveCover } from './office-drive.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
@@ -69,7 +81,7 @@ import {
 } from './cedar-lots.js'
 import { terraceWall, academicWell } from './pine-terrace.js'
 import { terrainBed, surface } from './landings.js'
-import { cicAxis, world, cabAxis as administrationAxis } from './layout.js'
+import { academicAxis, cicAxis, world, cabAxis as administrationAxis } from './layout.js'
 import { landscape, ridges } from './relief.js'
 import {
   drives,
@@ -760,14 +772,37 @@ export function paving(g, diagram = false, near = () => true) {
     stroke(g, slot, '#3f4040', 0.083)
   }
   area(g, bedEdge, diagram ? '#b1ae9d' : '#68615c')
+  area(g, uphillMouth, diagram ? asphalt : '#5e605f')
+  area(g, downhillMouth, diagram ? asphalt : '#79766e')
+  area(g, pineApronPatch, diagram ? concrete : '#c2b7a8')
   area(g, gutter, asphalt)
+  area(
+    g,
+    [
+      [28.683, 51.468],
+      [29.676, 51.327],
+      [32.41, 51.22],
+      [32.17, 53.389],
+      [28.724, 53.761],
+    ],
+    diagram ? asphalt : '#898684',
+  )
+  if (!diagram) {
+    const { x, z, a, w, d } = pineInlet
+    plot(g, x, z + 0.036, a, 1.489, 1.084, '#999184')
+    plot(g, x, z, a, w + 0.113, d + 0.124, '#514842')
+    plot(g, x, z, a, w, d, '#292522')
+    for (let i = -4; i <= 4; i++)
+      plot(g, x + Math.cos(a) * 0.065 * i, z - Math.sin(a) * 0.065 * i, a, 0.028, d, '#777264')
+  }
   // Fill the short concrete returns outside the painted crossings.
   for (const turn of curbReturns) area(g, turn, stone)
   area(g, lotApron, stone)
   area(g, officeApron, concrete)
   area(g, servicePave, asphalt)
   area(g, rockBand, diagram ? '#b1ae9d' : '#68615c')
-  for (const lawn of [bankGrass, verge, ...boulevardGrass]) area(g, lawn, diagram ? '#b5d395' : '#859c51')
+  for (const lawn of [bankGrass, verge, ...boulevardGrass])
+    area(g, lawn, diagram ? '#b5d395' : lawn === bankGrass || lawn === verge ? '#758342' : '#859c51')
   if (!diagram) {
     for (const [i, line] of roads.entries()) {
       g.save()
@@ -1118,6 +1153,7 @@ export function terrain(scene, low) {
   const finish = pavementFinish(low, [...slabs, ...cedarJoints])
   function groundMaterial(map, bounds) {
     const mat = new T.MeshLambertMaterial({ map })
+    mat.userData.paving = true
     mat.onBeforeCompile = (s) => {
       s.uniforms.groundBounds = { value: bounds }
       s.uniforms.grit = { value: noise }
@@ -1154,7 +1190,7 @@ export function terrain(scene, low) {
   const mat = groundMaterial(map, new T.Vector4(halfWidth * 2, halfDepth * 2, -halfWidth, -halfDepth))
   const hill = groundMaterial(upper, new T.Vector4(west, -hillTop * 2, hillLeft, hillTop))
   landscape(scene, mat, terrainBed, low, hill)
-  plantingBank(scene, mat)
+  scene.add(plantingBank(mat))
   exposedRock(scene, low)
   ridges(scene)
   return { image: map.image, focus: windowMap.focus }
@@ -1162,7 +1198,7 @@ export function terrain(scene, low) {
 
 // Carry the exact same albedo and granular surface over the top of the
 // retaining wall. The other side of the wall is the lower, paved turn.
-function plantingBank(scene, mat) {
+export function plantingBank(mat) {
   const attrs = [],
     uv = []
   function tri(vertices) {
@@ -1175,7 +1211,7 @@ function plantingBank(scene, mat) {
   driveCover(tri)
   // Give narrow shoulders the same grain, joints and ambient shading
   // as their adjacent paths. Tuck the inland edge under the DEM.
-  for (const cut of [terraceWall, academicWell, ...cedarCuts, ...laneCuts]) {
+  for (const cut of [terraceWall, academicWell, stairBank, ...cedarCuts, ...laneCuts]) {
     function lip(p, back) {
       const offset = back ? 1.334 : 0.328
       const [x, z] = lipOffset(p, offset)
@@ -1191,6 +1227,41 @@ function plantingBank(scene, mat) {
       tri([C, A, D])
     }
   }
+  // The half-metre ground cells are cut back for the walls and risers.
+  // Carry the adjoining surface to their exact edges and bury the seam
+  // inland. Trace each strip with the high side to the left.
+  function shoulder(stations) {
+    let previous
+    for (const at of stations) {
+      const row = [0, 0.44, 0.82, 1.27].map((d, k) => {
+        const [x, z] = at(d)
+        return [x, surface(...at(d || 0.002)) - (k === 3 ? 0.065 : 0.012), z]
+      })
+      if (previous)
+        for (let k = 1; k < row.length; k++) {
+          tri([previous[k - 1], row[k], row[k - 1]])
+          tri([row[k], previous[k - 1], previous[k]])
+        }
+      previous = row
+    }
+  }
+  const stone = []
+  for (let i = 1; i < entryEdge.length; i++) {
+    const [u, v] = entryEdge[i - 1],
+      [end, back] = entryEdge[i]
+    const n = Math.ceil((end - u) / 0.42)
+    for (let j = i === 1 ? 0 : 1; j <= n; j++)
+      stone.push((d) => world(academicAxis, u + ((end - u) * j) / n, v + ((back - v) * j) / n + 0.12 + d))
+  }
+  shoulder(stone)
+  for (const [axis, half] of [
+    [northAxis, 0.964],
+    [southAxis, southHalf],
+  ])
+    for (const sign of [-1, 1])
+      shoulder(
+        Array.from({ length: 21 }, (_, i) => (d) => world(axis, sign * (i - 10) * 0.24, sign * (half + d))),
+      )
   function skirt(a, b) {
     const c = [a[0], a[1] - 1.498, a[2]],
       d = [b[0], b[1] - 1.498, b[2]]
@@ -1209,5 +1280,5 @@ function plantingBank(scene, mat) {
   geometry.computeVertexNormals()
   const mesh = new T.Mesh(geometry, mat)
   mesh.receiveShadow = true
-  scene.add(mesh)
+  return mesh
 }

@@ -181,7 +181,8 @@ export function serviceGrade(x, z, base, bed) {
     const target = -1.089 + 0.037 * (15.77 - u) - ramp * Math.max(0, v - 28.071) * 0.386
     if (!bed || u < 16.15) base += t * (target - base)
   }
-  if (bed && u >= 10.637 && u < 16.906 && v > 24.265 && v < 26.798) base = f.low - 0.08
+  // Keep the recess under the stair, clear of the lower service apron.
+  if (bed && u >= 10.637 && u < 16.906 && v > 25.03 && v < 26.798) base = f.low - 0.08
   else base = landing(u, v, base, bed)
   return serviceWalk(u, v, base, bed, f)
 }

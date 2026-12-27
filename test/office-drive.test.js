@@ -50,6 +50,18 @@ test('The Pine Street drive rises continuously past the cut on the left and rema
   }
 })
 
+test('The apron beside the clock entrance blends into the downhill drive without an extra step', () => {
+  for (const x of [14.9, 15.25, 15.514, 15.8, 16.13]) {
+    let prev = surface(x, 47.15)
+    for (let z = 47.2; z < 48.85; z += 0.05) {
+      const y = surface(x, z)
+      assert.ok(Math.abs(y - prev) < 0.03, `drive at ${x}, ${z}`)
+      prev = y
+    }
+  }
+  assert.ok(Math.abs(surface(15.514, 47.914) + 5.18) < 0.055)
+})
+
 test('The shared graded shoulder closes over the drop with upward-facing triangles', () => {
   let area = 0
   driveCover(([[x, y, z], [a, b, c], [d, e, f]]) => {

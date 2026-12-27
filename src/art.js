@@ -1,4 +1,6 @@
 import { fieldstoneTexture, rubbleTexture } from './fieldstone.js'
+import { galleryFloor } from './gallery-floor.js'
+import { standingSeam } from './standing-seam.js'
 import { glazing } from './glass.js'
 import { reflectionMap } from './reflections.js'
 import * as T from 'three'
@@ -11,6 +13,7 @@ export function makeArt(scene, baking = false) {
   const batch = new Map(),
     surfaces = new Map()
   const simple = new T.MeshLambertMaterial()
+  const coated = standingSeam()
   const leaves = new T.MeshLambertMaterial({ flatShading: true })
   const light = new T.MeshBasicMaterial()
   const env = baking ? null : reflectionMap()
@@ -92,13 +95,15 @@ export function makeArt(scene, baking = false) {
     instance(type, color, material)
   }
   const materials = new Map()
-  function poly(points, color, mat = simple) {
-    if (!surfaces.has(mat.id)) surfaces.set(mat.id, { positions: [], colors: [], mat })
-    const { positions, colors } = surfaces.get(mat.id)
+  function poly(points, color, mat = simple, coords = null) {
+    if (!surfaces.has(mat.id))
+      surfaces.set(mat.id, { positions: [], colors: [], mat, texture: coords ? [] : null })
+    const { positions, colors, texture } = surfaces.get(mat.id)
     const { r, g, b } = new T.Color(color)
     for (let i = 2; i < points.length; i++) {
       positions.push(...points[0], ...points[i - 1], ...points[i])
       colors.push(r, g, b, r, g, b, r, g, b)
+      if (texture) texture.push(...coords[0], ...coords[i - 1], ...coords[i])
     }
   }
   function flush(preview = null, shell = null) {
@@ -115,11 +120,14 @@ export function makeArt(scene, baking = false) {
       scene.add(mesh)
     }
     batch.clear()
-    for (const { positions, colors, mat } of surfaces.values()) {
+    for (const { positions, colors, mat, texture } of surfaces.values()) {
       const geometry = new T.BufferGeometry()
       geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
       geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-      geometry.setAttribute('uv', new T.BufferAttribute(new Float32Array((positions.length / 3) * 2), 2))
+      geometry.setAttribute(
+        'uv',
+        new T.BufferAttribute(new Float32Array(texture || (positions.length / 3) * 2), 2),
+      )
       geometry.computeVertexNormals()
       if (!materials.has(mat.id)) {
         const material = mat.clone()
@@ -168,6 +176,8 @@ export function makeArt(scene, baking = false) {
     poly,
     flush,
     simple,
+    coated,
+    galleryFloor: galleryFloor(),
     leaves,
     light,
     glass,

@@ -68,7 +68,7 @@ export function pineEdges(art) {
       if (
         line === pineCurb
           ? (x > -7.59 && x < -4.441) || (x > -52.58 && x < -47.13) || x > 46.14
-          : x < -2.184 || (x > 8.384 && x < 24.736) || x > 29.1
+          : x < -2.184 || x > 8.384
       )
         return
       const point = ([u, v]) => [u, ground(u, v) + 0.035, v]

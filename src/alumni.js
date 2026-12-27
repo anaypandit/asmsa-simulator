@@ -1,14 +1,16 @@
 import { local, origin, segmentBox, volume, world, seligAxis } from './layout.js'
+import { gardenApron, gardenLevel } from './garden-stair.js'
 import { retainingCut } from './retaining.js'
 
 // The return intensity of the upper walk, the sharp step in the low
 // echoes, and the curved edge in the state image distinguish two walls.
 // The first follows the lane. The other curves toward the back porch.
+// At the west end, returns on the first stair are at street level.
+// The wall crest begins beside that stair, near x = −8.46 m.
 export const alumniWall = retainingCut(
   origin,
   [
-    [-9.267, -53.423, 205.421, 204.432],
-    [-8.166, -53.437, 206.083, 204.314],
+    [-8.458, -53.443, 206.013, 204.432],
     [-4.27, -53.469, 206.092, 203.856],
     [-0.618, -53.483, 205.998, 203.442],
     [3.177, -53.455, 205.857, 202.951],
@@ -82,6 +84,7 @@ export function lipOffset(p, d) {
 const porchSides = [-10.047, -7.976]
 export const porchCaps = porchSides.map((v) => [-4.945, -2.332, v - 0.146, v + 0.146])
 export function byGarden(x, z) {
+  if (x >= -12.5 && x <= -8.5 && z >= -54.5 && z <= -42 && gardenLevel(x, z) !== null) return true
   if (x < -5.1 || x > 18.226 || z > -42.5 || z < -52.64) return false
   const [u, v] = local(seligAxis, x, z)
   return u > -20.5 && u < 0.972 && v > -11.175 && v < -5.841
@@ -116,6 +119,7 @@ const outer = [
   [-3.472, -49.128],
 ]
 export const seligPaving = [
+  gardenApron,
   [...lowerWalk, ...outer],
   // Recessed door at the east end of the Student Union.
   [

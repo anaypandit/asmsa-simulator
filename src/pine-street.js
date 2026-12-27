@@ -115,3 +115,46 @@ export const pineStripes = Array.from({ length: 15 }, (_, j) => {
   const a = j < 4 ? 0.067 : j === 4 ? 0 : -0.093
   return [x, z, a, 0.106, 3.31]
 })
+
+// The retaining wall separates two driveways. From above the uphill
+// asphalt reaches the street, with a short pale apron at the lower one.
+// Follow the surveyed road edge rather than painting a sidewalk through
+// the two openings. Small chamfers are estimates from the city aerial.
+export const uphillMouth = [
+  [7.35, 52.58],
+  [8.1, 52.293],
+  [9.02, 51.511],
+  [9.36, 50.98],
+  [11.37, 47.516],
+  [16.493, 47.66],
+  [19.156, 49.595],
+  [24.654, 47.789],
+  [25.988, 48.834],
+  [22.044, 53.77],
+  ...officeCurb.slice(15, 19).reverse(),
+]
+export const downhillMouth = [
+  [21.32, 53.68],
+  [22.559, 50.73],
+  [23.395, 49.437],
+  [25.986, 47.842],
+  [29.126, 46.763],
+  [32.845, 46.29],
+  [33.296, 47.93],
+  [30.386, 50.839],
+  [31.183, 53.589],
+  [29.43, 53.7],
+  [26.74, 53.88],
+  [24.182, 53.838],
+]
+export const pineApronPatch = [
+  [21.495, 53.662],
+  [25.311, 51.274],
+  [28.762, 49.834],
+  [28.758, 51.25],
+  [28.735, 53.775],
+  [26.74, 53.864],
+  [24.182, 53.839],
+]
+// Approximate centre and orientation of the inlet beside the stone wall.
+export const pineInlet = { x: 37.0, z: 51.204, a: 0.199, w: 0.612, d: 0.583 }

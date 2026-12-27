@@ -1,3 +1,4 @@
+import { galleryFurniture } from '../gallery-seats.js'
 import { galleryBays, galleryFace, galleryReturn } from '../cic-glazing.js'
 import { returnStair } from './stairs.js'
 import { frame, half, sequence } from './model.js'
@@ -308,6 +309,10 @@ function terrace(f, w, d, H) {
     q.box(0, H / 2, 0, 0.19, H, 0.723, 'metal #5e7969')
     q.block(0, 0, 0.194, 0.727, H, 0, 0, 'rail')
   }
+  galleryFurniture((x, y, z, w, h, d, color, a, cyl) => {
+    const draw = cyl ? g.cylinder : g.box
+    draw(x, y, z, w, h, d, 'metal ' + color, a)
+  }, g.block)
   g.target(18.333, -6.339, 0.302, 0.121)
 }
 export const circulation = { stair: core, lift, arrival, passage, entry, music, terrace, porch }

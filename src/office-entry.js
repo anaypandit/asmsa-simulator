@@ -63,7 +63,7 @@ export function officeEntry(art) {
   G.shed(-0.182, 8.228, 29.647, 45.812, 213.043, top, '#b9ad92', simple)
   G.box(-0.196, 8.249, 29.628, 45.828, 212.991, 213.061, '#a8987b')
   G.box(-0.179, 8.235, 29.657, 45.812, 209.787, 209.959, '#c6ab85', masonry)
-  G.box(-0.174, 8.231, 29.85, 45.81, 200.495, 205.69, '#cfa975', art.buffBrick)
+  G.box(-0.174, 8.231, 29.85, 45.81, 200.495, 205.69, '#c1ae8d', art.buffBrick)
   for (const x of [-0.183, 8.232]) {
     const face = G.wall(x < 0 ? 'x-' : 'x+', x)
     span(29.743, 45.737, 8, (t) => face.panel(t, 0.015, 213.056, top(0, t) - 0.073, 0.012, bronze))

@@ -12,6 +12,7 @@ import {
 } from './campus.js'
 import { upperRoutes } from './upland.js'
 import { westExit } from './selig-stair.js'
+import { centerGarden } from './garden-stair.js'
 import { centerFlight } from './auditorium.js'
 import { serviceCost } from './service-walk.js'
 import { centerReturn } from './frontage.js'
@@ -254,7 +255,7 @@ export function navigatorTo(goal) {
     if (bend) raw.push(bend)
     while (i !== -1) {
       const cell = point(i)
-      const centered = centerFlight(centerReturn(cell))
+      const centered = centerGarden(centerFlight(centerReturn(cell)))
       // Preserve the end connections at pins near the corners.
       raw.push(
         centered !== cell &&

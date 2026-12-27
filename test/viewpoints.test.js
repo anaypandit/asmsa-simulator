@@ -17,7 +17,7 @@ import { viewpointLink, readLink } from '../src/links.js'
 import { sites, blocked, surface } from '../src/campus.js'
 import { navigatorTo } from '../src/route.js'
 import { localTime, solarPosition } from '../src/sun.js'
-import { nextLight } from '../src/daylight.js'
+import { nextLight, daylight, exposureValue } from '../src/daylight.js'
 
 test('Photo time uses Central timestamps and keeps the October offset correction explicit', () => {
   const expected = new Map([
@@ -166,4 +166,23 @@ test('Window view shares photo perspective and releases the crop on resuming a w
   assert.ok(!outside.view?.enabled)
   assert.equal(outside.projectionMatrix.elements[8], 0)
   assert.equal(outside.projectionMatrix.elements[9], 0)
+})
+
+test('Camera exposure changes the brightness of the dated shots without moving the sun', () => {
+  const values = { stairs: 12.63, panorama: 14.58, overlook: 13.63, clock: 4.34, pine: 3.63 }
+  const rigs = {}
+  for (const v of viewpoints) {
+    if (v.light !== 'Photo') {
+      assert.equal(v.exposure, undefined)
+      continue
+    }
+    assert.ok(Math.abs(exposureValue(v.exposure) - values[v.code]) < 0.02)
+    const time = new Date(v.captured)
+    const env = daylight('Photo', time, false, false, v.exposure)
+    assert.deepEqual(env.direction, daylight('Photo', time).direction)
+    assert.deepEqual(daylight('Local', time, false, false, v.exposure), daylight('Local', time))
+    rigs[v.code] = env
+  }
+  assert.ok(rigs.stairs.power > rigs.panorama.power)
+  assert.ok(rigs.pine.fill > rigs.clock.fill)
 })

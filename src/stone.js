@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pineStone } from './pavement-data.js'
 import { paint } from './paint.js'
 import { random } from './campus.js'
 
@@ -85,4 +86,51 @@ export function roughStone() {
     )
   }
   return m
+}
+
+// Split rock with pale weathering on the cut along Pine. This uses
+// the CC0 Stone Wall material in docs/MATERIALS.md. Keep the orientation
+// continuous through the bend and stretch the texture along the course
+// to match the larger, more irregular stones visible in the photograph.
+export function pineMasonry() {
+  const material = new T.MeshLambertMaterial()
+  const loaded = { value: false }
+  const texture = new T.TextureLoader().load(pineStone, () => {
+    loaded.value = true
+  })
+  texture.wrapS = texture.wrapT = T.RepeatWrapping
+  texture.anisotropy = 3
+  material.onBeforeCompile = (s) => {
+    s.uniforms.pineStoneMap = { value: texture }
+    s.uniforms.pineStoneReady = loaded
+    s.vertexShader =
+      'varying vec2 course;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      course=vec2(dot(position.xz,vec2(.915,-.404)),position.y);
+    `,
+      )
+    s.fragmentShader =
+      'uniform sampler2D pineStoneMap; uniform bool pineStoneReady; varying vec2 course;\n' +
+      s.fragmentShader.replace(
+        '#include <normal_fragment_begin>',
+        `
+      #include <normal_fragment_begin>
+      if(pineStoneReady){
+        vec2 uvStone=course/vec2(2.854,2.044);
+        vec3 rock=texture2D(pineStoneMap,uvStone).rgb;
+        vec3 stain=texture2D(pineStoneMap,uvStone*vec2(.362,.784)).rgb;
+        float dark=1.-smoothstep(.452,.699,stain.r);
+        float tone=clamp(rock.g*2.73-.67,.14,1.65);
+        diffuseColor.rgb*=mix(vec3(1.061,.996,.936),vec3(.47,.502,.393),dark)*tone;
+        vec2 slope=(rock.rb-rock.gg)*2.01;
+        vec3 vertical=mat3(viewMatrix)*vec3(0.,1.,0.);
+        normal=normalize(normal+vertical*slope.y+cross(vertical,normal)*slope.x);
+      }
+    `,
+      )
+  }
+  return material
 }

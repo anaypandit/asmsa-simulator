@@ -8,6 +8,7 @@ The following maps are [Poly Haven assets](https://polyhaven.com/license) under 
 
 | Original asset | Creator credits | In the simulator |
 | --- | --- | --- |
+| [Stone Wall](https://polyhaven.com/a/stone_wall) | Dario Barresi, Charlotte Baglioni | Weathered facing along Pine Street |
 | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | Mottling on lawn and planting beds |
 | [Clean Asphalt](https://polyhaven.com/a/clean_asphalt) | Dimitrios Savva | Streets, drives and parking |
 | [Granular Concrete](https://polyhaven.com/a/granular_concrete) | Dario Barresi, Michael Jenkins | Walkways, landings and slabs |
@@ -31,6 +32,8 @@ The university and school drawings, campus photographs, promotional film and com
 
 ### Daylight and glass
 
+The [roof material](../src/standing-seam.js) reflects the simulated sun, clouds and sky across raised seams. The apparent sheen changes with the angle of view. The paving reflects a broad band of light below Administration at night. Fixture placement and the lighting conditions in the [photographic views](VIEWPOINTS.md) are approximate.
+
 Furnishings behind the exterior glass come from the [same room descriptions](../src/interior/window-rooms.js) as the walkable interiors. Small details, people and labels are omitted from that pass. Reflections use campus views rendered from the model. The [room light grid](../src/interior/irradiance.js) separates nearby lamps from daylight so the café can light the library indirectly. The fourth channel of the grid stores a brightness-weighted color shift, so the LED panels in Selig Hall can light the corridor more coolly than lamps in the lounge. The [final filter](../src/interior/halation.js) diffuses a small amount of light from the brightest surfaces. These effects approximate illumination, exposure and glass reflectivity. They are not photometric measurements.
 
 ## Rebuilding the textures
@@ -43,6 +46,6 @@ With [sharp](https://github.com/lovell/sharp) (Apache-2.0) available locally to 
 node tools/prepare-materials.js /path/to/materials --check
 ```
 
-Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
+Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. For Stone Wall the tool combines surface brightness and two normal components in one 704 px tile. The [shader](../src/stone.js) estimates tint and weathering, with a repeat of about 2.85 m horizontally and 2.04 m vertically. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
 
 To refresh the reflection captures, photo thumbnails and interior directory cards, run `node tools/prepare-glass.js`, `node tools/prepare-views.js` and `node tools/prepare-interiors.js` in that order with Chrome installed, then rebuild. These tools use the simulation itself as their image source. Run `node tools/prepare-gallery.js` after a build to capture the README screenshots.

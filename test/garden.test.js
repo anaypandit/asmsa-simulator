@@ -7,7 +7,7 @@ import { world, seligAxis } from '../src/layout.js'
 import { areaAt } from '../src/places.js'
 import { readLink, destinationLink } from '../src/links.js'
 import { roomForPin } from '../src/taps.js'
-import { navigatorTo } from '../src/route.js'
+import { clear, navigatorTo } from '../src/route.js'
 import { follow } from '../src/walk.js'
 
 test('The eight garden views keep their names, direction and shareable positions', () => {
@@ -58,5 +58,30 @@ test('Each garden step and the east bed follow their surfaces without a shortcut
   for (let u = 4.4; u < 13.94; u += 0.1) {
     const [x, z] = world(seligAxis, u, -8.44)
     assert.ok(Math.abs(surface(x, z) - eastBedHeight(u)) < 0.008)
+  }
+})
+
+test('The two flights behind the garden meet the lane and the closed upper apron', () => {
+  const foot = { x: -9.52, z: -54.21 }
+  const top = { x: -13.38, z: -39.55 }
+  assert.ok(Math.abs(surface(foot.x, foot.z) + 1.43) < 0.04)
+  assert.ok(Math.abs(surface(top.x, top.z) - 4.88) < 0.04)
+  assert.ok(blocked(-13.38, -39.07))
+  assert.ok(clear({ x: -11, z: -54 }, { x: -8, z: -54 }))
+  for (const [start, goal] of [
+    [foot, top],
+    [top, foot],
+  ]) {
+    const walker = { ...start, face: 0 }
+    const route = navigatorTo(goal)(walker)
+    let turn = false
+    for (let i = 0; route.length && i < 240; i++) {
+      const height = surface(walker.x, walker.z)
+      assert.ok(follow(walker, route, 4 / 40, 1 / 40))
+      const y = surface(walker.x, walker.z)
+      if (Math.hypot(walker.x + 9.31, walker.z + 47.3) < 0.36 && Math.abs(y - 2.15) < 0.02) turn = true
+      assert.ok(Math.abs(y - height) < 0.205 && !blocked(walker.x, walker.z))
+    }
+    assert.ok(turn && dist(walker, goal) < 0.01)
   }
 })

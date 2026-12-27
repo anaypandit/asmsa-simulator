@@ -14,9 +14,11 @@ import {
   courtRun,
 } from '../src/landings.js'
 import { northAxis, northTreads } from '../src/path-stairs.js'
+import { gardenRuns } from '../src/garden-stair.js'
 import { entranceV, halfFlight, steps, stairLandings } from '../src/frontage.js'
 import { shops, shopAxis } from '../src/shops.js'
 import { patch } from '../src/relief.js'
+import { plantingBank } from '../src/paving.js'
 import { reveal, walkDistance } from '../src/walk-edges.js'
 import { jointField, slabJoints } from '../src/joints.js'
 import { cedarSidewalk } from '../src/cedar-lots.js'
@@ -170,9 +172,36 @@ test('The whole tread clears the terrain, including the corners at the retaining
         const r0 = courtRadii[i + 1] ?? 7.74
         check(origin, -courtRun * (i + 1), 0, s * r0, s * r, courtHeights[i])
       }
+    for (const run of gardenRuns)
+      for (const [a, b, y] of run.treads) check(run, -run.half, run.half, a, b, y)
     for (const [a, b, h] of northTreads) check(northAxis, a, b, -0.964, 0.964, h)
     for (const { x0, x1, y, y0, y1 } of [...steps, ...stairLandings])
       check(legacyAxis, x0, x1, entranceV - halfFlight, entranceV + halfFlight, y ?? y0, y1)
+  }
+})
+
+test('High shoulders and the foot of the front steps support the walker across the terrain cuts', () => {
+  const shoulders = plantingBank()
+  const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0))
+  for (const tolerance of [0.024, 0.06]) {
+    const height = terrain(tolerance)
+    for (const [x, z] of [
+      [105.578, 33.663], // Pine entrance wall
+      [56.358, 4.568], // Selig service wall and lower apron
+      [56.933, 9.053],
+      [51.643, 0.428],
+      [-85.207, -24.757], // both residence wings
+      [-86.472, 17.218],
+      [-2.982, 45.393], // Administration
+      [3.113, 50.108],
+    ]) {
+      ray.ray.origin.set(x, 35, z)
+      const visible = Math.max(height(x, z), ray.intersectObject(shoulders)[0]?.point.y ?? -Infinity)
+      assert.ok(
+        Math.abs(visible - surface(x, z)) < 0.068,
+        'Unsupported at ' + [x, z, visible - surface(x, z)],
+      )
+    }
   }
 })
 

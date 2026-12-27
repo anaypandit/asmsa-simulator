@@ -1,3 +1,4 @@
+import { gardenLevel, gardenGrade } from './garden-stair.js'
 import { southGrade } from './residence-court.js'
 import { courtStair, stairBank, northBank, northSteps, landingRecess } from './path-stairs.js'
 import { walkGrade } from './path-grades.js'
@@ -141,7 +142,9 @@ function signApron(u, v) {
   return v < signEdge(u) ? signSoil(u) - 206 : landing
 }
 
+const besideGarden = (x, z) => x > -15.14 && x < -7.6 && z > -56 && z < -34.7
 function stair(x, z) {
+  if (besideGarden(x, z)) return gardenLevel(x, z)
   if (x > 28 && x < 35.5 && z > -15.23 && z < -11.79) {
     const [u, v] = local(chapelAxis, x, z)
     for (const [l, r, a, b, y] of wingSteps) if (u >= l && u < r && v >= a && v < b) return y
@@ -331,6 +334,7 @@ function approach(x, z, base, deck = true) {
   if (x > 91 && x < 113 && z > 29 && z < 47) base = academicGrade(x, z, base, !deck)
   if (x > 96 && z < -21) base = entryGrade(x, z, base)
   if (z < -31.281 && z > -55.65) base = laneGrade(x, z, base, !deck)
+  if (besideGarden(x, z)) base = gardenGrade(x, z, base, !deck)
   if (z < -61.59) base = bankHeight(x, z, base, !deck)
   if (z < -64) base = cedarGrade(x, z, base, !deck)
   base = terraceWall.grade(x, z, base, !deck)
@@ -377,7 +381,14 @@ export function terrainBed(x, z) {
 // terrain mesh applies the vertical reveal after clipping its faces.
 export function foundation(x, z) {
   if (x < -185) return hillSurface(x, z)
-  if (x >= -2.8 && x < 5.31 && z > 45.6 && z <= 50.16) return -4.686 - 0.45 * Math.max(0, z - 48.42)
+  // Limit the cut to the actual foot of the four front risers. Continuing
+  // the slope past the final tread produced an extra step in the sidewalk.
+  if (x >= -2.8 && x < 5.31 && z > 45.6 && z <= 50.16) {
+    // A little more clearance under the handrails catches the triangles
+    // that span the outside corners on the coarser terrain setting.
+    const corners = 0.1 * Math.max(0, Math.abs(x - 1.22) - 3.18)
+    return Math.max(-5.14 - corners, Math.min(-4.55, -4.686 - 0.45 * (z - 48.42)))
+  }
   if (x >= 5.31 && x < 8.973 && z > 45.6 && z <= 49.17) return -4.676 - 0.265 * Math.max(0, x - 7.36)
   if (x > 20 && x < 29 && z > -29 && z < -20) {
     const [u, v] = local(seligAxis, x, z)
@@ -411,6 +422,7 @@ export function foundation(x, z) {
   }
   const q = stair(x, z),
     base = approach(x, z, ground(x, z), false)
+  if (q !== null && besideGarden(x, z)) return Math.min(base, q - 0.012)
   if (atRampBase(x, z)) return Math.min(base, q - 0.008)
   if (q === diagonalTop && x > 117 && x < 121 && z > 70 && z < 74) return Math.min(base, q - 0.022)
   // At the side of the Academic Building landing people walk onto
