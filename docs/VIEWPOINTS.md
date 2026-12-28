@@ -98,7 +98,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Sugg Library | Aisle uprights, pendant lights, high windows and wood doors | 25 | 1,040 px | 1.61 px | 5.45 px |
 | Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
 | Student Union | Two screens, suspended lights, wall return, column base, sofa feet and armchairs | 27 | 840 px | 2.20 px | 5.78 px |
-| Selig Hall corridor | Two door frames, four wall returns, four light panels, exit sign, three plaques and west door | 38 | 840 px | 1.32 px | 5.11 px |
+| Selig Hall corridor | Two door frames, four wall returns, four light panels, exit sign, three plaques and west door | 38 | 840 px | 1.35 px | 5.11 px |
 | Selig Hall single | Window ledges, shades, wall lights, seven prints, bed frame, drawer chest, guitar and refrigerator | 27 | 840 px | 2.86 px | 13.22 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
 

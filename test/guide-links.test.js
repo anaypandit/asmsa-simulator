@@ -2,6 +2,9 @@ import test from 'node:test'
 import { readFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import assert from 'node:assert/strict'
+import { roomForPin } from '../src/taps.js'
+import { navigatorTo } from '../src/route.js'
+import { home } from '../src/campus.js'
 import { readLink } from '../src/links.js'
 import { directory } from '../src/interior/catalog.js'
 import { projects } from '../src/changes.js'
@@ -21,7 +24,12 @@ test('Guide links resolve to existing model destinations and files', () => {
     for (const [, href] of source.matchAll(/\]\(([^)]+)\)/g)) {
       if (href.startsWith('https://anaypandit.github.io/asmsa-simulator/#')) {
         const hash = new URL(href).hash
-        assert.ok(readLink(hash), file + ' ' + href)
+        const ref = readLink(hash)
+        assert.ok(ref, file + ' ' + href)
+        if (ref.mode === 'pin' && !hashes.has(hash)) {
+          assert.ok(roomForPin(ref.x, ref.z), 'Cannot stand at ' + href)
+          assert.ok(navigatorTo(ref)(home).length, 'No route from courtyard to ' + href)
+        }
         hashes.add(hash)
       } else if (!href.startsWith('http') && !href.startsWith('#')) {
         const local = resolve(dirname(file), href.split('#')[0])

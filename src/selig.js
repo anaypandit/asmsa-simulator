@@ -29,7 +29,7 @@ import { chapelRose } from './chapel-rose.js'
 import { chapelRoof, wingRoof } from './chapel-roof.js'
 import { chapelFlight, seligSteps, seligReturns } from './landings.js'
 import { treadFinish } from './pavement-finish.js'
-import { westStair as westModel } from './selig-stair.js'
+import { westStair as westModel, westDoors, westLeaf } from './selig-stair.js'
 import { seligRoof } from './selig-roof.js'
 import { seligAxis, chapelAxis, chapelCanopy } from './layout.js'
 import { frame, colors as C } from './construction.js'
@@ -534,21 +534,25 @@ function rearElevation({ wall, box, part, bar, grade }, art, pale) {
   box(1.593, 3.121, -8.362, -5.087, 206.454, 206.562, '#cbc3af')
 }
 
-// Keep the west doors closed. Only the exterior stair is walkable.
+// Only the two upper drawings show a west door. The conference room
+// at the foot of this stair has a solid wall between the paired windows.
 function westOpenings({ wall }, art) {
   const west = wall('x-', -16.96)
-  for (const i of [0, 2, 4]) {
-    const y = westModel.levels[i]
-    west.panel(-0.012, 1.391, y, y + 2.29, 0.104, '#67665d')
-    west.pane(-0.01, 1.162, y + 0.046, y + 2.18, {
-      offset: 0.11,
-      frame: 0.064,
-      trim: '#302e29',
-      tint: '#303e41',
-      rails: [y + 0.759],
-      sill: false,
-    })
-    west.panel(-0.01, 1.13, y + 0.04, y + 0.243, 0.043, '#747673', art.simple, 0.149)
+  for (const { base: y, level, width, z } of westDoors) {
+    west.panel(z, width + 0.13, westModel.levels[level], y, 0.269, '#a19e92', treadFinish)
+    west.panel(z, width + 0.11, y - 0.019, y + 0.002, 0.272, '#999995')
+    west.panel(z, width + 0.219, y, y + 2.227, 0.104, '#898984')
+    west.panel(z, width + 0.053, y, y + 2.171, 0.122, '#373d42')
+    west.panel(z, width - 0.063, y + 0.021, y + 2.113, 0.031, '#4d555d', art.simple, 0.114)
+    for (const { x, y: h, w, h: height } of westLeaf) {
+      const low = y + h - height / 2,
+        high = low + height
+      west.panel(z - x, w + 0.034, low - 0.017, high + 0.017, 0.012, '#3e454c', art.simple, 0.14)
+      west.panel(z - x, w, low, high, 0.008, '#616868', art.simple, 0.151)
+      west.panel(z - x, w - 0.032, low + 0.016, high - 0.016, 0.009, '#505961', art.simple, 0.158)
+    }
+    west.panel(z, width - 0.083, y + 0.028, y + 0.171, 0.009, '#747673', art.simple, 0.147)
+    west.panel(0.428, 0.097, y + 0.788, y + 1.235, 0.022, '#343a3e', art.simple, 0.144)
     for (const h of [0.846, 1.176])
       west.panel(0.428, 0.035, y + h - 0.018, y + h + 0.018, 0.099, '#868c85', art.simple, 0.145)
     west.rod(0.428, y + 0.818, 0.428, y + 1.204, 0.247, 0.034, '#bdc2bc', 'cyl')

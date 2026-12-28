@@ -1,3 +1,4 @@
+import { atWestDoor, westThreshold } from '../selig-stair.js'
 import { arrivalHeading } from '../camera.js'
 import { datum } from '../elevation.js'
 import { sites, blocked, dist, home, surface } from '../campus.js'
@@ -35,6 +36,7 @@ for (const building of directory)
       }
   }
 export function threshold(entry) {
+  if (entry.door.seligLevel != null) return westThreshold(entry.door)
   const { yaw, x, z } = entry
   const dx = Math.sin(yaw),
     dz = Math.cos(yaw)
@@ -67,7 +69,11 @@ export function exitLocation(place, action) {
     )
     const distance = (e) =>
       Math.hypot(place.p.x - e.door.x, place.p.z - e.door.z, (place.floor.base - e.floor.base) * 1.64)
-    const entry = from || origin || here.sort((a, b) => distance(a) - distance(b))[0]
+    // A generic Outside command without a prior doorway uses ground level.
+    const entry =
+      from ||
+      origin ||
+      here.filter((e) => e.door.seligLevel == null).sort((a, b) => distance(a) - distance(b))[0]
     if (entry) {
       const at = threshold(entry)
       if (at) return at
@@ -81,6 +87,8 @@ export function exitLocation(place, action) {
 }
 // A raised landing may be close in plan to a path below it.
 function onApproach(entry, p) {
+  if (entry.door.seligLevel != null) return atWestDoor(p, entry.door.seligLevel)
+  if (p.seligLevel != null) return false
   const limit = entry.door.approachHeight
   return limit == null || Math.abs(surface(p.x, p.z) + datum - entry.floor.base) <= limit
 }
@@ -91,13 +99,14 @@ export function nearby(p) {
     if (e.building.group === 'project') continue
     const distance = dist(p, e)
     if (distance >= closest || !onApproach(e, p)) continue
+    if (e.door.seligLevel != null && distance > 1.24) continue
     const x = p.x - e.x,
       z = p.z - e.z
     if (Math.sin(e.yaw) * x + Math.cos(e.yaw) * z > 0.39) continue
     closest = distance
     found = { building: e.building, room: e.door.from, entry: e }
   }
-  if (found) return found
+  if (found || p.seligLevel != null) return found
   // Landmark viewpoints can be well back from the facade. They offer
   // a direct visit alongside the option of walking up to the threshold.
   const site = sites.find((s) => dist(s, p) < 2.28)
@@ -138,14 +147,16 @@ export function walkingDoor(place, p, forward, right) {
     // to enter. They have no implied current public access.
     if (!place && e.building.group === 'history') continue
     if (place && (e.floor !== place.floor || e.door.from !== place.room.id)) continue
+    const west = e.door.seligLevel != null
     const t = place
-      ? approach(p, forward, right, e.inward, e.door.x, e.door.z, e.door.w, 1)
-      : approach(p, forward, right, e.yaw, e.x, e.z, e.door.w, -1)
+      ? approach(p, forward, right, e.inward, e.door.x, e.door.z, e.door.w, 1, west ? 0.538 : undefined)
+      : approach(p, forward, right, e.yaw, e.x, e.z, e.door.w, -1, west ? 0.789 : undefined)
     if (t && (place || onApproach(e, p))) return { entry: e, ...t }
   }
   return null
 }
 export function crossingPoint(entry, offset, nav) {
+  if (!nav && entry.door.seligLevel != null) return westThreshold(entry.door, offset)
   const { x, z } = nav ? entry.door : entry
   const yaw = nav ? entry.inward : entry.yaw
   const c = Math.cos(yaw),

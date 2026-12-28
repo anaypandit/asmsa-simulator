@@ -710,6 +710,28 @@ try {
   await page.locator('#locations button').nth(4).click()
   await page.click('#mapEnter')
   await page.waitForFunction(() => document.querySelector('#floorBtn').textContent.includes('Academic'))
+  // The stair returns to exactly the same map coordinates one storey
+  // higher. Keep the selected floor through the route and both crossings.
+  await page.goto(url + '#pin/-3.955/-42.476')
+  await page.waitForFunction(() => document.querySelector('#area').textContent === 'Selig west stair')
+  await page.keyboard.press('i')
+  await page.getByRole('button', { name: 'Floor guide · Helen Selig Hall', exact: true }).click()
+  await page.getByRole('button', { name: /^Floor 2 ·/ }).click()
+  await page.click('#room-h2n0')
+  await page.click('#previewTrip')
+  await page.getByText('Enter Selig Hall on floor 2 via the west stair', { exact: true }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.click('#roomWalk')
+  await page.waitForSelector('#floorBtn')
+  await page.waitForSelector('#cancelInsideWalk', { state: 'hidden' })
+  assert.match(await page.textContent('#floorBtn'), /Selig Hall · 2/)
+  await page.keyboard.press('g')
+  await page.waitForSelector('#interact')
+  await page.waitForFunction(() => document.querySelector('#area').textContent === 'Selig · Floor 2')
+  assert.match(await page.textContent('#interact'), /Enter Selig Hall · Floor 2/)
+  await page.click('#interact')
+  await page.waitForSelector('#floorBtn')
+  assert.match(await page.textContent('#floorBtn'), /Selig Hall · 2/)
   // Two stops with the same compact name must still announce the correct level.
   for (const n of [2, 3]) {
     await page.goto(url + '#inside/selig-hall/hall-' + n)

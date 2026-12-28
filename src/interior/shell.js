@@ -442,7 +442,7 @@ function wall(model, edge) {
           head: lift + (d.transom?.head ?? high),
           room: room.id,
         })
-      if (d.w > 1.15 && !d.route && !lift && d.style !== 'aluminium') {
+      if (d.w > 1.15 && !d.route && !lift && d.style !== 'aluminium' && d.seligLevel == null) {
         g.box(0, 0.009, 0.872, Math.min(d.w + 0.14, 2.36), 0.018, 1.27, 'rubber #373935')
         for (let i = 0; i < 17; i++)
           g.box(0, 0.0195, 0.32 + i * 0.068, d.w - 0.087, 0.003, 0.008, '#565653')

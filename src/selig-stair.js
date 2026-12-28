@@ -55,7 +55,7 @@ export function westFloor(p, x, z) {
 }
 
 // Leave the tower out of the single-height routing grid. Only a walker
-// entering the base from the paved side can get onto a stacked surface.
+// entering the base from the path or a door can reach the upper runs.
 // The gap to each rail includes the player's radius and half the post.
 const clearance = 0.428
 const turn = inside + clearance,
@@ -87,7 +87,7 @@ export function westMove(p, dx, dz) {
     if (u >= inside) p.seligLevel = f.wall
   } else {
     v = clamp(v, near + clearance, level ? far - clearance : Infinity)
-    // A shallow setback at the closed door keeps the shoulder off the
+    // A shallow setback at the upper doors keeps the shoulder off the
     // handle while leaving the full opening clear at ground level.
     const wall = -17.61 + 0.22 * clamp((Math.abs(v) - 0.8) / 0.7, 0, 1)
     u = clamp(u, end + clearance, wall)
@@ -97,29 +97,99 @@ export function westMove(p, dx, dz) {
   return true
 }
 
-// Prefix the route with a descent, bypassing all planar shortcuts until
-// back on the path. Keep the landing on each waypoint for route markers.
-export function westExit(p) {
-  let level = p.seligLevel
-  if (level == null) return null
+// The door on each upper return is about one riser above the steel
+// platform. Tie the second floor to the auditorium gallery and use
+// the measured separation of the landings for the upper storey.
+// Six raised panels are visible on the inside at the end of the
+// corridor. The outside finish is an interpretation of that photograph.
+export const westLeaf = [
+  [0.5, 0.538],
+  [1.361, 0.514],
+  [1.821, 0.216],
+].flatMap(([y, h]) =>
+  [-1, 1].map((s) => ({
+    x: s * 0.207,
+    y,
+    w: 0.269,
+    h,
+  })),
+)
+
+const thresholdRise = 0.149
+export const westDoors = [2, 4].map((level, index) => ({
+  level,
+  storey: index + 2,
+  x: -16.96,
+  z: -0.01,
+  width: 1.162,
+  base: levels[level] + thresholdRise,
+}))
+
+function landing(i, across) {
+  const [x, z] = world(seligAxis, i % 2 ? (end + outside) / 2 : center, across)
+  return { x, z, seligLevel: i }
+}
+
+// Positions on the ground grid and on the two stacked returns are
+// distinct even when they have identical plan coordinates.
+const [baseX, baseZ] = world(seligAxis, center, mouth + 0.45)
+export const westBase = { x: baseX, z: baseZ }
+// The paved throat between the rail and the building is narrower
+// than the ordinary pin buffer. Keep its targets on the ground side.
+export function westApproach(x, z) {
+  if (Math.abs(x - baseX) > 2.45 || Math.abs(z - baseZ) > 2.45) return false
+  const [u, v] = local(seligAxis, x, z)
+  return u >= turn - 0.156 && u <= -17.47 && v > mouth + 0.23 && v < mouth + 2.32
+}
+export function westView() {
+  const [tx, tz] = world(seligAxis, center, 0.461)
+  return { area: 'Selig west stair', tx, tz, pitch: 0.134, framed: true }
+}
+export function westThreshold(door, offset = 0) {
+  return { ...landing(door.seligLevel, door.z - offset), yaw: seligAxis.a - Math.PI / 2, pitch: 0.273 }
+}
+export function atWestDoor(p, level) {
+  if (p.seligLevel !== level) return false
   const [u, v] = local(seligAxis, p.x, p.z)
-  const path = [{ x: p.x, z: p.z, seligLevel: level }]
-  function add(i, across) {
-    const [x, z] = world(seligAxis, i % 2 ? (end + outside) / 2 : center, across)
-    path.push({ x, z, seligLevel: i })
+  return u >= turn - 1e-6 && u <= -17.29 && v >= near + clearance - 1e-6 && v <= far - clearance + 1e-6
+}
+
+export function westLocation(p) {
+  const entry = westDoors.find((d) => atWestDoor(p, d.level))
+  return entry ? 'Selig · Floor ' + entry.storey : 'Selig west stair'
+}
+
+// A point partway down a lane can be reached from either end. Choose
+// the end facing the requested landing, even after a mid-flight reversal.
+// Cross between the two lanes only on the full-width returns.
+export function westPath(p, goal = westBase) {
+  const target = goal.seligLevel ?? 0
+  let level = p.seligLevel ?? 0
+  const [u, v] = local(seligAxis, p.x, p.z)
+  const path = [{ x: p.x, z: p.z, seligLevel: p.seligLevel }]
+  function align(i, f) {
+    const q = landing(i, (f.a + f.b) / 2)
+    const prev = path.at(-1)
+    if (Math.hypot(prev.x - q.x, prev.z - q.z) > 0.000001) path.push(q)
   }
-  if (inRun(u)) {
+  if (p.seligLevel != null && inRun(u)) {
     const f = lane(level, v)
-    level = f.i
-    add(level, (f.a + f.b) / 2)
+    level = target > f.i ? f.i + 1 : f.i
+    align(level, f)
   }
-  for (; level > 0; level--) {
-    const f = flights[level - 1]
-    add(level, (f.a + f.b) / 2)
-    add(level - 1, (f.a + f.b) / 2)
+  while (level !== target) {
+    const next = level + Math.sign(target - level)
+    const f = flights[Math.min(level, next)]
+    align(level, f)
+    align(next, f)
+    level = next
   }
-  add(0, mouth + 0.45)
+  path.push(goal)
   return path
+}
+
+export function westExit(p) {
+  return p.seligLevel == null ? null : westPath(p)
 }
 
 const slabs = levels

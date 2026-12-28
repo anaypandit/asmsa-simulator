@@ -12,7 +12,7 @@ import {
 } from './campus.js'
 import { inflate } from './elevation.js'
 import { upperRoutes } from './upland.js'
-import { westExit } from './selig-stair.js'
+import { westBase, westExit, westPath } from './selig-stair.js'
 import { centerOffice, officeDeck } from './office-stair.js'
 import { centerGarden } from './garden-stair.js'
 import { centerFlight } from './auditorium.js'
@@ -245,6 +245,17 @@ function connection(p) {
   return { id: -1 }
 }
 export function navigatorTo(goal) {
+  if (goal.seligLevel != null) {
+    // Keep the grid on the ground. Join it to the exact switchback
+    // route at the foot of the stair. Never flatten a landing to a pin.
+    const ground = navigatorTo(westBase)
+    const ascent = westPath(westBase, goal).slice(1)
+    return (p) => {
+      if (p.seligLevel != null) return westPath(p, goal)
+      const line = ground(p)
+      return line.length ? [...line, ...ascent] : []
+    }
+  }
   if (!walk) routeCosts()
   const { id: start, bend: arrival } = connection(goal),
     cost = new Int32Array(N).fill(1e8),

@@ -52,7 +52,9 @@ The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled
 
 Choose **Explore campus** to walk, **Take tour** for a guided walk with six stops, **Character** to change your outfit or **Campus map** to choose from twelve destinations. Press **C** to stand at eye level. The light button cycles through day, sunset, dusk, night, Hot Springs time and cloudy skies. **Hot Springs time** estimates the sun’s position using the date, time and campus location. The clock tower shows Central Time as you walk.
 
-Follow the diagonal walk past the Selig Hall tables, climb the [west stair](https://anaypandit.github.io/asmsa-simulator/#pin/-3.955/-42.476), explore the residence courtyard or try the curved stairs beside the CIC. The [paving and terrain notes](docs/SURVEY.md#comparing-the-city-aerial-with-the-laser-scan) explain how the city’s 2025 aerial lines up with the laser scan and which details are estimates.
+Follow the diagonal walk past the Selig Hall tables to the [west stair](https://anaypandit.github.io/asmsa-simulator/#pin/-3.955/-42.476). Open **Interiors** → **Helen Selig Hall** → **Floor 3** and select the first single room. **Preview route** shows the four flights in profile. **Walk here** takes you upstairs. Turn on **Prefer elevators** in Settings for the route through the lawn entrance.
+
+Explore the residence courtyard or try the curved stairs beside the CIC. The [paving and terrain notes](docs/SURVEY.md#comparing-the-city-aerial-with-the-laser-scan) explain how the city’s 2025 aerial lines up with the laser scan and which details are estimates.
 
 [Visit the greenhouse](https://anaypandit.github.io/asmsa-simulator/#visit/greenhouse) at its 2025 location just beyond the Student Center parking lot. Follow the gravel drive uphill to the [clearing](https://anaypandit.github.io/asmsa-simulator/#pin/-335/-11) or choose **Fit campus** on the map to see its full extent. The [New Charter Field concept](https://anaypandit.github.io/asmsa-simulator/#changes/field) shows how the school planned to use this ground.
 

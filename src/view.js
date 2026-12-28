@@ -249,7 +249,8 @@ export function createView(canvas, opts, prepare = null) {
   // Keep the preconstruction canopy in its own batches. A schematic
   // overlay temporarily opens just enough space to see the driveway.
   const existing = scene.children.filter((mesh) => mesh.userData.existing)
-  let zoom = 6,
+  let stairHold = 0,
+    zoom = 6,
     frames = 0,
     cost = 0,
     cameraY = 0
@@ -395,7 +396,13 @@ export function createView(canvas, opts, prepare = null) {
         const boom = Math.max(-0.65 / state.zoom, angle)
         const delta = cameraRay(yaw, boom, aim)
         const length = cameraDistance(target, delta, state.zoom)
-        zoom = Math.min(length, zoom + dt * 7)
+        // Once a rail or soffit has brought the camera in, hold the
+        // eye position through the next turns. A momentary sight line
+        // between posts shouldn't send the camera out and back again.
+        if (p.seligLevel == null) stairHold = 0
+        else if (length < 2.54) stairHold = 0.54
+        else if (p.speed < 0.19) stairHold = Math.max(0, stairHold - dt)
+        zoom = Math.min(length, stairHold > 0 ? 1.364 : zoom + dt * 7)
         // When a wall occupies the space behind the walker, bring the
         // camera to eye level. Avoid a close-up inside the backpack.
         const clearance = T.MathUtils.smoothstep(zoom, 1.38, 2.56)
@@ -553,6 +560,7 @@ export function createView(canvas, opts, prepare = null) {
     }
   }
   function resetCamera(p, distance) {
+    stairHold = 0
     cameraY = footing(p)
     zoom = distance
     player.coverage.value = 1

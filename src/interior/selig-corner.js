@@ -87,7 +87,7 @@ export function cornerWindow(f, win, art) {
   const q = frame(f.model, win.x, win.z, win.a, 0, f.room)
   const rear = win.a === 0
   const h = win.base + (rear ? 0.099 : 0.082)
-  const drop = win.head + (rear ? 0.135 : 0.15)
+  const drop = win.head + (rear ? 0.095 : 0.11)
   const casing = 'metal #393637'
   q.box(0, (h + win.base) / 2, 0.139, win.w + 0.057, h - win.base, 0.193, '#e5e0d7')
   q.box(0, h - 0.019, 0.136, win.w + 0.055, 0.038, 0.27, 'stone #b6a686')

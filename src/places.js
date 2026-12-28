@@ -1,3 +1,4 @@
+import { westApproach, westView } from './selig-stair.js'
 import { gardenAt } from './pollinators.js'
 import { courtStair, northSteps, northAxis } from './path-stairs.js'
 import { officeDeck } from './office-stair.js'
@@ -20,6 +21,7 @@ function closest(x, z) {
   return sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
 }
 function areaAt(x, z) {
+  if (westApproach(x, z)) return 'Selig west stair'
   if (courtStair(x, z) !== null) return 'Flagpole steps'
   if (x > -86 && x < -81 && z > -28 && z < -22 && northSteps(x, z) !== null) return 'North residence steps'
   const deck = officeDeck(x, z)
@@ -54,6 +56,7 @@ function areaAt(x, z) {
 export { areaAt }
 
 export function pinView(x, z) {
+  if (westApproach(x, z)) return westView()
   const garden = gardenAt(x, z)
   if (garden) return { ...garden, area: garden.name }
   const street = avenueView(x, z)

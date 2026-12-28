@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { datum } from '../src/elevation.js'
-import { blocked, home, sites, surface } from '../src/campus.js'
+import { atWestDoor } from '../src/selig-stair.js'
+import { blocked, home, sites, footing } from '../src/campus.js'
 import { interiorLink, readLink } from '../src/links.js'
 import { navigatorTo } from '../src/route.js'
 import { directory, buildingById, buildingAt } from '../src/interior/catalog.js'
@@ -242,13 +243,19 @@ test('The residence wings have walkable closet bays, matching window openings an
   }
 })
 
-test('All street and courtyard doors can be approached on foot and crossed from either side', () => {
+function clearApron(p, door) {
+  // The flat navigation grid blocks the entire stair footprint. Two
+  // real landings occupy the same cell above it, with their own rails.
+  return door.seligLevel == null ? !blocked(p.x, p.z, 0.392) : atWestDoor(p, door.seligLevel)
+}
+
+test('All street, courtyard and upper landing doors can be approached on foot and crossed from either side', () => {
   const route = navigatorTo(home)
   for (const entry of entrances) {
     if (entry.building.group === 'project') continue
     const { floor, door } = entry
     const outside = threshold(entry)
-    assert.ok(outside && !blocked(outside.x, outside.z, 0.392), door.from)
+    assert.ok(outside && clearApron(outside, door), door.from)
     assert.ok(route(outside).length, door.from)
     assert.ok(nearby(outside)?.entry === entry, door.from)
     const { nav } = buildLevel(floor)
@@ -281,7 +288,13 @@ test('A walk into a physical doorway preserves its side, elevation and facing bo
     const { building: b, door, floor, yaw, inward } = entry
     if (b.group === 'project') continue
     const { nav } = buildLevel(floor)
-    const out = { x: entry.x - Math.sin(yaw) * 0.468, z: entry.z - Math.cos(yaw) * 0.468, yaw }
+    const depth = door.seligLevel == null ? 0.468 : 0.69
+    const out = {
+      x: entry.x - Math.sin(yaw) * depth,
+      z: entry.z - Math.cos(yaw) * depth,
+      yaw,
+      seligLevel: door.seligLevel,
+    }
     assert.equal(walkingDoor(null, out, 0.05, 1), null)
     assert.equal(walkingDoor(null, { ...out, yaw: yaw + Math.PI / 2 }, 1, 0), null)
     assert.equal(walkingDoor(null, { ...out, jump: 0.6 }, 1, 0), null)
@@ -304,8 +317,8 @@ test('A walk into a physical doorway preserves its side, elevation and facing bo
     for (const offset of [-0.177, 0, 0.177]) {
       const x = crossingPoint(entry, offset)
       const y = crossingPoint(entry, offset, nav)
-      assert.ok(!blocked(x.x, x.z, 0.392) && nav.open(y.x, y.z))
-      const rise = floor.base + nav.upright(y.x, y.z) - datum - surface(x.x, x.z)
+      assert.ok(clearApron(x, door) && nav.open(y.x, y.z))
+      const rise = floor.base + nav.upright(y.x, y.z) - datum - footing(x)
       assert.ok(Math.abs(rise) < 0.2, b.id + ' ' + door.id + ' step ' + rise)
       const delta = (y.x - door.x) * Math.cos(inward) - (y.z - door.z) * Math.sin(inward)
       assert.ok(Math.abs(delta - offset) < 0.001, b.id + ' ' + door.id + ' offset ' + delta)

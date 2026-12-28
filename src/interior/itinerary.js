@@ -1,12 +1,17 @@
 import { maps } from '../maps.js'
 import { drawPlan, projection } from './map.js'
+import { westDiagram } from './west-diagram.js'
 import { previewCache, previewTrip } from './preview.js'
 
 const metres = (n) => (n < 0.5 ? '<1 m' : Math.round(n) + ' m')
 const stepsText = (n) => (n === 1 ? '1 step' : n + ' steps')
 const context = (step) =>
-  step.floor ? step.building.short + ' · Floor ' + step.floor.label : 'Campus grounds'
-function instruction({ kind, target, stairOnly }) {
+  step.west && !step.floor
+    ? 'Selig west stair'
+    : step.floor
+      ? step.building.short + ' · Floor ' + step.floor.label
+      : 'Campus grounds'
+function instruction({ kind, target, stairOnly, west }) {
   switch (kind) {
     case 'elevator':
       return 'Elevator to floor ' + target
@@ -15,8 +20,11 @@ function instruction({ kind, target, stairOnly }) {
     case 'link':
       return 'Cross to ' + target
     case 'exit':
+      if (west) return 'Exit onto the west stair'
       return stairOnly ? 'Take the outside stairs down' : 'Exit via ' + target
     case 'outside':
+      if (west === 'path') return 'Descend the west stair to the path'
+      if (west) return 'Enter ' + target + ' on floor ' + west + ' via the west stair'
       return stairOnly ? 'Take the outside stairs up to ' + target : 'Walk to ' + target
     default:
       return 'Arrive at ' + target
@@ -52,6 +60,7 @@ function paint(canvas, step, here, destination) {
     const dpr = Math.min(devicePixelRatio || 1, 2)
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
+    if (step.west) return westDiagram(canvas, line, w, h)
     const a = line[0],
       next = line.find((p) => Math.hypot(a.x - p.x, a.z - p.z) > 0.4) || line.at(-1)
     const yaw = Math.atan2(next.x - a.x, next.z - a.z)

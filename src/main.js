@@ -1,4 +1,5 @@
 import { mapChoices } from './interior/map-choices.js'
+import { westLocation } from './selig-stair.js'
 import { exitLocation } from './interior/portals.js'
 import { interiors } from './interior/directory.js'
 import { stepRide } from './interior/rides.js'
@@ -231,7 +232,7 @@ function mode(name) {
 }
 function setOutdoorPosition(s) {
   Object.assign(p, {
-    seligLevel: null,
+    seligLevel: s.seligLevel ?? null,
     x: s.x,
     z: s.z,
     face: s.yaw,
@@ -618,7 +619,10 @@ click('stop', () => clearPath())
 let lastAnnouncement = null
 function trace() {
   if (!goal) return
-  if (p.seligLevel == null && dist(p, goal) < (trail ? 0.15 : goal.arrive ? 0.384 : 1.7)) {
+  if (
+    (p.seligLevel ?? null) === (goal.seligLevel ?? null) &&
+    dist(p, goal) < (trail ? 0.15 : goal.arrive ? 0.384 : 1.7)
+  ) {
     const reached = goal
     if (trail && !freeLook) {
       arrivalPitch = reached.pitch ?? 0.025
@@ -639,9 +643,9 @@ function trace() {
     else notice('Arrived · ' + reached.name, true)
     return
   }
-  if (lastTrace && dist(lastTrace, p) < 0.6) return
-  line = trail ? [{ x: p.x, z: p.z }, ...trail] : findRoute(p)
-  lastTrace = { x: p.x, z: p.z }
+  if (lastTrace && lastTrace.seligLevel === p.seligLevel && dist(lastTrace, p) < 0.6) return
+  line = trail ? [{ x: p.x, z: p.z, seligLevel: p.seligLevel }, ...trail] : findRoute(p)
+  lastTrace = { x: p.x, z: p.z, seligLevel: p.seligLevel }
   view?.route(line)
   const length = line.slice(1).reduce((n, b, i) => n + dist(line[i], b), 0)
   const range = ' · ' + (length ? '~' + Math.round(length) + ' m' : 'Return to the path')
@@ -698,7 +702,10 @@ function walkOutside({ entry, apron }, name, done) {
   const door = {
     ...apron,
     yaw: entry.yaw,
-    name: entry.building.short + (entry.door.stairOnly ? ' stair entrance' : ' entrance'),
+    name:
+      entry.door.seligLevel != null
+        ? 'Selig west stair · Floor ' + entry.floor.label
+        : entry.building.short + (entry.door.stairOnly ? ' stair entrance' : ' entrance'),
     destination: name,
     arrive: done,
   }
@@ -1094,12 +1101,20 @@ function tick(dt) {
   )
     freeLook = true
   if (trail && p.seligLevel != null && !freeLook && !prefs.reduced) {
-    // Tilt toward the descending treads, easing back at the foot.
-    const pitch = p.seligLevel ? 0.602 : prefs.eye ? 0.185 : 0.34
+    // Look up the next rise or down the descending treads. Equal-height
+    // segments turn across a landing, where the player needs to see ahead.
+    const next = trail.find((q) => q.seligLevel !== p.seligLevel)
+    const ascending = next?.seligLevel > p.seligLevel
+    const pitch = ascending ? -0.088 : next && p.seligLevel ? 0.593 : prefs.eye ? 0.185 : 0.275
     p.pitch += (pitch - p.pitch) * (1 - Math.exp(-dt * 5.4))
   }
-  const speed = travelSpeed(prefs.walk, sprinting || held('ShiftLeft') || held('ShiftRight'), length, trail)
-  p.speed += (speed - p.speed) * (1 - Math.exp(-dt * 17))
+  const sprint = sprinting || held('ShiftLeft') || held('ShiftRight')
+  const speed = travelSpeed(prefs.walk, sprint, length, trail)
+  // Let a guided walk round the short landings at walking pace.
+  // Explicit sprint and manual movement keep the normal controls.
+  const turning = trail && p.seligLevel != null && !sprint
+  const pace = turning ? Math.min(2.13, speed) : speed
+  p.speed += (pace - p.speed) * (1 - Math.exp(-dt * 17))
   if (trail) {
     if (!follow(p, trail, p.speed * dt, dt, !freeLook && !prefs.reduced)) {
       endWalk()
@@ -1168,7 +1183,7 @@ function frame(now) {
         inside.hud(!!goal || visitIndex >= 0)
         if (!state.indoor) {
           if (!prefs.flat) maps($('radar'), p, line, 'mini')
-          const name = p.seligLevel == null ? areaAt(p.x, p.z) : 'Selig west stair',
+          const name = p.seligLevel == null ? areaAt(p.x, p.z) : westLocation(p),
             label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
           const area = $('area')
           if (area.textContent !== label) area.textContent = label

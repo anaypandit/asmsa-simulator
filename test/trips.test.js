@@ -5,6 +5,7 @@ import { stepInside, visit } from '../src/interior/visit.js'
 import { directory, buildingById } from '../src/interior/catalog.js'
 import { world } from '../src/layout.js'
 import { entrances, walkingDoor, crossingPoint } from '../src/interior/portals.js'
+import { atWestDoor } from '../src/selig-stair.js'
 import { home, dist, blocked } from '../src/campus.js'
 import { navigatorTo } from '../src/route.js'
 import { follow } from '../src/walk.js'
@@ -22,7 +23,9 @@ function walk(a, building, id = building.entry, flat = false) {
       const p = { ...player, yaw: 0, face: 0 }
       assert.ok(path.length, message)
       for (let n = 0; n < 3000 && path.length; n++) assert.ok(follow(p, path, 0.21, 0.038), message)
-      assert.ok(!blocked(p.x, p.z) && dist(p, leg.apron) < 0.05, message)
+      const step = leg.apron.seligLevel
+      assert.ok(step == null ? !blocked(p.x, p.z) : atWestDoor(p, step), message)
+      assert.ok(dist(p, leg.apron) < 0.05, message)
       a = visit(leg.entry.building, leg.entry.door.from, null, leg.entry)
       assert.equal(a.room.id, leg.entry.door.from)
       continue

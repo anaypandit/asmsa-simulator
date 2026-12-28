@@ -662,7 +662,9 @@ export function interiors({
           ? entry.label
           : entry.building.group === 'history'
             ? 'View past · ' + entry.building.short
-            : 'Enter ' + entry.building.short
+            : 'Enter ' +
+              entry.building.short +
+              (entry.entry?.door.seligLevel != null ? ' · Floor ' + entry.entry.floor.label : '')
       const el = go.querySelector('span')
       if (el.textContent !== text) {
         el.textContent = text

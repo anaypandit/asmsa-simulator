@@ -1,3 +1,4 @@
+import { westApproach } from './selig-stair.js'
 import { courtStair, northSteps } from './path-stairs.js'
 import { officeDeck } from './office-stair.js'
 import { blocked } from './campus.js'
@@ -37,6 +38,7 @@ export function sceneTaps() {
 // buffer would exclude clear treads beside the flagpoles.
 export function roomForPin(x, z) {
   const narrow =
+    westApproach(x, z) ||
     officeDeck(x, z) !== null ||
     courtStair(x, z) !== null ||
     (x > -86 && x < -81 && z > -28 && z < -22 && northSteps(x, z) !== null)

@@ -1,5 +1,6 @@
 import { rearWindows, endWindows, landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
 import { seligAxis, chapelAxis, local, world } from '../layout.js'
+import { westDoors } from '../selig-stair.js'
 import { upperHall } from './selig-upper.js'
 import { lowerThreshold, cedarHalf } from './selig-stairs.js'
 import { bridgeDoor, passageDoor, passageWidth } from './vault-stair.js'
@@ -25,7 +26,7 @@ const lobbyEast = 0.986,
   gameEdge = lobbyWest,
   lowerAisle = -0.24
 // Use the exterior's sill elevations for each storey and facade.
-const bases = [203.56, 206.54, 209.682, 212.843]
+const bases = [203.56, 206.54, ...westDoors.map((d) => d.base)]
 function glazing(level) {
   return (edge, start, end) => {
     if (!level) return []
@@ -410,6 +411,17 @@ function upperFloor(f, L) {
   const windows = glazing(L),
     hall = 'hall-' + L
   const prefix = 'h' + L
+  const west = westDoors.find((d) => d.storey === L)
+  // The modeled push bar and leaf are furnished with the hall.
+  exit(f, hall, west.x, west.z, west.width, {
+    id: 'west-' + L,
+    style: 'arch',
+    solid: true,
+    clear: 2.17,
+    stairOnly: true,
+    seligLevel: west.level,
+    label: 'West stair · Floor ' + L,
+  })
   // The door centres are staggered. The final two face the extension
   // of the corridor across the entrance to the east stair.
   const rearDoors = [-14.203, -9.897, -8.39, -4.075, 2.016, 6.203, 9.679, 13.985]

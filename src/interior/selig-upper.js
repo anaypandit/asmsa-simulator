@@ -1,4 +1,5 @@
 import { frame, half } from './model.js'
+import { westLeaf } from '../selig-stair.js'
 import { steel } from './furniture.js'
 
 // The diagram fixes the ordering of doors. The long view from the
@@ -154,21 +155,18 @@ function plates(g) {
 }
 
 function endDoor(g) {
-  const q = g.at(-16.838, mid, half)
-  q.box(0, 1.138, -0.017, 1.658, 2.306, 0.024, 'plaster #939598')
+  const door = g.model.openings.find((d) => d.seligLevel != null)
+  const q = g.at(door.x + 0.115, door.z, half)
+  q.box(0, 1.138, -0.017, 1.584, 2.306, 0.024, 'plaster #939598')
   q.box(0, 1.085, 0, 1.309, 2.17, 0.081, '#767571')
-  q.box(0, 1.059, 0.036, 1.186, 2.111, 0.057, 'metal #535b64')
-  for (const x of [-0.207, 0.207])
-    for (const [y, h] of [
-      [0.545, 0.525],
-      [1.396, 0.52],
-      [1.802, 0.198],
-    ]) {
-      q.box(x, y, 0.063, 0.268, h, 0.008, '#424749')
-      q.box(x, y, 0.068, 0.232, h - 0.037, 0.006, 'metal #565f6c')
-    }
-  q.box(0, 0.957, 0.077, 0.996, 0.105, 0.067, 'metal #343435')
-  q.box(0, 0.966, 0.135, 0.913, 0.061, 0.067, 'metal #bebbb3')
+  q.box(0, 1.059, 0.036, door.w - 0.063, 2.111, 0.057, 'metal #535b64')
+  for (const { x, y, w, h } of westLeaf) {
+    q.box(x, y, 0.063, w + 0.034, h + 0.034, 0.014, '#424749')
+    q.box(x, y, 0.072, w, h, 0.011, 'metal #656e77')
+    q.box(x, y, 0.081, w - 0.032, h - 0.032, 0.013, 'metal #565f6c')
+  }
+  q.box(0, 0.957, 0.077, 0.912, 0.105, 0.067, 'metal #343435')
+  q.box(0, 0.966, 0.135, 0.841, 0.061, 0.067, 'metal #bebbb3')
   q.block(0, 0.049, 1.309, 0.16, 2.17, 0, 0, 'wall')
 }
 export function residentialHall(f) {

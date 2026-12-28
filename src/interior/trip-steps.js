@@ -7,7 +7,7 @@ import { navigation } from './walking.js'
 import { visit, walkToRoom } from './visit.js'
 
 export const lineLength = (line) => line.slice(1).reduce((n, p, i) => n + dist(p, line[i]), 0)
-const coordinate = ({ x, z }) => ({ x, z })
+const coordinate = ({ x, z, seligLevel }) => (seligLevel == null ? { x, z } : { x, z, seligLevel })
 
 // Keep the guide's working set bounded. A stair or a height sampler
 // may close over its floor model, so release the render-only arrays on
@@ -62,7 +62,7 @@ export function previewCache() {
   function ground(goal) {
     let field
     return (origin) => {
-      const key = [goal.x, goal.z, origin.x, origin.z].join(',')
+      const key = [goal.x, goal.z, goal.seligLevel, origin.x, origin.z, origin.seligLevel].join(',')
       if (!paths.has(key)) {
         field ??= navigatorTo(goal)
         paths.set(key, field(origin).map(coordinate))
@@ -112,7 +112,24 @@ export function* previewLegs(here, player, legs, prefs, cache = previewCache()) 
       const line = cache.ground(leg.apron)(apron)
       if (!line.length) return
       const entry = leg.entry
-      record('outside', line, entry ? entry.building.short : leg.apron.name, entry?.door.stairOnly)
+      const name = entry ? entry.building.short : leg.apron.name
+      const first = line.findIndex((q) => q.seligLevel != null)
+      if (first < 0) record('outside', line, name, entry?.door.stairOnly)
+      else {
+        // Separate the stacked part from the ground map. Both views
+        // share their boundary point, with no doubled distance.
+        let start = Math.max(0, first - 1)
+        let last = line.length - 1
+        while (last > first && line[last].seligLevel == null) last--
+        const end = Math.min(line.length - 1, last + 1)
+        if (lineLength(line.slice(0, start + 1)) < 0.75) start = 0
+        if (start > 0) record('outside', line.slice(0, start + 1), 'Selig west stair')
+        const climb = line.slice(start, end + 1)
+        const at = entry?.door.seligLevel
+        record('outside', climb, at ? name : 'the path', true)
+        steps.at(-1).west = at ? entry.floor.label : 'path'
+        if (end < line.length - 1) record('outside', line.slice(end), name, entry?.door.stairOnly)
+      }
       if (!entry) continue
       yield
       land(entry.building, entry.door.from)
@@ -140,6 +157,7 @@ export function* previewLegs(here, player, legs, prefs, cache = previewCache()) 
       const flight = a.goal.flight
       if (!flight) {
         record(leg.kind, line, leg.to?.short || target.room.name, leg.entry?.door.stairOnly)
+        if (leg.entry?.door.seligLevel != null) steps.at(-1).west = leg.entry.floor.label
         break
       }
       // Show each side of the return landing on its actual level.
