@@ -52,8 +52,8 @@ export const indoorViews = [
     title: 'Sugg Library',
     room: 'reading',
     text: 'The low stacks leave the views across the reading room open. The windows on the left overlook the café.',
-    pose: [-19.219, 1.73, 5.173, 3.148, 0.0017, 0.0039],
-    lens: [1040, 768, 412.617, 511.61, 416.319],
+    pose: [-19.297, 1.742, 5.166, 3.1787, 0.0013, 0.006],
+    lens: [1040, 768, 433.66, 501.294, 411.35],
   },
   {
     ...student('0685'),

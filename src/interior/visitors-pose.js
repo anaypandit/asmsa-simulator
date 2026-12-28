@@ -490,6 +490,32 @@ function stand(actor, spot, time, dip) {
   rig.eyes.scale.y = 0.08 + 0.92 * MathUtils.smoothstep(Math.abs((time % 4.8) - 1.921), 0.013, 0.082)
 }
 
+// At the stacks the book and shelf remain stationary. Move the eyes
+// across the spread and reach to the actual page or the row of spines.
+function atShelf(actor, spot, time, arms, browse) {
+  const { rig, index, height } = actor
+  const t = time + index * 2.07
+  const look = Math.sin(t * 0.716)
+  const up = MathUtils.smoothstep(Math.sin(0.527 * t), 0.64, 0.98)
+  const dip = browse ? 0.181 + 0.155 * Math.sin(0.94 * t) : 0.088
+  stand(actor, spot, t, dip)
+  rig.chest.rotation.set(
+    (browse ? 0.167 : 0.165) - 0.041 * up + 0.017 * look,
+    0.037 * look,
+    0.014 * Math.sin(t),
+  )
+  rig.head.rotation.set((browse ? 0.281 : 0.492) - 0.368 * up, 0.114 * look, 0.027 * look)
+  for (let i = 0; i < 2; i++) {
+    if (browse) {
+      if (i) arms[i](rig, false, 0.176 + 0.075 * look, 1.094 / height, 0.33, -1.114, 0.264)
+      else arms[i](rig, false, 0.242, 0.836 / height, 0.087, -0.062, 0.418)
+    } else {
+      const trace = i === index % 2 ? Math.sin(t * 1.26) : 1
+      arms[i](rig, false, 0.122 + 0.066 * trace, 1.379 / height, 0.411 + 0.025 * look, -1.364, 0.304)
+    }
+  }
+}
+
 // Work on the near side of the glass. Target hand heights in metres
 // above the modeled floor so stature never changes the counter height.
 function atCounter(actor, spot, time, arms) {
@@ -565,6 +591,11 @@ export function seatedActor(fabric, index, band = 0) {
   let current
   actor.pose = ({ seat, floor, activity, table }, time) => {
     if (band && index < 2) rig.crown.scale.setScalar(seat.activity ? 0.781 : 1)
+    if (activity === 'read' || activity === 'browse') {
+      current = null
+      atShelf(actor, seat, time, arms, activity === 'browse')
+      return
+    }
     if (activity === 'conduct') {
       current = null
       lead(actor, seat, time, arms)

@@ -1,4 +1,4 @@
-// Match identifiable details of four rooms against the public photographs
+// Match identifiable details from six views against the public photographs
 // linked in docs/VIEWPOINTS.md. The targets are pixels in the original
 // aspect ratios at the widths below. These mark correspondences used to
 // build the rooms, not independent measurements. No photos are required.
@@ -269,4 +269,41 @@ observe('lounge', 600, ({ model, at }) => {
       y,
     )
   }
+})
+
+observe('library', 1040, ({ model, pieces, at }) => {
+  const tops = pieces.filter((p) => p.h === 0.044 && p.d === 0.616).sort((a, b) => b.z - a.z || a.x - b.x)
+  assert.equal(tops.length, 10)
+  // Near faces of the two uprights flanking each visible part of the aisle.
+  for (const [i, [left, right, top, foot]] of [
+    [431, 597, 496, 703],
+    [458, 568, 463, 601],
+    [471, 558, 449, 554],
+    [482, 545, 441, 518],
+  ].entries()) {
+    for (const side of [0, 1]) {
+      const p = tops[2 * i + side]
+      const x = p.x + (side ? -1 : 1) * (p.w - 0.07) * 0.5,
+        z = p.z + 0.295
+      const id = 'Aisle ' + (i + 1) + (side ? ' right' : ' left')
+      at(id + ' top', { x, y: p.y - p.h / 2, z }, side ? right : left, top)
+      at(id + ' base', { x, y: 0.006, z }, side ? right : left, foot)
+    }
+  }
+  const lamps = model.pieces
+    .filter((p) => p.room === 'gallery' && p.mat === 'glow #fff3bf')
+    .sort((a, b) => b.z - a.z)
+  assert.equal(lamps.length, 2)
+  at('Near pendant', lamps[0], 445, 120)
+  at('Far pendant', lamps[1], 487, 306)
+  // Deliberately include the mismatch at the far left of the picture.
+  const pair = pieces.filter((p) => p.mat === 'oak #a3623b').sort((a, b) => a.x - b.x)
+  assert.equal(pair.length, 2)
+  for (const [i, p] of pair.entries())
+    at(
+      'Wood cabinet ' + (i + 1),
+      { x: p.x + ((i ? 1 : -1) * p.w) / 2, y: p.y + p.h / 2, z: p.z + p.d / 2 },
+      i ? 309 : 185,
+      389,
+    )
 })

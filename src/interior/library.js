@@ -219,7 +219,7 @@ function squares(f, w, d, well = false) {
     nz = Math.round(d / 1.157)
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < nz; j++) {
-      const color = palette[Math.floor(rnd() * palette.length)]
+      let color = palette[Math.floor(rnd() * palette.length)]
       const a = (i * w) / nx - w / 2,
         b = (j * d) / nz - d / 2
       if (
@@ -229,6 +229,20 @@ function squares(f, w, d, well = false) {
         insideWell(Math.max(a, turnX - 0.046), Math.max(b, Math.min(0, b + d / nz)))
       )
         continue
+      // The carpet has short runs of darker squares and lime stripes.
+      // Keep the main aisle predominantly grey like the view down the stacks.
+      if (f.room.id === 'reading') {
+        const u = a + w / nx / 2,
+          v = b + d / nz / 2
+        if (u < 0.7) {
+          if (v > 2.1 && v < 3.38 && (Math.abs(u + 2.48) < 0.38 || Math.abs(u + 0.88) < 0.17))
+            color = palette[2]
+          else if (v > 2.1 && (Math.abs(u + 4.67) < 0.64 || Math.abs(u + 1.4) < 0.23))
+            color = v > 3.38 ? palette[5] : '#a6ac4b'
+          else if (v > 2 || color === palette[10] || color === palette[2])
+            color = palette[[0, 1, 3, 8, 9][(i * 7 + j * 3) % 5]]
+        }
+      }
       f.box(a + w / nx / 2, 0.003, b + d / nz / 2, w / nx - 0.002, 0.006, d / nz - 0.002, 'weave ' + color)
     }
 }
@@ -332,9 +346,9 @@ export function library(f, w, d, H) {
     for (const sign of [-1, 1]) {
       // Keep a straight central aisle. The runs against the glass can
       // extend farther than the ones opposite the reading chairs.
-      const z = -3.383 + i * 1.432
-      const width = sign > 0 ? 2.832 : i === 4 ? 2.682 : 2.124
-      readingStack(f.at(-2.592 + sign * (0.503 + width * 0.5), z), i, sign, width)
+      const z = -3.394 + i * 1.43
+      const width = sign > 0 ? 2.844 : i === 4 ? 2.586 : 2.013
+      readingStack(f.at(-2.714 + sign * (0.51 + width * 0.5), z), i, sign, width)
     }
   glass(f.at(east, 0, -half), south - north, f.room.up.rise)
   for (const s of [-1, 1]) {
@@ -400,7 +414,9 @@ export function gallery(f, w, d, H) {
   }
   // Both rows sit between the flanges of the high steel beams.
   for (const x of [-5.237, -1.43]) for (const z of [-3.548, -1.186, 1.186, 3.548]) spot(f, x, z, H)
-  pendants(f.at(-3.159, -0.697, half), H, 0.288, 5.212, 2)
+  // The two globes line up just off the centre of the stack aisle.
+  // Both are seen from below in P0113, in front of the upper spandrel.
+  pendants(f.at(-3.247, -0.744, half), H, 0.859, 5.416, 2)
   f.target(1.584, 3.778, -half - 0.734, 0.284)
 }
 export function libraryAnnex(f, w, d, H) {

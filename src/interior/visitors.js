@@ -25,8 +25,10 @@ const groups = {
   ],
   'student-center/residence-2': [
     ['reading', 'chair', 'study', [0, 2]],
-    ['s2hub', 'chair', 'talk', [1, 3], [2]],
-    ['n2hub', 'chair', 'talk', [0, 2], [3]],
+    ['reading', 'stack', 'read', [0, 1]],
+    ['reading', 'shelf', 'browse', [], [0]],
+    ['s2hub', 'chair', 'talk', [1], [3, 2]],
+    ['n2hub', 'chair', 'talk', [0], [2, 3]],
   ],
   'student-center/residence-3': [
     ['n3hub', 'chair', 'talk', [1, 3], [2]],
@@ -100,7 +102,10 @@ function arrange({ building, floor, model, nav }, compact) {
     const start =
       id === 'residence-1' ? 0 : id === 'residence-2' ? capacity - 2 : Math.floor(seed(id)() * 12)
     for (const [room, style, activity, base, extra = [], band = 0] of rows) {
-      const chairs = seats.filter((s) => s.room === room && s.style === style && s.y > 0.43 && s.y < 0.51)
+      const standing = activity === 'read' || activity === 'browse'
+      const chairs = seats.filter(
+        (s) => s.room === room && s.style === style && (standing ? s.y === 0 : s.y > 0.43 && s.y < 0.51),
+      )
       const order = compact ? base : base.concat(extra)
       const places = (bands[band] ??= [])
       for (const i of order) {
@@ -119,7 +124,7 @@ function arrange({ building, floor, model, nav }, compact) {
         const seat = offset ? { ...raw, y: raw.y + offset } : raw
         const { x, z, a } = seat
         const table =
-          activity === 'listen'
+          standing || activity === 'listen'
             ? null
             : [-1, 1].map((side) => desktop(model.pieces, seat, side, layer, offset))
         places.push({
@@ -130,8 +135,8 @@ function arrange({ building, floor, model, nav }, compact) {
           visibleIn: owner || seat.room,
           offset,
           floor: offset || nav.upright(x, z),
-          toeX: x + Math.sin(a) * 0.42,
-          toeZ: z + Math.cos(a) * 0.42,
+          toeX: x + Math.sin(a) * (standing ? 0.09 : 0.42),
+          toeZ: z + Math.cos(a) * (standing ? 0.09 : 0.42),
         })
       }
     }

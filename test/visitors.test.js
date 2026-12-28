@@ -354,3 +354,53 @@ test('The hall camera sees the lounge through the open boundary and reuses the c
     people.dispose()
   }
 })
+
+test('Library readers clear the planks as they reach for books and yield to the player', () => {
+  const shot = indoorViews.find((p) => p.code === 'library'),
+    place = photoPlace(shot),
+    eye = overview()
+  setViewpoint(eye, shot)
+  eye.updateMatrixWorld(true)
+  for (const compact of [false, true]) {
+    const people = visitors(compact),
+      scene = new Scene(),
+      v = new Vector3()
+    let reader
+    for (const t of [0, 2, 4, 9, 17]) {
+      people.update(scene, place, eye, t, true)
+      const mesh = scene.children[0],
+        { geometry: g, skeleton } = mesh
+      const seats = occupants(mesh, place)
+      const roots = skeleton.bones.map((b) => {
+        while (b.parent !== mesh) b = b.parent
+        return b
+      })
+      const reaching = new Set()
+      for (const i of new Set(g.index.array.subarray(0, g.drawRange.count))) {
+        const k = g.attributes.skinIndex.getX(i)
+        const seat = seats.get(roots[k])
+        if (seat?.room !== 'reading' || seat.y !== 0) continue
+        mesh.getVertexPosition(i, v)
+        const d = (v.x - seat.x) * Math.sin(seat.a) + (v.z - seat.z) * Math.cos(seat.a)
+        if (d <= 0.4) continue
+        const openBook = seat.style === 'stack'
+        if (v.y < 1.301) {
+          // The front of the books sits behind the timber lip. Allow the
+          // hand of the browsing reader to touch those spines.
+          const limit = openBook ? (v.y > 1.257 ? 0.459 : 0.509) : 0.454
+          assert.ok(d <= limit, 'Arms and sleeves stay clear of the shelves')
+        }
+        if (skeleton.bones[k].name !== 'Knuckles' || d < 0.445) continue
+        if (openBook) {
+          reader = seat
+          assert.ok(v.y > 1.319 && v.y < 1.39)
+          if (d > 0.515) reaching.add(seat)
+        } else if (v.y > 1 && v.y < 1.04) reaching.add(seat)
+      }
+      assert.equal(reaching.size, compact ? 2 : 3)
+    }
+    people.update(scene, { ...place, p: reader }, eye, 18, true)
+    assert.ok(![...occupants(scene.children[0], place).values()].includes(reader))
+    people.dispose()
+  }
+})

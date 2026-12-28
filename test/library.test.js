@@ -37,7 +37,7 @@ test('The bay borrows daylight from the café and leaves headroom at every desk'
     const height = nav.ceiling(-22.86, z)
     assert.ok(height >= window.head && height < 2.6)
   }
-  const chairs = model.seats.filter((p) => p.room === 'reading')
+  const chairs = model.seats.filter((p) => p.room === 'reading' && p.style === 'chair')
   assert.equal(chairs.length, 3)
   for (const chair of chairs) {
     const standing = [-1, 1].map((i) => ({ x: chair.x + 0.094, z: chair.z + i * 0.471 }))
@@ -46,4 +46,29 @@ test('The bay borrows daylight from the café and leaves headroom at every desk'
   const { model: upper } = roomLevel('gallery')
   const clerestory = upper.windows.find((p) => p.room === 'gallery')
   assert.ok(clerestory && !clerestory.borrowed && clerestory.base + upper.floor.base > 220.523)
+})
+
+test('Both open books have a supporting stack and a walkable approach from the central aisle', () => {
+  const { nav, model } = roomLevel('reading')
+  const books = model.panels.filter((p) => p.key === 'curves' || p.key === 'fronds')
+  const stacks = model.pieces.filter((p) => p.room === 'reading' && p.h === 0.044 && p.d === 0.616)
+  assert.equal(books.length, 2)
+  assert.equal(stacks.length, 10)
+  for (const page of books) {
+    const top = stacks.find(
+      (p) => Math.abs(p.x - page.x) < (p.w - page.w) / 2 && Math.abs(p.z - page.z) < (p.d - page.h) / 2,
+    )
+    assert.ok(top)
+    assert.ok(Math.abs(top.y + top.h / 2 + 0.022 - page.y) < 0.001)
+  }
+  const readers = model.seats.filter((s) => s.room === 'reading' && s.y === 0)
+  assert.equal(readers.length, 3)
+  const entrance = { x: -19.297, z: 5.166 }
+  for (const s of readers) {
+    assert.ok(nav.open(s.x, s.z))
+    assert.ok(nav.route(entrance, s)?.length)
+    if (s.style === 'stack')
+      assert.ok(books.some((p) => p.x === s.x && Math.abs(p.z - s.z - 0.598) < 0.001))
+  }
+  assert.ok(nav.canWalk(entrance, { x: entrance.x, z: -3.89 }))
 })

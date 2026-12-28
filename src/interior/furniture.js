@@ -337,14 +337,14 @@ export function pendants(f, h, cutoff, span, n) {
   // From the library, the smaller gaps between the concentric
   // reflectors carry most of the visible light. Taper both ends.
   const rings = [
-    [0.188, 0.255, -0.817, 0.138],
-    [0.254, 0.193, -0.717, 0.137],
-    [0.294, 0.124, -0.847, 0.126],
-    [0.314, 0.052, -0.789, 0.122],
-    [0.318, -0.024, -0.857, 0.122],
-    [0.303, -0.097, 0.831, 0.121],
-    [0.274, -0.17, 0.984, 0.124],
-    [0.218, -0.236, 1.089, 0.122],
+    [0.188, 0.255, -0.338, 0.138],
+    [0.254, 0.193, -0.809, 0.137],
+    [0.294, 0.124, -0.951, 0.126],
+    [0.314, 0.052, -1.073, 0.122],
+    [0.318, -0.024, -1.168, 0.122],
+    [0.303, -0.097, -1.217, 0.121],
+    [0.274, -0.17, -0.762, 0.124],
+    [0.218, -0.236, -0.392, 0.122],
   ]
   sequence(-span / 2, span / 2, n, (x) => {
     const g = f.at(x, 0)
@@ -357,20 +357,28 @@ export function pendants(f, h, cutoff, span, n) {
       q.rod([0, height - 0.024, 0.046], [0, cutoff + 0.213, 0.158], 0.0027, metal)
     }
     g.cyl(0, cutoff + 0.263, 0, 0.148, 0.068, metal)
-    g.ball(0, cutoff, 0, 0.397, 0.478, 0.397, 'glow #fff3bf')
-    g.cyl(0, cutoff - 0.201, 0, 0.238, 0.035, 'glow #fff7cd')
+    for (let j = 0; j < 6; j++)
+      g.at(0, 0, (j * Math.PI) / 3).rod(
+        [0, cutoff - 0.235, 0.16],
+        [0, cutoff + 0.237, 0.16],
+        0.008,
+        'metal #827365',
+      )
+    g.ball(0, cutoff, 0, 0.295, 0.387, 0.295, 'glow #fff3bf')
+    g.cyl(0, cutoff - 0.201, 0, 0.168, 0.035, 'glow #fff7cd')
     for (const [t, [z, y, tilt, len]] of rings.entries()) {
-      const width = z * 0.525 + 0.012
+      const width = z * 0.524 + 0.012
       for (let j = 0; j < 10; j++) {
         const a = g.at(0, 0, Math.PI * 0.2 * (j + 0.5 * (t % 2)) + 0.083)
+        a.rod([0, cutoff + y * 0.88, 0.145], [0, cutoff + y, z + 0.004], 0.0069, metal)
         a.reflector(
           0,
           cutoff + y,
           z,
           width,
-          len,
+          len * 0.991,
           0.036,
-          ['metal #d4c9a8', 'metal #ccbfa6', 'metal #c5b995'][(t + j) % 3],
+          ['metal #d4cabb', 'metal #cfcbbf', 'metal #bbb9ab'][(t + j) % 3],
           0,
           tilt,
         )
@@ -381,9 +389,9 @@ export function pendants(f, h, cutoff, span, n) {
           cutoff + y + 0.003 * Math.sin(tilt),
           z - 0.0034 * Math.cos(tilt),
           width * 0.965,
-          len * 0.995,
+          len * 0.986,
           0.036,
-          t > 1 && t < 6 ? 'glow #ffe8ae' : 'glow #e0c895',
+          (j + t) % 3 === 2 ? 'metal #ddcda4' : t > 1 && t < 6 ? 'glow #ffe8ae' : 'metal #e6d5b6',
           0,
           tilt,
         )
