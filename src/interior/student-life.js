@@ -191,7 +191,9 @@ function nurse(f, w, d, H) {
     c.box(0.196, 1.678, 0.173, 0.076, 0.027, 0.042, steel)
   }
   worktop(f.at(-x + 1.208, -z + 0.552))
-  const cabinetSide = f.at(-x + 1.511, z - 0.434, pi)
+  // Allow a full turn past the open door. The corner of the sink
+  // cabinet used to leave a gap a fraction narrower than the player.
+  const cabinetSide = f.at(-x + 1.768, z - 0.434, pi)
   cabinet(cabinetSide, 1.923, 0.572, 0.928, paper)
   tub(cabinetSide.at(0.291, 0.042, 0, 0.927), 0.332, 0.319, 0.215)
   stripBoard(cabinetSide.at(0, -0.322, 0, 1.708))

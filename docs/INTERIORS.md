@@ -294,6 +294,12 @@ These are **fit residuals**. The walls were placed using the same drawings, so s
 2. Select the distance to preview a route where available. Choose a numbered step to see its floor or the outdoor crossing. Choose **Rooms** to go back, or **Walk here** to travel. **Go inside** and **Teleport** take you directly to the selected space. Copy a room link to identify a discrepancy precisely.
 3. For a code check, run `npm test`. The [interior tests](../test/interior.test.js) exercise outlines, entrances, reachable targets, stair transitions, sight lines and search. [Floor guide](../test/floor-plan.test.js), [room journeys](../test/trips.test.js), [route previews](../test/preview.test.js) and [Wellness](../test/wellness.test.js) checks cover selection, continuous walks, equipment and glazing. These tests check agreement within the model. They cannot verify an undocumented real room.
 
+### Walking near furniture
+
+A person can walk around a curved chair back and end up partway between the points on the 18 cm routing grid. The [walking code](../src/interior/walking.js) tries a direct connection first, then searches with shorter steps. For the tightest curves it can slide along an obstacle as it would under manual control. Both modes keep the same body width. Beams, light fixtures and upper galleries above head height can stop a camera without pushing someone sideways.
+
+The [aisle tests](../test/aisles.test.js) replay positions from near the nurse’s cabinet, classroom chairs, library and other corners. Run `node tools/check-aisles.js` for a wider sample or `node tools/check-aisles.js 161 76804` for a longer run. The [script](../tools/check-aisles.js) starts at each destination, tries turns around obstacles and switches to a guided route after contact. It replays the same return path at four frame intervals. Stair transitions have their own tests. Sampling cannot cover every possible starting position.
+
 ### Between the residence court and lower lawn
 
 From the starting point, press **M** and select **Upper residence court**. **Outside** stays on the outdoor paths. **Via Student Center** shows a second option when walking through the building saves at least five modeled meters. Compare the distances, then choose **Auto-walk** to follow the indoor option. The map projects multiple floors onto a single blue line. Two dots mark the doors. Walk from the upper court toward the front of the Student Center to try the reverse journey.

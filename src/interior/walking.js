@@ -4,6 +4,9 @@ import { roomAt, clamp } from './model.js'
 // Keep arms clear of door jambs while permitting single-file walking
 // between seats. The camera uses its own smaller radius and height.
 export const radius = 0.241
+// Both the clearance test and the response to a collision must ignore
+// overhead obstacles. The camera still tests their full height range.
+const walkThroughHeight = 2.06
 function oriented(b) {
   b.c = Math.cos(b.a)
   b.s = Math.sin(b.a)
@@ -71,7 +74,7 @@ export function navigation(model, motionOnly = false) {
     if (candidates)
       for (const b of candidates) {
         if (y !== null && (b.h < y - r || b.bottom > y + r)) continue
-        if (y === null && b.bottom > 2.06) continue
+        if (y === null && b.bottom > walkThroughHeight) continue
         if (overlaps(b, x, z, r)) return false
       }
     return true
@@ -127,7 +130,7 @@ export function navigation(model, motionOnly = false) {
       let solved = false
       const list = buckets.get(hash(x, z))
       for (const b of list || []) {
-        if (!overlaps(b, x, z, radius)) continue
+        if (b.bottom > walkThroughHeight || !overlaps(b, x, z, radius)) continue
         const u = localX(b, x, z),
           v = localZ(b, x, z)
         const du = u - clamp(u, -b.hw, b.hw),
@@ -283,35 +286,47 @@ export function navigation(model, motionOnly = false) {
       }
     return result
   }
-  // A person can sidestep into a narrow aisle that has no sample on
-  // the routing grid. Trace a short path back out on a local grid only
-  // when there is no clear line to the main walkway. Keep the ordinary
-  // clearance, wall and stair checks for every link, including the join.
-  function leaveAisle(from, approach) {
+  // A sidestep can leave the ordinary 18 cm grid. Search the immediate
+  // area with shorter steps until a safe segment rejoins it. For a
+  // curved gap around a chair leg, retry using the same sliding response
+  // as manual walking. Round only the visited cells in that pass. Route
+  // playback keeps the precise position and the full player radius.
+  function leaveAisle(from, approach, slide = false) {
     if (!open(from.x, from.z)) return -1
-    const step = dx / 4,
-      reach = 80,
+    const step = dx / (slide ? 6 : 4)
+    const cell = slide ? step / 4 : step
+    const reach = slide ? 240 : 80,
       width = 2 * reach + 1
     const seen = new Uint8Array(width * width)
-    const start = { x: from.x, z: from.z, u: reach, v: reach }
-    const fringe = [start]
+    const fringe = [{ x: from.x, z: from.z, u: reach, v: reach }]
     seen[reach * width + reach] = 1
-    for (let i = 0; i < fringe.length; i++) {
+    // Bound time spent on edge tracing even if the point is isolated.
+    const limit = slide ? 4096 : seen.length
+    for (let i = 0; i < fringe.length && i < limit; i++) {
       const p = fringe[i]
-      const at = id(p.x, p.z)
-      if (connected[at] && canWalk(p, point(at))) {
+      const at = slide ? nearest(p, 2 * dx, true) : id(p.x, p.z)
+      if (at >= 0 && connected[at] && canWalk(p, point(at))) {
         for (let k = p; k.previous; k = k.previous) approach.push({ x: k.x, z: k.z })
         return at
       }
       for (let dv = -1; dv <= 1; dv++)
         for (let du = -1; du <= 1; du++) {
-          const u = p.u + du,
+          if (!du && !dv) continue
+          let u = p.u + du,
             v = p.v + dv
+          let x = from.x + (u - reach) * cell,
+            z = from.z + (v - reach) * cell
+          if (slide) {
+            const next = { x: p.x, z: p.z }
+            move(next, du * step, dv * step)
+            x = next.x
+            z = next.z
+            u = reach + Math.round((x - from.x) / cell)
+            v = reach + Math.round((z - from.z) / cell)
+          }
           if (u < 0 || v < 0 || u >= width || v >= width || seen[v * width + u]) continue
-          const x = from.x + (u - reach) * step,
-            z = from.z + (v - reach) * step
           if (!open(x, z)) {
-            seen[v * width + u] = 1
+            if (!slide) seen[v * width + u] = 1
             continue
           }
           const q = { x, z, u, v, previous: p }
@@ -328,6 +343,7 @@ export function navigation(model, motionOnly = false) {
     const approach = []
     let a = nearest(from, 1, true)
     if (a < 0) a = leaveAisle(from, approach)
+    if (a < 0) a = leaveAisle(from, approach, true)
     if (a < 0) return []
     expand(a, b)
     if (back[b] < 0) return []

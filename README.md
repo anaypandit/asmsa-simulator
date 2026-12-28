@@ -181,6 +181,8 @@ npm run test:browser -- webkit
 
 The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. Indoor checks exercise every modeled level, entrances, return stairs, route planning, portal visibility, mirror projection, gym equipment and map selection. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
+Run `node tools/check-aisles.js` to try manual turns near furniture and replay guided walks at four frame intervals. See the [indoor movement checks](docs/INTERIORS.md#walking-near-furniture).
+
 Run `node tools/check-grade.js` to look for abrupt jumps in the outdoor walking surface. The [survey guide](docs/SURVEY.md#walking-surfaces) describes the sampling interval and limits. The [CIC roof check](docs/SURVEY.md#cic-seams) estimates seam spacing from a local copy of the reference photo.
 
 Run `node tools/check-plans.js --detail` to compare wall locations with the published drawings. The interior guide explains the [Student Center measurements](docs/INTERIORS.md#checking-the-student-center-drawings), [Academic Building floor area and stair sections](docs/INTERIORS.md#checking-the-academic-building-drawings) and the [Administration area calculation](docs/INTERIORS.md#checking-the-administration-drawings).
