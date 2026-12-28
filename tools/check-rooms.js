@@ -91,7 +91,7 @@ observe('morris', 796, ({ model, room, pieces, select, at }) => {
   at('High window right sill', { x: rear.x - rear.w / 2, y: rear.base, z: rear.z }, 102, 112)
 })
 
-observe('serving', 900, ({ model, room, nav, select, at }) => {
+observe('serving', 900, ({ model, room, nav, select, at, pieces }) => {
   // Each serving counter runs north-south in local floor coordinates.
   const top = (length) =>
     select((q) => Math.abs(q.w - length) < 0.026 && q.h === 0.038 && q.mat.startsWith('brushed'))
@@ -108,9 +108,17 @@ observe('serving', 900, ({ model, room, nav, select, at }) => {
   at('Guard near left', corner(shield, -1, 1), 332, 303)
   at('Guard near right', corner(shield, 1, 1), 416, 297)
   at('Guard far left', corner(shield, -1, -1), 169, 276)
-  const hot = top(2.85)
-  at('Hot counter left', corner(hot, -1, -1), 530, 344)
-  at('Hot counter right', corner(hot, -1, 1), 850, 403)
+  // This top has an opening for a full-depth sink. Both outside
+  // corners still have to match the two marks on either side of it.
+  const hot = pieces
+    .filter((q) => q.d === 0.913 && q.h === 0.038 && q.mat.startsWith('brushed'))
+    .sort((a, b) => a.z - b.z)
+  assert.equal(hot.length, 2)
+  const left = corner(hot[0], -1, -1),
+    right = corner(hot[1], -1, 1)
+  assert.ok(Math.abs(right.z - left.z - 2.846) < 0.001)
+  at('Hot counter left', left, 530, 344)
+  at('Hot counter right', right, 850, 403)
   const glass = select((p) => p.mat.endsWith('counter') && p.w > 2.5 && p.d > 0.4)
   at('Glass upper left', corner(glass, -1, -1), 555, 302)
   at('Glass upper right', corner(glass, -1, 1), 843, 330)

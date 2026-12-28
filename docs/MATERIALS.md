@@ -35,6 +35,10 @@ The university and school drawings, campus photographs, promotional film and com
 
 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180), including RoundedBoxGeometry and RoomEnvironment, uses the [MIT license](THREE-LICENSE.txt). [fflate](https://github.com/101arrowz/fflate) uses the [MIT license](FFLATE-LICENSE.txt). Both notices are also included in **Settings → About → Software and licenses**. The project uses system fonts. Third-party licenses apply to their respective components.
 
+### Fitted sinks
+
+The [basins and faucets](../src/interior/basin.js) use original geometry. The [counter builder](../src/interior/sink.js) cuts through the finish and cabinet, rests the rolled edge on the slab and fits the taps behind it. The 59 sinks in the simulation are estimates of size, number, location and finish. The [fixture checks](../test/sinks.test.js) sample the supports and bowl interiors and test the faucet mesh against nearby shelves, window ledges and other fittings.
+
 ### The world map in the Student Center
 
 The wall map in the [sample twin room](https://anaypandit.github.io/asmsa-simulator/#view/twin) uses the [Natural Earth 1:110m country polygons](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). Natural Earth puts these vectors in the [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The room draws the sheet locally from 177 features with a Miller cylindrical projection, a graticule, pale inks and a ruled border. Country labels use the dataset’s abbreviations. Borders reflect that edition. The source photograph stays on the school’s site.

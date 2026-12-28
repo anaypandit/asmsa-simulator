@@ -364,7 +364,7 @@ function returnStorage(q, f) {
   bench(side.at(4.03, 0), 8.06, 0.672, 0.923, false, returns)
   const top = side.at(-0.819, 0, 0, 0.923)
   windowUnit(top.at(1.643, 0.028))
-  dryingRack(side.at(1.765, -0.353, 0, 1.547))
+  dryingRack(side.at(1.765, -0.353, 0, 1.707))
   dispenser(side.at(2.793, -0.372, 0, 1.619))
   sink(top.at(2.605, 0.039))
   for (const [i, z] of [4.287, 5.783, 7.003, 8.219].entries()) {
@@ -520,7 +520,7 @@ function advanced(q, H, rnd) {
   const end = q.at(12.791, 7.171, Math.PI)
   counter(end, 4.989, 0.672, 0.936)
   sink(end.at(1.683, 0, 0, 0.936))
-  dryingRack(end.at(1.683, -0.372, 0, 1.633))
+  dryingRack(end.at(1.683, -0.372, 0, 1.719))
   microscope(end.at(0.433, 0.052, 0.17, 0.936))
   rack(end.at(-0.626, 0.042, 0, 0.938))
   balance(end.at(-1.718, 0.022, 0, 0.938))

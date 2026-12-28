@@ -11,7 +11,7 @@ The directory has 14 entries, 46 levels and 1,306 destinations. These are **simu
 | [Student Center](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/cafe) | B2, B1, 1–3 | 342 | Campus |
 | [Creativity & Innovation Complex](https://anaypandit.github.io/asmsa-simulator/#inside/cic/oaklawn) | 1–2 | 64 | Campus |
 | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#inside/auditorium/nave) | Main, balcony | 10 | Campus |
-| [Helen Selig Hall](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) | G, 1–3 | 72 | Campus |
+| [Helen Selig Hall](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/union) | G, 1–3 | 73 | Campus |
 | [Academic Building](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/entry) | B, 1–5 | 217 | Campus |
 | [Campus Administration](https://anaypandit.github.io/asmsa-simulator/#inside/administration/welcome) | 1–3 | 55 | Campus |
 | [Greenhouse](https://anaypandit.github.io/asmsa-simulator/#inside/greenhouse/plants) | 1 | 1 | 2025 survey |

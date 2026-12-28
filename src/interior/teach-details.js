@@ -407,25 +407,7 @@ export function pencils(f, color = teal) {
   }
 }
 
-// The sink insert sits slightly proud of the counter. The stepped lip
-// gives the appearance of a recess without gaps in the collision surface.
-export function sink(f) {
-  f.box(0, 0.008, 0, 0.593, 0.016, 0.452, steel)
-  f.box(0, 0.018, 0, 0.53, 0.009, 0.405, 'metal #666a6c')
-  f.box(0, 0.023, 0, 0.489, 0.005, 0.366, '#383c3e')
-  f.cyl(0.015, 0.027, -0.073, 0.069, 0.006, 'metal #676863')
-  f.cyl(0.015, 0.031, -0.073, 0.044, 0.004, ink)
-  f.cyl(0, 0.146, -0.24, 0.033, 0.292, steel)
-  f.rod([0, 0.291, -0.24], [0, 0.334, -0.206], 0.033, steel)
-  f.rod([0, 0.334, -0.206], [0, 0.334, -0.074], 0.033, steel)
-  f.rod([0, 0.334, -0.074], [0, 0.3, -0.039], 0.033, steel)
-  f.cyl(0, 0.274, -0.039, 0.037, 0.064, steel)
-  for (const s of [-1, 1]) {
-    f.cyl(s * 0.116, 0.043, -0.24, 0.047, 0.076, steel)
-    f.box(s * 0.145, 0.085, -0.24, 0.116, 0.019, 0.021, steel)
-    f.box(s * 0.183, 0.096, -0.24, 0.039, 0.007, 0.019, s > 0 ? '#335588' : '#ab4531')
-  }
-}
+export { sink } from './sink.js'
 
 // Mixed-media pin-ups above the student work tables.
 export function pinboard(f, w = 2.375, ideas = false) {

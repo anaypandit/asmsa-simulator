@@ -317,7 +317,7 @@ function line(f, w, random, front) {
   if (front) {
     sink(f.at(-0.451, -0.05, Math.PI, 0.894))
     // The spring-wrapped upright in P0540 is visible behind the shield.
-    for (let i = 0; i < 11; i++) f.cyl(-0.451, 0.929 + i * 0.021, 0.19, 0.047, 0.007, steel)
+    for (let i = 0; i < 11; i++) f.cyl(-0.451, 0.929 + i * 0.021, 0.2025, 0.047, 0.007, steel)
     for (let j = 0; j < 3; j++) {
       const g = f.at(-1.103 + 0.128 * j, -0.073, 0, 0.894)
       const sauce = j === 1 ? '#dfa332' : '#912f1c'

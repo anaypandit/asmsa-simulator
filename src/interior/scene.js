@@ -1,3 +1,4 @@
+import { basinGeometry, tapGeometry } from './basin.js'
 import { instrumentShell } from './instrument-shell.js'
 import { supportField } from './supports.js'
 import { shadowBothSides } from '../shadow-offset.js'
@@ -140,6 +141,8 @@ function buildMeshes(scene, model, materials) {
     if (kind === 'disk' && !shapes.disk) shapes.disk = new T.CylinderGeometry(0.5, 0.5, 1, 64)
     if (kind === 'shadeCone' && !shapes.shadeCone)
       shapes.shadeCone = new T.CylinderGeometry(0.169, 0.5, 1, 28)
+    if (kind === 'spout' && !shapes.spout) shapes.spout = tapGeometry()
+    if (kind === 'basin' && !shapes.basin) shapes.basin = basinGeometry()
     if (kind === 'scopeFrame' && !shapes.scopeFrame) shapes.scopeFrame = instrumentShell(false)
     if (kind === 'scopeHead' && !shapes.scopeHead) shapes.scopeHead = instrumentShell(true)
     if (kind === 'soundBox' && !shapes.soundBox) shapes.soundBox = soundBox()

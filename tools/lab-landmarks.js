@@ -39,7 +39,9 @@ export function lifeMarks({ model, room, at }) {
     mark('rear head ' + i, corner(rails[k + 1], i % 2, 1, 1), u, v)
     mark('rear sill ' + i, corner(rails[k], i % 2, -1, 1), a, b)
   }
-  const far = find((p) => p.w === 3.498 && p.d === 1.202),
+  // The sink cuts across the far worktop. The long piece still ends
+  // at the photographed corner beside the olive floor tiles.
+  const far = find((p) => p.mat.startsWith('resin ') && p.w > 2 && p.d === 1.202),
     near = find((p) => p.w === 3.498 && p.d === 1.259)
   mark('far counter', corner(far, -1, 1, 1), 311, 988)
   mark('near counter rear', corner(near, -1, 1, -1), 312, 1146)

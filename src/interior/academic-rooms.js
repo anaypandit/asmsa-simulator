@@ -383,7 +383,9 @@ function utility(f, w, d) {
   const rear = f.at(offset, -d / 2 + 0.439)
   cabinet(rear, size, 0.635, 0.916, 'oak #b49a72')
   if (kind === 'ag-pantry') {
-    sink(rear.at(-size * 0.231, 0, 0, 0.931), Math.min(0.66, size * 0.397))
+    // The fifth floor window has a deep ledge above the counter.
+    const offsetFromSill = f.room.id === 'a5-kitchen' ? 0.071 : 0
+    sink(rear.at(-size * 0.231, offsetFromSill, 0, 0.931), Math.min(0.66, size * 0.397))
     rear.box(size * 0.242, 1.096, 0, 0.593, 0.339, 0.418, 'metal #8b8a86')
     rear.box(size * 0.242, 1.087, 0.212, 0.43, 0.233, 0.012, '#232528')
     if (d > 2.335) {

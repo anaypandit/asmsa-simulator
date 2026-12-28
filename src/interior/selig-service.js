@@ -14,7 +14,7 @@ export function laundry(f, w, d) {
   const counter = f.at(0, -d / 2 + 0.432)
   table(counter, w - 0.284, 0.607, 0.919, 'oak #b59672')
   sink(counter.at(-0.092, 0, 0, 0.919))
-  counter.cyl(-0.092, 0.638, -0.067, 0.058, 0.41, steel)
+  counter.cyl(-0.092, 0.598, -0.068, 0.058, 0.327, steel)
   counter.rod([-0.092, 0.436, -0.067], [-0.092, 0.436, -0.327], 0.058, steel)
   towels(counter.at(0.542, 0.043, 0.174, 0.92), 4)
   cupboards(counter.at(0, 0.044), w - 0.394)

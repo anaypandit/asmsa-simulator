@@ -266,6 +266,8 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     pebble: primitive('pebble'),
     reflector: primitive('reflector'),
     bowl: primitive('bowl'),
+    basin: primitive('basin'),
+    spout: primitive('spout'),
     beam,
     rod,
     poly,
