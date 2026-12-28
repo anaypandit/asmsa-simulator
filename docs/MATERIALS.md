@@ -35,6 +35,12 @@ The university and school drawings, campus photographs, promotional film and com
 
 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180), including RoundedBoxGeometry and RoomEnvironment, uses the [MIT license](THREE-LICENSE.txt). [fflate](https://github.com/101arrowz/fflate) uses the [MIT license](FFLATE-LICENSE.txt). Both notices are also included in **Settings → About → Software and licenses**. The project uses system fonts. Third-party licenses apply to their respective components.
 
+### The world map in the Student Center
+
+The wall map in the [sample twin room](https://anaypandit.github.io/asmsa-simulator/#view/twin) uses the [Natural Earth 1:110m country polygons](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). Natural Earth puts these vectors in the [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The room draws the sheet locally from 177 features with a Miller cylindrical projection, a graticule, pale inks and a ruled border. Country labels use the dataset’s abbreviations. Borders reflect that edition. The source photograph stays on the school’s site.
+
+The prepared data is in [atlas-data.js](../src/interior/atlas-data.js). To reproduce it, save the [5.1.2 GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_admin_0_countries.geojson) locally. Run `node tools/prepare-atlas.js /path/to/ne_110m_admin_0_countries.geojson` from the repository root. The tool checks the source digest, projects the outlines and packs the coordinate differences. The browser uses [wall-atlas.js](../src/interior/wall-atlas.js) to draw the map when it builds the room.
+
 ### People and indoor lighting
 
 The people are original, fictional figures. The [clothing shader](../src/character-material.js) adds a fabric weave, hair strands, skin tones and eye details in coordinates that follow the animated skeleton. Smaller figures use curved eye surfaces that close with the eyelids. Each group still shares a single mesh.

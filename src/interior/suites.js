@@ -1,3 +1,4 @@
+import { atlas } from './wall-atlas.js'
 import { studyShelf, windowDesk, readingMaterials } from './residence-study.js'
 import { half, seed } from './model.js'
 import { sofa, book, cup, ink, steel, maple, paper, navy } from './furniture.js'
@@ -15,6 +16,8 @@ import {
   leaves,
   medallions,
   nightChart,
+  transitStudy,
+  skyPillow,
   pinboard,
   pull,
   stripes,
@@ -43,7 +46,7 @@ export function bed(f, wood, side, color, tall) {
   const top = tall + 0.276
   const printed = f.room.windowStudy && tall > 0.9
   for (const j of sides) {
-    const post = printed && j > 0 ? tall + 0.193 : top
+    const post = printed && j > 0 ? tall + 0.161 : top
     for (const i of sides) {
       f.box(i * 0.486, post / 2, j * 1.032, 0.071, post, 0.081, wood)
       f.cyl(i * 0.486, post + 0.021, j * 1.032, 0.034, 0.042, wood)
@@ -51,7 +54,7 @@ export function bed(f, wood, side, color, tall) {
     for (const h of [tall - 0.24, tall + 0.157]) f.box(0, h, j * 1.032, 0.906, 0.104, 0.046, wood)
     f.box(j * 0.465, tall - 0.027, 0, 0.061, 0.076, 1.992, 'metal #343233')
   }
-  const base = printed ? '#e7e4d8' : color
+  const base = printed ? '#f4f3ec' : color
   const topY = tall + 0.237
   f.soft(0, tall + 0.085, 0, 0.944, 0.182, 1.99, 'fabric #e4e0d3')
   f.soft(0, tall + 0.182, 0.165, 0.936, 0.086, 1.592, 'fabric ' + base)
@@ -70,13 +73,14 @@ export function bed(f, wood, side, color, tall) {
   )
   const fold = printed ? '#24282b' : design === 1 ? '#35435a' : '#b7b4a8'
   f.soft(0, tall + 0.214, -0.584, 0.951, 0.064, 0.131, 'fabric ' + base, 0, 0.058)
-  f.soft(0, topY + 0.019, 0.715, 0.934, 0.033, printed ? 0.44 : 0.31, 'fabric ' + fold)
+  const foot = printed ? 0.773 : 0.715
+  f.soft(0, topY + 0.019, foot, 0.934, 0.033, printed ? 0.476 : 0.31, 'fabric ' + fold)
   f.panel(
     0,
     topY + 0.046,
-    0.715,
+    foot,
     1.003,
-    printed ? 0.45 : 0.321,
+    printed ? 0.558 : 0.321,
     'twin-throw-' + fold,
     (g, w, h) => cotton(g, w, h, fold, printed ? stitch : stripes),
     0,
@@ -96,13 +100,28 @@ export function bed(f, wood, side, color, tall) {
     0.087,
   )
   const pillow = f.at(side * 0.087, -0.767, -side * 0.127, tall + 0.429)
-  pillow.pillow(0, 0, 0, 0.553, 0.463, 0.221, printed ? 'fabric #413e38' : trim, 0, -0.4)
+  if (printed)
+    pillow.panel(0, 0, 0, 0.553, 0.463, 'double-meridian', skyPillow, 0, -0.4, false, 'pillow', 0.221)
+  else pillow.pillow(0, 0, 0, 0.553, 0.463, 0.221, trim, 0, -0.4)
   if (printed) {
     const blue = f.at(0.299, -0.699, -0.111, tall + 0.375)
-    blue.pillow(0, 0, 0, 0.36, 0.362, 0.224, 'fabric #132440', 0, -0.533)
+    blue.panel(
+      0,
+      0,
+      0,
+      0.36,
+      0.362,
+      'double-meteor',
+      (g, w, h) => skyPillow(g, w, h, true),
+      0,
+      -0.533,
+      false,
+      'pillow',
+      0.224,
+    )
     const bolster = f.at(0.067, -0.53, 0.173, tall + 0.383)
-    bolster.pillow(0, 0, 0, 0.506, 0.343, 0.221, 'fabric #252426', 0, -0.304)
-    for (let j = 0; j < 31; j++) {
+    bolster.panel(0, 0, 0, 0.506, 0.343, 'double-meridian', skyPillow, 0, -0.304, false, 'pillow', 0.221)
+    for (let j = 0; j < 11; j++) {
       const x = 0.18 * Math.sin(7.6 * j),
         y = 0.097 * Math.cos(9.7 * j)
       const z = 0.107 - (0.012 * Math.abs(x)) / 0.18 - (0.011 * Math.abs(y)) / 0.097
@@ -150,24 +169,23 @@ function pothos(f, color = '#bb7042') {
 
 // A padded wooden chair, with the optional jacket resting over the back.
 function studyChair(f, wood, draped) {
+  const rise = draped ? 0.031 : 0
   for (const i of sides) {
     f.beam([i * 0.191, 0, 0.186], [i * 0.191, 0.417, 0.135], 0.035, wood)
-    f.beam([i * 0.191, 0, -0.16], [i * 0.191, 0.839, -0.179], 0.035, wood)
+    f.beam([i * 0.191, 0, -0.16], [i * 0.191, 0.839 + rise, -0.179], 0.035, wood)
     f.box(i * 0.191, 0.367, 0, 0.036, 0.078, 0.362, wood)
   }
   f.soft(0, 0.436, 0, 0.433, 0.068, 0.415, 'fabric #393a3d')
-  f.soft(0, 0.681, -0.161, 0.385, 0.333, 0.074, 'fabric #45464a', 0, -0.096)
+  f.soft(0, 0.681 + rise * 0.5, -0.161, 0.385, 0.333 + rise, 0.074, 'fabric #45464a', 0, -0.096)
   if (draped) {
-    const jacket = 'fabric #353b50'
-    f.soft(0, 0.604, -0.211, 0.387, 0.513, 0.04, jacket, 0, -0.035)
-    f.panel(0, 0.609, -0.233, 0.335, 0.446, 'twin-jacket', jacketBack, Math.PI, 0.035)
-    f.soft(0, 0.838, -0.168, 0.371, 0.068, 0.127, 'fabric #777775')
+    const jacket = 'fabric #343342'
+    f.panel(0, 0.627 + rise, -0.193, 0.496, 0.662, 'twin-jacket', jacketBack, Math.PI, 0, false, 'shirt')
     for (const i of sides)
-      f.soft(i * 0.187, 0.609, -0.185, 0.066, 0.449, 0.078, jacket, 0, -0.043, i * 0.099)
+      f.soft(i * 0.204, 0.637 + rise, -0.201, 0.085, 0.484, 0.096, jacket, 0, -0.05, i * 0.131)
   }
   f.shade(0, 0, 0.321, 0.337, 0.3)
   f.seat(0.47, 'dark')
-  f.block(0, -0.009, 0.469, 0.461, 0.873)
+  f.block(0, -0.009, 0.469, 0.461, 0.873 + rise)
 }
 
 function lamp(f, s) {
@@ -203,16 +221,28 @@ function binders(f, n, k) {
 // recessed plinth, three-drawer pedestal and working height.
 export function desk(f, wood, k, window = false) {
   const s = k % 2 ? 1 : -1
-  f.box(0, 0.728, 0, 1.24, 0.044, 0.65, wood)
-  f.box(-s * 0.584, 0.353, 0, 0.043, 0.706, 0.574, wood)
-  f.box(-s * 0.154, 0.546, -0.252, 0.819, 0.322, 0.037, wood)
+  const study = window && f.room.windowStudy
+  const top = study ? 0.798 : 0.75
+  const depth = study ? 0.59 : 0.65
+  f.box(0, top - 0.022, 0, 1.24, 0.044, depth, wood)
+  f.box(-s * 0.584, (top - 0.044) / 2, 0, 0.043, top - 0.044, study ? 0.542 : 0.574, wood)
+  f.box(-s * 0.154, top - 0.204, -0.252, 0.819, 0.322, 0.037, wood)
   f.box(s * 0.427, 0.027, 0, 0.326, 0.054, 0.53, 'oak #714e35')
-  f.box(s * 0.427, 0.38, -0.006, 0.35, 0.652, 0.569, wood)
-  for (let i = 0; i < 3; i++) drawer(f, s * 0.427, 0.165 + 0.214 * i, 0.292, 0.333, 0.206, wood)
-  f.block(0, 0, 1.24, 0.65, 0.75)
-  if (window && f.room.windowStudy) {
-    windowDesk(f)
-    studyChair(f.at(-0.326, 0.511, Math.PI + 0.126), wood, true)
+  f.box(s * 0.427, (top + 0.01) / 2, -0.006, 0.35, top - 0.098, study ? 0.54 : 0.569, wood)
+  for (let i = 0; i < 3; i++)
+    drawer(
+      f,
+      s * 0.427,
+      (study ? 0.173 : 0.165) + (study ? 0.23 : 0.214) * i,
+      study ? 0.278 : 0.292,
+      0.333,
+      study ? 0.222 : 0.206,
+      wood,
+    )
+  f.block(0, 0, 1.24, depth, top)
+  if (study) {
+    windowDesk(f, top)
+    studyChair(f.at(-0.441, 0.594, Math.PI + 0.176), wood, true)
     return
   }
   if (window) {
@@ -388,13 +418,14 @@ function curtain(f, hand, k) {
     z = win.z - f.z,
     c = Math.cos(f.a),
     s = Math.sin(f.a)
-  const a = f.at(c * x - s * z, s * x + c * z, win.a - f.a, win.head + 0.034)
-  const reach = win.w / 2 + 0.069
+  const study = f.room.windowStudy
+  const a = f.at(c * x - s * z, s * x + c * z, win.a - f.a, win.head + (study ? -0.085 : 0.034))
+  const reach = win.w / 2 + (study ? -0.084 : 0.069)
   for (const i of sides) a.box(i * reach, 0, 0.17, 0.02, 0.03, 0.137, steel)
   a.rod([-reach - 0.024, 0, 0.231], [reach + 0.024, 0, 0.231], 0.031, paper)
-  const drop = 0.502 * (win.head - win.base)
-  const width = (win.w - 0.028) * (k % 3 ? 1 : 0.479)
-  const edge = (win.w - 0.028) / 2
+  const drop = (study ? 0.452 : 0.502) * (win.head - win.base)
+  const width = study ? 1.07 : (win.w - 0.028) * (k % 3 ? 1 : 0.479)
+  const edge = study ? 0.476 : (win.w - 0.028) / 2
   a.panel(
     hand * (edge - width / 2),
     -drop / 2,
@@ -418,15 +449,32 @@ function framedFern(f) {
 }
 
 function mapPrint(f) {
-  const w = f.room.windowStudy ? 1.145 : 0.938
+  const w = f.room.windowStudy ? 1.137 : 0.938
   f.box(0, 0, 0.011, w, w * 0.691, 0.022, 'oak #8e6f41')
-  f.panel(0, 0, 0.023, w - 0.025, w * 0.691 - 0.025, 'twin-terrain', terrain)
+  f.panel(
+    0,
+    0,
+    0.023,
+    w - 0.025,
+    w * 0.691 - 0.025,
+    f.room.windowStudy ? 'double-atlas' : 'twin-terrain',
+    f.room.windowStudy ? atlas : terrain,
+  )
 }
 
 function starChart(f) {
-  const w = f.room.windowStudy ? 1.075 : 0.972
-  f.panel(0, 0, 0.006, w, (w * 2) / 3, 'twin-orbits', nightChart)
-  for (const i of sides) f.box(0, i * (w / 3 + 0.003), 0.012, w + 0.064, 0.023, 0.024, 'oak #65371f')
+  const w = f.room.windowStudy ? 1.028 : 0.972
+  const h = f.room.windowStudy ? 0.722 : (w * 2) / 3
+  f.panel(
+    0,
+    0,
+    0.006,
+    w,
+    h,
+    f.room.windowStudy ? 'double-solar' : 'twin-orbits',
+    f.room.windowStudy ? transitStudy : nightChart,
+  )
+  for (const i of sides) f.box(0, i * (h / 2 + 0.003), 0.012, w + 0.064, 0.023, 0.024, 'oak #65371f')
 }
 
 // Narrow black frame with a light worktop, upright binders, canvas
@@ -505,12 +553,12 @@ export function sleeping(f, w, d) {
     pendant.light(0, -0.153, 0, 3.848, 1.499, '#ffda8b')
     f.light(-0.692, 2.196, -hd + 0.973, 2.764, 1.36, '#ffcb6c')
   }
-  const underWindow = inner + side * (galleryPair ? 0.973 : study ? 0.786 : 1.041)
+  const underWindow = inner + side * (galleryPair ? 0.973 : study ? 0.773 : 1.041)
   // In the shallower gallery rooms, hand the drawer pedestals
   // toward the bed. The tucked chair leaves room for the drawers
   // underneath the mattress and for a turn into the closet.
   const variant = galleryPair && ((k + 5) % 2 ? 1 : -1) !== side ? k + 6 : k + 5
-  desk(f.at(underWindow, -hd + 0.513), hardwood, variant, true)
+  desk(f.at(underWindow, -hd + (study ? 0.43 : 0.513)), hardwood, variant, true)
   if (galleryPair) {
     // The two shorter gallery rooms have just enough width for the
     // second desk between the beds. Keep the closet return open.
@@ -520,9 +568,9 @@ export function sleeping(f, w, d) {
     desk(f.at(inner + side * 0.437, station, side * half), hardwood, k)
     const left = side * underWindow + 0.62,
       right = side * outer - 0.53
-    const span = Math.min(study ? 0.805 : 0.736, right - left - 0.072)
+    const span = study ? 0.764 : Math.min(0.736, right - left - 0.072)
     if (span > 0.328) {
-      const shelves = f.at((side * (left + right)) / 2, -hd + 0.421)
+      const shelves = f.at((side * (left + right)) / 2 + (study ? 0.01 : 0), -hd + (study ? 0.432 : 0.421))
       if (study) studyShelf(shelves, span, binders)
       else rack(shelves, span, k)
     }
@@ -530,9 +578,9 @@ export function sleeping(f, w, d) {
   }
   rug(f.at(centre + side * 0.034, -0.059), 1.584, 2.161, k)
 
-  const endWall = f.at(outer - side * (study ? 0.026 : 0.055), -hd + 0.104, 0, study ? 2.093 : 1.954)
+  const endWall = f.at(outer - side * (study ? 0.046 : 0.055), -hd + 0.104, 0, study ? 2.093 : 1.954)
   const hallBed = longWall.at(side * (hd - 1.391), 0, 0, 1.846)
-  const windowBed = longWall.at(side * (-hd + (study ? 1.464 : 1.962)), 0, 0, study ? 1.91 : 1.867)
+  const windowBed = longWall.at(side * (-hd + (study ? 1.462 : 1.962)), 0, 0, study ? 1.903 : 1.867)
   if (study) {
     starChart(endWall)
     mapPrint(windowBed)

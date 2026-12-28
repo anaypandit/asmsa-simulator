@@ -229,3 +229,45 @@ test('Walk here faces the lounge without an exit prompt behind the camera', () =
   a.p.yaw = Math.PI / 2
   assert.equal(atDoor(a), out)
 })
+
+test('Walk here keeps the photographed study position and a clear return to the door, desk and wardrobe', () => {
+  const shot = indoorViews.find((q) => q.code === 'twin')
+  const { model, room, nav, p } = photoPlace(shot)
+  assert.equal(p.x, shot.pose[0])
+  assert.equal(p.z, shot.pose[2])
+  assert.ok(nav.open(p.x, p.z))
+  const targets = [
+    nav.targets.get(room.id),
+    { x: -50.115, z: 13.49 },
+    { x: -49.142, z: 13.991 },
+    { x: -48.811, z: 13.506 },
+    { x: -50.207, z: 14.5 },
+    { x: -50.15, z: 16.77 },
+  ]
+  for (const target of targets) {
+    assert.ok(nav.open(target.x, target.z, 0.246))
+    for (const [from, to] of [
+      [p, target],
+      [target, p],
+    ]) {
+      const path = nav.route(from, to)
+      assert.ok(path.length >= 2)
+      for (let i = 1; i < path.length; i++) assert.ok(nav.canWalk(path[i - 1], path[i], 0.243))
+      const last = path.at(-1)
+      assert.ok(Math.hypot(last.x - to.x, last.z - to.z) < 0.17)
+    }
+  }
+  const objects = model.obstacles.filter((o) => o.room === room.id && o.kind === 'furniture')
+  const desk = objects.find((q) => q.w === 1.24 && q.z < 13)
+  const chair = objects.find((q) => q.w === 0.469 && q.z < 14)
+  const nearest =
+    chair.z - 0.5 * (chair.w * Math.abs(Math.sin(chair.a)) + chair.d * Math.abs(Math.cos(chair.a)))
+  assert.ok(nearest > desk.z + 0.5 * desk.d)
+  const mirror = model.mirrors.find((m) => m.room === room.id)
+  assert.equal(mirror.round, true)
+  assert.ok(mirror.w === mirror.h && mirror.w < 0.16)
+  const caseBack = model.pieces.find((q) => q.room === room.id && q.w === 0.18 && q.h === 0.019)
+  assert.ok(Math.abs(caseBack.y - mirror.y) < 0.0001)
+  const gap = Math.hypot(caseBack.x - mirror.x, caseBack.z - mirror.z) - caseBack.h / 2
+  assert.ok(gap > 0.001 && gap < 0.004)
+})

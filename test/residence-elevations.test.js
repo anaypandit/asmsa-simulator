@@ -220,3 +220,39 @@ test('Shared soft furnishings have no collapsed faces or reversed lighting norma
     g.dispose()
   }
 })
+
+// Mark the inside edges of the jambs and divider center in the original
+// P0295 image (3152 px wide) and P0170 (3000 px wide). Perspective
+// changes the width from bay to bay. Check which light is narrower.
+test('The paired window lights restart at the jog on the courtyard elevations', () => {
+  for (const [side, east, level, at, left, divider, right] of [
+    [1, true, 2, 0, 2678, 2684, 2699],
+    [1, true, 2, 1, 2589, 2600, 2607],
+    [1, true, 2, 2, 2501, 2506, 2515],
+    [1, true, 2, 3, 2434, 2443, 2447],
+    [1, true, 1, 4, 2369, 2372, 2378],
+    [1, false, 2, 2, 3077, 3101, 3115],
+    [1, false, 2, 3, 2906, 2918, 2936],
+    [-1, true, 1, 1, 2, 32, 97],
+    [-1, true, 1, 2, 440, 484, 505],
+  ]) {
+    const p = wingWindows(east, false, level, side).filter((t) => !t.lounge)[at]
+    const fraction = 0.5 - (side * p.split) / p.width
+    assert.ok(
+      Math.abs((divider - left) / (right - left) - fraction) < 0.086,
+      [side, east, level, at].join('/'),
+    )
+  }
+  const b = buildingById('student-center')
+  for (const floor of b.floors.slice(2)) {
+    const m = populate(floor)
+    for (const side of [-1, 1])
+      for (const q of wingWindows(true, false, +floor.label, side)) {
+        const w = m.windows.find((t) => close(t.x, q.x) && t.z * side > 0 && t.z * side < 16)
+        const vertical = m.pieces.filter(
+          (p) => p.room === w.room && p.w === 0.041 && close(p.z, w.z) && close(p.x, w.x + q.split),
+        )
+        assert.equal(vertical.length, 1, w.room)
+      }
+  }
+})

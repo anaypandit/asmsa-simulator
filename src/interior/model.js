@@ -128,7 +128,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
   // A surface can share its illustration with every matching copy in
   // the scene. A panel faces +z, and a positive pitch tips the top back
   // toward the observer (negative pi/2 lays the printed side up).
-  function panel(u, h, v, w, height, key, paint, r = 0, pitch = 0, lit = false, surface = null) {
+  function panel(u, h, v, w, height, key, paint, r = 0, pitch = 0, lit = false, surface = null, depth = 1) {
     model.panels.push({
       room: room?.id,
       x: x + c * u + s * v,
@@ -142,6 +142,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
       pitch,
       lit,
       surface,
+      d: depth,
     })
   }
   function label(u, h, v, w, height, text, bg = '#16354b', fg = '#f9fbfd', r = 0, lit = false) {
@@ -221,9 +222,9 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
       room: room?.id,
     })
   }
-  function mirror(u, h, v, w, height, count = 1, gap = 0.011) {
+  function mirror(u, h, v, w, height, count = 1, gap = 0.011, round = false) {
     const [cx, cz] = point(u, v)
-    model.mirrors.push({ x: cx, y: y + h, z: cz, w, h: height, a, room: room.id, count, gap })
+    model.mirrors.push({ x: cx, y: y + h, z: cz, w, h: height, a, room: room.id, count, gap, round })
   }
   function seat(height, style, watch) {
     const seat = { x, z, a, y: y + height, room: room.id, style }
@@ -250,6 +251,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     point,
     xyz,
     mirror,
+    roundMirror: (u, h, v, diameter) => mirror(u, h, v, diameter, diameter, 1, 0, true),
     seat,
     box,
     soft,

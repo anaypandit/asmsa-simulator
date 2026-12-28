@@ -74,6 +74,18 @@ function cushion() {
     const loft = 1 - 0.126 * y * y * y * y + (1 - abs(y)) * (0.1 * cos(4 * a) + wrinkle)
     p.setXYZ(i, ease(sin(a), 0.39) * scale, ease(y, 0.843) * 0.5 * loft, ease(cos(a), 0.39) * scale)
   }
+  // Spread a printed pattern over the two broad faces. Uniform
+  // angular UVs would stretch a small ring across the whole cushion.
+  const uv = geo.attributes.uv
+  for (let i = 0; i < p.count; i++) {
+    const u = uv.getX(i)
+    const side = u < 0.5 ? 0.25 : 0.75
+    const sign = u < 0.5 ? 1 : -1
+    const x = p.getX(i),
+      y = p.getY(i)
+    const spread = (1 - 0.4 * Math.abs(2 * y) ** 3) * 0.858
+    uv.setXY(i, u + spread * (side + sign * x * 0.49 - u), uv.getY(i) * 0.19 + 0.81 * (0.5 + y))
+  }
   geo.computeVertexNormals()
   // The spherical UV seam keeps separate texture coordinates. Weld
   // its lighting normals as well as those at the two gathered poles.

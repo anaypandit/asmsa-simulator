@@ -167,6 +167,115 @@ export function drape(g, w, h) {
   }
 }
 
+// An original print for the window study. A decorative row of planets
+// shares a sheet with the eight orbital tracks, shown out of scale.
+export function transitStudy(g, w, h) {
+  const r = seed('linocut')
+  g.scale(w / 524, h / 366)
+  g.fillStyle = '#272326'
+  g.fillRect(0, 0, 524, 366)
+  const cream = '#ead29c'
+  for (let i = 0; i < 590; i++) disc(g, r() * 524, r() * 342, 0.23 + r() ** 4, cream + '8f')
+  function orbit(x, y, a, b, angle, colour, width, front = false) {
+    g.beginPath()
+    g.ellipse(x, y, a, b, angle, 0, front ? Math.PI : tau)
+    g.strokeStyle = colour
+    g.lineWidth = width
+    g.stroke()
+  }
+  function globe(x, y, radius, color, ring = false) {
+    if (ring) orbit(x, y, radius * 1.94, radius * 0.353, 0.93, '#698584', 11)
+    g.save()
+    disc(g, x, y, radius, color)
+    g.clip()
+    for (let i = 0; i < 58; i++) {
+      const yp = radius * (r() * 2 - 1) + y
+      const amount = r() * 10
+      g.beginPath()
+      g.moveTo(x - radius, yp)
+      g.quadraticCurveTo(x + amount, yp + amount * 0.6, x + radius, yp - amount * 0.12)
+      g.strokeStyle = i % 3 ? '#471e212c' : '#faeeb623'
+      g.lineWidth = radius * (0.004 + 0.06 * r())
+      g.stroke()
+    }
+    const v = g.createRadialGradient(
+      x - radius * 0.37,
+      y - radius * 0.48,
+      radius * 0.18,
+      x,
+      y,
+      radius * 1.012,
+    )
+    v.addColorStop(0, '#ffdeac0a')
+    v.addColorStop(0.76, '#372e3629')
+    v.addColorStop(1, '#1f151ba9')
+    g.fillStyle = v
+    g.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
+    g.restore()
+    if (ring)
+      for (const [scale, width, paint] of [
+        [1.94, 11, '#6e9f9a'],
+        [1.88, 1.6, '#243c40'],
+        [1.82, 2, '#c2c6a3'],
+      ])
+        orbit(x, y, scale * radius, radius * 0.353, 0.93, paint, width, true)
+  }
+  for (let j = 1; j <= 8; j++) {
+    const radius = j * 7.47
+    orbit(445, 71, radius, radius * 0.797, -0.319, '#d8a971b0', 0.96)
+    const a = j * 2.39
+    disc(g, 445 + radius * Math.cos(a), 71 + radius * 0.78 * Math.sin(a), j === 5 ? 3 : 1.81, cream)
+  }
+  disc(g, 445, 71, 6.47, '#dfb561')
+  g.fillStyle = cream
+  g.fillRect(188, 14, 164, 20)
+  g.textAlign = 'center'
+  g.font = 'bold 14px Georgia,serif'
+  g.fillStyle = '#2e2420'
+  g.fillText('SOLAR NEIGHBOURS', 270, 29)
+  g.fillStyle = cream
+  g.font = '9px Georgia,serif'
+  g.fillText('F O R M    A N D    M O T I O N', 270, 48)
+  for (const [x, y, d, c, t, ring] of [
+    [79, 108, 73, '#ad493d', 'JUPITER'],
+    [209, 157, 61, '#8aaca2', 'SATURN', true],
+    [343, 184, 39, '#b95851', 'URANUS'],
+    [425, 221, 34, '#9eac68', 'NEPTUNE'],
+    [476, 248, 6.8, '#65a5be', ''],
+    [454, 259, 4.1, '#d7b986', ''],
+    [495, 241, 5.9, '#986451', ''],
+    [507, 236, 3.6, '#c78153', ''],
+  ]) {
+    globe(x, y, d, c, ring)
+    g.fillStyle = cream
+    g.font = '8px Georgia,serif'
+    g.fillText(t, x, y + d + 13)
+  }
+  for (let i = 0; i < 5; i++)
+    for (let k = 0; k < 3; k++) {
+      g.strokeStyle = '#cfb082ac'
+      g.lineWidth = 0.97
+      g.strokeRect(443 + i * 13, 145 + k * 9, 13, 9)
+      disc(g, 449.5 + i * 13, 149 + k * 9, 1.4 + r(), cream)
+    }
+  g.fillStyle = '#ddbf88'
+  g.fillRect(0, 281, 524, 55)
+  g.fillStyle = '#695639'
+  for (let j = 0; j < 6; j++)
+    for (let i = 0; i < 5; i++) {
+      const x = 12 + 101 * i
+      g.fillRect(x, 292 + 6.1 * j, 64 + 27 * r(), 1.78)
+    }
+  g.strokeStyle = '#debf846e'
+  g.strokeRect(5, 5, 514, 356)
+  for (let i = 0; i < 11800; i++) {
+    g.fillStyle = i % 3 ? '#fceac51c' : '#4736361a'
+    g.fillRect(r() * 524, r() * 366, 0.6 + 1.8 * r(), 1.03)
+  }
+}
+
+transitStudy.pixels = 512
+
 export function nightChart(g, w, h) {
   const r = seed('orbital paths')
   g.scale(w / 420, h / 276)
@@ -471,69 +580,82 @@ export function bookSpines(g, w, h, colors) {
 }
 
 export function jacketBack(g, w, h) {
+  // The first fifth folds behind the chair. Start the inside of the
+  // hood at the crest and run two stitched edges down the back.
+  cotton(g, w, h, '#414356')
   g.scale(w / 180, h / 207)
-  for (let i = 0; i < 9; i++) {
-    const x = 28 * i
+  g.setLineDash([])
+  for (let i = 0; i < 13; i++) {
+    const x = 15 * i
     path(
       g,
       [
-        [x, 5],
-        [x * 0.89 + 9, 138],
-        [x * 0.92, 207],
+        [x, 44],
+        [x * 0.95 + 3, 118],
+        [x * 0.87 + 8, 207],
       ],
-      '#272f41',
-    )
-    path(
-      g,
-      [
-        [x, 6],
-        [x * 0.89 + 9, 138],
-        [x * 0.92, 207],
-      ],
-      '#505568',
-      2.5,
+      i % 2 ? '#21233264' : '#96949b46',
     )
   }
+  const hood = (dy, color) => {
+    g.fillStyle = color
+    g.beginPath()
+    g.moveTo(11, 0)
+    g.lineTo(10, 39)
+    g.bezierCurveTo(32, 56 + dy, 43, 103 + dy, 86, 107 + dy)
+    g.bezierCurveTo(118, 107 + dy, 143, 53 + dy, 169, 42)
+    g.lineTo(172, 0)
+    g.fill()
+  }
+  for (const [dy, color] of [
+    [4, '#29263899'],
+    [0, '#17171d'],
+    [-3, '#65606b'],
+    [-5, '#222129'],
+    [-11, '#393641'],
+    [-17, '#827b7d'],
+    [-23, '#b0aaa6'],
+  ])
+    hood(dy, color)
+  for (let i = 0; i < 5; i++)
+    path(
+      g,
+      [
+        [50 + 17 * i, 3],
+        [47 + 17 * i, 54],
+        [49 + 17 * i, 61],
+      ],
+      '#655e6630',
+      2,
+    )
   path(
     g,
     [
-      [0, 0],
-      [12, 47],
-      [73, 96],
-      [101, 89],
-      [165, 55],
-      [180, 0],
+      [3, 198],
+      [177, 198],
     ],
-    '#1e2537',
+    '#827e87',
+    1.2,
   )
   path(
     g,
     [
-      [3, 0],
-      [16, 43],
-      [72, 86],
-      [104, 73],
-      [164, 39],
-      [178, 0],
+      [8, 199],
+      [175, 200],
     ],
-    '#5b6272',
+    '#2c2736',
+    1,
   )
+  g.fillStyle = '#193a47'
+  g.fillRect(11, 65, 14, 39)
   path(
     g,
     [
-      [9, 0],
-      [88, 52],
-      [174, 0],
+      [13, 78],
+      [17, 72],
+      [22, 78],
     ],
-    '#777878',
-  )
-  path(
-    g,
-    [
-      [0, 196],
-      [180, 196],
-    ],
-    '#737990',
+    '#83d0cb',
     2,
   )
 }
@@ -636,4 +758,193 @@ export function pinboard(g, W, H, k) {
     g.fill()
     g.restore()
   }
+}
+
+// The school photo shows stationery and pins clustered toward the
+// top of a cork board. Compose a new set instead of copying any note.
+export function studyBoard(g, w, h) {
+  const random = seed('pin rack')
+  g.scale(w / 254, h / 464)
+  g.fillStyle = '#9b8060'
+  g.fillRect(0, 0, 254, 464)
+  for (let i = 0; i < 22000; i++) {
+    g.fillStyle = ['#ded0ae65', '#3b230f5b', '#d7a67474', '#ffdda640'][i % 4]
+    g.fillRect(random() * 254, random() * 464, 0.65 + 2.1 * random(), 0.63 + 1.89 * random())
+  }
+  const ivory = '#faf4e7'
+  function card(x, y, angle, W, H, draw) {
+    g.save()
+    g.translate(x, y)
+    g.rotate(angle)
+    g.fillStyle = '#341f165c'
+    g.fillRect(2, 4, W, H)
+    g.fillStyle = ivory
+    g.fillRect(0, 0, W, H)
+    draw()
+    disc(g, W * 0.5 + 1, 6, 3, '#6c594c')
+    disc(g, W * 0.5, 5, 2.4, '#eadfbc')
+    g.restore()
+  }
+  card(15, 11, 0.064, 59, 73, () => {
+    for (const [x, y, c] of [
+      [18, 21, '#c05945'],
+      [38, 23, '#2677a4'],
+      [23, 47, '#c59e1f'],
+      [45, 55, '#97af61'],
+    ]) {
+      disc(g, x, y, 10, c)
+      g.beginPath()
+      g.ellipse(x, y, 14, 3.5, -0.61, 0, tau)
+      g.strokeStyle = '#483525'
+      g.lineWidth = 1.87
+      g.stroke()
+    }
+  })
+  card(54, 93, 0.083, 106, 53, () => {
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = i ? '#86908a' : '#445047'
+      g.fillRect(11, 8 + i * 4.3, random() * 26 + 48, 1.42)
+    }
+  })
+  card(146, 13, -0.12, 42, 21, () => {
+    g.fillStyle = '#619294'
+    g.fillRect(3, 9, 33, 3)
+  })
+  for (const [x, y, color] of [
+    [98, 22, '#fffdcf'],
+    [123, 15, '#aa663b'],
+    [119, 53, '#eed56e'],
+    [102, 70, ivory],
+    [134, 31, ivory],
+  ]) {
+    disc(g, x + 2, y + 4, 5, '#452d219e')
+    disc(g, x, y, 5, color)
+    disc(g, x - 1.5, y - 2, 2, ivory)
+  }
+  g.save()
+  g.translate(182, 63)
+  g.rotate(0.82)
+  g.fillStyle = '#343531'
+  g.beginPath()
+  g.ellipse(0, -9, 9, 27, 0, 0, tau)
+  g.fill()
+  path(
+    g,
+    [
+      [0, 25],
+      [-1, -29],
+    ],
+    '#d5c09d',
+    1.2,
+  )
+  for (let j = -24; j < 13; j += 3)
+    path(
+      g,
+      [
+        [-7, j - 5],
+        [-1, j],
+        [6, j - 6],
+      ],
+      '#f4cba177',
+      0.69,
+    )
+  g.restore()
+  // Folded eclipse viewer with two foil apertures.
+  path(
+    g,
+    [
+      [17, 175],
+      [46, 165],
+      [184, 165],
+      [195, 177],
+      [142, 177],
+      [135, 187],
+      [99, 187],
+      [91, 181],
+      [87, 187],
+      [55, 187],
+      [48, 176],
+    ],
+    '#292624',
+  )
+  for (const x of [71, 117]) {
+    disc(g, x, 176, 9, '#665748')
+    disc(g, x, 175, 7, '#c4b199')
+  }
+}
+
+export function skyPillow(g, w, h, navy) {
+  const r = seed(navy ? 'meteor' : 'meridian')
+  cotton(g, w, h, navy ? '#142849' : '#302e31')
+  g.setLineDash([])
+  g.scale(w / 552, h / 218)
+  for (let i = 0; i < (navy ? 680 : 211); i++) {
+    const x = r() * 552,
+      y = 218 * r(),
+      size = 0.63 + 1.5 * r()
+    disc(g, x, y, size, navy ? '#d6dbc8' : '#efe1bd')
+    if (i % 8 === 0) {
+      path(
+        g,
+        [
+          [x - size * 3, y],
+          [x + size * 3, y],
+        ],
+        '#fffbd986',
+        1.18,
+      )
+      path(
+        g,
+        [
+          [x, y - size * 2.8],
+          [x, y + size * 2.8],
+        ],
+        '#fffbd986',
+        1.14,
+      )
+    }
+  }
+  if (!navy)
+    for (let i = 0; i < 5; i++) {
+      const x = 51 + i * 110,
+        y = i % 2 ? 95 : 128
+      g.save()
+      g.translate(x, y)
+      g.rotate(0.68 - 0.76 * (i % 3))
+      for (const rad of [12, 23, 32, 43]) {
+        g.lineWidth = rad === 32 ? 2.84 : 1.31
+        g.strokeStyle = '#d3bd90'
+        g.beginPath()
+        g.ellipse(0, 0, rad, rad * 0.67, 0, 0, tau)
+        g.stroke()
+      }
+      disc(g, 0, 0, 7, '#edce8b')
+      disc(g, 17, 11, 4.46, '#ffffd7')
+      disc(g, -30, -20, 4, '#cc5936')
+      g.restore()
+    }
+}
+
+// A small handmade celestial chart with a loop of constellations.
+export function midnightPrint(g, w, h) {
+  const r = seed('southern sky')
+  g.fillStyle = '#1c2027'
+  g.fillRect(0, 0, w, h)
+  g.scale(w / 160, h / 200)
+  for (let i = 0; i < 571; i++) disc(g, r() * 160, r() * 200, r() * 1.07, '#fad796bf')
+  g.textAlign = 'center'
+  g.font = 'bold 14px Georgia,serif'
+  g.fillStyle = '#f6d297'
+  g.fillText('N I G H T   S K Y', 80, 24)
+  const points = []
+  for (let j = 0; j < 17; j++) {
+    const t = j * 2.636,
+      d = 14 + 43 * r()
+    const pt = [80 + d * Math.cos(t), 111 + d * 1.2 * Math.sin(t)]
+    points.push(pt)
+    disc(g, ...pt, 3.38, '#fff1c3')
+  }
+  path(g, points, '#e4dabbab', 1.46)
+  g.strokeStyle = '#fbeac1ae'
+  g.strokeRect(4, 4, 152, 192)
 }

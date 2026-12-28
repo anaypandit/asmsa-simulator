@@ -239,8 +239,8 @@ export const indoorViews = [
     date: 'Uploaded Feb 2019',
     url: media + '2019/02/23682445468_ba1fed6ffc_k.jpg',
     text: 'A lofted bed, open shelves and a writing desk share the window wall. The furniture follows a school photo. The room location and décor are illustrative.',
-    pose: [-50.899, 1.568, 15.412, 3.0325, -0.00088, -0.03033],
-    lens: [900, 600.73, 687.15, 450.509, 316.635],
+    pose: [-50.8565, 1.5257, 15.446, 3.03996, -0.00456, -0.02571],
+    lens: [900, 600.73, 707.664, 452.675, 332.251],
   },
 ].map((shot) => ({ light: 'Day', ...shot }))
 

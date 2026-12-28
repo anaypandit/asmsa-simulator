@@ -99,8 +99,11 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
 | Student Union | Two screens, suspended lights, wall return, column base, sofa feet and armchairs | 27 | 840 px | 2.20 px | 5.78 px |
 | Selig Hall corridor | Two door frames, four wall returns, four light panels, exit sign, three plaques and west door | 38 | 840 px | 1.35 px | 5.11 px |
+| Student Center twin | Window head and rail, plaster return, atlas, poster rails, shelving, corkboard, mirror, lamps and desk | 27 | 900 px | 2.25 px | 9.84 px |
 | Selig Hall single | Window ledges, shades, wall lights, seven prints, bed frame, drawer chest, guitar and refrigerator | 27 | 840 px | 2.86 px | 13.22 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+The [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) uses the exterior window position and a room chosen for its orientation toward the screened courtyard. At 900 pixels wide, the furthest of the 27 marked features is the front corner of the desk, about 10 pixels from its mark. The image is a single perspective with part of the bed and shelf obscured. The camera position, shelf depth, mattress and desk heights remain estimates. The personal notes and pictures are represented by original drawings.
 
 The [Selig single](https://anaypandit.github.io/asmsa-simulator/#view/suite) uses the exterior window centerlines and widths. I estimated the camera at the threshold using both openings, the bed and the corner of the room. The fitted focal length of 536 pixels on an 840-pixel-wide picture gives a wider view than the recorded 70 mm lens would give on a full-frame camera. The file does not explain the discrepancy. The far front bedpost has the largest remaining difference. The repeated bed frame also follows the [contractor’s view of an empty room](https://eastharding.com/wp-content/uploads/2022/08/1-3-scaled.jpeg). The seven print positions refer to the upper left corners of the paper. Their illustrations are original.
 

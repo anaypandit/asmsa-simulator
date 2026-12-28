@@ -38,7 +38,9 @@ function panels(scene, plane, fallback) {
   group.rotation.y = a
   const material = new T.MeshBasicMaterial({ color: '#ecf3f1' })
   for (let i = 0; i < count; i++) {
-    const geo = new T.PlaneGeometry(width, h)
+    // The small dresser mirror keeps the same bounding rectangle for
+    // the camera. Only the visible glass is circular.
+    const geo = plane.round ? new T.CircleGeometry(width / 2, 40) : new T.PlaneGeometry(width, h)
     const uv = geo.getAttribute('uv')
     for (let k = 0; k < uv.count; k++) uv.setX(k, 1 - (i * (width + gap) + uv.getX(k) * width) / w)
     const panel = new T.Mesh(geo, fallback)

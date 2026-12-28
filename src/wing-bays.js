@@ -118,10 +118,15 @@ export function wingWindows(front, outward, level, side) {
       ? [...westBays, jog + 2.18]
       : [wideCentre, ...westBays.slice(2), jog + 2.52]
   const base = studentLevels[level]
+  // At the jog, the order of the narrow lights starts over. P0295
+  // shows the paired sashes east of the south return, with the wide
+  // panes together. P0170 shows the opposite side of the court.
+  // Carry this order into the recessed bays behind the screen.
+  const offset = front && !outward ? -0.226 : 0.226
   const windows = regular.map((x, i) => ({
     x,
     ...bedroomWindow(level, !outward),
-    split: (i % 2 ? 1 : -1) * 0.226,
+    split: (i % 2 ? 1 : -1) * offset,
   }))
   // The last bay on FA2 has a wider room beside it. Its own
   // ground-floor sill is about 30 cm east of the upper storeys.
