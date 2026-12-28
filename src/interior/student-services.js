@@ -100,7 +100,9 @@ export function diningWing(f, frontWindows, studyPanes) {
   link(f, 'n1rear', 'atrium', 0, null, 'open')
   join('rear', 'way', 0, null, 'open')
   link(f, 'n1way', 'atrium', 0, null, 'open')
-  join('rear', 'front', 1.136, [prep, -10.893]).finish = 'oak #dfac59'
+  const kitchenDoor = join('rear', 'front', 1.136, [prep, -10.893])
+  kitchenDoor.finish = 'oak #f0bd6e'
+  kitchenDoor.plaque = false
   join('hub', 'way', 0, null, 'open')
   join('hub', 'front', 1.172, [store, -20.18])
   join('hub', 'cold', 1.14, [-19.466, corner])

@@ -26,7 +26,9 @@ const groups = {
   ],
   'cic/community': [
     ['oaklawn', 'banquet', 'talk', [18, 21, 43, 46], [19, 24, 27, 36, 39]],
-    ['rehearsal', 'dark', 'listen', [0, 15], [18]],
+    // Both rooms share the existing batch. Seats beyond the doorway
+    // fill the spare slots when the banquet hall is out of sight.
+    ['rehearsal', 'dark', 'listen', [2, 10, 17, 24, 8, 31], [5, 12, 26, 28, 33, 11]],
   ],
   'cic/technology': [
     ['computing', 'dark', 'study', [1, 6, 7], [3, 8]],
@@ -150,15 +152,19 @@ function batch(compact) {
   geometry.setDrawRange(0, 0)
   mesh.name = 'Seated visitors'
   let visible = 0
-  function show(mask) {
+  function show(mask, instruments = 0) {
     mesh.visible = mask !== 0
-    if (visible === mask) return
-    visible = mask
+    // The lower twelve bits select figures, the next twelve their
+    // instruments. A floor change can retain every actor in the batch.
+    const selection = mask | (instruments << 12)
+    if (visible === selection) return
+    visible = selection
     let count = 0
-    for (const { index, first, last } of actors) {
+    for (const { index, first, last, withInstrument } of actors) {
       if (!(mask & (1 << index))) continue
-      indices.array.set(original.subarray(first, last), count)
-      count += last - first
+      const end = instruments & (1 << index) ? withInstrument : last
+      indices.array.set(original.subarray(first, end), count)
+      count += end - first
     }
     geometry.setDrawRange(0, count)
     indices.needsUpdate = true
@@ -183,7 +189,8 @@ export function visitors(compact) {
     }
     const [x, z, heading, span] = viewCone(eye)
     const { rooms } = plan.inspect(x, z, heading, span)
-    let mask = 0
+    let mask = 0,
+      instruments = 0
     for (const spot of plan.places) {
       // Prioritize seats on this floor, then use spare actors for sight
       // lines down into the auditorium or across the glazed reading bay.
@@ -201,8 +208,10 @@ export function visitors(compact) {
       const actor = pool.actors[spot.actor]
       actor.pose(spot, time)
       mask |= 1 << actor.index
+      if (spot.seat.room === 'rehearsal' && actor.withInstrument > actor.last)
+        instruments |= 1 << actor.index
     }
-    pool?.show(mask)
+    pool?.show(mask, instruments)
   }
   function dispose() {
     if (!pool) return

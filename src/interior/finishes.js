@@ -4,6 +4,9 @@ import { windowMaterial } from './optics.js'
 import * as T from 'three'
 import { paint } from '../paint.js'
 import { seed } from './model.js'
+import { atlasCoordinates } from '../reflection-faces.js'
+import { counterProbes, counterShader } from './counter-probes.js'
+import { counterData } from './counter-data.js'
 import { finishes as files } from '../media.js'
 
 const specs = {
@@ -21,6 +24,7 @@ const specs = {
   rubber: [2, '#202125', 0.74],
   tile: [2.438, '#deddd8', 0.92],
   vct: [2.438, '#dcdad5', 0.303],
+  ribbed: [2.4384, '#888683', 0.93],
   carpet: [2.44, '#929292', 0.95],
   weave: [1.22, '#929292', 0.94],
   fabric: [0.66, '#bfbfbd', 0.92],
@@ -130,6 +134,40 @@ function finishPattern(type) {
         }
       for (let j = 0; j < 16900; j++)
         rect('rgba(34,34,30,.12)', rnd() * W, rnd() * H, 0.7 + rnd() * 1.8, 0.96)
+    } else if (type === 'ribbed') {
+      // Quarter-turned carpet tiles. Carry the accent yarn across a tile
+      // and interrupt it with the dark loops of the main pile.
+      rect('#494946', 0, 0, W, H)
+      const pitch = W / 4
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++) {
+          g.save()
+          g.translate((i + 0.5) * pitch, (j + 0.5) * pitch)
+          if ((i + j) % 2) g.rotate(Math.PI / 2)
+          const offset = Math.floor(36 * rnd()),
+            field = (rnd() - 0.48) * 17
+          for (let y = 0; y < pitch - 1; y++) {
+            const k = (y + offset) % 38
+            const v = 125 + field + 45 * (rnd() - 0.49) + (k < 6 ? 35 : k < 10 ? -18 : k > 31 ? 15 : 0)
+            const amber = k === 1 || k === 15 || k === 24 || k === 25
+            rect(
+              'rgb(' + (amber ? [v + 58, v + 37, v - 1] : [v + 2, v + 2, v + 4]).join(',') + ')',
+              -pitch / 2,
+              y - pitch / 2,
+              pitch - 1,
+              1,
+            )
+            for (let x = 0; x < 37; x++)
+              rect(
+                rnd() < 0.51 ? '#fff2' : '#0003',
+                -pitch / 2 + rnd() * (pitch - 5),
+                y - pitch / 2,
+                rnd() * 4 + 0.18,
+                1,
+              )
+          }
+          g.restore()
+        }
     } else if (type === 'carpet') {
       for (let i = 0; i < 4; i++)
         for (let j = 0; j < 4; j++) {
@@ -238,7 +276,16 @@ function imageTexture(type, normal, url) {
   )
   return t
 }
+function counterMap() {
+  if (!textures.has('counterMap')) {
+    const t = imageTexture('brushed', false, 'data:image/webp;base64,' + counterData)
+    t.colorSpace = T.SRGBColorSpace
+    textures.set('counterMap', t)
+  }
+  return textures.get('counterMap')
+}
 export async function warmFinishes() {
+  if (counterData) counterMap()
   for (const type of Object.keys(specs)) {
     if (files[type]) texture(type)
     if (files[type + 'Normal']) texture(type, true)
@@ -379,6 +426,22 @@ export function irradiance(scene, compact) {
     interiorDay: { value: 1 },
     windowTint: { value: new T.Color('#fff6df') },
   }
+  if (counterData && model.floor.rooms.some((r) => r.id === 'n1rear' && r.kind === 'servery')) {
+    uniforms.counterMap = { value: counterMap() }
+    uniforms.counterCenters = { value: counterProbes.map((p) => new T.Vector3(...p)) }
+  }
+  if (uniforms.counterMap) {
+    // Store the highest bowl on each stack. They are close enough
+    // to the steel that a coarse room capture misses their reflection.
+    const stacks = new Map()
+    for (const p of model.pieces) {
+      if (p.room !== 'n1rear' || p.kind !== 'bowl') continue
+      const key = p.x + ',' + p.z
+      if (stacks.has(key) && stacks.get(key).y >= p.y) continue
+      stacks.set(key, new T.Vector4(p.x, p.y, p.z, p.w * 0.5))
+    }
+    if (stacks.size) uniforms.dishRows = { value: [...stacks.values()] }
+  }
   if (!compact) {
     const panels = model.lights.filter((l) => l.specular === 'panel').slice(0, 16)
     if (panels.length) uniforms.panels = { value: panels.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
@@ -397,6 +460,8 @@ function shade(shader, uniforms, repeat, normal, type) {
   // 17/255 identifies stainless panels, which reflect in any orientation.
   const lamps = (type === 'resin' || type === 'vct') && uniforms.labImage
   const polish = { sealed: 1, vct: 0.619, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
+  const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
+  const dishes = type === 'brushed' && uniforms.dishRows?.value.length
   const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
   const washes = type === 'plaster' ? uniforms.washes?.value.length : 0
   const panels = type === 'sealed' ? uniforms.panels?.value.length : 0
@@ -449,6 +514,8 @@ function shade(shader, uniforms, repeat, normal, type) {
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
     ${washes ? 'uniform vec4 washes[' + washes + '];' : ''}
     ${lamps ? 'uniform sampler2D labImage; uniform vec4 labFrame; uniform float labHeight;' : ''}
+    ${counters ? atlasCoordinates + counterShader : ''}
+    ${dishes ? 'uniform vec4 dishRows[' + dishes + '];' : ''}
     uniform vec4 interiorFrame;
     uniform sampler2D interiorField;
     uniform float interiorDay;
@@ -518,6 +585,54 @@ function shade(shader, uniforms, repeat, normal, type) {
         light+=washes[i].w*spot*spot*max(0.,dot(n,beam))/(.089+r2);
       }
       outgoingLight+=diffuseColor.rgb*light*vec3(.936,.781,.389);
+    }
+    `
+        : ''
+    }
+
+    ${
+      counters
+        ? `
+    if(hallPosition.x<-14.871 && hallPosition.x>-21.28 && hallPosition.z>-16.103 && hallPosition.z<-5.641){
+      vec3 incomingRay=normalize(hallPosition-viewpoint);
+      float angle=1.-abs(dot(n,incomingRay));
+      float fresnel=.658+.328*pow(clamp(angle,0.,1.),4.);
+      float grain=${type === 'brushed' ? 'texture2D(map,vMapUv).r-.445' : '0.'};
+      vec3 reflectedField=counterReflection(hallPosition,n,incomingRay,grain);
+      vec3 reflectedColor=reflectedField*vec3(.965,.998,1.04)*(.745+.255*interiorDay);
+      ${
+        type === 'glaze'
+          ? `
+        float rim=pow(clamp(angle,0.,1.),2.7);
+        outgoingLight=outgoingLight*1.24+reflectedColor*(.055+.87*rim);
+      `
+          : `
+        ${
+          dishes
+            ? `
+        if(n.y>.93 && abs(hallPosition.y-.721)<.006){
+          vec3 ray=reflect(incomingRay,n);
+          float hit=0.;
+          float norm=max(.004,dot(ray.xz,ray.xz));
+          for(int j=0;j<${dishes};j++){
+            vec3 delta=dishRows[j].xyz-hallPosition;
+            float t=clamp(dot(ray.xz,delta.xz)/norm,.0,(delta.y+.028)/max(.013,ray.y));
+            float fade=smoothstep(.035,.089,t*ray.y);
+            float radius=dishRows[j].w*(.522+.487*fade);
+            float dist=length(delta.xz-ray.xz*t);
+            float blur=.012+.104*t;
+            float profile=1.-smoothstep(radius-blur,radius+blur,dist);
+            hit=max(hit,profile*(.86-.17*fade)*(1.-smoothstep(.26,.57,t)));
+          }
+          reflectedColor=mix(reflectedColor,vec3(.042,.128,.41),hit);
+        }
+        `
+            : ''
+        }
+        vec3 alloy=mix(vec3(1.),diffuseColor.rgb,.37);
+        outgoingLight=outgoingLight*.11+contact*alloy*reflectedColor*(1.228+grain)*fresnel;
+      `
+      }
     }
     `
         : ''
@@ -624,14 +739,15 @@ export function finishes(model, compact, environment, outdoor) {
     if (values.has(desc)) return values.get(desc)
     const [type, tint, coating] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
     const diffusePane = type === 'view' && coating === 'diffuse'
-    const key = diffusePane ? 'view diffuse' : type
+    const guard = type === 'glass' && coating === 'counter'
+    const key = diffusePane ? 'view diffuse' : guard ? 'glass counter' : type
     const color = new T.Color(tint)
     const spec = specs[type]
     if (!table.has(key)) {
       let mat
       if (type === 'glow') mat = new T.MeshBasicMaterial({ toneMapped: false })
       else if (type === 'view' && outdoor) mat = windowMaterial(outdoor, diffusePane)
-      else if (type === 'glass' || type === 'view')
+      else if (type === 'glass' || type === 'view') {
         mat = new T.MeshPhongMaterial({
           opacity: 0.118,
           transparent: true,
@@ -640,7 +756,29 @@ export function finishes(model, compact, environment, outdoor) {
           specular: '#e3f2f8',
           side: T.DoubleSide,
         })
-      else {
+        if (guard && uniforms.counterMap) {
+          mat.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, uniforms)
+            shader.fragmentShader =
+              atlasCoordinates +
+              counterShader +
+              shader.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                `
+              vec3 eye=inverseTransformDirection(-normalize(vViewPosition),viewMatrix);
+              vec3 n=inverseTransformDirection(normal,viewMatrix);
+              vec3 positionInRoom=cameraPosition+eye*length(vViewPosition);
+              float grazing=pow(clamp(1.-abs(dot(eye,n)),0.,1.),2.4);
+              vec3 reflected=counterReflection(positionInRoom,n,eye,-.33);
+              outgoingLight=.78*reflected+.118*vec3(.67,.88,.998);
+              diffuseColor.a=.089+.467*grazing;
+              #include <opaque_fragment>
+            `,
+              )
+          }
+          mat.customProgramCacheKey = () => 'counter-glass'
+        }
+      } else {
         const metal = type === 'metal' || type === 'brushed'
         const opts = {
           roughness: spec
@@ -718,6 +856,9 @@ export function finishes(model, compact, environment, outdoor) {
           '-' +
           normal +
           '-' +
+          ((type === 'brushed' || type === 'glaze') && uniforms.counterMap
+            ? 'counter-' + (uniforms.dishRows?.value.length || 0) + '-'
+            : '') +
           (type === 'brushed' || type === 'glaze'
             ? uniforms.spots?.value.length || 0
             : type === 'resin' || type === 'vct'

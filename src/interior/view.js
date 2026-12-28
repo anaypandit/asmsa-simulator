@@ -95,7 +95,7 @@ export function indoorView(renderer, compact, prefs) {
     }
     route.dispose()
   }
-  function camera(place, dt, time, aspect, environment, shot, crop, frame, flash) {
+  function camera(place, dt, time, aspect, environment, shot, crop, frame, flash, minute) {
     const { model, nav, p, eyeMode, trail } = place
     photograph = Boolean(shot)
     const changedRoom = model !== current
@@ -197,7 +197,7 @@ export function indoorView(renderer, compact, prefs) {
     stage.relight(renderer, place.building.axis, environment, p)
     stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
     people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced)
-    exterior = stage.update(eye, stage.reflectors)
+    exterior = stage.update(eye, stage.reflectors, minute)
     if (!eyeMode || (!photograph && stage.reflectors?.visible())) {
       contact.position.set(p.x, y + 0.027, p.z)
       contact.material.opacity = Math.max(0.2, 1 - p.jump)

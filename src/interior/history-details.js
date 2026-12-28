@@ -41,28 +41,37 @@ function behindGlass(f, w, h) {
     return Math.abs(x * s + z * c) < 0.35 && Math.abs(x * c - z * s) < (w + p.w) / 2 + 0.092
   })
 }
-export function clock(f, d = 0.545) {
+export function clock(f, d = 0.545, face = null) {
   if (behindGlass(f, d, d)) return
   f.cylinder(0, 0, 0, d, 0.062, d, bronze, 0, half)
   f.cylinder(0, 0, 0.034, d * 0.928, 0.018, d * 0.928, paper, 0, half)
   const scale = d * 0.837
-  f.panel(0, 0, 0.047, scale, scale, 'hall-clock', (g, w, h) => {
-    g.translate(w * 0.5, h * 0.5)
-    g.scale(w / 100, h / 100)
-    g.fillStyle = '#433c30'
-    for (let i = 0; i < 60; i++) {
-      g.rotate(Math.PI / 30)
-      if (i % 5 === 0) g.fillRect(-1.3, -49, 2.6, 7.5)
-      else g.fillRect(-0.45, -49, 0.9, 3.5)
-    }
-    g.rotate(-0.94)
-    g.fillRect(-1.5, -26, 3, 29)
-    g.rotate(1.97)
-    g.fillRect(-1.05, -37, 2.1, 42)
-    g.rotate(0.65)
-    g.fillStyle = '#af6548'
-    g.fillRect(-0.61, -39, 1.22, 51)
-  })
+  f.panel(
+    0,
+    0,
+    0.047,
+    scale,
+    scale,
+    face?.key || 'hall-clock',
+    face?.paint ||
+      ((g, w, h) => {
+        g.translate(w * 0.5, h * 0.5)
+        g.scale(w / 100, h / 100)
+        g.fillStyle = '#433c30'
+        for (let i = 0; i < 60; i++) {
+          g.rotate(Math.PI / 30)
+          if (i % 5 === 0) g.fillRect(-1.3, -49, 2.6, 7.5)
+          else g.fillRect(-0.45, -49, 0.9, 3.5)
+        }
+        g.rotate(-0.94)
+        g.fillRect(-1.5, -26, 3, 29)
+        g.rotate(1.97)
+        g.fillRect(-1.05, -37, 2.1, 42)
+        g.rotate(0.65)
+        g.fillStyle = '#af6548'
+        g.fillRect(-0.61, -39, 1.22, 51)
+      }),
+  )
   f.cylinder(0, 0, 0.049, d * 0.069, 0.012, d * 0.069, brass, 0, half)
 }
 

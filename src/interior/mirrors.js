@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { reflectedRoom } from './pane.js'
+import { screened } from './sight.js'
 
 // Reflect the eye across a vertical plane. An asymmetric frustum whose
 // near plane is the actual glass clips away everything behind the mirror.
@@ -82,6 +83,7 @@ export function mirrors(scene, model, compact, outdoor) {
       const distance = (e.x - p.x) * Math.sin(p.a) + (e.z - p.z) * Math.cos(p.a)
       const length = wall.bounds.distanceToPoint(e) + 0.183
       if (distance <= 0.023 || length > Math.min(29, p.w * 11)) continue
+      if (screened(model.partitions, e, p)) continue
       wall.score = (p.w * p.h * distance) / length ** 3
       selected.push(wall)
     }

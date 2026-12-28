@@ -128,7 +128,9 @@ function hood(f, span) {
 }
 function kitchen(f, w, d) {
   const sides = [-1, 1]
-  const wall = f.at(-w / 2 + 0.565, -2.842, half)
+  // Leave the near jamb clear so the modeled leaf can swing into
+  // the kitchen without crossing the numbered clock in the servery.
+  const wall = f.at(-w / 2 + 0.565, -3.255, half)
   const hot = wall.at(-0.863, 0)
   cabinet(hot, 3.661, 0.801, 0.873, inox)
   hood(hot, 3.879)

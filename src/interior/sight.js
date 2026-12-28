@@ -110,3 +110,60 @@ export function viewCone(eye) {
   const span = depth < 0.014 ? Math.PI : Math.atan2(h + roll * v, depth) + 0.12
   return [eye.position.x, eye.position.z, eye.rotation.y + Math.PI, span]
 }
+
+// Project the opaque spans between the eye and a mirror onto its plane.
+// A room can be visible through an open doorway while all of its mirror
+// is hidden. Require full coverage, retaining any sliver seen through a
+// door or interior window. Ignore low walls, furniture and moving leaves.
+export function screened(partitions, eye, plane) {
+  if (!partitions?.length || eye.y <= 0.01 || plane.y - plane.h / 2 <= 0.01) return false
+  const c = Math.cos(plane.a),
+    s = Math.sin(plane.a)
+  const depth = (eye.x - plane.x) * s + (eye.z - plane.z) * c
+  if (depth <= 0.04) return false
+  const height = Math.max(plane.y + plane.h / 2, eye.y) + 0.01
+  const center = (plane.x - eye.x) * c - (plane.z - eye.z) * s
+  const left = center - plane.w / 2 - 0.01,
+    right = center + plane.w / 2 + 0.01
+  const intervals = []
+  for (const wall of partitions) {
+    if (wall.h < height) continue
+    const x = wall.x - eye.x,
+      z = wall.z - eye.z,
+      u = wall.u - eye.x,
+      v = wall.v - eye.z
+    let d0 = -x * s - z * c,
+      d1 = -u * s - v * c
+    if (Math.min(d0, d1) >= depth - 0.012 || Math.max(d0, d1) <= 0.012) continue
+    let a = x * c - z * s,
+      b = u * c - v * s
+    if (d0 > d1) {
+      ;[d0, d1] = [d1, d0]
+      ;[a, b] = [b, a]
+    }
+    // Clip to the open interval. Only divide after removing any end
+    // behind the eye or on the far side of the glass.
+    if (d0 < 0.012) {
+      a += ((b - a) * (0.012 - d0)) / (d1 - d0)
+      d0 = 0.012
+    }
+    if (d1 > depth - 0.012) {
+      b += ((a - b) * (d1 - depth + 0.012)) / (d1 - d0)
+      d1 = depth - 0.012
+    }
+    a *= depth / d0
+    b *= depth / d1
+    const lo = Math.min(a, b),
+      hi = Math.max(a, b)
+    if (hi <= left || lo >= right) continue
+    if (lo <= left && hi >= right) return true
+    intervals.push([lo, hi])
+  }
+  let edge = left
+  for (const [lo, hi] of intervals.sort((a, b) => a[0] - b[0])) {
+    if (lo > edge + 1e-8) return false
+    edge = Math.max(hi, edge)
+    if (edge >= right) return true
+  }
+  return false
+}

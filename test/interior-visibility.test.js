@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { buildingById } from '../src/interior/catalog.js'
 import { populate } from '../src/interior/level.js'
 import { hiddenSection, hiddenShell, showBuilding, studentSection } from '../src/interior/visibility.js'
+import { screened } from '../src/interior/sight.js'
 import { footprints } from '../src/interior/footprints.js'
 import { wingPlan } from '../src/wing-bays.js'
 
@@ -79,4 +80,34 @@ test('Floor contact shadows align to rotated objects and ignore overhead shelves
     assert.equal(sample(2, 9), 255)
     map.dispose()
   }
+})
+
+test('Only continuous opaque partitions can suppress a reflection, at any yaw', () => {
+  for (let a = 0; a < Math.PI * 2; a += 0.191) {
+    const c = Math.cos(a),
+      s = Math.sin(a)
+    const point = (u, v) => ({ x: 5 + c * u + s * v, z: 3 - s * u + c * v })
+    const eye = { ...point(0, 4), y: 1.62 }
+    const panel = { ...point(0, 0), w: 3, h: 1.3, y: 1.32, a }
+    const wall = (u0, v0, u1, v1, h = 3) => {
+      const p = point(u1, v1)
+      return { ...point(u0, v0), u: p.x, v: p.z, h }
+    }
+    const left = wall(-3, 3, 0, 2),
+      right = wall(0, 2, 3, 1)
+    assert.equal(screened([left, right], eye, panel), true)
+    assert.equal(screened([left, wall(3, 1, 0.01, 2)], eye, panel), false)
+    assert.equal(screened([wall(-3, 2, 3, 2, 1.93)], eye, panel), false)
+    assert.equal(screened([wall(-3, 6, 3, 5), wall(-3, -0.01, 3, -1)], eye, panel), false)
+    assert.equal(screened([wall(-4, -1, 4, 5)], eye, panel), true)
+  }
+})
+
+test('Morris cannot see the distant elevator mirror through the intervening walls', () => {
+  const m = populate(buildingById('cic').floors.find((f) => f.id === 'community'))
+  const cab = m.mirrors.find((p) => p.room === 'elevator-2')
+  assert.ok(cab)
+  assert.ok(screened(m.partitions, { x: -6.237, y: 1.51, z: 12.547 }, cab))
+  const eye = { x: cab.x + Math.sin(cab.a) * 0.53, z: cab.z + Math.cos(cab.a) * 0.53, y: 1.592 }
+  assert.equal(screened(m.partitions, eye, cab), false)
 })

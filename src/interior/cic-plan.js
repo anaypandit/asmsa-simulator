@@ -474,11 +474,12 @@ function morrisWing(f, hall) {
     {
       angle: Math.PI,
       fit: [-15.91, 6.461, -5.64, 17.58],
-      floor: 'carpet #565550',
-      wall: 'plaster #dbd4c6',
+      floor: 'ribbed #686762',
+      wall: 'plaster #d8d6cf',
+      ceiling: 'tile #d6d7d6',
       windows: glazing,
       lamps: false,
-      height: 4.184,
+      height: 3.962,
       classCode: '209',
       classSource: 'Fall 2026',
       keywords: 'CIC209 room 209 string ensemble choir practice keyboard',
@@ -494,8 +495,12 @@ function morrisWing(f, hall) {
   add('practice', 'Practice room', [-15.91, 4.277, -13.292, 6.941], 'practice')
   add('instrument-cases', 'Instrument cases', [-13.292, 4.277, -12.14, 6.941], 'cases')
   add('scores', 'Music library', [-12.14, 4.277, -9.975, 6.941], 'practice')
-  link(f, 'rehearsal', 'practice', 1.071, [-15.016, 6.941])
-  link(f, 'rehearsal', 'instrument-cases', 0.851, null, 'frame')
+  const practiceDoor = link(f, 'rehearsal', 'practice', 1.071, [-15.016, 6.941])
+  practiceDoor.finish = 'oak #d8bb87'
+  practiceDoor.plaque = false
+  const casesDoor = link(f, 'rehearsal', 'instrument-cases', 0.851, null, 'frame')
+  casesDoor.finish = 'oak #d5ba88'
+  casesDoor.plaque = false
   link(f, 'morris', 'scores', 1.011, [-9.975, 5.637])
   // Keep this narrow run on the hall side of the second high window.
   add(

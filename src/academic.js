@@ -491,8 +491,20 @@ export function creativity(art) {
   }
   // An indoor view over the annex still needs its roof and shading.
   flush(null, 'cic')
-  for (const { shadeStart: a, shadeEnd: b, shadeHeight: y } of studioClerestories)
-    studio.shade((a + b) / 2, b - a, y, 0.902, '#9ea399')
+  for (const { shadeStart: a, shadeEnd: b, shadeHeight: y } of studioClerestories) {
+    // An air gap separates the screen from the glass. Place the
+    // brackets on the jambs, clear of the pane in the studio view.
+    const metal = '#a6b0b4'
+    for (let i = 0; i < 5; i++) {
+      const top = y + 0.048 - 0.017 * i
+      studio.panel((a + b) / 2, b - a, top - 0.044, top, 0.116, metal, simple, 0.195 + 0.156 * i)
+    }
+    studio.panel((a + b) / 2, b - a + 0.032, y - 0.078, y + 0.008, 0.067, metal, simple, 0.891)
+    for (const x of [a + 0.038, b - 0.038]) {
+      studio.panel(x, 0.071, y - 0.076, y + 0.017, 0.921, metal, simple, 0.014)
+      bar([...studio.uv(x, 0.092), y - 0.522], [...studio.uv(x, 0.844), y - 0.052], 0.029, metal, 'cyl')
+    }
+  }
   flush()
   // Free-standing green box on the round gravel island beyond the lot.
   const boxBase = grade(-20.37, 20.943)

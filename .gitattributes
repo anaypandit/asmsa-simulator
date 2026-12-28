@@ -13,3 +13,4 @@ src/interior/finish-data.js linguist-generated=true -diff
 src/pavement-data.js linguist-generated=true -diff
 src/interior/previews-data.js linguist-generated=true -diff
 src/start-*.webp binary linguist-generated=true
+src/interior/counter-data.js linguist-generated=true -diff

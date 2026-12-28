@@ -258,7 +258,17 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
       })
   }
   let left = 0
-  const solid = (lo, hi) => sill(at.at(start + (lo + hi) / 2, 0), hi - lo, 0, H, thickness, paint, reverse)
+  const solid = (lo, hi) => {
+    if (hi <= lo) return
+    sill(at.at(start + (lo + hi) / 2, 0), hi - lo, 0, H, thickness, paint, reverse)
+    // Collision walls include the glass and window frames. Only a
+    // floor-to-ceiling piece of solid wall can hide a reflection.
+    if (partition && !/^(glass|view|mesh) /.test(paint)) {
+      const [x, z] = at.point(start + lo, 0),
+        [u, v] = at.point(start + hi, 0)
+      model.partitions.push({ x, z, u, v, h: H })
+    }
+  }
   const ordered = spans.sort((a, b) => a.mid - b.mid)
   for (const spec of ordered) {
     const {

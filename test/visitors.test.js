@@ -164,3 +164,35 @@ test('Reading bay and central gallery share café seats without duplicating acto
   }
   people.dispose()
 })
+
+test('Players take their instruments only in the rehearsal studio, including after switching rooms', () => {
+  const place = enter('cic', 'community')
+  const scene = new Scene()
+  for (const compact of [false, true]) {
+    const people = visitors(compact)
+    const eye = new PerspectiveCamera(58, 1, 0.038, 184)
+    const visit = (room) => {
+      const a = place.nav.targets.get(room)
+      eye.position.set(a.x, 1.55, a.z)
+      eye.rotation.set(0, Math.PI + a.yaw, 0, 'YXZ')
+      eye.updateMatrixWorld()
+      people.update(scene, { ...place, p: a }, eye, 2.81, true)
+      scene.updateMatrixWorld()
+      const mesh = scene.children[0]
+      const seats = occupants(mesh, place)
+      assert.deepEqual(new Set([...seats.values()].map((s) => s.room)), new Set([room]))
+      const g = mesh.geometry
+      const instruments = new Set()
+      for (const i of g.index.array.subarray(0, g.drawRange.count)) {
+        const bone = mesh.skeleton.bones[g.attributes.skinIndex.getX(i)]
+        if (bone.name === 'Origin') instruments.add(bone)
+      }
+      return instruments.size
+    }
+    const n = visit('rehearsal')
+    assert.ok(n > 0)
+    assert.equal(visit('oaklawn'), 0)
+    assert.equal(visit('rehearsal'), n)
+    people.dispose()
+  }
+})

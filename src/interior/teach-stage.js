@@ -1,6 +1,6 @@
 import { scienceFair } from './cic-showcase.js'
 import { half, seed } from './model.js'
-import { chair, ink, maple, oak, paper, planter, ring, steel, table } from './furniture.js'
+import { ink, maple, oak, paper, planter, ring, steel, table } from './furniture.js'
 
 // A low platform changes the walking surface, including under the feet
 // of the avatars. Keep its local frame for the furnishings on the deck.
@@ -236,34 +236,70 @@ export function oaklawn(f, w, d, H) {
 }
 
 function standPage(g, w, h) {
-  g.fillStyle = '#f1efe3'
+  g.fillStyle = '#fffffc'
   g.fillRect(0, 0, w, h)
-  g.fillStyle = '#373a36'
+  g.fillStyle = '#646569'
   g.textAlign = 'center'
-  g.font = '500 ' + Math.round(h * 0.052) + 'px Georgia'
-  g.fillText('Ensemble', w * 0.5, h * 0.117)
-  g.fillStyle = '#797b77'
+  g.font = '500 ' + Math.round(h * 0.037) + 'px Georgia'
+  g.fillText('Ensemble', w * 0.5, h * 0.092)
+  g.fillStyle = '#b4b7b8'
   // Blank manuscript paper. The two leaves on each rack share the print.
-  for (let j = 0; j < 8; j++)
-    for (let i = 0; i < 5; i++) g.fillRect(w * 0.066, h * (0.185 + j * 0.096 + i * 0.009), w * 0.87, 1.05)
+  for (let j = 0; j < 9; j++)
+    for (let i = 0; i < 5; i++) g.fillRect(w * 0.066, h * (0.16 + j * 0.088 + i * 0.009), w * 0.87, 0.82)
 }
-function stand(f, h, open) {
-  const pitch = -0.336
-  f.cyl(0, h * 0.493, 0, 0.027, h * 0.962, 'metal #454340')
-  f.cyl(0, 0.302, 0, 0.045, 0.514, ink)
-  f.cyl(0, 0.569, 0, 0.069, 0.037, ink)
+function stand(f, h, open, pitch = -0.336) {
+  const chassis = 'metal #57585b'
+  f.cyl(0, h * 0.504, 0, 0.021, h * 0.952, 'metal #757475')
+  f.cyl(0, 0.312, 0, 0.032, 0.484, '#303035')
+  f.cyl(0, 0.561, 0, 0.049, 0.024, ink)
+  f.cyl(0, 0.074, 0, 0.074, 0.062, chassis)
   for (let i = 0; i < 3; i++) {
     const a = f.at(0, 0, (2 * Math.PI * i) / 3)
-    a.beam([0, 0.188, 0], [0, 0.028, 0.235], 0.026, ink, 0.042)
-    a.box(0, 0.021, 0.227, 0.045, 0.038, 0.066, 'rubber #242427')
+    a.beam([0, 0.078, 0], [0, 0.026, 0.225], 0.041, chassis, 0.026)
+    a.box(0, 0.015, 0.223, 0.043, 0.028, 0.049, 'rubber #292a2e')
   }
-  f.soft(0, h + 0.077, 0, 0.515, 0.333, 0.019, '#202125', 0, pitch)
-  f.box(0, h - 0.071, 0.093, 0.509, 0.018, 0.071, 'metal #24252a', 0, pitch)
+  f.cylinder(0, h - 0.016, 0, 0.046, 0.094, 0.046, chassis, 0, 0, half)
+  f.box(0, h + 0.013, 0.018, 0.052, 0.093, 0.034, chassis, 0, pitch)
+  f.soft(0, h + 0.081, 0.025, 0.515, 0.333, 0.012, '#29292d', 0, pitch)
+  // Transform in the plane of the tray so the ledge, folded lip and
+  // printed pages remain on their own side at every tilt.
+  const c = Math.cos(pitch),
+    s = Math.sin(pitch)
+  const at = (y, z) => [h + 0.081 + y * c - z * s, 0.025 + y * s + z * c]
+  f.box(0, ...at(-0.159, 0.033), 0.515, 0.012, 0.077, 'metal #3f3f46', 0, pitch)
+  f.box(0, ...at(0.122, -0.011), 0.494, 0.017, 0.013, '#34343a', 0, pitch)
   if (open)
     for (const i of [-1, 1]) {
-      f.panel(0.111 * i, h + 0.08, 0.012, 0.215, 0.298, 'morris-fold', standPage, 0, pitch)
+      f.box(0.109 * i, ...at(-0.002, 0.011), 0.216, 0.291, 0.007, '#eeeee8', 0, pitch)
+      f.panel(0.109 * i, ...at(-0.002, 0.016), 0.215, 0.29, 'morris-fold', standPage, 0, pitch)
     }
-  f.block(0, 0.015, 0.513, 0.329, h + 0.247)
+  f.block(0, 0.034, 0.513, 0.349, h + 0.247)
+  f.shade(0, 0, 0.353, 0.335, 0.21)
+}
+
+// The wind ensemble photo shows a moulded shell with a handhold,
+// chrome runners and a gap just above the seat.
+function rehearsalChair(f) {
+  const shell = '#55565a',
+    frame = 'metal #b3b4b3'
+  f.seat(0.465, 'dark')
+  f.soft(0, 0.444, 0, 0.448, 0.041, 0.427, shell, 0, -0.043)
+  f.soft(0, 0.678, -0.224, 0.433, 0.243, 0.034, shell, 0, -0.174)
+  f.soft(0, 0.859, -0.256, 0.449, 0.046, 0.034, shell, 0, -0.174)
+  for (const s of [-1, 1]) {
+    f.box(s * 0.147, 0.816, -0.249, 0.15, 0.046, 0.032, shell, 0, -0.174)
+    f.soft(s * 0.204, 0.712, -0.204, 0.045, 0.313, 0.066, shell, -s * 0.217, -0.177)
+    const low = [s * 0.237, 0.023, -0.257],
+      front = [s * 0.237, 0.023, 0.214]
+    f.rod(low, front, 0.018, frame)
+    f.rod(low, [s * 0.214, 0.439, -0.172], 0.019, frame)
+    f.rod(front, [s * 0.214, 0.429, 0.16], 0.019, frame)
+    f.rod([s * 0.212, 0.413, 0.167], [s * 0.211, 0.426, -0.199], 0.019, frame)
+    f.rod([s * 0.213, 0.419, -0.188], [s * 0.194, 0.694, -0.246], 0.021, frame)
+    for (const v of [-0.216, 0.188]) f.box(s * 0.237, 0.015, v, 0.029, 0.027, 0.046, ink)
+  }
+  f.block(0, -0.024, 0.481, 0.473, 0.883)
+  f.shade(0, -0.013, 0.493, 0.472, 0.26)
 }
 export function uprightPiano(q, piano = 'metal #2b2928') {
   q.box(0, 0.622, -0.132, 1.495, 1.198, 0.323, piano)
@@ -452,40 +488,83 @@ function percussion(g, chimes) {
   }
   g.block(0, 0, w + 0.051, 0.592, h + 0.019)
 }
-export function music(f, w, d, H) {
-  const podium = 2.357
-  const platform = deck(f.at(0, podium), 1.58, 1.231, 0.159, 'carpet #91362c', 'metal #682d2c')
-  // A conductor's stand and stool occupy this small dais. Route
-  // visitors around the outer edge instead of cutting a corner across it.
-  f.block(0, podium, 1.58, 1.231, 0.159)
-  tallSeat(platform.at(0.391, 0.242))
-  const bin = f.at(1.221, podium + 0.454)
-  bin.cyl(0, 0.23, 0, 0.353, 0.461, '#333437')
-  bin.cyl(0, 0.457, 0, 0.382, 0.033, ink)
-  bin.cyl(0, 0.474, 0, 0.321, 0.005, '#17151a')
-  bin.block(0, 0, 0.386, 0.386, 0.479)
-  stand(platform.at(-0.153, -0.413), 1.075, true)
-  // Arrange players in curved sections, leaving a sightline to the
-  // conductor and room to cross behind the last row.
-  const random = seed(147)
+// The upright bass drum near the slots is visible over the back row
+// in both the ensemble and rehearsal photos. Leave clearance for the
+// rolling cradle between the end chairs and the rest of the percussion.
+function bassDrum(f) {
+  const height = 0.986,
+    rim = 'metal #d2d1c8',
+    black = '#252624'
+  f.cylinder(0, height, 0, 0.917, 0.463, 0.917, 'oak #ad7a44', 0, half)
   for (const s of [-1, 1]) {
-    for (const [i, [r, n, spacing]] of [
-      [2.514, 3, 0.349],
-      [4.154, 4, 0.224],
-      [5.759, 4, 0.157],
-      [6.767, 2, 0.142],
-    ].entries()) {
-      for (let j = 0; j < n; j++) {
-        const angle = s * (j + 1) * spacing
-        const seat = f.at(0, podium, -angle).at(0, -r)
-        chair(seat.at(0, 0, (random() - 0.5) * 0.08), '#57595a', 'dark')
-        stand(seat.at(0, 0.472, Math.PI), 0.813 + random() * 0.185, (i + j) % 3 !== 2)
-      }
+    f.cylinder(0, height, s * 0.242, 0.949, 0.048, 0.949, black, 0, half)
+    f.cylinder(0, height, s * 0.266, 0.897, 0.012, 0.897, '#eee4d1', 0, half)
+    const leg = f.at(0.523 * s, 0)
+    leg.box(0, 0.086, 0, 0.064, 0.044, 0.674, ink)
+    leg.rod([0, 0.091, 0], [0, height, 0], 0.042, steel)
+    leg.rod([0, 0.087, 0.249], [0, 0.465, 0], 0.021, steel)
+    leg.rod([0, height, 0], [-0.093 * s, height, 0], 0.051, black)
+    for (const j of [-1, 1]) leg.cylinder(0, 0.044, j * 0.275, 0.084, 0.039, 0.084, ink, 0, 0, half)
+  }
+  f.rod([-0.536, 0.224, 0], [0.536, 0.224, 0], 0.034, steel)
+  for (let i = 0; i < 12; i++) {
+    const x = 0.467 * Math.sin((i * Math.PI) / 6),
+      y = height + 0.467 * Math.cos((i * Math.PI) / 6)
+    f.rod([x, y, -0.266], [x, y, 0.266], 0.013, rim)
+    for (const s of [-1, 1]) f.box(x, y, 0.219 * s, 0.034, 0.034, 0.076, rim)
+  }
+  f.rod([0.477, 1.048, 0.315], [0.214, 1.272, 0.372], 0.019, maple)
+  f.ball(0.205, 1.277, 0.373, 0.096, 0.094, 0.091, 'fabric #f3e9d5')
+  f.shade(0, 0, 1.088, 0.714, 0.28)
+  f.block(0, 0, 1.118, 0.695, 1.474)
+}
+
+export function music(f, w, d, H) {
+  // Approximate one rehearsal setup. The dais is angled off the
+  // curved return and the conductor's desk stands on the floor.
+  const tx = -1.796,
+    tz = 1.596
+  const base = f.at(tx, tz, -0.548)
+  const platform = deck(base, 1.156, 1.051, 0.159, 'carpet #9a3837', '#692627')
+  base.block(0, 0, 1.156, 1.051, 0.159)
+  tallSeat(platform.at(-0.032, 0.246, 0.294))
+  platform.box(0.017, 0.012, 0.223, 0.213, 0.021, 0.305, '#dcd7cf', -0.19)
+  const bin = f.at(-3.016, 1.127, 0.136)
+  bin.soft(0, 0.211, 0, 0.335, 0.421, 0.339, '#454649')
+  bin.soft(0, 0.412, 0, 0.366, 0.079, 0.366, '#202124')
+  bin.soft(0, 0.45, 0, 0.312, 0.013, 0.312, '#101114')
+  for (let j = 0; j < 12; j++) {
+    const s = bin.at(0, 0, (j * Math.PI) / 6)
+    s.ball(0, 0.441, 0.163, 0.113, 0.044 + 0.011 * Math.cos(j * 19), 0.052, 'metal #37383b')
+  }
+  bin.block(0, 0, 0.389, 0.389, 0.479)
+  bin.shade(0, 0, 0.391, 0.391, 0.48)
+  stand(base.at(0.012, -0.783), 0.991, true, -0.947)
+  // Two sections around a crossing aisle. Radius and directions are
+  // relative to the conductor, so the stands face their own players.
+  const random = seed(147)
+  const arcs = [
+    [2.4, [-0.54, -0.239, 0.058, 0.355, 1.141, 1.453, 1.774, 2.087]],
+    [3.67, [-0.557, -0.351, -0.144, 0.064, 0.271, 0.47, 1.026, 1.229, 1.445, 1.654, 1.864, 2.069]],
+    [4.746, [-0.375, -0.201, -0.035, 0.133, 0.301, 0.474, 0.943, 1.12, 1.301, 1.48, 1.661, 1.846]],
+    [5.835, [0.448, 0.93, 1.11, 1.288, 1.459, 1.632, 1.804]],
+  ]
+  for (const [i, [r, directions]] of arcs.entries()) {
+    for (const [j, angle] of directions.entries()) {
+      const seat = f.at(tx, tz, -angle).at(0, -r)
+      rehearsalChair(seat.at(0, 0, (random() - 0.5) * 0.091))
+      stand(
+        seat.at((random() - 0.5) * 0.047, 0.491, Math.PI + (random() - 0.5) * 0.121),
+        0.79 + random() * 0.154,
+        (i + j) % 4 !== 2,
+        -0.28 - random() * 0.285,
+      )
     }
   }
-  uprightPiano(f.at(w * 0.5 - 1.047, -d * 0.5 + 0.503, -0.055), 'oak #8b5330')
-  percussion(f.at(2.677, -d * 0.5 + 0.489, -0.066), false)
-  percussion(f.at(-2.128, -d * 0.5 + 0.497, 0.074), true)
+  bassDrum(f.at(4.322, -1.809, -1.245))
+  uprightPiano(f.at(0.082, -d * 0.5 + 0.503, -0.022), 'metal #353333')
+  percussion(f.at(1.636, -d * 0.5 + 0.489, -0.066), false)
+  percussion(f.at(-1.561, -d * 0.5 + 0.497, 0.074), true)
   for (const i of [0, 1, 2])
     strings(
       f.at(-w * 0.5 + 0.641 + i * 0.737, -d * 0.5 + 0.438, 0.132 - i * 0.045),
@@ -499,21 +578,30 @@ export function music(f, w, d, H) {
     panel.box(z, 2.18, 0, 0.987, 1.415, 0.083, 'fabric #c9c4bb')
     panel.block(z, 0.007, 0.987, 0.095, 2.899, 0, 1.473)
   }
-  for (const x of [-3.443, 0, 3.443]) {
-    for (const z of [-3.819, -0.77, 2.278, 4.446]) {
-      if ((x < -1 && z > 1.8) || (x < 1 && z > 4)) continue
-      f.box(x, H - 0.029, z, 0.627, 0.057, 1.225, 'metal #a3a094')
-      f.box(x, H - 0.057, z, 0.581, 0.023, 1.174, 'glow #fff8eb')
-      f.light(x, H - 0.105, z, 3.531, 1.081)
-    }
-  }
-  for (const s of [-1, 1])
-    for (const j of [-1, 0, 1]) {
-      if (s < 0 && j > 0) continue
-      const grille = f.at(s * w * 0.186, j * d * 0.319)
-      grille.box(0, H - 0.026, 0, 0.493, 0.056, 0.241, 'metal #c5c6bf')
-      for (let i = 0; i < 6; i++)
-        grille.box(0, H - 0.055, (i - 2.5) * 0.027, 0.407, 0.006, 0.016, '#4d504e')
+  // Three recessed troffers along the window wall. The diffusers
+  // occupy the next ceiling module. Omit the pair over the lobby.
+  for (const x of [-2.891, 0.157, 3.205])
+    for (const z of [-3.294, -0.246, 2.802]) {
+      if (x < -2 && z > 2) continue
+      f.box(x, H - 0.009, z, 0.617, 0.019, 1.227, 'metal #c7c8cb')
+      f.box(x, H - 0.019, z, 0.574, 0.012, 1.187, 'glow #f8fbff')
+      for (const s of [-1, 1]) f.box(x - 0.113 * s, H - 0.026, z, 0.011, 0.004, 1.163, 'glow #ebf0f6')
+      f.light(x, H - 0.081, z, 3.891, 1.34, '#fffaf2')
+      const vent = f.at(x + 0.6096, z + 0.3048)
+      vent.box(0, H - 0.009, 0, 0.598, 0.019, 0.598, 'metal #909294')
+      for (let k = 0; k < 4; k++) {
+        const width = 0.511 - 0.103 * k
+        vent.box(0, H - 0.019 - 0.017 * k, 0, width, 0.018, width, '#dcdedd')
+        vent.box(
+          0,
+          H - 0.026 - 0.017 * k,
+          0,
+          width - 0.058,
+          0.016,
+          width - 0.058,
+          k === 3 ? '#b5b7b7' : '#848582',
+        )
+      }
     }
   f.target(-4.383, -0.541, half - 0.085, 0.127)
 }

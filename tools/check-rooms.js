@@ -1,0 +1,130 @@
+// Match identifiable details of two rooms against the public photographs
+// linked in docs/VIEWPOINTS.md. The targets are pixels in the original
+// aspect ratios at the widths below. These mark correspondences used to
+// build the rooms, not independent measurements. No photos are required.
+import assert from 'node:assert/strict'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
+import { setViewpoint } from '../src/viewpoints.js'
+
+function observe(code, width, mark) {
+  const shot = indoorViews.find((q) => q.code === code)
+  const { model, nav, room } = photoPlace(shot)
+  const camera = new PerspectiveCamera(60, 1, 0.02, 200)
+  setViewpoint(camera, shot)
+  camera.updateMatrixWorld()
+  const [w, h] = shot.lens
+  const pieces = model.pieces.filter((p) => p.room === room.id)
+  const select = (match) => {
+    const result = pieces.filter(match)
+    assert.equal(result.length, 1, code + ' ' + String(match))
+    return result[0]
+  }
+  const deviations = []
+  function at(name, { x, y, z }, u, v) {
+    const pt = new Vector3(x, y, z).project(camera)
+    assert.ok(pt.z > 0 && pt.z < 1)
+    const dx = (1 + pt.x) * 0.5 * w - (u * w) / width
+    const dy = (1 - pt.y) * 0.5 * h - (v * w) / width
+    const error = Math.hypot(dx, dy)
+    assert.ok(Number.isFinite(error))
+    if (process.argv.includes('--details'))
+      console.log(name.padEnd(28), dx.toFixed(1), dy.toFixed(1), error.toFixed(1))
+    deviations.push(error)
+  }
+  mark({ model, room, nav, at, select, pieces })
+  deviations.sort((a, b) => a - b)
+  const n = deviations.length
+  const median = (deviations[Math.floor(n / 2)] + deviations[Math.floor((n - 1) / 2)]) / 2
+  console.log(
+    code,
+    n +
+      ' marks at ' +
+      w +
+      ' px, median ' +
+      median.toFixed(2) +
+      ' px (' +
+      ((median * 100) / w).toFixed(2) +
+      '% of width), max ' +
+      deviations.at(-1).toFixed(2) +
+      ' px',
+  )
+}
+
+observe('morris', 796, ({ model, room, pieces, select, at }) => {
+  const slots = model.windows.filter((q) => q.room === room.id && q.x < -15).sort((a, b) => b.z - a.z)
+  assert.equal(slots.length, 3)
+  for (const [i, [left, right, head, rail]] of [
+    [235, 273, 96, 123],
+    [400, 440, 94, 122],
+    [562, 601, 98, 125],
+  ].entries()) {
+    const { x, z, head: y, w } = slots[i]
+    at('Slot ' + (i + 1) + ' upper left', { x, y, z: z + w / 2 }, left, head)
+    at('Slot ' + (i + 1) + ' upper right', { x, y, z: z - w / 2 }, right, head)
+    at(
+      'Slot ' + (i + 1) + ' middle rail',
+      select(
+        (p) => Math.abs(p.z - z) < 0.01 && p.x < -15.8 && p.y > 2 && p.y < 3 && p.h < 0.05 && p.w > 0.8,
+      ),
+      (left + right) / 2,
+      rail,
+    )
+  }
+  at('Visible sill', { ...slots[2], y: slots[2].base }, 574, 170)
+  const lights = pieces
+    .filter((q) => q.x < -13 && q.mat.startsWith('glow') && q.w > 0.4)
+    .sort((a, b) => b.z - a.z)
+  assert.equal(lights.length, 3)
+  for (const [i, [x, y]] of [
+    [243, 26],
+    [409, 23],
+    [580, 24],
+  ].entries())
+    at('Troffer ' + (i + 1), lights[i], x, y)
+  const rear = model.windows.find((q) => q.room === room.id && q.z > 17 && q.x < -10)
+  at('High window right head', { x: rear.x - rear.w / 2, y: rear.head, z: rear.z }, 99, 78)
+  at('High window right sill', { x: rear.x - rear.w / 2, y: rear.base, z: rear.z }, 102, 112)
+})
+
+observe('serving', 900, ({ model, room, nav, select, at }) => {
+  // Each serving counter runs north-south in local floor coordinates.
+  const top = (length) =>
+    select((q) => Math.abs(q.w - length) < 0.026 && q.h === 0.038 && q.mat.startsWith('brushed'))
+  const corner = ({ x, y, z, w, h, d }, s, t) => ({ x: x + (s * d) / 2, y: y + h / 2, z: z + (t * w) / 2 })
+  const bar = top(3.17)
+  at('Island near left', corner(bar, -1, 1), 226, 487)
+  at('Island near right', corner(bar, 1, 1), 487, 425)
+  at('Island far left', corner(bar, -1, -1), 87, 361)
+  const dishes = top(0.78)
+  at('Bowl shelf near right', corner(dishes, 1, 1), 571, 535)
+  at('Bowl shelf near left', corner(dishes, -1, 1), 400, 602)
+  at('Bowl shelf far left', corner(dishes, -1, -1), 297, 514)
+  const shield = select((p) => p.w > 3.1 && p.h === 0.039 && p.d > 0.3)
+  at('Guard near left', corner(shield, -1, 1), 332, 303)
+  at('Guard near right', corner(shield, 1, 1), 416, 297)
+  at('Guard far left', corner(shield, -1, -1), 169, 276)
+  const hot = top(2.85)
+  at('Hot counter left', corner(hot, -1, -1), 530, 344)
+  at('Hot counter right', corner(hot, -1, 1), 850, 403)
+  const glass = select((p) => p.mat.endsWith('counter') && p.w > 2.5 && p.d > 0.4)
+  at('Glass upper left', corner(glass, -1, -1), 555, 302)
+  at('Glass upper right', corner(glass, -1, 1), 843, 330)
+  const other = top(1.88)
+  at('Rear counter left', corner(other, -1, 1), 466, 331)
+  at('Rear counter right', corner(other, 1, 1), 512, 324)
+  const lip = select((p) => p.w > 2.4 && p.h < 0.06 && p.y > 2.1 && p.y < 2.2 && p.d < 0.05)
+  // The marked pixels are along the hood's *bottom* lip.
+  const bottom = { ...lip, y: lip.y - lip.h }
+  at('Hood left', corner(bottom, -1, -1), 458, 224)
+  at('Hood right', corner(bottom, -1, 1), 584, 222)
+  const door = nav.doors.find((q) => q.d.from === room.id).d
+  at('Door upper left', { x: door.x, y: door.h, z: door.z - door.w / 2 }, 668, 200)
+  at('Door upper right', { x: door.x, y: door.h, z: door.z + door.w / 2 }, 765, 197)
+  at(
+    'Clock',
+    model.panels.find((p) => p.key === 'cafe-clock'),
+    804,
+    211,
+  )
+})

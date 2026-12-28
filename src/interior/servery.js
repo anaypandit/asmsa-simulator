@@ -2,6 +2,7 @@ import { half, seed } from './model.js'
 import { ink, paper, steel } from './furniture.js'
 import { clock } from './history-details.js'
 import { sink } from './teach-details.js'
+import { localTime } from '../sun.js'
 
 // Relative arrangement and finishes follow the architect's P0540 photo.
 // Dimensions are estimates. Model food and tableware at their own scale
@@ -9,11 +10,13 @@ import { sink } from './teach-details.js'
 const satin = 'brushed #858b8d'
 const bright = 'brushed #bbc4c8'
 const dark = 'metal #3e4140'
-const glass = 'glass #aac8cd'
+const glass = 'glass #aac8cd counter'
 const rim = 'metal #899a99'
 const sides = [-1, 1]
 
-function base(f, width, depth, height, inset = 0.11) {
+function base(f, width, depth, height, inset = 0.11, overhang = 0) {
+  const span = width + 2 * overhang
+  if (overhang) f.block(0, 0, span, depth, height, 0, height - 0.038)
   f.block(0, 0, width, depth, height)
   for (const s of sides) {
     for (const i of sides) {
@@ -33,15 +36,15 @@ function base(f, width, depth, height, inset = 0.11) {
     )
   }
   f.box(0, height / 2 + 0.038, 0, width - 0.075, height - 0.13, depth - 2 * inset, satin)
-  f.box(0, height - 0.019, 0, width, 0.038, depth, bright)
+  f.box(0, height - 0.019, 0, span, 0.038, depth, bright)
   // Return the steel skin around the corners. Keep a thin reveal
   // just under the rolled edge and a darker rail above the feet.
   for (const s of sides) {
     const q = f.at(0, s * (depth / 2 - inset), s < 0 ? Math.PI : 0)
-    q.box(0, height - 0.046, 0.002, width - 0.083, 0.011, 0.009, dark)
+    q.box(0, height - 0.046, 0.002, span - 0.083, 0.011, 0.009, dark)
     q.box(0, 0.112, 0.003, width - 0.078, 0.021, 0.009, 'brushed #595c5b')
-    q.box(0, height - 0.011, inset, width - 0.012, 0.009, 0.005, steel)
-    q.box(0, height - 0.035, inset, width - 0.008, 0.006, 0.004, dark)
+    q.box(0, height - 0.011, inset, span - 0.012, 0.009, 0.005, steel)
+    q.box(0, height - 0.035, inset, span - 0.008, 0.006, 0.004, dark)
     for (const j of sides)
       q.box(j * (width / 2 - 0.045), (height + 0.06) / 2, 0.006, 0.018, height - 0.14, 0.013, bright)
     if (width > 1.9) q.box(0, (height + 0.07) / 2, 0.002, 0.006, height - 0.169, 0.007, 'brushed #606365')
@@ -60,23 +63,24 @@ function base(f, width, depth, height, inset = 0.11) {
 }
 
 function dishes(g) {
-  base(g, 0.713, 0.698, 0.755, 0.033)
-  g.block(0, 0, 0.65, 0.616, 0.943, 0, 0.755)
-  const blue = '#2e60aa',
-    teal = '#159694'
+  base(g, 0.784, 0.698, 0.721, 0.033)
+  g.block(0, 0, 0.708, 0.661, 0.939, 0, 0.721)
+  const blue = '#2351a5',
+    teal = '#008f95'
   for (const [x, z, n, c] of [
-    [-0.198, -0.18, 6, blue],
-    [-0.237, 0.017, 4, teal],
-    [-0.216, 0.213, 5, teal],
-    [0.007, -0.153, 7, blue],
-    [-0.016, 0.098, 6, blue],
-    [0.211, -0.204, 6, blue],
-    [0.203, 0.004, 9, blue],
-    [0.207, 0.209, 5, blue],
+    [0.16, -0.235, 6, blue],
+    [0.135, -0.033, 11, blue],
+    [0.11, 0.167, 6, blue],
+    [-0.08, 0.158, 5, blue],
+    [-0.271, 0.158, 3, blue],
+    [-0.251, -0.033, 4, teal],
+    [-0.275, -0.233, 5, teal],
+    [-0.057, -0.232, 10, blue],
   ]) {
-    const q = g.at(x, z, 0, 0.755)
+    const q = g.at(x, z, 0, 0.721)
     for (let i = 0; i < n; i++) {
-      const color = i === n - 1 ? c : i === 0 && n === 4 ? paper : i === 2 && n > 6 ? teal : blue
+      const color =
+        i === n - 1 ? c : i < 3 && c === teal && n === 5 ? paper : i === 2 && n > 6 ? teal : blue
       q.bowl(0, 0.038 + i * 0.014, 0, 0.178, 0.076, 0.178, 'glaze ' + color)
     }
   }
@@ -157,22 +161,25 @@ function pan(q, i, random) {
   }
   // The pair rests against the front rail. Separate jaws reach into the
   // well and a riveted hinge projects towards the open side of the bar.
-  const t = q.at(0.013, 0.084, random() * 0.6 - 0.3)
+  const t = q.at(0.013, 0, random() * 0.46 - 0.23)
+  // The rim is 26 mm above the tray. Let the steel bear on it and
+  // leave enough clearance for the hinge behind the slanted glass.
+  const pivot = [0, 0.064, 0.27]
   for (const s of sides) {
-    const tip = [s * 0.026, 0.048, -0.096]
-    const bend = [s * 0.015, 0.033, 0.142]
-    const grip = [s * 0.008, 0.085, 0.208]
+    const tip = [s * 0.026, 0.043, -0.096]
+    const bend = [s * 0.015, 0.033, 0.23]
+    const grip = [s * 0.008, pivot[1], pivot[2]]
     t.beam(tip, bend, 0.014, i % 2 ? dark : steel, 0.017)
     t.beam(bend, grip, 0.016, ink, 0.018)
     t.pebble(...tip, 0.039, 0.025, 0.069, ink, 0, 0.213)
   }
-  t.cylinder(0, 0.085, 0.208, 0.021, 0.034, 0.021, dark, 0, 0, half)
-  t.cylinder(0, 0.085, 0.208, 0.009, 0.038, 0.009, steel, 0, 0, half)
+  t.cylinder(...pivot, 0.021, 0.034, 0.021, dark, 0, 0, half)
+  t.cylinder(...pivot, 0.009, 0.038, 0.009, steel, 0, 0, half)
 }
 
 function shield(t) {
-  const upper = 1.536,
-    lower = 1.228
+  const upper = 1.506,
+    lower = 1.198
   const root = 0.184,
     foot = 0.392
   const slope = Math.atan2(foot - root, upper - lower)
@@ -182,11 +189,11 @@ function shield(t) {
     // Folded box sections with foot plates, through fasteners and a
     // shallow saddle supporting the stainless fruit tray at either end.
     const post = t.at(s * 1.49, 0)
-    post.box(0, 1.213, 0, 0.069, 0.636, 0.178, bright)
+    post.box(0, 1.198, 0, 0.069, 0.606, 0.178, bright)
     post.box(0, 0.899, 0, 0.113, 0.018, 0.221, satin)
-    post.box(0, 1.514, 0, 0.11, 0.032, 0.342, satin)
+    post.box(0, 1.484, 0, 0.11, 0.032, 0.342, satin)
     for (const j of sides) {
-      post.box(0, 1.211, j * 0.088, 0.072, 0.607, 0.011, steel)
+      post.box(0, 1.196, j * 0.088, 0.072, 0.577, 0.011, steel)
       for (const x of sides) post.cyl(0.044 * x, 0.91, j * 0.094, 0.012, 0.006, steel)
     }
 
@@ -203,8 +210,8 @@ function shield(t) {
     t.poly([a(-1), a(1), b(1), b(-1)], glass)
     for (const side of sides) {
       t.beam(a(side), b(side), 0.009, glassEdge)
-      t.box(s * 1.538, 1.379, side * 0.092, 0.043, 0.052, 0.042, satin)
-      t.cylinder(s * 1.557, 1.379, side * 0.092, 0.024, 0.019, 0.024, steel, 0, 0, half)
+      t.box(s * 1.538, 1.349, side * 0.092, 0.043, 0.052, 0.042, satin)
+      t.cylinder(s * 1.557, 1.349, side * 0.092, 0.024, 0.019, 0.024, steel, 0, 0, half)
     }
     t.beam(b(-1), b(1), 0.009, glassEdge)
   }
@@ -213,7 +220,7 @@ function shield(t) {
 }
 
 function salad(t, random) {
-  base(t, 3.169, 1.246, 0.89, 0.202)
+  base(t, 3.169, 1.208, 0.89, 0.183)
   const end = t.at(-1.327, -0.421, Math.PI)
   end.box(0, 0.555, 0.002, 0.249, 0.266, 0.008, dark)
   for (const s of sides) {
@@ -225,7 +232,13 @@ function salad(t, random) {
   const shelf = shield(t)
   // The trailing camera can clear a countertop, but should never pass
   // through the glass, fruit shelf or its supporting steel posts.
-  t.block(0, 0, 3.114, 0.789, shelf, 0, 0.89)
+  // Follow the taper above the lower rim. A full-height box would
+  // stop a shoulder camera in empty space beside the narrower top.
+  t.block(0, 0, 3.114, 0.231, 1.198, 0, 0.89)
+  t.block(0, 0, 3.114, 0.792, 1.275, 0, 1.191)
+  t.block(0, 0, 3.114, 0.69, 1.352, 0, 1.275)
+  t.block(0, 0, 3.114, 0.588, 1.43, 0, 1.352)
+  t.block(0, 0, 3.114, 0.485, shelf, 0, 1.43)
   t.block(0, 0, 3.114, 0.428, shelf + 0.338, 0, shelf)
   for (let j = 0; j < 3; j++) fruit(t.at(1.096 - j * 0.94, -0.021, 0, shelf), j, random)
   // Clear sleeve of stacked cups at the end of the fruit shelf.
@@ -241,7 +254,7 @@ function salad(t, random) {
     p.cyl(0, 0.2, 0, 0.061, 0.062, s === 1 ? paper : '#efc43e')
     p.cyl(0, 0.241, 0, 0.078, 0.031, '#d6d3c6')
   }
-  dishes(t.at(-1.941, 0))
+  dishes(t.at(-1.9765, 0))
 }
 
 function terminal(f) {
@@ -271,26 +284,30 @@ function terminal(f) {
 }
 
 function line(f, w, random, front) {
-  base(f, w, 0.913, 0.894, 0.078)
+  // The register sits on a narrower back counter. A clear passage
+  // remains between it and the range even with the projecting edge.
+  base(f, w, front ? 0.913 : 0.709, 0.894, front ? 0.078 : 0.042, front ? 0.112 : 0)
   const reserve = front ? 0 : 0.439
   const guard = f.at(-reserve / 2, 0)
   const run = w - reserve
-  guard.block(0, 0.071, run, 0.526, 1.355, 0, 0.894)
+  guard.block(0, 0.071, run, 0.526, 1.277, 0, 0.894)
   for (const s of sides) {
     const x = s * (run / 2 - 0.076)
-    guard.rod([x, 0.887, 0.321], [x, 1.328, 0.249], 0.024, steel)
-    guard.rod([x, 1.328, 0.249], [x, 1.328, -0.157], 0.024, steel)
+    guard.rod([x, 0.887, 0.321], [x, 1.248, 0.263], 0.024, steel)
+    guard.rod([x, 1.248, 0.263], [x, 1.248, -0.157], 0.024, steel)
     guard.cyl(x, 0.901, 0.321, 0.062, 0.014, steel)
     guard.cyl(x, 0.923, 0.317, 0.038, 0.033, bright)
-    for (const y of [1.023, 1.291]) {
+    for (const y of [1.023, 1.21]) {
       const z = 0.321 - 0.163 * (y - 0.887)
       guard.cylinder(x, y, z + 0.009, 0.036, 0.042, 0.036, bright, 0, half)
     }
   }
-  guard.box(0, 1.342, 0.047, run, 0.025, 0.469, bright)
-  guard.box(0, 1.16, 0.276, run - 0.11, 0.337, 0.012, glass, 0, -0.163)
-  guard.box(0, 0.994, 0.303, run - 0.11, 0.008, 0.012, rim)
-  guard.box(0, 1.327, 0.249, run - 0.08, 0.019, 0.026, steel)
+  // Glass above as well as in front. A rolled rail runs along each
+  // edge, with a slight gap over the neck of the sink tap.
+  guard.box(0, 1.266, 0.047, run, 0.011, 0.469, glass)
+  for (const j of sides) guard.box(0, 1.261, 0.047 + 0.23 * j, run, 0.026, 0.016, bright)
+  guard.box(0, 1.114, 0.285, run - 0.11, 0.278, 0.009, glass, 0, -0.163)
+  guard.box(0, 0.977, 0.307, run - 0.11, 0.006, 0.01, rim)
   if (front) {
     sink(f.at(-0.451, -0.05, Math.PI, 0.894))
     // The spring-wrapped upright in P0540 is visible behind the shield.
@@ -364,20 +381,20 @@ function rear(f, w) {
     }
   }
   // Wire rack, small counter and cold case at the end of the queue.
-  const g = f.at(-1.154, 0.496)
-  base(g, 1.618, 0.772, 0.878, 0.039)
-  g.block(0, 0, 1.594, 0.683, 2.047, 0, 0.878)
+  const g = f.at(-1.336, 0.496)
+  base(g, 1.487, 0.772, 0.878, 0.039)
+  g.block(0, 0, 1.442, 0.683, 1.948, 0, 0.878)
   for (const s of sides) {
     for (const z of [-0.31, 0.31]) {
-      g.box(s * 0.749, 1.451, z, 0.041, 1.158, 0.044, satin)
-      g.box(s * 0.749, 1.451, z + 0.018, 0.027, 1.158, 0.011, steel)
+      g.box(s * 0.685, 1.405, z, 0.041, 1.054, 0.044, dark)
+      g.box(s * 0.685, 1.405, z + 0.018, 0.027, 1.054, 0.011, 'metal #686a69')
     }
-    g.box(s * 0.749, 2.021, 0, 0.042, 0.042, 0.653, bright)
+    g.box(s * 0.685, 1.921, 0, 0.042, 0.042, 0.653, bright)
   }
-  g.box(0, 2.018, 0, 1.59, 0.057, 0.669, dark)
-  g.box(0, 2.018, 0.339, 1.594, 0.053, 0.017, bright)
-  g.box(0, 1.379, 0, 1.548, 0.042, 0.64, satin)
-  for (const x of [-0.489, 0, 0.489]) {
+  g.box(0, 1.918, 0, 1.446, 0.057, 0.669, dark)
+  g.box(0, 1.918, 0.339, 1.446, 0.053, 0.017, dark)
+  g.box(0, 1.379, 0, 1.432, 0.042, 0.64, satin)
+  for (const x of [-0.465, 0, 0.465]) {
     const pan = g.at(x, 0.018, 0, 1.398)
     pan.soft(0, 0.055, 0, 0.421, 0.111, 0.544, satin)
     pan.soft(0, 0.11, 0, 0.437, 0.019, 0.558, bright)
@@ -389,7 +406,7 @@ function rear(f, w) {
     g.cyl(s * 0.351, 1.167, 0, 0.39, 0.025, bright)
     g.cyl(s * 0.351, 1.194, 0, 0.073, 0.047, ink)
   }
-  const cooler = f.at(-2.527, 0.495)
+  const cooler = f.at(-2.614, 0.495)
   base(cooler, 1.018, 0.812, 0.901, 0.037)
   cooler.block(0, 0, 1.01, 0.787, 1.308, 0, 0.901)
   cooler.box(0, 0.473, 0.374, 0.948, 0.74, 0.016, '#ead381')
@@ -407,31 +424,31 @@ function rear(f, w) {
 }
 
 function range(q, H) {
-  const w = 3.812
+  const w = 2.438
   base(q, w, 0.901, 0.874, 0.03)
   q.box(0, 1.549, -0.406, w, 1.382, 0.065, 'brushed #a2a19b')
   for (const s of sides) {
-    q.box(s * 0.712, 1.506, -0.371, 0.009, 1.207, 0.009, steel)
+    q.box(s * 0.604, 1.506, -0.371, 0.009, 1.207, 0.009, steel)
     q.box(s * (w / 2 - 0.031), 1.489, -0.369, 0.036, 1.257, 0.036, bright)
   }
   q.box(0, 0.632, 0.434, w - 0.101, 0.422, 0.047, dark)
   q.box(0, 0.722, 0.458, w - 0.096, 0.013, 0.02, steel)
-  for (let j = -2; j <= 2; j++) {
-    const g = q.at(0.69 * j, 0)
-    g.box(0, 0.891, 0, 0.661, 0.042, 0.709, ink)
-    g.box(0, 0.904, 0, 0.606, 0.04, 0.619, 'metal #515250')
-    if (j !== 0)
-      for (let k = -4; k <= 4; k++) g.box(k * 0.066, 0.929, 0, 0.023, 0.019, 0.602, 'metal #30302f')
+  for (let j = -1.5; j <= 1.5; j++) {
+    const g = q.at(0.588 * j, 0)
+    g.box(0, 0.891, 0, 0.561, 0.042, 0.709, ink)
+    g.box(0, 0.904, 0, 0.512, 0.04, 0.619, 'metal #515250')
+    if (j !== -0.5)
+      for (let k = -4; k <= 4; k++) g.box(k * 0.055, 0.929, 0, 0.023, 0.019, 0.602, 'metal #30302f')
     for (const s of sides) {
-      const x = s * 0.229
+      const x = s * 0.196
       g.cylinder(x, 0.781, 0.462, 0.082, 0.019, 0.082, steel, 0, half)
       g.cylinder(x, 0.781, 0.484, 0.063, 0.033, 0.063, ink, 0, half)
       g.box(x, 0.801, 0.501, 0.006, 0.015, 0.004, paper)
       g.box(x, 0.678, 0.489, 0.023, 0.021, 0.062, steel)
     }
-    g.box(0, 0.551, 0.462, 0.603, 0.177, 0.026, ink)
-    g.box(0, 0.548, 0.477, 0.519, 0.119, 0.011, 'glaze #252625')
-    g.rod([-0.258, 0.678, 0.518], [0.258, 0.678, 0.518], 0.027, steel)
+    g.box(0, 0.551, 0.462, 0.524, 0.177, 0.026, ink)
+    g.box(0, 0.548, 0.477, 0.442, 0.119, 0.011, 'glaze #252625')
+    g.rod([-0.22, 0.678, 0.518], [0.22, 0.678, 0.518], 0.027, steel)
   }
   const face = 0.649
   // Shallow steel fascia with folded end returns and separate baffles.
@@ -446,21 +463,21 @@ function range(q, H) {
   q.box(0, lip - 0.034, 0.125, w + 0.031, 0.068, 1.092, bright)
   q.box(0, lip - 0.086, 0.651, w + 0.046, 0.057, 0.037, satin)
   q.box(0, lip - 0.072, -0.018, w - 0.096, 0.014, 0.71, dark)
-  for (let i = 0; i < 29; i++)
-    q.box(-1.68 + i * 0.12, lip - 0.085, -0.018, 0.086, 0.032, 0.685, 'brushed #727671', 0, 0, 0.293)
-  for (const x of [-1.248, 0, 1.248]) {
-    q.box(x, lip - 0.082, 0.491, 0.876, 0.026, 0.141, dark)
-    q.box(x, lip - 0.098, 0.491, 0.832, 0.012, 0.101, 'glow #fff9da')
+  for (let i = 0; i < 20; i++)
+    q.box(-1.14 + i * 0.12, lip - 0.085, -0.018, 0.086, 0.032, 0.685, 'brushed #727671', 0, 0, 0.293)
+  for (const x of [-0.785, 0, 0.785]) {
+    q.box(x, lip - 0.082, 0.491, 0.704, 0.026, 0.141, dark)
+    q.box(x, lip - 0.098, 0.491, 0.653, 0.012, 0.101, 'glow #fff9da')
   }
   q.light(0, lip - 0.189, 0.491, 1.231, 0.712)
 }
 
 function grid(f, w, d, H) {
   const deck = 'metal #302f2d'
-  const y = H - 0.398
+  const y = H - 0.616
   // Close the light gap above the grid. Each suspension rod meets
   // the dark deck, including where a track falls between the tees.
-  f.box(0, y + 0.224, 0, w - 0.14, 0.35, d - 0.14, 'plaster #101111')
+  f.box(0, y + 0.328, 0, w - 0.14, 0.563, d - 0.14, 'plaster #101111')
   f.box(0, y + 0.195, d / 2 - 0.111, w - 0.133, 0.413, 0.113, 'plaster #efe9d7')
   f.box(-w / 2 + 0.013, y + 0.194, 0, 0.178, 0.425, d - 0.119, 'plaster #efe9d7')
   f.box(-w / 2 + 0.028, y - 0.015, 0, 0.206, 0.032, d - 0.127, paper)
@@ -468,12 +485,12 @@ function grid(f, w, d, H) {
   for (let i = -8; i <= 8; i++) {
     const z = i * 0.61
     f.box(0, y + 0.017, z, w, 0.066, 0.009, deck)
-    f.box(0, y - 0.014, z, w, 0.007, 0.023, 'metal #4a4945')
+    f.box(0, y - 0.014, z, w, 0.007, 0.023, 'metal #363736')
   }
   for (let i = -5; i <= 5; i++) {
     const x = i * 0.611
     f.box(x, y + 0.018, -0.038, 0.009, 0.064, d - 0.149, deck)
-    f.box(x, y - 0.012, -0.038, 0.024, 0.006, d - 0.149, 'metal #464641')
+    f.box(x, y - 0.012, -0.038, 0.024, 0.006, d - 0.149, 'metal #333432')
   }
   for (const [x, z] of [
     [-2.139, -3.355],
@@ -492,16 +509,26 @@ function grid(f, w, d, H) {
         j % 2 ? '#1a1a18' : deck,
       )
   }
-  const tracks = [-1.909, 0.023, 1.544]
+  // Opaque return at the window-side passage. The closest rail
+  // starts just past it. Heights estimated from the doorway.
+  const soffit = 1.021
+  f.box((-w + soffit) / 2, y - 0.089, 0, soffit, 0.399, d - 0.163, 'plaster #eeeade')
+  f.block((-w + soffit) / 2, 0, soffit, d - 0.163, H, 0, y - 0.289, 'soffit')
+  const tracks = [-1.842, 0.068, 1.709]
+  const fixtures = [
+    [-3.04, -1.12, 0.8, 2.72, 4.18],
+    [-3.062, -2.223, -1.409, -0.689, 0.923, 1.702, 2.426, 3.866],
+    [-3.657, -3.017, -2.29, -1.438, -0.801, -0.153, 1.269, 1.897],
+  ]
   const rail = y - 0.153
   for (const z of [-3.916, 4.148])
     f.box((tracks[0] + tracks[2]) / 2, rail, z, tracks[2] - tracks[0], 0.016, 0.016, steel)
-  for (const x of tracks) {
+  for (const [j, x] of tracks.entries()) {
     f.block(x, 0, 0.124, d - 0.42, y, 0, rail - 0.131, 'soffit')
     f.box(x, rail, 0, 0.017, 0.016, d - 0.42, steel)
     f.box(x, rail + 0.011, 0, 0.021, 0.008, d - 0.418, dark)
-    for (let i = -3; i <= 3; i++) {
-      const g = f.at(x, i * 1.344 + 0.116)
+    for (const [i, z] of fixtures[j].entries()) {
+      const g = f.at(x, z)
       const a = Math.sin(i * 1.7) * 0.239
       const axis = (t) => [Math.sin(a) * t, rail - 0.056 - Math.cos(a) * t, 0]
       g.cyl(0, y - 0.049, 0, 0.008, 0.214, steel)
@@ -517,20 +544,52 @@ function grid(f, w, d, H) {
   }
 }
 
+// The servery clock has a numbered face in the architect's photo.
+// Use the tower's Hot Springs time, including at dated viewpoints.
+export function serviceDial(g, w, h, instant = Date.now()) {
+  const { hour, minute } = localTime(instant)
+  g.clearRect(0, 0, w, h)
+  g.save()
+  g.translate(w / 2, h / 2)
+  g.scale(w / 100, h / 100)
+  g.fillStyle = '#24221e'
+  g.font = '600 12px Arial, sans-serif'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  for (let i = 0; i < 60; i++) {
+    const a = (i * Math.PI) / 30
+    g.save()
+    g.rotate(a)
+    if (i % 5) g.fillRect(-0.34, -49, 0.68, 2.7)
+    else g.fillRect(-0.78, -49, 1.56, 4.4)
+    g.restore()
+    if (i % 5 === 0) g.fillText(String(i / 5 || 12), 36.5 * Math.sin(a), -36.5 * Math.cos(a) + 0.41)
+  }
+  for (const [v, len, thickness] of [
+    [(hour + minute / 60) / 12, 23, 3],
+    [minute / 60, 33, 1.94],
+  ]) {
+    g.save()
+    g.rotate(v * Math.PI * 2)
+    g.fillRect(-thickness * 0.5, -len, thickness, len + 5)
+    g.restore()
+  }
+  g.restore()
+}
 export function servery(f, w, d, H) {
   const rnd = seed('salad bar')
   rear(f.at(0, -d / 2 + 0.139), w - 0.238)
-  range(f.at(w / 2 - 0.588, -2.929, -half), H - 0.407)
-  clock(f.at(w / 2 - 0.102, 1.764, -half, 1.984), 0.397)
+  range(f.at(w / 2 - 0.588, -2.104, -half), H - 0.625)
+  clock(f.at(w / 2 - 0.102, 1.025, -half, 2.092), 0.372, { key: 'cafe-clock', paint: serviceDial })
   const pass = f.at(w / 2 - 0.12, d / 2 - 1.823, -half)
   pass.box(0, 2.339, 0, 2.206, 0.145, 0.144, satin)
   pass.box(0, 2.258, 0.004, 2.067, 0.034, 0.098, bright)
   pass.box(0, 0.949, 0.079, 2.179, 0.043, 0.252, bright)
   pass.block(0, 0.079, 2.179, 0.252, 0.976, 0, 0.928, 'rail')
   // Leave enough room for the kitchen leaf to swing clear of the line.
-  line(f.at(1.428, 0.732, -half), 2.622, rnd, true)
-  line(f.at(0.768, -2.398, -half), 1.884, rnd, false)
-  salad(f.at(-1.354, 0.437, half), rnd)
+  line(f.at(1.462, 0.878, -half), 2.622, rnd, true)
+  line(f.at(1.066, -2.427, -half), 1.884, rnd, false)
+  salad(f.at(-1.634, -0.062, half), rnd)
   grid(f, w, d, H)
   f.target(-2.246, d / 2 - 0.897, Math.PI - 0.562, 0.044)
 }

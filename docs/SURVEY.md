@@ -222,8 +222,10 @@ python tools/prepare-woodland.py --region "$D/ridges.tif" --clouds \
   "$D/15SVU940180.laz" "$D/15SVU940190.laz" "$D/15SVU940200.laz" \
   "$D/15SVU950180.laz" "$D/15SVU950190.laz" "$D/15SVU950200.laz"
 node tools/prepare-glass.js
+node tools/prepare-counters.js
 node tools/prepare-views.js
 node tools/prepare-views.js --covers
+node tools/prepare-interiors.js
 npm run build
 npm test
 ```

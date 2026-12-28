@@ -375,6 +375,7 @@ export function createView(canvas, opts, prepare = null) {
         state.photoCrop,
         mode === 'title' ? tours[tour].frame : null,
         photoTime ? shot.flash : null,
+        minute,
       )
       switchShell(outsideEye(camera, inner, indoors))
     } else if (playing) {

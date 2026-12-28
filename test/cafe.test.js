@@ -8,6 +8,9 @@ import { ceiling, headroom } from '../src/walk.js'
 import { buildingById } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
 import { entrances, walkingDoor, crossingPoint } from '../src/interior/portals.js'
+import { counterProbes } from '../src/interior/counter-probes.js'
+import { counterData } from '../src/interior/counter-data.js'
+import { directions } from '../src/reflection-faces.js'
 
 const restaurant = buildingById('student-center')
 const floor = restaurant.rooms.get('cafe').floor
@@ -73,10 +76,63 @@ test('The serving counter leaves room for the kitchen door to swing and for a wa
   const door = nav.doors.find(({ d }) => d.from === 'n1rear' && d.to === 'n1front')
   assert.ok(door)
   assert.equal(door.leaves.length, 1)
+  // The clock is in the path of a door folding against the servery.
+  // Both the swing and the resting leaf must stay inside the kitchen.
+  assert.ok(Math.sin(door.d.a) * door.dir > 0)
+  const dial = model.panels.find((p) => p.key === 'cafe-clock')
+  assert.ok(dial.x < door.d.x && Math.abs(dial.z - door.d.z) > door.d.w * 0.5 + dial.w * 0.5)
   for (const offset of [-0.1, 0, 0.1]) {
     const point = (u) => ({ x: door.d.x + u, z: door.d.z + offset })
     assert.ok(nav.canWalk(point(-0.72), point(0.72), 0.258))
     assert.ok(nav.canWalk(point(0.72), point(-0.72), 0.258))
+  }
+})
+
+test('The café face shows Central time on both sides of the daylight saving change', () => {
+  const dial = model.panels.find((p) => p.key === 'cafe-clock')
+  const rotations = [],
+    numerals = []
+  const canvas = {
+    clearRect() {},
+    save() {},
+    restore() {},
+    translate() {},
+    scale() {},
+    fillRect() {},
+    rotate(a) {
+      rotations.push(a)
+    },
+    fillText(n) {
+      numerals.push(n)
+    },
+  }
+  for (const [stamp, hour, minute] of [
+    ['2026-03-08T07:59:00Z', 1, 59],
+    ['2026-03-08T08:00:00Z', 3, 0],
+    ['2026-09-30T14:13:00Z', 9, 13],
+  ]) {
+    numerals.length = 0
+    dial.paint(canvas, 256, 256, Date.parse(stamp))
+    assert.deepEqual(numerals, ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'])
+    const [short, long] = rotations.slice(-2)
+    assert.ok(Math.abs(short - ((hour + minute / 60) * Math.PI) / 6) < 1e-6)
+    assert.ok(Math.abs(long - (minute * Math.PI) / 30) < 1e-6)
+  }
+})
+
+test('Every café reflection spans six faces taken from a clear point between counters', () => {
+  const map = Buffer.from(counterData, 'base64')
+  assert.equal(map.toString('ascii', 8, 12), 'WEBP')
+  const type = map.toString('ascii', 12, 16)
+  assert.ok(['VP8X', 'VP8 '].includes(type))
+  const width = type === 'VP8X' ? 1 + map.readUIntLE(24, 3) : map.readUInt16LE(26) & 0x3fff
+  const height = type === 'VP8X' ? 1 + map.readUIntLE(27, 3) : map.readUInt16LE(28) & 0x3fff
+  assert.equal(width / directions.length, height / counterProbes.length)
+  for (const [x, y, z] of counterProbes) {
+    assert.ok(nav.open(x, z, 0.258))
+    assert.ok(y > 0 && y < nav.ceiling(x, z))
+    for (const [dx, dy, dz] of directions)
+      assert.ok(nav.cameraLength({ x, y, z }, { x: dx, y: dy, z: dz }, 0.08) >= 0.079)
   }
 })
 
@@ -85,7 +141,14 @@ test('The serving glass stops the camera and the range hood limits jumps without
   assert.ok(nav.open(eye.x, eye.z))
   const arm = nav.cameraLength(eye, { x: 1, y: 0, z: 0 }, 2.6)
   assert.ok(arm > 0.35 && arm < 0.9)
-  for (const z of [-14.63, -13.75, -12.92]) {
+  const reach = (y) => nav.cameraLength({ ...eye, y }, { x: 1, y: 0, z: 0 }, 2.6)
+  assert.ok(reach(1.27) < arm && arm < reach(1.615))
+  // Cross the far edge from under the open ceiling to the hood and
+  // back out again. The range and the glass have separate profiles.
+  assert.ok(nav.ceiling(-16.2, -14.63) > 2.6)
+  assert.ok(nav.ceiling(-16.2, -11.372) > 2.6)
+  assert.ok(nav.canWalk({ x: -16.25, z: -14.83 }, { x: -16.25, z: -12.15 }, 0.258))
+  for (const z of [-14.25, -13.75, -12.92, -12.12]) {
     assert.ok(nav.open(-16.2, z, 0.258))
     const top = nav.ceiling(-16.2, z)
     assert.ok(top > headroom && top < 2.3)

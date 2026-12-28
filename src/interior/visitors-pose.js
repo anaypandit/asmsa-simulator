@@ -195,10 +195,135 @@ function reach({ s, arm, elbow, wrist, grip }) {
   }
 }
 
+// A few players hold a woodwind upright at rest during the rehearsal.
+// Both hands meet the bore in the seated frame. Keeping this short
+// index range separate lets the same rig take a seat in any other room.
+function woodwind({ pipe, loft }, origin, index) {
+  if (![0, 2, 4, 6, 9, 11].includes(index)) return
+  const brass = index === 4 || index === 9
+  const tube = brass ? '#bc8536' : '#202022'
+  const fittings = brass ? '#ffd877' : '#d6d8d6'
+  const z = (y) => 0.397 - 0.176 * y
+  const profile = (tint, levels, n = 6) =>
+    loft(
+      origin,
+      tint,
+      levels.map(([y, r, shade = 1]) => [y, r, z(y) - r, z(y) + r, 0, shade]),
+      { n },
+    )
+  if (brass) {
+    // Turn the lower bow up to a widening bell, clear of the stand.
+    pipe(
+      origin,
+      tube,
+      [
+        [0, 0.966, 0.178, 0.53],
+        [0, 0.947, 0.223, 0.65],
+        [0, 0.883, z(0.883), 0.76],
+        [0, 0.67, z(0.67), 1.06],
+        [0, 0.529, z(0.529), 1.44],
+        [0, 0.488, 0.319, 1.58],
+        [0, 0.473, 0.361, 1.71],
+        [0, 0.506, 0.394, 1.79],
+        [0, 0.602, 0.398, 1.97],
+        [0, 0.649, 0.404, 2.94],
+      ],
+      0.021,
+      0.021,
+      1,
+      7,
+    )
+    pipe(
+      origin,
+      fittings,
+      [
+        [0, 0.643, 0.403],
+        [0, 0.655, 0.405],
+      ],
+      0.064,
+      0.064,
+      1.12,
+      8,
+    )
+    pipe(
+      origin,
+      '#48301d',
+      [
+        [0, 0.651, 0.405],
+        [0, 0.656, 0.405],
+      ],
+      0.057,
+      0.057,
+      1,
+      8,
+    )
+    pipe(
+      origin,
+      '#282422',
+      [
+        [0, 0.956, 0.193],
+        [0, 0.978, 0.137, 0.62],
+      ],
+      0.011,
+      0.011,
+      1,
+      5,
+    )
+  } else {
+    profile(
+      tube,
+      [
+        [0.422, 0.053, 0.54],
+        [0.432, 0.053],
+        [0.471, 0.031],
+        [0.537, 0.019],
+        [0.938, 0.016],
+        [0.968, 0.019],
+        [1.009, 0.014],
+        [1.077, 0.007],
+      ],
+      7,
+    )
+    for (const y of [0.43, 0.535, 0.932, 0.994])
+      profile(
+        fittings,
+        [
+          [y, y === 0.43 ? 0.054 : 0.02],
+          [y + 0.006, y === 0.43 ? 0.054 : 0.02],
+        ],
+        5,
+      )
+  }
+  for (const s of [-1, 1]) {
+    const h = s < 0 ? 0.633 : 0.809
+    pipe(
+      origin,
+      fittings,
+      [
+        [0.021 * s, h - 0.068, z(h - 0.068)],
+        [0.018 * s, h + 0.059, z(h + 0.059)],
+      ],
+      0.004,
+      0.004,
+      1,
+      4,
+    )
+    profile(
+      fittings,
+      [
+        [h - 0.014, 0.024],
+        [h - 0.002, 0.024],
+      ],
+      5,
+    )
+  }
+}
 export function seatedActor(fabric, index) {
   const first = fabric.count()
   const actor = { ...dress(fabric, index), index, first, last: fabric.count() }
   const { rig, height } = actor
+  woodwind(fabric, rig.origin, index)
+  actor.withInstrument = fabric.count()
   const arms = rig.sides.map(reach)
   let current
   actor.pose = ({ seat, floor, activity, table }, time) => {
@@ -227,7 +352,11 @@ export function seatedActor(fabric, index) {
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
     for (let i = 0; i < 2; i++) {
       const shift = Math.sin(index * 2.113 + i * 1.836)
-      if (lap) {
+      if (seat.room === 'rehearsal' && actor.withInstrument > actor.last) {
+        const key = i === 0 ? 0.651 : 0.826
+        arms[i](rig, true, 0.095, key + 0.015, 0.397 - 0.176 * key - 0.059, -1.426, 0.932)
+        rig.sides[i].grip.rotation.z = -rig.sides[i].s * 0.361
+      } else if (lap) {
         const folded = index % 3 !== 0
         const x = folded ? 0.079 : 0.119 + 0.022 * shift
         const y = (seat.y - floor + 0.196 + (folded ? 0.046 * i : 0.013)) / height

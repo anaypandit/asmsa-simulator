@@ -68,7 +68,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Sugg Library](https://anaypandit.github.io/asmsa-simulator/#view/library) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0113_EDIT.jpg), uploaded Feb 2019 | The low stacks leave the views across the reading room open. The windows on the left overlook the café. |
 | [Residence lounge](https://anaypandit.github.io/asmsa-simulator/#view/lounge) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0685_EDIT.jpg), uploaded Feb 2019 | An end lounge looks out across the court. The model repeats this arrangement in both wings. |
 | [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) | [ASMSA dorm photograph](https://www.asmsa.org/wp-content/uploads/2019/02/23682445468_ba1fed6ffc_k.jpg) | The window, gathered shade, raised bed and writing desk share a wall. The [second-floor room](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/s2ei0a) is an example. Art and personal effects are original. |
-| [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | In the Creativity & Innovation Complex, music stands face a low conducting platform. The seats are set for a rehearsal. |
+| [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | Three narrow windows face the low conducting platform. Look for the exterior shade in the high side window and the three recessed lights by the window wall. |
 | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/10/3-scaled.jpg), uploaded Oct 2022 | The dedication luncheon used nine round tables. Choose Walk here to go downstairs among them. A regular visit shows the hall arranged for a lecture. |
 | [Student Union](https://anaypandit.github.io/asmsa-simulator/#view/union) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Union.jpg), Oct 10, 2022 | The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative. |
 | [Selig Hall corridor](https://anaypandit.github.io/asmsa-simulator/#view/selig) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/08/3-2-scaled.jpeg), uploaded Aug 2022 | Dark borders trace the terrazzo floor between the gray door frames. Room spacing and labels are approximate. |
@@ -76,15 +76,26 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg), Mar 9, 2022 | Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate. |
 | [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), May 7, 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
 | [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), Dec 5, 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
-| [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. The metal hood and the serving counters face the island. The equipment layout is approximate. |
+| [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. Across the aisle the kitchen door and clock are to the right of the hood. The equipment layout is approximate. |
 
 Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
 
 The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. Five indoor views use their camera dates.
 
+### Checking indoor landmarks
+
+Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/check-rooms.js) takes points directly from the modeled rooms, projects them with the in-game camera and compares them with marks in the linked photographs. It prints the horizontal and vertical offsets, then their straight-line distance in pixels. The marks for Morris were taken at 796 pixels wide and scaled to the 880-pixel camera frame.
+
+| View | Details marked | Marks | Width | Median difference | Largest difference |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
+| Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+The marks guided the fit. Some edges are partly hidden by people or furniture. A close fit from one direction can still hide errors in depth or scale. These differences measure agreement in the photograph and cannot establish a physical tolerance on campus.
+
 ### Reading the indoor clock
 
-The light control cycles through the five presets and returns to the camera time for the five views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the outdoor sun and clock tower for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through the five presets and returns to the camera time for the five views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -186,6 +197,7 @@ To refresh the reflections and thumbnails after a visual change, use Google Chro
 
 ```sh
 node tools/prepare-glass.js
+node tools/prepare-counters.js
 node tools/prepare-views.js
 node tools/prepare-views.js --covers
 node tools/prepare-interiors.js

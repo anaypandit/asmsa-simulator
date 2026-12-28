@@ -55,6 +55,7 @@ export function newModel(floor) {
     lights: [],
     seats: [],
     walls: [],
+    partitions: [],
     mirrors: [],
     internalPanes: [],
     openings: [],

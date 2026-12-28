@@ -4,8 +4,16 @@ import { buildingById } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
 import { rectangle } from '../src/interior/model.js'
 import { findRooms } from '../src/interior/search.js'
-import { avenueLights, galleryBays, galleryReturn, hallFront } from '../src/cic-glazing.js'
 import {
+  studioClerestories,
+  studioSlots,
+  avenueLights,
+  galleryBays,
+  galleryReturn,
+  hallFront,
+} from '../src/cic-glazing.js'
+import {
+  highWalk,
   lowWalk,
   cicDoorLine,
   rearFace,
@@ -105,6 +113,20 @@ test('CIC classroom glazing, gallery rails and Oaklawn window match the exterior
     close(w.head + lowWalk, head)
   }
   const windows = buildingWindows(upper)
+  const music = windows.filter((q) => q.room === 'rehearsal')
+  assert.equal(music.length, 5)
+  for (const slot of [...studioSlots, ...studioClerestories]) {
+    const pane = music.find((w) =>
+      slot.x == null ? Math.abs(w.z - slot.z) < 0.001 : Math.abs(w.x - slot.x) < 0.001,
+    )
+    close(pane.head, slot.head - highWalk)
+    close(pane.base, slot.sill - highWalk)
+    close(pane.w, slot.w)
+    if (slot.x != null) {
+      assert.ok(slot.sill < slot.shadeHeight && slot.shadeHeight < slot.head)
+      assert.ok(slot.shadeStart + 0.06 < slot.x - slot.w / 2 && slot.shadeEnd - 0.06 > slot.x + slot.w / 2)
+    }
+  }
   const balcony = windows.filter((w) => w.room === 'terrace').sort((a, b) => a.z - b.z)
   assert.equal(balcony.length, 6)
   const [end, ...bays] = balcony
@@ -119,4 +141,34 @@ test('CIC classroom glazing, gallery rails and Oaklawn window match the exterior
   const front = windows.find((w) => w.room === 'oaklawn-plaza')
   close(front.x - front.w / 2, hallFront.left)
   close(front.x + front.w / 2, hallFront.right)
+})
+
+test('The aisle crosses the ensemble, with walking space behind the last row by the window wall', () => {
+  const { model, nav } = buildLevel(upper)
+  const start = nav.targets.get('rehearsal')
+  const chairs = model.seats.filter((s) => s.room === 'rehearsal' && s.style === 'dark')
+  const platform = model.rises.find((r) => r.x < 0 && r.z > 10 && r.height)
+  assert.ok(platform)
+  assert.equal(chairs.length, 39)
+  const trays = model.obstacles.filter((p) => p.room === 'rehearsal' && p.w === 0.513)
+  assert.equal(trays.length, chairs.length + 1)
+  for (const seat of chairs) {
+    // A player's own desk should be just ahead of the seat and face it.
+    const x = seat.x + 0.491 * Math.sin(seat.a),
+      z = seat.z + 0.491 * Math.cos(seat.a)
+    assert.ok(trays.some((t) => Math.hypot(x - t.x, z - t.z) < 0.053 && Math.cos(t.a - seat.a) < -0.98))
+    assert.ok(Math.cos(seat.a) * (platform.z - seat.z) + Math.sin(seat.a) * (platform.x - seat.x) > 2)
+  }
+  for (const [x, z] of [
+    [-13.8, 14.85],
+    [-15, 16.64],
+    [-15.305, 11.5],
+    [-15.016, 7.51],
+  ]) {
+    assert.ok(nav.open(x, z, 0.312))
+    const path = nav.route(start, { x, z })
+    assert.ok(path.length)
+    assert.ok(Math.hypot(path.at(-1).x - x, path.at(-1).z - z) < 0.145)
+    for (let i = 1; i < path.length; i++) assert.ok(nav.canWalk(path[i - 1], path[i]))
+  }
 })
