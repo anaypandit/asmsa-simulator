@@ -296,3 +296,32 @@ test('Service props follow the hands and disappear with their visitors', () => {
     people.dispose()
   }
 })
+
+test('The studio shares a batch with the rest of campus without carrying tools between buildings', () => {
+  const eye = overview()
+  const studio = enter('academic-building', 'academic-1')
+  const classroom = enter('academic-building', 'academic-3')
+  for (const compact of [false, true]) {
+    const scene = new Scene()
+    const people = visitors(compact)
+    const inspect = (place) => {
+      people.update(scene, place, eye, 1.874, true)
+      const mesh = scene.children[0]
+      const g = mesh.geometry
+      const bones = new Set()
+      for (const v of g.index.array.subarray(0, g.drawRange.count)) {
+        const b = mesh.skeleton.bones[g.attributes.skinIndex.getX(v)]
+        if (b.name === 'Wheel' || b.name === 'Glaze brush') bones.add(b)
+      }
+      return [...bones].map((b) => b.name)
+    }
+    const n = compact ? 3 : 4
+    assert.equal(inspect(studio).filter((v) => v === 'Glaze brush').length, n)
+    assert.equal(inspect(studio).filter((v) => v === 'Wheel').length, 1)
+    assert.equal(inspect(classroom).length, 0)
+    assert.equal(inspect(studio).length, n + 1)
+    people.update(scene, studio, eye, 1.874, false)
+    assert.ok(!scene.children[0].visible)
+    people.dispose()
+  }
+})

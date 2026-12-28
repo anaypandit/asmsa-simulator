@@ -47,7 +47,10 @@ const groups = {
     ['nave', 'folding', 'listen', [31, 32, 85, 86, 109, 110], [23, 39, 40, 93, 95, 52]],
   ],
   'selig-hall/common': [['union', 'sofa', 'talk', [0, 3], [6, 8]]],
-  'academic-building/academic-1': [['a1-ceramics-0', 'chair', 'study', [1, 5, 6], [2]]],
+  'academic-building/academic-1': [
+    ['a1-ceramics-0', 'chair', 'paint', [1, 5, 6], [2]],
+    ['a1-ceramics-0', 'wheel', 'throw', [0]],
+  ],
   'academic-building/academic-2': [['bay', 'dark', 'study', [1, 4, 8, 11, 13], [0, 6, 14]]],
   'academic-building/academic-3': [
     ['a3-japanese', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
@@ -100,6 +103,10 @@ function arrange({ building, floor, model, nav }, compact) {
           // Leave slot 1 in the first batch for the standing conductor.
           actor = places.length + (!band && places.length > 0 ? 1 : 0)
         }
+        // Four brushes and one turning wheel share the existing batch.
+        // Slot 1 holds the conductor's baton on a different floor.
+        if (activity === 'paint') actor = [2, 0, 4, 3][order.indexOf(i)]
+        if (activity === 'throw') actor = 5
         if (band && room === 'cafe') actor = (places.length + 3) % capacity
         const raw = chairs[i]
         if (!raw) continue
@@ -199,8 +206,8 @@ function batch(compact, band) {
   function show(mask, instruments = 0, props = 0) {
     mesh.visible = mask !== 0
     // The lower twelve bits select figures, the next twelve their
-    // instruments and the upper bits the baton or café props on
-    // actors 0–2. A floor change can retain each actor in the batch.
+    // instruments and the upper bits the baton, pottery or café
+    // props on actors 0–5. The same actors work across floors.
     const selection = mask | (instruments << 12) | (props << 24)
     if (visible === selection) return
     visible = selection
@@ -255,7 +262,13 @@ export function visitors(compact) {
         const actor = pool.actors[spot.actor]
         actor.pose(spot, time)
         mask |= 1 << actor.index
-        if (spot.activity === 'conduct' || spot.seat.activity) props |= 1 << actor.index
+        if (
+          spot.activity === 'conduct' ||
+          spot.activity === 'paint' ||
+          spot.activity === 'throw' ||
+          spot.seat.activity
+        )
+          props |= 1 << actor.index
         else if (
           (spot.seat.room === 'rehearsal' || spot.seat.room === 'oaklawn-music') &&
           actor.withInstrument > actor.last

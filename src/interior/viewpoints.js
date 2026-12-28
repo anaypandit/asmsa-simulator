@@ -217,6 +217,18 @@ export const indoorViews = [
     lens: [672, 480, 516.73, 333.434, 238.614],
   },
   {
+    code: 'ceramics',
+    title: 'Ceramics studio',
+    building: 'academic-building',
+    room: 'a1-ceramics-0',
+    credit: 'ASMSA',
+    date: 'Spring 2025',
+    url: media + '2025/04/ASMSA-0365.jpg',
+    text: 'Compare the brushes, mugs and glaze jars. The photo shows the activity. The location in room 2104 and the table layout are estimates.',
+    pose: [-15.708, 1.389, -1.36, -2.65976, -0.21663, 0],
+    lens: [880, 587, 1038.93069, 440, 293.5],
+  },
+  {
     code: 'twin',
     title: 'Student Center twin',
     building: 'student-center',

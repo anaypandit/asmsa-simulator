@@ -60,7 +60,7 @@ function pot(f, size, type, color) {
       ],
     ],
   ][type]
-  const n = 16
+  const n = size >= 0.116 ? 24 : 18
   const ring = (i) =>
     profile.map(([r, y]) => [
       size * r * Math.cos((i * Math.PI * 2) / n),
@@ -77,18 +77,93 @@ function pot(f, size, type, color) {
   f.cyl(0, h * y * size, 0, size * r * 2, 0.006, type === 2 ? '#4b4135' : color)
   if (type === 0) {
     const pt = (x, y) => [size * x, size * y, 0]
-    const pts = [pt(0.429, 0.879), pt(0.685, 0.902), pt(0.765, 0.748), pt(0.717, 0.485), pt(0.447, 0.281)]
-    for (let i = 1; i < pts.length; i++) f.rod(pts[i - 1], pts[i], size * 0.101, color)
+    let prev = pt(0.458, 0.881)
+    for (let i = 1; i <= 11; i++) {
+      const t = i / 11,
+        u = 1 - t
+      const grip = pt(
+        0.458 + 0.318 * 4 * t * u,
+        0.881 * u * u * u + 3 * 1.095 * t * u * u + 3 * 0.448 * u * t * t + 0.288 * t * t * t,
+      )
+      f.rod(prev, grip, size * 0.105, color)
+      if (i < 11) f.ball(...grip, size * 0.105, size * 0.105, size * 0.105, color)
+      prev = grip
+    }
   }
 }
 
-function supplies(f, i) {
+// Original labels and a reusable work board. The pictured jars have
+// pale wrap labels and white threaded lids. No commercial marks used.
+function jarLabel(g, w, h) {
+  g.scale(w / 160, h / 198)
+  g.fillStyle = '#f0eee7'
+  g.fillRect(0, 0, 160, 198)
+  g.fillStyle = '#36494c'
+  g.fillRect(0, 0, 160, 41)
+  g.fillStyle = 'white'
+  g.font = '600 22px sans-serif'
+  g.fillText('STUDIO', 13, 29)
+  g.fillStyle = '#243542'
+  g.font = 'bold 34px sans-serif'
+  g.fillText('Glaze', 12, 85)
+  for (const [i, d] of [127, 119, 93, 127, 112].entries()) g.fillRect(13, 115 + 9 * i, d, 3)
+  g.fillStyle = '#957b59'
+  g.fillRect(13, 176, 130, 6)
+}
+
+function clayBoard(g, w, h) {
+  const rnd = seed('work board')
+  g.scale(w / 706, h / 491)
+  g.fillStyle = '#cfc4b4'
+  g.fillRect(0, 0, 706, 491)
+  for (let j = 0; j < 3400; j++) {
+    g.fillStyle = j % 2 ? '#f2eade63' : '#a384653a'
+    g.fillRect(rnd() * 706, rnd() * 491, 1 + rnd() * 12, 1 + rnd() * 3)
+  }
+  for (let k = 0; k < 14; k++) {
+    const t = rnd() * 6.28
+    g.lineWidth = 1 + rnd() * 2
+    g.beginPath()
+    g.strokeStyle = k % 2 ? '#9c765333' : '#fff5cd59'
+    g.arc(275 + rnd() * 178, 174 + rnd() * 172, 46 + rnd() * 111, t, t + 0.61 + rnd() * 3.78)
+    g.stroke()
+  }
+  // Contact shade on the board, directly under the feet of the mug
+  // and the two glaze jars.
+  for (const [x, y, r] of [
+    [353, 360.5, 68],
+    [91, 113.5, 79],
+    [590, 142.5, 79],
+  ]) {
+    const g0 = g.createRadialGradient(x, y, r * 0.5, x, y, r * 1.15)
+    g0.addColorStop(0, '#61463571')
+    g0.addColorStop(1, '#61463500')
+    g.fillStyle = g0
+    g.fillRect(x - 2 * r, y - 2 * r, 4 * r, 4 * r)
+  }
+}
+
+function supplies(f, i, wrapped = false) {
   const col = glaze[i % glaze.length]
+  f.cyl(0, 0.007, 0, 0.112, 0.014, col)
   f.cyl(0, 0.088, 0, 0.121, 0.166, col)
   f.cyl(0, 0.087, 0, 0.124, 0.103, '#e7e8e4')
   f.cyl(0, 0.163, 0, 0.102, 0.04, '#d0ccc6')
   f.cyl(0, 0.186, 0, 0.106, 0.027, chalk)
-  f.box(0, 0.082, 0.061, 0.046, 0.034, 0.005, paints[i % paints.length])
+  if (!wrapped) {
+    f.box(0, 0.082, 0.061, 0.046, 0.034, 0.005, paints[i % paints.length])
+    return
+  }
+  f.cyl(0, 0.152, 0, 0.117, 0.014, col)
+  f.cyl(0, 0.171, 0, 0.107, 0.003, '#bbbcb9')
+  f.cyl(0, 0.196, 0, 0.108, 0.004, '#d4d5d2')
+  f.cyl(0, 0.2005, 0, 0.091, 0.0025, paper)
+  for (const s of [0, Math.PI]) {
+    const q = f.at(0, 0, s)
+    q.box(0, 0.087, 0.058, 0.048, 0.082, 0.008, '#e7e8e4')
+    q.panel(0, 0.09, 0.0624, 0.048, 0.0594, 'studio-glaze', jarLabel)
+    q.box(0, 0.052, 0.0624, 0.041, 0.009, 0.001, paints[i % 6])
+  }
 }
 
 function brushes(f) {
@@ -98,9 +173,9 @@ function brushes(f) {
   for (let i = 0; i < 6; i++) {
     const q = f.at(0, 0, i * 2.401)
     const rise = 0.174 + rnd() * 0.087
-    q.beam([0, 0.026, 0], [0, rise, 0.067], 0.008, i % 2 ? '#e0ac42' : '#c27a4a')
+    q.rod([0, 0.026, 0], [0, rise, 0.067], 0.009, i % 2 ? '#e0ac42' : '#c27a4a')
     q.beam([0, rise, 0.067], [0, rise + 0.027, 0.076], 0.011, steel)
-    q.beam([0, rise + 0.027, 0.076], [0, rise + 0.063, 0.092], 0.012, paints[i], 0.021)
+    q.ball(0, rise + 0.043, 0.083, 0.011, 0.041, 0.018, paints[i], 0, 0.385)
   }
 }
 
@@ -141,8 +216,17 @@ function wheel(f, k) {
   f.box(0, 0.487, -0.205, 0.557, 0.112, 0.341, '#d2c6ae')
   f.cyl(0, 0.545, 0.042, 0.559, 0.109, '#d7cbb4')
   f.cyl(0, 0.594, 0.042, 0.524, 0.018, '#736858')
-  f.cyl(0, 0.604, 0.042, 0.356, 0.031, steel)
-  f.box(-0.218, 0.056, 0.385, 0.091, 0.062, 0.143, graphite, 0, 0.223)
+  f.cyl(0, 0.604, 0.042, 0.356, 0.031, 'metal #b5bec2')
+  // Pivot pedal and lead. The side of the splash pan supports a
+  // sponge and the control, leaving the lower shelf dry.
+  f.box(-0.287, 0.013, 0.488, 0.102, 0.026, 0.161, ink)
+  f.box(-0.287, 0.046, 0.488, 0.091, 0.028, 0.143, graphite, 0, 0.223)
+  f.rod([-0.287, 0.02, 0.412], [-0.204, 0.019, 0.198], 0.011, ink)
+  f.rod([-0.204, 0.019, 0.198], [-0.125, 0.068, 0.135], 0.011, ink)
+  f.soft(-0.161, 0.568, -0.285, 0.127, 0.05, 0.091, '#d3a856', 0.115)
+  f.cyl(0, 0.471, 0.034, 0.467, 0.032, steel)
+  f.cyl(0, 0.6, 0.042, 0.557, 0.008, '#e8dfce')
+  f.cyl(0, 0.604, 0.042, 0.519, 0.005, '#aca08e')
   f.block(0, -0.026, 0.562, 0.726, 0.632)
   f.block(0, 0.043, 0.366, 0.366, 0.904, 0, 0.633)
   f.shade(0, 0, 0.417, 0.422, 0.563)
@@ -165,10 +249,83 @@ function dryingRack(f, w) {
     sequence(-w * 0.371, w * 0.371, 4, (x, j) => {
       const body = f.at(x, 0.02, 0.244 * i - 0.349 * j, y + 0.018)
       if (i === 0 || (i === 2 && j === 3)) supplies(body, i + j)
-      else pot(body, j % 3 === 0 ? 0.126 : 0.222, j % 3, glaze[(i + j) % 6])
+      else pot(body, j % 3 === 0 ? 0.126 : 0.222, j % 3, (i > 1 ? 'glaze ' : '') + glaze[(i + j) % 6])
     })
   }
   f.block(0, 0, w + 0.047, 0.461, 2.149)
+}
+
+// Illustrated test pieces and pinned sketches. This movable display is
+// an estimate, kept wholly between the two narrow window reveals.
+function samples(f) {
+  const rnd = seed('slips')
+  f.box(0, 1.499, -0.012, 3.891, 1.203, 0.056, oak)
+  f.box(0, 1.499, 0.019, 3.819, 1.139, 0.02, 'fabric #b3926c')
+  f.block(0, 0.015, 3.898, 0.111, 2.107, 0, 0.891)
+  const tiles = [
+    '#caad87',
+    '#c48357',
+    '#ae6248',
+    '#734846',
+    '#443d41',
+    '#434b62',
+    '#405e76',
+    '#588f97',
+    '#9eb4a4',
+    '#889763',
+    '#c4a051',
+    '#eadcb9',
+  ]
+  const clay = '#c49878'
+  for (let j = 0; j < 3; j++)
+    for (const [i, c] of tiles.entries()) {
+      const t = f.at(-0.986 + i * 0.176, 0.032, 0, 1.213 + 0.273 * j)
+      const tone = ['#ab8469', '#dfc7aa', '#b9947a'][j]
+      const tilt = (rnd() - 0.5) * 0.067
+      t.box(0.006, -0.004, -0.002, 0.116, 0.164, 0.004, '#8e7056', 0, 0, tilt)
+      t.box(0, 0, 0.004, 0.112, 0.161, 0.01, tone, 0, 0, tilt)
+      t.box(
+        0,
+        -0.008,
+        0.011,
+        0.111,
+        0.105 + rnd() * 0.017,
+        0.005,
+        (j === 2 ? '' : 'glaze ') + c,
+        0,
+        0,
+        tilt,
+      )
+      t.cylinder(0, 0.066, 0.011, 0.009, 0.009, 0.009, graphite, 0, half)
+      t.box(-0.004, -0.098, 0.001, 0.044, 0.017, 0.003, paper)
+    }
+  // The reference sheets show original ink profiles at three scales.
+  for (const s of [-1, 1]) {
+    const side = f.at(s * 1.506, 0.034)
+    for (const j of [-1, 1]) {
+      const sheet = side.at(j * 0.137, 0)
+      sheet.box(0, 1.48, 0, 0.255, 0.421, 0.004, paper)
+      sheet.cylinder(0, 1.671, 0.009, 0.013, 0.016, 0.013, navy, 0, half)
+      const k = s + j * 2
+      const points =
+        k === 3
+          ? [0.042, 0.081, 0.098, 0.067, 0.028, 0.031]
+          : k === -3
+            ? [0.064, 0.076, 0.082, 0.078, 0.062, 0.061]
+            : k === 1
+              ? [0.039, 0.061, 0.083, 0.086, 0.077, 0.039]
+              : [0.034, 0.054, 0.077, 0.082, 0.091, 0.101]
+      for (const d of [-1, 1]) {
+        for (let n = 1; n < points.length; n++) {
+          const p = (l) => [d * points[l], 1.348 + l * (k === -1 ? 0.034 : 0.052), 0.004]
+          sheet.rod(p(n - 1), p(n), 0.0039, graphite)
+        }
+      }
+      sheet.box(0, 1.348, 0.003, points[0] * 2, 0.005, 0.003, clay)
+      for (let m = 0; m < 3; m++)
+        sheet.box(-0.079 + m * 0.047, 1.302, 0.003, 0.037, 0.019, 0.002, tiles[(m * 3 + k + 7) % 12])
+    }
+  }
 }
 
 // The long ground-floor classroom combines the light green tables and
@@ -177,6 +334,7 @@ function dryingRack(f, w) {
 export function ceramics(f, w, d) {
   const rear = f.at(w / 2 - 1.044, 0)
   const off = d / 2
+  samples(f.at(-2.197, -off + 0.088))
   rear.box(0, f.room.height - 0.096, 0, 0.127, 0.192, d, 'metal #bdbab2')
   rear.box(0, f.room.height - 0.192, 0, 0.058, 0.016, d, '#3e4142')
   let pos = off - 0.154
@@ -213,24 +371,33 @@ export function ceramics(f, w, d) {
         z = s * 1.389
       const t = f.at(x, z, -half)
       table(t, 1.216, 0.797, 0.756, i % 2 ? '#abb485' : '#98a57b')
-      chair(t.at(0, 0.684, Math.PI + 0.036 * s), '#414c4e')
+      const painting = i === 1 || i === 2
+      chair(t.at(0, 0.684, Math.PI + (painting ? 0 : 0.036 * s)), '#414c4e')
       const q = t.at(0, 0, 0, 0.757)
-      q.box(0, 0.006, 0.017, 0.706, 0.012, 0.491, '#dcd3c7')
-      pot(q.at(-0.119, 0, 0.073, 0.014), 0.146 + (i % 2) * 0.04, i % 3, glaze[(i + 3 + s) % 6])
-      brushes(q.at(0.411, -0.16))
-      supplies(q.at(0.237, -0.086), i + 3)
+      q.box(0, 0.005, 0.017, 0.706, 0.014, 0.491, 'stone #d1c4b2')
+      if (painting) q.panel(0, 0.0125, 0.017, 0.706, 0.491, 'clay-board', clayBoard, 0, -half)
+      if (painting) {
+        const mug = q.at(0, 0.132, Math.PI * 0.482, 0.013)
+        pot(mug, 0.116, 0, 'glaze #f3efe1')
+        supplies(q.at(-0.262, -0.115, Math.PI * 0.113, 0.013), i + 3 + s, true)
+      } else pot(q.at(-0.119, 0, 0.073, 0.013), 0.146 + (i % 2) * 0.04, i % 3, glaze[(i + 3 + s) % 6])
+      brushes(q.at(painting && s > 0 ? -0.46 : 0.454, -0.136))
+      supplies(q.at(0.237, -0.086, Math.PI * 0.765, 0.013), i + 3, painting)
     }
   for (const [i, z] of [-1.69, 0.227].entries()) {
     const q = f.at(-4.821, z, -half)
     wheel(q, i)
-    const seat = q.at(0, 0.643)
+    const seat = q.at(0, 0.643, Math.PI)
+    seat.seat(0.4885, 'wheel')
     seat.cyl(0, 0.04, 0, 0.369, 0.057, graphite)
     seat.cyl(0, 0.239, 0, 0.077, 0.417, steel)
     seat.cyl(0, 0.46, 0, 0.373, 0.057, 'leather #454747')
     seat.block(0, 0, 0.369, 0.369, 0.519)
   }
   rinse(f.at(-4.387, off - 0.487, Math.PI), 1.637, true)
-  dryingRack(f.at(-w / 2 + 0.439, -0.159, half), 3.662)
+  // The narrow return window starts 1.35 m beyond the centre line.
+  // Leave the jamb and the approach from the sink unobstructed.
+  dryingRack(f.at(-w / 2 + 0.419, 0.625, half), 3.312)
   board(f.at(2.937, off - 0.174, Math.PI), 3.263)
   pinboard(f.at(w / 2 - 0.162, -1.623, -half), 2.161)
   f.target(-5.664, 1.173, half + 0.172, 0.136)
@@ -470,8 +637,8 @@ export function sculpture(f, w, d) {
   const wall = f.at(-0.879, -d / 2 + 0.496)
   rinse(wall, 4.968)
   pinboard(wall.at(0.129, -0.303), 3.393)
-  const end = f.at(-w / 2 + 0.42, 0.076, half)
-  dryingRack(end, 4.162)
+  const end = f.at(-w / 2 + 0.42, -0.524, half)
+  dryingRack(end, 3.867)
   const racks = f.at(w / 2 - 0.397, 0.717, -half)
   dryingRack(racks, 3.735)
   for (const s of [-1, 1]) {

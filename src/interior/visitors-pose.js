@@ -1,4 +1,5 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
+import { studioTool, atStudio } from './pottery.js'
 import { choices, person } from '../avatar.js'
 import { ballCap } from '../character-head.js'
 import { thigh, shin, sole } from '../stride.js'
@@ -162,7 +163,8 @@ function sit(actor, seat, floor) {
     const angle = Math.acos(MathUtils.clamp(cosine, -1, 1))
     const upper =
       -Math.atan2(forward, down) - Math.atan2(shin * Math.sin(angle), thigh + shin * Math.cos(angle))
-    leg.rotation.set(upper, s * (0.051 + 0.041 * (index % 3)), 0, 'YXZ')
+    const spread = seat.style === 'wheel' ? 0.591 : 0.051 + 0.041 * (index % 3)
+    leg.rotation.set(upper, s * spread, 0, 'YXZ')
     knee.rotation.x = angle
     foot.rotation.x = -upper - angle
   }
@@ -555,6 +557,7 @@ export function seatedActor(fabric, index, band = 0) {
   actor.withInstrument = fabric.count()
   if (!band && index === 1) baton(fabric, rig)
   if (band && index < 3) counterProp(fabric, rig, index)
+  if (!band && index < 6) actor.tool = studioTool(fabric, actor)
   actor.withProp = fabric.count()
   const arms = rig.sides.map(reach)
   let current
@@ -577,6 +580,7 @@ export function seatedActor(fabric, index, band = 0) {
     const reading = activity === 'study'
     const lap = activity === 'listen'
     const t = time * (0.93 + index * 0.017) + index * 4.817 + band * 1.883
+    if (activity === 'paint' || activity === 'throw') return atStudio(actor, activity, arms, t)
     const breath = Math.sin(t * 1.61) * 0.008
     const glance = MathUtils.smoothstep(Math.sin(t * 0.753), 0.23, 0.96) * Math.sin(t * 0.46)
     const listen = lap ? -0.032 : reading ? 0.483 : 0.074
