@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readLink } from '../src/links.js'
 import { buildingById } from '../src/interior/catalog.js'
+import { doorApproach } from '../src/interior/doors.js'
+import { roomAt } from '../src/interior/model.js'
 import { buildLevel } from '../src/interior/level.js'
 import { lightGrid } from '../src/interior/irradiance.js'
 import { seligBays, lawnWindow, landingGlass } from '../src/selig-glazing.js'
@@ -87,11 +89,9 @@ test('Selig lawn apertures align inside and out on both bedroom levels and at th
     assert.equal(seligBays[level].includes(-14.473), level !== 1)
     for (const x of seligBays[level]) {
       const pane = front.find((w) => Math.abs(w.x - x) < 0.001)
-      // One blind light backs onto the modeled elevator core.
-      if (x === -1.887) {
-        assert.equal(pane, undefined)
-        continue
-      }
+      // Moving the car to the hall uncovers the lawn window in the
+      // small return behind the shaft on all three upper storeys.
+      if (x === -1.887) assert.equal(pane?.room, level === 1 ? 'utility' : 'storage-' + level)
       assert.ok(pane, 'Missing window at ' + x + ' on ' + level)
       const { width, head } = lawnWindow(level, x)
       assert.ok(Math.abs(pane.w - width) < 0.002, 'Partition clips ' + x + ' on ' + level)
@@ -122,9 +122,11 @@ test('Student Union posts follow both rows of the lower-level diagram', () => {
   ]
   const seen = new Set()
   for (const [u, v] of controls) {
-    const x = 0.61 + ((u - 819.75) * 12.575) / (1256 - 819.75)
+    // Register to the east facade, with the full width of the upper
+    // drawing fixing scale. Neither anchor uses a post or inner wall.
+    const x = 16.96 + ((u - 1354.75) * 33.92) / 1132
     const z = -4.9 + ((v - 499) * 9.91) / (826 - 499)
-    const p = bases.find((p) => Math.abs(p.x - x) < 0.18 && Math.abs(p.z - z) < 0.19)
+    const p = bases.find((p) => Math.abs(p.x - x) < 0.02 && Math.abs(p.z - z) < 0.17)
     assert.ok(p, 'Missing column near ' + x + ' ' + z)
     assert.ok(!nav.open(p.x, p.z, 0.04))
     seen.add(p)
@@ -159,15 +161,107 @@ test('The Union opens into the east passage with the swinging leaf clear of the 
   // either end of the patterned side sofa without cutting a corner.
   const start = nav.targets.get('alcove')
   for (const [x, z] of [
-    [5.196, 1.486],
-    [7.699, 1.769],
-    [6.361, 2.521],
-    [5.94, 3.375],
-    [12.817, 2.187],
-    [10.095, 2.73],
+    [5.686, 1.486],
+    [8.189, 1.769],
+    [6.851, 2.521],
+    [6.43, 3.375],
+    [13.736, 2.187],
+    [10.585, 2.73],
   ]) {
     const path = nav.route(start, { x, z })
     assert.ok(nav.open(x, z, 0.258) && path.length >= 2)
     for (let k = 1; k < path.length; k++) assert.ok(nav.canWalk(path[k - 1], path[k], 0.258))
+  }
+})
+
+test('Upper doors follow the two staggered rows and clear a direct approach on both storeys', () => {
+  // Centres on the 2500 × 1817 image in the school diagram, page 25.
+  // The first two measured bays in the photograph also constrain this
+  // fit. Repeating them upstairs is a reconstruction of the shared plan.
+  const marks = { n: [94, 238, 288, 432, 635, 775, 891, 1033], s: [33, 168, 288, 817.5, 1009] }
+  for (const floor of selig.floors.slice(2)) {
+    const { model, nav } = buildLevel(floor)
+    const doors = nav.doors.filter((door) => door.d.residenceTrim)
+    assert.equal(doors.length, 17)
+    for (const [row, values] of Object.entries(marks))
+      for (const [i, u] of values.entries()) {
+        const id = 'h' + floor.label + row + i
+        const door = doors.find((t) => t.d.to === id)
+        const x = ((u - 568) * 33.92) / 1132
+        assert.ok(door && Math.abs(door.d.x - x) < 0.13, id)
+        assert.equal(Math.sign(door.d.z), row === 'n' ? -1 : 1)
+      }
+    const hall = floor.rooms.find((r) => r.selig === 'hall')
+    for (const door of doors) {
+      const { d, dir, angle } = door
+      assert.equal(dir, -d.side, d.to)
+      assert.equal(angle, Math.PI / 2, d.to)
+      if (d.hinge) assert.deepEqual(door.leaves, [d.hinge], d.to)
+      for (const dx of [-0.105, 0, 0.105]) {
+        const x = d.x + dx
+        const a = { x, z: hall.z },
+          b = { x, z: d.z + Math.sign(d.z) * 1.2 }
+        assert.ok(nav.canWalk(a, b, 0.258) && nav.canWalk(b, a, 0.258), d.to)
+      }
+    }
+    const plaques = model.pieces.filter((p) => p.mat === '#504f52' && !p.layer)
+    assert.equal(plaques.length, doors.length)
+    for (const [i, p] of plaques.entries()) {
+      for (const q of plaques.slice(i + 1))
+        assert.ok(Math.abs(p.z - q.z) > 1 || Math.abs(p.x - q.x) > (p.w + q.w) / 2)
+      for (const { d } of doors)
+        if (Math.abs(d.z - p.z) < 0.2) assert.ok(Math.abs(p.x - d.x) > (p.w + d.w) / 2, d.to)
+    }
+  }
+})
+
+test('Walking down the middle leaves the doors shut, and the walker and camera can cross either way', () => {
+  const { nav } = buildLevel(selig.rooms.get('hall-2').floor)
+  const doors = nav.doors.filter((t) => t.d.residenceTrim)
+  for (const t of doors) {
+    const { x, z } = t.d,
+      side = Math.sign(z)
+    const mid = { x, z: 0.068, face: -Math.PI / 2 }
+    assert.equal(doorApproach(t, mid, { x: x + 1.963, z: 0.068 }), 0)
+    const toward = { ...mid, face: side === 1 ? 0 : Math.PI }
+    assert.ok(doorApproach(t, toward, toward) > 0.4)
+    const backwards = { x, z: z - side * 0.42, face: Math.PI - toward.face }
+    assert.equal(doorApproach(t, backwards, mid), 1)
+    assert.equal(doorApproach(t, mid, { x, z: z - side * 0.124 }), 1)
+    assert.equal(doorApproach(t, mid, { x, z: z + side * 0.959 }), 1)
+    assert.equal(doorApproach(t, { x, z: z + side * 1.123 }, mid), 1)
+  }
+})
+
+test('The elevator aligns across four floors with separate service space behind the car', () => {
+  const shaft = selig.rooms.get('elevator-g').room
+  for (const floor of selig.floors) {
+    const { nav, model } = buildLevel(floor)
+    const car = floor.rooms.find((r) => r.elevator)
+    assert.deepEqual(car.points, shaft.points)
+    const { x, z } = car.elevator
+    const hall = floor.rooms.find((r) => r.selig === 'hall')
+    assert.ok(z > hall.z1 && z - hall.z1 < 0.4)
+    assert.ok(nav.canWalk({ x, z: hall.z }, { x, z: z + 1 }, 0.258))
+    const east = floor.rooms.find((r) => r.selig === 'east')
+    for (const flight of model.stairs.filter((s) => s.room === east.id)) {
+      // A wall bracket projects about 19 cm from the outer rail.
+      const lane = flight.start.x < flight.base.x ? -1 : 1
+      const edge = flight.base.x + (lane * flight.w) / 2
+      const wall = lane < 0 ? (east.hallBay?.stair ?? east.x0) : east.x1
+      assert.ok(Math.abs(wall - edge) < 0.24)
+    }
+    if (floor.label === 'G') {
+      assert.ok(model.openings.some((d) => d.from === 'lift-0' && d.to === 'wash-0' && d.x > car.x1))
+      assert.ok(
+        model.openings.some((d) => d.from === 'common-hall' && d.to === 'utility-0' && d.x < car.x0),
+      )
+    } else {
+      const back = floor.rooms.find((r) => r.selig === 'utility')
+      const end = { x: -1.006, z: 4.132 }
+      assert.equal(roomAt(floor, end.x, end.z), back)
+      assert.ok(nav.route(nav.targets.get(back.id), end).length > 1)
+      assert.ok(nav.route(end, { x: 0.392, z: 2.61 }).length > 1)
+    }
   }
 })

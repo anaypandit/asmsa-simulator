@@ -76,9 +76,9 @@ function unionCeiling(q, H) {
   const white = 'metal #e6e3dd'
   const seam = 'metal #9b9da2'
   const blue = 'metal #565484'
-  const east = 13.111,
-    west = 0.61
-  for (const x of [1.673, 4.745, 8.934, 12.184]) {
+  const east = q.room.x1 - 0.074,
+    west = q.room.x0
+  for (const x of [2.078, 5.221, 9.581, 12.967]) {
     q.box(x, H - 0.074, 0, 0.111, 0.144, 9.644, 'metal #969593')
     q.box(x, H - 0.151, 0, 0.231, 0.022, 9.644, 'metal #bebeba')
     // Conduit follows one edge of each joist.
@@ -90,8 +90,8 @@ function unionCeiling(q, H) {
     for (let k = -3; k <= 3; k++) grille.box(0, H - 0.41 + 0.025 * k, 0.027, 0.678, 0.014, 0.011, '#6b6865')
   }
   for (const z of [1.305, -1.034]) {
-    q.box(6.86, H - 0.081, z, 12.5, 0.161, 0.242, 'plaster #c0bdb8')
-    q.box(6.86, H - 0.138, z, 12.5, 0.045, 0.293, 'plaster #d1d0cb')
+    q.box((west + east) / 2, H - 0.081, z, east - west, 0.161, 0.242, 'plaster #c0bdb8')
+    q.box((west + east) / 2, H - 0.138, z, east - west, 0.045, 0.293, 'plaster #d1d0cb')
   }
   // Foil-wrapped runs under the beams. Break up their reflections at
   // the sleeve joints, leaving space for the pendant wires in between.
@@ -124,7 +124,7 @@ function unionCeiling(q, H) {
     for (const s of [-1, 1]) q.rod([x, y, z + s * 0.058], [x, y, z + s * 0.072], d + 0.007, blue)
   }
   const y = 2.339
-  for (const x of [7.451, 10.585]) {
+  for (const x of [7.94, 11.097]) {
     q.rod([x, y, -0.621], [x, y, 4.906], 0.065, white)
     for (const z of [0.336, 1.902, 2.764, 3.998, 4.612]) {
       q.rod([x, y, z], [x, y, z + 0.041], 0.098, lightSteel)
@@ -134,23 +134,23 @@ function unionCeiling(q, H) {
     q.rod([x, y, 4.792], [x, y, 4.924], 0.136, white)
   }
   for (const z of [2.294, 4.373]) {
-    q.rod([6.826, y, z], [7.451, y, z], 0.074, white)
-    q.rod([6.826, y, z], [6.826, H, z], 0.076, white)
-    q.ball(6.826, y, z, 0.08, 0.08, 0.08, white)
-    connection(7.451, y, z, 0.082)
+    q.rod([7.315, y, z], [7.94, y, z], 0.074, white)
+    q.rod([7.315, y, z], [7.315, H, z], 0.076, white)
+    q.ball(7.315, y, z, 0.08, 0.08, 0.08, white)
+    connection(7.94, y, z, 0.082)
   }
   for (const s of [-1, 1]) {
-    const p = q.at(8.613, 0.641 + s * 0.119)
-    p.rod([-7.968, 2.405, 0], [4.452, 2.405, 0], 0.043, pipe)
+    const p = q.at(9.106, 0.641 + s * 0.119)
+    p.rod([west - 9.106, 2.405, 0], [east - 9.106, 2.405, 0], 0.043, pipe)
     p.cyl(0, 2.351, 0, 0.055, 0.102, steel)
     p.box(0, 2.261, 0, 0.066, 0.104, 0.012, '#e4a436')
   }
-  for (const [i, x] of [3.467, 6.462, 9.423, 12.416].entries()) {
+  for (const [i, x] of [3.895, 6.953, 9.913, 12.906].entries()) {
     for (const [j, z] of [-3.886, -2.328, -0.717, 0.698, 2.284, 3.867].entries()) {
       const arm = j > 3
       const length = arm ? 1.433 : 1.234
       // The nearer strip at the wall is staggered forward in the view.
-      const offset = j === 5 && i === 1 ? -0.596 : i === 3 && j < 4 ? 0.137 : 0
+      const offset = j === 5 && i === 1 ? -0.596 : i === 3 && j < 4 ? 0.465 : 0
       strip(q.at(x + offset, z, half), length, arm ? 2.256 : 2.29, H, arm ? 1.56 : 1.055)
     }
   }
@@ -463,43 +463,43 @@ export function union(f, w, d, H) {
   const q = f.at(-f.room.x, -f.room.z)
   unionCeiling(q, H)
   for (const [x, z] of [
-    [4.745, 1.291],
-    [8.934, 1.318],
-    [13.053, 1.296],
-    [4.745, -1.043],
-    [8.15, -1.043],
-    [12.183, -1.043],
+    [5.221, 1.291],
+    [9.581, 1.318],
+    [13.881, 1.296],
+    [5.221, -1.043],
+    [8.765, -1.043],
+    [12.967, -1.043],
   ])
-    post(q.at(x, z), H, x < 5 && z > 0)
-  const front = q.at(6.559, 4.764, Math.PI)
+    post(q.at(x, z), H, x < 6 && z > 0)
+  const front = q.at(7.049, 4.764, Math.PI)
   television(front, 1.861, 1.512, 0.143, true)
   // Skirting steps out below the two side posters, then returns to the wall.
-  const pier = q.at(8.462, 4.819)
+  const pier = q.at(8.952, 4.819)
   pier.box(0, H / 2, 0, 1.287, H, 0.19, 'plaster #e5e2df')
   pier.box(0, 0.048, 0, 1.298, 0.096, 0.211, '#746e69')
   pier.block(0, 0, 1.298, 0.211, H, 0, 0, 'wall')
-  const end = q.at(13.018, 3.102, -half)
-  television(end, 1.612, 1.503, 0.095, false)
-  poster(q.at(13.105, 1.858, -half), 1)
-  poster(q.at(13.105, 4.337, -half), 0)
-  poster(q.at(10.015, 4.903, Math.PI, 0.051), 2)
-  poster(q.at(8.274, 4.718, Math.PI, 0.039), 0)
-  const plate = q.at(8.463, 4.719, Math.PI)
+  const end = q.at(13.93, 3.121, -half)
+  television(end, 1.669, 1.496, 0.122, false)
+  poster(q.at(14.042, 1.858, -half), 1)
+  poster(q.at(14.042, 4.337, -half), 0)
+  poster(q.at(10.632, 4.903, Math.PI, 0.051), 2)
+  poster(q.at(8.764, 4.718, Math.PI, 0.039), 0)
+  const plate = q.at(8.953, 4.719, Math.PI)
   plate.cylinder(0, 0.933, 0, 0.141, 0.017, 0.141, 'metal #a3a3a2', 0, half)
   for (const s of [-1, 1]) plate.cylinder(0, 0.933 + s * 0.043, 0.011, 0.008, 0.007, 0.008, steel, 0, half)
-  for (const z of [2.582, 3.651]) armchair(q.at(4.794, z, half), 0.916)
-  const watch = { x: 6.559, z: 4.736 }
-  couch(q.at(6.457, 1.296), 1.945, 3, dotted, watch)
-  couch(q.at(8.386, 2.972, -half), 2.083, 3, blue, watch)
-  pad(q.at(8.128, 2.844, 0.04, 0.488))
-  book(q.at(8.255, 2.996, 0.025, 0.489), 0.245, '#e2c68f')
-  couch(q.at(9.274, 2.972, half), 2.083, 3, blue, { x: 12.99, z: 3.102 })
-  for (const x of [10.711, 11.803]) armchair(q.at(x, 4.424, Math.PI), 0.985)
-  couch(q.at(11.32, 1.407), 1.943, 3, dotted)
-  coffeeTable(q.at(11.112, 2.941, half))
+  for (const z of [2.582, 3.651]) armchair(q.at(5.284, z, half), 0.916)
+  const watch = { x: 7.049, z: 4.736 }
+  couch(q.at(6.947, 1.296), 1.945, 3, dotted, watch)
+  couch(q.at(8.876, 2.972, -half), 2.083, 3, blue, watch)
+  pad(q.at(8.618, 2.844, 0.04, 0.488))
+  book(q.at(8.745, 2.996, 0.025, 0.489), 0.245, '#e2c68f')
+  couch(q.at(9.764, 2.972, half), 2.083, 3, blue, { x: 13.911, z: 3.121 })
+  for (const x of [11.376, 12.503]) armchair(q.at(x, 4.424, Math.PI), 0.985)
+  couch(q.at(12.004, 1.407), 1.943, 3, dotted)
+  coffeeTable(q.at(11.818, 2.941, half))
   // Keep a continuous central aisle between the games and east stair.
   playArea(f)
-  q.target(1.698, 2.775, half - 0.011, 0.184)
+  q.target(2.188, 2.775, half - 0.011, 0.184)
 }
 export function games(f, w, d, H) {
   ceiling(f, w, d, H)

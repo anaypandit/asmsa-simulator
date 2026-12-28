@@ -1,6 +1,6 @@
-import { half } from './model.js'
+import { frame, half } from './model.js'
 import { machine, towels, jug } from './student-laundry.js'
-import { cabinet, ink, navy, paper, steel, table } from './furniture.js'
+import { lineLight, cabinet, ink, navy, paper, steel, table } from './furniture.js'
 import { sink } from './teach-details.js'
 import { cupboards } from './selig-public.js'
 
@@ -27,8 +27,22 @@ export function laundry(f, w, d) {
 export function utility(f, w, d) {
   // Keep this bay generic and non-operational.
   cabinet(f.at(0, -d / 2 + 0.466), w - 0.326, 0.568, 0.896, 'metal #899090')
-  const rack = f.at(-w / 2 + 0.362, 0.265, half)
+  // Keep both bends clear, including the shelf ends.
+  const rack = f.at(w / 2 - 0.362, -0.087, -half)
   const level = Number(f.model.floor.label)
+  if (level > 0) {
+    // Leave an open aisle behind the elevator to the storage bay
+    // beside the shaft, and keep the full lawn window unobstructed.
+    const g = frame(f.model, 0, 0, 0, 0, f.room)
+    const H = f.room.height
+    lineLight(g.at(-0.971, 4.106), 1.584, H, 0.112)
+    lineLight(g.at(0.423, 2.475, half), 0.881, H, 0.112)
+    cabinet(g.at(0.421, 1.799), 0.878, 0.495, 1.86, 'metal #9a9b95')
+    cabinet(g.at(0.617, 4.445, -half), 0.801, 0.412, 0.906, 'metal #929690')
+    towels(g.at(0.608, 4.485, 0, 0.913), 3)
+  } else {
+    cabinet(f.at(-w / 2 - 0.487, -1.118, half), 1.359, 0.357, 1.692, 'metal #a19f99')
+  }
   for (const s of [-1, 1])
     for (const t of [-1, 1]) rack.box(s * 0.943, 1.003, t * 0.192, 0.031, 1.965, 0.031, steel)
   for (let j = 0; j < 5; j++) {

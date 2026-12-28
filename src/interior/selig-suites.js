@@ -490,7 +490,7 @@ function dayBag(g) {
 
 function cornerSingle(f, x, z, windows) {
   // The public room example suggests this corner arrangement. The
-  // other layouts put the desk opposite the wardrobe.
+  // other layouts group the desk and wardrobe beside the door.
   const v = f.room.variant
   const bedAt = f.at(0.601, -z + 0.819)
   bed(bedAt, v, true)
@@ -500,8 +500,19 @@ function cornerSingle(f, x, z, windows) {
   fridge(cold, v)
   coffee(cold.at(0, 0, 0, 0.889))
   for (const win of windows) cornerWindow(f, win)
-  f.panel(1.024, 1.757, -z + 0.119, 1.419, 1.176, 'selig-art-study', collage)
-  const strand = f.at(1.048, -z + 0.145)
+  const rear = windows.find((win) => Math.abs(win.z - f.z) > z - 0.08)
+  const left = rear.x - f.x + rear.w / 2
+  const artCenter = (left + x - 0.105) / 2
+  f.panel(
+    artCenter,
+    1.757,
+    -z + 0.119,
+    Math.min(1.419, x - left - 0.267),
+    1.176,
+    'selig-art-study',
+    collage,
+  )
+  const strand = f.at(artCenter, -z + 0.145)
   for (const [g, length, n] of [
     [strand, 1.688, 28],
     [f.at(x - 0.139, -0.815, -half), 1.942, 29],
@@ -556,15 +567,17 @@ export function single(f, w, d) {
     f.box(0, 0.001, t, w - 0.164, 0.002, 0.003, joint)
   }
   const side = f.room.basinSide
-  wallBasin(f.at(side * (x - 0.113), -0.317, -side * half))
+  wallBasin(f.at(side * (x - 0.113), -0.396, -side * half))
   const windows = f.model.windows.filter((a) => a.room === f.room.id)
   if (f.room.id === 'h2n7') return cornerSingle(f, x, z, windows)
   bed(f.at(x - (w < 3 ? 1.393 : 1.211), -z + 0.697), v)
-  // Leave a continuous path around the foot of a lengthwise bed.
-  desk(f.at(-x + 0.468, 0.827, half), v)
-  const storage = f.at(x - 0.391, 1.094, -half)
-  wardrobe(storage)
-  fridge(storage.at(-0.779, 0), v)
+  // Orient the furniture around the actual doorway. The entrance is
+  // staggered from room to room, even across a shared plumbing wall.
+  const entry = (f.room.entry - f.x) * Math.cos(f.a)
+  const spare = entry < 0 ? 1 : -1
+  desk(f.at(spare * (x - 0.774), z - 0.457, Math.PI), v)
+  wardrobe(f.at(spare * (x - 0.392), 0.376, -spare * half))
+  fridge(f.at(-spare * (x - 0.392), 0.201, spare * half), v)
   for (const win of windows) {
     const dx = (win.x - f.x) * Math.cos(f.a)
     const g = f.at(dx, -z + 0.174)
@@ -608,7 +621,7 @@ export function single(f, w, d) {
       stringLights(f.at(x - 0.217, 0, -half), d - 0.407, v === 4)
     }
   }
-  f.target(0.209, z - 0.477, Math.PI + (v ? 0.117 : 0.406), v ? 0.264 : 0.39)
+  f.target(entry, z - 0.733, Math.PI + Math.atan(entry / 1.936), 0.212)
 }
 
 const basin = 'glaze #e7e4db'
@@ -688,7 +701,29 @@ function sharedBasin(f, x, z) {
   q.block(0, 0, 0.736, 0.479, 0.888)
   f.target(-1.026, z - 1.012, 1.94, 0.231)
 }
+function lowerWash(f) {
+  const g = frame(f.model, 0, 0, 0, 0, f.room)
+  const H = f.room.height
+  const west = g.at(f.room.x0 + 0.11, 4.126, half)
+  west.box(0, 0.608, 0, 1.594, 1.216, 0.028, 'plaster #928c85')
+  west.box(0, 1.218, 0.013, 1.594, 0.026, 0.019, steel)
+  toilet(west.at(-0.313, 0.347))
+  wallBasin(west.at(0.454, 0.014))
+  const rail = g.at(f.room.x0 + 0.615, 4.878, Math.PI)
+  rail.rod([-0.455, 0.868, 0], [0.455, 0.868, 0], 0.035, steel)
+  for (const s of [-1, 1]) rail.rod([s * 0.437, 0.868, 0], [s * 0.437, 0.868, -0.066], 0.033, steel)
+  for (const [x, z, w] of [
+    [0.431, 2.533, 0.574],
+    [-0.316, 4.095, 1.372],
+  ]) {
+    g.box(x, H - 0.016, z, w, 0.042, 0.381, steel)
+    g.box(x, H - 0.043, z, w - 0.036, 0.021, 0.345, 'glow #fffafa')
+    g.light(x, H - 0.096, z, 2.238, 0.817)
+  }
+  g.target(0.427, 3.913, -1.505, 0.238)
+}
 export function wash(f, w, d) {
+  if (f.room.publicWash) return lowerWash(f)
   const x = w / 2,
     z = d / 2
   const h = 1.225
@@ -708,21 +743,10 @@ export function wash(f, w, d) {
   }
   if (f.room.sharedBasin) return sharedBasin(f, x, z)
   const back = f.at(0, -z + 0.146)
-  if (f.room.publicWash) {
-    // Shared washrooms have a sink and WC. The showers belong to
-    // the residential examples upstairs.
-    toilet(back.at(x - 0.706, 0.375))
-    vanity(f.at(-x + 0.407, -0.629, half))
-    const rail = f.at(x - 0.201, -z + 0.884)
-    rail.rod([0, 0.868, -0.58], [0, 0.868, 0.58], 0.037, steel)
-    for (const side of [-1, 1]) rail.rod([0, 0.868, side * 0.54], [0.091, 0.868, side * 0.54], 0.031, steel)
-    f.target(0.201, z - 0.516, Math.PI + 0.321, 0.268)
-    return
-  }
   const side = f.room.washSide
   if (!side) {
     shower(back.at(x - 0.597, 0.562), 0.918, -1)
-    toilet(f.at(x - 0.611, z - 0.521, Math.PI))
+    toilet(f.at(x - 0.46, z - 0.521, Math.PI))
     vanity(f.at(-x + 0.406, -0.813, half))
     f.target(-0.197, z - 0.532, Math.PI - 0.053, 0.271)
     return

@@ -99,14 +99,22 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
 function door(f, w, h, external, style, name, inside, reverse, link, solid) {
   const steel = external || style === 'glass'
   const trim =
-    style === 'aluminium' ? bright : link ? 'oak #5c3d29' : steel ? 'metal #515c60' : 'metal #575656'
+    style === 'residence'
+      ? 'plaster #e8e8e7'
+      : style === 'aluminium'
+        ? bright
+        : link
+          ? 'oak #5c3d29'
+          : steel
+            ? 'metal #515c60'
+            : 'metal #575656'
   const sides = external ? [1] : [-1, 1]
   for (const k of [-1, 1]) {
     f.box(k * (w / 2 - 0.029), h / 2, 0, 0.058, h, 0.203, trim)
     f.box(k * (w / 2 - 0.061), h / 2, 0.029, 0.014, h, 0.112, bright)
   }
   f.box(0, h - 0.032, 0, w, 0.066, 0.206, trim)
-  f.box(0, 0.008, 0, w, 0.016, 0.21, bright)
+  f.box(0, 0.008, 0, w, 0.016, 0.21, style === 'residence' ? 'metal #8f8e88' : bright)
   if (external) {
     const n = w >= 1.5 || link === 'auditorium/nave' ? 2 : 1
     for (let i = 0; i < n; i++) {
@@ -162,6 +170,11 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid) {
   }
   for (const s of sides) {
     const g = f.at(0, s * 0.093, s < 0 ? Math.PI : 0)
+    if (style === 'residence') {
+      for (const t of [-1, 1]) g.box(t * (w / 2 - 0.028), 1.05, 0.012, 0.056, 2.1, 0.006, trim)
+      g.box(0, h - 0.012, 0.012, w, 0.06, 0.006, trim)
+      continue
+    }
     for (const t of [-1, 1]) g.box((t * w) / 2, h / 2, 0, 0.092, h + 0.081, 0.024, trim)
     g.box(0, h + 0.005, 0, w + 0.081, 0.071, 0.025, trim)
     if (external && !link) {
@@ -389,7 +402,7 @@ function wall(model, edge) {
         d.w,
         high,
         d.external,
-        d.aluminiumTrim ? 'aluminium' : d.style,
+        d.residenceTrim ? 'residence' : d.aluminiumTrim ? 'aluminium' : d.style,
         caption && (d.route ? d.label : plaque(other)),
         1,
         caption && plaque(room),

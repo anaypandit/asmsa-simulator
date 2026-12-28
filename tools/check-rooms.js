@@ -469,7 +469,7 @@ observe('union', 840, ({ at, select, pieces }) => {
     }
   }
   const lamps = pieces
-    .filter((p) => p.mat === 'glow #fffaff' && p.z > 1.5 && p.x > 6)
+    .filter((p) => p.mat === 'glow #fffaff' && p.z > 1.5 && p.x > 6.55)
     .sort((a, b) => a.x - b.x || a.z - b.z)
   assert.equal(lamps.length, 5)
   for (const [i, [l, r, h]] of [
@@ -496,7 +496,7 @@ observe('union', 840, ({ at, select, pieces }) => {
   ].entries()) {
     at('Pier base ' + (i + 1), { x: pier.x + (s * pier.w) / 2, y: 0, z: pier.z + (t * pier.d) / 2 }, u, v)
   }
-  const post = select((p) => p.mat === '#847f77' && p.z > 1 && p.x < 5)
+  const post = select((p) => p.mat === '#847f77' && p.z > 1 && p.x < 6)
   for (const s of [-1, 1])
     at(
       'Post ' + (s < 0 ? 'front' : 'back'),
@@ -505,12 +505,12 @@ observe('union', 840, ({ at, select, pieces }) => {
       s < 0 ? 555 : 519,
     )
   const feet = pieces
-    .filter((p) => p.h === 0.105 && p.w === 0.069 && p.x > 7.8 && p.x < 8.15)
+    .filter((p) => p.h === 0.105 && p.w === 0.069 && p.x > 8.29 && p.x < 8.64)
     .sort((a, b) => a.z - b.z)
   assert.equal(feet.length, 2)
   at('Sofa left foot', { ...feet[0], y: 0 }, 318, 335)
   at('Sofa right foot', { ...feet[1], y: 0 }, 554, 336)
-  const backs = pieces.filter((p) => p.h === 0.769 && p.x < 5).sort((a, b) => a.z - b.z)
+  const backs = pieces.filter((p) => p.h === 0.769 && p.x < 6).sort((a, b) => a.z - b.z)
   assert.equal(backs.length, 2)
   for (const [i, p] of backs.entries())
     at(
@@ -518,5 +518,123 @@ observe('union', 840, ({ at, select, pieces }) => {
       { x: p.x + (p.h / 2) * Math.sin(p.pitch), y: p.y + (p.h / 2) * Math.cos(p.pitch), z: p.z },
       i ? 660 : 358,
       i ? 347 : 350,
+    )
+})
+
+// East Harding's view along Selig Hall. Read the door surround right
+// off the shell and the repeated details from both sides of the landing.
+observe('selig', 840, ({ model, at, select }) => {
+  const all = model.pieces.filter((p) => !p.layer)
+  const headers = all.filter(
+    (p) => p.mat === 'plaster #e8e8e7' && p.h === 0.06 && p.x > 12 && Math.abs(p.z) < 0.96,
+  )
+  assert.equal(headers.length, 2)
+  for (const head of headers) {
+    const right = head.z < 0
+    const z = head.z + ((right ? 1 : -1) * head.d) / 2
+    for (const [s, u, v] of right
+      ? [
+          [1, 774, 48],
+          [-1, 646, 120],
+        ]
+      : [
+          [1, 218, 122],
+          [-1, 286, 154],
+        ]) {
+      at(
+        (right ? 'Right' : 'Left') + (s > 0 ? ' near' : ' far') + ' head',
+        { x: head.x + (s * head.w) / 2, y: head.y + head.h / 2, z },
+        u,
+        v,
+      )
+    }
+    if (!right) {
+      const jamb = all.find(
+        (p) =>
+          p.room === head.room &&
+          p.mat === head.mat &&
+          p.h > 2 &&
+          p.x < head.x &&
+          p.d === head.d &&
+          Math.abs(p.z) < 0.96,
+      )
+      at('Left foot', { x: jamb.x - jamb.w / 2, y: jamb.y - jamb.h / 2, z: jamb.z - jamb.d / 2 }, 286, 530)
+    }
+  }
+  const posts = all
+    .filter((p) => p.mat === 'plaster #f1f0ec' && p.room === 'hall-2' && p.x > 7 && p.d < 0.18)
+    .sort((a, b) => b.x - a.x || a.z - b.z)
+  assert.equal(posts.length, 4)
+  for (const [j, [u, v, l, b]] of [
+    [569, 149, 562, 488],
+    [306, 149, 310, 485],
+    [513, 192, 511, 386],
+    [364, 192, 366, 385],
+  ].entries()) {
+    const p = posts[j]
+    const x = p.x + p.w / 2,
+      z = p.z + (Math.sign(p.z) * p.d) / 2
+    at('Return ' + (j + 1) + ' head', { x, y: p.y + p.h / 2, z }, u, v)
+    at('Return ' + (j + 1) + ' base', { x, y: p.y - p.h / 2, z }, l, b)
+  }
+  const lamps = all.filter((p) => p.mat === 'glow #fffcfb' && p.x > 5).sort((a, b) => b.x - a.x)
+  assert.equal(lamps.length, 4)
+  for (const [i, points] of [
+    [369, 505, 85, 381, 492, 114],
+    [403, 473, 164, 408, 468, 173],
+    [415, 463, 191, 417, 461, 197],
+    [420, 458, 205, 421, 456, 209],
+  ].entries()) {
+    const lamp = lamps[i]
+    for (let j = 0; j < 4; j++) {
+      const base = j < 2 ? 0 : 3
+      at(
+        'Panel ' + (i + 1) + ' corner ' + (j + 1),
+        {
+          x: lamp.x + ((j < 2 ? 1 : -1) * lamp.w) / 2,
+          y: lamp.y - lamp.h / 2,
+          z: lamp.z + ((j % 2 ? -1 : 1) * lamp.d) / 2,
+        },
+        points[base + (j % 2)],
+        points[base + 2],
+      )
+    }
+  }
+  const sign = model.panels.find(
+    (p) => !p.layer && p.key === 'selig-lit-exit' && p.x > 14 && p.a === Math.PI / 2,
+  )
+  for (const [j, [u, v]] of [
+    [378, 4],
+    [493, 2],
+    [379, 78],
+    [491, 78],
+  ].entries()) {
+    at(
+      'Exit sign ' + (j + 1),
+      {
+        x: sign.x,
+        y: sign.y + ((j < 2 ? 1 : -1) * sign.h) / 2,
+        z: sign.z + ((j % 2 ? -1 : 1) * sign.w) / 2,
+      },
+      u,
+      v,
+    )
+  }
+  const level = select((p) => p.mat === '#303031' && p.a === Math.PI / 2)
+  at('Floor number plaque', { ...level, x: level.x + level.d / 2 }, 119, 291)
+  const left = select((p) => p.mat === '#504f52' && p.z > 0)
+  const right = select((p) => p.mat === '#504f52' && p.z < 0)
+  at('Left plaque', { ...left, z: left.z - left.d / 2 }, 290, 273)
+  at('Right plaque', { ...right, z: right.z + right.d / 2 }, 795, 314)
+  const door = all.find((p) => p.mat === 'metal #535b64' && p.room === 'hall-2')
+  for (const [s, v] of [
+    [1, 240],
+    [-1, 282],
+  ])
+    at(
+      'West door ' + (s > 0 ? 'head' : 'foot'),
+      { x: door.x + door.d / 2, y: door.y + (s * door.h) / 2, z: door.z },
+      440,
+      v,
     )
 })

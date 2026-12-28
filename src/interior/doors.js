@@ -86,11 +86,12 @@ export function doorLayouts(model, nav) {
             }
           if (step === 10)
             for (const flight of stairs) {
-              // The first riser and approach use both lanes, exchanging
-              // sides on the return trip.
+              // For a door within the stairwell only the flight's
+              // approach is on this storey. Its leave point is on
+              // the next storey. A return flight has its own record.
               const sx = Math.sin(flight.heading),
                 sz = Math.cos(flight.heading)
-              for (const lane of [flight, flight.leave]) {
+              for (const lane of d.from === d.to ? [flight] : [flight, flight.leave]) {
                 const dx = x - lane.x,
                   dz = z - lane.z
                 const run = dx * sx + dz * sz
@@ -105,10 +106,13 @@ export function doorLayouts(model, nav) {
     // Opposite bedroom doors have a narrow shared corridor. Prefer
     // an inward quarter turn to two overlapping arcs out in the hall.
     const keepSide =
-      !!to.studentSpace || (to.kind === 'bedroom' && to.recess) || (to.kind === 'bath' && from.recess)
+      d.residenceTrim ||
+      !!to.studentSpace ||
+      (to.kind === 'bedroom' && to.recess) ||
+      (to.kind === 'bath' && from.recess)
     for (let i = 0; i < 2; i++) {
       for (let j = 0; j < 2; j++) {
-        const quarterTurn = d.ajar ? 0 : 1
+        const quarterTurn = d.ajar || d.residenceTrim ? 0 : 1
         const angle = (keepSide ? j : i) === quarterTurn ? Math.PI / 2 : Math.PI
         const dir = (keepSide ? i : j) ? -preferred : preferred
         const sides = [-1, 1].filter((h) => clear(h, dir, angle))
@@ -174,9 +178,18 @@ function leaf(door, side, box) {
   const rect = (x, y, z, W, H, D, mat) => box(-side * x, y, z, W, H, D, mat)
   // Door coordinates run from its hinge to its latch.
   const band = (l, r, y, height, mat = wood) => rect((l + r) / 2, y + 0.016, 0, r - l, height, 0.048, mat)
-  if (door.private) {
+  if (door.private || door.d.residenceTrim) {
     band(0, w, h / 2, h)
-    for (const sign of [-1, 1]) rect(w / 2, 0.193, sign * 0.025, w - 0.034, 0.327, 0.006, 'metal #a19580')
+    if (door.d.residenceTrim) {
+      // Keep the closer on the hall face as the leaf turns. The
+      // shallow housing clears the jamb with the leaf folded back.
+      const z = door.d.side
+      rect(0.195, h - 0.061, z * 0.047, 0.265, 0.075, 0.044, 'metal #808186')
+      rect(0.195, h - 0.057, z * 0.07, 0.251, 0.049, 0.005, 'metal #afb1b6')
+      rect(0.222, h - 0.011, z * 0.051, 0.288, 0.012, 0.022, trim)
+      rect(0.077, h - 0.016, z * 0.051, 0.019, 0.031, 0.02, trim)
+    } else
+      for (const sign of [-1, 1]) rect(w / 2, 0.193, sign * 0.025, w - 0.034, 0.327, 0.006, 'metal #a19580')
   } else {
     const clear = door.d.style === 'glass'
     const l = clear ? 0.078 : w * 0.52,
@@ -194,10 +207,39 @@ function leaf(door, side, box) {
   for (const y of [0.191, h / 2, h - 0.153]) rect(0, y, 0, 0.025, 0.114, 0.057, metal)
   for (const sign of [-1, 1]) {
     const x = w - 0.081
+    if (door.d.residenceTrim) {
+      rect(x, 0.998, sign * 0.036, 0.062, 0.083, 0.021, trim)
+      rect(x, 0.996, sign * 0.055, 0.041, 0.037, 0.035, metal)
+      rect(x - 0.038, 0.997, sign * 0.079, 0.109, 0.02, 0.026, metal)
+      continue
+    }
     rect(x, 0.998, sign * 0.028, 0.042, 0.181, 0.013, metal)
     rect(x, 0.996, sign * 0.052, 0.02, 0.024, 0.041, metal)
     rect(x - 0.053, 0.996, sign * 0.078, 0.127, 0.022, 0.023, metal)
   }
+}
+
+// In the residence corridor, walking parallel to the walls should
+// not open a row of doors. A turn towards a threshold starts the
+// swing sooner, while backing or strafing into it still works. On
+// the room side allow for the full swept radius of the moving leaf.
+export function doorApproach({ d, c, s }, p, eye) {
+  const progress = (point, walker) => {
+    const dx = point.x - d.x,
+      dz = point.z - d.z
+    const across = Math.abs(dx * c - dz * s)
+    const depth = dx * s + dz * c
+    const dist = Math.hypot(Math.max(0, across - d.w * 0.5), depth)
+    if (!d.residenceTrim) return clamp((2.447 - dist) / 1.044, 0, 1)
+    if (depth * d.side <= 0) return clamp((1.862 - dist) / 0.716, 0, 1)
+    if (!walker) return clamp((0.421 - dist) / 0.273, 0, 1)
+    const face = p.face ?? p.yaw ?? 0
+    const toward = -d.side * (Math.sin(face) * s + Math.cos(face) * c)
+    const alignment = clamp((toward - 0.56) * 2.6, 0, 1) * clamp((0.921 - across) * 2.348, 0, 1)
+    const reach = 0.81 + 0.637 * alignment
+    return clamp((reach - dist) / (reach - 0.452), 0, 1)
+  }
+  return Math.max(progress(p, true), progress(eye, false))
 }
 
 export function liveDoors(scene, materials, model, nav) {
@@ -239,15 +281,8 @@ export function liveDoors(scene, materials, model, nav) {
   }
   function update(p, eye, dt, reduced, ride) {
     for (const door of doors) {
-      const { d, c, s } = door
-      const dist = (point) => {
-        const dx = point.x - d.x,
-          dz = point.z - d.z
-        const u = Math.max(0, Math.abs(dx * c - dz * s) - d.w * 0.5)
-        return Math.hypot(u, dx * s + dz * c)
-      }
-      const near = Math.min(dist(p), dist(eye.position))
-      const t = clamp((2.447 - near) / 1.044, 0, 1)
+      const { d } = door
+      const t = doorApproach(door, p, eye.position)
       let wanted = door.sliding
         ? sliderOpening(door, p, ride, reduced)
         : reduced

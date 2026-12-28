@@ -1,6 +1,7 @@
 import { rearWindows, endWindows, landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
 import { seligAxis, chapelAxis, local, world } from '../layout.js'
-import { lowerThreshold } from './selig-stairs.js'
+import { upperHall } from './selig-upper.js'
+import { lowerThreshold, cedarHalf } from './selig-stairs.js'
 import { bridgeDoor, passageDoor, passageWidth } from './vault-stair.js'
 import { exit, finish, level, link, room, cab } from './plan.js'
 
@@ -11,7 +12,7 @@ const stone = 'stone #c2b8aa'
 const carpet = 'carpet #96938d'
 const lo = -1.04,
   hi = 1.06,
-  east = 13.185
+  east = upperHall.stair
 // In the public drawings the conference room occupies the narrow
 // west end, behind a pair of doors from the open community room.
 const meetingWall = -13,
@@ -19,7 +20,9 @@ const meetingWall = -13,
   diningEdge = -9.99
 // The games area and kitchen are zones within larger open rooms.
 // Their map boundaries leave room to walk between furniture groups.
-const gameEdge = -2.85,
+const lobbyEast = 0.986,
+  lobbyWest = -2.294,
+  gameEdge = lobbyWest,
   lowerAisle = -0.24
 // Use the exterior's sill elevations for each storey and facade.
 const bases = [203.56, 206.54, 209.682, 212.843]
@@ -71,32 +74,86 @@ function upperGlass(L) {
   return (edge, start, end) =>
     windows(edge, start, end).map((p) => ({ ...p, base: 1.35, rails: [p.head - 0.33] }))
 }
+// Across all four drawings the elevator opens to the hall, with a
+// narrow service bay towards the lawn. Use the same footprint for
+// the car between stops. Keep the extra space accessible behind it.
+const elevatorFront = 1.399
+const elevatorBack = 3.268
+const landingStart = -0.347
+const carSide = -0.159
+function behindLift(a, b) {
+  return [
+    [a, b],
+    [lobbyWest, b],
+    [lobbyWest, elevatorBack],
+    [carSide, elevatorBack],
+    [carSide, elevatorFront],
+    [lobbyEast, elevatorFront],
+    [lobbyEast, 5.01],
+    [a, 5.01],
+  ]
+}
 function circulation(f, L) {
   const hall = L ? 'hall-' + L : 'common-hall'
   const landing = ['link-lower', 'landing', 'selig-2', 'selig-3'][L]
   const lift = 'lift-' + L
-  const lower = L < 1
+  const lower = L < 1,
+    upper = L > 1
+  const rear = upper ? upperHall.rear : lo,
+    lawn = upper ? upperHall.lawn : hi,
+    end = upper ? upperHall.end : east
+  const left = upper ? -16.96 : kitchenWall
+  // The landing is a section of the open corridor. Keep the light
+  // panel above the eastern jamb entirely in this section.
+  const apron = upper ? 1.326 : lobbyEast
+  const stop = lower ? lowerAisle : landingStart
+  const footprint = lower
+    ? [left, lowerAisle, lobbyWest, lawn]
+    : [
+        [left, rear],
+        [end, rear],
+        [end, lawn],
+        [apron, lawn],
+        [apron, stop],
+        [lobbyWest, stop],
+        [lobbyWest, lawn],
+        [left, lawn],
+      ]
+  room(f, hall, lower ? 'Lower hall' : 'Selig corridor', 'corridor', footprint, {
+    selig: 'hall',
+    lamps: false,
+    windows: false,
+    wall: 'plaster #f5f4f1',
+    ...(L >= 2 ? { ceiling: 'plaster #f1f2ef', floor: 'sealed #dfd6c6' } : {}),
+  })
   room(
     f,
-    hall,
-    lower ? 'Lower hall' : 'Selig corridor',
-    'corridor',
-    [L > 1 ? -16.96 : kitchenWall, lower ? lowerAisle : lo, lower ? 0.61 : east, hi],
+    lift,
+    'Elevator lobby',
+    'seligLobby',
+    upper
+      ? [
+          [lobbyWest, stop],
+          [apron, stop],
+          [apron, lawn],
+          [lobbyEast, lawn],
+          [lobbyEast, elevatorFront],
+          [lobbyWest, elevatorFront],
+        ]
+      : [lobbyWest, stop, lobbyEast, elevatorFront],
     {
-      selig: 'hall',
-      lamps: false,
+      ...(upper ? { floor: 'sealed #dfd6c6', wall: 'plaster #fcfcff' } : {}),
+      selig: 'lift',
       windows: false,
-      wall: 'plaster #f5f4f1',
-      ...(L >= 2 ? { ceiling: 'plaster #f1f2ef', floor: 'sealed #dfd6c6' } : {}),
+      lamps: false,
     },
   )
-  room(f, lift, 'Elevator lobby', 'seligLobby', [-2.67, hi, 0.61, 3.49], {
-    selig: 'lift',
-    windows: false,
-    lamps: false,
-  })
-  cab(f, lift, [-2.67, 3.49, 0.61, 5.01], [-1.03, 3.49, Math.PI, 1.26])
-  link(f, hall, lift, 0, null, 'open')
+  cab(f, lift, [lobbyWest, elevatorFront, carSide, elevatorBack], [-1.308, elevatorFront, Math.PI, 1.003])
+  // Treat the area at the buttons as part of the walking surface.
+  // For the lower hall the east edge opens into the Student Union.
+  link(f, hall, lift, 0, [lobbyWest, 0.58], 'open')
+  link(f, lower ? 'commons' : hall, lift, 0, [-0.654, stop], 'open')
+  link(f, lower ? 'union' : hall, lift, 0, [apron, 0.58], 'open')
   room(
     f,
     landing,
@@ -112,21 +169,31 @@ function circulation(f, L) {
           [east, 5.24],
           [east, lowerThreshold],
         ]
-      : [east, lo, 16.96, 5.01],
+      : upper
+        ? [
+            [end, rear],
+            [16.96, rear],
+            [16.96, 5.01],
+            [upperHall.stair, 5.01],
+            [upperHall.stair, lawn],
+            [end, lawn],
+          ]
+        : [east, lo, 16.96, 5.01],
     {
       selig: 'east',
+      ...(upper ? { hallBay: upperHall, wall: 'plaster #fcfcff', floor: 'sealed #dfd6c6' } : {}),
       stack: 'selig-east',
       stair: true,
       lamps: false,
       windows: glazing(L),
     },
   )
-  link(f, lower ? 'union' : hall, landing, 0, [east, 0], 'open')
+  link(f, lower ? 'union' : hall, landing, 0, [end, 0], 'open')
   if (!L) return
   const center = 'stair-' + L
   const sill = [0, 208.426, 211.543, 214.604][L] - bases[L]
   const high = L === 3 ? 3.348 : bases[L + 1] - bases[L] - 0.102
-  room(f, center, 'Cedar landing', 'seligStair', [-1.743, -6.191, 1.741, lo], {
+  room(f, center, 'Cedar landing', 'seligStair', [-cedarHalf, -6.191, cedarHalf, rear], {
     selig: 'center',
     stack: 'selig-center',
     stair: true,
@@ -147,7 +214,8 @@ function circulation(f, L) {
           ]
         : false,
   })
-  link(f, hall, center, 0, null, 'open')
+  if (upper) link(f, hall, center, 2.316, [0, rear], 'arch').clear = 2.326
+  else link(f, hall, center, 0, null, 'open')
   if (L === 1) {
     exit(f, landing, 15.79, 5.01, 1.89, {
       id: 'chapel',
@@ -194,8 +262,8 @@ function common() {
     main: 'union',
   })
   const exposed = { ceiling: 'plaster #d3d1cf', lamps: false, windows: glazing(0), wall: 'plaster #e2e0dc' }
-  room(f, 'union', 'Student Union', 'union', [0.61, -4.9, east, 5.01], { ...exposed, selig: 'union' })
-  room(f, 'commons', 'Games area', 'meeting', [gameEdge, -4.9, 0.61, lowerAisle], {
+  room(f, 'union', 'Student Union', 'union', [lobbyEast, -4.9, east, 5.01], { ...exposed, selig: 'union' })
+  room(f, 'commons', 'Games area', 'meeting', [gameEdge, -4.9, lobbyEast, lowerAisle], {
     ...exposed,
     selig: 'games',
   })
@@ -206,21 +274,58 @@ function common() {
     floor: 'tile #c3beb5',
     keywords: 'washing machines dryers folding counter',
   })
-  room(f, 'wash-0', 'Washroom', 'bathSuite', [kitchenWall, hi, -2.67, 5.01], {
-    selig: 'wash',
-    angle: Math.PI,
-    publicWash: true,
-    windows: false,
-    floor: 'tile #cac9c1',
-  })
+  // The lower drawing separates the store from a small washroom.
+  // Its recessed entrance is east of the lift and the two plumbing
+  // fixtures are set across the short return behind the car.
+  room(
+    f,
+    'utility-0',
+    'Utility room',
+    'supportShop',
+    [
+      [kitchenWall, hi],
+      [lobbyWest, hi],
+      [lobbyWest, elevatorBack],
+      [-1.462, elevatorBack],
+      [-1.462, 5.01],
+      [kitchenWall, 5.01],
+    ],
+    {
+      fit: [kitchenWall, hi, lobbyWest, 5.01],
+      selig: 'utility',
+      angle: Math.PI,
+      windows: false,
+      keywords: 'storage supplies',
+    },
+  )
+  room(
+    f,
+    'wash-0',
+    'Washroom',
+    'bathSuite',
+    [
+      [carSide, elevatorFront],
+      [lobbyEast, elevatorFront],
+      [lobbyEast, 5.01],
+      [-1.462, 5.01],
+      [-1.462, elevatorBack],
+      [carSide, elevatorBack],
+    ],
+    {
+      selig: 'wash',
+      publicWash: true,
+      windows: false,
+      lamps: false,
+      floor: 'tile #cac9c1',
+    },
+  )
   circulation(f, 0)
-  link(f, 'common-hall', 'union', 0, null, 'open')
-  link(f, 'common-hall', 'commons', 0, null, 'open')
   link(f, 'union', 'commons', 0, null, 'open')
   link(f, 'union', 'alcove', 0, null, 'open')
   link(f, 'alcove', 'link-lower', 0, null, 'open')
   exit(f, 'alcove', 16.96, -3.72, 1.17, { id: 'union', clear: 2.17, solid: true })
-  link(f, 'common-hall', 'wash-0', 1.122).finish = 'metal #aaa9a6'
+  link(f, 'common-hall', 'utility-0', 1.122).finish = 'metal #aaa9a6'
+  link(f, 'lift-0', 'wash-0', 0.843).finish = 'metal #aaa9a6'
   link(f, 'common-hall', 'laundry', 1.546).finish = 'metal #aaa9a6'
   return f
 }
@@ -250,12 +355,12 @@ function publicFloor(f) {
   for (const id of ['hall-1', 'h1n0', 'kitchen']) link(f, 'h1s0', id, 0, null, 'open')
   link(f, 'h1n0', 'kitchen', 0, null, 'open')
   const office = { windows, floor: carpet }
-  room(f, 'reading', 'Study room', 'reading', [kitchenWall, -4.9, -1.743, lo], {
+  room(f, 'reading', 'Study room', 'reading', [kitchenWall, -4.9, -cedarHalf, lo], {
     ...office,
     selig: 'reading',
     keywords: 'resource room reading',
   })
-  room(f, 'wash-1', 'Washroom', 'bathSuite', [1.741, -4.9, 4.93, lo], {
+  room(f, 'wash-1', 'Washroom', 'bathSuite', [cedarHalf, -4.9, 4.93, lo], {
     selig: 'wash',
     sharedBasin: true,
     windows: upperGlass(1),
@@ -266,15 +371,25 @@ function publicFloor(f) {
     selig: 'living',
     keywords: 'kitchenette',
   })
-  room(f, 'h1n2', 'Student services', 'office', [9.54, -4.9, east, lo], { ...office, selig: 'office' })
-  room(f, 'reception', 'Welcome lounge', 'reception', [east, -4.9, 16.96, lo], { ...office, selig: 'nook' })
-  room(f, 'utility', 'Utility room', 'supportShop', [kitchenWall, hi, -2.67, 5.01], {
+  // The wide rear window spans the stair line, so the welcome
+  // lounge continues west of the landing on the other side of the hall.
+  const welcomeWall = 13.185
+  room(f, 'h1n2', 'Student services', 'office', [9.54, -4.9, welcomeWall, lo], {
+    ...office,
+    selig: 'office',
+  })
+  room(f, 'reception', 'Welcome lounge', 'reception', [welcomeWall, -4.9, 16.96, lo], {
+    ...office,
+    selig: 'nook',
+  })
+  room(f, 'utility', 'Utility room', 'supportShop', behindLift(kitchenWall, hi), {
+    fit: [kitchenWall, hi, lobbyWest, 5.01],
     selig: 'utility',
     angle: Math.PI,
     windows: upperGlass(1),
     keywords: 'storage supplies',
   })
-  room(f, 'h1s1', 'Mental Health Hub', 'wellbeing', [0.61, hi, 7.36, 5.01], {
+  room(f, 'h1s1', 'Mental Health Hub', 'wellbeing', [lobbyEast, hi, 7.36, 5.01], {
     ...office,
     angle: Math.PI,
     selig: 'wellbeing',
@@ -290,36 +405,48 @@ function publicFloor(f) {
   for (const door of f.links) if (door.style === 'door') door.finish = 'metal #a6a6a3'
 }
 function upperFloor(f, L) {
+  const { rear: lo, lawn: hi, stair: frontEnd, end: hallEnd } = upperHall
+  const landing = 'selig-' + L
   const windows = glazing(L),
     hall = 'hall-' + L
   const prefix = 'h' + L
+  // The door centres are staggered. The final two face the extension
+  // of the corridor across the entrance to the east stair.
+  const rearDoors = [-14.203, -9.897, -8.39, -4.075, 2.016, 6.203, 9.679, 13.985]
+  const lawnDoors = [-16.008, -11.866, -8.39, 7.543, 13.087]
   function single(side, i, a, b, from = hall) {
     const id = prefix + side + i
     const front = side === 's'
+    const entry = front ? lawnDoors[i] : rearDoors[i]
     room(f, id, 'Single room', 'bedroom', [a, front ? hi : -4.9, b, front ? 5.01 : lo], {
       selig: 'single',
+      entry,
       basinSide: front ? [-1, 1, -1, -1, 1][i] : i % 2 === 0 ? 1 : -1,
       windows,
       floor: 'sealed #d5c7af',
       angle: front ? Math.PI : 0,
       variant: (i + (front ? 7 : 1) + L * 3) % 6,
     })
-    link(f, from, id, 1.078)
+    const door = link(f, from, id, 1.033, [entry, front ? hi : lo])
+    // The jamb on the swing side changes at the western pair. The
+    // last doorway on the lawn faces the opposite way to its neighbours.
+    door.hinge = front ? (i === 4 ? 1 : -1) : i < 2 ? -1 : 1
   }
-  const bays = [-16.96, -13.15, -9.16, -5.23, -1.743, 1.741, 4.96, 8.95, 12.92, 16.96]
+  const bays = [-16.96, -12.54, -9.111, -5.769, -cedarHalf, cedarHalf, 4.513, 8.893, hallEnd, 16.96]
   for (let i = 0; i < 8; i++) {
     const a = i + (i < 4 ? 0 : 1)
     single('n', i, bays[a], bays[a + 1], i === 7 ? 'selig-' + L : hall)
   }
   // In the two upper-storey drawings, three of the five lawn-side
   // bedrooms lie west of the service rooms and two lie to the east.
-  const front = [-16.96, -13.15, -9.16, -4.976]
+  const front = [-16.96, -12.54, -9.111, -4.976]
   for (let i = 0; i < 3; i++) single('s', i, front[i], front[i + 1])
-  single('s', 3, 7.36, 10.32)
-  single('s', 4, 10.32, east)
+  single('s', 3, 6.876, 10.116)
+  single('s', 4, 10.116, frontEnd, landing)
   // The service bay is west of the lift. East of it the public upper
   // floor drawings show a larger washroom followed by a mirrored pair.
-  room(f, 'storage-' + L, 'Storage room', 'supportShop', [-4.976, hi, -2.67, 5.01], {
+  room(f, 'storage-' + L, 'Storage room', 'supportShop', behindLift(-4.976, hi), {
+    fit: [-4.976, hi, lobbyWest, 5.01],
     selig: 'utility',
     angle: Math.PI,
     windows: upperGlass(L),
@@ -327,9 +454,9 @@ function upperFloor(f, L) {
   })
   link(f, hall, 'storage-' + L, 1.132)
   for (const [i, a, b, side, door] of [
-    [0, 0.61, 3.183, 0, 2.247],
-    [2, 3.183, 5.232, -1, 3.94],
-    [3, 5.232, 7.36, 1, 6.487],
+    [0, lobbyEast, 3.183, 0, 2.242],
+    [2, 3.183, 5.03, -1, 3.863],
+    [3, 5.03, 6.876, 1, 6.165],
   ]) {
     const id = 'wash-' + L + '-' + i
     room(f, id, 'Washroom', 'bathSuite', [a, hi, b, 5.01], {
@@ -339,12 +466,17 @@ function upperFloor(f, L) {
       windows: upperGlass(L),
       floor: 'tile #a7a49e',
     })
-    link(f, hall, id, side ? 1.028 : 1.136, [door, hi])
+    link(f, hall, id, side ? 1.028 : 1.136, [door, hi]).hinge = side < 0 ? 1 : -1
   }
   for (const door of f.links) {
     door.finish = 'metal #c2c2c1'
     // Upper corridors use small wall-mounted identification plates.
-    if (door.from === hall && door.style === 'door') door.plaque = false
+    if ((door.from === hall || door.from === landing) && door.style === 'door' && door.to !== 'bridge') {
+      door.plaque = false
+      door.clear = 2.141
+      door.residenceTrim = true
+      door.finish = 'metal #a3a1a0'
+    }
   }
 }
 function floor(L) {

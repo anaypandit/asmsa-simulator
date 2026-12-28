@@ -105,7 +105,7 @@ export const indoorViews = [
     estimated: true,
     url: media + '2023/02/Selig-Hall-Student-Union.jpg',
     text: 'The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative.',
-    pose: [1.6869, 1.6165, 2.7798, 1.5598, -0.1842, 0.0074],
+    pose: [2.1769, 1.6165, 2.7798, 1.5598, -0.1842, 0.0074],
     lens: [840, 559, 807.06, 419.938, 284.095],
   },
   {
@@ -117,9 +117,9 @@ export const indoorViews = [
     credit: 'East Harding Construction',
     date: 'Uploaded Aug 2022',
     url: builder + '08/3-2-scaled.jpeg',
-    text: 'Dark borders trace the terrazzo floor between the gray door frames. Room spacing and labels are approximate.',
-    pose: [14.537, 1.637, 0.168, -1.563, -0.036, -0.001],
-    lens: [853, 640, 741, 428, 297],
+    text: 'Look past the two offset door frames to the darker strips in the terrazzo. The room labels and distances are approximate.',
+    pose: [16.234, 1.642, 0.046, -1.54004, -0.09375, 0.0077],
+    lens: [840, 630, 655.13, 419.15, 311.96],
   },
   {
     code: 'suite',

@@ -1,5 +1,6 @@
+import { residentialHall } from './selig-upper.js'
 import { frame, half, sequence } from './model.js'
-import { lineLight, print, steel } from './furniture.js'
+import { lineLight, print } from './furniture.js'
 import { cedarStair, eastStair } from './selig-stairs.js'
 import { single, wash } from './selig-suites.js'
 import { union, games } from './selig-union.js'
@@ -9,62 +10,11 @@ import { laundry, utility } from './selig-service.js'
 const border = 'stone #696864',
   wall = 'plaster #e9e8e3'
 
-function hallFrame(q, w) {
-  const enamel = 'plaster #e0e2e0'
-  for (const side of [-1, 1]) {
-    q.box((side * w) / 2, 1.139, 0.109, 0.094, 2.267, 0.017, enamel)
-    q.box(side * (w / 2 - 0.047), 1.124, 0.086, 0.012, 2.248, 0.048, 'metal #a4a5a3')
-  }
-  q.box(0, 2.278, 0.109, w + 0.096, 0.073, 0.017, enamel)
-  q.box(0, 2.235, 0.079, w - 0.086, 0.014, 0.068, steel)
-  // Keep the closer on the fixed head, clear of the moving leaf.
-  q.box(0.291, 2.214, 0.077, 0.277, 0.036, 0.058, 'metal #8d8d8c')
-  const elbow = [0.225, 2.233, 0.156]
-  q.rod([0.328, 2.228, 0.109], elbow, 0.016, steel)
-  q.rod(elbow, [0.118, 2.231, 0.102], 0.016, steel)
-}
-
-function levelMarker(f, x, wallX, h) {
-  const g = f.at(x, 0, half)
-  const level = f.model.floor.label
-  g.box(0, h - 0.126, 0, 0.397, 0.249, 0.087, 'metal #bdbfbd')
-  for (const s of [-1, 1]) {
-    const side = g.at(0, s * 0.047, s > 0 ? 0 : Math.PI)
-    side.box(0, h - 0.126, 0, 0.386, 0.234, 0.013, 'glow #f4f7f2')
-    side.panel(
-      0,
-      h - 0.126,
-      0.01,
-      0.369,
-      0.222,
-      'selig-lit-exit',
-      (ctx, w, h) => {
-        ctx.fillStyle = '#10ae7a'
-        ctx.font = 'bold ' + Math.round(h * 1.05) + 'px Arial, sans-serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.save()
-        ctx.translate(w * 0.5, h * 0.52)
-        ctx.scale(0.61, 1)
-        ctx.fillText('EXIT', 0, 0, w * 1.41)
-        ctx.restore()
-      },
-      0,
-      0,
-      true,
-    )
-  }
-  const q = f.at(wallX, f.room.d / 2 - 0.084, Math.PI)
-  q.box(0, 1.537, 0, 0.173, 0.205, 0.022, '#333536')
-  q.label(0, 1.564, 0.013, 0.166, 0.143, level, null, '#ffffff')
-  q.label(0, 1.476, 0.013, 0.148, 0.059, 'LEVEL ' + level, null, '#ffffff')
-}
-
 // The center strip, narrow stone bands and recessed tile grid follow the
 // restoration photos. Keep the light bays centered over the terrazzo.
 function hall(f, w, d, H) {
-  const ground = f.model.floor.id === 'common',
-    upper = Number(f.model.floor.label) >= 2
+  if (Number(f.model.floor.label) >= 2) return residentialHall(f)
+  const ground = f.model.floor.id === 'common'
   const m = Math.ceil(w / 1.218),
     spacing = w / m
   for (const s of [-1, 1]) {
@@ -74,18 +24,18 @@ function hall(f, w, d, H) {
     f.box(0, H - 0.011, 0.317 * s, w, 0.023, 0.014, '#c2c1ba')
   }
   f.box(0, 0.002, 0, w, 0.003, 0.004, '#9f988d')
+  const landing = f.model.floor.rooms.find((r) => r.selig === 'lift')
   for (let j = 0; j < m; j++) {
-    const x = spacing * (j + 0.5) - w * 0.5
+    let x = spacing * (j + 0.5) - w * 0.5
+    const over = f.x + x > landing.x0 && f.x + x < landing.x1
+    const q = over ? frame(f.model, f.x, f.z, 0, 0, landing) : f
+    if (over) x = Math.max(x, landing.x0 + 0.343 - f.x)
     f.box(x, 0.002, 0, 0.004, 0.003, d - 0.668, '#9b988e')
-    if (upper)
-      for (const side of [-1, 1])
-        f.box(x + side * spacing * 0.25, H - 0.008, 0, 0.014, 0.014, d - 0.134, '#babbb6')
     if (j % 2 === 0) {
-      f.box(x, H - 0.019, 0, 0.645, 0.036, 0.648, 'metal #a5a39f')
-      f.box(x, H - 0.04, 0, 0.599, 0.017, 0.597, 'glow #f9fcff')
-      if (upper) f.light(x, H - 0.064, 0, 3.474, 1.707, '#f3f7ff', 'panel')
-      else f.light(x, H - 0.102, 0, 2.05, 0.718)
-    } else if (j % 4 === 3 && (!upper || j < m - 2)) {
+      q.box(x, H - 0.019, 0, 0.645, 0.036, 0.648, 'metal #a5a39f')
+      q.box(x, H - 0.04, 0, 0.599, 0.017, 0.597, 'glow #f9fcff')
+      q.light(x, H - 0.102, 0, 2.05, 0.718)
+    } else if (j % 4 === 3) {
       f.box(x, H - 0.033, 0, 0.419, 0.037, 0.351, '#aaa7a2')
       for (let i = -4; i <= 4; i++) f.box(x + i * 0.042, H - 0.057, 0, 0.017, 0.012, 0.316, '#5e605d')
     }
@@ -110,41 +60,28 @@ function hall(f, w, d, H) {
         const q = face(end - 0.216)
         q.box(0, 1.437, 0.086, 0.177, 0.214, 0.023, '#3d4041')
         q.box(0, 1.409, 0.099, 0.162, 0.122, 0.015, '#686864')
-        if (!upper) q.box(-0.057, 1.509, 0.098, 0.029, 0.007, 0.008, '#d6d3c7')
-        if (upper) {
-          hallFrame(face(opening.t), opening.w)
-          const label = (reverse ? e.room : e.other).name
-          q.label(0, 1.498, 0.111, 0.151, 0.079, label, null, '#ffffff')
-        }
+        q.box(-0.057, 1.509, 0.098, 0.029, 0.007, 0.008, '#d6d3c7')
       }
       start = opening.t + opening.w * 0.5
     }
   }
-  if (upper) {
-    levelMarker(f, w / 2 - 2.026, w / 2 - 0.419, H)
-    levelMarker(f, -w / 2 + 2.505, -w / 2 + 3.268, H)
-    // A shallow end panel corresponds to the west exterior stair bay.
-    const q = f.at(-w / 2 + 0.121, 0, half)
-    q.box(0, 1.17, 0, 1.297, 2.34, 0.081, '#767571')
-    q.box(0, 1.131, 0.036, 1.186, 2.25, 0.057, 'metal #555b5f')
-    q.box(0, 1.891, 0.067, 0.923, 0.393, 0.009, '#a5aeae')
-    q.box(0, 0.957, 0.077, 0.996, 0.078, 0.139, 'metal #96958e')
-    q.box(0, 0.151, 0.071, 1.135, 0.272, 0.018, steel)
-  }
-  const x = ground ? -1.756 : w / 2 - 1.99
+  const x = ground ? -0.302 : w / 2 - 1.99
   f.target(x, 0.049, ground ? half : -half, 0.066)
 }
 function lift(f, w, d, H) {
-  const doors = d / 2
-  lineLight(f, 1.359, H, 0.109)
-  for (const s of [-1, 1]) {
-    const x = s * (w / 2 - 0.272)
-    f.box(x, H / 2, doors, 0.398, H, 0.256, 'plaster #dedbd2')
-    f.box(x, 0.071, doors - 0.104, 0.399, 0.142, 0.068, border)
-    f.block(x, doors, 0.399, 0.269, H, 0, 0, 'wall')
-    print(f.at(s * (w / 2 - 0.12), -0.081, -s * half, 1.538), 0.771, 1.104, s + 3)
+  // Standing by the call buttons is part of the corridor. The front
+  // of the opening is slightly recessed under the floor indicator.
+  const e = f.model.floor.rooms.find((r) => r.elevator).elevator
+  const q = frame(f.model, e.x, e.z, 0, 0, f.room)
+  if (f.model.floor.label === 'G') lineLight(q.at(0, -0.612), 1.359, H, 0.097)
+  else if (Number(f.model.floor.label) >= 2) {
+    const right = f.room.points.find(([x, z]) => z === e.z && x > e.x)[0]
+    const inset = right - f.room.x0,
+      center = f.room.x0 + inset / 2 - e.x
+    q.box(center, H - 0.031, -0.21, inset, 0.062, 0.427, 'plaster #f1f0ec')
+    q.box(center, (H + 2.327) / 2, -0.468, inset, H - 2.327, 0.07, wall)
   }
-  f.target(-0.178, -d / 2 + 0.371, 0.04, 0.081)
+  q.target(0.047, -1.064, -0.096, 0.066)
 }
 function passage(f, w, d, H) {
   const upper = f.room.id === 'bridge'

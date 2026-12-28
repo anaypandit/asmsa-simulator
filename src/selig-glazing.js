@@ -2,7 +2,7 @@
 // November 2024 panorama and a check against the 2019 chapel view
 // resolve nine upper openings and the tall, two-light east landing.
 // The lowest row substitutes three smaller windows between the two
-// western downpipes. The lift backing masks one bay from indoors.
+// western downpipes. One bay lights the narrow space behind the elevator.
 export const landingGlass = 15.36
 export const seligBays = [
   [],

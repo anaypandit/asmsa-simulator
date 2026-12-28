@@ -1,3 +1,4 @@
+import { residentialHall } from './selig-upper.js'
 import { frame, clamp, sequence, half } from './model.js'
 import { returnStair } from './stairs.js'
 import { landingGlass } from '../selig-glazing.js'
@@ -21,9 +22,12 @@ function turnCrossing(x, z0, z1, width, sign) {
 // The porch opens half a storey under the first landing. Its lower
 // flight terminates at the garden door. The upper pair of flights use
 // a shorter turning platform, with a clear recess for the doorway below.
-const cedar = { w: 3.064, land: 0.951, travel: 2.16, steps: 9 }
+// The external brick bay is wider than the internal stair on the
+// school drawing. Leave the outside piers on the exterior wall.
+export const cedarHalf = 1.329
+const cedar = { w: 2.445, land: 0.951, travel: 2.16, steps: 9 }
 export function cedarStair(f, w, d, H) {
-  const g = f.at(0, d / 2 - 0.939)
+  const g = frame(f.model, 0, -1.979, 0, 0, f.room)
   if (!f.room.down) garden(g, H)
   else {
     returnStair(g, {
@@ -47,8 +51,8 @@ export function cedarStair(f, w, d, H) {
   plaque(g.at(-w / 2 + 0.093, 0.538, half))
   // Aim down through the return on the top floor, where there is no
   // ascending flight to show above the turn.
-  if (!f.room.up) g.target(1.018, 0.511, Math.PI + 0.286, 0.451)
-  else if (f.room.down) g.target(1.022, 0.516, Math.PI + 0.591, 0.318)
+  if (!f.room.up) g.target(0.819, 0.511, Math.PI + 0.286, 0.451)
+  else if (f.room.down) g.target(0.823, 0.516, Math.PI + 0.591, 0.318)
   else g.target(-0.401, 0.63, Math.PI + 0.249, 0.201)
 }
 
@@ -105,7 +109,7 @@ function garden(g, H) {
   })
   // The intermediate platform overhangs the return from the garden.
   // A low metal return separates this flight from the stair soffit.
-  const wall = 0.729,
+  const wall = w / 2 - 0.803,
     lane = w / 4,
     run = travel / steps,
     dy = drop / steps
@@ -207,8 +211,10 @@ function garden(g, H) {
 // The canopy beside the chapel is lower than the lawn entrance. Its
 // door sits at a turn of the stair, 1.133 m below the main hall.
 // The first two flights therefore have different lengths and rises.
-const axis = 15.01,
-  span = 3.392,
+// The stair and split landing repeat through the four plans. A narrower
+// pair of flights keeps the upper lawn bedroom clear of the stairwell.
+const axis = 15.49,
+  span = 2.488,
   foot = 1.098,
   turn = 3.5,
   end = 5.01
@@ -239,21 +245,35 @@ function plaque(q) {
 }
 function cap(g, y, h, mat) {
   const { x0, x1, z0 } = g.room
-  g.box((x0 + x1) / 2, y - h / 2, (z0 + foot) / 2, x1 - x0, h, foot - z0, mat)
+  const west = g.room.hallBay?.stair ?? x0
+  const edge = g.room.hallBay?.lawn ?? foot
+  g.box((x0 + x1) / 2, y - h / 2, (z0 + edge) / 2, x1 - x0, h, edge - z0, mat)
+  if (foot > edge) g.box((west + x1) / 2, y - h / 2, (edge + foot) / 2, x1 - west, h, foot - edge, mat)
   for (const s of [-1, 1]) {
-    const edge = s < 0 ? x0 : x1,
+    const edge = s < 0 ? west : x1,
       x = axis + (s * span) / 2
     g.box((x + edge) / 2, y - h / 2, (foot + end) / 2, Math.abs(x - edge), h, depth, mat)
   }
 }
 function trim(g, up, H, low) {
   const { x0, x1, z0, z1 } = g.room
-  const h = up.rise - H
-  cap(g, up.rise - 0.084, h - 0.084, 'tile #e8e7e2')
-  for (const x of [x0, x1]) g.box(x, H + h / 2, (z0 + z1) / 2, 0.144, h, z1 - z0, plaster)
+  // Stop the wall just beneath the landing. Its top would overlap
+  // the terrazzo where the floor above has a longer corridor.
+  const h = up.rise - H - 0.004
+  cap(g, up.rise - 0.084, up.rise - H - 0.084, 'tile #e8e7e2')
+  const west = g.room.hallBay?.stair ?? x0
+  const edge = g.room.hallBay?.lawn ?? z1
+  for (const [x, a, b] of [
+    [x0, z0, edge],
+    [x1, z0, z1],
+    [west, edge, z1],
+  ]) {
+    if (b > a) g.box(x, H + h / 2, (a + b) / 2, 0.144, h, b - a, plaster)
+  }
+  if (west > x0) g.box((west + x0) / 2, H + h / 2, edge, west - x0, h, 0.144, plaster)
   g.box((x0 + x1) / 2, H + h / 2, z0, x1 - x0, h, 0.144, plaster)
   const side = low ? 14.845 : x1
-  g.box((x0 + side) / 2, H + h / 2, end, side - x0, h, 0.174, plaster)
+  g.box((west + side) / 2, H + h / 2, end, side - west, h, 0.174, plaster)
   if (!low) return
   // Recess the retaining wall behind the bottom landing and finish
   // each reveal up to the door. The exterior frame belongs to level 1.
@@ -369,7 +389,7 @@ function lowerDoor(g, H) {
       hinge: 1,
     },
   ]
-  plaque(g.at(15.048, z - 0.084, Math.PI))
+  plaque(g.at(x + 0.829, z - 0.084, Math.PI))
   // The pair at the end of the passage is shown closed in the model.
   // Keep the exterior transition at the separate door in the study bay.
   const plane = g.at(g.room.x1 - 0.111, 0.062, -half)
@@ -416,7 +436,7 @@ export function eastStair(f, w, d, H) {
   }
   const up = split(room.up, low),
     down = split(room.down, room.id === 'landing')
-  if (down) cap(g, 0, 0.084, model.floor.finish)
+  if (down) cap(g, 0, 0.084, room.floor || model.floor.finish)
   if (up) {
     trim(g, up, H, low)
     flights(g, up)
@@ -426,7 +446,8 @@ export function eastStair(f, w, d, H) {
   }
   fixture(g.at(axis, 0.019), H, 1.25)
   if (low) lowerDoor(g, H)
-  else plaque(g.at(13.787, -0.947))
+  else if (room.hallBay) residentialHall(f)
+  else plaque(g.at(room.x0 + 0.455, -0.947))
   if (!up) fixture(g.at(axis, 4.071), H, 1.25)
   const block = (x, z, W, D) => g.block(x, z, W, D, (up?.rise || 0) + 1.24, 0, -(down?.rise || 0), 'rail')
   block(axis, foot + travel * 0.5, 0.131, travel + 0.012)
@@ -492,6 +513,6 @@ export function eastStair(f, w, d, H) {
     })
   }
   if (!up) g.target(16.048, -0.369, -0.219, 0.406)
-  else if (low) g.target(14.264, -0.416, 0.137, 0.149)
+  else if (low) g.target(14.696, -0.416, 0.098, 0.149)
   else g.target(15.862, -0.36, -0.361, 0.223)
 }
