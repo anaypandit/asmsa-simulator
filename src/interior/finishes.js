@@ -20,6 +20,7 @@ const specs = {
   slats: [1.47, '#997752', 0.42],
   sealed: [2, '#896d57', 0.245],
   stone: [2, '#896d57', 0.35],
+  stoneCast: [0.936, '#b7b7b7', 0.806],
   plaster: [1, '#8e877a', 0.93],
   leather: [0.3, '#969380', 0.57],
   rubber: [2, '#202125', 0.74],
@@ -35,6 +36,7 @@ const specs = {
   resin: [1.052, '#858587', 0.31],
   brushed: [0.836, '#b6b6b4', 0.183],
   mesh: [0.304, '#b5b5b5', 0.48],
+  perforated: [0.462, '#c7c6c3', 0.42],
   fitness: [1.2192, '#b3b3b4', 0.79],
   grano: [1.016, '#bababa', 0.67],
   books: [1.6, '#dcdcdc', 0.8],
@@ -49,7 +51,43 @@ function finishPattern(type) {
       g.fillStyle = color
       g.fillRect(x, y, w, h)
     }
-    if (type === 'resin') {
+    if (type === 'stoneCast') {
+      // Cast stair treads show broad variations in curing, tiny grains
+      // and occasional pinholes. Generate an even, seamless repeat.
+      const surface = g.createImageData(W, H)
+      const gray = new Float32Array(W * H).fill(183)
+      for (const size of [128, 64, 32, 16, 8, 4, 2, 1]) {
+        const n = W / size
+        const jump = size > 16 ? 7 : size > 1 ? 10 : 25
+        const field = Float32Array.from({ length: n * n }, () => jump * (rnd() - 0.5))
+        for (let j = 0; j < H; j++) {
+          const y = Math.floor(j / size)
+          const a = y * n,
+            b = ((y + 1) % n) * n
+          const t = j / size - y
+          for (let i = 0; i < W; i++) {
+            const x = Math.floor(i / size),
+              right = (x + 1) % n
+            const u = i / size - x
+            gray[j * W + i] +=
+              (1 - t) * ((1 - u) * field[a + x] + u * field[a + right]) +
+              t * ((1 - u) * field[b + x] + u * field[b + right])
+          }
+        }
+      }
+      for (const [i, v] of gray.entries()) {
+        surface.data[4 * i] = surface.data[4 * i + 1] = surface.data[4 * i + 2] = v
+        surface.data[4 * i + 3] = 255
+      }
+      g.putImageData(surface, 0, 0)
+      for (let i = 0; i < 1532; i++) {
+        const x = rnd() * W,
+          y = rnd() * H,
+          r = 0.24 + 1.42 * rnd() ** 6
+        rect('#fffffb46', x, y + r, r * 1.48, r * 0.72)
+        rect('#372c2259', x, y, r * 1.51, r)
+      }
+    } else if (type === 'resin') {
       // Rounded swirls left by glassware and fine scratches on a dark
       // worktop. Repeat the ends so they stay continuous at tile edges.
       rect('#858587', 0, 0, W, H)
@@ -97,19 +135,23 @@ function finishPattern(type) {
           if (x + w > W) rect(color, x - W, j, w, 1)
         }
       }
-    } else if (type === 'mesh') {
-      // Perforated steel infill with mipmapped holes. The most distant
-      // holes average toward a single silhouette along the rail.
+    } else if (type === 'mesh' || type === 'perforated') {
+      // A staggered pattern repeats across the whole rail. The Oaklawn
+      // screen reads as approximately 18 × 15 mm on the rectified photo.
+      const coarse = type === 'perforated'
+      const nx = coarse ? 26 : 32,
+        ny = coarse ? 30 : 32
+      const radius = coarse ? 6.76 : 5.37
       rect('#c8c7c2', 0, 0, W, H)
       g.globalCompositeOperation = 'destination-out'
       g.fillStyle = 'black'
       g.beginPath()
-      for (let row = 0; row < 32; row++)
-        for (let col = -1; col < 32; col++) {
-          const x = col * 16 + 8 * (row % 2),
-            y = row * 16 + 8
-          g.moveTo(x + 5.37, y)
-          g.arc(x, y, 5.37, 0, Math.PI * 2)
+      for (let row = 0; row < ny; row++)
+        for (let col = 0; col <= nx; col++) {
+          const x = ((col + 0.5 * (row % 2)) * W) / nx,
+            y = ((row + 0.5) * H) / ny
+          g.moveTo(x + radius, y)
+          g.arc(x, y, radius, 0, Math.PI * 2)
         }
       g.fill()
       g.globalCompositeOperation = 'source-over'
@@ -490,6 +532,13 @@ export function irradiance(scene, compact) {
     if (emitters.length)
       uniforms.spots = { value: emitters.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   }
+  // The upper stair wraps in front of a single broad window. Keep
+  // its highlight attached to the actual pane as the viewer moves.
+  const sash = scene.pieces?.find((p) => p.room === 'terrace-landing' && p.mat.endsWith(' bay'))
+  if (sash) {
+    uniforms.sash = { value: new T.Vector3(sash.x, sash.y + uniforms.lightOffset.value, sash.z) }
+    uniforms.sashExtent = { value: new T.Vector2(sash.w / 2, sash.h / 2) }
+  }
   const washes = model.lights.filter((l) => l.specular === 'wash').slice(0, 6)
   if (washes.length) uniforms.washes = { value: washes.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   return { uniforms, map }
@@ -504,7 +553,8 @@ function shade(shader, uniforms, repeat, normal, type) {
   const lab = (type === 'brushed' || type === 'resin') && uniforms.labMap
   const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
   const dishes = counters && uniforms.dishRows?.value.length
-  const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
+  const satin = type === 'satin' && uniforms.sash
+  const spots = type === 'brushed' || type === 'glaze' || satin ? uniforms.spots?.value.length : 0
   const washes = type === 'plaster' ? uniforms.washes?.value.length : 0
   const panels = type === 'sealed' ? uniforms.panels?.value.length : 0
   const vary = 'varying vec3 hallPosition;\nuniform float lightOffset;\n'
@@ -558,6 +608,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     vary +
     `
     ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
+    ${satin ? 'uniform vec3 sash; uniform vec2 sashExtent;' : ''}
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
     ${washes ? 'uniform vec4 washes[' + washes + '];' : ''}
     ${lamps ? 'uniform sampler2D labImage; uniform vec4 labFrame; uniform float labHeight;' : ''}
@@ -769,6 +820,24 @@ function shade(shader, uniforms, repeat, normal, type) {
         : ''
     }
     ${
+      satin
+        ? `
+    {
+      vec3 incident=normalize(hallPosition-viewpoint);
+      vec3 direction=reflect(incident,n);
+      float travel=(sash.z-hallPosition.z)/min(-.004,direction.z);
+      vec2 offset=abs(hallPosition.xy+travel*direction.xy-sash.xy)-sashExtent;
+      float width=.034+.097*max(0.,travel);
+      float light=(1.-smoothstep(-width,width,max(offset.x,offset.y)))*step(.0,travel)*smoothstep(.0,.08,-direction.z);
+      float fresnel=pow(1.-clamp(-dot(n,incident),0.,1.),3.);
+      outgoingLight*=.573+.247*fresnel;
+      outgoingLight+=vec3(.987,1.015,1.051)*(.334+.732*fresnel)*light*(.187+.823*daylight);
+      outgoingLight+=vec3(.895,.722,.485)*.313*pow(max(0.,direction.y),6.);
+    }
+    `
+        : ''
+    }
+    ${
       spots
         ? `
       // Project each real track light onto the reflection lobe.
@@ -915,7 +984,7 @@ export function finishes(model, compact, environment, outdoor) {
           mat.customProgramCacheKey = () => 'counter-glass'
         }
       } else {
-        const metal = type === 'metal' || type === 'brushed'
+        const metal = type === 'metal' || type === 'brushed' || type === 'satin' || type === 'perforated'
         const opts = {
           roughness: spec ? spec[2] : type === 'glaze' ? 0.142 : metal ? 0.31 : 0.65,
           metalness: type === 'brushed' ? 0.875 : metal ? 0.69 : 0.025,
@@ -934,7 +1003,7 @@ export function finishes(model, compact, environment, outdoor) {
                   : type
         const normal = !!files[family + 'Normal']
         if (spec) opts.map = texture(family)
-        if (type === 'mesh') {
+        if (type === 'mesh' || type === 'perforated') {
           // At distance each mip texel covers several perforations.
           // Blend its open area continuously instead of turning an
           // entire section of the guard into an opaque steel plate.
@@ -987,8 +1056,8 @@ export function finishes(model, compact, environment, outdoor) {
           ((type === 'brushed' || type === 'glaze') && uniforms.counterMap
             ? 'counter-' + (uniforms.dishRows?.value.length || 0) + '-'
             : '') +
-          (type === 'brushed' || type === 'glaze'
-            ? uniforms.spots?.value.length || 0
+          (type === 'brushed' || type === 'glaze' || (type === 'satin' && uniforms.sash)
+            ? 'specular-' + (uniforms.spots?.value.length || 0)
             : type === 'resin' || type === 'vct'
               ? Number(!!uniforms.labImage)
               : type === 'plaster'

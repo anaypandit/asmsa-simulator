@@ -9,6 +9,8 @@ import {
   highWalk,
   lobbyDoor,
   lobbyWidth,
+  stairJambs,
+  stairTransom,
   lowWalk,
   officeBed,
   turnEdge,
@@ -23,12 +25,14 @@ import { range } from './construction.js'
 export function lobbyFace({ wall }, trim) {
   const face = wall('z-', cicDoorLine)
   face.pane(-13.033, 5.064, 195.346, 203.327, {
-    columns: 4,
-    rails: [197.964, 199.496, 200.611, 202.415],
+    columns: 1,
+    rails: [197.964, 199.496, highWalk + stairTransom, 202.415],
     tint: '#4b6569',
     trim,
     sill: false,
   })
+  for (const x of stairJambs.slice(0, -1))
+    face.panel(x, 0.062, 195.346, 203.327, 0.07, trim, undefined, 0.039)
   face.pane((lobbyGlassEnd - 10.465) / 2, lobbyGlassEnd + 10.465, 195.346, 203.327, {
     columns: 6,
     rails: [197.99, 199.496, 202.415],

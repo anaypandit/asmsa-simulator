@@ -6,6 +6,7 @@ import { textileGeometry } from './textiles.js'
 import { mirrors } from './mirrors.js'
 import { triangleIndices } from './triangulate.js'
 import * as T from 'three'
+import { mountedLetters } from '../cic-lettering.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { paint } from '../paint.js'
@@ -151,6 +152,13 @@ function buildMeshes(scene, model, materials, compact) {
   }
   let repaintClock, paintedMinute
   for (const p of model.panels) {
+    if (p.surface === 'letters') {
+      const key = 'letters:' + p.key
+      const { mat, color } = materials.find(p.finish)
+      shapes[key] ??= mountedLetters(p.key)
+      add(key + mat.id, shapes[key], mat, p, color)
+      continue
+    }
     if (!bitmaps.has(p.key)) {
       // Match the aspect ratio of the actual placard. Portrait artwork,
       // book spines and narrow direction signs all share this path.

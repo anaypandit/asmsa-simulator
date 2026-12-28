@@ -54,6 +54,11 @@ export const rearGrade = 192.897
 // floor on the level part of the turn, before its steps go over the
 // plaza. The glass doors are farther along the upper landing.
 export const turnEntry = -13.881
+// The lower transom and the jamb beside the top stair can be seen
+// together in ASMSA's view of the landing. The remaining spacing and
+// extension of these divisions down the lower entry are estimates.
+export const stairTransom = 0.96
+export const stairJambs = [turnEntry, -12.64, -11.402, -10.501]
 export const turnEdge = -10.593
 export const turnCenter = (turnEdge + cicDoorLine) / 2
 export const deckFront = -11.901

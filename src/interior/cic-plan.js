@@ -27,6 +27,8 @@ import {
   turnCenter,
   turnEdge,
   turnEntry,
+  stairJambs,
+  stairTransom,
   turnHeight,
 } from '../cic-lobby.js'
 import { technology } from './cic-technology.js'
@@ -101,7 +103,15 @@ function glazing(edge, start, end) {
     }
   } else if (dx > 0.99 && (r.id === 'west-lobby' || r.id === 'plaza')) {
     const upper = r.id === 'west-lobby'
-    add(-15.57, lobbyGlassEnd, upper ? 0.035 : 0.07, r.height - 0.213, 8, [upper ? 1.051 : 2.688], 'warm')
+    add(
+      -15.57,
+      lobbyGlassEnd,
+      upper ? 0.035 : 0.07,
+      r.height - 0.213,
+      8,
+      [upper ? stairTransom : 2.688],
+      'warm',
+    )
   } else if (dx > 0.99 && Math.abs(z - cicDoorLine) < 0.01) {
     add(13.264, 17.081, 0.058, 2.913, 3, [0.812, 2.435], 'curtain')
     for (const [a, b] of officeLights) add(a, b, officeSill - lowWalk, officeHead - lowWalk)
@@ -248,6 +258,33 @@ function signedDoor(f, from, to, width, at) {
   Object.assign(f.links[f.links.length - 1], { plaque: false, finish: 'oak #c69666' })
 }
 
+// View from the last four risers. The deep aluminum return exposes
+// the lower sash and the black gasket just behind its inside face.
+// This partition also forms the inside edge of the covered terrace.
+function stairGlass(g, w, base, head) {
+  const trim = 'metal #d3d1c2',
+    reveal = '#e2e1d9',
+    seal = '#332f2b'
+  const h = head - base,
+    y = base + h / 2
+  const bar = (at, thick, depth, width, mat) => g.box(0, at, depth, w, thick, width, mat)
+  bar(y, h, -0.084, 0.012, 'glass #a6bbc4 bay')
+  bar(0.029, 0.058, -0.081, 0.193, trim)
+  bar(0.067, 0.019, -0.134, 0.12, reveal)
+  bar(0.076, 0.014, -0.09, 0.016, seal)
+  for (const height of [stairTransom, 2.855, head - 0.03]) {
+    bar(height, 0.058, -0.116, 0.123, trim)
+    bar(height, 0.051, -0.139, 0.102, reveal)
+    for (const s of [-1, 1]) bar(height + s * 0.029, 0.011, -0.089, 0.022, seal)
+  }
+  for (const x of [...stairJambs, g.x + w / 2]) {
+    const dx = Math.max(0.029 - w / 2, Math.min(w / 2 - 0.029, g.x - x))
+    g.box(dx, y, -0.116, 0.056, h, 0.123, trim)
+    g.box(dx, y, -0.139, 0.058, h, 0.101, reveal)
+    for (const s of [-1, 1]) g.box(dx + s * 0.03, y, -0.089, 0.01, h, 0.021, seal)
+  }
+}
+
 // The public upper and lower outlines show a very similar doorway on
 // each level. At the upper door the last flight passes over the low
 // approach. Keep the outdoor edge open to the live view of the campus.
@@ -290,8 +327,9 @@ function terraceEntry(f, lobby) {
           {
             mid: (end - start) / 2,
             width: end - start,
-            base: 0.038,
+            base: end - start > 4 ? 0 : 0.038,
             head: 3.767,
+            install: end - start > 4 ? stairGlass : undefined,
             terraceLight: 0.612,
             columns: Math.max(1, Math.round((end - start) / 1.23)),
             rails: [1.051, 2.855],

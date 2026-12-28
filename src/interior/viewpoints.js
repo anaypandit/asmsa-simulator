@@ -190,8 +190,8 @@ export const indoorViews = [
     // A raised phone on the upper flight. Dropping into walk mode
     // restores the avatar's usual eye level on the very same tread.
     cameraHeight: 2.211,
-    pose: [-14.484, 0.234, -7.85, 1.4475, 0.0597, 0.0102],
-    lens: [1041, 744, 950, 498, 381],
+    pose: [-14.494, 0.234, -7.913, 1.44197, 0.0535, 0.01178],
+    lens: [1041, 744, 966.4, 484.32, 384.35],
   },
   {
     code: 'serving',

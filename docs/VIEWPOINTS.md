@@ -92,6 +92,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | --- | --- | ---: | ---: | ---: | ---: |
 | Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
 | Advanced chemistry | Cabinet frames, hinges and pulls, chart, vent, lights, counters, tile and instruments | 51 | 880 px | 2.77 px | 6.42 px |
+| Oaklawn landing | Steps, glass return, rails, canopy, lights, vent, sign and passage | 49 | 1,041 px | 2.83 px | 10.75 px |
 | Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
 | Wind ensemble | Two sidelights, door frame, sign, wall recess and ring light | 12 | 672 px | 1.02 px | 2.71 px |
 | Dolphin Bay Café | Eight posts, four pendant lights and the line of the ceiling over the passage | 18 | 990 px | 3.05 px | 6.35 px |
@@ -104,6 +105,8 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Student Center twin | Window head and rail, plaster return, atlas, poster rails, shelving, corkboard, mirror, lamps and desk | 27 | 900 px | 2.25 px | 9.84 px |
 | Selig Hall single | Window ledges, shades, wall lights, seven prints, bed frame, drawer chest, guitar and refrigerator | 27 | 840 px | 2.86 px | 13.22 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+At the [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing), the [49 marks](../tools/landing-landmarks.js) use the [school’s 2,048-pixel photograph](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg). A point such as a window corner has a corresponding point in the model. For a rail partly hidden by the group, the check measures the shortest distance to the projected rail centerline. The same method follows the two rims of the circular ceiling feature. The largest difference occurs along its upper edge. The overall fit depends on the estimated focal length, principal point and camera position. It cannot establish construction dimensions.
 
 In [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life), the [54 marks](../tools/lab-landmarks.js) include the edges of three ceiling lights and two staggered lines of olive tiles. The largest difference is at the corner of the light near the upper right. The [school photo](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg) obscures much of the bench. The central microscope and outlets follow separate [school images](INTERIORS.md#looking-across-the-two-science-labs).
 

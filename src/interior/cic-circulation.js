@@ -7,6 +7,7 @@ import {
   cicDoorLine,
   crossEnd,
   crossHeight,
+  deckFront,
   hallEdge,
   highApproach,
   highWalk,
@@ -28,12 +29,12 @@ function spot(f, h, strength = 0.71, beam = false) {
   f.cyl(0, h - 0.003, 0, 0.203, 0.013, 'metal #dacdab')
   f.cyl(0, h - 0.011, 0, 0.175, 0.011, 'metal #71553e')
   f.cyl(0, h - 0.017, 0, 0.152, 0.007, wash)
-  f.light(0, h - 0.044, 0, 2.61, strength, '#ffe6b5', beam ? 'wash' : false)
+  f.light(0, h - 0.044, 0, 2.61, strength, '#ffe6b5', beam ? 'wash' : true)
 }
-function diffuser(f, h) {
-  f.box(0, h - 0.02, 0, 0.601, 0.039, 0.605, '#77756c')
+function diffuser(f, h, scale = 1) {
+  f.box(0, h - 0.02, 0, 0.601 * scale, 0.039, 0.605 * scale, '#77756c')
   for (let i = 0; i < 6; i++) {
-    const w = 0.575 - i * 0.094
+    const w = (0.575 - i * 0.094) * scale
     f.box(0, h - 0.037 - 0.01 * i, 0, w, 0.014, w, i % 2 ? '#aaa89c' : '#d5d2ca')
   }
 }
@@ -69,8 +70,13 @@ function core(f, w, d, H) {
     closed: true,
     wallRail: 0.209,
     metal: 'metal #745e48',
-    tread: 'stone #d5cbb4',
-    panel: { infill: 'mesh #927352', cap: 'metal #826847', grip: 'metal #c6ab7d' },
+    tread: 'stoneCast #d4cdbb',
+    panel: {
+      infill: 'perforated #857160',
+      cap: 'metal #7e6b56',
+      grip: 'satin #9d9688',
+      riser: 'stoneCast #ced0c3',
+    },
   })
   if (f.room.up) {
     for (const x of [-10.324, -8.374, -6.424]) lineLight(g.at(x, -6.34), 1.788, H, 0.114)
@@ -86,39 +92,69 @@ function core(f, w, d, H) {
     // recessed opening under a double line of lettering and a shallow
     // circular cloud with a green reveal. The perimeter glazing keeps
     // the full exterior head height behind the edge of the ceiling.
-    const drop = 3.439
+    const drop = 3.348
     g.box(-10.265, (drop + H) / 2, -6.041, 11.253, H - drop, 5.267, 'tile #f5ebce')
     g.box(-7.298, (drop + H) / 2, -2.889, 5.343, H - drop, 1.102, 'tile #f5ebce')
     const lintel = g.at(hallEdge, -5.715, -half)
     const clear = 2.546
     lintel.box(0, (H + clear) / 2, 0, 4.823, H - clear, 0.146, 'plaster #e8ce9f')
     lintel.block(0, 0, 4.823, 0.146, H, 0, clear, 'wall')
-    const fascia = g.at(-7.638, -3.318, Math.PI)
-    const throat = 2.226
-    fascia.box(-0.338, (drop + throat) / 2, -0.516, 5.349, drop - throat, 1.032, 'plaster #f1ce8f')
-    fascia.block(-0.338, -0.516, 5.349, 1.032, drop, 0, throat, 'soffit')
-    fascia.box(0, throat - 0.039, -0.527, 1.375, 0.083, 0.059, 'metal #8c6842')
-    fascia.label(0, 2.493, 0.011, 1.589, 0.178, 'OAKLAWN FOUNDATION', null, '#513620')
-    fascia.label(0, 2.361, 0.011, 1.444, 0.175, 'COMMUNITY CENTER', null, '#513620')
-    spot(fascia.at(0.006, 0.239), drop, 1.285, true)
-    spot(fascia.at(0.909, -0.713), throat, 0.79)
-    spot(fascia.at(-1.205, 0.237), drop, 1.244, true)
-    const canopy = g.at(-6.683, -5.673)
-    canopy.cyl(0, drop - 0.129, 0, 3.848, 0.258, sage)
-    canopy.cyl(0, drop - 0.267, 0, 3.838, 0.02, 'plaster #85643d')
+    // Fit the opening and its sign on a single plane. Keep the axis
+    // clear of the cab wall at x = -7.627 in the lobby behind it.
+    const signX = -8.019
+    const fascia = g.at(signX, -3.552, Math.PI)
+    const throat = 2.094
+    const face = 'plaster #eaca94'
+    const depth = 1.266
+    const lintelPart = (u, w, top, bottom) => {
+      fascia.box(u, (top + bottom) / 2, -depth / 2, w, top - bottom, depth, face)
+      fascia.block(u, -depth / 2, w, depth, top, 0, bottom, 'soffit')
+    }
+    const offset = signX + 7.3
+    lintelPart(offset, 5.349, drop, throat)
+    const halfOpening = 0.604
+    const reveal = 2.076
+    for (const sign of [-1, 1]) {
+      const edge = 5.349 / 2 + sign * offset
+      lintelPart((sign * (halfOpening + edge)) / 2, edge - halfOpening, throat, reveal)
+    }
+    fascia.box(0, throat - 0.003, -depth / 2, halfOpening * 2, 0.006, depth - 0.004, 'plaster #b58f65')
+    fascia.box(0, (throat + reveal) * 0.5, -0.527, halfOpening * 2, throat - reveal, 0.059, 'metal #8c6842')
+    fascia.block(0, -0.527, halfOpening * 2, 0.059, throat, 0, reveal, 'soffit')
+    function mountedName(text, y, width) {
+      fascia.label(0, y, 0.004, width, 0.084, text, null, '#442f1d')
+      Object.assign(f.model.panels.at(-1), {
+        key: text,
+        surface: 'letters',
+        finish: 'metal #503c27',
+        d: 0.007,
+      })
+    }
+    mountedName('OAKLAWN FOUNDATION', 2.328, 1.182)
+    mountedName('COMMUNITY CENTER', 2.211, 1.047)
+    const downlight = fascia.at(-0.194, 0.113)
+    downlight.cyl(0, drop - 0.022, 0, 0.213, 0.044, 'metal #cfbf99')
+    spot(downlight, drop - 0.043, 1.285, true)
+    spot(fascia.at(-2.397, 0.223), drop, 1.244, true)
+    const canopy = g.at(-6.638, -5.637)
+    canopy.cyl(0, drop - 0.112, 0, 3.838, 0.224, sage)
+    canopy.cyl(0, drop - 0.234, 0, 3.831, 0.02, 'plaster #85643d')
     // Three warm downlights are visible. Continue the spacing around
     // the far side of the disk, which is hidden in the photograph.
     for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI * 2) / 6 + 0.104
-      spot(canopy.at(1.375 * Math.cos(a), 1.375 * Math.sin(a)), drop - 0.277, 1.026)
+      const a = (i * Math.PI * 2) / 6 + 0.08
+      spot(canopy.at(1.364 * Math.cos(a), 1.364 * Math.sin(a)), drop - 0.244, 1.026)
     }
-    for (const z of [-7.978, -4.012]) {
-      for (const x of [-14.81, -12.28, -10.09, -8.301, -6.119]) {
-        if (Math.hypot(x - canopy.x, z - canopy.z) > 2.103 && Math.hypot(x + 7.638, z + 3.557) > 1.122)
+    for (const z of [-7.941, -4.012]) {
+      for (const x of [-14.81, -12.28, -10.09, -8.301, -6.189]) {
+        if (
+          Math.hypot(x - canopy.x, z - canopy.z) > 2.103 &&
+          Math.hypot(x - downlight.x, z - downlight.z) > 1.122
+        )
           spot(g.at(x, z), drop)
       }
     }
-    diffuser(g.at(-7.277, -8.003), drop)
+    diffuser(g.at(-7.304, -7.913), drop, 0.88)
     diffuser(g.at(-11.988, -7.104), drop)
     const wall = g.at(-13.268, -3.547, Math.PI)
     print(wall.at(0.065, 0.015, 0, 1.893), 2.183, 1.094, 4)
@@ -126,11 +162,45 @@ function core(f, w, d, H) {
   }
 }
 
+// The side of the projecting hall is visible across the upper walk.
+// Use the folds of the Wave profile here, where the camera can stand
+// right next to the wall. The outer hall uses a filtered material.
+function terraceFlutes(g, H) {
+  const inch = 0.0254
+  const profile = [
+    [0, 0],
+    [1.625, 0],
+    [2.5, 0.875],
+    [3.625, 0.875],
+    [4, 0],
+  ]
+  const at = (z, y, d) => [hallEdge - 0.079 - inch * d, y, z]
+  for (let start = 0; start < H; start += 4 * inch) {
+    for (let i = 1; i < profile.length; i++) {
+      const [a, u] = profile[i - 1],
+        [b, v] = profile[i]
+      const low = start + a * inch
+      if (low >= H) break
+      const top = Math.min(H, start + b * inch)
+      const end = u + ((v - u) * (top - low)) / ((b - a) * inch)
+      g.poly(
+        [
+          at(deckFront, low, u),
+          at(cicDoorLine, low, u),
+          at(cicDoorLine, top, end),
+          at(deckFront, top, end),
+        ],
+        'metal #b5b2aa',
+      )
+    }
+  }
+}
 function porch(f, w, d, H) {
   const g = world(f)
   const deck = 'stone #d2c6b2',
     rails = 'metal #494643',
     view = 'view #fff'
+  terraceFlutes(g, H)
   const pt = ([x, z, y]) => [x, y - highWalk, z]
   highApproach({
     slab(a, b, u, v, y) {
@@ -159,6 +229,8 @@ function porch(f, w, d, H) {
   g.box(turnEntry, H / 2 - drop, turnCenter, 0.012, H, cicDoorLine - turnEdge, view)
   g.box(f.x, H, f.z, f.room.w, 0.016, f.room.d, view)
   g.box(mid, -drop / 2, cicDoorLine, crossEnd - turnEntry, drop, 0.115, 'metal #75766f')
+  // The return catches light from the soffit strip at the corner.
+  g.light(hallEdge - 0.452, H - 0.22, deckFront + 0.378, 2.94, 1.1, '#ffe6ba')
   for (const x of [-9.801, -7.056]) g.light(x, H - 0.351, -10.58, 2.713, 0.753)
   g.target(-6.264, -10.586, -1.492, 0.157)
 }

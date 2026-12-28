@@ -6,6 +6,71 @@ import { ExtrudeGeometry, Shape, Path } from 'three'
 // the emblem visible on the masonry. No school artwork is embedded.
 const letters = {
   ' ': [36],
+  W: [
+    124,
+    [
+      [0, 100],
+      [21, 100],
+      [34, 28],
+      [52, 100],
+      [72, 100],
+      [90, 28],
+      [103, 100],
+      [124, 100],
+      [101, 0],
+      [80, 0],
+      [62, 70],
+      [44, 0],
+      [23, 0],
+    ],
+  ],
+  Y: [
+    88,
+    [
+      [0, 100],
+      [22, 100],
+      [44, 60],
+      [66, 100],
+      [88, 100],
+      [54, 42],
+      [54, 0],
+      [34, 0],
+      [34, 42],
+    ],
+  ],
+  D: [
+    88,
+    [
+      [0, 0],
+      [0, 100],
+      [37, 100],
+      [87, 100, 87, 50],
+      [87, 0, 37, 0],
+    ],
+    [
+      [20, 18],
+      [36, 18],
+      [66, 18, 66, 50],
+      [66, 82, 36, 82],
+      [20, 82],
+    ],
+  ],
+  U: [
+    85,
+    [
+      [0, 100],
+      [20, 100],
+      [20, 41],
+      [20, 17, 42.5, 17],
+      [65, 17, 65, 41],
+      [65, 100],
+      [85, 100],
+      [85, 41],
+      [85, 0, 42.5, 0],
+      [0, 0, 0, 41],
+    ],
+  ],
+
   A: [
     94,
     [
@@ -261,36 +326,60 @@ const letters = {
   ],
 }
 
+function outline(shapes, x, y, w, h, data) {
+  const shape = new Shape()
+  for (const [i, path] of data.entries()) {
+    const pen = i ? new Path() : shape
+    for (const [j, p] of path.entries()) {
+      const [a, b, c, d] = p.map((v, k) => (k % 2 ? y + (v * h) / 100 : x + (v * w) / 100))
+      if (!j) pen.moveTo(a, b)
+      else if (p.length === 2) pen.lineTo(a, b)
+      else pen.quadraticCurveTo(a, b, c, d)
+    }
+    pen.closePath()
+    if (i) shape.holes.push(pen)
+  }
+  shapes.push(shape)
+}
+
+// Both lines of the lobby sign are shallow cut letters. A single
+// extrusion for each line leaves the counters open to the wall.
+export function mountedLetters(text) {
+  const glyphs = [...text].map((c) => letters[c])
+  const tracking = 10
+  const width = glyphs.reduce((n, [w]) => n + w + tracking, -tracking)
+  const shapes = []
+  let x = 0
+  for (const [w, ...rings] of glyphs) {
+    if (rings.length) outline(shapes, x, 0, 100, 100, rings)
+    x += w + tracking
+  }
+  const mesh = new ExtrudeGeometry(shapes, {
+    depth: 12,
+    curveSegments: 6,
+    bevelSize: 1,
+    bevelThickness: 1,
+    bevelSegments: 1,
+    bevelOffset: -4.1,
+  })
+  return mesh.translate(-width * 0.5, -50, -6).scale(1 / width, 0.01, 1 / 14)
+}
+
 export function wallLetters() {
   const shapes = []
-  function outline(x, y, w, h, data) {
-    const shape = new Shape()
-    for (const [i, path] of data.entries()) {
-      const pen = i ? new Path() : shape
-      for (const [j, p] of path.entries()) {
-        const [a, b, c, d] = p.map((v, k) => (k % 2 ? y + (v * h) / 100 : x + (v * w) / 100))
-        if (!j) pen.moveTo(a, b)
-        else if (p.length === 2) pen.lineTo(a, b)
-        else pen.quadraticCurveTo(a, b, c, d)
-      }
-      pen.closePath()
-      if (i) shape.holes.push(pen)
-    }
-    shapes.push(shape)
-  }
   function line(label, y, height, spacing) {
     const glyphs = [...label].map((c) => letters[c])
     const units = glyphs.reduce((n, [w]) => n + w + spacing, -spacing)
     const w = (5.411 * 100) / units
     let x = -2.398
     for (const [width, ...contours] of glyphs) {
-      if (contours.length) outline(x, y, w, height, contours)
+      if (contours.length) outline(shapes, x, y, w, height, contours)
       x += ((width + spacing) * w) / 100
     }
   }
   line('ARKANSAS SCHOOL', 0.523, 0.356, 11)
   line('FOR MATH, SCIENCES, + THE ARTS', 0.167, 0.215, 10)
-  const emblem = (path) => outline(-3.813, 0, 1.213, 1.074, [path])
+  const emblem = (path) => outline(shapes, -3.813, 0, 1.213, 1.074, [path])
   emblem([
     [0, 0],
     [50, 100],

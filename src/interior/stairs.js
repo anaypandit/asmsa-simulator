@@ -152,38 +152,52 @@ function riverRocks(g, w, travel, hand) {
 function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false, gripSide = 0) {
   if (balustrade?.draw) return balustrade.draw(g, x, a, b, h0, h1, joined, gripSide)
   const span = Math.hypot(a - b, h0 - h1)
-  const n = Math.max(1, Math.ceil(span / 1.04))
+  const n = Math.max(1, Math.ceil(span / (balustrade?.cap && h0 === h1 ? 1.105 : 1.04)))
   for (let i = joined ? 1 : 0; i <= n; i++) {
     const y = h0 + ((h1 - h0) * i) / n,
       z = a + ((b - a) * i) / n
-    g.box(x, y + 0.499, z, 0.038, 1.064, 0.048, metal)
+    if (balustrade?.cap) {
+      g.box(x, y + 0.502, z, 0.044, 1.077, 0.052, balustrade.cap)
+      for (const height of [0.16, 0.889]) {
+        g.box(x, y + height, z, 0.049, 0.057, 0.065, metal)
+        g.rod([x - 0.03, y + height, z], [x + 0.03, y + height, z], 0.021, steel)
+      }
+    } else g.box(x, y + 0.499, z, 0.038, 1.064, 0.048, metal)
     g.box(x, y + 0.068, z, 0.062, 0.032, 0.072, steel)
   }
   // Rectangular bronze tubes frame the perforated sheets on the CIC
   // stair. The open band under the cap continues around the landing.
   if (balustrade?.cap) {
+    const slope = Math.abs(h0 - h1) > 0.04
     const pt = (t, y) => [x, h0 + (h1 - h0) * t + y, a + (b - a) * t]
-    for (const y of [0.086, 0.94, 1.044]) {
-      g.beam(pt(0, y), pt(1, y), y > 1 ? 0.053 : 0.038, balustrade.cap, y > 1 ? 0.043 : 0.05)
+    for (const y of [0.096, 0.951, 1.057]) {
+      const center = y - (slope && y > 0.9 ? (y > 1 ? 0.024 : 0.014) : 0)
+      g.beam(pt(0, center), pt(1, center), y > 1 ? 0.053 : 0.038, balustrade.cap, y > 1 ? 0.043 : 0.05)
     }
     for (let i = 0; i < n; i++) {
       const u = i / n,
         v = (i + 1) / n
-      g.poly([pt(u, 0.096), pt(v, 0.096), pt(v, 0.937), pt(u, 0.937)], balustrade.infill)
+      g.poly([pt(u, 0.109), pt(v, 0.109), pt(v, 0.939), pt(u, 0.939)], balustrade.infill)
     }
-    if (Math.abs(h0 - h1) > 0.04) {
+    if (slope) {
       // The round grip sits inside the guard, clear of the screen.
-      const shift = gripSide * 0.087
+      const shift = gripSide * 0.077
       const grip = (t) => {
-        const p = pt(t, 0.828)
+        const p = pt(t, 0.887)
         p[0] += shift
         return p
       }
       g.rod(grip(0), grip(1), 0.044, balustrade.grip)
+      // Turn the exposed ends towards the guard, clear of the walk.
+      for (const t of [0, 1]) {
+        const p = grip(t)
+        g.rod(p, pt(t, 0.887), 0.044, balustrade.grip)
+        g.ball(...p, 0.044, 0.044, 0.044, balustrade.grip)
+      }
       for (let i = 0; i <= n; i++) {
         const q = grip(i / n)
         g.rod(q, [q[0], q[1] - 0.048, q[2]], 0.017, balustrade.grip)
-        g.rod([q[0], q[1] - 0.048, q[2]], pt(i / n, 0.78), 0.019, balustrade.grip)
+        g.rod([q[0], q[1] - 0.048, q[2]], pt(i / n, 0.839), 0.019, balustrade.grip)
       }
     }
     return
@@ -234,7 +248,7 @@ function run(
   returnLength,
 ) {
   const rise = h / (steps + backSteps),
-    span = w * 0.5 - 0.092
+    span = w * 0.5 - (panel?.cap ? 0.132 : 0.092)
   const turn = steps * rise
   // The two runs may span different lengths in a stepped core.
   for (const side of [-1, 1]) {
@@ -248,11 +262,23 @@ function run(
     for (let i = 0; i < n; i++) {
       const level = start + (i + 1) * rise,
         z = from + side * (i + 0.5) * step
-      g.box(x, level - 0.068, z, span, 0.082, step + 0.012, metal)
-      g.box(x, level - 0.021, z, span, 0.042, step + 0.006, tread)
+      const pale = panel?.riser && (lower || i < n - 1)
+      // On the last step the landing nosing covers the side channel.
+      const width = panel?.riser && !pale ? span + 0.107 : span
+      if (pale) g.box(x, level - 0.068, z + side * 0.023, span, 0.082, step - 0.046, metal)
+      else g.box(x, level - 0.068, z, span, 0.082, step + 0.012, metal)
+      g.box(x, level - 0.021, z, width, 0.042, step + 0.006, tread)
       if (closed) {
-        g.box(x, level - rise / 2, z - side * (step * 0.5 - 0.019), span, rise - 0.016, 0.031, metal)
-        g.box(x, level - 0.009, z - side * (step * 0.5 - 0.009), span, 0.023, 0.045, tread)
+        g.box(
+          x,
+          level - rise / 2,
+          z - side * (step * 0.5 - 0.019),
+          span,
+          panel?.riser ? rise + 0.002 : rise - 0.016,
+          0.031,
+          pale ? panel.riser : metal,
+        )
+        g.box(x, level - 0.009, z - side * (step * 0.5 - 0.009), width, 0.023, 0.045, tread)
         for (const off of [0.014, 0.026, 0.038])
           g.box(x, level + 0.001, z - side * (step * 0.5 - off), span, 0.002, 0.004, '#635048')
       } else g.box(x, level - 0.007, z - side * (step * 0.5 - 0.009), span, 0.016, 0.034, 'metal #c1bdaf')
@@ -269,7 +295,7 @@ function run(
       )
     }
     for (const s of [-1, 1]) {
-      const v = x + s * (span * 0.5 - 0.012)
+      const v = x + s * (span * 0.5 - (panel?.cap ? 0.002 : 0.012))
       if (deepStringer) {
         // A closed steel channel conceals the tread ends. The two
         // flanges project slightly beyond the web on either side.
@@ -278,18 +304,55 @@ function run(
         flange(-0.007, 0.095, 0.286, 'metal #4b4d50')
         flange(0.156, 0.121, 0.026, 'metal #696a68')
         flange(-0.169, 0.121, 0.028, 'metal #373c3c')
+      } else if (panel?.riser) {
+        // Set the steel cheeks alongside the treads. A channel through
+        // the concrete used to leave exposed wedges at every corner.
+        const at = x + s * (span * 0.5 + 0.029)
+        g.beam(
+          [at, start - 0.012, from],
+          [at, start + rise * (n - 1) - 0.012, to - side * step],
+          0.062,
+          metal,
+          0.271,
+        )
+        g.box(at, start + rise * n - 0.15, to - (side * step) / 2, 0.065, 0.233, step, metal)
       } else g.beam([v, start - 0.031, from], [v, start + rise * n - 0.031, to], 0.119, metal, 0.141)
       // In enclosed cores the outer handrail attaches to the wall.
       if (enclosed && s === side * hand) continue
       if (!lower && wallRail && s === hand) {
         // A handrail fixed to the glazed side of the upper flight.
         // Leave the opposite guard and the turn's guard intact.
-        const point = (t) => [v, start + 0.951 + rise * n * t, from + (to - from) * t]
-        g.rod(point(0), point(1), 0.047, panel?.grip || steel)
-        for (let i = 0; i <= 4; i++) {
-          const [, y, z] = point(i / 4)
-          g.rod([v, y, z], [v, y - 0.087, z], 0.027, steel)
-          g.rod([v, y - 0.087, z], [v + hand * wallRail, y - 0.087, z], 0.027, steel)
+        const u = v - (panel?.cap ? hand * 0.027 : 0)
+        const height = panel?.cap ? 0.927 : 0.951
+        const point = (t) => [u, start + height + rise * n * t, from + (to - from) * t]
+        const finish = panel?.grip || steel
+        g.rod(point(0), point(1), 0.047, finish)
+        if (!panel?.cap)
+          for (let i = 0; i <= 4; i++) {
+            const [, y, z] = point(i / 4)
+            g.rod([u, y, z], [u, y - 0.087, z], 0.027, steel)
+            g.rod([u, y - 0.087, z], [u + hand * wallRail, y - 0.087, z], 0.027, steel)
+          }
+        if (panel?.cap) {
+          // Keep fixings on the stair side of the glazed wall. The
+          // top post is visible in the photo. Infer the lower supports.
+          for (const i of [0, 0.25, 0.54]) {
+            const p = point(i)
+            const t = [u, p[1] - height, p[2]]
+            g.rod(p, t, 0.04, finish)
+            g.cyl(u, t[1] + 0.012, t[2], 0.064, 0.03, metal)
+          }
+          // Return the round rail onto its foot at the upper landing.
+          const [, y, z] = point(1)
+          const end = z + 0.118,
+            radius = 0.066
+          const arc = (a) => [u, y - radius + radius * Math.cos(a), end - radius + radius * Math.sin(a)]
+          g.rod(point(1), arc(0), 0.047, finish)
+          for (let j = 0; j < 6; j++)
+            g.rod(arc((j * Math.PI) / 12), arc(((j + 1) * Math.PI) / 12), 0.047, finish)
+          g.rod(arc(Math.PI / 2), [u, y - height, end], 0.047, finish)
+          g.cyl(u, y - height + 0.011, end, 0.102, 0.022, finish)
+          g.cyl(u, y - height + 0.028, end, 0.068, 0.019, metal)
         }
       } else {
         const lift = panel?.cap ? 0 : 0.082
@@ -443,7 +506,11 @@ export function returnStair(
       const mid = -hand * (w / 4 - 0.006)
       const height = deepStringer ? 0.229 : 0.126
       g.box(mid, -height / 2, 0, w / 2 + 0.138, height, 0.13, metal)
-      rail(g.at(mid, 0, angle), 0, -w / 4 - 0.012, w / 4 + 0.012, 0, 0, metal, panel)
+      // On a return with a screen, let the corner reach the center post.
+      const halfRun = w / 4 + 0.012
+      const edge = panel?.cap ? -hand * (w / 2 - 0.047) - mid : -hand * halfRun
+      const center = panel?.cap ? hand * 0.068 - mid : hand * halfRun
+      rail(g.at(mid, 0, angle), 0, Math.min(edge, center), Math.max(edge, center), 0, 0, metal, panel)
       if (!enclosed) {
         // The guard posts sit on narrow border channels. Extend the
         // side guard to the rear wall when the turn is exposed.
