@@ -1,3 +1,4 @@
+import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
 import { basinGeometry, tapGeometry } from './basin.js'
 import { instrumentShell } from './instrument-shell.js'
 import { supportField } from './supports.js'
@@ -147,6 +148,9 @@ function buildMeshes(scene, model, materials, compact) {
     if (kind === 'scopeFrame' && !shapes.scopeFrame) shapes.scopeFrame = instrumentShell(false)
     if (kind === 'scopeHead' && !shapes.scopeHead) shapes.scopeHead = instrumentShell(true)
     if (kind === 'soundBox' && !shapes.soundBox) shapes.soundBox = soundBox()
+    if (kind === 'labBack' && !shapes.labBack) shapes.labBack = chairShell(compact)
+    if (kind === 'gear' && !shapes.gear) shapes.gear = gearBlank(compact)
+    if (kind === 'channel' && !shapes.channel) shapes.channel = railWeb(compact)
     if (kind === 'pillow' && !shapes.pillow) shapes.pillow = textileGeometry(kind)
     add(kind + mat.id, shapes[kind], mat, p, color)
   }

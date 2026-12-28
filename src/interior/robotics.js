@@ -71,7 +71,7 @@ function blocks(c, W, H) {
     c.fillRect(x + 0.224 * W, y + H * 0.024, 0.082 * W, H * 0.04)
   }
 }
-function laptop(q) {
+export function laptop(q) {
   q.soft(0, 0.01, 0, 0.351, 0.02, 0.222, casework)
   for (let i = 0; i < 6; i++) q.box(0, 0.021, -0.076 + 0.019 * i, 0.302, 0.003, 0.016, ink)
   q.box(0, 0.021, 0.067, 0.119, 0.002, 0.061, '#727c86')

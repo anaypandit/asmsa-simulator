@@ -105,7 +105,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 17)
+  assert.equal(indoorViews.length, 18)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {

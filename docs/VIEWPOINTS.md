@@ -78,11 +78,12 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), May 7, 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
 | [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), Dec 5, 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
 | [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. Across the aisle the kitchen door and clock are to the right of the hood. The equipment layout is approximate. |
+| [Robotics bench](https://anaypandit.github.io/asmsa-simulator/#view/robotics) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0699.jpg), Feb 4, 2025 | Look for the yellow parts bins and blue chairs. The [MakerSpace setting](INTERIORS.md#robotics-in-cic-113-and-the-makerspace) is approximate. The school lists Robotics in nearby CIC 113. |
 | [Ceramics studio](https://anaypandit.github.io/asmsa-simulator/#view/ceramics) | [ASMSA ceramics class](https://www.asmsa.org/wp-content/uploads/2025/04/ASMSA-0365.jpg), spring 2025 | Compare the brush, white mug and glaze containers. The [worktable study](INTERIORS.md#ceramics-and-3d-art) illustrates the class in 2104. The room and camera station in the reference are unknown. |
 
 Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
 
-The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. Five indoor views use their camera dates.
+The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. Six indoor views use their camera dates.
 
 ### Checking indoor landmarks
 
@@ -92,6 +93,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | --- | --- | ---: | ---: | ---: | ---: |
 | Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
 | Advanced chemistry | Cabinet frames, hinges and pulls, chart, vent, lights, counters, tile and instruments | 51 | 880 px | 2.77 px | 6.42 px |
+| Robotics bench | Door and window edges, switch, supplies, chair shells, bin rims, gears, workstation and wheels | 43 | 917 px | 2.44 px | 9.34 px |
 | Oaklawn landing | Steps, glass return, rails, canopy, lights, vent, sign and passage | 49 | 1,041 px | 2.83 px | 10.75 px |
 | Selig Auditorium | Vault ribs, trim, lights, vents, screen, speakers, wood rail and luncheon decorations | 102 | 960 px | 1.50 px | 8.59 px |
 | Selig Auditorium, rear check | Vault, fittings, brackets, screen, round window and gallery rail | 104 | 1,280 px | 1.20 px | 5.16 px |
@@ -114,6 +116,8 @@ At [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel)
 We held the bay spacing and gallery rise fixed while fitting the three cameras and the common curve of the ribs. The checks project the brass trim, pendant centers, mounts, vents, speakers, screen, round window and visible points on the rail and furnishings. Marks on a curve measure the shortest image distance to the axis of the modeled trim. Measurements use the source grids at 1,920, 2,560 and 2,048 pixels wide and report errors at half those widths. The largest offset is at a ceiling vent. The marks helped fit the model, so the results describe the alignment achieved in these images. They cannot verify absolute scale or the condition of the room today.
 
 [The school dates the event](https://www.asmsa.org/news/selig-hall-dedicated-during-annual-directors-circle-luncheon/) to October 7, 2022. The exact time is unknown. Daylight is an artistic estimate, and the pictures show different moments in the luncheon. The furniture arrangement combines the covered easel and two balloon columns with the lectern in the school’s photograph.
+
+The [robotics marks](../tools/robotics-landmarks.js) use a 917-pixel-wide version of the 2,048 × 1,463 image. The door frame, pane and tabletop guide perspective. The molded chair openings and visible tool-case corners constrain the equipment positions. The estimated worktop height is 75 cm. The marks helped fit the camera, so a close match in this view leaves uncertainty in depth, scale and the [room assignment](INTERIORS.md#robotics-in-cic-113-and-the-makerspace).
 
 At the [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing), the [49 marks](../tools/landing-landmarks.js) use the [school’s 2,048-pixel photograph](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg). A point such as a window corner has a corresponding point in the model. For a rail partly hidden by the group, the check measures the shortest distance to the projected rail centerline. The same method follows the two rims of the circular ceiling feature. The largest difference occurs along its upper edge. The overall fit depends on the estimated focal length, principal point and camera position. It cannot establish construction dimensions.
 
@@ -141,7 +145,7 @@ The marks guided the fit. Some edges are partly hidden by people or furniture. A
 
 ### Reading the indoor clock
 
-The light control cycles through the five presets and returns to the camera time for the five views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through the five presets and returns to the camera time for the six views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -149,9 +153,10 @@ The light control cycles through the five presets and returns to the camera time
 | Selig Hall single | Aug 29, 2022, 3:13 pm | Canon EOS 5D Mark IV, 70 mm, f/2.8, 1/200 s, ISO 160 | The file reports UTC−06 during daylight saving time. The model assumes a local clock reading at UTC−05. The apparent field of view is much wider than the lens tag suggests. The model uses the window and furniture edges to estimate the framing. |
 | Life sciences | Mar 9, 2022, 1:55 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 560 | Camera clock assumed local at UTC−06. |
 | Advanced chemistry | May 7, 2024, 1:17 pm | Nikon D5200, 30 mm, f/4.5, 1/30 s, ISO 1000 | Camera clock assumed local at UTC−05. |
+| Robotics bench | Feb 4, 2025, 3:50 pm | Nikon D5200, 24 mm, f/4, 1/60 s, ISO 500 | Camera clock assumed local at UTC−06. The metadata records flash. Its strength and the contribution from ceiling lights are estimated. |
 | Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
 
-Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the five clocks.
+Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the six clocks.
 
 The [EXIF flash field](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-constant-property-item-descriptions#propertytagexifflash) indicates that a flash fired in the Selig single (0x09) and life sciences (0x0f) photographs. At the photo time these views include a steady foreground fill that falls off with distance. The relative strength and white balance are estimates. Switching presets or leaving the camera returns to normal illumination.
 

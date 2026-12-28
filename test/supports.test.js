@@ -163,3 +163,30 @@ test('A mug on a twin-room shelf shades that shelf with visitors off in both ren
     shadows.dispose()
   }
 })
+
+test('A tire rests across its tread and a loose sprocket lies flat on the work surface', () => {
+  const field = supportField()
+  const bench = 0.751
+  const horizontal = { ...piece, kind: 'cylinder', h: 0.032, w: 0.11, d: 0.11, y: bench + 0.055 }
+  const tire = { ...horizontal, roll: Math.PI / 2 }
+  const axle = { ...horizontal, pitch: Math.PI / 2 }
+  const gear = {
+    ...piece,
+    kind: 'gear',
+    w: 0.098,
+    h: 0.098,
+    d: 0.023,
+    y: bench + 0.0115,
+    pitch: Math.PI / 2,
+  }
+  for (const p of [tire, axle, gear]) field.insert(p, 'lab')
+  field.select(['lab'])
+  const supports = field.active.flat()
+  assert.equal(supports.length, 3)
+  for (const q of supports) assert.ok(Math.abs(q.y - q.h / 2 - bench) < 1e-6)
+  assert.equal(supports[0].w, tire.h)
+  assert.equal(supports[1].d, axle.h)
+  assert.equal(supports[2].d, gear.h)
+  assert.equal(supports[2].kind, 'cylinder')
+  assert.equal(gear.pitch, Math.PI / 2)
+})

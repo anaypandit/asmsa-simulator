@@ -111,7 +111,7 @@ The [fall 2026 master schedule, pages 2–4](https://www.asmsa.org/wp-content/up
 | 110 | [Writing workshop](https://anaypandit.github.io/asmsa-simulator/#inside/cic/cic-flex) | Composition and literature |
 | 111 | [Humanities seminar](https://anaypandit.github.io/asmsa-simulator/#inside/cic/projects) | Composition, Greek literature and creative writing |
 | 112 | [English and humanities](https://anaypandit.github.io/asmsa-simulator/#inside/cic/computing) | Sophomore English and humanities |
-| 113 | [Programming](https://anaypandit.github.io/asmsa-simulator/#inside/cic/coding) | Computer programming |
+| 113 | [Programming and robotics](https://anaypandit.github.io/asmsa-simulator/#inside/cic/coding) | Programming and [Robotics](#robotics-in-cic-113-and-the-makerspace) |
 | 132 | [Digital arts](https://anaypandit.github.io/asmsa-simulator/#inside/cic/digital) | Photography, graphic design and film |
 | 209 | [Morris Studio](https://anaypandit.github.io/asmsa-simulator/#inside/cic/rehearsal) | Music |
 | 210C | [Oaklawn](https://anaypandit.github.io/asmsa-simulator/#inside/cic/oaklawn) | Wind ensemble in the Measel Room |
@@ -141,6 +141,14 @@ The [view from the stairs](https://anaypandit.github.io/asmsa-simulator/#view/la
 The [comparison](VIEWPOINTS.md#checking-indoor-landmarks) covers visible parts of the stair and lobby. The camera, riser count, concealed supports, guard dimensions, exact sign placement and ceiling heights are estimates. The modeled passage connects to the elevator lobby in the [upper plan](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=30). [Tests](../test/cic-stair.test.js) check both approaches, the view through the glass, the joint between levels and the tread heights.
 
 The [MakerSpace](https://anaypandit.github.io/asmsa-simulator/#inside/cic/make) uses the [school’s description](https://www.asmsa.org/news/asmsa-sets-groundbreaking-for-creativity-and-innovation-complex/), a [school photograph](https://www.asmsa.org/wp-content/uploads/2019/02/42151673121_14a99aabce_k-1-1.jpg) and the admissions film around 0:03. The [digital arts lab](https://anaypandit.github.io/asmsa-simulator/#inside/cic/digital) and [photography studio](https://anaypandit.github.io/asmsa-simulator/#inside/cic/fabrication) illustrate [photography and design coursework](https://catalog.asmsa.org/arts-and-humanities/visual-arts). The tabletop still life, lighting kit, camera and framed views form a fictional assignment.
+
+### Robotics in CIC 113 and the MakerSpace
+
+The school places Robotics in [CIC 113](https://anaypandit.github.io/asmsa-simulator/#inside/cic/coding) in [spring 2025](https://www.asmsa.org/wp-content/uploads/2025/01/MasterScheduleS25.pdf#page=2), [fall 2025](https://www.asmsa.org/wp-content/uploads/2025/08/ASMSA-Master-Schedule-Fall-2025.pdf#page=2), [spring 2026](https://www.asmsa.org/wp-content/uploads/2026/01/MasterScheduleS26.pdf#page=1) and [fall 2026](https://www.asmsa.org/wp-content/uploads/2026/08/MasterScheduleF26.pdf#page=2). Search for **Robotics** or **Programming** to reach that classroom. The work station beside the computers draws on the [September 2025 quarterly report cover](https://www.asmsa.org/wp-content/uploads/2025/09/ASMSA-September-2025-Quarterly-Report-page-1.jpg). Look for two tracked projects, a block-programming screen and the blue balloon. Their position and the particular class setup are estimates.
+
+The [workshop view](https://anaypandit.github.io/asmsa-simulator/#view/robotics) is a separate study of a [February 2025 tour photo](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0699.jpg). It shows the long bench, curved blue seats, yellow totes, open parts cases and a window next to a doorway. Neither photo identifies a room number. The model places the long bench in the neighboring MakerSpace. The shared window, its location on the dividing wall, the side occupied by the camera and the clearances behind the chairs are inferred. The planned walking route around the bench informed the counter depth. The pictures cannot establish current equipment positions or exact dimensions.
+
+The [landmark checks](VIEWPOINTS.md#checking-indoor-landmarks) compare visible surfaces. [Room tests](../test/robotics.test.js) also follow the aisle around the bench, check the view through the glass in both directions and keep the path between the two spaces through their doors.
 
 ## Helen Selig Hall and Selig Auditorium
 

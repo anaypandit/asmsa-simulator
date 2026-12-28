@@ -1,3 +1,4 @@
+import { programmingBench } from './maker-lab.js'
 import { writingExercise, codingExercise, blueprint } from './cic-coursework.js'
 import { half, seed } from './model.js'
 import { artDesk } from './cic-studio.js'
@@ -150,19 +151,22 @@ function computing(f, w, d) {
     screen(front.at(-0.562, 0, 0, 1.614), 2.658, codingExercise())
     cabinet(front.at(-0.575, 0.337), 2.822, 0.612, 0.813, oak)
     board(f.at(-w / 2 + 0.214, -0.206, half), 3.342)
-    pinboard(f.at(w / 2 - 0.157, -0.597, -half), 2.719, true)
+    pinboard(f.at(w / 2 - 0.157, 1.661, -half), 1.584, true)
     for (const [row, z] of [-1.969, -0.568, 0.837].entries()) {
       for (const s of [-1, 1]) {
         const q = f.at(s * 1.297, z)
         table(q, 1.83, 0.74, 0.758, maple)
         q.box(0, 0.809, -0.315, 1.805, 0.1, 0.068, graphite)
+        const kit = s < 0 && row === 2
+        if (kit) programmingBench(q.at(0, 0, 0, 0.758))
         for (const k of [-1, 1]) {
           const place = q.at(0.444 * k, 0)
-          computer(
-            place.at(0, -0.109, 0, 0.762),
-            codingExercise(3 + row + (s > 0 ? 2 : 0) + (k > 0 ? 1 : 0)),
-            (row + s + k) % 5 !== 0,
-          )
+          if (!kit)
+            computer(
+              place.at(0, -0.109, 0, 0.762),
+              codingExercise(3 + row + (s > 0 ? 2 : 0) + (k > 0 ? 1 : 0)),
+              (row + s + k) % 5 !== 0,
+            )
           chair(place.at(0.021, 0.602, Math.PI + (rng() - 0.5) * 0.124), '#455360', 'office')
         }
       }

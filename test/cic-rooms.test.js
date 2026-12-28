@@ -67,6 +67,8 @@ test('CIC searches distinguish course rooms from hall sections and older numbers
     for (const prefix of ['', 'CIC', 'cic ', 'Room '])
       assert.equal(findRooms(prefix + code)[0]?.r.id, id, prefix + code)
   }
+  for (const q of ['Robotics', 'Programming', 'CIC 113']) assert.equal(findRooms(q)[0].r.id, 'coding', q)
+  assert.equal(findRooms('MakerSpace')[0].r.id, 'make')
   assert.equal(findRooms('computer science I')[0].r.id, 'coding')
   assert.equal(findRooms('computer science II')[0].r.id, 'computing')
   for (const q of ['Hugo', 'Rainey', 'Measel', 'CIC 210C', 'CIC201C', '201C']) {

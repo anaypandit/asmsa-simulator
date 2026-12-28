@@ -4,7 +4,7 @@ import { visit } from './visit.js'
 
 // Indoor frames use local floor coordinates. Focal length, station point
 // and principal point are visual estimates. Dates marked Uploaded refer
-// to publication. The five camera dates use Central time. See the
+// to publication. The six camera dates use Central time. See the
 // viewpoint notes for missing or inconsistent offsets. In the Selig
 // Union image the very early recorded time is itself uncertain.
 const media = 'https://www.asmsa.org/wp-content/uploads/'
@@ -218,6 +218,24 @@ export const indoorViews = [
     text: 'The partition closes for rehearsal. The windows and ring light suggest this end of Oaklawn. The exact section and seating are estimates.',
     pose: [-0.5169, 1.5309, 8.9655, 1.2749, -0.2351, -0.0078],
     lens: [672, 480, 516.73, 333.434, 238.614],
+  },
+  {
+    code: 'robotics',
+    title: 'Robotics bench',
+    building: 'cic',
+    room: 'make',
+    also: ['coding'],
+    credit: 'ASMSA',
+    date: 'Feb 4, 2025',
+    flash: [1.087, 1.09, 1.325, 4.911],
+    captured: '2025-02-04T15:50:22-06:00',
+    light: 'Photo',
+    exposure: [4, 1 / 60, 500],
+    estimated: true,
+    url: media + '2025/02/DSC_0699.jpg',
+    text: 'Look for the yellow parts bins and blue chairs. The MakerSpace setting is approximate. The school lists Robotics in nearby CIC 113.',
+    pose: [0.33291, 1.58791, 15.89821, 2.22745, -0.15458, 0.03863],
+    lens: [917, 655.064, 1022.794, 418.625, 307.949],
   },
   {
     code: 'ceramics',

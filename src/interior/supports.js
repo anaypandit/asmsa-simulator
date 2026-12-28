@@ -8,6 +8,24 @@ import { shadowLayer, updateLayer, disposeLayer } from './shadow-layer.js'
 
 const kinds = new Set(['box', 'soft', 'pillow', 'ball', 'cylinder', 'bowl'])
 const transparent = /^(view|glass|glow|mesh|water|screen) /
+// Wheels touch the bench along a short band across their tread.
+// Re-express a horizontal axle in the support plane without changing
+// its mesh, and keep a round footprint for a gear lying on its side.
+function contactShape(p) {
+  const pitch = Math.abs(p.pitch || 0),
+    roll = Math.abs(p.roll || 0)
+  const flat = Math.abs(pitch - Math.PI / 2) < 0.001
+  if (p.kind === 'gear') {
+    if (flat) return { ...p, kind: 'cylinder', h: p.d, d: p.h, pitch: 0 }
+    return { ...p, kind: 'soft', w: p.w * 0.34 }
+  }
+  if (p.kind !== 'cylinder' || p.h < 0.016 || p.h > 1.5 * p.w || Math.abs(p.w - p.d) > 0.002) return p
+  if (flat && roll < 0.001) return { ...p, kind: 'soft', w: p.w * 0.34, h: p.d, d: p.h, pitch: 0 }
+  if (pitch < 0.001 && Math.abs(roll - Math.PI / 2) < 0.001)
+    return { ...p, kind: 'soft', w: p.h, h: p.w, d: p.d * 0.34, roll: 0 }
+  return p
+}
+
 function contact(p) {
   if (p.shell || !p.room || !kinds.has(p.kind) || transparent.test(p.mat)) return false
   const a = Math.min(p.w, p.d),
@@ -23,7 +41,8 @@ function contact(p) {
 export function supportField() {
   const byRoom = new Map()
   const active = []
-  function insert(p, key) {
+  function insert(piece, key) {
+    const p = contactShape(piece)
     if (!contact(p)) return
     if (!byRoom.has(key)) byRoom.set(key, [])
     byRoom.get(key).push(p)

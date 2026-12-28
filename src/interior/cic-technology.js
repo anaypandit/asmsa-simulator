@@ -253,10 +253,13 @@ function rearWing({ add, glazing, door }) {
     arrival: [4.808, 10.277, 2.94, 0.224],
   })
   door('project', 'cic-recess', null, 0, 'open')
-  door('cic-recess', 'make', [3.783, 10.84], 1.011, 'glass')
+  const makerDoor = door('cic-recess', 'make', [3.783, 10.84], 1.011, 'glass')
+  makerDoor.ajar = 0.968
+  makerDoor.aluminiumTrim = true
+  makerDoor.finish = 'oak #daa467'
   add(
     'coding',
-    'Programming lab',
+    'Programming and robotics',
     'computer',
     [
       [6.335, 9.874],
@@ -266,7 +269,23 @@ function rearWing({ add, glazing, door }) {
       [4.378, 10.84],
       [6.335, 10.84],
     ],
-    { windows: glazing, floor: carpet, cicUse: 'computing', angle: Math.PI },
+    {
+      windows: glazing,
+      floor: carpet,
+      cicUse: 'computing',
+      angle: Math.PI,
+      // A workshop photo shows an interior window beside the work
+      // counter. Its position on this shared wall is an estimate.
+      interiorWindows(edge, start, end) {
+        if (edge.other?.id !== 'make') return []
+        const mid = (14.321 - edge.z) / edge.dz
+        const width = 1.755
+        if (mid - width / 2 < start || mid + width / 2 > end) return []
+        return [
+          { mid: mid - start, width, columns: 2, base: 0.964, head: 2.207, rails: [], style: 'bright' },
+        ]
+      },
+    },
   )
   door('cic-recess', 'coding', [5.487, 10.84], 1.331)
 }
@@ -325,7 +344,7 @@ function classes(f) {
       'english creative writing ancient greek literature humanities composition flex lab classroom',
     ],
     computing: ['112', 'english sophomore humanities through the arts classroom computer science II 2'],
-    coding: ['113', 'python programming computing computer science I 1'],
+    coding: ['113', 'python programming computing computer science I 1 robotics robots game programming'],
     digital: ['132', 'graphic design photography digital arts film'],
   }
   for (const r of f.rooms) {

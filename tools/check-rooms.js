@@ -6,6 +6,7 @@ import { roomProjection } from './room-projection.js'
 import assert from 'node:assert/strict'
 import { cornerPrints } from '../src/interior/selig-suites.js'
 import { auditoriumMarks, rear, side } from './auditorium-landmarks.js'
+import { roboticsMarks } from './robotics-landmarks.js'
 import { landingMarks } from './landing-landmarks.js'
 import { lifeMarks, chemistryMarks } from './lab-landmarks.js'
 
@@ -35,6 +36,7 @@ function observe(code, width, mark, alternate) {
 observe('life', 2048, lifeMarks)
 observe('elements', 2048, chemistryMarks)
 observe('landing', 2048, landingMarks)
+observe('robotics', 917, roboticsMarks)
 observe('chapel', 1920, auditoriumMarks(0))
 observe('chapel', 2560, auditoriumMarks(1), rear)
 observe('chapel', 2048, auditoriumMarks(2), side)

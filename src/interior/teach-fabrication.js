@@ -1,6 +1,7 @@
 import { blueprint, codingExercise } from './cic-coursework.js'
 import { robotics, partsBoard } from './robotics.js'
-import { half, sequence, seed } from './model.js'
+import { half, sequence, seed, frame } from './model.js'
+import { buildLab } from './maker-lab.js'
 import {
   book,
   cabinet,
@@ -88,30 +89,6 @@ function cutter(f) {
   f.shade(0, 0, 1.534, 0.814, 0.67)
 }
 
-function dividedCounter(f, length) {
-  f.box(0, 0.532, 0, length, 1.064, 0.132, 'plaster #e6e0d4')
-  f.box(0, 0.055, 0, length, 0.11, 0.148, graphite)
-  const n = Math.round(length / 1.245)
-  for (let i = 0; i < n; i++)
-    f.box(((i + 0.5) / n - 0.5) * length, 1.766, 0, length / n - 0.051, 1.434, 0.016, 'glass #b9d0cc')
-  for (const y of [1.068, 2.453]) f.box(0, y, 0, length + 0.069, 0.077, 0.176, paper)
-  sequence(-length / 2, length / 2, n + 1, (x) => f.box(x, 1.763, 0, 0.073, 1.391, 0.153, paper))
-  for (const s of [-1, 1]) f.box((s * length) / 2, 0.535, 0, 0.071, 1.07, 0.156, paper)
-  f.block(0, 0, length + 0.061, 0.164, 2.491)
-}
-
-function sampleBands(f, rnd) {
-  for (let i = 0; i < 4; i++) {
-    const q = f.at((i - 1.5) * 0.201, rnd() * 0.054, rnd() * 0.272)
-    const col = spools[i]
-    for (let j = 0; j < 8; j++) {
-      const a = (j - 3.5) * 0.342
-      q.box(0.086 * Math.sin(a), 0.022, -0.086 * Math.cos(a), 0.031, 0.044, 0.009, col, -a)
-    }
-    q.box(0, 0.026, 0.029, 0.108, 0.051, 0.068, col)
-  }
-}
-
 function printerWall(f, length) {
   cabinet(f, length, 0.849, 0.806, 'oak #be975f', false)
   f.box(0, 0.815, 0, length + 0.034, 0.042, 0.925, '#e4e1d7')
@@ -123,51 +100,30 @@ function printerWall(f, length) {
 }
 
 export function maker(f, w, d) {
-  const rnd = seed(f.room.id),
-    roomy = w >= 9.61,
-    length = d - 3.153
-  const line = w * 0.5 - 2.631
-  printerWall(f.at(-w * 0.5 + 0.61, roomy ? -0.92 : 0, half), length + (roomy ? -0.474 : 0.156))
-  if (roomy) dividedCounter(f.at(-line, 0, half), length + 0.318)
-  const work = f.at(roomy ? -line + 0.498 : -1.478, 0, half)
-  const n = Math.max(2, Math.round(length / 1.738))
-  const step = length / n
-  for (let j = 0; j < n; j++) {
-    const t = work.at((j - (n - 1) * 0.5) * step, 0)
-    table(t, step - 0.037, 0.732, 0.738, 'oak #e3bb80')
-    for (const s of [-1, 1]) chair(t.at(step * 0.234 * s, 0.622, Math.PI + rnd() * 0.118), navy, 'chair')
-    const top = t.at(0, 0, 0, 0.739)
-    if (j === 0 && step > 1.4) {
-      robotics(top)
-      continue
-    }
-    if (j === 1) sampleBands(top.at(-0.144, -0.122), rnd)
-    else if (j === 0) pencils(top.at(0.352, -0.147), blue)
-    else book(top.at(-0.183, -0.141, 0.133))
-    notes(top.at(0.237, 0.139, rnd() * 0.243))
-  }
+  // Keep one continuous route between the two islands from the
+  // shared lab entrance to the back windows and the four printers.
+  const plan = frame(f.model, 0, 0, 0, 0, f.room)
+  printerWall(plan.at(-1.125, 10.512), 4.151)
   const stations = f.at(w * 0.5 - 0.787, 0, -half)
   cutter(stations.at(-d * 0.278, 0))
-  rack(stations.at(d * 0.247, roomy ? 0.282 : -0.224), 1.833, 0.726, 'tools', true)
-  const boardPos = f.at(w * 0.5 - 0.155, 0, -half)
-  partsBoard(boardPos, Math.min(1.784, d * 0.213))
-  if (roomy) {
-    for (const s of [-1, 1]) {
-      const p = f.at(1.962, s * length * 0.284, -half)
-      const l = length * 0.414
-      workTable(p, l, 0.952)
-      const top = p.at(0, 0, 0, 0.859)
-      if (s === 1) {
-        robotics(top.at(0, 0.063))
-        pencils(top.at(-0.68, -0.217), graphite)
-        notes(top.at(0.715, 0.164, -0.136))
-      } else {
-        truss(top.at(0.015, 0.018), l * 0.733)
-      }
-      for (const j of [-1, 1]) chair(p.at(l * 0.224 * j, -0.712, 0.094), ink, 'stool')
+  rack(stations.at(d * 0.247, 0.282), 1.833, 0.726, 'tools', true)
+  partsBoard(f.at(w * 0.5 - 0.155, 0, -half), 1.653)
+  for (const s of [-1, 1]) {
+    const p = f.at(1.962, s * 1.313, -half)
+    workTable(p, 1.914, 0.952)
+    const top = p.at(0, 0, 0, 0.859)
+    if (s === 1) {
+      robotics(top.at(0, 0.063))
+      pencils(top.at(-0.68, -0.217), graphite)
+      notes(top.at(0.715, 0.164, -0.136))
+    } else {
+      truss(top.at(0.015, 0.018), 1.401)
+      book(top.at(0.806, 0.174, 0.096))
     }
+    for (const j of [-1, 1]) chair(p.at(0.427 * j, -0.712, 0.094), ink, 'stool')
   }
-  f.target(-0.047, d * 0.5 - 0.777, Math.PI + 0.294, 0.217)
+  buildLab(plan)
+  plan.target(2.852, 11.521, -0.447, 0.207)
 }
 
 function truss(f, w) {
