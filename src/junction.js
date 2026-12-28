@@ -141,6 +141,7 @@ export const pinePole = [140.262, 14.34, 11.873]
 // Bright retroreflective returns are distinct from the taller utility
 // pole. The thin support and the exact panel silhouettes are estimates.
 export const churchPole = [153.184, 12.083, 12.005]
+export const parishPole = [157.863, 50.794, 11.824]
 export const pineSign = [139.719, 13.918, 3.47]
 export const pineLimit = [132.281, 5.695, 2.32]
 export const pineHydrant = [140.918, 18.714]
@@ -169,6 +170,7 @@ export const signPosts = [
   ...placeMarkers,
   ...placeSigns,
   churchPole,
+  parishPole,
   pineSign,
   pineLimit,
   [131.121, -79.16, 3.035],

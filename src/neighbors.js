@@ -3,24 +3,20 @@ import { glasshouse } from './glasshouse.js'
 import { greenhouse, shelter } from './upland.js'
 import { upperShops, shopFootprints } from './shops.js'
 import { saintMary, hall, firstPresbyterian } from './whittington.js'
+import { church, educationWing, educationWall } from './presbyterian-wing.js'
 import { frame, range, span } from './construction.js'
 import { volume } from './layout.js'
 import { parishAxis, parishBody, parishHall } from './parish.js'
 
 // Buildings near the walk limit. Roof extents come from the 2025 returns.
 // These are simple exterior silhouettes and window patterns, with no interiors.
-// The stone church is turned another 6.4 degrees from the avenue.
-// Both pitched roof normals put its local angle near 0.2285 radians.
-const church = { x: 170, z: 42, a: 0.2285 }
 const outbuildings = { x: -133, z: -61, a: 0.01 }
 const westShed = { x: -96, z: -78, a: -0.128 }
 const house = { x: -63, z: 73, a: 0 }
 const units = [
   [church, -7.728, 10.456, -22.962, -7.233, 201.244, '#d2cfc4'],
   [church, -1.941, 5.634, -26.799, -22.7, 201.327, '#d4d1c7'],
-  [church, -10.026, 10.645, -7.253, 5.331, 201.08, '#c5baac'],
-  [church, -11.116, 10.689, 5.328, 21.323, 201.08, '#c6baab'],
-  [church, -13.197, 10.66, 21.32, 33.331, 197.344, '#c3b8aa'],
+  ...educationWing,
   [parishBody, -6.503, 12.676, -16.272, 17.257, 202.62],
   [parishAxis, -11.41, -4.71, -16.24, 15.98, 202.66],
   [hall, -9.873, 6.512, -7.302, 19.94, 198.946, '#91554a'],
@@ -59,17 +55,21 @@ export function neighbors(art) {
     roof = '#747673',
     metal = '#4c5e5e',
     dark = '#343436'
-  for (const [axis, a, b, c, d, h, color] of units) {
+  for (const unit of units) {
+    const [axis, a, b, c, d, h, color] = unit
     if (axis === westShed || axis === parishAxis || axis === parishBody) continue
-    const { box, grade } = frame(art, axis)
+    const section = frame(art, axis)
+    const { box, grade } = section
     const base = Math.min(grade(a, c), grade(a, d), grade(b, c), grade(b, d)) - 1.4
-    box(a, b, c, d, base, h - 0.21, color, axis === church && c < -10 ? art.fieldstone : masonry)
+    if (educationWing.includes(unit)) educationWall(art, section, unit, base)
+    else box(a, b, c, d, base, h - 0.21, color, axis === church ? art.fieldstone : masonry)
     const col = axis === outbuildings ? '#d0d2d0' : roof
     box(a - 0.09, b + 0.09, c - 0.09, d + 0.09, h - 0.23, h, col)
     box(a - 0.15, b + 0.15, c - 0.16, d + 0.16, h - 0.31, h - 0.16, trim)
   }
   cedarShed(art)
-  const arch = (section, side, k, t, w, y0, height, shade = '#485a64') => {
+  const bars = [-0.7, -0.35, 0, 0.35, 0.7]
+  const arch = (section, side, k, t, w, y0, height, shade = '#485a64', divisions = bars) => {
     const face = section.wall(side, k)
     const r = w / 2,
       y1 = y0 + height - r
@@ -87,8 +87,8 @@ export function neighbors(art) {
     for (const s of [-1, 1]) face.panel(t + s * r, 0.19, y0, y1, 0.134, trim)
     face.panel(t, w + 0.36, y0 - 0.11, y0 + 0.13, 0.23, trim)
     face.panel(t, w, y1 - 0.052, y1 + 0.05, 0.134, dark)
-    for (let i = -2; i <= 2; i++) {
-      const u = i * r * 0.35
+    for (const ratio of divisions) {
+      const u = ratio * r
       face.panel(t + u, 0.077, y0, y1 + Math.sqrt(r * r - u * u), 0.096, metal)
     }
   }

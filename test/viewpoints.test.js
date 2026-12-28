@@ -105,7 +105,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 20)
+  assert.equal(indoorViews.length, 21)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -123,7 +123,9 @@ test('Each indoor view starts in the named space with a walkable path back to it
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
     const src = new URL(shot.url)
     assert.equal(src.protocol, 'https:')
-    if (!shot.history)
+    if (shot.code === 'strings')
+      assert.equal(src.href, 'https://www.flickr.com/photos/armathsciarts/55091386842/')
+    else if (!shot.history)
       assert.ok(['www.asmsa.org', 'eastharding.com', 'www.polkstanleywilcox.com'].includes(src.host))
     const bytes = Buffer.from(previews[shot.code], 'base64')
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')

@@ -298,6 +298,18 @@ export const indoorViews = [
     pose: [-50.8565, 1.5257, 15.446, 3.03996, -0.00456, -0.02571],
     lens: [900, 600.73, 707.664, 452.675, 332.251],
   },
+  {
+    code: 'strings',
+    building: 'cic',
+    room: 'strings',
+    title: 'String lesson',
+    credit: 'ASMSA Public Relations',
+    date: 'Sep 30, 2025',
+    url: 'https://www.flickr.com/photos/armathsciarts/55091386842/',
+    text: 'Look past the stand toward Whittington Avenue. The window and street suggest this corner of the CIC. The school hasn’t identified the room.',
+    pose: [17.297, 1.42301, -6.528023, 2.505222, -0.434546, 0.004482],
+    lens: [1080, 720, 643.54849, 540, 360],
+  },
 ].map((shot) => ({ light: 'Day', ...shot }))
 
 // The bid set shows the design, not a record of the completed building.

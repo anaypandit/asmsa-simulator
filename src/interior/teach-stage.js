@@ -267,7 +267,9 @@ function standPage(g, w, h) {
   for (let j = 0; j < 9; j++)
     for (let i = 0; i < 5; i++) g.fillRect(w * 0.066, h * (0.16 + j * 0.088 + i * 0.009), w * 0.87, 0.82)
 }
-function stand(f, h, open, pitch = -0.336) {
+export function stand(f, h, open, pitch = -0.336) {
+  const folder = open === 'folder'
+  const width = folder ? 0.602 : 0.515
   const chassis = 'metal #57585b'
   f.cyl(0, h * 0.504, 0, 0.021, h * 0.952, 'metal #757475')
   f.cyl(0, 0.312, 0, 0.032, 0.484, '#303035')
@@ -280,27 +282,43 @@ function stand(f, h, open, pitch = -0.336) {
   }
   f.cylinder(0, h - 0.016, 0, 0.046, 0.094, 0.046, chassis, 0, 0, half)
   f.box(0, h + 0.013, 0.018, 0.052, 0.093, 0.034, chassis, 0, pitch)
-  f.soft(0, h + 0.081, 0.025, 0.515, 0.333, 0.012, '#29292d', 0, pitch)
+  f.soft(0, h + 0.081, 0.025, width, 0.333, 0.012, '#29292d', 0, pitch)
   // Transform in the plane of the tray so the ledge, folded lip and
   // printed pages remain on their own side at every tilt.
   const c = Math.cos(pitch),
     s = Math.sin(pitch)
   const at = (y, z) => [h + 0.081 + y * c - z * s, 0.025 + y * s + z * c]
-  f.box(0, ...at(-0.159, 0.033), 0.515, 0.012, 0.077, 'metal #3f3f46', 0, pitch)
+  f.box(0, ...at(-0.159, 0.033), width, 0.012, 0.077, 'metal #3f3f46', 0, pitch)
   f.box(0, ...at(0.122, -0.011), 0.494, 0.017, 0.013, '#34343a', 0, pitch)
-  if (open)
+  if (folder) {
+    // Dark rehearsal binder with a sleeve on the left and empty ruled
+    // staves on the right. Both leaves rest on the tilted tray.
+    for (const s of [-1, 1]) f.box(0.144 * s, ...at(0.002, 0.012), 0.285, 0.309, 0.012, '#32383d', 0, pitch)
+    f.box(0, ...at(0.002, 0.021), 0.018, 0.306, 0.015, ink, 0, pitch)
+    f.box(-0.145, ...at(0.042, 0.021), 0.224, 0.164, 0.004, paper, 0, pitch)
+    f.panel(-0.145, ...at(0.043, 0.024), 0.218, 0.162, 'morris-slip', standPage, 0, pitch)
+    f.box(-0.145, ...at(-0.071, 0.025), 0.279, 0.149, 0.006, '#394340', 0, pitch)
+    for (const i of [0, 1, 2])
+      f.box(-0.213, ...at(-0.105 + 0.009 * i, 0.029), 0.062 - 0.012 * i, 0.004, 0.0015, '#d3bd7e', 0, pitch)
+    for (const [w, v] of [
+      [0.245, 0.024],
+      [0.231, 0.032],
+    ])
+      f.box(0.144, ...at(-0.004, v), w, 0.292, 0.007, '#ebebde', 0, pitch)
+    f.panel(0.144, ...at(-0.005, 0.037), 0.222, 0.283, 'morris-leaf', standPage, 0, pitch)
+  } else if (open)
     for (const i of [-1, 1]) {
       f.box(0.109 * i, ...at(-0.002, 0.011), 0.216, 0.291, 0.007, '#eeeee8', 0, pitch)
       f.panel(0.109 * i, ...at(-0.002, 0.016), 0.215, 0.29, 'morris-fold', standPage, 0, pitch)
     }
-  f.block(0, 0.034, 0.513, 0.349, h + 0.247)
+  f.block(0, 0.034, width - 0.002, 0.349, h + 0.247)
   f.shade(0, 0, 0.353, 0.335, 0.21)
 }
 
 // The wind ensemble photo shows a moulded shell with a handhold,
 // chrome runners and a gap just above the seat.
-function rehearsalChair(f) {
-  const shell = f.room.id === 'oaklawn-music' ? '#777679' : '#55565a',
+export function rehearsalChair(f) {
+  const shell = f.room.id === 'strings' ? '#818692' : f.room.id === 'oaklawn-music' ? '#777679' : '#55565a',
     frame = 'metal #b3b4b3'
   f.seat(0.465, 'dark')
   f.soft(0, 0.444, 0, 0.448, 0.041, 0.427, shell, 0, -0.043)

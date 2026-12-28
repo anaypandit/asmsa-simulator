@@ -5,6 +5,8 @@ import { wallSpots, wallBed, signSoil, signLevel } from './cic-plaza.js'
 import { perforated } from './ramp-rail.js'
 import {
   avenueLights,
+  lessonPier,
+  plazaGlass,
   galleryBays as opening,
   galleryFace,
   galleryReturn,
@@ -288,15 +290,20 @@ export function creativity(art) {
   }
   // Narrow vertical light visible beside the rear end of the overhang.
   part(hallEdge - 0.06, -12.08, 201.051, 0.085, 0.046, 5.679, '#ffdf94', art.light)
-  // The photograph shows a desk beneath the corner glass, rather
-  // than the entrance previously assumed here from the outside grade.
-  main.pane(15.172, 3.816, 195.334, 198.196, {
-    columns: 3,
-    trim,
-    rails: [196.088, 197.711],
-    tint: '#4c696a',
-  })
-  main.panel(17.126, 0.129, 195.244, 198.194, 0.149, trim)
+  // The mullions in the corner office continue in the plane of the
+  // technology windows along the plaza. Leave a broad central post.
+  box(17.17, 20.47, cicDoorLine, -6.548, 195.247, 198.25, clay, masonry)
+  for (const [a, b, n] of plazaGlass.bays) {
+    main.pane((a + b) * 0.5, b - a, plazaGlass.sill, plazaGlass.head, {
+      columns: n,
+      trim,
+      rails: plazaGlass.rails,
+      tint: '#4c696a',
+    })
+  }
+  main.panel(17.136, 0.193, 195.247, 198.245, 0.167, trim)
+  main.panel(19.59, 0.798, 195.318, 198.231, 0.037, green)
+  for (const u of [19.222, 19.619, 19.946]) main.panel(u, 0.049, 195.307, 198.232, 0.113, greenDark)
   // The concrete landing beside the last stepped bay wraps to the name wall.
   const A = [12.02, signRim(12.02), signLevel],
     Q = [signHead, signRim(signHead), signLevel],
@@ -315,17 +322,6 @@ export function creativity(art) {
   face([A, Q, down(Q), down(A)], '#8f795f')
   face([B, C0, down(C0), down(B)], '#aca08f')
   bar(lift(B), lift(C0), 0.139, '#c7b9a5')
-  // The top of the triangular return behind the name wall is picked up
-  // through the opening beside the corner of the gallery.
-  face(
-    [
-      [17.1, -9.66, 195.03],
-      [17.1, signEdge(17.1), 195.03],
-      [20.39, -9.73, 195.03],
-    ],
-    '#b39477',
-  )
-  box(17.08, 17.28, signEdge(17.1), -9.77, 192.16, 195.04, clay, masonry)
   for (const [a, b] of officeLights) {
     main.pane((a + b) / 2, b - a, officeSill, officeHead, { trim: wood, tint: '#364949', sill: false })
     main.panel((a + b) / 2, b - a + 0.116, officeSill - 0.071, officeSill - 0.009, 0.128, '#8f6548')
@@ -345,18 +341,12 @@ export function creativity(art) {
   }
   part((17.17 + hallEdge) / 2, -15.164, 198.204, 17.17 - hallEdge, 0.048, 0.042, '#f0ce92', art.light)
   part(hallEdge + 0.014, -13.606, 198.205, 0.052, 3.147, 0.042, '#f0ce92', art.light)
-  const side = wall('x+', 17.17)
-  side.pane(-7.658, 2.142, 195.334, 198.196, {
-    columns: 2,
-    trim,
-    tint: '#4f7178',
-    rails: [196.088, 197.711],
-  })
   // The Whittington side has a recessed upper gallery with an open
   // railing. Returns behind the face at ~199.55 m and the offset green
   // piers agree with the five openings in the overhead photograph.
   box(17.1, 20.47, -6.548, 17.34, 191.32, 198.68, clay, masonry)
-  box(17.1, 20.47, -9.79, -6.548, 191.32, 195.252, clay, masonry)
+  box(17.1, 20.47, cicDoorLine, -6.548, 191.32, 195.252, clay, masonry)
+  box(20.115, 20.47, -9.79, cicDoorLine, 191.32, 195.252, clay, masonry)
   box(17.1, 20.47, galleryReturn.z, -6.548, 198.21, 198.68, clay, masonry)
   // The red hydrant and yellow pad appear in both street and aerial views.
   hydrant(art, frame(art, cicAxis), 23.582, 16.715)
@@ -373,7 +363,7 @@ export function creativity(art) {
   for (const [i, [a, b]] of greenPiers.entries()) {
     const bottom =
       i === 0 ? 194.74 : i === greenPiers.length - 1 || i === greenPiers.length - 2 ? 192.42 : 198.74
-    box(19.981, galleryFace, a - 0.018, b, bottom, 202.63, green)
+    box(lessonPier, galleryFace, a - 0.018, b, bottom, 202.63, green)
     if (i === greenPiers.length - 1)
       box(17.13, galleryFace + 0.046, b - 0.27, b + 0.016, 198.67, 202.38, green)
     range(a, b, Math.max(1, Math.round((b - a) / 0.4572)), (t) => {
@@ -544,6 +534,21 @@ export function creativity(art) {
   flush()
   const rear = wall('z+', 17.92)
   rear.pane(1.5, 10.28, 200.5, 204.6, { columns: 7, rows: 2, offset: 0.08, trim: metal })
+  flush(null, 'cic')
+  // The name wall and the planting behind it are visible from inside.
+  // March returns place this narrow strip below the window by about
+  // 0.26 m. Keep it in the exterior pass when the shell is hidden.
+  box(17.08, 17.28, signEdge(17.1), cicDoorLine, 192.16, 195.04, clay, masonry)
+  const base = 195.015
+  face(
+    [
+      [17.11, cicDoorLine, base],
+      [17.11, signEdge(17.11), base],
+      [20.233, signEdge(20.233), base],
+      [20.233, cicDoorLine, base],
+    ],
+    '#715238',
+  )
   // Freestanding masonry name wall along the lower step garden. This is
   // lettering, not a scan of the school seal.
   const sign = frame(art, cicSign),
@@ -581,5 +586,5 @@ export function creativity(art) {
     sign.part(offset, 0.63, floor + 0.242, 0.184, 0.16, 0.09, '#414536', simple, 0, 'box', 0.37)
     sign.part(offset, 0.61, floor + 0.28, 0.163, 0.083, 0.029, '#ffeaca', art.light)
   }
-  flush(null, 'cic')
+  flush()
 }

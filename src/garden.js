@@ -404,6 +404,17 @@ export function garden(art, low) {
       false,
       officeBed.top - 206.068,
     )
+  // The view through the corner glass shows foliage and exposed soil.
+  // Approximate low groups set back behind the stone cap.
+  for (const [u, v, h, w] of [
+    [17.54, -9.672, 0.236, 0.394],
+    [17.791, -10.014, 0.349, 0.732],
+    [18.498, -9.84, 0.443, 0.614],
+    [18.869, -9.487, 0.354, 0.587],
+    [19.238, -9.59, 0.311, 0.419],
+    [19.728, -9.114, 0.247, 0.359],
+  ])
+    bush(...world(cicAxis, u, v), h, w, false, 195.003 - 206)
   diagonalShrubs(bush)
   fixtures(art)
 }

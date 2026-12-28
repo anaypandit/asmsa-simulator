@@ -34,7 +34,7 @@ test('The CIC floor plates close around a common elevator shaft and the curved M
     rectangle(-19.36, 7.376, -15.91, 17.58),
     rectangle(-15.91, cicDoorLine, -5.342, 17.58),
     rectangle(-5.342, cicDoorLine, 17.17, rearFace),
-    rectangle(17.17, -6.548, 20.47, rearFace),
+    rectangle(17.17, cicDoorLine, 20.47, rearFace),
   ])
   checkOutlines(upper, [
     rectangle(turnEntry, turnEdge, crossEnd, cicDoorLine),

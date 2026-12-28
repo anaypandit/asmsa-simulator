@@ -203,6 +203,14 @@ Both flight lines belong to the same USGS project. These are local differences r
 - **Parked cars and pedestrians.** The game places original generic vehicles within estimated parking stripes. Their tire contact points use the walking surface at each wheel. Vehicles, walking figures, landscaping and lighting illustrate the scene. They do not indicate current occupancy or access.
 
 <a id="library-step"></a>
+### View from the CIC corner
+
+In [ASMSA’s 2019 photo](https://www.asmsa.org/wp-content/uploads/2019/02/IMG_2869.jpg), the head of the lower glass continues across the post beneath the plaza end of the hall. Projecting five marks back to a common plane gives elevations from 198.24 to 198.27 m. Turning the short end through 90 degrees would instead put the far mark about 34 pixels below the photographed edge in the 2,436 px frame. The [shared window description](../src/cic-glazing.js) keeps both groups of panes on one line. Two returns at 195.75–195.76 m and four at 197.76–197.97 m are consistent with the estimated frame levels. Returns on glass are sparse. The [lesson comparison](VIEWPOINTS.md#checking-indoor-landmarks) adds a check from inside.
+
+Across Whittington, the [education wing](../src/presbyterian-wing.js) follows the steps in the masonry and the two bands of sill returns near 193.8 and 197.1 m. The [National Register description, page 2](https://npgallery.nps.gov/GetAsset/9509ad96-265e-4f1f-8028-335a4472c34d#page=2) describes the stone and tall arched windows of the sanctuary. [DSC1_0175](https://www.flickr.com/photos/armathsciarts/55091386842/) shows the adjacent pale stone, narrow lights in groups of three, taller glazing, a short stair, hedge and pole. The farther window spacing, sash profiles, planting, handrails and steps are estimates.
+
+Sixteen returns within 22 cm of the [pole](../src/junction.js) span 194.51–203.78 m. The highest hit gives an approximate height of 11.8 m above the pavement. It could be part of an attachment. In a 78 cm strip between the two poles, 77 returns over the middle 98% of the span fall within 39 cm of an initial cable profile. A robust parabolic fit to that subset gives endpoint heights of 199.12 and 198.17 m with about 1.00 m sag from the chord. The median absolute vertical residual is 2.6 cm. [The model](../src/whittington.js) represents the bundle with a single curve.
+
 ### Roof above the library windows
 
 The [lower roof profile](../src/roofs.js) changes slope near local X = −26.20 m. Directly under that break, the [glazed reading bay](../src/interior/reading-bay.js) projects into the café. Farther east the 3DEP tile shows a small step. The [check](../tools/check-library.py) selects returns between 220.40 and 221.40 m NAVD88 and within 4.35 m of the centerline.

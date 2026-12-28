@@ -63,12 +63,22 @@ function north({ add, glazing, passage, office, door, open }) {
     { windows: glazing, cicUse: 'arrival', lamps: false, wall: cream },
   )
   door('hall', 'technology', [12.81, -3.815], 1.469, 'glass')
-  add('street', 'Window lounge', 'lounge', [17.17, -6.548, 20.47, -2.281], {
+  // The east pair on A109 open separately from the end of the gallery.
+  // Estimate their division just before the first high avenue window.
+  const partition = -5.692
+  office('strings', 'String lesson', [17.17, cicDoorLine, 20.47, partition], 'strings', 0, {
     windows: glazing,
-    floor: soft,
-    cicUse: 'lounge',
+    floor: 'ribbed #525c54',
+    wall: 'plaster #d4d1c6',
+    lamps: false,
+    keywords: 'string lesson violin viola bow private applied lessons studio music office',
   })
-  door('technology', 'street', [17.17, -5.446], 1.361, 'glass')
+  office('street', 'Window office', [17.17, partition, 20.47, -2.281], 'tutoring', 0, {
+    windows: glazing,
+    keywords: 'advising lesson lounge tutoring appointment',
+  })
+  Object.assign(door('technology', 'strings', [17.17, -6.373], 1.061), { ajar: true, hinge: -1 })
+  door('technology', 'street', [17.17, -4.992], 1.046)
 }
 
 // The lift and two perpendicular service strips enclose the central

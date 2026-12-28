@@ -1,5 +1,21 @@
 import { highWalk } from './cic-lobby.js'
 
+// The glass below the hall runs in a straight line. In IMG_2869 the
+// heads, transoms and low rails on both sides of the post are collinear.
+// The older glazing extends behind the green metal pier at the east end.
+// Two lower and four upper scan returns suggest the approximate rail levels.
+export const plazaGlass = {
+  sill: 195.324,
+  head: 198.231,
+  rails: [195.846, 197.739],
+  bays: [
+    [13.264, 17.031, 3],
+    [17.242, 19.176, 2],
+  ],
+}
+export const lessonMullion = (plazaGlass.bays[1][0] + plazaGlass.bays[1][1]) / 2
+export const lessonPier = 19.981
+
 // The Morris rehearsal room looks over a rising annex roof. The three
 // upright windows appear in the Morris studio photograph. Matching their
 // heads, rails and the one visible sill gives a near-level sill line.

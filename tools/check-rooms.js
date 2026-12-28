@@ -6,6 +6,7 @@ import { roomProjection } from './room-projection.js'
 import assert from 'node:assert/strict'
 import { cornerPrints } from '../src/interior/selig-suites.js'
 import { auditoriumMarks, rear, side } from './auditorium-landmarks.js'
+import { lessonMarks, secondLesson } from './lesson-landmarks.js'
 import { exhibitMarks, secondExhibitView } from './exhibit-landmarks.js'
 import { vanityMarks, vanityView } from './vanity-landmarks.js'
 import { twinMarks } from './twin-landmarks.js'
@@ -37,6 +38,8 @@ function observe(code, width, mark, alternate) {
   )
 }
 
+observe('strings', 1080, lessonMarks())
+observe('strings', 1080, lessonMarks(true), secondLesson)
 observe('suite', 590, vanityMarks, vanityView)
 observe('life', 2048, lifeMarks)
 observe('elements', 2048, chemistryMarks)

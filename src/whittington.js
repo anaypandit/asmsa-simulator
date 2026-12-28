@@ -16,8 +16,10 @@ import {
   pineSign,
   pineLimit,
   churchPole,
+  parishPole,
   pineHydrant,
 } from './junction.js'
+import { westGlass, wingHedges } from './presbyterian-wing.js'
 import { frame, range, span, hydrant } from './construction.js'
 
 export const hall = { x: 178, z: -76, a: 0.081 }
@@ -251,6 +253,7 @@ export function junction(art, bush) {
   streetSigns(art)
   crossingWires(art, f)
   islandFixtures(art, f, bush)
+  wingHedges(art)
   hydrant(art, f, ...pineHydrant)
   const inlet = frame(art, { x: 141.348, z: 14.802, a: 0.122 })
   const floor = inlet.grade(0, 0)
@@ -388,13 +391,14 @@ export function firstPresbyterian(art, c, gable, arch) {
     ['x-', -7.728],
     ['x+', 10.456],
   ]) {
-    arch(c, side, k, -15.548, 5.873, 195.38, 8.024, glass)
+    if (side === 'x-') westGlass(c, arch)
+    else arch(c, side, k, -15.548, 5.873, 195.38, 8.024, glass)
     const face = wall(side, k)
     for (const dir of [-1, 1]) {
       arch(c, side, k, -15.548 + dir * 4.885, 1.228, 195.236, 4.25)
       face.panel(-15.55 + dir * 3.743, 0.737, 191.245, 202.38, 0.482, limestone, m)
       face.panel(-15.55 + dir * 3.743, 0.888, 202.271, 202.414, 0.537, light)
-      face.panel(-15.55 + dir * 1.315, 0.099, 195.39, 202.742, 0.144, '#b9b6b1')
+      if (side === 'x+') face.panel(-15.55 + dir * 1.315, 0.099, 195.39, 202.742, 0.144, '#b9b6b1')
       face.panel(-15.55 + dir * 4.871, 1.432, 194.92, 195.12, 0.158, light)
     }
   }
@@ -436,25 +440,18 @@ export function firstPresbyterian(art, c, gable, arch) {
     bar(a, b, 0.054, metal, 'cyl')
     for (const q of [a, b]) bar(q, [q[0], q[1], q[2] - 1.096], 0.044, metal, 'cyl')
   }
-  for (const [side, k, a, b, n] of [
-    ['x-', -10.026, -7.05, 5.082, 3],
-    ['x-', -11.116, 5.632, 21.012, 4],
-    ['x+', 10.645, -7.06, 21.114, 7],
-    ['x-', -13.197, 21.612, 33.137, 3],
-  ]) {
-    const end = a > 20
-    const facade = wall(side, k)
-    range(a, b, n, (t) => {
-      for (let j = 0; j < (end ? 1 : 2); j++)
-        facade.pane(t, 2.152, 193.029 + j * 3.809, 195.37 + j * 3.809, {
-          columns: 3,
-          trim: '#ddd9ce',
-          frame: 0.069,
-          tint: '#4b5354',
-        })
-    })
-    if (!end) facade.panel((a + b) * 0.5, b - a, 196.073, 196.216, 0.148, light)
-  }
+  // The opposite elevation is visible from the aerial camera.
+  const east = wall('x+', 10.645)
+  range(-7.06, 21.114, 7, (t) => {
+    for (let j = 0; j < 2; j++)
+      east.pane(t, 2.152, 193.029 + j * 3.809, 195.37 + j * 3.809, {
+        columns: 3,
+        trim: '#ddd9ce',
+        frame: 0.069,
+        tint: '#4b5354',
+      })
+  })
+  east.panel(7.027, 28.174, 196.073, 196.216, 0.148, light)
 }
 
 // Original low-poly symbols. The crossing, direction arrow and two
@@ -560,6 +557,23 @@ function crossingWires(art, { bar, part }) {
   const wood = '#735746',
     steel = '#838282',
     dark = '#333536'
+  // The pole outside the education wing is visible in both views
+  // through the CIC lesson window. A robust fit to 77 returns locates
+  // the long low span. The higher arm has a much sparser outline.
+  const [px, pz] = parishPole
+  const from = [u - 0.101, v, 199.119],
+    to = [px - 0.137, pz, 198.168]
+  for (let i = 0; i < 12; i++)
+    bar(cable(from, to, 1.004, i / 12), cable(from, to, 1.004, (i + 1) / 12), 0.034, dark, 'cyl')
+  bar([156.954, 51.176, 203.56], [159.198, 50.875, 203.6], 0.138, wood)
+  for (const s of [-1, 1]) {
+    bar([px, pz, 202.893], [px + s * 0.667, 51.053 - 0.089 * s, 203.566], 0.052, steel)
+    part(px + s * 0.764, 51.053 - s * 0.102, 203.666, 0.118, 0.114, 0.164, dark, art.simple, 0, 'cyl')
+  }
+  bar([px, pz, 203.545], [px, 51.063, 203.563], 0.116, steel)
+  part(px + 0.347, pz - 0.033, 196.437, 0.292, 0.563, 0.223, '#6a655b', art.simple, 0.149)
+  bar([px, pz, 196.422], [px + 0.29, pz, 196.422], 0.131, wood)
+  part(px - 0.123, pz, 198.172, 0.131, 0.234, 0.113, dark)
   bar([u, v - 1.423, 202.33], [u, v + 1.217, 202.33], 0.137, wood)
   bar([u - 1.088, v, 203.349], [u + 1.316, v, 203.349], 0.122, wood)
   for (const sign of [-1, 1]) {

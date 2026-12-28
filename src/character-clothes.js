@@ -9,7 +9,7 @@ const trim = '#293440',
 // Fold the sleeves around the actual elbow line. The cuffs sit above the
 // wrist so the hands can swing independently during a run.
 function sleeve(
-  { loft, pipe, oval, compact },
+  { loft, pipe, oval, compact, handQueue },
   chest,
   { s, arm, elbow, wrist, grip },
   { Jacket, Skin, short },
@@ -59,77 +59,84 @@ function sleeve(
       if (s * v.x < 0.186) v.shade *= 0.62
     },
   })
-  const hand = hinge(elbow, wrist, 0.859, 0.029)
-  const palm = 0.23 * s
-  loft(
-    hand,
-    Skin,
-    [
-      [0.758, 0.017, -0.018, 0.012, palm, 0.66],
-      [0.769, 0.022, -0.046, 0.028, palm, 0.96],
-      [0.801, 0.027, -0.049, 0.034, palm],
-      [0.855, 0.026, -0.043, 0.021, palm, 0.96],
-      [0.897, 0.032, -0.047, 0.02, palm, 0.59],
-    ],
-    { n: compact ? 6 : 12 },
-  )
-  const curl = hinge(wrist, grip, 0.772, 0.015)
-  if (compact) {
+  // Visitors can draw a different grip for a specific activity.
+  // Group the relaxed hands at the end of the figure in that case.
+  if (handQueue) handQueue.push(drawHand)
+  else drawHand()
+
+  function drawHand() {
+    const hand = hinge(elbow, wrist, 0.859, 0.029)
+    const palm = 0.23 * s
     loft(
-      curl,
+      hand,
       Skin,
       [
-        [0.709, 0.01, -0.032, 0.016, palm - 0.022 * s, 0.8],
-        [0.727, 0.016, -0.038, 0.021, palm - 0.008 * s],
-        [0.763, 0.02, -0.042, 0.022, palm],
-        [0.778, 0.019, -0.04, 0.022, palm],
+        [0.758, 0.017, -0.018, 0.012, palm, 0.66],
+        [0.769, 0.022, -0.046, 0.028, palm, 0.96],
+        [0.801, 0.027, -0.049, 0.034, palm],
+        [0.855, 0.026, -0.043, 0.021, palm, 0.96],
+        [0.897, 0.032, -0.047, 0.02, palm, 0.59],
       ],
-      { n: 6 },
+      { n: compact ? 6 : 12 },
     )
+    const curl = hinge(wrist, grip, 0.772, 0.015)
+    if (compact) {
+      loft(
+        curl,
+        Skin,
+        [
+          [0.709, 0.01, -0.032, 0.016, palm - 0.022 * s, 0.8],
+          [0.727, 0.016, -0.038, 0.021, palm - 0.008 * s],
+          [0.763, 0.02, -0.042, 0.022, palm],
+          [0.778, 0.019, -0.04, 0.022, palm],
+        ],
+        { n: 6 },
+      )
+      pipe(
+        wrist,
+        Skin,
+        [
+          [palm - 0.01 * s, 0.826, 0.018],
+          [palm - 0.02 * s, 0.784, 0.036, 0.69],
+          [palm - 0.022 * s, 0.764, 0.032, 0.36],
+        ],
+        0.016,
+      )
+      return
+    }
+    for (let i = 0; i < 4; i++) {
+      const z = -0.036 + i * 0.018
+      const length = [0.054, 0.069, 0.076, 0.068][i]
+      pipe(
+        curl,
+        Skin,
+        [
+          [palm, 0.784, z, 1.08],
+          [palm + 0.004 * s, 0.758, z],
+          [palm - 0.003 * s, 0.778 - length * 0.65, z - 0.002, 0.98],
+          [palm - 0.016 * s, 0.778 - length, z - 0.003, 0.72],
+          [palm - 0.02 * s, 0.776 - length, z - 0.003, 0.25],
+        ],
+        0.012,
+        0.009,
+        0.89 + i * 0.03,
+      )
+    }
     pipe(
       wrist,
       Skin,
       [
-        [palm - 0.01 * s, 0.826, 0.018],
-        [palm - 0.02 * s, 0.784, 0.036, 0.69],
-        [palm - 0.022 * s, 0.764, 0.032, 0.36],
+        [palm - 0.007 * s, 0.836, 0.016],
+        [palm - 0.016 * s, 0.809, 0.032],
+        [palm - 0.018 * s, 0.781, 0.043, 0.69],
+        [palm - 0.024 * s, 0.768, 0.043, 0.32],
       ],
-      0.016,
+      0.018,
+      0.015,
     )
-    return
+    // Soft contrast at the double-stitched wrist seam.
+    oval(elbow, Jacket, 0.232 * s, 0.877, -0.012, 0.045, 0.006, 0.046, 0.84)
   }
-  for (let i = 0; i < 4; i++) {
-    const z = -0.036 + i * 0.018
-    const length = [0.054, 0.069, 0.076, 0.068][i]
-    pipe(
-      curl,
-      Skin,
-      [
-        [palm, 0.784, z, 1.08],
-        [palm + 0.004 * s, 0.758, z],
-        [palm - 0.003 * s, 0.778 - length * 0.65, z - 0.002, 0.98],
-        [palm - 0.016 * s, 0.778 - length, z - 0.003, 0.72],
-        [palm - 0.02 * s, 0.776 - length, z - 0.003, 0.25],
-      ],
-      0.012,
-      0.009,
-      0.89 + i * 0.03,
-    )
-  }
-  pipe(
-    wrist,
-    Skin,
-    [
-      [palm - 0.007 * s, 0.836, 0.016],
-      [palm - 0.016 * s, 0.809, 0.032],
-      [palm - 0.018 * s, 0.781, 0.043, 0.69],
-      [palm - 0.024 * s, 0.768, 0.043, 0.32],
-    ],
-    0.018,
-    0.015,
-  )
-  // Soft contrast at the double-stitched wrist seam.
-  oval(elbow, Jacket, 0.232 * s, 0.877, -0.012, 0.045, 0.006, 0.046, 0.84)
 }
 
 function sneaker({ loft, pipe, compact }, { s, foot, knee }, { Jacket }) {

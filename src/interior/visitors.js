@@ -1,3 +1,4 @@
+import { bowedSet } from './bowed-strings.js'
 import { DynamicDrawUsage } from 'three'
 import { tailor } from '../character-mesh.js'
 import { garmentShade, clothing } from '../character-material.js'
@@ -48,6 +49,8 @@ const groups = {
     ['rehearsal', 'dark', 'listen', [2, 10, 17, 24, 8, 31], [5, 12, 26, 28, 33, 11]],
   ],
   'cic/technology': [
+    ['strings', 'dark', 'violin', [0]],
+    ['strings', 'office', 'viola', [0]],
     ['computing', 'dark', 'study', [1, 6, 7], [3, 8]],
     ['projects', 'chair', 'study', [1, 2], [4, 7]],
   ],
@@ -137,6 +140,8 @@ function arrange({ building, floor, model, nav }, compact) {
         // Slot 1 holds the conductor's baton on a different floor.
         if (activity === 'paint') actor = [2, 0, 4, 3][order.indexOf(i)]
         if (activity === 'throw') actor = 5
+        if (activity === 'violin') actor = 4
+        if (activity === 'viola') actor = 5
         // The lobby and dining room share a sight line. Slots 0–2
         // in this batch remain with the three people at the servery.
         if (band && (room === 'cafe' || room === 'atrium')) actor = local + 3
@@ -145,7 +150,7 @@ function arrange({ building, floor, model, nav }, compact) {
         const seat = offset ? { ...raw, y: raw.y + offset } : raw
         const { x, z, a } = seat
         const table =
-          standing || activity === 'listen'
+          standing || activity === 'listen' || room === 'strings'
             ? null
             : [-1, 1].map((side) => desktop(model.pieces, seat, side, layer, offset))
         places.push({
@@ -235,26 +240,28 @@ function batch(compact, band, light) {
   const original = indices.array.slice()
   geometry.setDrawRange(0, 0)
   mesh.name = band ? 'Additional visitors' : 'Seated visitors'
-  let visible = 0
-  function show(mask, instruments = 0, props = 0, homework = false) {
+  let visible = 0,
+    held = 0
+  function show(mask, instruments = 0, props = 0, homework = 0, bowed = 0) {
     mesh.visible = mask !== 0
-    // The lower twelve bits select figures, the next twelve their
-    // instruments and the upper bits the baton, pottery or café
-    // props on actors 0–5. Bit 30 swaps in the two study props.
-    const selection = mask | (instruments << 12) | (props << 24) | (Number(homework) << 30)
-    if (visible === selection) return
+    // A person may put down a bow or pick up a notebook without
+    // leaving the frame. Track both actions per person.
+    const selection = mask | (instruments << 12) | (props << 24)
+    const objects = homework | (bowed << 12)
+    if (visible === selection && held === objects) return
     visible = selection
+    held = objects
     let count = 0
-    for (const { index, first, last, withInstrument, withProp, withStudy } of actors) {
+    for (const { index, first, last, hands, withInstrument, withProp, withStudy } of actors) {
       if (!(mask & (1 << index))) continue
-      const end = instruments & (1 << index) ? withInstrument : last
+      const end = bowed & (1 << index) ? hands : instruments & (1 << index) ? withInstrument : last
       indices.array.set(original.subarray(first, end), count)
       count += end - first
       if (props & (1 << index)) {
         indices.array.set(original.subarray(withInstrument, withProp), count)
         count += withProp - withInstrument
       }
-      if (homework && withStudy > withProp) {
+      if (homework & (1 << index) && withStudy > withProp) {
         indices.array.set(original.subarray(withProp, withStudy), count)
         count += withStudy - withProp
       }
@@ -268,11 +275,13 @@ function batch(compact, band, light) {
 export function visitors(compact, light) {
   const plans = new WeakMap()
   const pools = []
+  let bows
   function update(scene, place, eye, time, enabled, contacts) {
     const { model } = place
     if (enabled && !plans.has(model)) plans.set(model, arrange(place, compact))
     const plan = enabled && plans.get(model)
     if (!plan) {
+      bows?.show(scene, 0)
       for (const pool of pools) pool?.show(0)
       return
     }
@@ -280,10 +289,12 @@ export function visitors(compact, light) {
     const { rooms } = plan.inspect(x, z, heading, span)
     const forwardX = Math.sin(heading),
       forwardZ = Math.cos(heading)
+    let bowed = 0
     for (let i = 0; i < Math.max(pools.length, plan.bands.length); i++) {
       let pool = pools[i],
         props = 0,
-        homework = false,
+        homework = 0,
+        playing = 0,
         mask = 0,
         instruments = 0
       for (const spot of plan.bands[i] || []) {
@@ -298,9 +309,16 @@ export function visitors(compact, light) {
         pool ??= pools[i] = batch(compact, i, light)
         if (pool.mesh.parent !== scene) scene.add(pool.mesh)
         const actor = pool.actors[spot.actor]
-        actor.pose(spot, time)
+        let instrument
+        if (spot.seat.room === 'strings') {
+          bows ??= bowedSet(light, pool.actors[4].skin, pool.actors[5].skin)
+          bowed |= spot.activity === 'violin' ? 1 : 2
+          instrument = bows[spot.activity]
+          playing |= 1 << actor.index
+        }
+        actor.pose(spot, time, instrument)
         contacts?.visitor(actor.rig.sides, spot)
-        if (spot.activity === 'type' || spot.activity === 'page') homework = true
+        if (spot.activity === 'type' || spot.activity === 'page') homework |= 1 << actor.index
         mask |= 1 << actor.index
         if (
           spot.activity === 'conduct' ||
@@ -315,11 +333,12 @@ export function visitors(compact, light) {
         )
           instruments |= 1 << actor.index
       }
-      pool?.show(mask, instruments, props, homework)
+      pool?.show(mask, instruments, props, homework, playing)
     }
+    bows?.show(scene, bowed)
   }
   function dispose() {
-    for (const pool of pools) {
+    for (const pool of [...pools, bows]) {
       if (!pool) continue
       const { mesh } = pool
       mesh.removeFromParent()

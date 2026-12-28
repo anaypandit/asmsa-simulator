@@ -1,3 +1,4 @@
+import { strings, tutoring } from './cic-strings.js'
 import { sanitary } from './bath-fixtures.js'
 import { lavatory } from './lavatories.js'
 import { mounted } from './mounts.js'
@@ -17,7 +18,6 @@ import {
   oak,
   paper,
   planter,
-  sofa,
   stacks,
   steel,
   table,
@@ -36,16 +36,6 @@ const glow = 'glow #fff3d6'
 
 // The small galleries and workrooms use the same bench, chair and cabinet
 // heights as the teaching rooms. No identifying office or student labels.
-function lounge(f, w, d) {
-  const wall = f.at(0, d / 2 - 0.153, Math.PI)
-  canvasStudy(wall.at(0, 0, 0, 1.677), 1.512, 1, true)
-  const q = f.at(w / 2 - 0.632, -0.736, -half)
-  sofa(q, 2.006, 'fabric #716954')
-  table(q.at(0.556, 1.083), 0.661, 0.661, 0.414, maple, true)
-  book(q.at(0.589, 1.103, 0, 0.419), 0.191, navy)
-  planter(f.at(0.278, -1.649), 1.395)
-  f.target(-1.016, -0.612, 1.067, 0.202)
-}
 function compact(f, w, d) {
   const art = f.room.id === 'team'
   const a = f.at(0, -d / 2 + 0.566)
@@ -411,7 +401,8 @@ function team(f, w, d) {
 const details = {
   ...circulation,
   ...labs,
-  lounge,
+  strings,
+  tutoring,
   compact,
   print,
   break: breakRoom,

@@ -1,4 +1,5 @@
 import {
+  plazaGlass,
   galleryReturn,
   hallFront,
   hallFrame,
@@ -113,7 +114,16 @@ function glazing(edge, start, end) {
       'warm',
     )
   } else if (dx > 0.99 && Math.abs(z - cicDoorLine) < 0.01) {
-    add(13.264, 17.081, 0.058, 2.913, 3, [0.812, 2.435], 'curtain')
+    for (const [a, b, n] of plazaGlass.bays)
+      add(
+        a,
+        b,
+        plazaGlass.sill - lowWalk,
+        plazaGlass.head - lowWalk,
+        n,
+        plazaGlass.rails.map((y) => y - lowWalk),
+        'curtain',
+      )
     for (const [a, b] of officeLights) add(a, b, officeSill - lowWalk, officeHead - lowWalk)
     for (const [a, b] of officeSlots) add(a, b, 0.085, officeHead - lowWalk)
   } else if (dz > 0.99 && x > 20) {
@@ -127,8 +137,6 @@ function glazing(edge, start, end) {
         rails.map((y) => y - lowWalk),
       )
     }
-  } else if (dz > 0.99 && x > 17 && z < -8.64) {
-    add(-8.729, -6.587, 0.058, 2.913, 2, [0.812, 2.435], 'curtain')
   } else if (dz < -0.99 && x < -15.8) {
     if (r.id === 'rehearsal') {
       // The uphill annex roof rises below the studio lights. Estimate

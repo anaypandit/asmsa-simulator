@@ -26,6 +26,7 @@ const frames = [
   ['library', '#inside/student-center/reading'],
   ['auditorium', '#inside/auditorium/nave'],
   ['twin', '#view/twin', '#photoWalk'],
+  ['strings', '#view/strings', '#photoWalk'],
   ['single', '#view/suite', '#photoWalk'],
   ['cic', '#visit/cic', '#light'],
 ]

@@ -1,4 +1,5 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
+import { playStrings } from './bowed-strings.js'
 import { studioTool, atStudio } from './pottery.js'
 import { choices, person } from '../avatar.js'
 import { ballCap } from '../character-head.js'
@@ -47,9 +48,11 @@ function dress(fabric, index) {
   // The back of a trouser leg becomes its underside at a right angle.
   // Flatten it against the front rim of a chair, particularly for shorter
   // figures whose thighs slope more steeply down towards the knee.
+  const handQueue = []
   const rig = person(
     {
       ...fabric,
+      handQueue,
       loft(bind, tint, levels, options) {
         if (tint === Pants) {
           const limit = -0.074 - 0.24 * (height - 1)
@@ -122,9 +125,13 @@ function dress(fabric, index) {
       )
     }
   }
-  for (const { s, wrist, grip, elbow } of rig.sides) {
+  if (short)
+    for (const { elbow } of rig.sides)
+      fabric.oval(elbow, colors.Skin, elbow.station.x, 1.122, -0.026, 0.046, 0.048, 0.046, 0.93)
+  const hands = fabric.count()
+  for (const draw of handQueue) draw()
+  for (const { s, wrist, grip } of rig.sides) {
     const x = wrist.station.x
-    if (short) fabric.oval(elbow, colors.Skin, elbow.station.x, 1.122, -0.026, 0.046, 0.048, 0.046, 0.93)
     for (let j = 0; j < 4; j++) {
       const z = -0.036 + j * 0.018
       const tip = [0.717, 0.702, 0.696, 0.704][j]
@@ -144,7 +151,7 @@ function dress(fabric, index) {
       )
     }
   }
-  return { rig, height, short, cap: detail === 'cap' }
+  return { rig, height, short, hands, skin: colors.Skin, cap: detail === 'cap' }
 }
 
 // The feet sit flat on the floor with a slight stagger. Solve each knee
@@ -704,7 +711,7 @@ export function seatedActor(fabric, index, band = 0) {
   actor.withStudy = fabric.count()
   const arms = rig.sides.map(reach)
   let current
-  actor.pose = ({ seat, floor, activity, table }, time) => {
+  actor.pose = ({ seat, floor, activity, table }, time, instrument) => {
     if (band && index < 2) rig.crown.scale.setScalar(seat.activity ? 0.781 : 1)
     if (activity === 'read' || activity === 'browse') {
       current = null
@@ -729,6 +736,7 @@ export function seatedActor(fabric, index, band = 0) {
     const lap = activity === 'listen'
     const t = time * (0.93 + index * 0.017) + index * 4.817 + band * 1.883
     if (activity === 'paint' || activity === 'throw') return atStudio(actor, activity, arms, t)
+    if (instrument) return playStrings(actor, arms, time, instrument)
     const breath = Math.sin(t * 1.61) * 0.008
     const glance = MathUtils.smoothstep(Math.sin(t * 0.753), 0.23, 0.96) * Math.sin(t * 0.46)
     // Turn the shoulders first when watching from a side seat, so
