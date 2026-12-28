@@ -1,3 +1,4 @@
+import { supportField } from './supports.js'
 import { shadowBothSides } from '../shadow-offset.js'
 import { textileGeometry } from './textiles.js'
 import { mirrors } from './mirrors.js'
@@ -126,7 +127,9 @@ function buildMeshes(scene, model, materials) {
     if (!grouped.has(key)) grouped.set(key, { geo, mat, items: [] })
     grouped.get(key).items.push([p, color])
   }
+  const supports = supportField()
   for (const p of model.pieces) {
+    supports.insert(p, owner(p))
     const { mat, color } = materials.find(p.mat)
     // Large tables and ceiling disks need a round silhouette up close.
     // Keep the much more numerous rails, legs and fittings inexpensive.
@@ -284,6 +287,7 @@ function buildMeshes(scene, model, materials) {
         }
     if (!same) {
       previous = rooms
+      supports.select(rooms)
       for (const pack of dynamic) pack(rooms)
     }
     return exterior
@@ -297,7 +301,7 @@ function buildMeshes(scene, model, materials) {
     }
     for (const m of extra) m.dispose()
   }
-  return { update, drop }
+  return { update, drop, supports }
 }
 
 export function roomEnvironment(renderer) {
@@ -311,7 +315,7 @@ export function roomEnvironment(renderer) {
 export function assembly(model, compact, environment, outdoor, nav) {
   const scene = new T.Scene(),
     materials = finishes(model, compact, environment, outdoor)
-  const { update, drop } = buildMeshes(scene, model, materials)
+  const { update, drop, supports } = buildMeshes(scene, model, materials)
   const reflectors = mirrors(scene, model, compact, outdoor)
   const doors = liveDoors(scene, materials, model, nav)
   if (environment) scene.environment = environment.texture
@@ -361,5 +365,5 @@ export function assembly(model, compact, environment, outdoor, nav) {
     sun.shadow.dispose()
     scene.clear()
   }
-  return { scene, relight, dispose, sun, update, doors, reflectors, uniforms: materials.uniforms }
+  return { scene, relight, dispose, sun, update, doors, reflectors, supports, uniforms: materials.uniforms }
 }

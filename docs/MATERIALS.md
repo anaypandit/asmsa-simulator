@@ -49,6 +49,8 @@ Indoors, [figures sample the room’s light](../src/interior/people-light.js) af
 
 [Contact shadows](../src/interior/contacts.js) use the depth of the visible room to approximate the light blocked by people. Separate shadows follow each shoe, including when the feet rest on different treads. A seated figure also shades the cushion and chair back. The estimate uses soft volumes. Mirrors use a simpler footprint under the walker. Turning visitors off removes their shadows.
 
+[Object shadows](../src/interior/supports.js) follow the bases of furniture, equipment, books and cups, even above floor level. The renderer checks the visible surface at each pixel. A cup can shade a shelf without shading the floor below. The width, softness and range of each shadow are estimates based on the object's size and distance. Hidden rooms and distant objects are skipped. On touch screens, the detail fades sooner.
+
 ### Daylight and glass
 
 The [roof material](../src/standing-seam.js) reflects the simulated sun, clouds and sky across raised seams. The apparent sheen changes with the angle of view. The paving reflects a broad band of light below Administration at night. Fixture placement and the lighting conditions in the [photographic views](VIEWPOINTS.md) are approximate.

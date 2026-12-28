@@ -188,7 +188,7 @@ export function optics(renderer, compact) {
     renderer.setRenderTarget(target)
     renderer.render(stage, cam)
   }
-  function resolve(scene, eye) {
+  function resolve(scene, eye, supports) {
     try {
       renderer.setRenderTarget(indoor)
       renderer.render(scene, eye)
@@ -201,7 +201,7 @@ export function optics(renderer, compact) {
       uniforms.axisOffset.value.fromArray(eye.projectionMatrix.elements, 8)
       up.set(0, 1, 0).transformDirection(eye.matrixWorldInverse)
       pass(effects, lightPass)
-      contacts.draw(renderer, eye)
+      contacts.draw(renderer, eye, supports)
       scatter.draw(size, pass)
     } finally {
       renderer.setRenderTarget(null)

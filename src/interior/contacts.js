@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { supportBatch } from './supports.js'
+import { shadowLayer, updateLayer, disposeLayer } from './shadow-layer.js'
 import { sole } from '../stride.js'
 import { screenDepth } from './post.js'
 
@@ -36,33 +38,13 @@ const fragmentShader =
 
 export function contactShadows(compact, uniforms) {
   const scene = new T.Scene()
-  // Ambient visibility is in red on compact displays and alpha elsewhere.
-  // Preserve the other three channels of screen reflections on desktop.
-  const material = new T.ShaderMaterial({
-    uniforms,
-    vertexShader,
-    fragmentShader,
-    side: T.BackSide,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-    transparent: true,
-    blending: T.CustomBlending,
-    blendSrc: T.ZeroFactor,
-    blendDst: compact ? T.SrcAlphaFactor : T.OneFactor,
-    blendSrcAlpha: T.ZeroFactor,
-    blendDstAlpha: T.SrcAlphaFactor,
-  })
   // Two batches of visitors plus a single walker. Four soft volumes for
   // the shoes, one for the body, and two more for the seat and chair back.
   const count = 1 + (compact ? 12 : 24)
-  const layer = new T.InstancedMesh(new T.BoxGeometry(2, 2, 2), material, count * 7)
-  layer.frustumCulled = false
-  layer.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  const layer = shadowLayer(count * 7, compact, uniforms, vertexShader, fragmentShader)
   const strength = new T.Color()
-  layer.setColorAt(0, strength)
-  layer.instanceColor.setUsage(T.DynamicDrawUsage)
-  scene.add(layer)
+  const objects = supportBatch(compact, uniforms)
+  scene.add(layer, objects.layer)
   const shoes = []
   const size = new T.Vector3(),
     matrix = new T.Matrix4()
@@ -98,8 +80,9 @@ export function contactShadows(compact, uniforms) {
     pool(x, level + 0.017, z, face, 0.025, 0.579, 0.365, 0.517, (coverage.value * 0.395) / (1 + 1.7 * jump))
     shoes.push(sides, coverage.value)
   }
-  function draw(renderer, eye) {
-    if (!shoes.length) return
+  function draw(renderer, eye, supports) {
+    objects.update(supports, eye)
+    if (!shoes.length && !objects.layer.count) return
     // Skinning has just refreshed the bone matrices, including the scale
     // and floor offset of any visitors seen through an adjoining atrium.
     const bodies = layer.count
@@ -111,8 +94,7 @@ export function contactShadows(compact, uniforms) {
         add(0.293 * shoes[i + 1])
       }
     }
-    layer.instanceMatrix.needsUpdate = true
-    layer.instanceColor.needsUpdate = true
+    updateLayer(layer)
     const auto = renderer.autoClear
     renderer.autoClear = false
     try {
@@ -124,9 +106,8 @@ export function contactShadows(compact, uniforms) {
   }
   function dispose() {
     clear()
-    layer.material.dispose()
-    layer.geometry.dispose()
-    layer.dispose()
+    objects.dispose()
+    disposeLayer(layer)
   }
   return { clear, player, visitor, draw, dispose }
 }

@@ -249,7 +249,7 @@ export function indoorView(renderer, compact, prefs) {
       }
     }
     if (stage.sun.shadow.needsUpdate) renderer.shadowMap.needsUpdate = true
-    pass.resolve(stage.scene, eye)
+    pass.resolve(stage.scene, eye, stage.supports)
   }
   function pick(place, u, v) {
     const pos = eye.position

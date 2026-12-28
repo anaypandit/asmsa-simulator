@@ -52,8 +52,9 @@ function capture(field, compact, eye) {
     render(scene, camera) {
       assert.equal(this.autoClear, false)
       assert.equal(camera, eye)
-      assert.equal(scene.children.length, 1)
-      const [mesh] = scene.children
+      const active = scene.children.filter((m) => m.visible)
+      assert.equal(active.length, 1)
+      const [mesh] = active
       assert.ok(mesh.isInstancedMesh)
       assert.equal(mesh.material.blendDst, compact ? T.SrcAlphaFactor : T.OneFactor)
       assert.equal(mesh.material.blendDstAlpha, T.SrcAlphaFactor)
