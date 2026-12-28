@@ -65,6 +65,11 @@ export function patch(x0, z0, sample, tolerance) {
         // Keep the full half-metre spacing at the edge of a slab.
         offsets[v] = Math.abs(d) < 0.0001 ? 0.0001 : d
         if (Math.abs(d) < 0.57) error[v] = 1e5
+        // Retain the crossfall where the Pine Street stair joins the
+        // driveway. This edge is inside a slab, away from a grass seam.
+        const x = x0 + i * cell,
+          z = z0 + j * cell
+        if (x >= 8 && x <= 11 && z >= 47 && z <= 51) error[v] = 1e5
         if (d < 1.12) edging = true
       }
       if (i === 0 || i === n || j === 0 || j === n) error[v] = 1e5

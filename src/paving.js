@@ -48,6 +48,7 @@ import { lotClearing } from './little-pine.js'
 import { northAxis } from './path-stairs.js'
 import { southAxis, southHalf } from './residence-court.js'
 import { entryBeds, entryEdge } from './pine-entry.js'
+import { apronCover } from './pine-landing.js'
 import { officeApron, rockBand, servicePave, driveCover } from './office-drive.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
@@ -1214,6 +1215,7 @@ export function plantingBank(mat) {
   }
   for (const { vertices } of planted) tri(vertices)
   driveCover(tri)
+  apronCover(tri)
   // Give narrow shoulders the same grain, joints and ambient shading
   // as their adjacent paths. Tuck the inland edge under the DEM.
   for (const cut of [terraceWall, stairBank, ...cedarCuts, ...laneCuts]) {

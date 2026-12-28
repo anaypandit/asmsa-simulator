@@ -171,7 +171,7 @@ export const viewpoints = [
     title: 'Street entrance',
     site: 1,
     walk: true,
-    text: 'The driveway climbs past three stepped wall sections. The architect’s photo shows construction rails and an older crossing.',
+    text: 'The steps widen around the angled bed. Above the low wall, a level walk follows the glass. The older crossing in the photo has moved.',
     credit: 'Harris Architecture',
     date: '2024 project',
     url: 'https://i0.wp.com/khr.ayr.mybluehost.me/website_cb59781a/wp-content/uploads/2024/08/IMG_1488-2-scaled.jpeg?resize=1024%2C768&ssl=1',

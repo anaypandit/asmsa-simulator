@@ -437,11 +437,12 @@ export const pavingPaths = [
     [31.32, 31.87],
     [24.72, 38.63],
     [16.19, 45.86],
-    [13.43, 47.39],
-    [11.46, 47.08],
-    // Take the inside lane of the short flight beside the lobby.
-    [9.76, 46.59],
-    [6.69, 46.59],
+    // Stay on the driveway side of the low retaining wall. The
+    // short flight above the wall serves the glazed corner separately.
+    [13.69, 47.93],
+    [12.062, 48.42],
+    [9.435, 48.062],
+    [6.78, 48.062],
     [5.383, 47.325],
     [1.425, 47.37],
     [-2.125, 47.49],
@@ -757,6 +758,16 @@ export const pavingPaths = [
 // project over the sidewalk. Pass just to their street side without
 // pulling the actual curb, surface, joints or slope around the posts.
 export const paths = pavingPaths.slice()
+paths.push(
+  track(0, [
+    [6.78, 48.062],
+    [6.69, 46.502],
+    [9.76, 46.502],
+    [11.26, 46.502],
+    [11.27, 43.49],
+    [9.5, 41],
+  ]),
+)
 const byRail = (x, d) => {
   const [, z] = pineSidewalk(x)
   return [x, z - d]

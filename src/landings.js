@@ -7,6 +7,7 @@ import { walkGrade } from './path-grades.js'
 import { wingSteps } from './lancet.js'
 import { courtPads } from './grounds.js'
 import { vergeDrop } from './walk-edges.js'
+import { returnSteps, apronGrade, stairReturn, split } from './pine-landing.js'
 import { driveGrade } from './office-drive.js'
 import { officeDeck } from './office-stair.js'
 import { serviceGrade, sideLevel } from './auditorium.js'
@@ -86,20 +87,17 @@ export const officeWalk = [
     48.617 + (j + 1) * 0.346,
     -4.502 - (j + 1) * 0.155,
   ]),
-  [7.603, 8.033, 45.731, 48.964, -4.611],
-  [8.033, 8.416, 45.731, 48.964, -4.716],
-  [8.416, 8.784, 45.731, 48.964, -4.819],
 ]
 // The December 2024 Pine Street view resolves a third rail midway
 // across the shorter side flight. The endpoints and height are estimates.
 export const officeHandrails = [
   ...[-2.479, 4.916].map((x) => [
-    [x, 48.58, 201.496],
-    [x, 50.06, 200.858],
+    [x, 48.536, 201.496],
+    [x, 50.086, 200.858],
   ]),
   [
-    [7.535, 47.29, 201.496],
-    [8.916, 47.29, 201.147],
+    [7.711, split + 0.093, 201.496],
+    [9.344, split + 0.093, 200.925],
   ],
 ]
 // By the chapel, the Selig Hall entrance is below the lawn. The scan
@@ -164,6 +162,10 @@ function stair(x, z) {
   if (x > 97 && x < 103 && z > 33 && z < 46) return entrySteps(x, z)
   if (x >= -2.62 && x < 8.79 && z >= 45.73 && z < 50.02)
     for (const [l, r, a, b, y] of officeWalk) if (x >= l && x < r && z >= a && z < b) return y
+  if (x >= 7.603 && x < 9.31 && z > 45.72 && z < 50.36) {
+    const level = returnSteps(x, z)
+    if (level !== undefined) return level
+  }
   if (x > 20 && x < 29 && z > -29 && z < -20) {
     const [u, v] = local(seligAxis, x, z)
     if (u >= 14.285 && u <= 17.265) for (const [a, b, y] of seligSteps) if (v >= a && v < b) return y
@@ -353,6 +355,7 @@ function approach(x, z, base, deck = true) {
   if ((x > 134.8 && x < 138 && z > 43.32 && z < 49.47) || (x > 116.3 && x < 122.2 && z > 26.4 && z < 30.7))
     base = lawnGrade(x, z, base, deck)
   base = driveGrade(x, z, base, !deck)
+  if (x > 7.6 && x < 15.36 && z > 43.47 && z < 52.47) base = apronGrade(x, z, base, !deck)
   // The east edge of Selig's stairwell and the adjoining walk rise
   // together toward the auditorium. Keep the flat landing below its
   // own wall instead of continuing it into the pitched pavement.
@@ -369,10 +372,6 @@ function approach(x, z, base, deck = true) {
   }
   // Ease the side approach into the lowest step. The scanned apron
   // continues around the glazed corner slightly above this landing.
-  if (x > 8.04 && x < 10.73 && z > 43.73 && z < 49.6) {
-    const m = Math.min(1, (x - 8.04) / 0.38, (10.73 - x) / 1.57, (z - 43.73) / 1.51, (49.6 - z) / 0.57)
-    base += (-4.838 - 0.023 * Math.max(0, z - 46.7) - base) * m
-  }
   if (x > -5.56 && x < 0.695 && z > 18.56 && z < 35.11) base = flagWalk(x, z, base, raw)
   if (x > -4.2 && x < 0.5 && z > 33 && z < 46.96) base = stairBank(x, z, base, deck)
   // The glazed façade is set back from the first return of the
@@ -416,7 +415,9 @@ export function foundation(x, z) {
     const corners = 0.1 * Math.max(0, Math.abs(x - 1.22) - 3.18)
     return Math.max(-5.14 - corners, Math.min(-4.55, -4.686 - 0.45 * (z - 48.42)))
   }
-  if (x >= 5.31 && x < 8.973 && z > 45.6 && z <= 49.17) return -4.676 - 0.265 * Math.max(0, x - 7.36)
+  if (x >= 5.31 && x < 8.443 && z > 45.6 && z < split) return -4.652 - 0.235 * Math.max(0, x - 7.57)
+  if (x >= 5.31 && x < 9.196 && z >= split - 0.418 && z <= stairReturn(x) + 0.185)
+    return -4.686 - 0.368 * Math.max(0, x - 7.685)
   if (x > 20 && x < 29 && z > -29 && z < -20) {
     const [u, v] = local(seligAxis, x, z)
     if (u > 13.879 && u < 17.683 && v > 4.52 && v < 9.439)

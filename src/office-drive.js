@@ -20,8 +20,9 @@ export const officeApron = [
   at(driveEnd, driveLip(driveEnd) + 0.16),
   at(driveFoot, driveLip(driveFoot) + 0.13),
   at(-11.22, 12.24),
-  [11.61, 46.29],
-  [9.67, 48.913],
+  [14.45, 45.881],
+  [12.247, 47.349],
+  [9.434, 50.427],
   [7.59, 49.154],
 ]
 // At the stair end, the laser returns change from the mixed heights of

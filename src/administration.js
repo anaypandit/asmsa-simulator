@@ -1,12 +1,13 @@
 import { drawFlagWall } from './flag-walk.js'
 import { drawCourtStair } from './path-stairs.js'
+import { drawReturn, drawStreetBed, drawCheek, sideFlight, shortFlight } from './pine-landing.js'
 import { treadFinish } from './pavement-finish.js'
 import { landingDoor } from './office-stair.js'
 import { metalStairs } from './stair-metal.js'
 import { officeWalk, officeHandrails } from './landings.js'
 import { localTime } from './sun.js'
 import * as T from 'three'
-import { TAU } from './campus.js'
+import { TAU, random, surface } from './campus.js'
 import { paint, circle } from './paint.js'
 import { driveRail } from './office-drive.js'
 import {
@@ -22,6 +23,42 @@ import {
 } from './office-entry.js'
 import { cabAxis, officeFixtures, screenCap } from './layout.js'
 import { frame, colors as C } from './construction.js'
+
+// Model the low, dark fill in the Pine Street bed as chipped bark.
+// The 1.6 m patch has broad variations in tone under smaller flecks.
+// No photo pixels are used in the texture.
+function streetFill(art) {
+  const rand = random(19943)
+  const map = paint(384, 384, (g, size) => {
+    g.fillStyle = '#503c2e'
+    g.fillRect(0, 0, size, size)
+    const tones = ['#896c4d', '#412f20', '#a28367', '#593e2c', '#745336', '#35281d', '#604a39', '#70563e']
+    for (let i = 0; i < 9370; i++) {
+      const x = rand() * size,
+        y = rand() * size,
+        angle = rand() * Math.PI
+      const len = 1.3 + rand() * 9.6,
+        wid = 0.4 + rand() * 2.3
+      g.setTransform(Math.cos(angle), Math.sin(angle), -Math.sin(angle), Math.cos(angle), x, y)
+      g.fillStyle = '#211609a9'
+      g.fillRect(-len, -wid + 0.71, 2 * len, wid * 2)
+      g.fillStyle = tones[i % tones.length]
+      g.fillRect(-len, -wid, 2 * len, wid * 1.78)
+      g.fillStyle = '#c3ab842e'
+      g.fillRect(-len, -wid, len * 1.73, 0.69)
+    }
+    g.resetTransform()
+  })
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  const mat = new T.MeshLambertMaterial({ map })
+  return (ring, y) =>
+    art.poly(
+      ring.map(([x, z]) => [x, y - 206, z]),
+      '#e8daca',
+      mat,
+      ring.map(([x, z]) => [(x + 0.42 * z) / 1.73, (z - 0.42 * x) / 1.73]),
+    )
+}
 
 function clockFace() {
   return new T.MeshLambertMaterial({
@@ -306,22 +343,31 @@ export function administration(art) {
     face.panel(t, 0.259, low - 0.051, low + 0.063, 0.173, '#bec4bf', simple, 0.249)
     face.panel(t, 0.231, low - 0.064, low + 0.009, 0.151, '#ffffff', art.light, 0.254)
   }
-  // Raised landing and return toward the uphill driveway. The front
-  // slab follows the profile used for walking. Its plate is left blank
-  // where the Pine Street photograph does not resolve the inscription.
+  // Raised landing with a second flight that widens at the driveway.
   for (const [x1, x2, z1, z2, y] of officeWalk) {
     G.box(x1, x2, z1, z2, 200.344, 206 + y - 0.042, '#b6a891', treadFinish)
     G.box(x1, x2 + 0.009, z1, z2 + 0.014, 206 + y - 0.042, 206 + y, '#c6bfb3', treadFinish)
   }
-  G.part(7.147, 50.084, 200.945, 4.258, 2.322, 1.282, '#cec2a8', simple, -0.054)
-  G.part(7.147, 50.084, 201.589, 4.298, 2.368, 0.091, '#dacdb4', simple, -0.054)
+  for (const step of [...shortFlight, ...sideFlight]) drawReturn(G, ...step, treadFinish)
+  drawStreetBed(G, treadFinish, streetFill(art), random(4118))
+  drawCheek(G, treadFinish)
   for (const [[x, z, y], [u, v, end]] of officeHandrails) {
-    for (const h of [0.17, 0.53, 0.976]) G.bar([x, z, y + h], [u, v, end + h], 0.054, reveal, 'cyl')
-    for (const t of [0, 0.5, 1]) {
+    const side = x !== u
+    const steel = '#676e70'
+    for (const h of side ? [0.521, 0.976] : [0.17, 0.53, 0.976])
+      G.bar([x, z, y + h], [u, v, end + h], h > 0.9 ? 0.054 : 0.04, steel, 'cyl')
+    // Fix every post to a tread or the driveway rather than using a
+    // linear slope under the rail. Keep the foot clear of the nosing.
+    for (const t of side ? [0, 1] : [0, 0.41, 1]) {
       const a = x + (u - x) * t,
         b = z + (v - z) * t,
-        base = y + (end - y) * t
-      G.bar([a, b, base - 0.14], [a, b, base + 0.992], 0.056, reveal, 'cyl')
+        base = 206 + surface(a, b)
+      const top = y + (end - y) * t + 0.988
+      G.bar([a, b, base - 0.038], [a, b, base + 0.013], 0.106, reveal, 'cyl')
+      for (const s of [-1, 1])
+        G.bar([a + 0.039 * s, b, base + 0.013], [a + 0.039 * s, b, base + 0.019], 0.012, '#a0a6a7', 'cyl')
+      G.bar([a, b, base], [a, b, top], 0.056, steel, 'cyl')
+      G.bar([a, b, top], [a, b, top + 0.009], 0.056, '#868984', 'cyl')
     }
   }
 

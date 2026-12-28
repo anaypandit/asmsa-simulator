@@ -14,6 +14,7 @@ import {
   courtHeights,
   courtRun,
 } from '../src/landings.js'
+import { shortFlight, sideFlight, split, stairReturn } from '../src/pine-landing.js'
 import { northAxis, northTreads } from '../src/path-stairs.js'
 import { gardenRuns } from '../src/garden-stair.js'
 import { entranceV, halfFlight, steps, stairLandings } from '../src/frontage.js'
@@ -188,6 +189,13 @@ test('The whole tread clears the terrain, including the corners at the retaining
         }
     }
     for (const step of officeWalk) check(origin, ...step)
+    for (const [a, b, start, h] of [...sideFlight, ...shortFlight]) {
+      for (const t of [0.015, 0.25, 0.5, 0.75, 0.985]) {
+        const x = a + (b - a) * t,
+          end = start === split ? stairReturn(x) : split
+        check(origin, x, x, start, end, h - 206)
+      }
+    }
     for (const s of [-1, 1])
       for (const [i, r] of courtRadii.entries()) {
         const r0 = courtRadii[i + 1] ?? 7.74
@@ -215,6 +223,12 @@ test('High shoulders and the foot of the front steps support the walker across t
       [-86.472, 17.218],
       [-2.982, 45.393], // Administration
       [3.113, 50.108],
+      [8.38, 46.71], // Upper apron, retaining wall and lower landing
+      [11.76, 46.84],
+      [13.49, 45.65],
+      [9.224, 48.189],
+      [9.523, 49.773],
+      [10.435, 49.914],
     ]) {
       ray.ray.origin.set(x, 35, z)
       const visible = Math.max(height(x, z), ray.intersectObject(shoulders)[0]?.point.y ?? -Infinity)

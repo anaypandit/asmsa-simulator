@@ -6,6 +6,7 @@ import { facets } from '../src/roofs.js'
 import { world, seligAxis, projections } from '../src/layout.js'
 import { bank, roadside, wallFaces, avenueReturn } from '../src/pine-walls.js'
 import { seligSteps, officeWalk } from '../src/landings.js'
+import { sideFlight, shortFlight, split } from '../src/pine-landing.js'
 import { surface, blocked, move } from '../src/campus.js'
 import { ceiling, headroom, gravity } from '../src/walk.js'
 import { cameraDistance, cameraRay } from '../src/camera.js'
@@ -176,15 +177,16 @@ test('The street-level steps of the administration building can be climbed from 
   for (const [left, right, start, end, h] of officeWalk) {
     const x = (left + right) * 0.5,
       z = (start + end) * 0.5
-    // The narrow landing return abuts the plinth and the side flight
-    // has a rail down its center. Both sides of the rail remain clear.
-    assert.equal(blocked(x, z), left === 5.051 || left >= 7.603)
-    if (left >= 7.603)
-      for (const offset of [-0.74, 0.74]) {
-        assert.ok(!blocked(x, z + offset))
-        assert.equal(surface(x, z + offset), h)
-      }
+    // The narrow landing return abuts the plinth.
+    assert.equal(blocked(x, z), left === 5.051)
     assert.equal(surface(x, z), h)
+  }
+  for (const [a, b, start, h] of [...sideFlight, ...shortFlight]) {
+    const x = (a + b) / 2,
+      z = split + (start === split ? 0.764 : -0.719)
+    assert.ok(blocked(x, split))
+    assert.ok(!blocked(x, z))
+    assert.equal(surface(x, z), h - 206)
   }
   for (const [x, z, tx, tz] of [
     [0.91, 50.865, 0.91, 46.666],

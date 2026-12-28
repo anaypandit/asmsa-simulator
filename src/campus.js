@@ -7,6 +7,7 @@ import {
   pinePole,
   pineHydrant,
 } from './junction.js'
+import { bedWalls, cheekWalls } from './pine-landing.js'
 import { upperCrowns } from './hillside-data.js'
 import { meadowClearance, grove } from './upland.js'
 import { parkedCar } from './vehicles.js'
@@ -402,7 +403,8 @@ export const props = [
   volume(cicAxis, 'wall', 19.39, 20.54, 19.88, 20.14, 192.68, 198.32),
   volume(cicAxis, 'box', -21.31, -19.37, 20.223, 21.73, 197.027, 199.16),
   volume(cicAxis, 'hydrant', 23.416, 23.748, 16.54, 16.89, 192.451, 193.42),
-  { x: 7.147, z: 50.084, a: -0.054, w: 4.258, d: 2.322, h: 1.011, y: -5.412 },
+  ...bedWalls,
+  ...cheekWalls,
   ...officeHandrails.map(([a, b]) => {
     const rail = segmentBox(a, b, 0.072, a[2] - b[2] + 1.132, b[2] - 206 - 0.14)
     // Include the round end posts beyond the centers of the rails.
