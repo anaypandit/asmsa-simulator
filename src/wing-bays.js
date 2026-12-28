@@ -52,6 +52,14 @@ export function studyWindow(level) {
   }
 }
 
+// At the west end of each lounge the short pane is recessed behind
+// the brick pier. Compare the notch on FA2–4 with the surface returns
+// in docs/lounge-control.csv. Keep the notch common to both views.
+export const loungePier = { west: -78.921, east: -78.402 }
+export function nearPier(side) {
+  return side < 0 ? 13.073 : 13.2
+}
+
 // West returns. Bay divisions follow the floor drawings while the
 // end piers and stair lights remain fixed to the scanned projections.
 // Use the same jambs for the indoor glass, exterior faces and exits.
@@ -110,13 +118,19 @@ export function wingWindows(front, outward, level, side) {
       x: west + (a + b) / 2,
       width: b - a,
       low: base + 0.085,
-      high: upper ? (narrow ? 223.025 : 223.326) : base + (level === 2 ? 2.77 : 3.56),
-      rails: [[215.239], [217.32, 218.149], [221.243]][level - 1],
+      high: upper ? (narrow ? 223.025 : 223.326) : base + (level === 2 ? 2.77 : narrow ? 3.623 : 3.56),
+      rails: !narrow && level === 1 ? [] : [[215.239], [217.32, 218.149], [221.243]][level - 1],
+      // The middle crossbar is higher than its two neighbours in P0685.
+      steps: !narrow && level === 1 ? [214.41, 215.239, 214.41] : undefined,
+      recess: narrow ? westLights(side).inner : undefined,
       columns,
       lounge: true,
       narrow,
     })
-    windows.unshift(pane(0.103, 0.922, 1, true), pane(1.56, loungeEnd - west - 0.56, 3))
+    windows.unshift(
+      pane(0.032, loungePier.west - west - 0.065, 1, true),
+      pane(loungePier.east - west + 0.012, loungeEnd - west - 0.472, 3),
+    )
   }
   return windows
 }

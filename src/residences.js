@@ -15,7 +15,7 @@ import {
 import { diningPavilion } from './dining-pavilion.js'
 import { switchbacks } from './terraces.js'
 import { frame, colors as C } from './construction.js'
-import { blocks } from './layout.js'
+import { blocks, wingFootprint } from './layout.js'
 import { random } from './campus.js'
 
 const pale = '#ebdfc6',
@@ -275,39 +275,46 @@ export function residences(art) {
         zMax = block.z + block.d / 2
       const a = block.x - block.w / 2,
         b = block.x + block.w / 2
-      shed(a, b, zMin, zMax, 205.12, (_, z) => 222.697 + 0.0848 * Math.abs(z), pale)
-      box(a - 0.025, b, zMin - 0.018, zMax + 0.018, 204.24, 213.36, base, buffBrick)
+      // The return is a real notch in the wall below the continuous
+      // roof. Leaving the rectangular backing here blocks the glass.
+      const footprint = wingFootprint(block)
+      const corner = footprint[0].x - footprint[0].w / 2
+      for (const { x, z, w, d } of footprint) {
+        const x0 = x - w / 2,
+          x1 = x + w / 2,
+          z0 = z - d / 2,
+          z1 = z + d / 2
+        shed(x0, x1, z0, z1, 205.12, (_, z) => 222.697 + 0.0848 * Math.abs(z), pale)
+        box(x0 - 0.025, x1, z0 - 0.018, z1 + 0.018, 204.24, 213.36, base, buffBrick)
+      }
       for (const outward of [true, false]) {
         const high = sign > 0 === outward
         const side = wall(high ? 'z+' : 'z-', high ? zMax : zMin)
-        side.panel(block.x, block.w, 213.22, 213.47, 0.118, trim)
-        side.panel(block.x, block.w, 216.83, 216.96, 0.086, '#c6ae86')
-        // Carry the bedroom bays and end lounge glazing around the
-        // staggered bars. The short pane on the western return sits
-        // forward of the brick face, on the pier drawn in court-ends.
+        const begin = outward ? a : corner
+        const center = (begin + b) / 2,
+          span = b - begin
+        side.panel(center, span, 213.22, 213.47, 0.118, trim)
+        side.panel(center, span, 216.83, 216.96, 0.086, '#c6ae86')
         const line = high ? zMax : zMin
         const eave = sign < 0 ? (outward ? 27.18 : 11.17) : outward ? 27.34 : 11.33
         const projection = Math.abs(Math.abs(line) - eave) - 0.1
         const topBand = 222.697 + Math.abs(line) * 0.0848 - 0.048
         const bays = [1, 2, 3].map((level) => wingWindows(index === 1, outward, level, sign))
-        side.panel(block.x, block.w, 213.47, topBand - 1.51, 0.017, pale, buffBrick)
-        side.panel(block.x, block.w, topBand - 1.51, topBand, 0.086, outward ? '#727b7b' : '#8b4a38')
+        side.panel(center, span, 213.47, topBand - 1.51, 0.017, pale, buffBrick)
+        side.panel(center, span, topBand - 1.51, topBand, 0.086, outward ? '#727b7b' : '#8b4a38')
         if (!outward) {
           const start = index ? a : wingPlan.loungeEnd
           for (let x = start + 0.12; x < b; x += 0.336)
             side.panel(x, 0.029, topBand - 1.49, topBand, 0.098, '#753e34')
         }
-        const corner = sign < 0 ? 13.073 : 13.2
-        const setback = Math.abs(line) - corner
         for (const [n, bay] of bays[1].entries()) {
           const { x, lounge, narrow } = bay
           const width = bays[1][n].width
-          const face = narrow ? setback + 0.031 : 0.143
+          const paneWall = narrow ? wall(high ? 'z+' : 'z-', sign * bay.recess) : side
+          const face = narrow ? 0.038 : 0.143
           if (lounge) {
             const head = narrow ? 223.127 : 223.421
-            side.panel(x, width + 0.072, 213.171, head, face - 0.014, metal)
-            if (narrow)
-              side.panel(wingPlan.west + 1.241, 0.638, 213.164, 223.216, setback + 0.025, base, buffBrick)
+            paneWall.panel(x, width + 0.072, 213.171, head, face - 0.014, metal)
           } else {
             side.panel(x, width + 0.098, 217.156, topBand - 0.047, 0.116, olive)
             side.panel(bays[0][n].x, bays[0][n].width + 0.052, 213.419, 214.087, 0.081, olive)
@@ -336,7 +343,7 @@ export function residences(art) {
               suiteGlass(side, pane.x, pane, pane.split, row === bays[0] ? 0.084 : face)
               continue
             }
-            side.pane(pane.x, pane.width, pane.low, pane.high, {
+            paneWall.pane(pane.x, pane.width, pane.low, pane.high, {
               offset: face,
               rails: pane.rails,
               columns: pane.columns,
@@ -345,6 +352,21 @@ export function residences(art) {
               frame: 0.074,
               sill: false,
             })
+            if (pane.steps) {
+              const step = pane.width / pane.columns
+              pane.steps.forEach((y, i) =>
+                paneWall.panel(
+                  pane.x + (i - 1) * step,
+                  step,
+                  y - 0.029,
+                  y + 0.029,
+                  0.081,
+                  '#82908f',
+                  simple,
+                  face + 0.039,
+                ),
+              )
+            }
           }
         }
       }

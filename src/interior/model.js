@@ -225,8 +225,13 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     const [cx, cz] = point(u, v)
     model.mirrors.push({ x: cx, y: y + h, z: cz, w, h: height, a, room: room.id, count, gap })
   }
-  function seat(height, style) {
-    model.seats.push({ x, z, a, y: y + height, room: room.id, style })
+  function seat(height, style, watch) {
+    const seat = { x, z, a, y: y + height, room: room.id, style }
+    if (watch) {
+      const delta = Math.atan2(watch.x - x, watch.z - z) - a
+      seat.watch = Math.atan2(Math.sin(delta), Math.cos(delta))
+    }
+    model.seats.push(seat)
   }
   function target(u, v, r = Math.PI, pitch = 0.14) {
     // Some rooms turn a corner or continue into a much longer passage.

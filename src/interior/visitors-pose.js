@@ -158,7 +158,9 @@ function sit(actor, seat, floor) {
   for (const { s, leg, knee, foot, arm } of rig.sides) {
     arm.position.set(s * 0.19, arm.station.y - rig.chest.station.y - 0.016, 0.014)
     // Music stands have a tripod directly in front of each chair.
-    const forward = (musician(seat) ? 0.292 : 0.416) + 0.031 * s * Math.cos(3.412 * index + 0.34)
+    const forward =
+      (musician(seat) ? 0.292 : seat.watch != null ? 0.484 + 0.079 * Math.sin(index * 2) : 0.416) +
+      0.031 * s * Math.cos(3.412 * index + 0.34)
     const cosine = (down * down + forward * forward - thigh * thigh - shin * shin) / (2 * thigh * shin)
     const angle = Math.acos(MathUtils.clamp(cosine, -1, 1))
     const upper =
@@ -583,16 +585,23 @@ export function seatedActor(fabric, index, band = 0) {
     if (activity === 'paint' || activity === 'throw') return atStudio(actor, activity, arms, t)
     const breath = Math.sin(t * 1.61) * 0.008
     const glance = MathUtils.smoothstep(Math.sin(t * 0.753), 0.23, 0.96) * Math.sin(t * 0.46)
-    const listen = lap ? -0.032 : reading ? 0.483 : 0.074
-    const lean = (lap ? 0.048 : reading ? 0.163 : 0.138) + breath + 0.029 * Math.cos(index * 2.38)
+    // Turn the shoulders first when watching from a side seat, so
+    // the head needs only a comfortable fraction of the viewing angle.
+    const watching = seat.watch != null
+    const twist = watching ? MathUtils.clamp(seat.watch, -1.242, 1.242) : 0
+    const listen = watching ? -0.064 : lap ? -0.032 : reading ? 0.483 : 0.074
+    const lean =
+      (watching ? (index % 3 === 0 ? 0.26 : -0.102) : lap ? 0.048 : reading ? 0.163 : 0.138) +
+      breath +
+      0.029 * Math.cos(index * 2.38)
     rig.chest.rotation.set(
       lean,
-      (reading ? 0.046 : 0.135) * Math.sin(index * 1.38) + glance * 0.053,
+      0.421 * twist + (reading ? 0.046 : 0.135) * Math.sin(index * 1.38) + glance * 0.053,
       0.026 * Math.sin(index * 2.513) + breath * 0.43,
     )
     rig.head.rotation.set(
       listen - lean + 0.036 * Math.sin(t * 1.08),
-      glance * (lap ? 0.11 : 0.26) + 0.119 * Math.sin(index * 4.21),
+      0.579 * twist + glance * (lap ? 0.11 : 0.26) + 0.119 * Math.sin(index * 4.21),
       0.028 * Math.sin(t * 0.55),
     )
     const blink = Math.abs((t % 4.71) - 2.33)

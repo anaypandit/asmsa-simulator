@@ -24,13 +24,15 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
   const h = head - base,
     y = (base + head) / 2
   const trim =
-    style === 'black'
-      ? dark
-      : style === 'cafe'
-        ? 'metal #88857a'
-        : style === 'warm'
-          ? 'metal #857760'
-          : bright
+    style === 'lounge'
+      ? 'metal #9a9a8e'
+      : style === 'black'
+        ? dark
+        : style === 'cafe'
+          ? 'metal #88857a'
+          : style === 'warm'
+            ? 'metal #857760'
+            : bright
   const vertical = style === 'curtain' || style === 'cafe'
   const m = style === 'cafe' ? 0.058 : vertical ? 0.084 : 0.055
   if (exterior && spec.film) {
@@ -64,6 +66,10 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
   if (spec.split && Math.abs(cut) < w / 2 - 0.062) {
     const top = !partial && rails.length ? rails[0] : head
     f.box(cut, (base + top) / 2, 0, 0.041, top - base, depth - 0.014, trim)
+  }
+  if (spec.steps) {
+    const step = (w - m) / spec.steps.length
+    spec.steps.forEach((t, i) => seal((i - 1) * step, t, step))
   }
   if (spec.pairs) {
     seal(0, spec.pairs[1], w / 2)

@@ -270,7 +270,7 @@ export function createView(canvas, opts, prepare = null) {
             : opts.light
     const instant = photoTime ? Date.parse(shot.captured) : Date.now()
     const minute = Math.floor(instant / 60000)
-    const afternoon = light === 'Day' && !!shot?.afternoon
+    const afternoon = light === 'Day' && (shot?.afternoon || false)
     const overcast = light === 'Dusk' && !!shot?.overcast
     const exposure = photoTime && !shot.room ? shot.exposure : undefined
     const changed =

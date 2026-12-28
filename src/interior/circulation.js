@@ -1,5 +1,5 @@
 import { frame, half, seed, sequence } from './model.js'
-import { steel, navy, paper, print, planter, sofa } from './furniture.js'
+import { steel, paper, print, planter, sofa } from './furniture.js'
 
 const wood = 'oak #926648',
   dark = 'metal #343f46'
@@ -50,7 +50,7 @@ function hallway(f, w, d, H) {
     print(sofaWall.at(0, 0.091, 0, 1.641), 1.825, 0.749, side > 0 ? 5 : 2)
   }
   const rng = seed(r.id)
-  if (!r.central) trim(f, w, d, r.selig)
+  if (!r.central && !r.wing) trim(f, w, d, r.selig)
   // Decorate only the solid area between openings. Each inward wall
   // normal also works on the staggered sides of the residential wings.
   for (const e of f.model.floor.parts) {
@@ -70,10 +70,15 @@ function hallway(f, w, d, H) {
           wall.box(0, 0.062, 0.119, 0.261, 0.126, 0.169, '#73726b')
           wall.box(0, H - 0.133, 0.137, 0.384, 0.266, 0.185, 'plaster #e5e3db')
         } else if (r.wing) {
-          const tone = r.id.startsWith('n') ? '#547f86' : '#7c8746'
-          wall.box(0, H / 2, 0.078, 0.396, H, 0.024, 'plaster ' + tone)
-          wall.box(0, 1.451, 0.111, 0.236, 0.411, 0.053, navy)
-          wall.label(0, 1.45, 0.142, 0.206, 0.341, r.id[0].toUpperCase() + r.id[1], null, paper)
+          // P0295 shows a pale protective strip between doors. Stop
+          // before each jamb and keep a single marker at the turn.
+          wall.box(0, 0.863, 0.077, length - 0.302, 0.088, 0.036, '#867e72')
+          wall.soft(0, 0.87, 0.099, length - 0.319, 0.108, 0.041, 'resin #b6afa2')
+          if (neighbor.stair || (r.id.endsWith('walk') && wall.x > r.x1 - 1.65)) {
+            const tone = r.id.startsWith('n') ? '#45616b' : '#606943'
+            wall.box(0, 1.456, 0.077, 0.194, 0.247, 0.02, tone)
+            wall.label(0, 1.456, 0.089, 0.171, 0.198, r.id[0].toUpperCase() + r.id[1], null, paper)
+          }
         } else if (length > 1.655 && f.model.floor.id !== 'academic-basement') {
           const n = Math.max(1, Math.floor(length / 2.51))
           const at = (length - length / n) / 2

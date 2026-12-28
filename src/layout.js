@@ -1,3 +1,4 @@
+import { loungePier, westLights, nearPier } from './wing-bays.js'
 import { datum } from './elevation.js'
 import { courtPosts } from './lancet.js'
 import {
@@ -221,13 +222,37 @@ export const endPiers = [-1, 1].map((side) => {
   return {
     side,
     blade: fill(-81.464, side < 0 ? 21.064 : 20.931, side < 0 ? 21.617 : 21.49, 223.657),
-    corner: fill(-79.993, side < 0 ? 13.073 : 13.2, side < 0 ? 14.719 : 14.83, 223.13),
+    corner: volume(
+      origin,
+      'wing',
+      loungePier.west,
+      loungePier.east,
+      side < 0 ? -westLights(side).inner : nearPier(side),
+      side < 0 ? -nearPier(side) : westLights(side).inner,
+      212.79,
+      223.468,
+    ),
     metal: fill(-80.566, side < 0 ? 23.08 : 22.992, side < 0 ? 26.85 : 26.98, 224.411),
     stair: fill(-80.314, side < 0 ? 21.607 : 21.486, side < 0 ? 23.081 : 22.993, 223.442),
   }
 })
+// Split the two west ends below the roof so the same recess is open
+// on the map, in the occlusion mesh and in the walking collision grid.
+export function wingFootprint(b) {
+  if (b !== blocks.north && b !== blocks.south) return [b]
+  const sign = Math.sign(b.z)
+  const x0 = b.x - b.w / 2,
+    x1 = b.x + b.w / 2,
+    t = loungePier.west
+  const inner = sign * westLights(sign).inner,
+    outer = b.z + (sign * b.d) / 2
+  return [
+    { ...b, x: (t + x1) * 0.5, w: x1 - t },
+    { ...b, x: (x0 + t) * 0.5, w: t - x0, z: (inner + outer) * 0.5, d: Math.abs(outer - inner) },
+  ]
+}
 export const buildings = [
-  ...Object.values(blocks),
+  ...Object.values(blocks).flatMap(wingFootprint),
   ...endPiers.flatMap(({ blade, corner, metal, stair }) => [blade, corner, metal, stair]),
 ]
 export const bridge = volume(academicAxis, 'bridge', -3.88, -0.67, -33.14, -7.15, 199.235, 204.38)

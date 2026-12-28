@@ -52,6 +52,13 @@ export function atDoor(a) {
   for (const door of model.actions) {
     const d = dist(p, door)
     if (d > (door.kind === 'exit' ? 1.92 : 2.04)) continue
+    // Looking into an open lounge from a hall should not offer the
+    // exterior door behind the camera. At the sill it remains usable
+    // without turning, including for keyboard and touch users.
+    if (door.kind === 'exit' && d > 0.939) {
+      const ahead = (door.x - p.x) * Math.sin(p.yaw) + (door.z - p.z) * Math.cos(p.yaw)
+      if (ahead < d * 0.084) continue
+    }
     const facing = Math.cos(p.yaw - door.yaw)
     const cost = d - 0.27 * facing
     if (cost >= score) continue

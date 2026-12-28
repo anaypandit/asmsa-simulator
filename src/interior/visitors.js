@@ -16,6 +16,12 @@ const groups = {
     ['cafe', 'chair', 'talk', [24, 26, 56, 58], [25, 9, 11, 43, 45, 57]],
     ['s1hub', 'chair', 'talk', [3, 7]],
     ['cafe', 'chair', 'talk', [14, 38, 54], [5, 7, 15, 47, 52, 60], 1],
+    // From the halls the lounges are visible beyond their open ends.
+    // They are outside the café sightline, so reuse the same actors.
+    ['n1lounge', 'sofa', 'listen', [2, 4], [0]],
+    ['n1lounge', 'chair', 'talk', [0, 1]],
+    ['s1lounge', 'sofa', 'listen', [2], [3]],
+    ['s1lounge', 'chair', 'talk', [2, 3]],
   ],
   'student-center/residence-2': [
     ['reading', 'chair', 'study', [0, 2]],

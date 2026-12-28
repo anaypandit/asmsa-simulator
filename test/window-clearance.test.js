@@ -17,8 +17,9 @@ test('Wall prints and classroom boards clear the exterior window openings', () =
         if (
           piece.shell ||
           piece.surface?.startsWith('gather-') ||
-          piece.h < 0.16 ||
-          piece.w < 0.184 ||
+          // Include the reduced-size residence hall wayfinding plaques.
+          piece.h < 0.122 ||
+          piece.w < 0.148 ||
           piece.y < 0.57 ||
           Math.abs(piece.pitch) > 0.38
         )

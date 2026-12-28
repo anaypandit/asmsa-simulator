@@ -192,3 +192,81 @@ observe('cafe', 960, ({ model, pieces, at }) => {
   at('Left pendant', lamps[0], 248, 183)
   at('Right pendant', lamps[1], 563, 130)
 })
+
+// P0685 was taken from the open hall. Use the adjacent lounge's
+// actual components, including the recessed return and hanging lights.
+observe('lounge', 600, ({ model, at }) => {
+  const seats = model.pieces.filter((p) => p.room === 'n1lounge')
+  const bars = seats.filter((p) => p.mat === 'metal #9a9a8e')
+  const rails = bars.filter((p) => p.h === 0.04 && Math.abs(p.z + 13.55) < 0.02).sort((a, b) => b.x - a.x)
+  assert.equal(rails.length, 3)
+  for (const [i, row] of rails.entries()) {
+    const reveal = seats.find((p) => p.mat === 'metal #b6b1a2')
+    const [left, right, height] = [
+      [200, 239, 218],
+      [255, 319, 176],
+      [319, 386, 217],
+    ][i]
+    at('Crossbar ' + (i + 1) + ' left', { ...row, x: row.x + row.w / 2 }, left, height)
+    at(
+      'Crossbar ' + (i + 1) + ' right',
+      i === 0
+        ? { x: reveal.x + reveal.w / 2, y: row.y, z: reveal.z - reveal.d / 2 }
+        : { ...row, x: row.x - row.w / 2 },
+      right,
+      height,
+    )
+  }
+  const corner = bars
+    .filter((p) => p.w > 0.84 && Math.abs(p.z + 14.73) < 0.02 && p.y > 1)
+    .sort((a, b) => a.y - b.y)
+  assert.equal(corner.length, 2)
+  for (const [i, p] of corner.entries()) {
+    at('Return left ' + i, { ...p, x: p.x + p.w / 2 - 0.0275 }, 434, i === 0 ? 165 : 58)
+    at('Return right ' + i, { ...p, x: p.x - p.w / 2 + 0.0275 }, 483, i === 0 ? 165 : 55)
+  }
+  const lights = seats.filter((p) => p.mat === 'glow #fff1ce').sort((a, b) => b.z - a.z || b.x - a.x)
+  assert.equal(lights.length, 9)
+  for (const [i, [x, y]] of [
+    [233, 102],
+    [300, 98],
+    [373, 94],
+    [190, 64],
+    [280, 56],
+    [380, 48],
+  ].entries()) {
+    at('Track light ' + (i + 1), lights[i], x, y)
+  }
+  const top = seats.find((p) => p.w > 1.587 && p.w < 1.592 && p.h === 0.03)
+  for (const [a, b, u, v] of [
+    [1, 1, 407, 260],
+    [-1, 1, 465, 260],
+    [-1, -1, 534, 293],
+    [1, -1, 433, 290],
+  ]) {
+    at(
+      'Table ' + a + ' ' + b,
+      { x: top.x + (a * top.d) / 2, y: top.y + top.h / 2, z: top.z + (b * top.w) / 2 },
+      u,
+      v,
+    )
+  }
+  const tv = seats.find((p) => p.mat === 'glaze #17191b')
+  for (const [i, [x, y]] of [
+    [71, 186],
+    [123, 189],
+    [71, 225],
+    [123, 222],
+  ].entries()) {
+    at(
+      'TV corner ' + (i + 1),
+      {
+        x: tv.x - tv.d / 2,
+        y: tv.y + ((i < 2 ? 1 : -1) * tv.h) / 2,
+        z: tv.z + ((i % 2 === 1 ? 1 : -1) * tv.w) / 2,
+      },
+      x,
+      y,
+    )
+  }
+})

@@ -182,9 +182,19 @@ export function daylight(setting, instant, afternoon = false, overcast = false, 
   // gallery supplies no reliable capture time for the two exteriors.
   // Keep this a photographic daylight estimate, separate from Local.
   if (setting === 'Day' && afternoon) {
-    env.direction.set(-0.725, 0.433, 0.468).setLength(66)
-    env.power *= 1.179
-    env.fill *= 1.647
+    // The gallery has no reliable time for P0685. Match the diagonal
+    // projection from the court window onto the charcoal wall. Preserve
+    // detail on the lawn while exposing the room for the shaft of sun.
+    if (afternoon === 'lounge') {
+      env.direction.set(-1, 0.637, 0.972).setLength(66)
+      env.power *= 0.862
+      env.fill *= 1.093
+      env.roomSun = 3.22
+    } else {
+      env.direction.set(-0.725, 0.433, 0.468).setLength(66)
+      env.power *= 1.179
+      env.fill *= 1.647
+    }
     env.colors[0].set('#9fcae2')
     env.colors[1].set('#f1f4f1')
     env.colors[2].set('#fffaec')

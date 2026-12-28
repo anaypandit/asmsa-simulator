@@ -160,6 +160,15 @@ const inside = `
     transmitted*=mix(vec3(1.),vec3(.868,1.34,1.18),clear);
     transmitted+=vec3(.006,.009,.025)*atNight;
     transmitted*=mix(vec3(1.,.952,.767),vec3(.924,1.,.91),clear*.91);
+    if(endBay) {
+      // Cool reflections gather on the upper two rows in the dusk
+      // photo. Allow some warm lamp spill through the ground level.
+      float upper=smoothstep(3.914,4.361,h);
+      transmitted*=mix(vec3(1.),vec3(1.48,1.746,1.493),atNight);
+      transmitted+=vec3(.012,.021,.004)*atNight;
+      seen+=upper*.104*atNight;
+      metalTint+=vec3(.041,.163,.281)*atNight;
+    }
     furnished=mix(transmitted+.053*daylight,outside*metalTint,seen)+.0034;
   }
   baseGlass=mix(baseGlass,furnished,aligned*distanceFade*(avenue ? 1. : 1.-.83*closedShade));

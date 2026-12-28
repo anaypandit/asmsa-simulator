@@ -27,7 +27,9 @@ test('All 138 long-wall openings fit their complete indoor surrounds on the corr
     ]) {
       for (const z of [-north, south])
         for (const w of wingWindows(east, outer, L, Math.sign(z))) {
-          const panes = m.windows.filter((o) => close(o.x, w.x) && close(o.z, z))
+          const panes = m.windows.filter(
+            (o) => close(o.x, w.x) && close(o.z, w.recess ? Math.sign(z) * w.recess : z),
+          )
           assert.equal(panes.length, 1, [L, w.x, z].join(','))
           const p = panes[0]
           for (const [actual, expected] of [

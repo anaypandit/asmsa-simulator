@@ -4,8 +4,11 @@ import { readLink } from '../src/links.js'
 import { buildingById } from '../src/interior/catalog.js'
 import { findRooms } from '../src/interior/search.js'
 import { frame, roomAt } from '../src/interior/model.js'
+import { atDoor } from '../src/interior/visit.js'
+import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
 import { buildLevel } from '../src/interior/level.js'
-import { westLights } from '../src/wing-bays.js'
+import { buildings, inside } from '../src/layout.js'
+import { loungePier, westLights } from '../src/wing-bays.js'
 
 const b = buildingById('student-center')
 const room = (id) => b.rooms.get(id).room
@@ -168,4 +171,61 @@ test('The library and café have reachable seats, and both ends of the gallery h
       assert.ok(glazed('way'))
     }
   }
+})
+
+test('All six end lounges share an open hall, an inset corner and a walkable way past the TV', () => {
+  for (const floor of b.floors.filter((f) => f.id.startsWith('residence-'))) {
+    const { model, nav } = buildLevel(floor)
+    for (const s of [-1, 1]) {
+      const prefix = (s < 0 ? 'n' : 's') + floor.label,
+        id = prefix + 'lounge'
+      const r = room(id),
+        edge = westLights(s)
+      const aperture = floor.links.find((d) => d.to === id)
+      assert.equal(aperture.style, 'open')
+      const from = { x: -78.072, z: s * (edge.end + 0.792) }
+      const into = { x: from.x, z: s * (edge.end - 0.823) }
+      assert.equal(roomAt(floor, from.x, from.z)?.id, prefix + 'end')
+      assert.equal(roomAt(floor, into.x, into.z), r)
+      assert.ok(nav.canWalk(from, into) && nav.canWalk(into, from))
+      for (const z of [18.89, 16.729, 15.03, 14.216]) {
+        const p = { x: -75.506, z: s * z }
+        assert.ok(nav.open(p.x, p.z) && nav.route(from, p)?.length, id + ' at ' + z)
+      }
+      const corner = model.windows.find((w) => w.room === id && Math.abs(w.z - s * edge.inner) < 0.003)
+      assert.ok(corner && corner.x < loungePier.west && corner.w > 0.85)
+      // The open notch behind the pier used to be an invisible solid.
+      for (const [x, y, solid] of [
+        [corner.x, edge.inner - 0.54, false],
+        [corner.x, edge.inner + 0.41, true],
+        [loungePier.east - 0.165, edge.inner - 0.54, true],
+      ]) {
+        assert.equal(
+          buildings.some((b) => inside(b, x, s * y)),
+          solid,
+        )
+        if (!solid) assert.equal(roomAt(floor, x, s * y), undefined)
+      }
+      const seats = model.seats.filter((q) => q.room === id)
+      assert.equal(seats.filter((q) => Number.isFinite(q.watch)).length, 5)
+      const top = model.obstacles.find((p) => p.room === id && p.h === 0.743)
+      assert.ok(top)
+      for (const chair of seats.filter((q) => q.style === 'chair')) {
+        const x = Math.abs(chair.x - top.x) - top.d * 0.5,
+          z = Math.abs(chair.z - top.z) - top.w * 0.5
+        assert.ok(Math.max(x, z) > 0.218, 'Chair must clear the table edge')
+      }
+    }
+  }
+})
+
+test('Walk here faces the lounge without an exit prompt behind the camera', () => {
+  const a = photoPlace(indoorViews.find((p) => p.code === 'lounge'))
+  assert.equal(atDoor(a), undefined)
+  a.p.yaw = -Math.PI / 2
+  const out = atDoor(a)
+  assert.equal(out.to, 'n1west')
+  a.p.x = out.x + 0.49
+  a.p.yaw = Math.PI / 2
+  assert.equal(atDoor(a), out)
 })

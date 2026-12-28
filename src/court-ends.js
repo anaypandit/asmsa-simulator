@@ -56,17 +56,6 @@ export function courtEnd(art, side) {
     223.48,
     '#64605a',
   )
-  // The short end wall extends half a metre into the court.
-  box(
-    -79.927,
-    -78.844,
-    corner.z - corner.d / 2,
-    corner.z + corner.d / 2,
-    212.816,
-    223.216,
-    sandstone,
-    art.masonry,
-  )
   const ws = wall('x-', -80.311)
   const foot = base + 0.033
   ws.pane(stair.z, stair.d - 0.063, foot, 223.375, {

@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PerspectiveCamera, Scene, Vector3 } from 'three'
+import { PerspectiveCamera, Quaternion, Scene, Vector3 } from 'three'
 import { buildingById } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
+import { setViewpoint } from '../src/viewpoints.js'
+import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
 import { visitors } from '../src/interior/visitors.js'
 
 function enter(id, level, setup) {
@@ -322,6 +324,33 @@ test('The studio shares a batch with the rest of campus without carrying tools b
     assert.equal(inspect(studio).length, n + 1)
     people.update(scene, studio, eye, 1.874, false)
     assert.ok(!scene.children[0].visible)
+    people.dispose()
+  }
+})
+
+test('The hall camera sees the lounge through the open boundary and reuses the café actors', () => {
+  const shot = indoorViews.find((v) => v.code === 'lounge'),
+    place = photoPlace(shot)
+  const eye = overview()
+  setViewpoint(eye, shot)
+  eye.updateMatrixWorld(true)
+  for (const compact of [true, false]) {
+    const scene = new Scene(),
+      people = visitors(compact)
+    people.update(scene, place, eye, 2, true)
+    const mesh = scene.children[0]
+    const seats = occupants(mesh, place)
+    assert.equal(seats.size, compact ? 4 : 5)
+    assert.equal([...seats.values()].filter((q) => q.style === 'chair').length, 2)
+    assert.ok([...seats.values()].every((q) => q.room === 'n1lounge'))
+    const side = [...seats].find(([, q]) => Math.abs(q.watch) > 0.6)
+    assert.ok(side)
+    const look = new Vector3(0, 0, 1).applyQuaternion(
+      side[0].getObjectByName('Head').getWorldQuaternion(new Quaternion()),
+    )
+    assert.ok(look.x > 0.45, 'The side seat faces the screen')
+    people.update(scene, place, eye, 3, false)
+    assert.equal(mesh.geometry.drawRange.count, 0)
     people.dispose()
   }
 })

@@ -1,4 +1,4 @@
-import { wingPlan, wingWindows, westLights } from '../wing-bays.js'
+import { wingPlan, wingWindows, westLights, loungePier } from '../wing-bays.js'
 import { exit, link, room } from './plan.js'
 
 const { west, stair, stairEnd, loungeEnd, jog, seam, east } = wingPlan
@@ -23,7 +23,7 @@ function endGlass(f, s, L) {
     return lights.map(([a, b, cross]) => ({
       mid: (s * (a + b) * 0.5 - e.z) / e.dz - start,
       width: b - a,
-      style: 'black',
+      style: enclosure ? 'black' : 'lounge',
       columns: 1,
       base: 0.048,
       head: Math.min(f.height - 0.04, (enclosure ? 223.375 : 223.328) - f.base),
@@ -44,9 +44,12 @@ function sideGlass(f, L, inner, outer, near, far, s) {
   return (e, start, end) => {
     if (Math.abs(e.dx) < 0.99) return false
     const wall = facades.find(([v]) => Math.abs(v - Math.abs(e.z)) < 0.01)
-    if (!wall) return false
+    const recess = Math.abs(Math.abs(e.z) - westLights(s).inner) < 0.01
+    if (!wall && !recess) return false
     const panes = []
-    for (const { x, width, low, high, columns, rails, lounge, split } of wall[1]) {
+    for (const { x, width, low, high, columns, rails, steps, lounge, split, narrow } of (wall ||
+      facades[0])[1]) {
+      if (!!narrow !== recess) continue
       const mid = (x - e.x) / e.dx - start
       if (mid <= 0 || mid >= end - start) continue
       panes.push({
@@ -57,7 +60,8 @@ function sideGlass(f, L, inner, outer, near, far, s) {
         columns,
         split: split && split / e.dx,
         rails: rails.map((y) => y - f.base),
-        style: lounge ? 'black' : 'blind',
+        steps: steps?.map((y) => y - f.base),
+        style: lounge ? 'lounge' : 'blind',
       })
     }
     return panes
@@ -93,7 +97,7 @@ export function wing(f, L, s) {
   const windows = sideGlass(f, L, inner, outer, near, far, s)
   const endWindows = endGlass(f, s, L)
   const facesHall = north ? Math.PI : 0
-  const hall = { windows: false, wing: true, floor: 'stone #a49e8e' }
+  const hall = { windows: false, wing: true, floor: 'wood #926746' }
   add('walk', side + ' wing', 'corridor', seam, east, eastNear, eastFar, hall)
   add('turn', side + ' landing', 'corridor', jog, seam, turnNear, westFar, hall)
   add('end', side + ' hall', 'corridor', west, jog, westNear, westFar, { ...hall, windows: endWindows })
@@ -101,7 +105,18 @@ export function wing(f, L, s) {
   join('walk', 'turn', 0, null, 'open')
   join('turn', 'end', 0, null, 'open')
 
-  add('lounge', side + ' lounge', 'lounge', west, loungeEnd, inner, westNear, {
+  // The lounge is continuous with the hall. Its short return window
+  // sits at the court end of the west glass, behind the projecting pier.
+  const short = westLights(s).inner
+  const outline = [
+    place(west, westNear),
+    place(loungeEnd, westNear),
+    place(loungeEnd, inner),
+    place(loungePier.west, inner),
+    place(loungePier.west, short),
+    place(west, short),
+  ]
+  room(f, slug + 'lounge', side + ' lounge', 'lounge', north ? outline : outline.reverse(), {
     angle: facesHall,
     windows: (e, a, b) => (Math.abs(e.dz) > 0.99 ? endWindows(e, a) : windows(e, a, b)),
     lamps: false,
@@ -110,9 +125,9 @@ export function wing(f, L, s) {
     // sides. Preserve it as a search clue, not a current dedication.
     keywords: L === 2 ? 'peach room student lounge' : 'student lounge',
     ceiling: 'plaster #efe4d1',
-    floor: 'wood #ab8562',
+    floor: 'wood #926746',
   })
-  join('end', 'lounge', 1.36, place(west + 3.85, westNear), 'glass')
+  join('end', 'lounge', 0, null, 'open')
   add('stair', side + ' stair', 'wingStair', stair, stairEnd, westFar, outer, {
     angle: north ? 0 : Math.PI,
     stack: side + ' stair',

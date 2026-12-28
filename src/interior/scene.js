@@ -345,7 +345,7 @@ export function assembly(model, compact, environment, outdoor, nav) {
     sun.target.position.set(lastX, 1.3, lastZ)
     sun.position.copy(sun.target.position).add(dir.setLength(51))
     sun.color.copy(env.colors[2])
-    sun.intensity = env.power * 1.19
+    sun.intensity = env.power * 1.19 * (env.roomSun ?? 1)
     ambient.intensity = 1.62 + 0.26 * env.sun
     materials.uniforms.interiorDay.value = 1 - env.glow
     materials.uniforms.windowTint.value.copy(env.colors[2])

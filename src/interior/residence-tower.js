@@ -1,90 +1,223 @@
 import { half } from './model.js'
 import { returnStair } from './stairs.js'
-import {
-  lineLight,
-  chair,
-  table,
-  sofa,
-  book,
-  print,
-  planter,
-  cup,
-  screen,
-  cabinet,
-  steel,
-  ink,
-  maple,
-  paper,
-} from './furniture.js'
+import { lineLight, chair, table, book, print, planter, steel, ink, maple, paper } from './furniture.js'
 
-const walnut = 'oak #864c2d'
+const walnut = 'oak #743923'
 const trim = 'metal #585b5d'
-function sideTable(q) {
-  // The end tables are open through the middle with a lower shelf.
-  for (const s of [-1, 1]) {
-    q.box(0, 0.266, s * 0.419, 0.747, 0.383, 0.044, walnut)
-    for (const i of [-1, 1]) q.cyl(i * 0.314, 0.049, s * 0.387, 0.028, 0.098, steel)
-    q.box(0, 0.269 + s * 0.19, 0, 0.753, 0.034, 0.884, walnut)
+const cloth = 'lozenge #8a8151'
+
+// The modular seating has exposed legs and square, armless ends.
+// Keep the back above the seat so a person can sit at either end.
+function moduleSeat(q, w, count, screen) {
+  const step = w / count
+  for (let i = 0; i < count; i++) {
+    const seat = q.at((i - (count - 1) / 2) * step, 0)
+    for (const a of [-1, 1])
+      for (const b of [-1, 1]) {
+        const x = a * (step / 2 - 0.071),
+          z = b * 0.312
+        seat.cyl(x, 0.071, z, 0.031, 0.14, steel)
+        seat.cyl(x, 0.012, z, 0.061, 0.021, steel)
+      }
+    seat.soft(0, 0.258, 0, step - 0.005, 0.284, 0.733, cloth)
+    seat.soft(0, 0.395, 0.091, step - 0.007, 0.133, 0.566, cloth, 0, -0.031)
+    seat.soft(0, 0.512, -0.284, step - 0.004, 0.64, 0.178, cloth, 0, -0.051)
+    seat.soft(0, 0.815, -0.303, step - 0.009, 0.058, 0.167, cloth, 0, -0.05)
+    seat.at(0, 0.073).seat(0.46, 'sofa', screen)
   }
-  q.block(0, 0, 0.751, 0.884, 0.48)
+  q.block(0, 0, w, 0.755, 0.843)
+  q.shade(0, 0, w - 0.043, 0.694, 0.59)
+}
+
+function sideTable(q) {
+  // The open shelf is visible between the two thin end panels.
+  for (const s of [-1, 1]) {
+    q.box(0, 0.261, s * 0.354, 0.823, 0.366, 0.026, walnut)
+    for (const i of [-1, 1]) q.cyl(i * 0.352, 0.046, s * 0.306, 0.028, 0.092, steel)
+    q.box(0, 0.27 + s * 0.188, 0, 0.832, 0.027, 0.736, walnut)
+  }
+  q.shade(0, 0, 0.83, 0.71, 0.576)
+  q.block(0, 0, 0.832, 0.736, 0.474)
+}
+
+// An original sunset over ridges, dim enough to see the glazing on the
+// black border. The TV is on in the dusk view from the court.
+const landscape = {
+  key: 'lounge-sunset',
+  paint(g, w, h) {
+    const sky = g.createLinearGradient(0, 0, 0, h)
+    for (const [t, c] of [
+      [0, '#101726'],
+      [0.33, '#394250'],
+      [0.5, '#946149'],
+      [0.58, '#d7824a'],
+      [1, '#211f1d'],
+    ])
+      sky.addColorStop(t, c)
+    g.fillStyle = sky
+    g.fillRect(0, 0, w, h)
+    g.fillStyle = '#ffdf9f'
+    g.beginPath()
+    g.arc(0.614 * w, 0.521 * h, 0.066 * h, 0, Math.PI * 2)
+    g.fill()
+    for (let j = 0; j < 4; j++) {
+      g.beginPath()
+      g.moveTo(0, h)
+      for (let k = 0; k <= 192; k++) {
+        const t = k / 192
+        g.lineTo(
+          t * w,
+          h *
+            (0.521 +
+              j * 0.088 +
+              0.079 * Math.sin(6 * t - 1.99 * j - 2.17) +
+              0.035 * Math.cos(21 * t + 3 * j) +
+              0.009 * Math.sin(73 * t + j) +
+              0.004 * Math.cos(213 * t)),
+        )
+      }
+      g.lineTo(w, h)
+      g.fillStyle = ['#584542', '#323137', '#192329', '#101a1e'][j]
+      g.fill()
+    }
+  },
+}
+function mediaWall(end, s) {
+  const tv = end.at(-0.446 * s, 0.129, 0, 1.432)
+  tv.box(0, 0, -0.054, 0.526, 0.32, 0.079, ink)
+  tv.box(0, 0, -0.004, 0.986, 0.578, 0.063, 'glaze #17191b')
+  // Coarse luminous bands behind the painted panel keep a distant
+  // version of the same landscape visible through the exterior glass.
+  tv.box(0, 0, 0.031, 0.92, 0.516, 0.009, '#171c24')
+  tv.box(0, 0.069, 0.035, 0.903, 0.148, 0.0015, 'glow #514656')
+  tv.box(0, -0.017, 0.035, 0.903, 0.058, 0.0015, 'glow #ae563c')
+  tv.box(0.104, 0.003, 0.036, 0.081, 0.062, 0.001, 'glow #ffd38e')
+  tv.panel(0, 0, 0.037, 0.911, 0.506, landscape.key, landscape.paint, 0, 0, true)
+  tv.box(0, -0.318, -0.022, 0.71, 0.057, 0.086, ink)
+  tv.box(0.306, -0.312, 0.022, 0.029, 0.006, 0.004, 'glow #b9d9fc')
+  const shelf = end.at(-0.651 * s, 0.377)
+  const w = 1.949
+  const h = 0.592
+  shelf.box(0, h - 0.018, 0, w, 0.036, 0.631, walnut)
+  shelf.box(0, 0.322, 0, w - 0.041, 0.451, 0.557, 'oak #4c3526')
+  for (const i of [-1, 1]) {
+    shelf.box((i * (w - 0.033)) / 2, h * 0.52, 0, 0.033, h * 0.929, 0.628, walnut)
+    for (const j of [-1, 1]) shelf.cyl(i * 0.928, 0.025, j * 0.26, 0.03, 0.048, steel)
+  }
+  for (const i of [-1, 0, 1]) {
+    const q = shelf.at(i * 0.635, 0.293)
+    q.box(0, 0.329, 0, 0.628, 0.456, 0.038, walnut)
+    q.box(0, 0.441, 0.021, 0.627, 0.009, 0.003, '#392318')
+    for (const y of [0.395, 0.496]) {
+      q.box(0, y, 0.044, 0.163, 0.012, 0.014, trim)
+      for (const x of [-0.061, 0.061]) q.box(x, y, 0.033, 0.013, 0.013, 0.024, trim)
+    }
+  }
+  shelf.block(0, 0, w, 0.637, h)
+  shelf.shade(0, 0, w - 0.055, 0.546, 0.64)
+  // The small upright unit, low device and loose leads are suggestive.
+  const unit = shelf.at(s * 0.146, 0.045, -0.095 * s, h)
+  unit.soft(0, 0.016, 0, 0.086, 0.032, 0.206, trim)
+  unit.box(0, 0.107, 0, 0.052, 0.188, 0.176, '#d2d0c5')
+  unit.box(0, 0.117, 0.089, 0.009, 0.124, 0.004, '#42494a')
+  unit.box(0.019, 0.046, 0.09, 0.006, 0.009, 0.004, 'glow #b6e7f6')
+  const pad = shelf.at(-s * 0.341, 0.134, s * 0.068, h)
+  pad.soft(0, 0.022, 0, 0.319, 0.044, 0.169, '#226284')
+  pad.box(0, 0.046, 0, 0.206, 0.006, 0.126, 'glaze #202e36')
+  for (const i of [-1, 1]) {
+    pad.cyl(i * 0.131, 0.05, 0, 0.038, 0.017, ink)
+    pad.cyl(i * 0.121, 0.057, 0.041 * i, 0.012, 0.01, paper)
+  }
+  const points = [
+    [0.05, 0.607, -0.033],
+    [0.165, 0.596, -0.114],
+    [0.342, 0.601, -0.193],
+    [0.475, 0.611, -0.132],
+    [0.644, 0.6, -0.027],
+    [0.941, 0.599, -0.133],
+  ]
+  for (let i = 1; i < points.length; i++) shelf.rod(points[i - 1], points[i], 0.008, ink)
+  tv.light(0, 0.003, 0.191, 1.492, 0.376, '#ffb77b')
+  return { x: tv.x, z: tv.z }
 }
 export function endLounge(f, w, d, H) {
   // The public lounge photograph looks out toward the lawn between
   // the two wings. The lounge at the opposite end is reflected.
   const s = f.room.id.startsWith('n') ? -1 : 1
   const end = f.at(s * (w / 2 - 0.143), 0, -s * half)
-  end.box(0, H / 2, 0, d - 0.146, H, 0.097, 'plaster #3e4446')
+  end.box(0, H / 2, 0, d - 0.146, H, 0.097, 'plaster #4b4e51')
   end.box(0, 0.068, 0.057, d - 0.139, 0.136, 0.019, trim)
   const closet = end.at(-s * (d / 2 - 0.733), 0.057)
   closet.box(0, 1.078, 0, 0.999, 2.156, 0.071, trim)
   closet.box(0, 1.062, 0.038, 0.914, 2.104, 0.034, 'oak #ac7849')
   closet.cylinder(0.362 * s, 1.058, 0.067, 0.061, 0.034, 0.061, steel, 0, half)
   closet.box(0.317 * s, 1.058, 0.102, 0.138, 0.024, 0.024, steel)
-  const tv = end.at(-0.491 * s, 0.127, 0, 1.477)
-  tv.box(0, 0, -0.059, 0.526, 0.32, 0.079, ink)
-  screen(tv, 0.924, 'Dolphin Bay', false)
-  tv.box(0, -0.334, -0.028, 0.67, 0.046, 0.093, ink)
-  const shelf = end.at(-0.491 * s, 0.383)
-  cabinet(shelf, 2.117, 0.534, 0.591, walnut)
-  shelf.box(0, 0.592, 0, 2.185, 0.048, 0.637, walnut)
-  shelf.box(-0.24, 0.668, 0, 0.467, 0.082, 0.29, ink)
-  shelf.box(-0.24, 0.704, 0, 0.474, 0.025, 0.297, trim)
-  shelf.box(-0.051, 0.674, 0.147, 0.036, 0.014, 0.007, 'glow #edbd84')
-  for (const i of [0, 1, 2, 3])
-    book(shelf.at(0.556, 0.018, 0.031 * i, 0.616 + i * 0.035), 0.187, i % 2 ? '#503635' : '#735442', 0.034)
-  const outer = f.at(-s * (w / 2 - 1.241), -d / 2 + 0.333)
-  outer.box(0, H / 2, 0, 0.631, H, 0.451, 'brick #c7a168')
-  outer.box(0, 0.063, 0, 0.641, 0.126, 0.459, trim)
-  outer.block(0, 0, 0.634, 0.453, H)
-  const cloth = 'lozenge #847f59'
-  const club = f.at(0.29 * s, -0.568, s * half)
-  sofa(club, 1.979, cloth)
-  for (const k of [-1, 1]) {
-    const q = club.at(k * 1.39, 0)
-    sideTable(q)
-    sofa(q.at(0, 0.876, -k * half), 0.732, cloth)
+  const screen = mediaWall(end, s)
+  const outer = f.at(-s * (w / 2 - 1.2785), -d / 2 + 0.776)
+  outer.box(0, H / 2, 0, 0.556, H, 1.544, 'brick #c7a168')
+  outer.box(0, 0.063, 0, 0.563, 0.126, 1.552, trim)
+  outer.block(0, 0, 0.557, 1.545, H)
+  // A wide seam at the first upright masks part of the left light.
+  const panel = f.at(s * (w / 2 - 1.566), -d / 2 + 0.14)
+  panel.box(0, H / 2, 0, 0.237, H, 0.172, 'metal #b6b1a2')
+  for (const t of [1.19, 2.838]) if (t < H) panel.box(0, t, 0.087, 0.237, 0.008, 0.003, trim)
+  // A pale return and two grilles are visible from the court.
+  const vent = end.at(s * (d / 2 - 0.451), 0.048)
+  vent.box(0, H / 2, 0.067, 0.849, H, 0.182, 'plaster #ddd9c9')
+  for (const [h, height] of [
+    [0.369, 0.427],
+    [1.845, 0.315],
+  ]) {
+    vent.box(0, h, 0.168, 0.671, height, 0.026, 'metal #aba99e')
+    for (let y = h - height / 2 + 0.023; y < h + height / 2; y += 0.035)
+      vent.box(0, y, 0.187, 0.629, 0.013, 0.029, 'metal #736f63', 0, 0.19)
   }
-  const group = f.at(-s * (w / 2 - 0.956), -0.116, s * half)
-  table(group, 1.836, 0.793, 0.743, paper)
+  vent.box(0, 0.071, 0.17, 0.852, 0.144, 0.026, trim)
+  vent.block(0, 0.069, 0.849, 0.175, H)
+  const club = f.at(-s * 0.109, -0.188, s * half)
+  moduleSeat(club, 1.984, 3, screen)
   for (const k of [-1, 1]) {
-    chair(group.at(k * 1.168, 0.063, -k * half + 0.039), '#59707c')
-    chair(group.at(0.11 * k, k > 0 ? 0.699 : -0.565, k > 0 ? Math.PI - 0.075 : 0.031), '#5e6871')
+    const at = club.at(k * 1.425, 0)
+    sideTable(at)
+    moduleSeat(at.at(0, 0.743, -k * half), 0.724, 1, screen)
   }
-  book(group.at(0.227, 0.039, 0.061, 0.747))
-  cup(group.at(-0.516, -0.062, 0, 0.746), '#29486e')
-  // Recessed runs of three spotlights in the lowered ceiling.
-  const y = H - 0.184
-  for (let j = -1; j <= 1; j++) {
-    const z = j * 1.682 - 0.243
-    f.box(s * 0.215, y + 0.091, z, 3.928, 0.179, 1.43, 'plaster #d8c19b')
-    f.box(s * 0.215, y + 0.046, z + 0.839, 3.928, 0.061, 0.244, trim)
-    for (const x of [-1.308, 0, 1.308]) {
-      const u = x + s * 0.215
-      f.cyl(u, y + 0.01, z + 0.839, 0.138, 0.042, steel)
-      f.cyl(u, y - 0.012, z + 0.839, 0.098, 0.012, 'glow #ffeac3')
-      f.light(u, y - 0.055, z + 0.839, 2.521, 0.911)
+  const group = f.at(-s * (w / 2 - 1.006), 0.262, s * half)
+  table(group, 1.586, 0.757, 0.743, paper)
+  for (const k of [-1, 1]) {
+    chair(group.at(k * 1.068, 0.023, -k * half + 0.019), '#476476')
+    chair(group.at(0.14 * k, k > 0 ? 0.655 : -0.617, k > 0 ? Math.PI - 0.087 : 0.031), '#566b7b')
+  }
+  book(group.at(-0.061, 0.139, 0.061, 0.743), 0.148, '#704436', 0.016, 0.202)
+  const phone = group.at(0.37, -0.187, 0.162, 0.744)
+  phone.soft(0, 0.006, 0, 0.083, 0.012, 0.163, trim)
+  phone.box(0, 0.013, 0, 0.073, 0.002, 0.151, 'glaze #192127')
+  // Three short recessed tracks in the suspended ceiling raft.
+  // Leave a clear strip above the windows and beside the screen.
+  const y = Math.min(3.17, H - 0.103)
+  const length = 1.532
+  const x0 = -s * 0.123
+  for (let j = 0; j < 3; j++) {
+    const z = -d / 2 - 0.064 + length * (j + 0.5)
+    f.box(x0, y + 0.042, z, 3.479, 0.084, length - 0.217, 'plaster #c4ad89')
+    f.box(x0, y + 0.069, z + length * 0.5, 3.479, 0.04, 0.216, '#393633')
+    for (const x of [-1.18, 0, 1.18]) {
+      const u = x0 + x,
+        v = z + length * 0.5
+      f.cyl(u, y + 0.026, v, 0.181, 0.05, 'metal #746446')
+      f.cyl(u, y + 0.002, v, 0.132, 0.008, '#604631')
+      f.cyl(u, y - 0.004, v, 0.102, 0.007, 'glow #fff1ce')
+      f.light(u, y - 0.047, v, 2.436, 0.823, '#ffedc3', true)
     }
+    for (const x of [-0.588, 0.588]) f.box(x0 + x, y - 0.001, z, 0.005, 0.003, length - 0.219, '#af9e85')
   }
+  const near = d / 2 - 0.661
+  f.box(x0, y + 0.042, near, 3.479, 0.084, 1.174, 'plaster #c4ad89')
+  // The suspended ends are hung below the ceiling on the first floor.
+  if (H - y > 0.129)
+    for (const k of [-1, 1])
+      for (const i of [-1, 1]) {
+        f.cyl(x0 + 1.454 * k, (H + y + 0.084) / 2, 1.865 * i, 0.015, H - y - 0.084, trim)
+      }
   f.target(-0.236 * s, d / 2 - 0.522, Math.PI + 0.096 * s, 0.139)
 }
 export function towerBay(f, w, d, H) {

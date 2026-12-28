@@ -66,7 +66,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Above the dining tables](https://anaypandit.github.io/asmsa-simulator/#view/cafe) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0383_EDIT.jpg), uploaded Feb 2019 | From the courtyard end of the café, the library windows frame a view of the second floor above the lobby. |
 | [Student Center lobby](https://anaypandit.github.io/asmsa-simulator/#view/lobby) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0496_EDIT.jpg), uploaded Feb 2019 | The open staircase rises beside a bed of smooth stones. Follow the curve of the light above the seating toward the café. |
 | [Sugg Library](https://anaypandit.github.io/asmsa-simulator/#view/library) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0113_EDIT.jpg), uploaded Feb 2019 | The low stacks leave the views across the reading room open. The windows on the left overlook the café. |
-| [Residence lounge](https://anaypandit.github.io/asmsa-simulator/#view/lounge) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0685_EDIT.jpg), uploaded Feb 2019 | An end lounge looks out across the court. The model repeats this arrangement in both wings. |
+| [Residence lounge](https://anaypandit.github.io/asmsa-simulator/#view/lounge) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0685_EDIT.jpg), uploaded Feb 2019 | The camera stands in the open hall behind the sofas. Check the staggered window bars, the table and the TV against the photograph. The angle of the sunlight is an estimate. |
 | [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) | [ASMSA dorm photograph](https://www.asmsa.org/wp-content/uploads/2019/02/23682445468_ba1fed6ffc_k.jpg) | The window, gathered shade, raised bed and writing desk share a wall. The [second-floor room](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/s2ei0a) is an example. Art and personal effects are original. |
 | [Wind ensemble](https://anaypandit.github.io/asmsa-simulator/#view/ensemble) | [ASMSA musician photo](https://www.asmsa.org/wp-content/uploads/2026/02/all-state-band.jpg), uploaded Feb 2026 | Look across the curved rows to the two narrow glazed panels, the recessed door and the ring of light. The match to the music end of Oaklawn is tentative. **Walk here** keeps the divider closed. |
 | [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | Three narrow windows face the low conducting platform. Look for the exterior shade in the high side window and the three recessed lights by the window wall. |
@@ -93,7 +93,10 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
 | Wind ensemble | Two sidelights, door frame, sign, wall recess and ring light | 12 | 672 px | 1.02 px | 2.71 px |
 | Above the dining tables | Heads and sills of nine window uprights, two steel flanges and two pendant lights | 24 | 960 px | 2.51 px | 8.43 px |
+| Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+The lounge comparison starts in the hall. The largest mismatch is at the head of the recessed window. The modeled opening stops under the first-floor ceiling shared with the rest of the wing. [Compare the plan, outside photo and laser returns](INTERIORS.md#residence-lounges).
 
 The marks guided the fit. Some edges are partly hidden by people or furniture. A close fit from one direction can still hide errors in depth or scale. These differences measure agreement in the photograph and cannot establish a physical tolerance on campus.
 
@@ -153,7 +156,7 @@ On narrow displays, **Site**, **Rooms** and **Plans** open the Outside, Inside a
 
 ## How close is the outdoor framing?
 
-The [control table](view-control.csv) pairs 355 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.356% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.440%**. The 90th percentile is **0.990%** and the largest miss is **2.248%**.
+The [control table](view-control.csv) pairs 355 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.358% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.440%**. The 90th percentile is **0.990%** and the largest miss is **2.248%**.
 
 The clock-tower view uses four bright lamp centers with higher weight and a separate set of 27 marks on the paths across the lawn. The camera fit compares the height of a projected edge at each marked image column. It keeps the edges when withholding individual points. The marks help constrain the camera height, pitch and crop. They do not independently verify the width of the walks. The [pavement test](../test/office-screen.test.js) follows all three edges on the walkable surface, including the foreground strip that was previously out of frame. The ten vents, downspouts and stepped caps are on the modeled face of the screen in front of the building.
 
@@ -176,7 +179,7 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | Whittington Avenue | 800 | 20 | 2.49 | 5.26 | 6.67 | 3.22 |
 | The CIC plaza | 910 | 27 | 2.77 | 4.63 | 11.58 | 3.91 |
 | Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
-| Residence court | 881 | 32 | 3.22 | 5.53 | 15.44 | 3.88 |
+| Residence court | 881 | 32 | 3.27 | 5.51 | 16.33 | 3.89 |
 | Café patio | 1500 | 38 | 2.61 | 6.49 | 25.09 | 2.88 |
 | Under the sunshades | 867.5 | 29 | 3.40 | 9.29 | 13.90 | 3.90 |
 | Street entrance | 1024 | 30 | 4.20 | 7.83 | 9.34 | 5.09 |

@@ -68,6 +68,16 @@ The [2012 dedication](https://www.asmsa.org/news/new-asmsa-student-center-dedica
 
 Both images show the simulator in walking mode. Open either view and choose **Original photo** to compare it with the published image.
 
+### Residence lounges
+
+[Start in the hall](https://anaypandit.github.io/asmsa-simulator/#view/lounge) and choose **Walk here**. Walk past the TV and look out through the two windows on either side of the brick pier. The short window sits farther back. From the [court at dusk](https://anaypandit.github.io/asmsa-simulator/#view/court), look through the tall glass on the left to see the same furniture.
+
+- The [June 2024 floor drawings, pages 27–29](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=27) show the notches at the ends of the two wings. The [view through the west glass](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0295_EDIT.jpg) shows a continuous floor and an open connection to the hall, the pale wall guards, the recessed grilles and the change to charcoal behind the TV.
+- [Timothy Hursley’s interior photo](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0685_EDIT.jpg) guides the crossbars, lights, armless seats and open end tables. The camera position and sunlight are estimates. Both photos were uploaded in February 2019. They cannot establish the current furniture arrangement. The other five lounges repeat the furniture as an approximation. The people and the image on the TV are original illustrations.
+- The [45 laser returns](lounge-control.csv) provide a separate check on the corners. In the strip closer to the court, all 21 returns with `|z| < 14.55` are east of `x = −79.15`. Farther from the court, 17 of 20 with `|z| ≥ 14.94` fall west of that line. This supports a setback near the junction. The glass, returns from inside and sparse coverage limit how accurately a face can be located.
+
+To reproduce the sample, use [the public USGS tile and local coordinates](SURVEY.md#coordinates-and-processing) with [prepare-scan.py](../tools/prepare-scan.py). Use `read` on tile `15SVU940190` with bounds `(-80.25, -16, -78.25, 16)`. Retain all rows above 214 m and below 223.14 m NAVD88 with `|z| > 12.6`. The table rounds coordinates to three decimal places to make matching easier. That precision describes the stored numbers. The survey and the modeled walls have larger uncertainties.
+
 ### Checking the Student Center drawings
 
 The [first](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=27), [second](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=28) and [third](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=29) floors correspond to sheets FA-2 through FA-4. For the [comparison table](plan-control.csv) I rendered the sheets at six pixels per PDF point with a 270° clockwise rotation, then divided the readings by six. In the resulting 792 × 612 point frame, the origin is at the upper left, `u` increases rightward and `v` increases downward.
