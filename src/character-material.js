@@ -91,14 +91,15 @@ export function clothing(coverage = { value: 1 }, cap = { value: 0 }) {
     s.uniforms.hatShade = cap
     s.uniforms.weaveMap = { value: map }
     s.vertexShader =
-      'attribute float finish; varying vec4 tailoring;\n' +
+      'attribute float finish; attribute vec2 eyeOffset; varying vec4 tailoring; varying vec2 gaze;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-       tailoring = vec4(position,finish);`,
+       tailoring = vec4(position,finish);
+       gaze=eyeOffset*.0625;`,
       )
     s.fragmentShader =
-      'uniform float avatarCoverage, hatShade; uniform sampler2D weaveMap; varying vec4 tailoring;\n' +
+      'uniform float avatarCoverage, hatShade; uniform sampler2D weaveMap; varying vec4 tailoring; varying vec2 gaze;\n' +
       s.fragmentShader
         .replace(
           '#include <clipping_planes_fragment>',
@@ -121,17 +122,33 @@ export function clothing(coverage = { value: 1 }, cap = { value: 0 }) {
         // Static bind coordinates travel with the skinned mesh. Soft
         // edges keep fine marks stable when reduced to a few pixels.
         vec2 xy=vec2(abs(p.x),p.y);
-        if(tailoring.w > 2.5){
-          vec2 eye=(xy-vec2(.0318,1.6296))*1000.;
-          float aa=clamp(length(fwidth(eye))*.32,.54,7.);
+        if(tailoring.w>3.5){
+          // Follow the textile through arm bends. A second mesh here
+          // would sink below the surface as the shirt creases.
+          float y=abs(p.y-1.282);
+          float aa=max(.00055,.56*fwidth(y));
+          float band=1.-smoothstep(.0155-aa,.0155+aa,y);
+          float hem=1.-smoothstep(.001-aa,.001+aa,abs(y-.0213));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.597,.524,.427),band*.91+hem*.52);
+          diffuseColor.rgb*=1.+.66*weave;
+        }else if(tailoring.w > 2.5){
+          vec2 opening=(xy-vec2(.03162,1.62998))*1000.;
+          vec2 eye=opening-vec2(sign(p.x)*gaze.x,gaze.y);
+          float aa=clamp(length(fwidth(eye))*.326,.31,6.);
           float r=length(eye);
-          float iris=1.-smoothstep(5.38-aa,5.38+aa,r);
-          vec3 brown=mix(vec3(.013,.008,.006),vec3(.115,.054,.022),smoothstep(2.4,3.5,r)*(1.-smoothstep(4.3,5.4,r)));
-          float line=abs(eye.x)*abs(eye.x)*.018;
-          float lid=smoothstep(1.1,3.7,eye.y+line);
-          float glint=exp(-dot(eye-vec2(sign(p.x)*1.44,1.59),eye-vec2(sign(p.x)*1.44,1.59))/(.8+.17*aa));
-          vec3 white=vec3(.629,.58,.55)*(1.-.28*abs(eye.x)/15.);
-          diffuseColor.rgb*=mix(mix(white,brown,iris),vec3(.029,.014,.011),lid)+vec3(.73)*glint;
+          float a=atan(eye.y,eye.x+.0001);
+          float ray=(texture2D(weaveMap,vec2(a*.31831,r*.014)).r-.5)*.64+.16*sin(r*1.53+32.*a);
+          float iris=1.-smoothstep(5.77-aa,5.77+aa,r);
+          float pupil=smoothstep(2.42-aa,2.42+aa,r);
+          float outer=smoothstep(4.28-aa,5.67+aa,r);
+          vec3 brown=mix(vec3(.008,.005,.004),vec3(.111,.061,.032)*(1.+ray),pupil*(1.-.918*outer));
+          float line=opening.x*opening.x*.0183;
+          float lid=smoothstep(2.66,5.25,opening.y+line-.27*gaze.y);
+          float shadow=.37*smoothstep(-4.4,3.5,opening.y+line-.27*gaze.y)-.025;
+          vec2 spot=eye-vec2(sign(p.x)*1.54,1.53);
+          float glint=exp(-dot(spot,spot)/(.936+.12*aa));
+          vec3 white=mix(vec3(.554,.53,.512),vec3(.415,.305,.276),smoothstep(7.,17.,abs(opening.x)));
+          diffuseColor.rgb*=mix(mix(white,brown,iris),vec3(.081,.043,.034),lid)*(1.-shadow)+vec3(.99)*glint;
         }else if(tailoring.w > 1.5) {
           float lift=clamp((p.y-1.55)/.23,0.,1.);
           vec2 scalp=p.xz+vec2(.009*lift,-.008);
@@ -143,17 +160,40 @@ export function clothing(coverage = { value: 1 }, cap = { value: 0 }) {
           float strand=dot(vec2(fine,coarse),vec2(1.121,.742));
           diffuseColor.rgb*=max(.45,1.+strand*(1.-.69*smoothstep(.845,1.,lift)));
         } else if(tailoring.w > .5) {
-          diffuseColor.rgb *= 1. + .134*weave;
-          if(p.y>1.535&&p.z>.057){
-            vec2 cheek=(xy-vec2(.046,1.607))*vec2(44.,69.);
-            vec2 lip=vec2(xy.x,xy.y-1.5754-.0034*pow(xy.x/.023,2.))*vec2(52.,170.);
-            vec2 socket=(xy-vec2(.032,1.63))*vec2(44.,100.);
-            vec2 nostril=(xy-vec2(.0086,1.5937))*vec2(319.,568.);
-            float spread=smoothstep(.058,.085,p.z);
-            float blush=exp(-dot(cheek,cheek)),mouth=exp(-dot(lip,lip));
-            vec3 flush=vec3(.103,-.219,-.12)*blush+vec3(.053,-.47,-.235)*mouth;
-            float shade=.424*exp(-dot(socket,socket))+.829*exp(-dot(nostril,nostril));
-            diffuseColor.rgb*=vec3(1.)+(flush-shade)*spread;
+          diffuseColor.rgb *= 1. + .059*weave;
+          if(p.y>1.521){
+            vec2 q=vec2(abs(p.x),p.y-1.6)*1000.;
+            vec2 eye=q-vec2(32.,29.);
+            float aa=clamp(length(fwidth(q))*.34,.35,6.);
+            float spread=smoothstep(.057,.084,p.z);
+            vec2 cheek=(q-vec2(46.,8.))*vec2(.038,.055);
+            vec2 nose=(q-vec2(0.,-4.))*vec2(.075,.13);
+            vec2 corner=(q-vec2(22.3,-23.2))*vec2(.4,.56);
+            // The opening curves up towards the mouth corners.
+            float a=q.x/23.;
+            float m=q.y+26.-3.2*a*a;
+            float width=max(0.,1.-a*a);
+            float cupid=1.6*exp(-((q.x-5.4)*(q.x-5.4)*.058564))-.39*exp(-q.x*q.x*.21);
+            float top=(4.58+cupid)*width;
+            float bottom=-6.1*width;
+            float lip=(1.-smoothstep(top-.73-aa,top+.91+aa,m))*smoothstep(bottom-.7-aa,bottom+.6+aa,m)*(1.-smoothstep(.91,1.07,a));
+            float line=(1.-smoothstep(.03,1.04+aa,abs(m)))*(1.-smoothstep(.75,1.09,a));
+            float hollow=exp(-dot(corner,corner));
+            float blush=exp(-dot(cheek,cheek));
+            float flush=exp(-dot(nose,nose));
+            vec2 nostril=(q-vec2(8.85,-6.34-.08*(q.x-8.85)))*vec2(.32,.69);
+            float arch=(eye.y-8.1+.022*eye.x*eye.x)*.71;
+            float fold=exp(-arch*arch-eye.x*eye.x*.0045);
+            float hollowEye=exp(-dot(eye*vec2(.041,.077),eye*vec2(.041,.077)));
+            float shade=.208*hollowEye+.117*fold+.789*exp(-dot(nostril,nostril))+.32*hollow;
+            float stubble=texture2D(weaveMap,p.xy*2.2).r-.5;
+            vec3 hue=vec3(.026,-.169,-.09)*blush+vec3(.082,-.139,-.103)*flush+vec3(.018,-.064,-.02)*hollowEye;
+            diffuseColor.rgb*=1.+spread*(hue-shade+.119*stubble);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(1.015,.642,.643)*(.79+.16*smoothstep(.2,2.7,-m)),lip*spread);
+            diffuseColor.rgb*=1.-spread*.737*line;
+            // Ear cartilage and soft shadow from the jaw.
+            float ear=smoothstep(.07,.081,xy.x)*(1.-smoothstep(.013,.027,abs(p.z)));
+            diffuseColor.rgb*=vec3(1.)+ear*vec3(.018,-.238,-.194);
           }
         } else {
           diffuseColor.rgb *= 1. + weave * .715;

@@ -41,7 +41,7 @@ function dress(fabric, index) {
   const colors = {
     Skin: { color: choices.Skin[skin], finish: 1 },
     Hair: { color: choices.Hair[hair], finish: 2 },
-    Jacket,
+    Jacket: detail === 'stripe' ? { color: Jacket, finish: 4 } : Jacket,
     Pants,
     short,
   }
@@ -100,17 +100,6 @@ function dress(fabric, index) {
       0.0019,
     )
   }
-  if (detail === 'stripe') {
-    fabric.loft(
-      rig.chest,
-      '#d4cdbc',
-      [
-        [1.267, 0.189, -0.13, 0.123],
-        [1.298, 0.191, -0.13, 0.123],
-      ],
-      { n: 12, power: 0.8 },
-    )
-  }
   if (!short) {
     for (const s of [-1, 1]) {
       fabric.pipe(
@@ -167,7 +156,7 @@ function sit(actor, seat, floor) {
   origin.position.set(seat.x, floor, seat.z)
   origin.rotation.y = seat.a
   // Ease the shoulders down and tuck the chin slightly in a seated pose.
-  rig.head.position.y = rig.head.station.y - rig.chest.station.y - 0.026
+  rig.head.position.y = rig.head.station.y - rig.chest.station.y - (seat.room === 'lift3' ? 0.007 : 0.026)
   rig.head.scale.set(1.046, 1.021, 1.025)
   hips.position.set(0, (seat.y - floor) / height + 0.111, -0.023)
   const down = hips.position.y - sole
@@ -747,8 +736,8 @@ function atSofa(actor, activity, t, arms) {
   const lean = (typing ? 0.146 : 0.198) + 0.021 * look
   rig.chest.rotation.set(lean, 0.045 * shift, -0.024)
   rig.head.rotation.set(
-    (typing ? 0.512 : 0.754) - lean + 0.051 * shift,
-    (typing ? 0.143 : 0) + 0.086 * look,
+    (typing ? 0.767 : 0.953) - lean + 0.039 * shift,
+    (typing ? 0.021 : 0) + 0.052 * look,
     0.023 * look,
   )
   for (let i = 0; i < 2; i++) {
@@ -783,8 +772,16 @@ export function seatedActor(fabric, index, band = 0) {
   if (band && index < 10) actor.art = easelTool(fabric, actor)
   actor.withStudy = fabric.count()
   const arms = rig.sides.map(reach)
+  const fixation = new Vector3()
   let current
   actor.pose = ({ seat, floor, activity, table }, time, instrument) => {
+    // These are points on the actual props in the visitor's local
+    // frame. The brush moves independently of the upper body.
+    rig.fixation = null
+    if (seat.board) rig.fixation = actor.art.position
+    else if (activity === 'type') rig.fixation = fixation.set(-0.026, 0.736, 0.401)
+    else if (activity === 'page') rig.fixation = fixation.set(0.037 * Math.sin(time * 1.19), 0.827, 0.312)
+    else if (activity === 'phone') rig.fixation = fixation.set(0, 0.787, 0.337)
     if (band && index < 2) rig.crown.scale.setScalar(seat.activity ? 0.781 : 1)
     if (activity === 'read' || activity === 'browse') {
       current = null
@@ -861,7 +858,7 @@ export function seatedActor(fabric, index, band = 0) {
     }
     if (activity === 'phone') {
       rig.chest.rotation.set(0.141 + breath, 0.023 * glance, -0.016)
-      rig.head.rotation.set(0.618 + 0.025 * glance, 0.022 * Math.sin(t), -0.036)
+      rig.head.rotation.set(0.681 + 0.025 * glance, 0.022 * Math.sin(t), -0.036)
       for (const [i, side] of rig.sides.entries()) {
         const tap = 0.0011 * Math.sin(2.747 * t + i * 4.2)
         arms[i](rig, true, 0.0958, (0.8043 + tap) / height, 0.2552, -1.326, 0.217, false, 0.382, 0.094)

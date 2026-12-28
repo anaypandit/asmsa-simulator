@@ -150,7 +150,7 @@ test('The reflector points at the still life, visible from each chair around the
 
 test('Brush and pencil tips lift from their own tilted sheet and meet a hand at every height', () => {
   const order = [
-    [1, 4, 5, 0, 3],
+    [1, 2, 5, 0, 3],
     [0, 4, 1, 5, 3],
   ]
   for (const [k, id] of [painting, drawing].entries()) {

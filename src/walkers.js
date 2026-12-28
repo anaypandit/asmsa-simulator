@@ -1,7 +1,8 @@
 import * as T from 'three'
+import { closeFaces, copyFigure } from './character-detail.js'
 import { clothing } from './character-material.js'
 import { tailor } from './character-mesh.js'
-import { ballCap } from './character-head.js'
+import { ballCap, settleHair } from './character-head.js'
 import { newStride, advanceStride, stridePose } from './stride.js'
 import { poseBody, shoeProfile } from './character-rig.js'
 import { paths, surface, clamp, blocked, PI } from './campus.js'
@@ -109,7 +110,9 @@ export function createWalkers(scene, shadowMaterial) {
     indices = geometry.index
   indices.setUsage(T.DynamicDrawUsage)
   const template = indices.array.slice()
-  let visible = 0
+  const details = closeFaces(mesh, actors, 2)
+  let visible = 0,
+    nearby = 0
   geometry.setDrawRange(0, 0)
   const shade = shadowMaterial.clone()
   shade.opacity = 0.62
@@ -122,7 +125,7 @@ export function createWalkers(scene, shadowMaterial) {
     back = new T.Vector3(),
     up = new T.Vector3()
   scene.add(mesh, shadows)
-  return (state, opts, camera, dt, light) => {
+  return (state, opts, camera, dt, light, eye) => {
     const active =
       opts.walkers &&
       !opts.reduced &&
@@ -226,6 +229,7 @@ export function createWalkers(scene, shadowMaterial) {
           : (u, v) => ((roll * u + pitch * v) * actor.width) / scale
       const pose = stridePose(gait, level, 0, false, separation < 12 ? sole : undefined)
       poseBody(rig, pose, actor.phase / speed)
+      settleHair(rig, actor.gait.phase * PI * 2, pose.amount)
       // The wide ambient shadow and small contacts conform to the slope.
       function contact(a, b, h, w, d) {
         right.set(cos, roll, -sin).multiplyScalar(w * scale)
@@ -247,12 +251,13 @@ export function createWalkers(scene, shadowMaterial) {
           contact(leg.x, toe, leg.ground, 0.4 * pressure, 0.53 * pressure)
         }
     }
-    if (mask !== visible) {
+    const detail = details(mask, eye)
+    if (mask !== visible || detail !== nearby) {
+      nearby = detail
       let count = 0
       for (const actor of actors) {
         if (!(mask & (1 << actor.id))) continue
-        indices.array.set(template.subarray(actor.first, actor.last), count)
-        count += actor.last - actor.first
+        count = copyFigure(indices.array, template, count, actor, actor.last, detail & (1 << actor.id))
       }
       geometry.setDrawRange(0, count)
       indices.needsUpdate = true

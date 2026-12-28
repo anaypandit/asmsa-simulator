@@ -107,11 +107,19 @@ Try [Over the rooftops](https://anaypandit.github.io/asmsa-simulator/#view/overl
 
 [![The modeled Student Center from the position of a September 2025 photograph](docs/viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
+### Customize your character
+
+Choose **Character** on the start screen or in **Settings**. Choose a jacket, backpack, skin tone, hair color and one of three hairstyles. The cap fits over each cut. Use **Close-up** for the face and **Full body** to see the outfit. Drag the character to turn, or use **Turn around** to check the back. **Done** takes you back to the campus or start screen.
+
+The choices carry over between indoor and outdoor walking. To keep them between sessions, enable **Remember on this device**. The preview angle and zoom reset each time you open the editor.
+
 ### Controls
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Preview a starting location | ← or →, then Enter | Swipe and tap the place name |
+| Turn in Character | Drag or use ← and → | Drag or use Turn around |
+| Zoom in Character | + for close-up, − for full body | Magnifying glass |
 | Move | W A S D | Left stick |
 | Walk or jog | Z | Settings → Pace |
 | Walk to visible ground | Double-click | Double-tap |
@@ -181,7 +189,7 @@ Gray footprints show the former hospital. Its rooms are historical interpretatio
 
 The game supports keyboard camera controls, reduced motion, optional sound, a landmark list and automatic walking. If WebGL 2 is unavailable, the game switches to the overhead 2D view with the same destinations and routes. You can also choose it under Settings. In overhead mode, tap a building, an open spot or a numbered marker to walk there. Use **Pause walk** to pause, or **End route** to clear the trail. If a browser temporarily loses the graphics context, the simulator keeps the player and route on the overhead map. It can resume 3D when the browser restores the context. The optional walkers are fictional. Reduced motion and nighttime turn them off.
 
-Open **Settings** for **Explore**, **Controls** and **About**. Saving is off by default. **Remember on this device** stores character colors, cap, pace, camera, look sensitivity, lighting preset, hints and motion settings in this browser’s local storage. Turn it off to clear those saved preferences. Location, routes, sound and overhead mode are never included. Private browsing or local file restrictions can prevent storage. The simulator works without it.
+Open **Settings** for **Explore**, **Controls** and **About**. Saving is off by default. **Remember on this device** stores character colors, hairstyle, cap, pace, camera, look sensitivity, lighting preset, hints and motion settings in this browser’s local storage. Turn it off to clear those saved preferences. Location, routes, sound and overhead mode are never included. Private browsing or local file restrictions can prevent storage. The simulator works without it.
 
 ## Build and test
 

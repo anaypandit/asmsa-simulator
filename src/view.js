@@ -20,6 +20,7 @@ import { clearingDetail } from './understory.js'
 import { clouds, meadow } from './atmosphere.js'
 import { createWalkers } from './walkers.js'
 import { avatar } from './avatar.js'
+import { fitCharacter } from './character-camera.js'
 import { shopFinish } from './shop-finish.js'
 import { createDesign } from './design.js'
 import { playerShadow } from './player-shadow.js'
@@ -340,6 +341,7 @@ export function createView(canvas, opts, prepare = null) {
             : small
               ? 65
               : (tours[tour]?.fov ?? 49)
+    let studio
     if (editing) player.coverage.value = 1
     if (shot && !indoors) setViewpoint(camera, shot, state.photoCrop)
     else camera.updateProjectionMatrix()
@@ -417,12 +419,7 @@ export function createView(canvas, opts, prepare = null) {
     } else if (editing) {
       const base = ground(15, 0)
       player.root.position.set(15, base, 0)
-      camera.position.set(15, base + 1.56, small ? (innerHeight < 749 ? 7.75 : 6.85) : 4.6)
-      camera.lookAt(
-        15 + (small ? 0 : 0.64 * aspect),
-        base + (small ? (innerHeight < 749 ? -0.66 : -0.25) : 1.02),
-        0,
-      )
+      studio = fitCharacter(camera, state, 15, base, 0)
     } else {
       const { from, to, lift, drop } = tours[tour]
       const phase = opts.reduced ? 0 : Math.sin(time * 0.123)
@@ -449,7 +446,7 @@ export function createView(canvas, opts, prepare = null) {
               : null,
     )
     scene.fog.density = fogDensity * (air ? 0.75 : 1)
-    animateWalkers(state, opts, camera.position, dt, currentLight)
+    animateWalkers(state, opts, camera.position, dt, currentLight, camera)
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)
     // Small aerial details need the same shadow resolution as a walk.
@@ -516,7 +513,7 @@ export function createView(canvas, opts, prepare = null) {
     if (!indoors || interior.visibleOutside()) {
       throughGlass(camera, selectedShell)
       if (indoors || !lens) renderer.render(scene, camera)
-      else lens.draw(camera, environment, scene, photoTime ? shot : null)
+      else lens.draw(camera, environment, scene, studio ?? (photoTime ? shot : null))
     }
     if (indoors)
       interior.draw((eye) => {

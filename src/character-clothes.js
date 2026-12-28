@@ -15,6 +15,7 @@ function sleeve(
   { Jacket, Skin, short },
 ) {
   const skin = (x, y) => {
+    if (short && y < 0.912) return [elbow, wrist, MathUtils.smoothstep(0.912 - y, 0, 0.058)]
     if (y > 1.31) return [arm, chest, MathUtils.smoothstep(0.213 - s * x, 0, 0.1)]
     return [arm, elbow, MathUtils.smoothstep(1.122 - y, -0.064, 0.064)]
   }
@@ -37,28 +38,62 @@ function sleeve(
   ]
   const light = short ? [10, 11, 12, 14] : [0, 2, 5, 7, 10, 12, 14]
   if (short) {
-    loft(skin, Skin, [
-      [0.844, 0.029, -0.043, 0.02, 0.23 * s],
+    const armSkin = [
+      [0.854, 0.023, -0.041, 0.019, 0.23 * s, 0.92],
       [1.036, 0.049, -0.081, 0.024, 0.225 * s],
       [1.119, 0.046, -0.08, 0.021, 0.222 * s],
       [1.173, 0.052, -0.081, 0.031, 0.221 * s],
       [1.292, 0.059, -0.084, 0.046, 0.217 * s, 0.8],
-      [1.355, 0.061, -0.079, 0.047, 0.21 * s, 0.65],
-    ])
+      [1.355, 0.056, -0.076, 0.048, 0.21 * s, 0.65],
+    ]
+    if (!compact) {
+      armSkin.splice(
+        1,
+        0,
+        [0.872, 0.027, -0.042, 0.02, 0.23 * s],
+        [0.905, 0.032, -0.051, 0.019, 0.229 * s],
+        [0.945, 0.035, -0.061, 0.022, 0.228 * s],
+        [1.006, 0.046, -0.076, 0.029, 0.226 * s],
+      )
+      armSkin.splice(
+        6,
+        0,
+        [1.07, 0.049, -0.085, 0.024, 0.224 * s],
+        [1.094, 0.048, -0.084, 0.022, 0.223 * s],
+      )
+      armSkin.splice(
+        9,
+        0,
+        [1.142, 0.046, -0.081, 0.025, 0.222 * s],
+        [1.154, 0.048, -0.081, 0.027, 0.221 * s],
+      )
+      armSkin.splice(
+        12,
+        0,
+        [1.2, 0.054, -0.082, 0.037, 0.22 * s],
+        [1.246, 0.053, -0.081, 0.036, 0.218 * s, 0.94],
+      )
+    }
+    loft(skin, Skin, armSkin)
     levels[10] = [1.249, 0.068, -0.091, 0.068, 0.217 * s, 0.86]
   }
-  loft(skin, Jacket, compact ? levels.filter((v, i) => light.includes(i)) : levels, {
-    bend(v, a, i) {
-      if (!compact && i > 1 && i < 11) {
-        v.y += 0.009 * Math.cos(a + i * 0.7) + 0.006 * Math.sin(2 * a + i * 0.83)
-        const fold = Math.cos(a * 4 + i) + 0.51 * Math.sin(a * 3 - i * 1.3)
-        v.z += 0.0032 * fold
-        v.x += 0.0029 * Math.cos(a * 4 - i)
-        v.shade += 0.071 * fold
-      }
-      if (s * v.x < 0.186) v.shade *= 0.62
+  loft(
+    skin,
+    Jacket,
+    compact ? levels.filter((v, i) => light.includes(i)) : short ? levels.slice(10) : levels,
+    {
+      bend(v, a, i) {
+        if (!compact && i > 1 && i < 11) {
+          v.y += 0.009 * Math.cos(a + i * 0.7) + 0.006 * Math.sin(2 * a + i * 0.83)
+          const fold = Math.cos(a * 4 + i) + 0.51 * Math.sin(a * 3 - i * 1.3)
+          v.z += 0.0032 * fold
+          v.x += 0.0029 * Math.cos(a * 4 - i)
+          v.shade += 0.071 * fold
+        }
+        if (s * v.x < 0.186) v.shade *= 0.62
+      },
     },
-  })
+  )
   // Visitors can draw a different grip for a specific activity.
   // Group the relaxed hands at the end of the figure in that case.
   if (handQueue) handQueue.push(drawHand)
@@ -322,7 +357,7 @@ function jeans(fabric, hips, side, { Pants }) {
     )
 }
 
-function top({ loft, pipe, oval, compact }, { chest, hips }, { Jacket, short }) {
+function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, short }) {
   const zip = hinge(chest, hips, 0.944, 0.074)
   const levels = [
     [0.918, 0.175, -0.137, 0.118, 0, 0.65],
@@ -342,13 +377,31 @@ function top({ loft, pipe, oval, compact }, { chest, hips }, { Jacket, short }) 
     [1.481, 0.097, -0.079, 0.073, 0, 0.54],
     [1.485, 0.051, -0.058, 0.063, 0, 0.36],
   ]
-  const simple = [0, 3, 7, 10, 12, 14]
+  const simple = [0, 3, 7, 10, 12, 14, 15]
   if (compact) levels[0] = [0.918, 0.186, -0.142, 0.127, 0, 0.73]
-  if (short) levels[14] = [1.46, 0.104, -0.078, 0.077, 0, 0.72]
+  if (short) {
+    levels[14] = [1.466, 0.088, -0.074, 0.078, 0, 0.89]
+    levels[15] = [1.471, 0.06, -0.058, 0.06, 0, 0.65]
+    if (!compact)
+      levels.splice(
+        15,
+        0,
+        [1.468, 0.079, -0.072, 0.076, 0, 0.96],
+        [1.4685, 0.076, -0.069, 0.075, 0, 0.65],
+        [1.47, 0.075, -0.069, 0.075, 0, 0.92],
+        [1.473, 0.063, -0.06, 0.067, 0, 0.94],
+        [1.47, 0.06, -0.058, 0.063, 0, 0.64],
+      )
+  }
   loft(zip, Jacket, compact ? levels.filter((v, i) => simple.includes(i)) : levels, {
     n: compact ? 12 : 32,
     power: 0.8,
     bend(v, a, i) {
+      if (short && v.y > 1.405) {
+        const t = MathUtils.smoothstep(v.y, 1.405, 1.465)
+        v.y -= 0.021 * t * Math.max(0, Math.cos(a)) ** 2
+        v.z += 0.009 * t * Math.max(0, Math.cos(a)) ** 4
+      }
       if (!compact && i >= 3 && i < 12) {
         const ripple = 0.006 * Math.sin(7 * a + i * 0.48)
         v.z += ripple + 0.003 * Math.sin(4 * a + i)
@@ -359,21 +412,7 @@ function top({ loft, pipe, oval, compact }, { chest, hips }, { Jacket, short }) 
       if (v.z < -0.079 || Math.abs(v.x) > 0.137) v.shade *= 0.68
     },
   })
-  if (short) {
-    pipe(
-      chest,
-      Jacket,
-      [
-        [-0.077, 1.456, 0.061],
-        [0, 1.432, 0.096],
-        [0.077, 1.456, 0.061],
-      ],
-      0.01,
-      0.009,
-      0.59,
-    )
-    return
-  }
+  if (short) return
   // A folded fleece hood rolls from the collar over the top of the pack.
   const collar = []
   for (let i = 0; i <= 18; i++) {
@@ -413,13 +452,49 @@ function top({ loft, pipe, oval, compact }, { chest, hips }, { Jacket, short }) 
     chest,
     ivory,
     [
-      [1.395, 0.007, 0.075, 0.117, 0, 0.68],
-      [1.424, 0.038, 0.063, 0.11, 0, 0.74],
-      [1.454, 0.047, 0.035, 0.096, 0, 0.78],
-      [1.483, 0.055, 0.041, 0.079, 0, 0.67],
+      [1.399, 0.009, 0.073, 0.103, 0, 0.43],
+      [1.413, 0.021, 0.061, 0.107, 0, 0.62],
+      [1.43, 0.039, 0.049, 0.103, 0, 0.73],
+      [1.453, 0.058, 0.037, 0.096, 0, 0.86],
+      [1.475, 0.064, 0.021, 0.084, 0, 0.81],
+      [1.485, 0.068, 0.009, 0.079, 0, 0.8],
+      [1.49, 0.066, 0.007, 0.078, 0, 0.76],
+      [1.492, 0.064, 0.008, 0.077, 0, 0.89],
+      [1.497, 0.059, 0.005, 0.071, 0, 0.87],
+      [1.497, 0.053, 0.003, 0.056, 0, 0.62],
     ],
-    { n: 18, power: 0.66 },
+    {
+      n: 24,
+      power: 0.72,
+      bend(v, a) {
+        v.y -= 0.013 * Math.cos(a) * Math.max(0, (v.y - 1.44) / 0.057)
+      },
+    },
   )
+  // The zipper tape follows both edges of the open jacket before
+  // turning in behind the folded collar. This hides the raw end caps.
+  for (const s of [-1, 1]) {
+    const line = [
+      [0.003 * s, 1.385, 0.115, 0.41],
+      [0.009 * s, 1.405, 0.117, 0.735],
+      [0.021 * s, 1.429, 0.116, 0.835],
+      [0.041 * s, 1.451, 0.107, 1],
+      [0.065 * s, 1.474, 0.094, 1.13],
+      [0.085 * s, 1.49, 0.067, 1.27],
+      [0.097 * s, 1.498, 0.038, 0.93],
+      [0.099 * s, 1.489, 0.009, 0.35],
+    ]
+    pipe(chest, Jacket, line, 0.018, 0.016, 0.98, 10)
+    pipe(
+      chest,
+      trim,
+      line.map(([x, y, z, w]) => [x - s * w * 0.011, y, z + 0.007 * w, w]),
+      0.0032,
+      0.0026,
+      0.91,
+      7,
+    )
+  }
   const track = levels
     .slice(0, -4)
     .map(([y, , , f], i) => [
@@ -435,16 +510,37 @@ function top({ loft, pipe, oval, compact }, { chest, hips }, { Jacket, short }) 
     0.0017,
     0.0025,
   )
-  oval(chest, '#a19e98', 0.005, 1.393, 0.121, 0.005, 0.017, 0.004)
+  oval(chest, '#393839', 0, 1.39, 0.125, 0.0053, 0.009, 0.0038)
+  pipe(
+    chest,
+    '#8c8980',
+    [
+      [0, 1.393, 0.127],
+      [0.003, 1.381, 0.135],
+      [0.006, 1.365, 0.135],
+    ],
+    0.0035,
+    0.0017,
+    0.86,
+    7,
+  )
   for (const s of [-1, 1]) {
     const cord = [
-      [s * 0.042, 1.435, 0.122],
-      [s * 0.044, 1.38, 0.125],
-      [s * 0.042, 1.313, 0.133],
-      [s * 0.049, 1.268 + 0.017 * s, 0.13],
+      [s * 0.045, 1.437, 0.119],
+      [s * 0.045, 1.431, 0.128],
+      [s * 0.045, 1.419, 0.133],
+      [s * 0.046, 1.403, 0.132],
+      [s * 0.048, 1.37, 0.129],
+      [s * 0.044, 1.326, 0.134],
+      [s * 0.043, 1.299, 0.136],
+      [s * 0.046, 1.249 + 0.016 * s, 0.132],
     ]
-    pipe(chest, thread, cord, 0.003, 0.003, 0.94)
-    oval(chest, '#c8c6b8', ...cord.at(-1), 0.0037, 0.009, 0.0037)
+    if (!visitor) {
+      oval(chest, '#4e535b', s * 0.045, 1.437, 0.12, 0.008, 0.007, 0.005, 0.8)
+      oval(chest, trim, s * 0.045, 1.437, 0.124, 0.0047, 0.0042, 0.002, 0.7)
+      pipe(chest, thread, cord, 0.0026, 0.0026, 0.81, 7)
+    }
+    if (!visitor) oval(chest, '#aaa79f', ...cord.at(-1), 0.003, 0.009, 0.003)
     pipe(
       zip,
       Jacket,
@@ -470,10 +566,16 @@ export function clothes(fabric, rig, colors) {
     [0.922, 0.161, -0.12, 0.106],
     [1.006, 0.147, -0.107, 0.102, 0, 0.59],
   ])
-  top(fabric, rig, colors)
   for (const side of rig.sides) {
-    sleeve(fabric, rig.chest, side, colors)
     jeans(fabric, rig.hips, side, colors)
     sneaker(fabric, side, colors)
   }
+  const first = fabric.count()
+  shirt(fabric, rig, colors)
+  return first
+}
+
+export function shirt(fabric, rig, colors) {
+  top(fabric, rig, colors)
+  for (const side of rig.sides) sleeve(fabric, rig.chest, side, colors)
 }

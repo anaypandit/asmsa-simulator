@@ -71,21 +71,44 @@ test('Each instrument disappears with its player and returns without leaking int
     assert.equal(play(null, false), undefined)
     const mesh = play()
     const { drawRange, index } = mesh.geometry
-    const body = scene.getObjectByName('Seated visitors').geometry
+    const visitorsMesh = scene.getObjectByName('Seated visitors')
+    const body = visitorsMesh.geometry
+    // The camera moves from a close-up to a seat. Compare visible
+    // players using their rig because the face tessellation can change.
+    function players() {
+      const ids = new Set()
+      visitorsMesh.traverseVisible((node) => {
+        if (!node.isSkinnedMesh) return
+        const g = node.geometry
+        for (const i of g.index.array.subarray(0, g.drawRange.count)) {
+          const b = node.skeleton.bones[g.attributes.skinIndex.getX(i)]
+          if (b.name === 'Eyelids') ids.add(b.slot)
+        }
+      })
+      return [...ids].sort((a, b) => a - b)
+    }
+    const pair = players()
+    assert.equal(pair.length, 2)
     const n = body.drawRange.count
     assert.ok(n > 0 && drawRange.count === index.count && index.count < 27000)
     assert.equal(play(seats[0]), mesh)
     assert.ok(drawRange.start > 0 && drawRange.start + drawRange.count === index.count)
     const first = drawRange.start,
-      count = body.drawRange.count
+      solo = players()
+    assert.equal(solo.length, 1)
     assert.equal(play(seats[1]), mesh)
     assert.equal(drawRange.start, 0)
     assert.equal(drawRange.count, first)
-    assert.equal(body.drawRange.count + count, n)
+    assert.equal(players().length, 1)
+    assert.deepEqual(
+      [...players(), ...solo].sort((a, b) => a - b),
+      pair,
+    )
     assert.equal(play(), mesh)
     assert.equal(drawRange.count, index.count)
     assert.equal(play(null, false), undefined)
     assert.equal(body.drawRange.count, 0)
+    assert.deepEqual(players(), [])
     const elsewhere = indoorViews.find((s) => s.code === 'morris')
     setViewpoint(camera, elsewhere)
     camera.updateMatrixWorld()

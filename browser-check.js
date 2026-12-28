@@ -324,9 +324,28 @@ try {
   for (let i = 0; i < 4; i++) await page.click('#next')
   await page.click('#custom')
   await page.locator('.swatch').nth(1).click()
+  assert.equal(await page.locator('#options legend span').first().textContent(), 'Red')
   await page.check('#cap')
+  await page.click('#cut1')
+  assert.equal(await page.getAttribute('#cut1', 'aria-pressed'), 'true')
+  await page.click('#creatorZoom')
+  assert.equal(await page.getAttribute('#creatorZoom', 'aria-label'), 'Full body')
+  await page.keyboard.press('ArrowLeft')
   await page.click('#rotate')
+  await page.keyboard.press('Minus')
+  assert.equal(await page.getAttribute('#creatorZoom', 'aria-label'), 'Close-up')
   await page.click('#done')
+  assert.ok(await page.isHidden('#creatorTools'))
+  await page.click('#overview')
+  assert.equal(await page.locator('#closer').count(), 1)
+  await page.click('#closer')
+  await page.click('#leaveAir')
+  await page.click('#custom')
+  assert.equal(await page.getAttribute('#cut1', 'aria-pressed'), 'true')
+  assert.equal(await page.getAttribute('#creatorZoom', 'aria-label'), 'Close-up')
+  await page.click('#cut2')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.isVisible('#play'))
   await page.click('#openMap')
   await page.click('#startTour')
   await page.waitForSelector('#visit')
@@ -1009,6 +1028,26 @@ try {
   await mobile.locator('.airPin').nth(9).tap()
   assert.equal(await mobile.textContent('#airTitle'), sites[9].name)
   await mobile.tap('#leaveAir')
+  await mobile.tap('#custom')
+  await mobile.tap('#cut1')
+  await mobile.tap('#creatorZoom')
+  assert.equal(await mobile.getAttribute('#creatorZoom', 'aria-label'), 'Full body')
+  for (const [width, height] of [
+    [320, 480],
+    [480, 320],
+    [500, 500],
+    [533, 320],
+    [390, 844],
+  ]) {
+    await mobile.setViewportSize({ width, height })
+    const fit = await mobile
+      .locator('#creator')
+      .evaluate((q) => q.scrollWidth <= q.clientWidth + 1 && q.scrollHeight <= q.clientHeight + 1)
+    assert.ok(fit, 'Creator at ' + width + ' x ' + height)
+  }
+  await mobile.tap('#rotate')
+  await mobile.tap('#done')
+  await mobile.setViewportSize(portrait)
   await mobile.tap('#play')
   if (engine === 'chrome') {
     const device = await mobile.context().newCDPSession(mobile)

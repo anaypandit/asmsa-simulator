@@ -44,6 +44,7 @@ test('Remembering settings is opt-in and stores no route, sound or device fallba
     light: 'Local',
     Jacket: 3,
     cap: true,
+    cut: 1,
     elevators: true,
   })
   assert.equal(save(), true)
@@ -58,6 +59,7 @@ test('Remembering settings is opt-in and stores no route, sound or device fallba
       'hints',
       'walkers',
       'cap',
+      'cut',
       'walk',
       'reduced',
       'elevators',
@@ -71,6 +73,7 @@ test('Remembering settings is opt-in and stores no route, sound or device fallba
   assert.ok(replay.prefs.remember && replay.prefs.walk && replay.prefs.cap)
   assert.ok(!replay.prefs.sound && !replay.prefs.flat)
   assert.equal(replay.prefs.Jacket, 3)
+  assert.equal(replay.prefs.cut, 1)
   assert.equal(replay.prefs.turn, 160)
   assert.equal(replay.prefs.light, 'Local')
   replay.prefs.remember = false
@@ -84,11 +87,18 @@ test('Invalid or unavailable local storage does not stop play or silently discar
     'null',
     '[]',
     '{}',
-    '{"Jacket":-1,"cap":1,"sound":true,"turn":null,"light":"Holiday","Skin":99}',
+    '{"Jacket":-1,"cut":3,"cap":1,"sound":true,"turn":null,"light":"Holiday","Skin":99}',
   ]) {
     const { prefs } = preferences(choices, false, () => memory(seed))
     assert.equal(prefs.remember, false)
-    assert.ok(!prefs.sound && !prefs.cap && prefs.turn === 100 && prefs.Jacket === 0 && prefs.Skin === 0)
+    assert.ok(
+      !prefs.sound &&
+        !prefs.cap &&
+        prefs.turn === 100 &&
+        prefs.Jacket === 0 &&
+        prefs.Skin === 0 &&
+        prefs.cut === 0,
+    )
     assert.equal(prefs.light, 'Day')
   }
   const blocked = preferences(choices, false, () => {

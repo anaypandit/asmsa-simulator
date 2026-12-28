@@ -1,4 +1,7 @@
 const paths = {
+  closer: '<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/>',
+  farther: '<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/>',
+  spin: '<path d="M9 18c-4.2-.6-7-2.5-7-5.5C2 9.4 6.3 7 12 7s10 2.4 10 5.5c0 2.6-3.1 4.8-8 5.4M16.5 14.7 13 18l3.5 3.1"/><path d="M12 3v8"/>',
   door: '<path d="M3 21h18M5 21V4h11v17M5 4l8-2v20l-8-1m5-9v1M16 6h3v15"/>',
   exit: '<path d="M13 4H4v16h9M9 12h12m-4.5-4.5L21 12l-4.5 4.5"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.75"/><path d="M16 16l5 5"/>',

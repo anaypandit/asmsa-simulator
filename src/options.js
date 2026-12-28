@@ -18,6 +18,7 @@ function allow(values, palettes) {
     const n = values[name]
     if (Number.isInteger(n) && n >= 0 && n < options.length) out[name] = n
   }
+  if (Number.isInteger(values.cut) && values.cut >= 0 && values.cut < 3) out.cut = values.cut
   const turn = values.turn
   if (Number.isInteger(turn) && turn >= 40 && turn <= 180) out.turn = turn
   if (lighting.includes(values.light)) out.light = values.light
@@ -35,6 +36,7 @@ export function preferences(palettes, reduced, getStore = () => window.localStor
     walkers: true,
     elevators: false,
     cap: false,
+    cut: 0,
     walk: false,
     turn: 100,
     remember: false,

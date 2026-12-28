@@ -196,10 +196,21 @@
  </div>
 </section>
 <section id="creator" class="panel" aria-label="Customize character" hidden>
- <h2>Character</h2><div id="options"></div>
- <label class="row">Baseball cap <input type="checkbox" id="cap"></label>
- <div class="actions"><button class="soft" id="rotate">Turn around</button><button class="gold" id="done">Done</button></div>
+  <div class="creatorTop"><h2>Character</h2><button id="done">Done</button></div>
+  <div id="options"></div>
+  <div class="creatorTrim">
+    <div id="haircuts" role="group" aria-label="Hairstyle">
+      <button id="cut0" aria-pressed="true">Short</button>
+      <button id="cut1" aria-pressed="false">Tied back</button>
+      <button id="cut2" aria-pressed="false">Wavy</button>
+    </div>
+    <label class="capOption">Cap <input type="checkbox" aria-label="Baseball cap" id="cap"></label>
+  </div>
 </section>
+<div id="creatorTools" role="region" aria-label="Character preview" hidden>
+  <button id="creatorZoom" title="Close-up" aria-label="Close-up"><i data-icon="closer"></i><span>Close-up</span></button>
+  <button id="rotate" title="Turn around" aria-label="Turn around"><i data-icon="spin"></i><span>Turn around</span></button>
+</div>
 <dialog id="cartLab" aria-labelledby="cartTitle" aria-describedby="cartHint">
  <div class="cartTop">
   <div class="cartCaption"><h2 id="cartTitle">Spring cart</h2><p>Physics lab · Room 2405</p></div>

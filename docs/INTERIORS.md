@@ -30,6 +30,14 @@ Rooms without adequate evidence use estimated partitions, generic equipment, rep
 
 The [stair clearance test](../test/stair-headroom.test.js) follows both halves of each modeled switchback through the floor change. The December 27 build covers 9,413 samples along 78 directional routes, at most 4.1 cm apart with an 18.2 cm allowance to each side. It checks overhead geometry including angled beams and the landing above. It skips small fittings and approximates other parts with oriented boxes. The test requires 2.15 m above the walking surface on each sampled route. This is a gameplay check only.
 
+## People in shared rooms
+
+The figures are fictional. The [character editor](../README.md#customize-your-character) and the nearby visitors use the same procedurally shaped face, including curved eyelids, ears and individual locks of hair. The colors, clothing and seating assignments are illustrative. No student likenesses, schedules or personal work were used to make the figures.
+
+- The [lounge](https://anaypandit.github.io/asmsa-simulator/#view/study) visitors look at points on the laptop, phone and book. The [studio](https://anaypandit.github.io/asmsa-simulator/#view/painting) figures watch the tips of their tools. A small offset within each moving eyelid follows the target as the head turns.
+- The [detail selector](../src/character-detail.js) estimates each head’s on-screen size after camera zoom and cropping. It draws up to three nearby people per group in more detail, or two on compact graphics. Both versions use the same joints. Switching to a simpler face at a slightly smaller size keeps the detail level stable as someone breathes.
+- [Tests](../test/character-detail.test.js) follow the pupils, check the hair against the hood and compare the visible parts of the model at different zoom settings. Turn off **Walkers** or turn on reduced motion to see the rooms empty.
+
 ## Elevators
 
 There are six modeled cars across five current campus buildings. Each stop counts once in the room list, so six cars contribute 26 destinations. Each car follows the same opening on all of its floors. When you choose a floor from the hall, the normal walking controls can interrupt boarding. The floor guide and stairs remain available.

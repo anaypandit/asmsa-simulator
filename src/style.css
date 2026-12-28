@@ -556,7 +556,7 @@ a {
   right: 7%;
   top: 50%;
   transform: translateY(-50%);
-  width: min(390px, 43vw);
+  width: clamp(284px, 43vw, 390px);
 }
 body[data-mode='avatar'] header {
   display: none;
@@ -668,12 +668,6 @@ body[data-mode='avatar'] header {
     width: 29px;
     height: 29px;
     min-height: 29px;
-  }
-  #creator .row {
-    padding: 6px 0;
-  }
-  #creator .actions {
-    margin-top: 7px;
   }
 }
 @media (max-width: 740px) {
@@ -840,11 +834,7 @@ body[data-mode='avatar'] header {
 @media (max-height: 748px) and (max-aspect-ratio: 86/100) {
   #creator {
     padding: 10px 15px;
-    max-height: 57dvh;
-  }
-  #creator .row {
-    padding: 2px 0;
-    font-size: 13px;
+    max-height: max(57dvh, min(304px, 72dvh));
   }
   #creator h2 {
     font-size: 21px;
@@ -855,9 +845,6 @@ body[data-mode='avatar'] header {
   #options legend {
     font-size: 12px;
     margin-bottom: 2px;
-  }
-  #creator .actions button {
-    min-height: 36px;
   }
   .swatch {
     height: 26px;
@@ -892,9 +879,9 @@ body[data-mode='avatar'] header {
 }
 @media (max-height: 430px) and (orientation: landscape) {
   #creator {
-    padding: 11px 18px;
+    padding: 9px 14px;
     right: 4vw;
-    width: 46vw;
+    width: clamp(263px, 46vw, 390px);
   }
   #options fieldset {
     margin-top: 4px;
@@ -910,16 +897,6 @@ body[data-mode='avatar'] header {
     width: 26px;
     height: 26px;
     min-height: 26px;
-  }
-  #creator .row {
-    padding: 3px 0;
-    font-size: 13px;
-  }
-  #creator .actions {
-    margin-top: 5px;
-  }
-  #creator .actions button {
-    min-height: 35px;
   }
 }
 
@@ -4561,5 +4538,262 @@ h2 {
   #map #walkOptions button {
     gap: 2px;
     padding-inline: 2px;
+  }
+}
+.creatorTop,
+.creatorTrim,
+.capOption,
+#haircuts,
+#creatorTools {
+  display: flex;
+  align-items: center;
+}
+.creatorTop,
+.creatorTrim {
+  justify-content: space-between;
+}
+#creator {
+  background: #fcfcfdeb;
+  -webkit-backdrop-filter: blur(30px) saturate(1.32);
+  backdrop-filter: blur(30px) saturate(1.32);
+  box-shadow:
+    0 16px 64px #09101c21,
+    0 2px 12px #0b142008;
+}
+#done {
+  background: var(--ink);
+  color: white;
+  min-height: 38px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+#options legend {
+  width: 100%;
+}
+#options legend span {
+  float: right;
+  color: #505862;
+  font-weight: 450;
+  font-size: 0.93em;
+}
+.creatorTrim {
+  border-top: 1px solid #1f243214;
+  margin-top: 20px;
+  padding-top: 18px;
+  gap: 12px;
+}
+#haircuts {
+  background: #111f3010;
+  border-radius: 28px;
+  padding: 3px;
+  gap: 1px;
+  flex: 1;
+}
+#haircuts button {
+  padding: 0 9px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #374351;
+  min-height: 35px;
+  flex: 1;
+}
+#haircuts button[aria-pressed='true'] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #121b3024;
+}
+.capOption {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#cap {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 38px;
+  height: 23px;
+  background: #808893;
+  border: 0;
+  border-radius: 20px;
+  margin: 0;
+  padding: 3px;
+}
+#cap:checked {
+  background: var(--ink);
+}
+#cap::before {
+  content: '';
+  display: block;
+  background: white;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+}
+#cap:checked::before {
+  transform: translateX(15px);
+}
+#creatorTools {
+  position: fixed;
+  left: max(22px, env(safe-area-inset-left));
+  top: max(22px, env(safe-area-inset-top));
+  gap: 5px;
+  color: #141922;
+  padding: 4px;
+  border-radius: 42px;
+  background: #f8f9fbec;
+  box-shadow: 0 3px 14px #1016242a;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+#creatorTools button {
+  font-size: 14px;
+  gap: 8px;
+  padding: 0 14px;
+  min-height: 38px;
+}
+#creatorTools button:hover {
+  background: #1621340c;
+}
+#creatorTools button svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 820px), (max-height: 610px) {
+  #creatorTools {
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    flex-direction: column;
+    padding: 2px;
+    gap: 0;
+  }
+  #creatorTools button {
+    padding: 0;
+    width: 42px;
+    min-height: 42px;
+  }
+  #creatorTools button span {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 86/100), (max-height: 610px), (max-width: 900px) {
+  .creatorTrim {
+    margin-top: 12px;
+    padding-top: 10px;
+    gap: 9px;
+  }
+  #haircuts button {
+    padding: 0 5px;
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .capOption {
+    font-size: 13px;
+    gap: 6px;
+  }
+  #done {
+    font-size: 14px;
+    min-height: 34px;
+    padding: 0 16px;
+  }
+}
+@media (max-height: 748px) and (max-aspect-ratio: 86/100), (max-height: 430px) {
+  #creator .creatorTrim {
+    margin-top: 7px;
+    padding-top: 6px;
+  }
+  #haircuts button {
+    min-height: 28px;
+  }
+  #done {
+    min-height: 30px;
+    font-size: 13px;
+  }
+}
+@media (max-aspect-ratio: 86/100) {
+  body[data-mode='avatar'] #shade {
+    background: linear-gradient(0deg, #111c2e70, transparent 72%);
+  }
+  #creator {
+    bottom: max(2%, env(safe-area-inset-bottom));
+  }
+}
+@media (min-aspect-ratio: 861/1000) and (max-width: 740px) {
+  #creator {
+    right: 3vw;
+    width: clamp(251px, 52vw, 308px);
+    padding: 12px;
+  }
+  .swatch {
+    min-height: 28px;
+    width: 28px;
+    height: 28px;
+  }
+  #creator h2 {
+    font-size: 23px;
+  }
+  #options fieldset {
+    margin-top: 10px;
+  }
+  #options legend {
+    margin-bottom: 4px;
+  }
+}
+@media (min-aspect-ratio: 861/1000) and (max-height: 462px) {
+  #creator {
+    padding: 9px 13px;
+  }
+  #creator h2 {
+    font-size: 21px;
+  }
+  #options fieldset {
+    margin-top: 4px;
+  }
+  #options legend {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .swatch {
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
+  }
+}
+@media (max-width: 532px) and (min-aspect-ratio: 861/1000) {
+  #creator {
+    width: min(56vw, 269px);
+    min-width: 228px;
+    padding: 8px 10px;
+  }
+  #haircuts button {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+  #cap {
+    width: 33px;
+    height: 21px;
+  }
+  #cap::before {
+    width: 15px;
+    height: 15px;
+  }
+  #cap:checked::before {
+    transform: translateX(12px);
+  }
+  .creatorTrim,
+  .capOption {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (forced-colors: active) {
+  #cap {
+    appearance: auto;
+  }
+  #cap::before {
+    display: none;
+  }
+  #haircuts [aria-pressed='true'] {
+    outline: 2px solid Highlight;
   }
 }

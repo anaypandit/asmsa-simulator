@@ -165,7 +165,7 @@ export function tailor(compact = false) {
       )
     })
   }
-  function finish(material) {
+  function geometry() {
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(position, 3))
     geo.setAttribute('skinIndex', new T.Uint16BufferAttribute(skinIndices, 4))
@@ -175,6 +175,9 @@ export function tailor(compact = false) {
     geo.setIndex(faces)
     geo.computeVertexNormals()
     geo.setAttribute('finish', new T.Uint8BufferAttribute(surfaces, 1))
+    // The pupil displacement is in sixteenths of a millimetre. Zero
+    // centres the eyes on characters without a specific visual target.
+    geo.setAttribute('eyeOffset', new T.Int8BufferAttribute(colors.count * 2, 2))
     surfaces.length = 0
     if (!compact) {
       const shade = garmentShade(geo)
@@ -187,11 +190,16 @@ export function tailor(compact = false) {
         for (let j = 0; j < group.length; j += 2) group[j + 1] *= shade[group[j] / 3]
       }
     }
-    const mesh = new T.SkinnedMesh(geo, material)
     // The geometry now owns the typed arrays. Discard the growable
     // construction buffers, keeping only the swatch index for dyeing.
     position.length = skinIndices.length = weights.length = rgb.length = faces.length = 0
     paint.clear()
+    return geo
+  }
+  function finish(material) {
+    const geo = geometry(),
+      colors = geo.attributes.color
+    const mesh = new T.SkinnedMesh(geo, material)
     mesh.add(...roots)
     mesh.bind(new T.Skeleton(bones))
     mesh.receiveShadow = true
@@ -210,5 +218,5 @@ export function tailor(compact = false) {
     }
     return { mesh, dye }
   }
-  return { compact, joint, loft, oval, pipe, finish, count: () => faces.length }
+  return { compact, joint, loft, oval, pipe, geometry, finish, count: () => faces.length }
 }

@@ -1,5 +1,7 @@
 import { bowedSet } from './bowed-strings.js'
 import { DynamicDrawUsage } from 'three'
+import { settleHair } from '../character-head.js'
+import { closeFaces, copyFigure } from '../character-detail.js'
 import { tailor } from '../character-mesh.js'
 import { garmentShade, clothing } from '../character-material.js'
 import { clamp, seed } from './model.js'
@@ -82,7 +84,7 @@ const groups = {
     ['lift3', 'sofa', 'listen', [], [1]],
     ['a3-japanese', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
     ['a3-classroom-3', 'dark', 'study', [2, 3, 9], [8, 13]],
-    ['a3-art', 'art', 'canvas', [1, 4, 5], [0, 3], 1],
+    ['a3-art', 'art', 'canvas', [1, 2, 5], [0, 3], 1],
     ['a3-drawing', 'art', 'sketch', [0, 4, 1], [5, 3], 1],
   ],
   'academic-building/academic-4': [
@@ -261,29 +263,23 @@ function batch(compact, band, light) {
   const original = indices.array.slice()
   geometry.setDrawRange(0, 0)
   mesh.name = band ? 'Additional visitors' : 'Seated visitors'
-  let visible = 0,
+  const details = closeFaces(mesh, actors, compact ? 2 : 3)
+  let nearby = 0,
+    visible = 0,
     held = 0
-  function show(mask, instruments = 0, props = 0, homework = 0, bowed = 0) {
+  function show(mask, instruments = 0, props = 0, homework = 0, bowed = 0, eye) {
     mesh.visible = mask !== 0
     // A person may put down a bow or pick up a notebook without
     // leaving the frame. Track both actions per person.
     const selection = mask | (instruments << 12) | (props << 24)
     const objects = homework | (bowed << 12)
-    if (visible === selection && held === objects) return
+    const detail = details(mask, eye)
+    if (visible === selection && held === objects && nearby === detail) return
+    nearby = detail
     visible = selection
     held = objects
     let count = 0
-    for (const {
-      index,
-      first,
-      last,
-      hands,
-      second,
-      withInstrument,
-      withProp,
-      withStudy,
-      writing,
-    } of actors) {
+    for (const { index, last, hands, second, withInstrument, withProp, withStudy, writing } of actors) {
       if (!(mask & (1 << index))) continue
       // At an easel the writing hand wraps the tool. The other hand
       // retains its usual skinning and can rest on the desk or lap.
@@ -297,8 +293,7 @@ function batch(compact, band, light) {
           : instruments & (1 << index)
             ? withInstrument
             : last
-      indices.array.set(original.subarray(first, end), count)
-      count += end - first
+      count = copyFigure(indices.array, original, count, actors[index], end, detail & (1 << index))
       if (gripping && writing < 0) {
         indices.array.set(original.subarray(second, last), count)
         count += last - second
@@ -363,6 +358,7 @@ export function visitors(compact, light) {
           playing |= 1 << actor.index
         }
         actor.pose(spot, time, instrument)
+        settleHair(actor.rig)
         contacts?.visitor(actor.rig.sides, spot)
         if (
           spot.activity === 'type' ||
@@ -385,7 +381,7 @@ export function visitors(compact, light) {
         )
           instruments |= 1 << actor.index
       }
-      pool?.show(mask, instruments, props, homework, playing)
+      pool?.show(mask, instruments, props, homework, playing, eye)
     }
     bows?.show(scene, bowed)
   }

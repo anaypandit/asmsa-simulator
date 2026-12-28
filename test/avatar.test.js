@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { fitCharacter } from '../src/character-camera.js'
 import { avatar, choices } from '../src/avatar.js'
 import { newStride, advanceStride } from '../src/stride.js'
 import { createWalkers } from '../src/walkers.js'
@@ -143,4 +144,68 @@ test('Walkers share one mesh and one shadow batch, give way at the lawn and resp
   update(state, opts, camera.set(-400, 20, -200), 0.1, 'Day')
   assert.equal(people.geometry.drawRange.count, 0)
   assert.equal(shadows.count, 0)
+})
+
+test('Each haircut and cap fits the full and portrait preview with the panel beside or below', () => {
+  const { root, animate, customize } = avatar()
+  const { geometry: g } = root,
+    camera = new T.PerspectiveCamera(50, 1, 0.01, 100)
+  const counts = new Set()
+  const v = new T.Vector3()
+  const tie = root.skeleton.bones.find((b) => b.name === 'Hair tie')
+  const samples = [
+    [1280, 800, 797, 800],
+    [390, 844, 390, 455],
+    [320, 480, 320, 174],
+    [480, 320, 197, 320],
+  ]
+  const initial = g.index.array.slice(0, g.drawRange.count)
+  for (const cut of [1, 2, 0])
+    for (const cap of [true, false]) {
+      customize({ cut, cap })
+      const count = g.drawRange.count
+      counts.add(count)
+      assert.ok(count / 3 < 50000)
+      const ids = new Set(g.index.array.subarray(0, count))
+      const { skinIndex: b } = g.attributes
+      assert.equal(
+        [...ids].some((i) => b.getY(i) === tie.slot),
+        cut === 1,
+      )
+      for (const rotation of [0.49, 0.49 + Math.PI]) {
+        root.rotation.y = rotation
+        animate(2.35, null, 0, true)
+        root.updateMatrixWorld(true)
+        const head = new T.Box3(),
+          whole = new T.Box3()
+        for (const i of ids) {
+          root.getVertexPosition(i, v).applyMatrix4(root.matrixWorld)
+          whole.expandByPoint(v)
+          if (v.y > 1.565) head.expandByPoint(v)
+        }
+        for (const [width, height, w, h] of samples)
+          for (const portrait of [false, true]) {
+            const view = fitCharacter(camera, { stage: { width, height, w, h }, portrait }, 0, 0, 0)
+            assert.ok(view.optics[1] > 0)
+            camera.updateMatrixWorld(true)
+            const clip = portrait ? head : whole
+            for (const x of [clip.min.x, clip.max.x])
+              for (const y of [clip.min.y, clip.max.y])
+                for (const z of [clip.min.z, clip.max.z]) {
+                  v.set(x, y, z).project(camera)
+                  const px = ((1 + v.x) * width) / 2,
+                    py = ((1 - v.y) * height) / 2
+                  assert.ok(
+                    px >= 0 && px <= w && py >= 0 && py <= h,
+                    [width, height, w, h, portrait, cut, cap, rotation, px, py].join(' '),
+                  )
+                }
+          }
+      }
+    }
+  assert.equal(counts.size, 6)
+  assert.deepEqual(g.index.array.slice(0, g.drawRange.count), initial)
+  root.geometry.dispose()
+  root.skeleton.dispose()
+  root.material.dispose()
 })

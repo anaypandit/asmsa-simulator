@@ -183,7 +183,7 @@ function refresh() {
         : '3D campus. Use WASD to move, drag to look, M for map, I for interiors, V for aerial view, Escape for settings.',
   )
   $('game').hidden = state.mode !== 'play'
-  $('creator').hidden = state.mode !== 'avatar'
+  $('creator').hidden = $('creatorTools').hidden = state.mode !== 'avatar'
   $('keys').hidden = !prefs.hints
   $('flat').hidden = !prefs.flat
   $('world').hidden = prefs.flat
@@ -353,10 +353,41 @@ $('hints').onchange = (e) => {
 
 function customize() {
   previous = state.mode
-  state.rotation = 0.32
+  state.rotation = 0.49
+  showClose(false)
   mode('avatar')
+  measureCreator()
   $('done').focus({ preventScroll: true })
 }
+function measureCreator() {
+  if (state.mode !== 'avatar') return
+  const box = $('creator').getBoundingClientRect()
+  const below = matchMedia('(max-aspect-ratio: 86/100)').matches
+  const w = below ? innerWidth : box.left,
+    h = below ? box.top : innerHeight
+  state.stage = { w, h, width: innerWidth, height: innerHeight }
+}
+new ResizeObserver(measureCreator).observe($('creator'))
+
+function showClose(enabled) {
+  state.portrait = enabled
+  const button = $('creatorZoom'),
+    label = enabled ? 'Full body' : 'Close-up'
+  button.title = label
+  button.setAttribute('aria-label', label)
+  button.innerHTML = icon(enabled ? 'farther' : 'closer') + '<span>' + label + '</span>'
+}
+click('creatorZoom', () => showClose(!state.portrait))
+const cuts = [...$('haircuts').querySelectorAll('button')]
+cuts.forEach((button, i) => {
+  button.setAttribute('aria-pressed', prefs.cut === i)
+  button.onclick = () => {
+    for (const item of cuts) item.setAttribute('aria-pressed', item === button)
+    prefs.cut = i
+    settings.persist()
+    view.customize(prefs)
+  }
+})
 click('custom', customize)
 click('edit', customize)
 click('rotate', () => (state.rotation += PI))
@@ -368,7 +399,9 @@ $('cap').onchange = (e) => {
 }
 for (const [name, colors] of Object.entries(choices)) {
   const f = document.createElement('fieldset')
-  f.innerHTML = '<legend>' + name + '</legend>'
+  const label = { Skin: 'Skin tone', Hair: 'Hair color' }[name] ?? name
+  f.innerHTML = '<legend>' + label + '<span aria-hidden="true"></span></legend>'
+  const active = f.querySelector('span')
   colors.forEach((color, i) => {
     const btn = document.createElement('button')
     btn.style.background = color
@@ -379,11 +412,14 @@ for (const [name, colors] of Object.entries(choices)) {
       Skin: ['Brown', 'Peach', 'Tan', 'Dark brown', 'Deep brown', 'Light'],
       Hair: ['Dark brown', 'Black', 'Auburn', 'Blond', 'Brown', 'Gray'],
     }
-    btn.title = descriptions[name][i] + ' ' + name.toLowerCase()
+    const tone = descriptions[name][i]
+    btn.title = tone + ' ' + name.toLowerCase()
+    if (i === prefs[name]) active.textContent = tone
     btn.setAttribute('aria-label', btn.title)
     btn.setAttribute('aria-pressed', i === prefs[name])
     btn.onclick = () => {
       f.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === btn))
+      active.textContent = tone
       prefs[name] = i
       settings.persist()
       view.customize(prefs)
@@ -781,6 +817,12 @@ addEventListener('keydown', (e) => {
   }
   if (state.mode === 'avatar') {
     if (k === 'Escape') mode(previous)
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault()
+      state.rotation += k === 'ArrowLeft' ? -0.16 : 0.16
+    }
+    if (k === 'Equal' || k === 'NumpadAdd') showClose(true)
+    if (k === 'Minus' || k === 'NumpadSubtract') showClose(false)
     return
   }
   if (state.mode === 'photo') {
@@ -1145,6 +1187,7 @@ function tick(dt) {
 }
 function resize() {
   start.cadence.wake()
+  measureCreator()
   view?.resize()
   aerial.resize()
   const w = $('flat').clientWidth || innerWidth,
