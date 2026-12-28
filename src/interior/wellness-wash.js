@@ -1,3 +1,4 @@
+import { wallSink } from './lavatories.js'
 import { frame, half, seed } from './model.js'
 import { ft } from './wellness.js'
 import { ink, paper, steel } from './furniture.js'
@@ -43,18 +44,7 @@ function mosaic(south) {
   }
 }
 function lavatory(f) {
-  f.box(0, 0.743, 0.012, 0.483, 0.105, 0.058, porcelain)
-  f.soft(0, 0.73, 0.189, 0.216, 0.17, 0.215, porcelain)
-  f.soft(0, 0.521, 0.145, 0.185, 0.342, 0.21, porcelain)
-  f.soft(0, 0.754, 0.242, 0.595, 0.142, 0.452, porcelain)
-  f.soft(0, 0.82, 0.263, 0.511, 0.033, 0.317, 'glaze #bebdb3')
-  f.soft(0, 0.824, 0.267, 0.464, 0.027, 0.292, 'glaze #deddd6')
-  f.cyl(0, 0.838, 0.224, 0.05, 0.006, stainless)
-  f.cyl(0, 0.908, 0.082, 0.038, 0.18, steel)
-  f.rod([0, 0.995, 0.086], [0, 0.99, 0.195], 0.033, steel)
-  f.cyl(0, 0.976, 0.196, 0.035, 0.044, stainless)
-  f.cylinder(0.036, 0.941, 0.082, 0.039, 0.058, 0.039, stainless, 0, 0, half)
-  f.rod([0.068, 0.94, 0.082], [0.073, 1, 0.08], 0.016, steel)
+  wallSink(f.at(0, 0.234), 0.595, 0.468, 0.825, { handle: 'sensor', depth: 0.132 })
   f.block(0, 0.23, 0.597, 0.466, 1.032)
 }
 function dispenser(f) {

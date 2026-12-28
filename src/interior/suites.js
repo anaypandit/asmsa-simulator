@@ -1,4 +1,4 @@
-import { mounted } from './mounts.js'
+import { mounted, wallGap } from './mounts.js'
 import { atlas } from './wall-atlas.js'
 import { studyShelf, windowDesk, readingMaterials } from './residence-study.js'
 import { half, seed } from './model.js'
@@ -449,8 +449,16 @@ function framedFern(f) {
   f.panel(0, 0, 0.045, 0.584, 0.706, 'twin-fern', fernStudy)
 }
 
+const atlasWidth = 1.184
 function mapPrint(f) {
-  const w = f.room.windowStudy ? 1.137 : 0.938
+  const w = f.room.windowStudy ? atlasWidth : 0.938
+  // Between the outside wall and the thinner internal partition,
+  // the frame bridges a step in the plaster. Back up either end
+  // that falls over the recess with a narrow mounting strip.
+  for (const x of [-0.411 * w, 0.411 * w]) {
+    const gap = wallGap(f.at(x, 0), 0.075)
+    if (gap > 0.002) f.box(x, 0, -gap / 2, 0.031, 0.55 * w, gap, 'oak #775b37')
+  }
   f.box(0, 0, 0.011, w, w * 0.691, 0.022, 'oak #8e6f41')
   f.panel(
     0,
@@ -530,7 +538,8 @@ export function sleeping(f, w, d) {
     tint(1),
     f.room.windowStudy ? 0.937 : 0.755,
   )
-  const longWall = mounted(f.at(side * (hw - 0.104), 0, -side * half), 0.001)
+  const wallLine = f.at(side * (hw - 0.104), 0, -side * half)
+  const longWall = mounted(wallLine, 0.001)
   if (staff) {
     // Storage toward the hall and a single desk at the window.
     framedFern(longWall.at(side * (-hd + 1.294), 0, 0, 1.761))
@@ -584,7 +593,9 @@ export function sleeping(f, w, d) {
     0.001,
   )
   const hallBed = longWall.at(side * (hd - 1.391), 0, 0, 1.846)
-  const windowBed = longWall.at(side * (-hd + (study ? 1.462 : 1.962)), 0, 0, study ? 1.903 : 1.867)
+  const windowBed = study
+    ? mounted(wallLine.at(side * (-hd + 1.473), 0, 0, 1.909), 0.001, 0.138, atlasWidth)
+    : longWall.at(side * (-hd + 1.962), 0, 0, 1.867)
   if (study) {
     starChart(endWall)
     mapPrint(windowBed)
@@ -603,8 +614,8 @@ export function sleeping(f, w, d) {
     mapPrint(windowBed)
   }
   const spot = side * (hd - 1.391)
-  longWall.panel(spot + side * 0.723, 1.795, 0.002, 0.373, 0.644, 'twin-tiles', tiles)
+  longWall.panel(spot + side * 0.723, 1.795, 0.006, 0.373, 0.644, 'twin-tiles', tiles)
   if (study) readingMaterials(f, outer, hd)
-  if (k % 2) longWall.panel(spot - side * 0.782, 1.975, 0.002, 0.266, 0.451, 'twin-tiles', tiles)
+  if (k % 2) longWall.panel(spot - side * 0.782, 1.975, 0.006, 0.266, 0.451, 'twin-tiles', tiles)
   f.target(inner + side * 1.321, hd - 0.589, Math.PI - 0.133 * side, 0.174)
 }

@@ -1,3 +1,5 @@
+import { sanitary } from './bath-fixtures.js'
+import { lavatory } from './lavatories.js'
 import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { ink, paper, steel, stacks, sofa, table, chair, cabinet, book, planter, cup } from './furniture.js'
@@ -433,14 +435,11 @@ function wash(f, w, d) {
   const a = w * 0.5,
     b = d * 0.5
   const g = f.at(0, -b + 0.52)
-  cabinet(g, 5.806, 0.672, 0.85, '#789189')
+  cabinet(g, 5.806, 0.672, 0.85, '#789189', true, 'quartz #bbb9b6')
   g.mirror(0, 1.649, -0.313, 5.201, 0.914, 5, 0.3365)
   sequence(-2.215, 2.215, 5, (x) => {
     const p = g.at(x, 0)
-    p.soft(0, 0.871, 0.062, 0.723, 0.06, 0.463, paper)
-    p.soft(0, 0.906, 0.062, 0.544, 0.018, 0.307, '#acb5ac')
-    p.cyl(0, 0.944, -0.193, 0.037, 0.209, steel)
-    p.rod([0, 1.042, -0.191], [0, 1.042, 0.023], 0.028, steel)
+    lavatory(p.at(0, 0.062, 0, 0.85), 0.601, 0.417, { oval: true, handle: 'pair' })
     p.box(0, 1.649, -0.406, 0.663, 0.895, 0.071, steel)
     p.box(0, 1.649, -0.366, 0.844, 0.999, 0.05, steel)
     p.box(0, 1.649, -0.331, 0.771, 0.914, 0.028, '#adbbbc')
@@ -452,11 +451,7 @@ function wash(f, w, d) {
       p.box(0, 1.132, 0.816, 1.124, 1.796, 0.057, '#849891')
       p.box(0.345, 1.096, 0.855, 0.038, 0.204, 0.042, steel)
       for (const k of sides) p.box(0.579 * k, 1.085, 0, 0.034, 1.89, 1.677, '#758d87')
-      p.soft(0, 0.186, -0.194, 0.328, 0.372, 0.491, paper)
-      p.soft(0, 0.541, -0.464, 0.405, 0.436, 0.171, paper)
-      p.cyl(0, 0.354, -0.113, 0.404, 0.103, paper, 0.539)
-      p.cyl(0, 0.419, -0.113, 0.412, 0.041, '#dddcd6', 0.543)
-      p.cyl(0, 0.441, -0.113, 0.281, 0.009, '#a7aeac', 0.347)
+      sanitary(p.at(0, -0.212), 0.463, 0.692, 0.791)
       for (const k of sides) p.box(k * 0.576, 0.092, 0.753, 0.057, 0.184, 0.055, steel)
     }
     row.box(0, 2.031, 0.812, 3.571, 0.066, 0.082, steel)

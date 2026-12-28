@@ -1,3 +1,5 @@
+import { sanitary } from './bath-fixtures.js'
+import { lavatory } from './lavatories.js'
 import { mounted } from './mounts.js'
 import { codingExercise } from './cic-coursework.js'
 import { studio, photoStore } from './cic-studio.js'
@@ -187,17 +189,13 @@ function wash(f, w) {
   const s = f.room.id.endsWith('1') ? 1 : -1
   const vanity = mounted(f.at(s * (w / 2 - 0.452), -0.608, -s * half), 0.346)
   for (const x of [-1.51, -0.518, 0.518, 1.51]) vanity.box(x, 0.685, -0.021, 0.039, 0.286, 0.654, steel)
-  vanity.box(0, 0.847, 0, 3.282, 0.069, 0.664, surface)
+  vanity.box(0, 0.847, 0, 3.282, 0.069, 0.664, 'quartz #d4d1c4')
   vanity.box(0, 0.687, 0.269, 3.221, 0.287, 0.069, walnut)
   vanity.block(0, 0, 3.292, 0.672, 0.884)
   vanity.mirror(0, 1.61, -0.247, 3.008, 1.072, 3, 0.166)
   for (const x of [-1.058, 0, 1.058]) {
     const a = vanity.at(x, 0)
-    a.cyl(0, 0.885, 0, 0.529, 0.035, paper, 0.402)
-    a.cyl(0, 0.909, 0, 0.428, 0.024, '#a7acad', 0.314)
-    a.cyl(0, 0.925, -0.055, 0.041, 0.008, trim)
-    a.rod([0, 0.875, -0.24], [0, 1.052, -0.24], 0.036, steel)
-    a.rod([0, 1.052, -0.24], [0, 1.052, -0.106], 0.035, steel)
+    lavatory(a.at(0, 0, 0, 0.882), 0.539, 0.392, { oval: true, wall: 0.346, handle: 'sensor' })
     a.box(0, 1.611, -0.311, 0.941, 1.116, 0.07, steel)
     a.box(0, 1.61, -0.267, 0.892, 1.072, 0.029, '#a4b5b7')
     a.box(0, 2.221, -0.281, 0.835, 0.046, 0.134, steel)
@@ -214,11 +212,7 @@ function wash(f, w) {
   for (let i = 0; i < 3; i++) {
     const width = bays[i + 1] - bays[i]
     const a = wall.at((bays[i] + bays[i + 1]) / 2, 0)
-    a.box(0, 0.557, 0.007, 0.379, 0.541, 0.118, paper)
-    a.box(0, 0.612, 0.131, 0.453, 0.737, 0.208, paper)
-    a.ball(0, 0.328, 0.498, 0.432, 0.337, 0.578, paper)
-    a.cyl(0, 0.45, 0.509, 0.436, 0.047, paper, 0.58)
-    a.cyl(0, 0.481, 0.51, 0.334, 0.024, '#b2bcba', 0.417)
+    sanitary(a.at(0, 0.414), 0.483, 0.802, 0.968)
     if (i === 2) a.block(0, 0.414, 0.497, 0.82, 0.981)
     // Open end bay and two cubicles with the same recessed toe space.
     if (i < 2) {

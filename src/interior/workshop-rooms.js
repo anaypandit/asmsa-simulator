@@ -1,3 +1,5 @@
+import { sanitary } from './bath-fixtures.js'
+import { wallSink } from './lavatories.js'
 import { mounted } from './mounts.js'
 import { electricRange, refrigerator, countertopOven } from './workshop-appliances.js'
 import { half, sequence, seed } from './model.js'
@@ -25,7 +27,6 @@ import { rack, carton, tub, smallHouse, turnedBowl } from './workshop-fixtures.j
 const sides = [-1, 1]
 const warm = 'oak #bc8b5f'
 const alloy = 'metal #888f8d'
-const milk = '#e8e6dd'
 const floorLamp = 'glow #fff3d3'
 function taskLamp(f) {
   f.cyl(0, 0.012, 0, 0.166, 0.022, alloy)
@@ -113,16 +114,7 @@ function meeting(f, w, d) {
   planter(f.at(w / 2 - 0.393, d / 2 - 0.39), 1.068, 17)
   f.target(-0.464, -d / 2 + 0.55, 0.232, 0.354)
 }
-function basin(f) {
-  f.soft(0, 0.021, 0, 0.571, 0.062, 0.398, steel)
-  f.soft(0, 0.049, 0, 0.504, 0.021, 0.342, '#707a7d')
-  f.soft(0, 0.056, 0, 0.416, 0.011, 0.255, '#9fa6a3')
-  f.cyl(0, 0.062, 0, 0.068, 0.01, '#4a514e')
-  f.cyl(0.006, 0.154, -0.223, 0.039, 0.287, steel)
-  f.rod([0.006, 0.286, -0.222], [0.006, 0.286, -0.034], 0.038, steel)
-  f.cyl(0.006, 0.268, -0.034, 0.04, 0.061, steel)
-  for (const k of sides) f.cyl(0.094 * k, 0.041, -0.224, 0.056, 0.063, steel)
-}
+
 function kitchen(f, w, d, H) {
   const a = w / 2,
     b = d / 2
@@ -195,22 +187,14 @@ function shortRoom(f, w, d, coats) {
     print(f.at(a - 0.14, -0.162, -half, 1.436), 0.642, 0.742, 2)
   } else {
     const sink = f.at(-0.137, -b + 0.435)
-    sink.box(0, 0.743, 0, 0.664, 0.152, 0.548, milk)
-    basin(sink.at(0, 0, 0, 0.811))
+    wallSink(mounted(sink.at(0, -0.036), 0.299), 0.664, 0.598, 0.836, { handle: 'pair' })
     for (const x of [-0.269, 0.269]) sink.box(x, 1.467, -0.339, 0.043, 0.837, 0.062, alloy)
     sink.box(0, 1.467, -0.296, 0.734, 0.914, 0.044, alloy)
     sink.mirror(0, 1.467, -0.27, 0.685, 0.861)
     sink.block(0, 0, 0.673, 0.55, 0.883)
-    sink.cyl(0, 0.516, -0.066, 0.052, 0.341, alloy)
-    sink.rod([0, 0.379, -0.066], [0, 0.379, -0.392], 0.047, alloy)
+
     const bowl = f.at(a - 0.498, 0.233, -half)
-    bowl.soft(0, 0.527, -0.213, 0.414, 0.614, 0.241, milk)
-    bowl.soft(0, 0.84, -0.216, 0.429, 0.043, 0.266, paper)
-    bowl.box(0.131, 0.739, -0.085, 0.111, 0.021, 0.037, steel)
-    bowl.soft(0, 0.096, 0.062, 0.309, 0.192, 0.371, milk)
-    bowl.ball(0, 0.257, 0.128, 0.415, 0.408, 0.553, milk)
-    bowl.cyl(0, 0.412, 0.161, 0.409, 0.062, paper, 0.481)
-    bowl.cyl(0, 0.447, 0.161, 0.298, 0.009, '#d1d7d7', 0.361)
+    sanitary(bowl.at(0, 0.059), 0.463, 0.72, 0.865)
     bowl.block(0, 0.068, 0.469, 0.739, 0.889)
     f.rod([a - 0.27, 0.864, b - 0.167], [a - 1.302, 0.864, b - 0.167], 0.031, steel)
     for (const t of [0.27, 1.302]) f.rod([a - t, 0.864, b - 0.167], [a - t, 0.864, b - 0.069], 0.032, steel)

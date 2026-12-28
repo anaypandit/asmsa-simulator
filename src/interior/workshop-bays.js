@@ -472,7 +472,7 @@ export function studio(f) {
   cabinet(end, 5.49, 0.702, 0.943, 'oak #bb874f')
   samples(end.at(0, -0.386, 0, 1.943), 2.712)
   for (const s of sides) {
-    print(end.at(s * 2.145, -0.498, 0, 1.922), 0.885, 1.205, s + 1)
+    print(end.at(s * 2.145, -0.542, 0, 1.922), 0.885, 1.205, s + 1, 'rail')
     end.box(s * 0.892, 1.944, -0.495, 0.075, 0.616, 0.216, iron)
     exhibit(end.at(s * 1.35, 0, 0, 0.943), s + 1)
   }

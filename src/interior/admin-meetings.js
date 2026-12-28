@@ -136,7 +136,7 @@ export function gallery(f, H, low) {
     print(far.at(0, 0.107, 0, 1.689), 1.224, 0.939, 11)
     const oakWall = plan(f, 1.788, 2.476, pi)
     battens(oakWall, 1.552, H)
-    print(oakWall.at(0, 0.079, 0, 1.662), 1.107, 1.206, 6)
+    print(oakWall.at(0, 0.071, 0, 1.662), 1.107, 1.206, 6, 'wood')
   } else {
     print(plan(f, 5.636, 0.114, -half).at(0, 0, 0, 1.689), 1.224, 0.939, 11)
   }

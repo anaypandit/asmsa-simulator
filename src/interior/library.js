@@ -157,7 +157,7 @@ function lobbyFinishes(f, H) {
   // Buff masonry and a framed picture flank the opening to the tower.
   const wall = f.at(6.912, 3.49, -half)
   wall.box(0, 1.631, 0, 3.846, 3.021, 0.059, 'brick #e2be8d')
-  print(wall.at(-0.412, 0.05, 0, 1.578), 1.146, 0.826, 1)
+  print(wall.at(-0.412, 0.05, 0, 1.578), 1.146, 0.826, 1, 'brick')
 }
 // The low stone trough terminates beneath the landing. Its end meets
 // the glazing just before the first mahogany table in the lobby photo.

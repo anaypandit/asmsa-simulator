@@ -257,7 +257,15 @@ export function doubleSink(q, w, depth) {
   q.cyl(0.042, 0.926, 0.29, 0.034, 0.043, steel)
   q.rod([0.042, 0.926, 0.29], [0.113, 1.024, 0.291], 0.017, steel)
 }
-export function cabinet(f, w = 1.8, d = 0.54, h = 0.91, color = maple, solid = true) {
+export function cabinet(
+  f,
+  w = 1.8,
+  d = 0.54,
+  h = 0.91,
+  color = maple,
+  solid = true,
+  top = 'stone #c0c2bd',
+) {
   const n = Math.max(1, Math.round(w / 0.49)),
     width = w / n
   f.box(0, 0.067, 0, w - 0.064, 0.128, d - 0.089, '#383533')
@@ -269,7 +277,7 @@ export function cabinet(f, w = 1.8, d = 0.54, h = 0.91, color = maple, solid = t
     f.rod([a, h - 0.312, d / 2 + 0.044], [a, h - 0.157, d / 2 + 0.044], 0.017, 'metal #4e5053')
     for (const y of [h - 0.305, h - 0.166]) f.rod([a, y, d / 2 + 0.046], [a, y, d / 2], 0.013, ink)
   }
-  f.box(0, h - 0.029, 0, w + 0.028, 0.055, d + 0.061, 'stone #c0c2bd')
+  f.box(0, h - 0.029, 0, w + 0.028, 0.055, d + 0.061, top)
   if (solid) f.block(0, 0.01, w, d + 0.05, h)
 }
 export function stacks(f, width = 2.5, h = 1.38, rows = 4, double = false, n = Math.ceil(width / 0.996)) {
@@ -312,8 +320,8 @@ export function stacks(f, width = 2.5, h = 1.38, rows = 4, double = false, n = M
   }
   f.block(0, 0, width + 0.04, depth, h)
 }
-export function print(f, w = 1.24, h = 0.85, k = 1) {
-  f = mounted(f, 0.0205)
+export function print(f, w = 1.24, h = 0.85, k = 1, backing = 'wall') {
+  if (backing === 'wall') f = mounted(f, 0.0205)
   f.box(0, 0, 0, w + 0.047, h + 0.045, 0.041, ink)
   f.box(0, 0, 0.023, w, h, 0.007, paper)
   f.panel(0, 0, 0.028, w * 0.91, h * 0.88, 'print' + k, (g, W, H) => {

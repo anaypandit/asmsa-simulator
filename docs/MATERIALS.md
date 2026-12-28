@@ -37,7 +37,9 @@ The university and school drawings, campus photographs, promotional film and com
 
 ### Fitted sinks
 
-The [basins and faucets](../src/interior/basin.js) use original geometry. The [counter builder](../src/interior/sink.js) cuts through the finish and cabinet, rests the rolled edge on the slab and fits the taps behind it. The 59 sinks in the simulation are estimates of size, number, location and finish. The [fixture checks](../test/sinks.test.js) sample the supports and bowl interiors and test the faucet mesh against nearby shelves, window ledges and other fittings.
+The [basins and faucets](../src/interior/basin.js) use original geometry. The [counter builder](../src/interior/sink.js) cuts through the finish and cabinet, rests the rolled edge on the slab and fits the taps behind it. The 59 steel sinks in the simulation are estimates of size, number, location and finish. The [fixture checks](../test/sinks.test.js) sample the supports and bowl interiors and test the faucet mesh against nearby shelves, window ledges and other fittings.
+
+The [washbasins](../src/interior/lavatories.js) have separate oval and rectangular inserts. The default layouts include 228 of these fixtures across the current, historical and proposed buildings. Of those, 75 have visible curved drainpipes. These counts describe the model. They include repeated room types and estimates. The staggered ceramic tile, speckled quartz, folded towel end, shower fittings and curved porcelain profiles are original work. The [Selig room notes](INTERIORS.md#selig-washrooms) describe the photo reference and assumptions.
 
 ### The world map in the Student Center
 

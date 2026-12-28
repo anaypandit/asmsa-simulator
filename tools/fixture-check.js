@@ -119,6 +119,43 @@ function overlaps(o, p) {
   return o.intersectsOBB(body)
 }
 
+// Is the front of a flat sign, print or mirror embedded in a
+// parallel solid? A thin finish on the reverse side of a wall can
+// hide a print even when the wall centreline leaves enough space.
+function checkPanels(model) {
+  const buried = []
+  let faces = 0
+  const boxes = model.pieces.filter(
+    (p) =>
+      p.kind === 'box' &&
+      !p.pitch &&
+      !p.roll &&
+      p.w > 0.04 &&
+      p.h > 0.04 &&
+      !/^(glass|view|mesh|perforated|water) /.test(p.mat),
+  )
+  for (const p of [...model.panels, ...model.mirrors]) {
+    if (p.surface || p.pitch || p.roll || !p.w || !p.h) continue
+    // The mosaic is a wall finish intended to run behind mirrors.
+    if (p.key?.startsWith('wellness-mosaic-')) continue
+    faces++
+    const s = Math.sin(p.a),
+      c = Math.cos(p.a)
+    for (const q of boxes) {
+      const x = p.x - q.x,
+        z = p.z - q.z
+      const d = x * s + z * c
+      if (d > q.d / 2 - 0.00012 || d < -q.d / 2 - 0.001) continue
+      const width = Math.min(p.w, q.w, 0.5 * (p.w + q.w) - Math.abs(x * c - z * s))
+      const height = Math.min(p.h, q.h, 0.5 * (p.h + q.h) - Math.abs(p.y - q.y))
+      if (width < 0.004 || height < 0.004 || Math.abs(Math.sin((q.a || 0) - p.a)) > 0.0001) continue
+      const area = (width * height) / (p.w * p.h)
+      if (area >= 0.05) buried.push([p.room, p.key || 'mirror', describe(q), Math.round(100 * area)])
+    }
+  }
+  return { buried, faces }
+}
+
 export function checkFixtures(model) {
   const heights = new Map(model.floor.rooms.map((r) => [r.id, r.height]))
   const items = []
@@ -156,5 +193,5 @@ export function checkFixtures(model) {
       if (overlaps(o, p)) blocked.push([opening.from, opening.to, describe(p)])
     }
   }
-  return { count: items.length, doors, detached, blocked }
+  return { count: items.length, doors, detached, blocked, ...checkPanels(model) }
 }

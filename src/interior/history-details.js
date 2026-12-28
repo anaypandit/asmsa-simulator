@@ -15,8 +15,8 @@ export const sides = [-1, 1]
 export const glaze = 'glass #bed0c1'
 export const faded = ['#586d68', '#77614c', '#913f32', '#496070', '#8c834d']
 
-export function plaque(f, w, text, h = 0.207) {
-  f = mounted(f, 0.0155, 0.395)
+export function plaque(f, w, text, h = 0.207, backing = 'wall') {
+  if (backing === 'wall') f = mounted(f, 0.0155, 0.395)
   f.box(0, 0, 0, w + 0.021, h + 0.023, 0.031, brass)
   f.box(0, 0, 0.018, w, h, 0.012, '#2b4646')
   f.label(0, 0, 0.026, w - 0.044, h - 0.019, text, null, '#ffefd1')

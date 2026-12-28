@@ -1,5 +1,13 @@
 import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
-import { basinGeometry, tapGeometry } from './basin.js'
+import {
+  basinGeometry,
+  tapGeometry,
+  lavatoryGeometry,
+  trapGeometry,
+  pedestalGeometry,
+  lidGeometry,
+  cutoutGeometry,
+} from './basin.js'
 import { instrumentShell } from './instrument-shell.js'
 import { supportField } from './supports.js'
 import { shadowBothSides } from '../shadow-offset.js'
@@ -8,6 +16,7 @@ import { mirrors } from './mirrors.js'
 import { triangleIndices } from './triangulate.js'
 import * as T from 'three'
 import { mountedLetters } from '../cic-lettering.js'
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { paint } from '../paint.js'
@@ -42,6 +51,29 @@ function soundBox() {
     bevelSegments: 2,
   })
   return body.translate(0, 0, -0.459)
+}
+
+// Side profile of a roll dispenser. The crown arcs toward the
+// take-up roller and the lower cover retreats above the paper slot.
+function coverGeometry() {
+  const shape = new T.Shape()
+  shape.moveTo(-0.473, -0.411)
+  shape.lineTo(-0.473, 0.427)
+  shape.quadraticCurveTo(-0.469, 0.481, -0.39, 0.481)
+  shape.lineTo(-0.135, 0.481)
+  shape.bezierCurveTo(0.383, 0.479, 0.482, 0.36, 0.482, 0.087)
+  shape.bezierCurveTo(0.482, -0.145, 0.354, -0.359, 0.212, -0.441)
+  shape.quadraticCurveTo(0.141, -0.48, 0.014, -0.48)
+  shape.lineTo(-0.354, -0.48)
+  shape.quadraticCurveTo(-0.473, -0.48, -0.473, -0.411)
+  const body = new T.ExtrudeGeometry(shape, {
+    depth: 0.936,
+    curveSegments: 13,
+    bevelSize: 0.018,
+    bevelThickness: 0.032,
+    bevelSegments: 3,
+  })
+  return toCreasedNormals(body.translate(0, 0, -0.468).rotateY(-Math.PI / 2), 0.72)
 }
 
 // The interior material set is tiny compared to the number of objects.
@@ -141,10 +173,18 @@ function buildMeshes(scene, model, materials, compact) {
     const wallDial = Math.abs(p.pitch) === Math.PI / 2 && p.w > 0.322 && p.h < 0.082
     const kind = p.kind === 'cylinder' && (large || wallDial) ? 'disk' : p.kind
     if (kind === 'disk' && !shapes.disk) shapes.disk = new T.CylinderGeometry(0.5, 0.5, 1, 64)
+    if (kind === 'dispenser' && !shapes.dispenser) shapes.dispenser = coverGeometry()
+    if (kind === 'cutout' && !shapes.cutout) shapes.cutout = cutoutGeometry()
+    if (kind === 'pedestal' && !shapes.pedestal) shapes.pedestal = pedestalGeometry()
+    if (kind === 'lid' && !shapes.lid) shapes.lid = lidGeometry()
+    if (kind === 'rounded' && !shapes.rounded) shapes.rounded = new RoundedBoxGeometry(1, 1, 1, 3, 0.229)
     if (kind === 'shadeCone' && !shapes.shadeCone)
       shapes.shadeCone = new T.CylinderGeometry(0.169, 0.5, 1, 28)
     if (kind === 'spout' && !shapes.spout) shapes.spout = tapGeometry()
+    if (kind === 'trap' && !shapes.trap) shapes.trap = trapGeometry()
     if (kind === 'basin' && !shapes.basin) shapes.basin = basinGeometry()
+    if ((kind === 'vanity' || kind === 'oval') && !shapes[kind])
+      shapes[kind] = lavatoryGeometry(kind === 'oval')
     if (kind === 'scopeFrame' && !shapes.scopeFrame) shapes.scopeFrame = instrumentShell(false)
     if (kind === 'scopeHead' && !shapes.scopeHead) shapes.scopeHead = instrumentShell(true)
     if (kind === 'soundBox' && !shapes.soundBox) shapes.soundBox = soundBox()

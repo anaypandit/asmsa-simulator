@@ -96,7 +96,7 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
     f.cyl(w * 0.5 - 0.062, head - 0.563, 0.167, 0.006, 1.12, '#e8e3dc')
   }
 }
-function door(f, w, h, external, style, name, inside, reverse, link, solid) {
+function door(f, w, h, external, style, name, inside, reverse, link, solid, thickness, pad = 0) {
   const steel = external || style === 'glass'
   const trim =
     style === 'residence'
@@ -190,9 +190,11 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid) {
     const text = link ? name : s === inside ? name : reverse
     if (text) {
       const wide = clamp(0.22 + text.length * 0.049, 0.65, Math.min(w + 0.093, 1.77))
-      g.box(0, h + 0.165, 0, wide, 0.194, 0.024, external ? '#275949' : '#17374d')
-      g.label(0, h + 0.165, 0.013, wide - 0.033, 0.174, text, null, '#fffefa')
-      if (!external) g.box(-wide / 2 + 0.014, h + 0.165, 0.014, 0.024, 0.19, 0.01, '#e5b14d')
+      const depth = 0.033 + pad,
+        face = thickness / 2 - 0.093 + depth
+      g.box(0, h + 0.165, face - depth / 2, wide, 0.194, depth, external ? '#275949' : '#17374d')
+      g.label(0, h + 0.165, face + 0.001, wide - 0.033, 0.174, text, null, '#fffefa')
+      if (!external) g.box(-wide / 2 + 0.014, h + 0.165, face + 0.002, 0.024, 0.19, 0.01, '#e5b14d')
     }
   }
 }
@@ -416,6 +418,8 @@ function wall(model, edge) {
         caption && plaque(room),
         d.route,
         d.solid,
+        thickness,
+        d.plaquePad,
       )
     }
     model.openings.push({ ...d, a: edge.a, h: high })

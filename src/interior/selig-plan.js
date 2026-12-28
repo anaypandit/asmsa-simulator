@@ -467,8 +467,8 @@ function upperFloor(f, L) {
   link(f, hall, 'storage-' + L, 1.132)
   for (const [i, a, b, side, door] of [
     [0, lobbyEast, 3.183, 0, 2.242],
-    [2, 3.183, 5.03, -1, 3.863],
-    [3, 5.03, 6.876, 1, 6.165],
+    [2, 3.183, 5.03, -1, 3.824],
+    [3, 5.03, 6.876, 1, 6.235],
   ]) {
     const id = 'wash-' + L + '-' + i
     room(f, id, 'Washroom', 'bathSuite', [a, hi, b, 5.01], {
@@ -476,9 +476,10 @@ function upperFloor(f, L) {
       angle: Math.PI,
       washSide: side,
       windows: upperGlass(L),
-      floor: 'tile #a7a49e',
+      floor: 'ceramic #d1cbc1',
+      floorOrigin: [a + 0.115, hi + 0.127],
     })
-    link(f, hall, id, side ? 1.028 : 1.136, [door, hi]).hinge = side < 0 ? 1 : -1
+    link(f, hall, id, side ? 0.95 : 1.136, [door, hi]).hinge = side < 0 ? 1 : -1
   }
   for (const door of f.links) {
     door.finish = 'metal #c2c2c1'
@@ -487,7 +488,7 @@ function upperFloor(f, L) {
       door.plaque = false
       door.clear = 2.141
       door.residenceTrim = true
-      door.finish = 'metal #a3a1a0'
+      door.finish = door.to.startsWith('wash-') ? '#cfc5b9' : 'metal #a3a1a0'
     }
   }
 }

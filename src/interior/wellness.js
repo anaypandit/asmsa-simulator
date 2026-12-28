@@ -272,6 +272,8 @@ function scheme() {
   ]) {
     const d = door('crosshall', to, 3, p, 'glass')
     d.clear = 8 * ft
+    // The first sign clears the projecting painted soffit.
+    if (to === 'studio-1') d.plaquePad = 0.017
     d.sidelight = { run: w * ft, columns: n, head: 8 * ft, rails: [] }
   }
   door('crosshall', 'welcome', 0, null, 'open')
@@ -297,6 +299,7 @@ function scheme() {
     const d = door('esports', to, 3, diag(u, v), 'glass')
     d.clear = 8 * ft
     d.sidelight = { run: width * ft, columns, head: 10 * ft, rails: [2.083 * ft, 8 * ft] }
+    d.plaquePad = 0.018
     d.transom = { style: 'black', columns: 1, head: 10 * ft, rails: [] }
   }
   storefront('stream', 24.97, 49.148, -3.75, 1)

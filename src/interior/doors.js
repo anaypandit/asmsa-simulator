@@ -175,7 +175,7 @@ function leaf(door, side, box) {
     w = door.width
   const wood =
     door.d.finish || (door.d.style === 'glass' ? trim : door.private ? 'oak #956b4a' : 'oak #c69c73')
-  const rect = (x, y, z, W, H, D, mat) => box(-side * x, y, z, W, H, D, mat)
+  const rect = (x, y, z, W, H, D, mat, round) => box(-side * x, y, z, W, H, D, mat, round)
   // Door coordinates run from its hinge to its latch.
   const band = (l, r, y, height, mat = wood) => rect((l + r) / 2, y + 0.016, 0, r - l, height, 0.048, mat)
   if (door.private || door.d.residenceTrim) {
@@ -208,9 +208,14 @@ function leaf(door, side, box) {
   for (const sign of [-1, 1]) {
     const x = w - 0.081
     if (door.d.residenceTrim) {
-      rect(x, 0.998, sign * 0.036, 0.062, 0.083, 0.021, trim)
-      rect(x, 0.996, sign * 0.055, 0.041, 0.037, 0.035, metal)
-      rect(x - 0.038, 0.997, sign * 0.079, 0.109, 0.02, 0.026, metal)
+      // Round escutcheon and lever stay with the turning panel.
+      const latch = x + 0.019
+      const height = 0.971
+      rect(latch, height, sign * 0.029, 0.083, 0.083, 0.012, metal, true)
+      rect(latch, height, sign * 0.041, 0.052, 0.052, 0.015, metal, true)
+      rect(latch, height, sign * 0.057, 0.029, 0.029, 0.035, metal, true)
+      rect(latch - 0.043, height, sign * 0.077, 0.117, 0.019, 0.025, metal)
+      rect(latch - 0.092, height, sign * 0.069, 0.019, 0.018, 0.022, metal)
       continue
     }
     rect(x, 0.998, sign * 0.028, 0.042, 0.181, 0.013, metal)
@@ -248,6 +253,7 @@ export function liveDoors(scene, materials, model, nav) {
   const hinge = {}
   const buffers = new Map(),
     geometry = new T.BoxGeometry()
+  let disc
   const pose = new T.Matrix4(),
     matrix = new T.Matrix4(),
     local = new T.Object3D()
@@ -256,10 +262,12 @@ export function liveDoors(scene, materials, model, nav) {
     door.parts = leaves.map((side) => {
       const parts = []
       const build = door.sliding ? sliderLeaf : leaf
-      build(door, side, (x, y, z, w, h, depth, finish) => {
+      build(door, side, (x, y, z, w, h, depth, finish, round = false) => {
         const { mat, color } = materials.find(finish)
-        if (!buffers.has(mat)) buffers.set(mat, { colors: [], mat })
-        const b = buffers.get(mat)
+        const key = mat.id * 2 + Number(round)
+        if (round && !disc) disc = new T.CylinderGeometry(0.5, 0.5, 1, 18).rotateX(Math.PI / 2)
+        if (!buffers.has(key)) buffers.set(key, { colors: [], mat, shape: round ? disc : geometry })
+        const b = buffers.get(key)
         local.position.set(x, y, z)
         local.scale.set(w, h, depth)
         local.updateMatrix()
@@ -271,7 +279,7 @@ export function liveDoors(scene, materials, model, nav) {
     door.amount = -1
   }
   for (const b of buffers.values()) {
-    const m = new T.InstancedMesh(geometry, b.mat, b.colors.length)
+    const m = new T.InstancedMesh(b.shape, b.mat, b.colors.length)
     b.colors.forEach((color, i) => m.setColorAt(i, color))
     m.instanceMatrix.setUsage(T.DynamicDrawUsage)
     m.frustumCulled = false
@@ -319,6 +327,7 @@ export function liveDoors(scene, materials, model, nav) {
   }
   function dispose() {
     geometry.dispose()
+    disc?.dispose()
     for (const { mesh } of buffers.values()) mesh.dispose()
   }
   return { update, dispose }

@@ -1,3 +1,5 @@
+import { toilet } from './bath-fixtures.js'
+import { wallSink } from './lavatories.js'
 import { mounted } from './mounts.js'
 import { half, seed } from './model.js'
 import { steel, ink, navy, cabinet, cup, table, lineLight, print, chair } from './furniture.js'
@@ -8,27 +10,8 @@ const china = '#f6f5ef',
   enamel = 'metal #d2d0c8'
 function basin(f) {
   f = mounted(f, 0.217)
-  f.box(0, 0.731, 0.011, 0.597, 0.186, 0.411, china)
-  f.soft(0, 0.819, 0.019, 0.644, 0.053, 0.472, china)
-  f.soft(0, 0.846, 0.05, 0.443, 0.018, 0.299, '#c8cfcd')
-  f.cyl(0, 0.855, 0.022, 0.054, 0.006, steel)
-  f.cyl(0.066, 0.932, -0.163, 0.044, 0.166, steel)
-  f.rod([0.066, 1.006, -0.163], [0.066, 1.006, -0.009], 0.033, steel)
-  f.cyl(0.066, 0.988, -0.009, 0.034, 0.05, steel)
-  f.cyl(0, 0.454, 0, 0.076, 0.368, steel)
-  f.rod([0, 0.314, 0], [0, 0.314, -0.213], 0.074, steel)
+  wallSink(f.at(0, 0.019), 0.644, 0.472, 0.846, { handle: 'sensor' })
   f.block(0, 0, 0.629, 0.467, 0.848)
-}
-
-function toilet(f) {
-  f.soft(0, 0.217, 0.006, 0.349, 0.429, 0.474, china)
-  f.cyl(0, 0.369, 0.053, 0.408, 0.146, china, 0.568)
-  f.cyl(0, 0.449, 0.053, 0.429, 0.045, '#e6e8e2', 0.569)
-  f.cyl(0, 0.473, 0.064, 0.293, 0.014, '#a9b7b7', 0.391)
-  f.soft(0, 0.678, -0.255, 0.439, 0.492, 0.172, china)
-  f.soft(0, 0.93, -0.255, 0.457, 0.042, 0.185, china)
-  f.box(-0.148, 0.843, -0.155, 0.064, 0.036, 0.026, steel)
-  f.block(0, 0, 0.448, 0.692, 0.964)
 }
 
 export function wash(f, w, d, H) {
@@ -36,7 +19,7 @@ export function wash(f, w, d, H) {
   const rear = f.at(0, -d / 2 + 0.116)
   rear.box(0, 1.331, 0, w - 0.198, 2.654, 0.024, 'tile #c4ccc9')
   rear.box(0, 2.628, 0.016, w - 0.198, 0.061, 0.018, '#41666d')
-  toilet(rear.at(deep ? -0.333 : -0.689, 0.374))
+  toilet(rear.at(deep ? -0.333 : -0.689, 0.374), 0.448, 0.692, 0.964)
   const side = deep ? f.at(w / 2 - 0.098, -0.028, -half) : rear.at(0.699, 0.023)
   basin(side.at(0, 0.264))
   for (const x of [-0.291, 0.291]) side.box(x, 1.628, -0.017, 0.038, 1.078, 0.073, steel)

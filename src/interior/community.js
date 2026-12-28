@@ -1,3 +1,4 @@
+import { wallSink } from './lavatories.js'
 import { half, sequence } from './model.js'
 import { sofa, table, lineLight, book, planter, print, cabinet, steel, ink, cup } from './furniture.js'
 import { toilet } from './bath-fixtures.js'
@@ -102,13 +103,7 @@ function wash(g, H) {
   const q = g.at(3.954, 13.854, half)
   lineLight(g.at(4.452, 14.198), 1.095, H, 0.144)
   toilet(g.at(3.984, 14.608, half))
-  q.soft(0, 0.807, 0, 0.698, 0.152, 0.488, 'glaze #edece4')
-  q.soft(0, 0.884, 0.056, 0.546, 0.014, 0.263, 'glaze #c7cac5')
-  q.cyl(0, 0.892, 0.024, 0.049, 0.013, steel)
-  q.cyl(0, 0.943, -0.153, 0.047, 0.127, steel)
-  q.box(0, 1, -0.077, 0.05, 0.029, 0.164, steel)
-  q.cyl(0, 0.635, -0.065, 0.059, 0.245, steel)
-  q.rod([0, 0.529, -0.065], [0, 0.529, -0.342], 0.058, steel)
+  wallSink(q.at(0, -0.044), 0.698, 0.576, 0.883)
   q.box(0, 1.591, -0.314, 0.525, 0.79, 0.05, steel)
   q.box(0, 1.591, -0.284, 0.621, 0.994, 0.041, steel)
   q.mirror(0, 1.591, -0.259, 0.578, 0.953)

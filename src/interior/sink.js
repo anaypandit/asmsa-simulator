@@ -3,10 +3,12 @@ import { graphite, ink, steel } from './furniture.js'
 // Find the slabs under this fixture, including a second finish layer
 // where present. Work in each piece's own frame. The same counter can
 // run in either direction or carry a row of adjacent basins.
-function pocket(f, w, d, depth) {
+export function pocket(f, w, d, depth, shape) {
   const pieces = f.model.pieces
-  const dx = 0.439 * w,
-    dz = 0.422 * d
+  const oval = shape === 'oval'
+  const margin = oval ? 0.48 : 0.495
+  const dx = (shape ? margin : 0.439) * w,
+    dz = (shape ? margin : 0.422) * d
   let top = -Infinity
   for (let i = pieces.length - 1; i >= 0; i--) {
     const p = pieces[i]
@@ -56,6 +58,9 @@ function pocket(f, w, d, depth) {
     strip(x - dx, x + dx, z + dz, p.d / 2)
     strip(x - dx, x + dx, z - dz, z + dz, bottom, Math.min(upper, f.y - depth - 0.026))
     pieces.splice(i, 1, ...strips)
+    // Refill the four corners of the opening in the matching stone or
+    // cast material. Leave the cabinet beneath it open for the plumbing.
+    if (oval && upper >= f.y - 0.008) f.cutout(0, p.y - f.y, 0, 2 * dx, p.h, 2 * dz, p.mat)
   }
   if (!Number.isFinite(top)) throw Error('No countertop for basin in ' + f.room.id)
   return f.at(0, 0, 0, top - f.y)

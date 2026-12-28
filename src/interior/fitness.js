@@ -118,7 +118,7 @@ function gym(f, H) {
   glass.box(0, y, 0, 16 * ft + 0.006, (7 + 8 / 12) * ft, 0.037, steel)
   glass.mirror(0, y, 0.023, 16 * ft, (7 + 8 / 12) * ft, 4)
   const wash = at(f, 113.73, 35.06, -half)
-  uprightLetters(wash.at(-2.174, 0.01, 0, 2.401), 'GYM', 0.613, 1.874)
+  uprightLetters(mounted(wash.at(-2.325, 0.01, 0, 2.401), 0.002), 'GYM', 0.613, 1.874)
   wash.box(0, 3.163, 0, 4.012, 0.269, 0.201, 'oak #70563e')
   for (const s of [-1, 1]) wash.box(1.865 * s, 1.519, 0, 0.287, 3.038, 0.197, 'oak #69503b')
   wash.box(0, (H + 3.048) / 2, -0.494, 3.448, H - 3.048, 0.94, 'plaster #c2bdb9')

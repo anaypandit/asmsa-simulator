@@ -56,7 +56,9 @@ function supply(f, w, d) {
 function wash(f, w, d) {
   const x = w / 2,
     z = d / 2
-  vanitySink(f.at(-x + 0.591, -z + 0.391))
+  // The first bay has a low window right behind the standard
+  // fixture position. Use the solid return for its mirror instead.
+  vanitySink(f.room.windows ? f.at(-x + 0.391, -z + 1.047, half) : f.at(-x + 0.591, -z + 0.391))
   toilet(f.at(x - 0.652, -z + 0.444))
   const rail = f.at(x - 0.177, -z + 0.691, -half)
   rail.rod([-0.461, 0.846, 0], [0.437, 0.846, 0], 0.032, steel)

@@ -120,7 +120,7 @@ function elevator(f, w, d, H) {
   }
   g.box(0, 2.231, 0.166, 2.061, 0.131, 0.114, bronze)
   g.box(0, 0.009, 0.224, 1.866, 0.018, 0.174, brass)
-  plaque(g.at(0, 0.145, 0, h - 0.209), 1.021, 'Floor ' + f.room.era, 0.226)
+  plaque(g.at(0, 0.132, 0, h - 0.209), 1.021, 'Floor ' + f.room.era, 0.226, 'stone')
   g.box(1.115, 1.124, 0.127, 0.107, 0.318, 0.062, brass)
   for (const h of [1.058, 1.194]) g.cylinder(1.115, h, 0.164, 0.052, 0.016, 0.052, ink, 0, half)
   g.block(0, 0.123, 2.429, 0.214, h)
@@ -221,7 +221,7 @@ function towerLanding(f, d) {
     g.box(0.388 * s, 2.083, 0.087, 0.618, 0.859, 0.03, '#99a49c')
     g.box(0.388 * s, 1.632, 0.132, 0.679, 0.082, 0.066, brass)
   }
-  plaque(g.at(0, 0.077, 0, 2.732), 1.365, 'Floor guide', 0.176)
+  plaque(g.at(0, 0.077, 0, 2.732), 1.365, 'Floor guide', 0.176, 'wood')
   g.action(0, 0.514, 'floors', 'View historical floors')
   f.target(0.042, d / 2 - 0.532, Math.PI + 0.019, 0.234)
 }

@@ -167,7 +167,7 @@ export function upperLounge(f, H) {
   brochures(near.at(-0.396, 0, 0, 0.873))
   const short = plan(f, 7.017, 3.906, pi)
   short.box(0, 1.617, 0, 1.834, 0.841, 0.062, pearl)
-  print(short.at(0, 0.051, 0, 1.617), 1.369, 0.671, 6)
+  print(short.at(0, 0.0515, 0, 1.617), 1.369, 0.671, 6, 'stone')
   for (const x of [7.296, 10.348]) downlight(plan(f, x, 2.438), H)
   plan(f, 8.162, 1.741).target(0, 0, 0.866, 0.182)
 }

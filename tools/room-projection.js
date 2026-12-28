@@ -8,7 +8,7 @@ import { setViewpoint } from '../src/viewpoints.js'
 export function roomProjection(code, width, mark, alternate, details = false) {
   const view = indoorViews.find((q) => q.code === code)
   const shot = alternate ? { ...view, ...alternate } : view
-  const { model, nav, room } = photoPlace(view)
+  const { model, nav, room } = photoPlace(shot)
   const camera = new PerspectiveCamera(60, 1, 0.02, 200)
   setViewpoint(camera, shot)
   camera.updateMatrixWorld()

@@ -15,6 +15,16 @@ function contactShape(p) {
   const pitch = Math.abs(p.pitch || 0),
     roll = Math.abs(p.roll || 0)
   const flat = Math.abs(pitch - Math.PI / 2) < 0.001
+  if (p.kind === 'pedestal') {
+    return {
+      ...p,
+      kind: 'soft',
+      x: p.x - 0.111 * p.d * Math.sin(p.a),
+      z: p.z - 0.111 * p.d * Math.cos(p.a),
+      w: p.w * 0.785,
+      d: p.d * 0.758,
+    }
+  }
   if (p.kind === 'gear') {
     if (flat) return { ...p, kind: 'cylinder', h: p.d, d: p.h, pitch: 0 }
     return { ...p, kind: 'soft', w: p.w * 0.34 }

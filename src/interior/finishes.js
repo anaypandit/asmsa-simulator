@@ -25,6 +25,8 @@ const specs = {
   plaster: [1, '#8e877a', 0.93],
   leather: [0.3, '#969380', 0.57],
   rubber: [2, '#202125', 0.74],
+  quartz: [0.824, '#bcb9b3', 0.274],
+  ceramic: [1.197, '#a29f9a', 0.509],
   tile: [2.438, '#deddd8', 0.92],
   vct: [2.438, '#dcdad5', 0.303],
   ribbed: [2.4384, '#888683', 0.93],
@@ -44,6 +46,68 @@ const specs = {
   brick: [1.63, '#d7c9b7', 0.87],
 }
 const textures = new Map()
+// Staggered slate-look ceramic. Clip the grain separately for each
+// rectangle and wrap the split tiles at the sides of the sheet.
+function porcelain(g, W, H, rnd) {
+  const w = W / 2,
+    h = H / 4
+  const cell = (x, y, r) => {
+    g.save()
+    g.translate(x, y)
+    g.beginPath()
+    g.rect(0.78, 0.78, w - 1.56, h - 1.56)
+    g.clip()
+    const gray = 153 + Math.round(r() * 11)
+    g.fillStyle = 'rgb(' + [gray + 3, gray, gray - 5].join(',') + ')'
+    g.fillRect(0, 0, w, h)
+    const slope = (r() < 0.41 ? 1 : -1) * (0.27 + 0.48 * r())
+    for (let i = 0; i < 169; i++) {
+      const a = (r() * 2 - 0.5) * h
+      const x = (r() - 0.44) * w
+      const L = w * (0.16 + r())
+      const s = slope + (r() - 0.5) * 0.54
+      const dy = r() * 32 - 16
+      const light = r() > 0.33
+      g.strokeStyle = light ? '#fff9ea' : '#403c3b'
+      for (let j = 0; j < (i < 12 ? 10 : 2); j++) {
+        const delta = (r() - 0.5) * (i < 12 ? 12 : 3)
+        const b = a + delta
+        g.globalAlpha = 0.007 + r() * 0.038
+        g.lineWidth = i < 12 && j < 3 ? 5 + r() * 18 : 0.3 + 0.8 * r()
+        g.beginPath()
+        g.moveTo(x, b)
+        g.bezierCurveTo(
+          x + L * 0.33,
+          b + L * s * 0.33 + dy,
+          x + L * 0.71,
+          b + L * s * 0.71 - dy,
+          x + L,
+          b + L * s,
+        )
+        g.stroke()
+      }
+    }
+    g.globalAlpha = 0.16
+    g.lineWidth = 1
+    g.strokeStyle = '#645e55'
+    g.strokeRect(1.2, 1.2, w - 2.4, h - 2.4)
+    for (let i = 0; i < 1340; i++) {
+      g.fillStyle = r() > 0.58 ? '#dedcd6' : '#676561'
+      g.fillRect(r() * w, r() * h, 0.5 + r(), 0.55 + r() * 0.57)
+    }
+    g.restore()
+  }
+  g.fillStyle = '#e7e1d8'
+  g.fillRect(0, 0, W, H)
+  for (let i = 0; i < 4; i++) {
+    const a = i % 2 ? w / 2 : 0
+    for (let j = 0; j < 2; j++) {
+      const key = String(rnd())
+      cell(a + j * w, i * h, seed(key))
+      if (a && j === 1) cell(-a, i * h, seed(key))
+    }
+  }
+}
 function finishPattern(type) {
   const rnd = seed(type)
   if (type === 'books') return paint(1024, 1024, (g, w, h) => bindingsAtlas(g, w, h, rnd))
@@ -135,6 +199,19 @@ function finishPattern(type) {
         rect('#fffffb46', x, y + r, r * 1.48, r * 0.72)
         rect('#372c2259', x, y, r * 1.51, r)
       }
+    } else if (type === 'quartz') {
+      // A continuous slab, with scattered stone chips and fine pale
+      // inclusions. The flecks have no repeated grout lines.
+      const shades = ['#807b707c', '#faf8ec9a', '#5c585368', '#e0dcce9c', '#887f746f', '#fffdfadc']
+      rect('#c2bfb9', 0, 0, W, H)
+      for (let i = 0; i < 57000; i++) {
+        const x = rnd() * W,
+          y = rnd() * H,
+          r = 0.21 + 1.66 * rnd() ** 4
+        const c = shades[Math.floor(rnd() * shades.length)]
+        rect(c, x, y, 1.586 * r, r)
+        if (r > 1.1) rect(c, x + 0.411 * r, y - 0.26 * r, r * 0.896, r * 1.6)
+      }
     } else if (type === 'resin') {
       // Rounded swirls left by glassware and fine scratches on a dark
       // worktop. Repeat the ends so they stay continuous at tile edges.
@@ -225,7 +302,8 @@ function finishPattern(type) {
       }
       rect('#67676057', 0, 0, 0.72, H)
       if (!gym) rect('#67676057', 0, 0, W, 0.72)
-    } else if (type === 'vct') {
+    } else if (type === 'ceramic') porcelain(g, W, H, rnd)
+    else if (type === 'vct') {
       // A small joint, flecked composition tile and a satin wax finish.
       // Eight cells match the one-foot inserts in both fitted labs.
       const pitch = W / 8
@@ -597,7 +675,8 @@ function shade(shader, uniforms, repeat, normal, type) {
   // alpha. The floor wears a finish only at ground level. The marker
   // 17/255 identifies stainless panels, which reflect in any orientation.
   const lamps = (type === 'resin' || type === 'vct') && uniforms.labImage
-  const polish = { sealed: 1, vct: 0.619, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
+  const polish =
+    { sealed: 1, vct: 0.619, stone: 0.536, ceramic: 0.281, wood: 0.634, vinyl: 0.842 }[type] || 0
   const lab = (type === 'brushed' || type === 'resin') && uniforms.labMap
   const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
   const dishes = counters && uniforms.dishRows?.value.length
@@ -612,13 +691,19 @@ function shade(shader, uniforms, repeat, normal, type) {
     vec3 pos=position;
     #ifdef USE_INSTANCING
     vec3 dimensions = vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-    pos = pos*dimensions + instanceMatrix[3].xyz;
+    // Pieces meeting along a cut share the texture origin even when
+    // the worktop or panel is rotated with respect to the room.
+    ${
+      ['quartz', 'ceramic', 'walnut'].includes(type)
+        ? 'pos=pos*dimensions+instanceMatrix[3].xyz*mat3(instanceMatrix)/max(dimensions,vec3(.0001));'
+        : 'pos=pos*dimensions+instanceMatrix[3].xyz;'
+    }
     #endif
     vec2 atlasUV = faceDirection.y>.62?pos.xz:faceDirection.x>faceDirection.z?pos.zy:pos.xy;
     // Horizontal tile sheets store their pattern origin in the polygon
     // UVs. Geometry and the lighting field stay in world coordinates.
     #ifndef USE_INSTANCING
-    ${type === 'tile' || type === 'vct' ? 'atlasUV-=uv;' : ''}
+    ${type === 'tile' || type === 'ceramic' || type === 'vct' ? 'atlasUV-=uv;' : ''}
     #endif
     vMapUv = atlasUV / ${repeat.toFixed(4)};
     #ifdef USE_INSTANCING

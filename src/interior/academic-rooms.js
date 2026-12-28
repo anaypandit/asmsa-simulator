@@ -1,3 +1,5 @@
+import { sanitary } from './bath-fixtures.js'
+import { wallSink } from './lavatories.js'
 import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { uprightPiano } from './teach-stage.js'
@@ -236,22 +238,12 @@ function office(f, w, d) {
   else f.target(0.026, d / 2 - 0.509, Math.PI + 0.153, 0.297)
 }
 function fixture(g) {
-  g.box(0, 0.388, -0.177, 0.397, 0.766, 0.119, paper)
-  g.ball(0, 0.268, 0.026, 0.386, 0.319, 0.461, '#ece9e1')
-  g.cyl(0, 0.397, 0.039, 0.387, 0.054, paper, 0.453)
-  g.cyl(0, 0.426, 0.039, 0.282, 0.011, '#c6d1d1', 0.337)
-  g.box(0.096, 0.783, -0.179, 0.082, 0.018, 0.039, steel)
+  sanitary(g.at(0, 0.011), 0.398, 0.499, 0.788)
   g.block(0, 0.011, 0.398, 0.499, 0.788)
 }
 function basin(g) {
   g = mounted(g, 0.191)
-  g.box(0, 0.778, 0, 0.49, 0.138, 0.368, paper)
-  g.cyl(0, 0.838, 0.018, 0.414, 0.037, paper, 0.289)
-  g.cyl(0, 0.857, 0.021, 0.361, 0.018, '#c4cccd', 0.231)
-  g.rod([0, 0.799, -0.122], [0, 0.997, -0.122], 0.039, steel)
-  g.rod([0, 0.997, -0.122], [0, 0.997, -0.005], 0.037, steel)
-  g.rod([0, 0.358, 0], [0, 0.758, 0], 0.058, steel)
-  g.rod([0, 0.36, 0], [0, 0.36, -0.191], 0.056, steel)
+  wallSink(g, 0.49, 0.382, 0.847, { handle: 'pair', depth: 0.115, reach: 0.107 })
   g.block(0, 0, 0.498, 0.381, 1.013)
   g.box(0, 1.533, -0.176, 0.507, 0.812, 0.029, steel)
   g.box(0, 1.534, -0.154, 0.472, 0.774, 0.017, '#b7c3bf')
@@ -317,10 +309,7 @@ function wash(f, w, d) {
   }
   const across = w > 2 * d
   const a = across ? f.at(w / 2 - 0.558, 0, -half) : f.at(w < 1.956 ? 0 : w / 2 - 0.651, -d / 2 + 0.544)
-  a.box(0, 0.424, -0.287, 0.456, 0.848, 0.224, '#efede6')
-  a.ball(0, 0.31, 0.003, 0.401, 0.327, 0.563, '#eeefeb')
-  a.cyl(0, 0.416, 0.071, 0.433, 0.052, paper, 0.537)
-  a.cyl(0, 0.444, 0.084, 0.322, 0.016, '#d0d5d1', 0.388)
+  sanitary(a, 0.469, 0.774, 0.853)
   a.block(0, 0.014, 0.514, 0.882, 0.863)
   const wide = w > 2.248
   if (wide && d > 2.36) {

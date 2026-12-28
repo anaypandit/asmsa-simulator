@@ -4,6 +4,8 @@ import { buildingById } from '../src/interior/catalog.js'
 import { populate } from '../src/interior/level.js'
 import { newModel, frame, half } from '../src/interior/model.js'
 import { mounted, wallGap } from '../src/interior/mounts.js'
+import { roomProjection } from '../tools/room-projection.js'
+import { twinMarks } from '../tools/twin-landmarks.js'
 import { checkFixtures } from '../tools/fixture-check.js'
 
 const close = (a, b, tolerance = 0.0001) => assert.ok(Math.abs(a - b) < tolerance, `${a} vs ${b}`)
@@ -97,4 +99,40 @@ test('The office door frame ends at the photographed return beside the desk', ()
   const post = m.pieces.find((p) => p.room === 's1front' && p.w === 0.125 && p.h === 2.728)
   close(post.z - post.d / 2, opening.z + opening.w / 2 - 0.058)
   assert.deepEqual(checkFixtures(m).blocked, [])
+})
+
+test('A frame spanning a change in wall thickness stays clear at both ends', () => {
+  const { m, f } = sample()
+  const axis = f.at(0.3, -0.6, 0.582)
+  for (const [x, d] of [
+    [-0.8, 0.144],
+    [0.8, 0.206],
+  ]) {
+    const q = axis.at(x, 0)
+    m.walls.push({ x: q.x, z: q.z, w: 1.6, h: 3, d, a: q.a })
+    q.box(0, 1.5, 0, 1.6, 3, d, 'plaster')
+  }
+  const frame = axis.at(-0.25, 0.121, 0, 1.66)
+  const original = mounted(frame, 0.001)
+  original.panel(0, 0, 0.023, 1.18, 0.81, 'map', () => {})
+  assert.equal(checkFixtures(m).buried.length, 1)
+  m.panels.length = 0
+  const corrected = mounted(frame, 0.001, 0.13, 1.18)
+  corrected.panel(0, 0, 0.023, 1.18, 0.81, 'map', () => {})
+  assert.deepEqual(checkFixtures(m).buried, [])
+})
+
+test('The twin atlas clears both walls and all 27 photo marks remain within ten pixels', () => {
+  const { floor } = buildingById('student-center').rooms.get('s2ei0a')
+  const m = populate(floor)
+  const atlas = m.panels.find((p) => p.key === 'double-atlas')
+  const walls = m.walls.filter(
+    (w) => Math.abs(w.x - atlas.x) < 0.2 && Math.abs(w.z - atlas.z) < (w.w + atlas.w) / 2,
+  )
+  assert.equal(walls.length, 2)
+  for (const wall of walls) assert.ok(atlas.x - 0.023 > wall.x + wall.d * 0.5)
+  assert.deepEqual(checkFixtures(m).buried, [])
+  const { n, maximum, median } = roomProjection('twin', 900, twinMarks)
+  assert.equal(n, 27)
+  assert.ok(maximum < 10 && median < 2.3)
 })

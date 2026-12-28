@@ -1,3 +1,4 @@
+import { wallSink, lavatory } from './lavatories.js'
 import { mounted } from './mounts.js'
 import { cornerWindow, ribbon, kitchenette } from './selig-corner.js'
 import { shirt, textbook, effects } from './selig-details.js'
@@ -508,24 +509,9 @@ function cornerSingle(f, x, z, windows) {
 }
 // Mirrored pairs beside shared partitions on the upper floors. The
 // fixtures in the drawing indicate location, not a particular product.
-function wallBasin(q) {
-  q = mounted(q, 0)
-  const chrome = 'metal #bfc3c3'
-  q.box(0, 0.884, 0.018, 0.558, 0.15, 0.036, basin)
-  q.soft(0, 0.75, 0.216, 0.487, 0.147, 0.397, basin)
-  q.soft(0, 0.814, 0.226, 0.553, 0.084, 0.452, basin)
-  q.ball(0, 0.852, 0.268, 0.459, 0.027, 0.302, 'glaze #cdd0cb')
-  q.cyl(0, 0.868, 0.235, 0.045, 0.007, steel)
-  q.cyl(0, 0.928, 0.074, 0.039, 0.152, chrome)
-  q.soft(0, 0.985, 0.145, 0.044, 0.031, 0.156, chrome)
-  q.cyl(0, 0.968, 0.204, 0.029, 0.026, steel)
-  for (const t of [-1, 1]) {
-    q.cyl(t * 0.109, 0.876, 0.08, 0.039, 0.057, chrome)
-    q.soft(t * 0.133, 0.908, 0.084, 0.087, 0.017, 0.042, steel)
-    q.rod([t * 0.1, 0.708, 0.082], [t * 0.1, 0.542, 0.008], 0.016, chrome)
-  }
-  q.rod([0, 0.713, 0.233], [0, 0.491, 0.233], 0.055, chrome)
-  q.rod([0, 0.493, 0.233], [0, 0.493, 0.006], 0.055, chrome)
+function wallBasin(q, tile = false) {
+  if (!tile) q = mounted(q, 0)
+  wallSink(q.at(0, 0.226), 0.553, 0.452, 0.856, { handle: 'pair', depth: 0.14 })
   q.box(0, 1.536, 0.017, 0.519, 0.81, 0.032, steel)
   q.mirror(0, 1.536, 0.037, 0.495, 0.786)
   q.block(0, 0.228, 0.557, 0.456, 0.862)
@@ -601,47 +587,69 @@ export function single(f, w, d) {
 }
 
 const basin = 'glaze #e7e4db'
-function vanity(f, side = 1) {
-  const chrome = 'metal #c1c3c2'
-  f.box(0, 0.427, 0, 1.284, 0.788, 0.484, dark)
-  f.box(0, 0.058, 0, 1.253, 0.114, 0.412, '#34302e')
-  for (const x of [-0.421, 0, 0.421]) {
-    f.box(x, 0.458, 0.244, 0.412, 0.689, 0.029, espresso)
-    f.rod([x - 0.069, 0.693, 0.29], [x + 0.069, 0.693, 0.29], 0.015, chrome)
-    for (const i of [-1, 1])
-      f.rod([x + i * 0.049, 0.693, 0.29], [x + i * 0.049, 0.693, 0.251], 0.012, steel)
-  }
-  // Offset the basin and mirror slightly towards the WC to leave
-  // counter space by the door, as in East Harding's washroom photo.
-  const offset = 0.071 * side
+// Proportions estimated from East Harding's oblique view. In the paired
+// rooms local u starts at the door and runs toward the paper dispenser.
+// The solid backsplash returns along the wall at the door.
+function vanity(f, side = 1, paired = false) {
+  const chrome = 'brushed #b4b8b6'
+  const width = 1.285,
+    back = -0.279
+  const offset = 0.264 * side
   const q = f.at(offset, 0)
-  for (const s of [-1, 1]) {
-    f.box(s * 0.454 + offset / 2, 0.847, 0, 0.398 - s * offset, 0.055, 0.559, basin)
-    q.box(0, 0.847, 0.027 + s * 0.202, 0.51, 0.055, 0.101, basin)
-    q.box(s * 0.238, 0.854, 0.027, 0.057, 0.009, 0.295, '#d4d4cd', 0, 0, s * 0.642)
-    q.box(0, 0.854, 0.027 + s * 0.133, 0.448, 0.007, 0.054, '#c6c7c1', 0, -s * 0.642)
+  const veneer = 'walnut #39302a'
+  f.box(0, 0.464, -0.019, width - 0.019, 0.749, 0.518, veneer)
+  f.box(0, 0.052, -0.036, width - 0.031, 0.104, 0.468, 'metal #918783')
+  for (const i of [-1, 0, 1]) {
+    const x = i * 0.417
+    f.box(x, 0.467, 0.243, 0.411, 0.737, 0.029, veneer)
+    // The narrow false drawer across the bowl fronts and three pulls.
+    if (i * side >= 0) {
+      f.box(x, 0.645, 0.258, 0.41, 0.003, 0.003, dark)
+    }
+    f.rod([x - 0.068, 0.675, 0.288], [x + 0.068, 0.675, 0.288], 0.016, chrome)
+    for (const sign of [-1, 1])
+      f.rod([x + sign * 0.054, 0.675, 0.288], [x + sign * 0.054, 0.675, 0.253], 0.011, chrome)
   }
-  q.box(0, 0.847, -0.251, 0.511, 0.055, 0.059, basin)
-  f.box(0, 0.921, -0.261, 1.306, 0.112, 0.032, basin)
-  q.soft(0, 0.831, 0.024, 0.442, 0.008, 0.231, '#dbdcd3')
-  q.cyl(0, 0.838, 0.037, 0.046, 0.005, steel)
-  q.cyl(0, 0.935, -0.138, 0.046, 0.121, chrome)
-  q.soft(0, 0.978, -0.079, 0.049, 0.022, 0.139, chrome)
-  q.cyl(0, 0.962, -0.025, 0.031, 0.023, chrome)
-  q.cyl(0, 1.004, -0.138, 0.031, 0.024, steel)
-  q.box(0, 1.021, -0.124, 0.038, 0.014, 0.112, chrome)
-  q.box(0, 1.598, -0.253, 0.656, 1.057, 0.046, steel)
-  q.mirror(0, 1.598, -0.225, 0.625, 1.026)
-  const soap = mounted(f.at(-side * 0.492, -0.186), 0.0645)
-  soap.soft(0, 1.324, 0, 0.143, 0.233, 0.129, '#242328')
-  soap.ball(0, 1.38, 0.036, 0.135, 0.154, 0.093, '#242328')
-  soap.soft(0, 1.272, 0.067, 0.074, 0.097, 0.038, '#88888b')
-  const towels = mounted(f.at(side * 0.581, -0.155), 0.111)
-  towels.soft(0, 1.425, 0, 0.263, 0.343, 0.222, ink)
-  towels.soft(0, 1.406, 0.104, 0.236, 0.224, 0.049, '#262729')
-  towels.ball(0, 1.474, 0.12, 0.114, 0.043, 0.034, '#b8b9b5')
-  towels.box(0, 1.224, 0.053, 0.156, 0.137, 0.012, paper, 0, -0.128)
-  f.block(0, 0, 1.303, 0.562, 0.882)
+  f.box(0, 0.856, 0.0085, width, 0.037, 0.575, basin)
+  f.box(0, 0.923, back + 0.012, width, 0.097, 0.024, basin)
+  if (paired) {
+    f.box(-side * (width / 2 - 0.012), 0.923, 0.016, 0.024, 0.097, 0.556, basin)
+    const end = f.at((-side * width) / 2, back + 0.257, side * half)
+
+    end.box(0, 1.088, 0.006, 0.071, 0.115, 0.012, 'glaze #ece9e0')
+    for (const y of [1.064, 1.112]) {
+      end.cylinder(0, y, 0.013, 0.038, 0.008, 0.038, '#d4d0c9', 0, half)
+      for (const s of [-1, 1]) end.box(s * 0.007, y + 0.003, 0.018, 0.002, 0.011, 0.002, ink)
+    }
+  }
+  lavatory(q.at(0, 0.028, 0, 0.8745), 0.487, 0.328, { reach: 0.118, depth: 0.129 })
+  q.box(0, 1.424, -0.298, 0.497, 0.781, 0.076, 'metal #817e72')
+  q.box(0, 1.424, -0.263, 0.575, 0.824, 0.028, chrome)
+  q.box(0, 1.424, -0.249, 0.552, 0.803, 0.01, 'metal #b7b9b5')
+  q.mirror(0, 1.424, -0.242, 0.548, 0.798)
+  const soap = f.at(-side * 0.471, back + 0.051)
+  soap.rounded(0, 1.31, 0, 0.103, 0.244, 0.107, 'glaze #252329')
+  soap.rounded(0, 1.336, 0.031, 0.1, 0.182, 0.064, 'glaze #28282b')
+  soap.rounded(0, 1.274, 0.061, 0.065, 0.093, 0.034, '#a7a4a1')
+  soap.ball(0, 1.204, 0.056, 0.057, 0.042, 0.043, '#c9c6bc')
+  // Rolled front and recessed paper outlet, with the loose end
+  // hanging clear of the wall below the dispenser.
+  const towels = f.at(side * 0.837, back + 0.098)
+  const cover = 'glaze #1e1c20'
+  towels.soft(0, 1.376, -0.091, 0.261, 0.293, 0.039, '#201f20')
+  towels.dispenser(0, 1.366, 0.009, 0.311, 0.381, 0.207, cover)
+  towels.ball(0, 1.412, 0.112, 0.149, 0.058, 0.025, '#c6c1b8')
+  towels.soft(0, 1.269, 0.081, 0.255, 0.096, 0.024, 'metal #838185', 0, 0.46)
+  towels.box(0, 1.216, 0.048, 0.195, 0.018, 0.052, ink)
+  towels.box(0, 1.166, 0.053, 0.177, 0.121, 0.006, paper, 0, -0.17)
+  for (let j = 0; j < 10; j++)
+    towels.box((j - 4.5) * 0.0177, 1.106, 0.064, 0.0178, 0.009, 0.006, paper, 0, 0, 0.189)
+  // A small diffuse bar illuminates the counter from above.
+  q.box(0, 2.016, -0.285, 0.622, 0.083, 0.098, chrome)
+  q.soft(0, 2.009, -0.226, 0.619, 0.069, 0.076, 'glow #fff7e8')
+  q.light(0, 1.969, -0.147, 2.49, 1.41, '#ffebd5', true)
+
+  f.block(0, 0.003, width, 0.584, 0.881)
 }
 // The small off-corridor washroom has two bays with a shared basin.
 // Show the cubicle doors parked along the dividers so either side
@@ -669,13 +677,7 @@ function sharedBasin(f, x, z) {
   divider(f.at(0.555, 0.658), 0.898, true)
   for (const v of [-0.871, 0.163]) toilet(f.at(x - 0.473, v, -half))
   const q = f.at(x - 0.371, (z + 0.726) / 2, -half)
-  q.soft(0, 0.818, 0, 0.736, 0.129, 0.473, basin)
-  q.soft(0, 0.884, 0.041, 0.566, 0.009, 0.289, '#c7cac4')
-  q.cyl(0, 0.891, 0.022, 0.044, 0.012, steel)
-  q.cyl(0, 0.954, -0.148, 0.044, 0.146, steel)
-  q.box(0, 1.018, -0.076, 0.054, 0.026, 0.171, steel)
-  q.cyl(0, 0.627, -0.076, 0.052, 0.268, steel)
-  q.rod([0, 0.499, -0.076], [0, 0.499, -0.252], 0.052, steel)
+  wallSink(q.at(0, -0.007), 0.736, 0.473, 0.883)
   q.box(0, 1.626, -0.22, 0.612, 0.997, 0.035, 'metal #94918c')
   q.mirror(0, 1.626, -0.199, 0.578, 0.967)
   q.block(0, 0, 0.736, 0.479, 0.888)
@@ -688,7 +690,7 @@ function lowerWash(f) {
   west.box(0, 0.608, 0, 1.594, 1.216, 0.028, 'plaster #928c85')
   west.box(0, 1.218, 0.013, 1.594, 0.026, 0.019, steel)
   toilet(west.at(-0.313, 0.347))
-  wallBasin(west.at(0.454, 0.014))
+  wallBasin(west.at(0.454, 0.014), true)
   const rail = g.at(f.room.x0 + 0.615, 4.878, Math.PI)
   rail.rod([-0.455, 0.868, 0], [0.455, 0.868, 0], 0.035, steel)
   for (const s of [-1, 1]) rail.rod([s * 0.437, 0.868, 0], [s * 0.437, 0.868, -0.066], 0.033, steel)
@@ -706,19 +708,27 @@ export function wash(f, w, d) {
   if (f.room.publicWash) return lowerWash(f)
   const x = w / 2,
     z = d / 2
-  const h = 1.225
+  const h = 1.197
   for (const [u, v, a, width] of [
     [0, -z + 0.112, 0, w - 0.199],
     [-x + 0.113, 0, half, d - 0.208],
     [x - 0.113, 0, -half, d - 0.208],
   ]) {
     const g = f.at(u, v, a)
-    g.box(0, h * 0.5, 0, width, h, 0.028, 'plaster #928c85')
-    const tile = width / Math.round(width / 0.612)
-    for (let i = 0; i < 4; i++) {
-      g.box(0, ((i + 1) * h) / 4, 0.016, width, 0.004, 0.004, '#c7c5bf')
-      for (let t = tile * (i % 2 ? 0.5 : 1); t < width - 0.01; t += tile)
-        g.box(t - width / 2, ((i + 0.5) * h) / 4, 0.016, 0.004, h / 4, 0.004, '#c7c5bf')
+    g.box(0, h * 0.5, -0.014, width, h, 0.056, 'ceramic #a79e95')
+    g.box(0, h, 0.009, width, 0.008, 0.014, 'metal #bcb8b0')
+  }
+  // Tile the wall to both jambs without closing the doorway.
+  const door = f.model.openings.find((d) => d.to === f.room.id && Math.abs(d.z - f.room.z0) < 0.001)
+  if (door) {
+    for (const [lo, hi] of [
+      [f.room.x0 + 0.11, door.x - door.w / 2],
+      [door.x + door.w / 2, f.room.x1 - 0.11],
+    ]) {
+      if (hi - lo < 0.001) continue
+      const g = f.at(f.room.x - (lo + hi) / 2, z - 0.127, Math.PI)
+      g.box(0, h * 0.5, -0.028, hi - lo, h, 0.056, 'ceramic #a79e95')
+      g.box(0, h, -0.005, hi - lo, 0.008, 0.014, 'metal #bcb8b0')
     }
   }
   if (f.room.sharedBasin) return sharedBasin(f, x, z)
@@ -734,9 +744,9 @@ export function wash(f, w, d) {
   // The paired vanities and WCs back onto a shared partition. Park
   // the folded curtain at the rear to keep the short aisle clear.
   const fixtures = f.at(side * (x - 0.406), 0, -side * half)
-  vanity(fixtures.at(side * 0.911, 0), -side)
-  toilet(fixtures.at(-side * 0.261, 0.072))
-  shower(fixtures.at(-side * 1.273, 0.285), 1.102, side)
+  vanity(fixtures.at(side * (z - 0.127 - 1.285 / 2), 0), -side, true)
+  toilet(fixtures.at(-side * 0.043, 0.103))
+  shower(fixtures.at(-side * 1.355, 0.285), 1.014, side)
   const towel = f.at(-side * (x - 0.177), 0, side * half)
   towel.rod([-0.331, 1.19, 0], [0.331, 1.19, 0], 0.024, steel)
   for (const t of [-0.31, 0.31]) towel.rod([t, 1.19, 0], [t, 1.19, -0.075], 0.021, steel)
