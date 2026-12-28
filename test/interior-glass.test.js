@@ -99,3 +99,53 @@ test('Reflections clip their own pane, yield to mirrors and release the extra te
   assert.equal(pane.value, null)
   assert.ok(disposed)
 })
+
+test('The café and library reflect opposite sides of the same interior glazing', () => {
+  for (const [code, room, side] of [
+    ['cafe', 'atrium', -1],
+    ['library', 'reading', 1],
+  ]) {
+    const { model, floor } = shot(code)
+    const bay = groupedPanes(model).find((p) => p.bay)
+    assert.equal(bay.room, room)
+    assert.equal(Math.sign(bay.s), side)
+    assert.ok(Math.abs(bay.y + floor.base - 218.5385) < 0.001)
+    const eye = new PerspectiveCamera(62, 1.5, 0.032, 125)
+    eye.position.set(bay.x + side * 5, bay.y - 1.6, bay.z)
+    eye.lookAt(bay.x, bay.y, bay.z)
+    eye.updateMatrixWorld()
+    const clip = new Frustum().setFromProjectionMatrix(
+      new Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    )
+    const glass = {
+      wall: { value: new Vector4() },
+      frame: { value: new Vector4() },
+      pane: { value: null },
+      time: 0,
+    }
+    const wall = reflectedRoom({}, model, { glazing: glass, day: new Vector2(1, 1) }, reflectedCamera)
+    const rooms = new Set([room])
+    wall.collect(eye, rooms, clip, false)
+    assert.ok(wall.visible())
+    let passes = 0
+    wall.draw(
+      {
+        getRenderTarget: () => null,
+        setRenderTarget: () => {},
+        render(scene, camera) {
+          passes++
+          assert.ok(Math.abs(camera.position.x - bay.x + side * 5) < 0.001)
+          assert.ok(new Vector3(bay.x, bay.y, bay.z).project(camera).z < -1)
+          assert.ok(new Vector3(bay.x + side * 0.11, bay.y, bay.z).project(camera).z > -1)
+        },
+      },
+      eye,
+    )
+    assert.equal(passes, 1)
+    assert.ok(glass.wall.value.w > 0.95)
+    assert.ok(Math.abs(glass.frame.value.z * bay.w - 1) < 1e-6)
+    wall.collect(eye, new Set(), clip, false)
+    assert.ok(!wall.visible() && !glass.pane.value)
+    wall.dispose()
+  }
+})

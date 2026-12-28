@@ -269,24 +269,22 @@ function studyCabinet(q, w, h) {
   q.block(0, 0.025, w, 0.368, h)
 }
 function studySoffit(f) {
-  // In the photograph from the café the reading desks have a low
-  // white ceiling. Back-projecting the end of its steel edge from the
-  // aisle onto the cross beam puts it about 1.04 m from the bay wall.
+  // The reverse panorama and the café view both show the desk
+  // and the two-door cabinet beneath a continuous pale soffit.
+  // End the return just beyond the cabinet, below the clerestory.
   const bottom = 2.561,
-    depth = 1.039,
+    depth = 2.205,
     top = f.room.up.rise
   const s = f.at(west, 0, half)
   const w = 2 * south
   s.box(0, (top + bottom) / 2, depth / 2, w, top - bottom, depth, pale)
   s.block(0, depth / 2, w, depth, top, 0, bottom, 'soffit')
-  // Only the cabinet has a deeper ceiling return. Carrying that
-  // depth across the whole bay would obscure the clerestory.
-  s.box(4.245, (2.784 + bottom) / 2, 1.609, 0.484, 2.784 - bottom, 1.142, pale)
+
   studyCabinet(f.at(west + 1.137, -4.243), 2.018, bottom)
-  for (const z of [0.177, 0.865])
+  for (const z of [0.462, depth - 0.391])
     for (const x of [-3.47, -1.161, 1.161, 3.47]) {
       s.cyl(x, bottom - 0.003, z, 0.147, 0.012, metal)
-      s.cyl(x, bottom - 0.01, z, 0.103, 0.011, warm)
+      s.cyl(x, bottom - 0.012, z, 0.128, 0.015, warm)
       s.light(x, bottom - 0.044, z, 1.807, 0.403)
     }
   // The louver frames and the light trough end at the gallery deck.

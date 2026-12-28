@@ -39,10 +39,11 @@ function occupants(mesh, place) {
       const { x, z } = root.position
       const seat = [
         place.model.conductor,
+        ...(place.model.service || []),
         ...place.model.seats,
         ...place.model.beyond.flatMap((b) => b.seats),
       ].find((s) => s?.x === x && s.z === z)
-      assert.ok(seat && seat.y < 0.51, 'Visitors need a chair or the conductor position')
+      assert.ok(seat && seat.y < 0.51, 'Each visitor must use a modeled seat, counter or platform')
       assert.equal(root.rotation.y, seat.a)
       seats.set(root, seat)
     }
@@ -60,7 +61,7 @@ function occupants(mesh, place) {
   return seats
 }
 
-test('A single bounded batch follows the active floor and only uses shared seating', () => {
+test('Visitor batches follow the active floor and use separate seats and work positions', () => {
   const eye = overview()
   for (const compact of [true, false]) {
     const people = visitors(compact)
@@ -78,12 +79,18 @@ test('A single bounded batch follows the active floor and only uses shared seati
       people.update(scene, place, eye, 1, true)
       mesh ??= scene.children[0]
       assert.ok(mesh.isSkinnedMesh && mesh.visible)
-      assert.equal(scene.children.length, 1)
+      assert.equal(scene.children.length, floor === 'residence-1' ? 2 : 1)
       assert.equal(mesh.parent, scene)
       assert.ok(mesh.geometry.index.count / 3 < (compact ? 18000 : 36000))
       const seats = occupants(mesh, place)
       assert.ok(seats.size <= (compact ? 6 : 12))
       assert.deepEqual(new Set([...seats.values()].map((s) => s.room)), new Set(rooms))
+      if (scene.children[1]) {
+        const extras = occupants(scene.children[1], place)
+        assert.ok(extras.size <= (compact ? 6 : 12))
+        for (const seat of extras.values()) assert.ok(['cafe', 'n1rear'].includes(seat.room))
+        assert.equal(new Set([...seats.values(), ...extras.values()]).size, seats.size + extras.size)
+      }
     }
     people.dispose()
     assert.equal(mesh.parent, null)
@@ -159,10 +166,12 @@ test('Reading bay and central gallery share café seats without duplicating acto
     eye.position.set(r.x, 1.608, r.z)
     eye.lookAt(-33, -3, 0)
     people.update(scene, a, eye, 0, true)
-    assert.equal(scene.children.length, 1)
-    const seats = occupants(scene.children[0], a)
-    assert.ok([...seats.values()].some((s) => s.room === 'cafe'))
-    assert.ok(seats.size <= 12)
+    assert.equal(scene.children.length, 2)
+    const occupied = scene.children.flatMap((mesh) => [...occupants(mesh, a).values()])
+    assert.equal(new Set(occupied).size, occupied.length)
+    assert.ok(occupied.some((s) => s.room === 'cafe'))
+    assert.ok(occupied.every((s) => s.room !== 'n1rear'))
+    assert.ok(occupied.length <= 24)
   }
   people.dispose()
 })
@@ -249,5 +258,41 @@ test('The rehearsal has one conductor and two disjoint sets of players that leav
     assert.ok(scene.children.every((p) => !p.visible))
     people.dispose()
     assert.equal(scene.children.length, 0)
+  }
+})
+
+test('Service props follow the hands and disappear with their visitors', () => {
+  for (const compact of [true, false]) {
+    const people = visitors(compact),
+      scene = new Scene(),
+      place = enter('student-center', 'residence-1'),
+      eye = overview()
+    people.update(scene, place, eye, 0, true)
+    const mesh = scene.getObjectByName('Additional visitors')
+    const workers = [...occupants(mesh, place)].filter(([, p]) => p.activity)
+    assert.deepEqual(workers.map(([, p]) => p.activity).sort(), ['drink', 'serve', 'till'])
+    const hands = workers.map(([root]) =>
+      root.getObjectsByProperty('name', 'Knuckles').map((b) => [b, b.getWorldPosition(new Vector3())]),
+    )
+    const moved = hands.map(() => 0)
+    const v = new Vector3()
+    for (let i = 1; i <= 12; i++) {
+      people.update(scene, place, eye, i / 3, true)
+      mesh.updateMatrixWorld(true)
+      hands.forEach((pair, k) => {
+        for (const [b, from] of pair) moved[k] = Math.max(moved[k], b.getWorldPosition(v).distanceTo(from))
+      })
+    }
+    for (const distance of moved) assert.ok(distance > 0.003 && distance < 0.65, 'Reach ' + distance)
+    const initial = mesh.geometry.drawRange.count
+    for (const [root, position] of workers) {
+      eye.position.set(position.x, 1.54, position.z)
+      people.update(scene, place, eye, 4, true)
+      assert.ok(!occupants(mesh, place).has(root))
+      assert.ok(mesh.geometry.drawRange.count < initial)
+    }
+    people.update(scene, place, overview(), 4, false)
+    assert.equal(mesh.geometry.drawRange.count, 0)
+    people.dispose()
   }
 })

@@ -461,7 +461,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   const lamps = (type === 'resin' || type === 'vct') && uniforms.labImage
   const polish = { sealed: 1, vct: 0.619, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
   const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
-  const dishes = type === 'brushed' && uniforms.dishRows?.value.length
+  const dishes = counters && uniforms.dishRows?.value.length
   const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
   const washes = type === 'plaster' ? uniforms.washes?.value.length : 0
   const panels = type === 'sealed' ? uniforms.panels?.value.length : 0
@@ -604,7 +604,24 @@ function shade(shader, uniforms, repeat, normal, type) {
         type === 'glaze'
           ? `
         float rim=pow(clamp(angle,0.,1.),2.7);
-        outgoingLight=outgoingLight*1.24+reflectedColor*(.055+.87*rim);
+        outgoingLight=outgoingLight*1.17+reflectedColor*(.043+.773*rim);
+        ${
+          dishes
+            ? `
+        // Dish stacks occlude one another. The open top and the rolled
+        // lip catch the lamps while the foot remains in partial shade.
+        if(hallPosition.y<.966){
+          for(int i=0;i<${dishes};i++){
+            vec3 gap=dishRows[i].xyz-hallPosition;
+            if(length(gap.xz)<dishRows[i].w+.0007){
+              float cover=smoothstep(-.031,-.011,gap.y);
+              outgoingLight*=mix(1.08,.371+.498*smoothstep(-.38,.482,n.y),cover);
+            }
+          }
+        }
+        `
+            : ''
+        }
       `
           : `
         ${
@@ -612,10 +629,11 @@ function shade(shader, uniforms, repeat, normal, type) {
             ? `
         if(n.y>.93 && abs(hallPosition.y-.721)<.006){
           vec3 ray=reflect(incomingRay,n);
-          float hit=0.;
+          float hit=0.,shadow=0.;
           float norm=max(.004,dot(ray.xz,ray.xz));
           for(int j=0;j<${dishes};j++){
             vec3 delta=dishRows[j].xyz-hallPosition;
+            shadow=max(shadow,1.-smoothstep(.034,.122,length(delta.xz)));
             float t=clamp(dot(ray.xz,delta.xz)/norm,.0,(delta.y+.028)/max(.013,ray.y));
             float fade=smoothstep(.035,.089,t*ray.y);
             float radius=dishRows[j].w*(.522+.487*fade);
@@ -624,13 +642,18 @@ function shade(shader, uniforms, repeat, normal, type) {
             float profile=1.-smoothstep(radius-blur,radius+blur,dist);
             hit=max(hit,profile*(.86-.17*fade)*(1.-smoothstep(.26,.57,t)));
           }
-          reflectedColor=mix(reflectedColor,vec3(.042,.128,.41),hit);
+          reflectedColor=mix(reflectedColor,vec3(.037,.108,.31),hit)*(1.-.54*shadow);
         }
         `
             : ''
         }
-        vec3 alloy=mix(vec3(1.),diffuseColor.rgb,.37);
-        outgoingLight=outgoingLight*.11+contact*alloy*reflectedColor*(1.228+grain)*fresnel;
+        // The eight-bit views compress the highlights. Recover contrast
+        // at grazing angles while keeping a soft shoulder on pale tiles.
+        float luminance=dot(reflectedColor,vec3(.2126,.7152,.0722));
+        float slope=.633+1.624*smoothstep(.045,.318,luminance);
+        if(hallPosition.y>2.)slope=mix(.618,.946,smoothstep(.063,.54,luminance));
+        vec3 alloy=mix(vec3(1.),diffuseColor.rgb,.29);
+        outgoingLight=outgoingLight*.078+contact*alloy*reflectedColor*slope*(1.345+grain*1.21)*fresnel;
       `
       }
     }
@@ -697,11 +720,11 @@ function shade(shader, uniforms, repeat, normal, type) {
          vec3 incomingDir=delta*inversesqrt(d2);
          vec3 miss=ray-incomingDir;
          float spread=dot(miss,miss);
-         ${type === 'brushed' ? 'spread-=.836*miss.y*miss.y;' : ''}
-         float core=1./(1.+spread*${type === 'brushed' ? '109.' : '532.'});
+         ${type === 'brushed' ? 'spread-=.873*miss.y*miss.y;' : ''}
+         float core=1./(1.+spread*${type === 'brushed' ? '212.' : '532.'});
          gleam+=core*core*max(0.,dot(n,incomingDir))*spots[i].w/(1.+.238*d2);
       }
-      outgoingLight+=vec3(1.,.893,.724)*gleam*3.92;
+      outgoingLight+=vec3(1.,.931,.851)*gleam*(hallPosition.y>2.?1.87:6.124);
     `
         : ''
     }
@@ -740,7 +763,8 @@ export function finishes(model, compact, environment, outdoor) {
     const [type, tint, coating] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
     const diffusePane = type === 'view' && coating === 'diffuse'
     const guard = type === 'glass' && coating === 'counter'
-    const key = diffusePane ? 'view diffuse' : guard ? 'glass counter' : type
+    const reading = type === 'glass' && coating === 'bay'
+    const key = diffusePane ? 'view diffuse' : guard ? 'glass counter' : reading ? 'glass bay' : type
     const color = new T.Color(tint)
     const spec = specs[type]
     if (!table.has(key)) {
@@ -756,6 +780,32 @@ export function finishes(model, compact, environment, outdoor) {
           specular: '#e3f2f8',
           side: T.DoubleSide,
         })
+        if (reading && outdoor?.glazing) {
+          mat.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, outdoor.glazing)
+            shader.fragmentShader =
+              'uniform vec4 wall,frame; uniform sampler2D pane;\n' +
+              shader.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                `
+              if(wall.w>0.){
+                vec3 eye=inverseTransformDirection(-normalize(vViewPosition),viewMatrix);
+                vec3 glass=cameraPosition+eye*length(vViewPosition);
+                float along=dot(vec2(wall.y,-wall.x),glass.xz);
+                vec2 q=.5+(vec2(along,glass.y)-frame.xy)*vec2(-frame.z,frame.w);
+                if(abs(dot(wall.xy,glass.xz)-wall.z)<.019 && all(lessThan(abs(q-.5),vec2(.5)))){
+                  float edge=pow(clamp(1.-abs(dot(wall.xy,eye.xz)),0.,1.),2.);
+                  vec3 room=texture2D(pane,q).rgb;
+                  outgoingLight=mix(outgoingLight,room*vec3(.569,.705,.639),wall.w);
+                  diffuseColor.a=mix(diffuseColor.a,.394+edge*.24,wall.w);
+                }
+              }
+              #include <opaque_fragment>
+            `,
+              )
+          }
+          mat.customProgramCacheKey = () => 'library-glass'
+        }
         if (guard && uniforms.counterMap) {
           mat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, uniforms)

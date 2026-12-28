@@ -1,4 +1,4 @@
-// Match identifiable details of three rooms against the public photographs
+// Match identifiable details of four rooms against the public photographs
 // linked in docs/VIEWPOINTS.md. The targets are pixels in the original
 // aspect ratios at the widths below. These mark correspondences used to
 // build the rooms, not independent measurements. No photos are required.
@@ -163,4 +163,32 @@ observe('ensemble', 672, ({ pieces, nav, room, select, at }) => {
   }
   at('Ring, left', mid(ring[0], ring[1]), 317, 7.5)
   at('Ring, right', mid(ring.at(-2), ring.at(-1)), 382.5, 7.5)
+})
+
+observe('cafe', 960, ({ model, pieces, at }) => {
+  // Corresponding ends of all nine uprights, including both jambs.
+  // The left window edge is partly obscured by the pendant.
+  const uprights = model.pieces
+    .filter((p) => p.room === 'reading' && p.mat === 'metal #434441' && p.h > 2.4 && p.x < -24)
+    .sort((a, b) => a.z - b.z)
+  assert.equal(uprights.length, 9)
+  const u = [236, 274, 314, 370, 430, 495, 565, 627, 689]
+  const top = [166, 161, 153, 144, 133, 121, 108, 97, 86]
+  const sill = [286, 283, 279, 273, 267, 261, 254, 249, 243]
+  for (const [i, p] of uprights.entries()) {
+    at('Bay head ' + (i + 1), { ...p, y: p.y + p.h / 2 - 0.021 }, u[i], top[i])
+    at('Bay sill ' + (i + 1), { ...p, y: p.y - p.h / 2 + 0.025 }, u[i], sill[i])
+  }
+  const beam = pieces
+    .filter((p) => p.w > 11 && p.w < 11.2 && p.h === 0.047 && p.y > 3 && p.y < 4)
+    .sort((a, b) => a.y - b.y)
+  assert.equal(beam.length, 2)
+  for (const [i, p] of beam.entries()) {
+    at('Beam left ' + (i + 1), { ...p, z: p.z - p.w / 2 }, 202, i ? 302 : 325)
+    at('Beam right ' + (i + 1), { ...p, z: p.z + p.w / 2 }, 782, i ? 253 : 289)
+  }
+  const lamps = pieces.filter((p) => p.mat === 'glow #fff2b1' && p.x > -30).sort((a, b) => a.z - b.z)
+  assert.equal(lamps.length, 2)
+  at('Left pendant', lamps[0], 248, 183)
+  at('Right pendant', lamps[1], 563, 130)
 })

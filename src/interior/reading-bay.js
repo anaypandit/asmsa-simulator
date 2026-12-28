@@ -12,7 +12,7 @@ const steel = 'metal #818384'
 const web = 'metal #656970'
 const edge = 'metal #4b4d50'
 const head = 'plaster #e8e0c9'
-export const diningSoffit = 2.355
+export const diningSoffit = 2.437
 
 function glazing(frame, width, bottom, top) {
   const f = frame.at(0, 0, Math.PI)
@@ -23,7 +23,7 @@ function glazing(frame, width, bottom, top) {
     center = (extension + back) / 2
   // Side returns and cap actually meet the wall, including the
   // interior shelf visible from a seat at the reading desk.
-  f.box(0, y, extension, width, h, 0.015, 'glass #89a6a0')
+  f.box(0, y, extension, width, h, 0.015, 'glass #89a6a0 bay')
   f.box(0, y, extension - 0.081, width, h, 0.014, 'glass #677e77')
   f.box(0, bottom - 0.033, center, width + 0.253, 0.068, depth + 0.181, silver)
   f.box(0, bottom - 0.072, center, width + 0.115, 0.047, depth + 0.063, steel)
@@ -93,14 +93,14 @@ function endLite(f, s, h) {
 export function diningBeam(f) {
   // The beam continues past the ends of the bay to the perimeter
   // columns. The soft plaster below it is lower than the main lobby.
-  f.box(0, 3.384, 0.153, 11.12, 0.546, 0.055, steel)
-  for (const y of [3.106, 3.656]) f.box(0, y, 0.116, 11.177, 0.047, 0.236, web)
+  f.box(0, 3.614, 0.153, 11.12, 0.546, 0.055, steel)
+  for (const y of [3.336, 3.886]) f.box(0, y, 0.116, 11.177, 0.047, 0.236, web)
   const slab = studentLevels[2] - studentLevels[1]
-  f.box(0, (3.65 + slab) / 2, 0.251, span + 0.08, slab - 3.65, 0.584, edge)
+  f.box(0, (3.88 + slab) / 2, 0.251, span + 0.08, slab - 3.88, 0.584, edge)
   f.box(0, slab - 0.005, 0.337, span + 0.106, 0.042, 0.533, silver)
   for (const side of [-1, 1]) {
     const end = span / 2 + 0.04
-    f.box((side * (5.56 + end)) / 2, (3.65 + slab) / 2, 0, 5.56 - end, slab - 3.65, 0.237, head)
+    f.box((side * (5.56 + end)) / 2, (3.88 + slab) / 2, 0, 5.56 - end, slab - 3.88, 0.237, head)
   }
   const bottom = diningSoffit
   // The return over the passage continues past the transfer beam.
@@ -108,7 +108,7 @@ export function diningBeam(f) {
   const center = 0.974 - reach / 2
   const casing = (x, w, near, far) => {
     const at = (near + far) / 2
-    f.box(x, (3.08 + bottom) / 2, at, w, 3.08 - bottom, far - near, head)
+    f.box(x, (3.31 + bottom) / 2, at, w, 3.31 - bottom, far - near, head)
     f.box(x, bottom + 0.002, at, w, 0.009, far - near - 0.037, 'plaster #d2d0bd')
   }
   // Notch the finish at each side of the 9.885 m opening.
@@ -119,8 +119,8 @@ export function diningBeam(f) {
     casing(x, 5.32 - jamb, 0.072, 0.974)
     casing(x, 5.32 - jamb, 0.974 - reach, -0.072)
   }
-  f.box(0, 3.088, center, 10.666, 0.028, reach + 0.024, silver)
-  f.block(0, center, 10.64, reach, 3.102, 0, bottom, 'soffit')
+  f.box(0, 3.318, center, 10.666, 0.028, reach + 0.024, silver)
+  f.block(0, center, 10.64, reach, 3.332, 0, bottom, 'soffit')
   for (const x of [-4.231, -2.12, 0, 2.12, 4.231]) {
     f.cyl(x, bottom - 0.001, -0.928, 0.157, 0.018, silver)
     f.cyl(x, bottom - 0.009, -0.928, 0.119, 0.014, 'glow #fff7de')
@@ -130,11 +130,11 @@ export function diningBeam(f) {
     endLite(f, s, bottom)
     // Short steel returns tie the beam to the round end columns.
     const q = f.at(s * 5.272, 0)
-    q.box(0, 3.384, 0.516, 0.093, 0.51, 0.714, web)
-    for (const y of [3.106, 3.656]) q.box(0, y, 0.543, 0.208, 0.047, 0.719, edge)
-    q.box(-s * 0.067, 3.384, 0.876, 0.135, 0.501, 0.049, web)
+    q.box(0, 3.614, 0.516, 0.093, 0.51, 0.714, web)
+    for (const y of [3.336, 3.886]) q.box(0, y, 0.543, 0.208, 0.047, 0.719, edge)
+    q.box(-s * 0.067, 3.614, 0.876, 0.135, 0.501, 0.049, web)
     for (let i = 0; i < 5; i++) {
-      const y = 3.194 + 0.097 * i
+      const y = 3.424 + 0.097 * i
       q.cylinder(-s * 0.067, y, 0.909, 0.041, 0.031, 0.041, silver, 0, Math.PI / 2)
       q.cylinder(-s * 0.067, y, 0.925, 0.024, 0.025, 0.024, edge, 0, Math.PI / 2)
     }
@@ -144,17 +144,17 @@ export function diningBeam(f) {
     const a = x - 0.017,
       b = x + 0.017
     const plate = (t) => [
-      [t, 3.652, 0.172],
-      [t, 3.652, 0.548],
-      [t, 3.59, 0.548],
-      [t, 3.202, 0.21],
-      [t, 3.202, 0.172],
+      [t, 3.882, 0.172],
+      [t, 3.882, 0.548],
+      [t, 3.82, 0.548],
+      [t, 3.432, 0.21],
+      [t, 3.432, 0.172],
     ]
     const left = plate(a),
       right = plate(b)
     f.poly(left, web)
     f.poly([...right].reverse(), web)
     for (let i = 1; i <= 3; i++) f.poly([left[i], right[i], right[i + 1], left[i + 1]], edge)
-    f.box(x, 3.612, 0.378, 0.095, 0.035, 0.424, edge)
+    f.box(x, 3.842, 0.378, 0.095, 0.035, 0.424, edge)
   })
 }

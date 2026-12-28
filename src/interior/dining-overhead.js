@@ -232,7 +232,7 @@ function pendant(f, drop) {
         const rib = f.at(0, 0, (i * Math.PI) / 4 + 0.241)
         rib.beam([0, height, prev - 0.022], [0, y, radius - 0.022], 0.009, cap)
       }
-      const finish = ['metal #c8ba96', 'metal #938264', 'metal #e1d3af'][(i + tier) % 3]
+      const finish = ['metal #ebdfc2', 'metal #b9a787', 'metal #f7e6ba'][(i + tier) % 3]
       q.reflector(0, y, radius, width, length, 0.029, finish, 0, angle)
       if (tier > 0 && tier < 6) {
         // A line of reflected light follows the underside of the fold.
@@ -241,10 +241,10 @@ function pendant(f, drop) {
           0,
           y + t * Math.cos(angle) - 0.002 * Math.sin(angle),
           radius + t * Math.sin(angle) + 0.002 * Math.cos(angle),
-          width * 0.688,
-          length * 0.092,
+          width * 0.721,
+          length * 0.155,
           0.014,
-          'glow #ffe2a6',
+          'glow #fff2cb',
           0,
           angle,
         )
@@ -300,7 +300,7 @@ export function diningRoof(f, w) {
     for (const [x, y, z] of [
       [-5.414, 5.564, 2.647],
       [-1.023, 5.586, 2.703],
-      [5.202, 5.202, 2.79],
+      [5.059, 5.376, 2.683],
     ])
       pendant(f.at(x, s * z, 0, y), top(x) - y - 0.024)
   }

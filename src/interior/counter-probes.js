@@ -19,7 +19,8 @@ export const counterShader = `
    vec3 hit=point+ray*reach;
    vec3 result=vec3(0.);
    float total=0.;
-   float blur=clamp(1.34+(.73-.61*abs(normal.y))+.18*reach+grain*.86,1.,3.);
+   // Top surfaces reflect sharper highlights than brushed vertical panels.
+   float blur=clamp(.674+(.981-.732*abs(normal.y))+.17*reach+grain*1.32,.56,3.);
    for(int i=0;i<${counterProbes.length};i++){
      vec3 center=counterCenters[i];
      vec3 delta=center-point;

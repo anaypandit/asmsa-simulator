@@ -2,6 +2,7 @@ import { toilet, vanitySink as basin } from './bath-fixtures.js'
 import { washDay } from './student-laundry.js'
 import { studentRoom } from './student-rooms.js'
 import { diningRoof } from './dining-overhead.js'
+import { kitchenDetails } from './kitchen-details.js'
 import { pantry, servery } from './servery.js'
 import {
   diningChair,
@@ -171,6 +172,7 @@ function kitchen(f, w, d) {
       if (i % 2) q.cyl(0, 1.034, 0, 0.304, 0.153, steel)
     }
   }
+  kitchenDetails(f, w, d)
   f.target(0.72, d / 2 - 0.859, Math.PI + 0.166, 0.141)
 }
 // Typical suites share a pair of basins opposite the shower and WC.

@@ -75,7 +75,9 @@ test('The serving counter leaves room for the kitchen door to swing and for a wa
   // An obstructed swing can suppress the leaf while leaving an open passage.
   const door = nav.doors.find(({ d }) => d.from === 'n1rear' && d.to === 'n1front')
   assert.ok(door)
-  assert.equal(door.leaves.length, 1)
+  assert.deepEqual(door.leaves, [1])
+  assert.equal(door.angle, Math.PI / 2)
+  assert.ok(door.d.ajar > 0.8 && door.d.ajar < 1)
   // The clock is in the path of a door folding against the servery.
   // Both the swing and the resting leaf must stay inside the kitchen.
   assert.ok(Math.sin(door.d.a) * door.dir > 0)
@@ -171,5 +173,19 @@ test('The glass screen and lounge seating below the stair leave the landing clea
         assert.ok(Math.abs(guide.upright(x, z) + base - landing) < 0.001)
       }
     }
+  }
+})
+
+test('The kitchen cart and service stations leave a path through the café', () => {
+  for (const p of model.service) assert.ok(nav.open(p.x, p.z, 0.265))
+  const points = ['cafe', 'n1rear', 'n1front'].map((id) => nav.targets.get(id))
+  for (const [start, end] of [
+    [0, 1],
+    [1, 2],
+    [2, 0],
+  ]) {
+    const path = nav.route(points[start], points[end])
+    assert.ok(path.length >= 2)
+    for (let i = 1; i < path.length; i++) assert.ok(nav.canWalk(path[i - 1], path[i], 0.258))
   }
 })

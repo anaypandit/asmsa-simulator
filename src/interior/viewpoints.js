@@ -34,8 +34,8 @@ export const indoorViews = [
     title: 'Above the dining tables',
     room: 'cafe',
     text: 'From the courtyard end of the café, the library windows frame a view of the second floor above the lobby.',
-    pose: [-37.5, 1.425, 5.82, 2.049, -0.006, 0],
-    lens: [960, 640, 813.244, 380.215, 406.001],
+    pose: [-37.452, 1.394, 5.241, 2.017, -0.0046, -0.0023],
+    lens: [960, 640, 790.602, 382.506, 420.287],
   },
   {
     ...student('0496'),

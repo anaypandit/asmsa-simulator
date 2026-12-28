@@ -65,8 +65,8 @@ function base(f, width, depth, height, inset = 0.11, overhang = 0) {
 function dishes(g) {
   base(g, 0.784, 0.698, 0.721, 0.033)
   g.block(0, 0, 0.708, 0.661, 0.939, 0, 0.721)
-  const blue = '#2351a5',
-    teal = '#008f95'
+  const blue = '#174797',
+    teal = '#018688'
   for (const [x, z, n, c] of [
     [0.16, -0.235, 6, blue],
     [0.135, -0.033, 11, blue],
@@ -80,7 +80,13 @@ function dishes(g) {
     const q = g.at(x, z, 0, 0.721)
     for (let i = 0; i < n; i++) {
       const color =
-        i === n - 1 ? c : i < 3 && c === teal && n === 5 ? paper : i === 2 && n > 6 ? teal : blue
+        i === n - 1
+          ? c
+          : (i === 0 && c === teal && n === 5) || (i === 7 && n === 11) || (i === 1 && n === 10)
+            ? '#cbd0d1'
+            : (i === 2 && n > 6) || (x === 0.16 && i === 1)
+              ? teal
+              : blue
       q.bowl(0, 0.038 + i * 0.014, 0, 0.178, 0.076, 0.178, 'glaze ' + color)
     }
   }
@@ -322,7 +328,7 @@ function line(f, w, random, front) {
       g.cyl(0, 0.199, 0, 0.04, 0.035, sauce)
       g.cyl(0, 0.222, 0, 0.022, 0.031, '#b33424')
     }
-  } else terminal(f.at(w / 2 - 0.216, 0.009, 0.143, 0.894))
+  } else terminal(f.at(w / 2 - 0.216, 0.009, Math.PI + 0.143, 0.894))
   for (let j = 0; j < 4; j++)
     pan(guard.at(run / 2 - (front ? 0.251 : 0.213) - j * 0.341, -0.031, 0, 0.894), 6 - j, random)
 }
@@ -373,7 +379,7 @@ function rear(f, w) {
     for (let k = 0; k <= Math.ceil(w / length); k++) {
       const a = Math.max(0, length * k - shift),
         b = Math.min(w, length * (k + 1) - shift)
-      const color = ['#4f4d53', '#797573', '#89878b', '#a5a3a2', '#c7b697', '#d9cfbe', '#dfcfaf'][
+      const color = ['#605f69', '#838287', '#989899', '#bebdbb', '#cebd9c', '#e9e1d2', '#e6dcc0'][
         Math.floor(rnd() * 7)
       ]
       if (b > a)
@@ -381,6 +387,9 @@ function rear(f, w) {
     }
   }
   // Wire rack, small counter and cold case at the end of the queue.
+  // The light on the tiles continues behind the end of the tracks.
+  // Estimate the reflected fill from the metal case and the passage.
+  for (const x of [-1.98, -0.216, 1.366]) f.light(x, 2.11, 0.732, 2.072, 2.145, '#fffdf6')
   const g = f.at(-1.336, 0.496)
   base(g, 1.487, 0.772, 0.878, 0.039)
   g.block(0, 0, 1.442, 0.683, 1.948, 0, 0.878)
@@ -473,11 +482,11 @@ function range(q, H) {
 }
 
 function grid(f, w, d, H) {
-  const deck = 'metal #302f2d'
+  const deck = 'metal #1b1b1a'
   const y = H - 0.616
   // Close the light gap above the grid. Each suspension rod meets
   // the dark deck, including where a track falls between the tees.
-  f.box(0, y + 0.328, 0, w - 0.14, 0.563, d - 0.14, 'plaster #101111')
+  f.box(0, y + 0.328, 0, w - 0.14, 0.563, d - 0.14, 'plaster #090a0b')
   f.box(0, y + 0.195, d / 2 - 0.111, w - 0.133, 0.413, 0.113, 'plaster #efe9d7')
   f.box(-w / 2 + 0.013, y + 0.194, 0, 0.178, 0.425, d - 0.119, 'plaster #efe9d7')
   f.box(-w / 2 + 0.028, y - 0.015, 0, 0.206, 0.032, d - 0.127, paper)
@@ -485,12 +494,12 @@ function grid(f, w, d, H) {
   for (let i = -8; i <= 8; i++) {
     const z = i * 0.61
     f.box(0, y + 0.017, z, w, 0.066, 0.009, deck)
-    f.box(0, y - 0.014, z, w, 0.007, 0.023, 'metal #363736')
+    f.box(0, y - 0.014, z, w, 0.007, 0.023, 'metal #242523')
   }
   for (let i = -5; i <= 5; i++) {
     const x = i * 0.611
     f.box(x, y + 0.018, -0.038, 0.009, 0.064, d - 0.149, deck)
-    f.box(x, y - 0.012, -0.038, 0.024, 0.006, d - 0.149, 'metal #333432')
+    f.box(x, y - 0.012, -0.038, 0.024, 0.006, d - 0.149, 'metal #242423')
   }
   for (const [x, z] of [
     [-2.139, -3.355],
@@ -581,6 +590,7 @@ export function servery(f, w, d, H) {
   rear(f.at(0, -d / 2 + 0.139), w - 0.238)
   range(f.at(w / 2 - 0.588, -2.104, -half), H - 0.625)
   clock(f.at(w / 2 - 0.102, 1.025, -half, 2.092), 0.372, { key: 'cafe-clock', paint: serviceDial })
+  for (const z of [-0.148, 1.482, 3.213]) f.light(w / 2 - 0.92, 2.09, z, 2.372, 2.46, '#fff9ed')
   const pass = f.at(w / 2 - 0.12, d / 2 - 1.823, -half)
   pass.box(0, 2.339, 0, 2.206, 0.145, 0.144, satin)
   pass.box(0, 2.258, 0.004, 2.067, 0.034, 0.098, bright)
@@ -590,6 +600,13 @@ export function servery(f, w, d, H) {
   line(f.at(1.462, 0.878, -half), 2.622, rnd, true)
   line(f.at(1.066, -2.427, -half), 1.884, rnd, false)
   salad(f.at(-1.634, -0.062, half), rnd)
+  // One illustrative moment at the register, hot line and drink
+  // machine. These poses never occupy the space used for navigation.
+  f.model.service = [
+    { activity: 'till', x: f.x + 1.72, z: f.z - 1.712, a: -half + 0.021 },
+    { activity: 'serve', x: f.x + 2.294, z: f.z + 1.212, a: -half - 0.117 },
+    { activity: 'drink', x: f.x - 1.637, z: f.z - d / 2 + 1.365, a: Math.PI - 0.169 },
+  ].map((v) => ({ ...v, room: f.room.id, y: 0 }))
   grid(f, w, d, H)
   f.target(-2.246, d / 2 - 0.897, Math.PI - 0.562, 0.044)
 }

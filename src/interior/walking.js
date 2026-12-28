@@ -167,6 +167,7 @@ export function navigation(model, motionOnly = false) {
   // One compact lattice per active floor. A cell outside the envelope
   // is never visited from a legal start. Include a little extra
   // clearance so an interpolated path never cuts a furniture corner.
+  const routeRadius = radius + 0.017
   const dx = 0.18
   const { x0, z0, w, d } = floor
   const cols = Math.ceil(w / dx) + 3,
@@ -183,7 +184,7 @@ export function navigation(model, motionOnly = false) {
     if (!marks[i]) {
       const p = point(i)
       marks[i] =
-        i % cols > 0 && i % cols < cols - 1 && i >= cols && i < n - cols && safe(p.x, p.z, radius + 0.017)
+        i % cols > 0 && i % cols < cols - 1 && i >= cols && i < n - cols && safe(p.x, p.z, routeRadius)
           ? 1
           : 2
     }
@@ -355,7 +356,10 @@ export function navigation(model, motionOnly = false) {
     while (i >= 0) {
       const first = line[line.length - 1]
       let end = i
-      while (end > 0 && canWalk(first, points[end - 1], radius + 0.001)) end--
+      // Preserve the grid's clearance on shortcuts too, particularly at
+      // counter corners. A manual starting position beside a wall can
+      // still take the original short step out at the walking radius.
+      while (end > 0 && canWalk(first, points[end - 1], routeRadius)) end--
       if (!canWalk(first, points[end])) return []
       line.push(points[end])
       i = end - 1

@@ -19,10 +19,10 @@ const outfits = [
   [5, 0, 0, '#873847', '#373e4d', true, 1.028, 'cap'],
   [2, 4, 1, '#496e82', '#41403f', false, 1.004],
   [4, 1, 2, '#b78b46', '#435268', true, 0.987, 'stripe'],
-  // Second section, loaded only for a full ensemble.
-  [2, 1, 2, '#b73934', '#364651', false, 0.967],
-  [0, 3, 0, '#476091', '#353748', true, 1.031, 'glasses'],
-  [3, 2, 1, '#d4be96', '#4d4d43', false, 0.984],
+  // Additional visitors for the wind ensemble and café.
+  [2, 1, 0, '#b73934', '#364651', true, 0.967],
+  [0, 2, 0, '#282936', '#353748', true, 0.971, 'glasses'],
+  [3, 2, 1, '#23885d', '#4d4d43', true, 1.003],
   [4, 0, 0, '#40526e', '#50453c', false, 0.969, 'stripe'],
   [1, 0, 1, '#677f8f', '#30313a', true, 0.976],
   [5, 1, 0, '#497660', '#3a3b43', true, 1.043, 'glasses'],
@@ -357,16 +357,123 @@ function baton(fabric, rig) {
     0.0052,
   )
 }
-function lead(actor, spot, time, arms) {
+// A separate draw range lets the rehearsal and café reuse the same
+// visitors. The aprons and caps disappear with the service line.
+function uniform(fabric, rig, index) {
+  const { loft, pipe } = fabric,
+    { chest } = rig
+  const color = index === 1 ? '#202428' : '#364451'
+  ballCap(fabric, rig, { Jacket: index === 1 ? '#e68b86' : '#303237' })
+  loft(
+    chest,
+    color,
+    [
+      [0.715, 0.184, 0.125, 0.168, 0, 0.75],
+      [0.764, 0.187, 0.102, 0.166],
+      [0.898, 0.189, 0.082, 0.144],
+      [1.003, 0.177, 0.073, 0.131],
+      [1.05, 0.156, 0.05, 0.132],
+      [1.247, 0.134, 0.083, 0.132],
+      [1.356, 0.118, 0.095, 0.136],
+    ],
+    { n: 8, power: 0.58 },
+  )
+  for (const s of [-1, 1]) {
+    pipe(
+      chest,
+      color,
+      [
+        [s * 0.091, 1.35, 0.123],
+        [s * 0.117, 1.419, 0.101],
+        [s * 0.109, 1.45, 0.058],
+        [s * 0.104, 1.449, -0.055],
+      ],
+      0.012,
+      0.009,
+    )
+    pipe(
+      chest,
+      color,
+      [
+        [s * 0.109, 1.033, 0.101],
+        [s * 0.179, 1.027, 0.036],
+        [s * 0.179, 1.029, -0.065],
+        [s * 0.074, 1.04, -0.131],
+        [0, 1.04, -0.141],
+      ],
+      0.013,
+      0.009,
+    )
+  }
+  pipe(
+    chest,
+    '#656c71',
+    [
+      [-0.084, 0.984, 0.146],
+      [0.084, 0.984, 0.146],
+    ],
+    0.004,
+  )
+}
+
+// Utensils are bound to the same knuckles as the handle, so a
+// change in the reaching pose carries the full utensil with it.
+function counterProp(fabric, rig, index) {
+  if (index < 2) uniform(fabric, rig, index)
+  const hand = rig.sides[0].grip
+  if (index === 1) {
+    fabric.pipe(
+      hand,
+      '#393b40',
+      [
+        [-0.238, 0.797, -0.016],
+        [-0.231, 0.669, 0.001],
+      ],
+      0.013,
+      0.012,
+      1,
+      6,
+    )
+    fabric.pipe(
+      hand,
+      '#d1d3d3',
+      [
+        [-0.231, 0.674, 0.001],
+        [-0.223, 0.531, 0.016],
+        [-0.24, 0.457, 0.026],
+      ],
+      0.007,
+      0.006,
+      1,
+      6,
+    )
+    fabric.oval(hand, '#b1b7bd', -0.24, 0.457, 0.026, 0.013, 0.054, 0.033, 1.13)
+  } else if (index === 2) {
+    const base = [-0.164, 0.671, 0.008, 0.74],
+      rim = [-0.285, 0.714, 0.044]
+    fabric.pipe(hand, '#ebecdc', [base, rim], 0.044, 0.044, 1, 10)
+    fabric.pipe(
+      hand,
+      '#357991',
+      [
+        [-0.208, 0.687, 0.021, 0.86],
+        [-0.245, 0.7, 0.032, 0.96],
+      ],
+      0.045,
+      0.045,
+      1,
+      10,
+    )
+    fabric.pipe(hand, '#d0d4ce', [rim, [-0.292, 0.716, 0.046]], 0.048, 0.048, 1, 10)
+  }
+}
+
+function stand(actor, spot, time, dip) {
   const { rig, height } = actor
   const { origin, hips, head, chest, sides } = rig
   origin.scale.set(0.992, height, 0.977)
   origin.position.set(spot.x, spot.y, spot.z)
   origin.rotation.y = spot.a
-  const arc = time * 2.941,
-    low = Math.max(0, Math.sin(arc * 2 - 0.917)) ** 2
-  const wide = Math.cos(arc)
-  const dip = 0.104 + 0.083 * low
   hips.position.set(0, hips.station.y - (thigh + shin) * (1 - Math.cos(dip)), 0)
   for (const { leg, knee, foot, arm, s } of sides) {
     leg.rotation.set(-dip, 0, 0, 'YXZ')
@@ -374,11 +481,52 @@ function lead(actor, spot, time, arms) {
     foot.rotation.x = -dip
     arm.position.set(0.201 * s, arm.station.y - chest.station.y, 0)
   }
-  chest.rotation.set(0.028 + low * 0.056, -0.146 + 0.157 * wide, 0.024 * wide)
   head.position.y = head.station.y - chest.station.y
   head.scale.setScalar(1)
-  head.rotation.set(-0.006 + 0.039 * low, 0.154 * Math.cos(arc * 0.497), -0.03 * wide)
   rig.eyes.scale.y = 0.08 + 0.92 * MathUtils.smoothstep(Math.abs((time % 4.8) - 1.921), 0.013, 0.082)
+}
+
+// Work on the near side of the glass. Target hand heights in metres
+// above the modeled floor so stature never changes the counter height.
+function atCounter(actor, spot, time, arms) {
+  const { rig, height, index } = actor
+  const t = time + index * 1.593
+  const reach = 0.5 + 0.5 * Math.sin(t * 1.544),
+    turn = Math.sin(t * 0.58)
+  stand(actor, spot, t, 0.086 + 0.054 * reach)
+  const tap = spot.activity === 'till'
+  const pouring = spot.activity === 'drink'
+  const amount = MathUtils.smoothstep(reach, 0.401, 0.982)
+  const toward = tap ? 0.146 : -0.271
+  rig.chest.rotation.set(0.049 + amount * 0.199, turn * 0.117 + toward * (1 - amount), 0.014 * turn)
+  rig.head.rotation.set(-0.062 + 0.342 * amount, turn * 0.124 + toward * 1.46 * (1 - amount), 0.028 * turn)
+  if (pouring) {
+    arms[0](rig, false, 0.085, 1.231 / height, 0.358, -1.326, 0.721)
+    arms[1](rig, false, 0.113, (1.241 + 0.075 * amount) / height, 0.351 + 0.071 * amount, -1.407, 0.182)
+  } else {
+    const h = tap ? 1.103 : 1.011
+    arms[0](
+      rig,
+      false,
+      0.136 - (tap ? 0.067 : 0.096) * amount,
+      (h + 0.117 - 0.094 * amount) / height,
+      0.224 + amount * (tap ? 0.164 : 0.186),
+      -1.386,
+      tap ? 0.122 : 0.338,
+    )
+    arms[1](rig, false, 0.097 + 0.033 * turn, (1.038 + 0.021 * turn) / height, 0.221, -1.47, 0.714)
+  }
+}
+
+function lead(actor, spot, time, arms) {
+  const { rig } = actor
+  const { head, chest } = rig
+  const arc = time * 2.941,
+    low = Math.max(0, Math.sin(arc * 2 - 0.917)) ** 2
+  const wide = Math.cos(arc)
+  stand(actor, spot, time, 0.104 + 0.083 * low)
+  chest.rotation.set(0.028 + low * 0.056, -0.146 + 0.157 * wide, 0.024 * wide)
+  head.rotation.set(-0.006 + 0.039 * low, 0.154 * Math.cos(arc * 0.497), -0.03 * wide)
   arms[0](
     rig,
     false,
@@ -406,13 +554,20 @@ export function seatedActor(fabric, index, band = 0) {
   woodwind(fabric, rig.origin, index, band)
   actor.withInstrument = fabric.count()
   if (!band && index === 1) baton(fabric, rig)
-  actor.withBaton = fabric.count()
+  if (band && index < 3) counterProp(fabric, rig, index)
+  actor.withProp = fabric.count()
   const arms = rig.sides.map(reach)
   let current
   actor.pose = ({ seat, floor, activity, table }, time) => {
+    if (band && index < 2) rig.crown.scale.setScalar(seat.activity ? 0.781 : 1)
     if (activity === 'conduct') {
       current = null
       lead(actor, seat, time, arms)
+      return
+    }
+    if (seat.activity) {
+      current = null
+      atCounter(actor, seat, time, arms)
       return
     }
     if (current !== seat) {

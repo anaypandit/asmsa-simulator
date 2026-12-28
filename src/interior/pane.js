@@ -5,17 +5,23 @@ import * as T from 'three'
 export function groupedPanes(model) {
   const groups = new Map()
   for (const p of model.pieces) {
-    if (p.kind !== 'box' || !p.mat?.startsWith('view ') || p.pitch || p.roll || p.d > 0.12 || !p.room)
-      continue
-    const a = p.a || 0,
+    if (p.kind !== 'box' || p.pitch || p.roll || p.d > 0.12 || !p.room) continue
+    const bay = p.mat?.endsWith(' bay')
+    if (!bay && !p.mat?.startsWith('view ')) continue
+    // The projecting library window is seen from opposite faces on
+    // the two levels. Keep its plane in the current floor's frame.
+    const room = bay && p.layer ? model.floor.rooms.find((r) => r.stair && r.stack === p.owner)?.id : p.room
+    if (!room) continue
+    const a = (p.a || 0) + (bay && !p.layer ? Math.PI : 0),
       c = Math.cos(a),
       s = Math.sin(a)
     const u = c * p.x - s * p.z,
       v = s * p.x + c * p.z
-    const key = [p.room, Math.round(1000 * c), Math.round(1000 * s), Math.round(100 * v)].join(':')
+    const key = [room, Math.round(1000 * c), Math.round(1000 * s), Math.round(100 * v)].join(':')
     if (!groups.has(key))
       groups.set(key, {
-        room: p.room,
+        room,
+        bay,
         a,
         c,
         s,
@@ -90,7 +96,10 @@ export function reflectedRoom(scene, model, outdoor, reflectCamera) {
       if (facing < -0.05) continue
       const score =
         ((p.area * (0.18 + 0.82 * Math.max(0, facing)) * d) / Math.pow(0.88 + range, 3)) *
-        (1 - T.MathUtils.smoothstep(range, 12, 17))
+        (1 - T.MathUtils.smoothstep(range, 12, 17)) *
+        // The bay has rooms on both sides. It reflects more of the room
+        // into the lens than a pane backed by full outdoor daylight.
+        (p.bay ? 4.7 : 1)
       if (score > best) {
         second = best
         best = score

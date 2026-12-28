@@ -91,6 +91,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | --- | --- | ---: | ---: | ---: | ---: |
 | Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
 | Wind ensemble | Two sidelights, door frame, sign, wall recess and ring light | 12 | 672 px | 1.02 px | 2.71 px |
+| Above the dining tables | Heads and sills of nine window uprights, two steel flanges and two pendant lights | 24 | 960 px | 2.51 px | 8.43 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
 
 The marks guided the fit. Some edges are partly hidden by people or furniture. A close fit from one direction can still hide errors in depth or scale. These differences measure agreement in the photograph and cannot establish a physical tolerance on campus.

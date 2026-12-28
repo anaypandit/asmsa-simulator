@@ -49,6 +49,8 @@ export function diningWing(f, frontWindows, studyPanes) {
     ],
     {
       fit: [prep, -19.137, east, -5.64],
+      floor: 'vct #d3d1c3',
+      wall: 'plaster #ede8d8',
       windows: frontWindows,
       // Hursley's serving photo shows the edge of a second opening
       // beside the clock. The service hatch dimensions are estimated.
@@ -103,6 +105,11 @@ export function diningWing(f, frontWindows, studyPanes) {
   const kitchenDoor = join('rear', 'front', 1.136, [prep, -10.893])
   kitchenDoor.finish = 'oak #f0bd6e'
   kitchenDoor.plaque = false
+  kitchenDoor.aluminiumTrim = true
+  // In the café photograph the closer and hinges are on the left
+  // as seen from the line, with the cart racks visible through the gap.
+  kitchenDoor.hinge = 1
+  kitchenDoor.ajar = 0.884
   join('hub', 'way', 0, null, 'open')
   join('hub', 'front', 1.172, [store, -20.18])
   join('hub', 'cold', 1.14, [-19.466, corner])
