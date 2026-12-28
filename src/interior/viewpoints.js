@@ -4,7 +4,7 @@ import { visit } from './visit.js'
 
 // Indoor frames use local floor coordinates. Focal length, station point
 // and principal point are visual estimates. Dates marked Uploaded refer
-// to publication. The six camera dates use Central time. See the
+// to publication. The seven camera dates use Central time. See the
 // viewpoint notes for missing or inconsistent offsets. In the Selig
 // Union image the very early recorded time is itself uncertain.
 const media = 'https://www.asmsa.org/wp-content/uploads/'
@@ -236,6 +236,24 @@ export const indoorViews = [
     text: 'Look for the yellow parts bins and blue chairs. The MakerSpace setting is approximate. The school lists Robotics in nearby CIC 113.',
     pose: [0.33291, 1.58791, 15.89821, 2.22745, -0.15458, 0.03863],
     lens: [917, 655.064, 1022.794, 418.625, 307.949],
+  },
+  {
+    code: 'exhibits',
+    title: 'Student exhibits',
+    building: 'administration',
+    room: 'pine-lobby',
+    also: ['office-stair1'],
+    credit: 'ASMSA',
+    date: 'Feb 4, 2025',
+    flash: [1.078, 1.18, 1.452, 4.689],
+    captured: '2025-02-04T15:31:04-06:00',
+    light: 'Photo',
+    exposure: [4, 1 / 60, 800],
+    estimated: true,
+    url: media + '2025/02/DSC_0669.jpg',
+    text: 'Four oak ledges climb with the stair. Its shape suggests the Pine Street lobby. The school’s photo doesn’t name the room. The art is original.',
+    pose: [-16.635891, 1.649897, 2.996856, -2.441254, 0.02203, -0.000447],
+    lens: [1024, 731.5, 735.527, 535.014, 359.845],
   },
   {
     code: 'ceramics',

@@ -79,7 +79,7 @@ function rectangle(g) {
     z = points.map((p) => p[1])
   return [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)]
 }
-function frameOpening(g, extraFloor, extraCeiling, w, reach) {
+export function frameOpening(g, extraFloor, extraCeiling, w, reach) {
   const { up, down, height, floor, ceiling } = g.room
   const plate = [rectangle(g)]
   const cut = [-w / 2 - 0.045, -reach - 0.046, w / 2 + 0.045, 0.005]
@@ -149,7 +149,7 @@ function riverRocks(g, w, travel, hand) {
   riverBed(bed, w * 0.421, travel - 0.128, 0.179, 'river')
 }
 
-function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false, gripSide = 0) {
+export function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false, gripSide = 0) {
   if (balustrade?.draw) return balustrade.draw(g, x, a, b, h0, h1, joined, gripSide)
   const span = Math.hypot(a - b, h0 - h1)
   const n = Math.max(1, Math.ceil(span / (balustrade?.cap && h0 === h1 ? 1.105 : 1.04)))
@@ -420,6 +420,78 @@ function shortTop(g, w, travel, top, up, tread, metal, panel, landing) {
   }
 }
 
+// The Pine Street entrance has a straight stair below the switchback.
+// Both active floors sample the same treads. Hand off in the middle
+// of a tread before the upper landing occupies the same plan area.
+export function straightStair(g, { travel, steps, width, transfer }) {
+  const { up, down } = g.room
+  const sign = down ? -1 : 1
+  const destination = down || up
+  const scale = destination.rise / steps
+  const pitch = travel / (steps - 1)
+  const mark = (transfer - 0.5) * pitch
+  const edge = sign > 0 ? 0 : travel
+  const position = (station) => {
+    const [x, z] = g.point(0, -station)
+    return { x, z }
+  }
+  const to = position(edge - sign * 0.685)
+  const middle = position(mark)
+  const region = sign > 0 ? 0 : mark - 0.493
+  const extent = travel - region
+  g.model.rises.push({
+    ...position((region + travel) / 2),
+    a: g.a,
+    w: width,
+    d: extent,
+    recess: true,
+    shaft: true,
+    sample: (_, z) => {
+      const r = (region + travel) / 2 - z
+      const i = clamp(1 + Math.floor(r / pitch), 0, steps)
+      return (i - (sign < 0 ? steps : 0)) * scale
+    },
+  })
+  const c = Math.cos(g.a),
+    s = Math.sin(g.a)
+  const along = (p) => (g.x - p.x) * s + (g.z - p.z) * c
+  const across = (p) => (g.x - p.x) * c - (g.z - p.z) * s
+  g.model.stairs.push({
+    ...to,
+    room: g.room.id,
+    sign,
+    to: destination.id,
+    label: destination.label,
+    heading: g.a + (sign > 0 ? Math.PI : 0),
+    w: width * 2,
+    travel,
+    land: pitch,
+    steps,
+    straight: true,
+    base: position(edge),
+    start: position(edge),
+    treads: travel,
+    foot: position(edge + (sign * pitch) / 2),
+    turn: position(mark - sign * 0.26),
+    middle,
+    far: position(mark + sign * 0.26),
+    leave: position(travel - edge + sign * 0.685),
+    crossed(p, previous) {
+      const t = along(p)
+      // The higher switchback crosses the far end of this same
+      // lane in plan. Only the shared stretch can change floors.
+      return (
+        t >= region &&
+        t <= travel &&
+        Math.abs(across(p)) <= width / 2 &&
+        sign * (along(previous) - mark) < 0 &&
+        sign * (t - mark) >= 0
+      )
+    },
+  })
+  return { pitch, scale }
+}
+
 export function returnStair(
   g,
   {
@@ -442,6 +514,7 @@ export function returnStair(
     shortFlight = null,
     longFlight = null,
     enclosed = false,
+    straightBelow = false,
   },
 ) {
   const hand = mirrored ? -1 : 1
@@ -556,7 +629,10 @@ export function returnStair(
     shaft: true,
     sample: (x, z) => {
       const t = reach / 2 - z
-      const upper = outgoing(x)
+      // A single return landing has one height across its entire
+      // width. Only two stacked turns have distinct crossing planes.
+      const single = straightBelow || ((!up || !down) && !shortFlight && !longFlight)
+      const upper = single && t >= travel ? !!up : outgoing(x)
       const h = upper ? runHeight : down?.rise
       if (!upper && endShort) {
         const i = Math.floor(shortFlight.count * (1 + (t - travel) / shortFlight.length))
@@ -577,7 +653,7 @@ export function returnStair(
   })
   for (const sign of [-1, 1]) {
     const dest = sign > 0 ? up : down
-    if (!dest) continue
+    if (!dest || (straightBelow && sign < 0)) continue
     const pt = (x, z) => {
       const [u, v] = g.point(x, z)
       return { x: u, z: v }

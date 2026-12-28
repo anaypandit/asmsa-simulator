@@ -149,7 +149,7 @@ export function exposedEdge(x, z) {
   if (x < 0 && x > -11 && Math.abs(z) < 22)
     gap = Math.min(gap, Math.max(x + 0.28, Math.abs(z) - 20.92, -x - 9.73))
   if (x > -35 && x < -8 && z < -24) gap = Math.min(gap, Math.max(-33.1 - x, x + 9.59, -32.1 - z, z + 25.14))
-  if (x > -5 && x < 1 && z > 34) gap = Math.min(gap, Math.max(-2.96 - x, x + 0.73, 34.94 - z, z - 45.75))
+  if (x > -5 && x < 1 && z > 34) gap = Math.min(gap, Math.max(-2.023 - x, x + 0.207, 34.94 - z, z - 45.75))
   if (x > 36 && x < 48 && z < 0) gap = Math.min(gap, Math.max(37.7 - x, x - 47, -7.5 - z, z + 2.72))
   if (x > -87 && x < -80 && z < -20) gap = Math.min(gap, Math.hypot(x + 83.4, z + 25.23) - 2.37)
   if (x > 125 && x < 145 && z > 48 && z < 64)

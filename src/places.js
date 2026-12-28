@@ -1,6 +1,6 @@
 import { westApproach, westView } from './selig-stair.js'
 import { gardenAt } from './pollinators.js'
-import { courtStair, northSteps, northAxis } from './path-stairs.js'
+import { courtStair, northSteps, northAxis, stepAxis } from './path-stairs.js'
 import { officeDeck } from './office-stair.js'
 import { sites, home } from './campus.js'
 import { avenueView } from './junction.js'
@@ -74,7 +74,7 @@ export function pinView(x, z) {
   // wall instead, and the uphill bank would shorten a low camera.
   if (area === 'Flagpole steps') {
     const up = z >= 40
-    return { area, tx: -1.845, tz: up ? 32 : 48, pitch: up ? -0.161 : 0.56, framed: true }
+    return { area, tx: stepAxis, tz: up ? 32 : 48, pitch: up ? -0.161 : 0.56, framed: true }
   }
   if (area === 'North residence steps') {
     const up = local(northAxis, x, z)[0] > 0

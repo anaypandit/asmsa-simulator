@@ -114,9 +114,8 @@ function indexed() {
               : 'sugg library computers'
             : '',
           r.id === 'studio-1' ? 'dumbbells exercise balls rack' : '',
-          r.id === 'pine-lobby' || (r.kind === 'hub' && f.label === '3')
-            ? 'vending machine snacks drinks'
-            : '',
+          r.id === 'pine-lobby' ? 'student exhibits art gallery display reception' : '',
+          r.kind === 'hub' && f.label === '3' ? 'vending machine snacks drinks' : '',
           r.kind === 'bedroom' ? 'faris hall nichols hall' : '',
           r.stair ? 'stairs stairwell' : '',
         ].join(' '),

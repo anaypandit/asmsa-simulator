@@ -21,8 +21,7 @@ const cut = -0.16,
   wing = 8.213
 const lawn = lawnFront.z,
   porch = 45.79,
-  turn = 35.35,
-  windowBay = 43.679
+  turn = 35.35
 const liftX = -14.14,
   liftV = 1.68
 const [, liftEdge] = world(cabAxis, liftX, liftV)
@@ -40,6 +39,7 @@ const lift = [liftX, liftV]
 
 function administrationLevel(L) {
   const low = L === 1,
+    windowBay = low ? 44.633 : porch,
     court = L === 2
   const entry = low ? 'pine-lobby' : court ? 'welcome' : 'commons'
   const base = [0, 201.529, 205.72, 209.997][L]
@@ -68,11 +68,13 @@ function administrationLevel(L) {
   const street = low ? 'pine-lobby' : court ? 'n23' : 'commons'
   const welcome = court ? 'welcome' : 'lounge3'
   const car = 'lift' + L
+  const stack = 'administration-stair'
   // The entrance bay runs parallel to Pine Street. Its glazing turns
   // around the stair while the adjoining offices use the gallery axis.
   add(steps, 'Window stair', 'stair', box(cut, turn, stair, windowBay), -cabAxis.a, {
     stair: true,
-    stack: 'administration-stair',
+    stack,
+    floor: low ? 'wood #ad8159' : stone,
     ceiling: 'plaster #ece8dc',
   })
   add(car, 'Elevator', 'lift', [lift, [left, liftV], atWingU(left, 39.281), atWingU(liftX, 39.281)], 0, {
@@ -90,28 +92,29 @@ function administrationLevel(L) {
       atWingU(liftX, 39.281),
       plan(wing, 39.281),
       plan(wing, porch),
-      plan(cut, porch),
-      plan(cut, windowBay),
+      ...(low ? [plan(cut, porch), plan(cut, windowBay)] : []),
       plan(stair, windowBay),
     ],
     -cabAxis.a,
-    { floor: low ? stone : carpet },
+    { floor: low ? 'wood #ad8159' : carpet, stack: low ? stack : undefined },
   )
   if (low) {
     add('supplies', 'Meeting supplies', 'supply', box(cut, lawn, stair, turn), -cabAxis.a, {
       windows: false,
     })
-    add(hub, 'Clock tower landing', 'bend', [
-      plan(stair, lawn),
-      corner,
-      top,
-      [left, liftV],
-      lift,
-      plan(stair, liftEdge),
-    ])
+    add(
+      hub,
+      'Clock tower landing',
+      'bend',
+      [plan(stair, lawn), corner, top, [left, liftV], lift, plan(stair, liftEdge)],
+      0,
+      { keywords: 'vending machines snacks drinks', stack },
+    )
     join(hub, 'supplies', 1.085, plan(stair, 31.511), 'frame')
     open(hub, street, plan(5.12, liftEdge))
     open(hub, steps, plan(stair, 36.411))
+    open(street, steps, plan(stair, 40.125))
+    open(street, steps, plan(1.11, windowBay))
     exit(f, street, ...plan(4.556, porch), 2.06, {
       id: 'street',
       clear: 2.745,
@@ -124,14 +127,16 @@ function administrationLevel(L) {
       court ? 'welcome' : 'commons',
       [plan(cut, lawn), corner, top, hinge, plan(cut, turn)],
       -cabAxis.a,
+      { stack },
     )
-    add(hub, 'Clock tower landing', 'bend', [
-      plan(stair, turn),
-      hinge,
-      [left, liftV],
-      lift,
-      plan(stair, liftEdge),
-    ])
+    add(
+      hub,
+      'Clock tower landing',
+      'bend',
+      [plan(stair, turn), hinge, [left, liftV], lift, plan(stair, liftEdge)],
+      0,
+      { stack },
+    )
     open(welcome, hub)
     open(welcome, steps, plan(1.511, turn))
     join(hub, street, 1.533, plan(4.984, liftEdge), 'glass')

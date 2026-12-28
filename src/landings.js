@@ -157,7 +157,8 @@ function stair(x, z) {
     const [u, v] = local(chapelAxis, x, z)
     for (const [l, r, a, b, y] of wingSteps) if (u >= l && u < r && v >= a && v < b) return y
   }
-  if (x >= -2.9 && x <= -0.79 && z >= 34.94 && z < 45.731) return courtStair(x, z)
+  const step = courtStair(x, z)
+  if (step !== null) return step
   if (x > -16 && x < -14 && z < -66) return cedarStair(x, z)
   if (x > 97 && x < 103 && z > 33 && z < 46) return entrySteps(x, z)
   if (x >= -2.62 && x < 8.79 && z >= 45.73 && z < 50.02)

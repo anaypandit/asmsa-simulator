@@ -162,19 +162,30 @@ test('The welcome lobby uses two entrance leaves and three adjacent lights on th
   assert.equal(d.transom.columns, 1)
 })
 
-test('Flag walk stays level across the slab and the camera clears the wall on both approaches', () => {
+test('Flag walk follows the surveyed fall, stays level across the slab and the camera clears the wall on both approaches', () => {
+  for (const [z, y] of [
+    [29.625, 205.77],
+    [31.125, 205.76],
+    [31.875, 205.74],
+    [32.625, 205.74],
+    [33.375, 205.7],
+    [34.125, 205.69],
+    [34.875, 205.69],
+    [35.625, 205.63],
+  ])
+    assert.ok(Math.abs(206 + surface(-1, z) - y) < 0.035)
   for (const { x, z } of flagWall) assert.ok(blocked(x, z))
   for (let z = 21.17; z < 33.95; z += 0.095) {
     assert.ok(!blocked(-1, z))
     assert.ok(Math.abs(surface(-1.71, z) - surface(-0.381, z)) < 0.006)
-    assert.ok(Math.abs(surface(-1, z) - surface(-1, z + 0.18)) < 0.002)
+    assert.ok(Math.abs(surface(-1, z) - surface(-1, z + 0.18)) < (z < 30.3 ? 0.002 : 0.0064))
     for (const yaw of [0, Math.PI]) {
       const target = { x: -1.029, z, y: surface(-1.029, z) + 1.455 }
       assert.equal(cameraDistance(target, cameraRay(yaw, 0.215), 5.52), 5.52)
     }
   }
 })
-test('The automatic route uses the short turn beside the flags, both ways', () => {
+test('The automatic route follows the straight approach beside the flags, both ways', () => {
   const lawn = { x: -1.22, z: 18.8 },
     door = { x: lawnFront.door, z: 27.98 },
     bottom = { x: -1.85, z: 45.78 }
@@ -186,7 +197,7 @@ test('The automatic route uses the short turn beside the flags, both ways', () =
   ]) {
     const path = navigatorTo(b)(a)
     assert.ok(path.length > 1)
-    assert.ok(path.some((p) => Math.abs(p.x + 1.85) < 0.5 && p.z >= 35 && p.z <= 38))
+    assert.ok(path.some((p) => Math.abs(p.x + 1.115) < 0.21 && p.z >= 35 && p.z <= 38))
     let length = 0
     for (let i = 1; i < path.length; i++) {
       assert.ok(clear(path[i - 1], path[i]))

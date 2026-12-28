@@ -1,3 +1,4 @@
+import { flagGrade } from './path-stairs.js'
 import { segmentBox } from './layout.js'
 import { treadFinish } from './pavement-finish.js'
 
@@ -30,7 +31,7 @@ export function flagWalk(x, z, base, raw) {
   // The short returns meet the older planter and the top stair.
   const dx = center - x
   const left = Math.min(dx, Math.max(-2.96 - x, z - first), Math.max(-3.036 - x, last - z))
-  const walk = -0.247 + Math.max(0, z - 26) * 0.0038 - 0.003 * (x + 1.148)
+  const walk = flagGrade(z) - 0.003 * (x + 1.148)
   const bank = lip(z) - 0.093 + Math.max(0, dx - 0.174) * 0.416
   const hillside = bank + (raw - bank) * ease((dx - 0.43) / 1.18)
   const y = walk + (hillside - walk) * ease((left + 0.102) / 0.214)

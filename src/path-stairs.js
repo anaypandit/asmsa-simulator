@@ -1,89 +1,94 @@
 import { local, world, segmentBox } from './layout.js'
 import { treadFinish } from './pavement-finish.js'
 
-// The rise between the Pine Street lobby and the flagpoles is about
-// 4.3 m. A two-flight stair is an interpretation of this steep strip.
-// Share all edges between the model, player height and rail collisions.
-const left = -2.9,
-  right = -0.79,
-  bottom = 44.81,
-  top = 35.53,
-  low = -4.502,
-  high = -0.212
-const rise = (high - low) / 26,
-  pitch = 0.331
-const half = (high + low) / 2
-const run = 12 * pitch,
-  lowerEnd = bottom - run,
-  upperStart = top + run
-const runs = [
-  [bottom, lowerEnd, low, half],
-  [upperStart, top, half, high],
-]
-export const courtApproach = [[bottom, 45.735, low]]
-for (const [from, to, start, end] of runs) {
-  for (let i = 0; i < 12; i++)
-    courtApproach.push([from - (i + 1) * pitch, from - i * pitch, start + (i + 1) * rise])
-  courtApproach.push([to === top ? 34.94 : upperStart, to, end])
+// The west side of the lobby and the entrance walk share one slope.
+// The 2024 plan shows a continuous flight. The 2025 scan gives a
+// longer run. Individual edges and rail dimensions are estimates.
+export const flagSteps = {
+  left: -1.963,
+  right: -0.267,
+  toe: 44.458,
+  crest: 36.434,
+  bottom: 45.731,
+  top: 34.94,
+  count: 28,
+  low: -4.502,
+  high: -0.338,
 }
+const { left, right, toe, crest, low, high, count } = flagSteps
+export const stepAxis = (left + right) / 2
+const rise = (high - low) / count
+const pitch = (toe - crest) / (count - 1)
+const edge = (i) => toe - i * pitch
+export const courtApproach = [[toe, flagSteps.bottom, low]]
+for (let i = 1; i < count; i++) courtApproach.push([edge(i), edge(i - 1), low + rise * i])
+courtApproach.push([flagSteps.top, crest, high])
 
 export function courtStair(x, z) {
-  if (x < left || x > right) return null
+  if (x < left || x > right || z < flagSteps.top || z > flagSteps.bottom) return null
   for (const [a, b, y] of courtApproach) if (z >= a && z <= b) return y
   return null
 }
+export function flagGrade(z) {
+  const t = Math.min(1, Math.max(0, (z - 30.31) / (flagSteps.top - 30.31)))
+  const approach = -0.247 + 0.0038 * Math.max(0, Math.min(30.31, z) - 26)
+  return approach + (high - approach) * t * t * (3 - 2 * t)
+}
 export function stairBank(x, z, base, deck) {
-  const edge = Math.max(left - x, x - right)
-  const mix = Math.max(0, Math.min(1, (1.27 - edge) / 1.06, (z - 33.31) / 1.57, (46.95 - z) / 1.24))
+  const gap = Math.max(left - x, x - right)
+  const mix = Math.max(0, Math.min(1, (1.155 - gap) / 0.955, (z - 33.31) / 1.57, (46.95 - z) / 1.24))
   if (!mix) return base
+  // Follow the mean grade through successive nosings. Cut a shallow
+  // bed to keep the terrain mesh below the concrete, even in low detail.
   const level =
-    z > lowerEnd
-      ? low + (half - low) * Math.min(1, Math.max(0, (bottom - z) / run))
-      : half + (high - half) * Math.min(1, Math.max(0, (upperStart - z) / run))
+    z < flagSteps.top
+      ? flagGrade(z)
+      : low + (high - low) * Math.max(0, Math.min(1, (toe + pitch / 2 - z) / (pitch * count)))
   const recess = deck
     ? 0
-    : 0.17 * Math.max(0, Math.min(1, (z - 35.09) / 0.37, (45.16 - z) / 0.44, (0.58 - edge) / 0.36))
+    : 0.164 * Math.max(0, Math.min(1, (z - 35.85) / 0.482, (45.052 - z) / 0.476, (0.592 - gap) / 0.364))
   return base + (level - recess - base) * mix
 }
 
-const rails = [left + 0.09, right - 0.09]
-export const courtHandrails = rails.flatMap((x) => [
-  segmentBox([x, bottom + 0.19], [x, lowerEnd], 0.059, half - low + 1.03, low),
-  segmentBox([x, lowerEnd], [x, upperStart], 0.059, 1.03, half),
-  segmentBox([x, upperStart], [x, top - 0.16], 0.059, high - half + 1.03, half),
-])
+const rails = [left + 0.093, right - 0.093]
+export const courtHandrails = rails.flatMap((x) => {
+  const cuts = [0, 7, 14, 21, count - 1]
+  return cuts.slice(1).map((j, k) => {
+    const i = cuts[k],
+      lo = low + i * rise
+    return segmentBox(
+      [x, edge(i) + (i === 0 ? 0.324 : 0)],
+      [x, edge(j) - (j === count - 1 ? 0.317 : 0)],
+      0.063,
+      (j - i + 1) * rise + 1.029,
+      lo,
+    )
+  })
+})
 export function drawCourtStair(G) {
   for (const [a, b, y] of courtApproach) {
-    G.box(left, right, a, b, 206 + y - 0.86, 206 + y - 0.046, '#ab9f8e', treadFinish)
-    G.box(left - 0.012, right + 0.012, a, b + 0.015, 206 + y - 0.046, 206 + y, '#c6bfb3', treadFinish)
-    if (b <= bottom)
-      G.box(left + 0.036, right - 0.036, b - 0.044, b - 0.008, 206 + y, 206 + y + 0.003, '#817e74')
+    G.box(left, right, a, b, 206 + y - 0.533, 206 + y - 0.043, '#aaa49c', treadFinish)
+    G.box(left - 0.009, right + 0.009, a, b + 0.009, 206 + y - 0.043, 206 + y, '#c8c3b9', treadFinish)
+    if (b <= toe)
+      G.box(left + 0.057, right - 0.057, b - 0.047, b - 0.014, 206 + y, 206 + y + 0.003, '#8a857c')
   }
   for (const x of rails) {
-    const metal = '#434e54'
-    const bar = (a, y, b, h, w = 0.046) => G.bar([x, a, 206 + y], [x, b, 206 + h], w, metal, 'cyl')
-    const knots = [
-      [bottom + 0.19, low],
-      [bottom, low],
-      [lowerEnd, half],
-      [upperStart, half],
-      [top, high],
-      [top - 0.16, high],
-    ]
-    for (let i = 1; i < knots.length; i++) {
-      const [a, y] = knots[i - 1],
-        [b, h] = knots[i]
-      for (const k of [0.51, 0.97]) bar(a, y + k, b, h + k)
-      if (i === 1 || i === 5) continue
-      const n = i === 3 ? 1 : 3
-      for (let j = 0; j <= n; j++) {
-        if (j === 0 && i !== 2) continue
-        const at = a + ((b - a) * j) / n,
-          level = y + ((h - y) * j) / n
-        bar(at, level - 0.175, at, level + 0.982, 0.053)
-      }
+    const bar = (a, y, b, h, w = 0.044) => G.bar([x, a, 206 + y], [x, b, 206 + h], w, '#596368', 'cyl')
+    for (const k of [0.515, 0.944]) {
+      bar(toe + 0.324, low + rise + k, toe, low + rise + k)
+      bar(toe, low + rise + k, crest, high + k)
+      bar(crest, high + k, crest - 0.317, high + k)
     }
-    for (const [z, y] of [knots[0], knots.at(-1)]) bar(z, y + 0.51, z, y + 0.97)
+    for (const u of [0, 4, 8, 12, 16, 20, 24, 27]) {
+      const z = edge(u)
+      const y = low + rise * (u + 1)
+      bar(z, y - 0.156, z, y + 0.953, 0.051)
+    }
+    for (const [z, y] of [
+      [toe + 0.324, low + rise],
+      [crest - 0.317, high],
+    ])
+      bar(z, y + 0.515, z, y + 0.944)
   }
 }
 
@@ -121,8 +126,8 @@ export function northBank(x, z, base, deck) {
 // Recess the terrain only slightly at the ends. A full tread of depth
 // here creates a false step across the last half-metre cell of the walk.
 export function landingRecess(x, z, y) {
-  if (y === low && z > bottom && z <= 45.735 && x >= left && x <= right) return 0.034
-  if (y === high && z >= 34.94 && z <= top && x >= left && x <= right) return 0.054
+  if (y === low && z > toe && z <= flagSteps.bottom && x >= left && x <= right) return 0.034
+  if (y === high && z >= flagSteps.top && z <= crest && x >= left && x <= right) return 0.054
   if ((y === upper || y === lower) && x > -86 && x < -81 && z > -28 && z < -22) return 0.029
   return 0.15
 }

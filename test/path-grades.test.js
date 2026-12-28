@@ -5,6 +5,7 @@ import {
   northAxis,
   northTreads,
   courtApproach,
+  stepAxis,
   courtHandrails,
   northHandrails,
 } from '../src/path-stairs.js'
@@ -46,7 +47,7 @@ test('The Whittington and Academic walks do not inherit the tilt of the planting
 })
 test('Level treads support walkers above the terrain, and the rails stop lateral shortcuts', () => {
   for (const [steps, at] of [
-    [courtApproach, (s, t) => [-1.845 + t, s]],
+    [courtApproach, (s, t) => [stepAxis + t, s]],
     [northTreads, (s, t) => world(northAxis, s, t)],
   ]) {
     for (const [i, [a, b, h]] of steps.entries()) {
@@ -60,9 +61,9 @@ test('Level treads support walkers above the terrain, and the rails stop lateral
     }
   }
   for (const rail of [...courtHandrails, ...northHandrails]) assert.ok(blocked(rail.x, rail.z))
-  assert.equal(courtApproach.length, 27)
+  assert.equal(courtApproach.length, 29)
   assert.equal(northTreads.length, 9)
-  assert.ok(courtApproach[13][1] - courtApproach[13][0] > 1.3)
+  for (const [a, b] of courtApproach.slice(1, -1)) assert.ok(Math.abs(b - a - 0.2972) < 0.0001)
 })
 test('The diagonal approach at the north end is traversable in both directions', () => {
   const a = { x: -85.3, z: -20.2 },
@@ -116,7 +117,7 @@ test('The rendered paths meet the landing and stay below the treads on both terr
       }
     }
     for (const [steps, at] of [
-      [courtApproach, (s, t) => [-1.845 + t, s]],
+      [courtApproach, (s, t) => [stepAxis + t, s]],
       [northTreads, (s, t) => world(northAxis, s, t)],
     ]) {
       for (const [a, b, h] of steps)
@@ -129,9 +130,9 @@ test('The rendered paths meet the landing and stay below the treads on both terr
 })
 test('Shared stair pins face along the steps without colliding with the flagpoles', () => {
   for (const [x, z] of [
-    [-1.85, 44.05],
-    [-1.85, 40],
-    [-1.85, 35.58],
+    [stepAxis, 44.05],
+    [stepAxis, 40],
+    [stepAxis, 35.58],
     [-83.4, -25.23],
   ]) {
     assert.ok(roomForPin(x, z))

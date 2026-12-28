@@ -724,9 +724,8 @@ function access() {
     // The 1.38 m returns and the passage beneath Selig’s canopy are
     // rotated off the .5 m grid. A .66 m buffer would close both routes.
     // Allow the avatar radius plus a smaller margin at these passages.
-    // The last flagpole and the handrail force a slight dogleg after
-    // the planter. Keep 43.5 cm clear as we cross the upper landing.
-    const atFlagTurn = x >= -2 && x <= -1.5 && z >= 34.5 && z <= 35.5
+    // Keep the nearest lattice column between both stair rails open.
+    const atFlagTurn = x === -1 && z >= 34.5 && z <= 45.5
     const atNorthSteps = x > -86 && x < -81 && z > -28 && z < -22
     const atChapel = x > 37.5 && x < 41.5 && z > -7.5 && z < -3.4
     // On the narrow shoulder of Alumni Lane, z = -54.5 brushes the

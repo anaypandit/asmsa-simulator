@@ -1,4 +1,5 @@
 import { vending } from './vending.js'
+export { stair } from './admin-stair.js'
 import { half } from './model.js'
 import {
   computer,
@@ -14,7 +15,6 @@ import {
   book,
   table,
 } from './furniture.js'
-import { returnStair } from './stairs.js'
 import {
   plan,
   pine,
@@ -36,40 +36,6 @@ import {
 } from './admin-fixtures.js'
 
 const pi = Math.PI
-
-// The street end is one storey below the upper lawn. The same stair
-// occupies the glazed return on each floor, turning on a half landing.
-export function stair(f, H) {
-  const g = pine(f, 1.791, 37.969, pi)
-  returnStair(g, {
-    w: 3.328,
-    travel: 3.656,
-    land: 1.634,
-    steps: 13,
-    metal: 'metal #494c4e',
-    tread: 'stone #d8c6a9',
-    panel: 'glass #adccc9',
-  })
-  lineLight(g.at(0, 1.296), 2.454, H, 0.194)
-  const number = f.model.floor.label
-  const rear = g.at(0, -5.578)
-  if (f.room.up) {
-    // The wall light sits beyond the perimeter guard at the mid-landing.
-    rear.box(0, 3.387, 0, 2.106, 0.116, 0.11, black)
-    rear.box(0, 3.327, 0.009, 2.029, 0.022, 0.092, led)
-    rear.light(0, 3.103, 0.488, 2.751, 1.06)
-  } else {
-    lineLight(g.at(0, -3.851), 2.114, H, 0.2)
-  }
-  const wall = pine(f, 3.618, 36.482, -half)
-  if (number !== '1') {
-    wall.box(0, 1.614, 0, 0.947, 1.55, 0.058, '#244253')
-    wall.label(0, 1.744, 0.031, 0.811, 1.091, number, null, '#f8f5ed')
-    wall.label(0, 1.112, 0.031, 0.784, 0.172, number === '2' ? 'COURTYARD' : 'UPPER LEVEL', null, '#e7cf9b')
-  }
-  if (f.room.down) print(rear.at(0, 0, 0, 1.438), 2.084, 1.085, number === '2' ? 1 : 7)
-  g.target(f.room.up ? -0.396 : 0.808, 1.891, pi, f.room.up ? -0.051 : 0.365)
-}
 
 // A walk-in car with an open threshold. The original drawing only
 // establishes the footprint of the shaft under the clock tower.
@@ -186,28 +152,13 @@ function reception(f) {
   planter(g.at(-v, -0.953, 0, finish), 0.579)
 }
 
-function nook(f, H, low) {
-  const wall = pine(f, 1.809, 43.802)
-  if (low) {
-    vending(wall.at(0, 0.506))
-    planter(wall.at(-1.419, 0.448), 1.344, 13)
-  } else {
-    loungeSet(wall.at(0, 0.554), true)
-    print(wall.at(0, 0, 0, 1.694), 1.364, 0.834, 8)
-  }
-  downlight(wall.at(0, 0.846), H, 2.607)
-}
-
 export function street(f, H, low) {
-  nook(f, H, low)
   if (low) {
+    downlight(pine(f, 1.296, 45.065), H, 2.478)
     const wall = pine(f, 8.083, 40.665, -half)
     battens(wall, 2.565, H)
     welcomePanel(wall.at(0, 0.086, 0, 2.144), 1.843, 0.956, 'Campus Administration')
     reception(wall.at(0, 2.016))
-    const back = pine(f, 3.855, 40.113, half)
-    sofa(back.at(-0.124, 0.481), 2.136, 'fabric #3e555d')
-    vista(back.at(-0.124, 0, 0, 1.703), 2.872, 1.114, true)
     const seat = pine(f, 7.551, 44.125, -half)
     loungeSet(seat)
     raft(pine(f, 6.083, 40.583), 2.13, 3.257, H)
@@ -279,6 +230,8 @@ export function courtLobby(f, H, upper) {
 export function landing(f, H) {
   const low = f.model.floor.label === '1'
   if (low) {
+    // The handbook places the two machines on this floor only.
+    vending(pine(f, 4.334, 33.849, half))
     const wall = plan(f, -11.538, -2.594, -half)
     battens(wall, 2.092, H)
     screen(wall.at(0, 0.106, 0, 1.749), 1.467, 'Board room')

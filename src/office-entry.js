@@ -1,3 +1,4 @@
+import { courtStair, stepAxis } from './path-stairs.js'
 import { frame, span } from './construction.js'
 import { streetPorch, lawnPorch } from './layout.js'
 
@@ -9,6 +10,24 @@ export const officeGlazing = [
   { side: 'x+', plane: 8.213, from: 42.084, to: 45.066, columns: 3, reach: 0.531 },
   { side: 'x-', plane: -0.16, from: 36.676, to: 44.117, columns: 8, reach: 0.837 },
 ]
+// Carry the west glass down beside the parallel outside stair. Reuse
+// the same stepped sills from both sides. The lower stops are estimates.
+export const pineLights = []
+const west = officeGlazing.find((g) => g.side === 'x-')
+const bay = (west.to - west.from) / west.columns
+for (let i = 0; i < west.columns; i++) {
+  const start = west.from + i * bay
+  const base = 206 + courtStair(stepAxis, start) + 0.048
+  const top = 205.126
+  if (top - base < 0.219) continue
+  pineLights.push({
+    center: start + bay / 2,
+    width: bay - 0.052,
+    base,
+    top,
+    rails: base < 204 ? [204.177] : [],
+  })
+}
 // The highest row is close to the soffit. Airborne returns are strongest
 // on the sloped tops of the shelves, so draw their outer lips below this.
 export const officeShelves = [207.671, 208.859, 211.321, 212.901]
@@ -163,6 +182,17 @@ export function officeEntry(art) {
       shelf(wall, mid, width, columns, y, reach, left)
     }
     if (!left) pane(201.566, 205.126, [204.177])
+    else
+      for (const light of pineLights)
+        wall.pane(light.center, light.width, light.base, light.top, {
+          rails: light.rails,
+          trim: silver,
+          tint: blue,
+          reveal: 0.068,
+          frame: 0.058,
+          sill: false,
+          offset: 0.034,
+        })
   }
 
   // A dark circular inset is visible in the masonry. Use a plain disk

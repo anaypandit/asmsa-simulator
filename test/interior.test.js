@@ -327,7 +327,7 @@ test('A walk into a physical doorway preserves its side, elevation and facing bo
   assert.ok(doors >= 22)
 })
 
-test('Each return stair can be walked both ways without a discontinuity on its landing', () => {
+test('Every stair can be walked both ways without a discontinuity at the floor change', () => {
   for (const b of directory)
     for (const floor of b.floors) {
       if (!floor.rooms.some((r) => r.stair)) continue
@@ -406,7 +406,8 @@ test('Previews, search aliases and current building names point to real destinat
     ['foosball', 'selig-hall', 'commons'],
     ['air hockey', 'selig-hall', 'commons'],
     ['billiards', 'selig-hall', 'union'],
-    ['vending admin', 'administration', 'pine-lobby'],
+    ['vending admin', 'administration', 'branch1'],
+    ['exhibits admin', 'administration', 'pine-lobby'],
     ['student center vending', 'student-center', 'n3hub'],
     ['DOLPHIN bay cafe', 'student-center', 'cafe'],
     ['dorm', 'student-center'],

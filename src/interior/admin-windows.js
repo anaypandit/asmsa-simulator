@@ -5,6 +5,7 @@ import {
   officeCourtBays,
   officeCourtRows,
   officeGlazing,
+  pineLights,
   pineGlazing,
 } from '../office-entry.js'
 
@@ -52,7 +53,11 @@ export function windows(level, datum) {
     } else if (street || near(p[0], q[0])) {
       for (const { plane, from, to, columns, side } of officeGlazing) {
         if (street ? side !== 'z+' : side === 'z+' || !near(p[0], plane)) continue
-        if (level === 1 && side === 'x-') continue
+        if (level === 1 && side === 'x-') {
+          for (const light of pineLights)
+            add(p[1] - light.center, light.width, light.base, light.top, 1, light.rails)
+          continue
+        }
         const center = (from + to) * 0.5
         const point = street ? p[0] - center : side === 'x+' ? center - p[1] : p[1] - center
         if (level === 1) add(point, to - from, 201.566, 205.126, columns, [204.177])

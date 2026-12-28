@@ -289,7 +289,7 @@ test('The Pine crossing connects the CIC sidewalk to the former hospital steps w
         [sites[a].name, sites[b].name, length].join(' '),
       )
       if (start === 0 && end === 9) {
-        assert.ok(line.some(({ x, z }) => Math.abs(x + 1.845) < 0.51 && z > 36 && z < 44))
+        assert.ok(line.some(({ x, z }) => Math.abs(x + 1.115) < 0.22 && z > 36 && z < 44))
         assert.ok(line.some(({ x, z }) => x < -24 && x > -63 && z > 46 && z < 51))
         for (let i = 1; i < line.length; i++) {
           const p = line[i - 1],

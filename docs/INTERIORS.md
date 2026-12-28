@@ -268,6 +268,14 @@ The [view from above the lawn](https://www.asmsa.org/wp-content/uploads/2025/10/
 
 The outdoor stair now meets the [upper lounge](https://anaypandit.github.io/asmsa-simulator/#inside/administration/office-end3). The deck height of 210.019 m and simulated floor at 209.997 m differ by 22 mm. That is an internal fit between estimates. The real clearance and permitted use of this door are unknown. The simulation lets you walk in both directions.
 
+### Pine Street stair and exhibits
+
+The [2024 drawing, page 16](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=16) shows a long flight along the west wall from the [entrance](https://anaypandit.github.io/asmsa-simulator/#inside/administration/pine-lobby) to the courtyard level. Here the next stair starts alongside the first and turns back toward the offices above. Counting and spacing the lines on that drawing gives about 24 risers across 6.96 m of travel for the lower flight. The model rises 4.191 m and uses 13 risers on each half of the upper turn. Those sizes, the light well, the steel sections and the height of the lower glass are estimated. The meeting rooms run alongside the well to the street windows. The lobby, landing and upper commons stay in view during a floor change.
+
+The [student exhibits](https://anaypandit.github.io/asmsa-simulator/#view/exhibits) are based on [one photograph](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0669.jpg) and [a second angle](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0674.jpg) taken seven seconds apart during the [February 2025 visit](https://www.asmsa.org/news/new-ua-system-president-visits-campus/). A long silver stringer, perforated screens and four recessed shelves beside a wood floor suggest this stair. The photographs do not identify the building. The [79 image marks](VIEWPOINTS.md#checking-indoor-landmarks) let you check the shape of the display independently of that location assumption. The miniature building, folded fans, ceramics and framed pieces are original interpretations. The display may change.
+
+The [2026–27 student handbook, PDF page 40](https://www.asmsa.org/wp-content/uploads/2026/07/ASMSA-Student-Handbook-2026.pdf#page=40) places vending machines on the first floor. The position by the [clock tower landing](https://anaypandit.github.io/asmsa-simulator/#inside/administration/branch1) is approximate. The [outside steps beside the glass](SURVEY.md#flagpole-steps) have a separate rise and run.
+
 ### Checking the Administration drawings
 
 Run `node tools/check-plans.js --detail` from the project root. The [control table](plan-control.csv) records samples from the 2,500 × 1,656 pixel image embedded on PDF page 16. Pixel centers start at zero in the upper left. The horizontal axis `u` follows the long wing, and `v` runs down the sheet. The line locations come from the dark centers of wall strokes. Some overlap other drawing symbols.
@@ -279,8 +287,8 @@ For each span the [comparison script](../tools/check-plans.js) maps the two boun
 | Area calculation | Square feet |
 | --- | ---: |
 | Sum of room polygons on all three levels | 12,469 |
-| Less openings above both stair flights | 12,076 |
-| Less estimated wall strips as well | 11,308 |
+| Less stair and light well openings | 11,894 |
+| Less estimated wall strips as well | 11,147 |
 
 The calculation includes modeled storage. It subtracts a full strip for each interior wall run and half a strip at the exterior centerline. Junctions can overlap and door openings remain in the strips. The architect’s figure remains the reference. The published figure does not specify the same counting method.
 
