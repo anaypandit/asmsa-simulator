@@ -134,6 +134,7 @@ function dress(fabric, index) {
         0.0097,
         0.0084,
         0.88 + j * 0.032,
+        3,
       )
     }
   }
@@ -158,14 +159,24 @@ function sit(actor, seat, floor) {
   for (const { s, leg, knee, foot, arm } of rig.sides) {
     arm.position.set(s * 0.19, arm.station.y - rig.chest.station.y - 0.016, 0.014)
     // Music stands have a tripod directly in front of each chair.
-    const forward =
-      (musician(seat) ? 0.292 : seat.watch != null ? 0.484 + 0.079 * Math.sin(index * 2) : 0.416) +
-      0.031 * s * Math.cos(3.412 * index + 0.34)
+    const relaxed = seat.room === 'union' && Math.abs(seat.a) === Math.PI / 2
+    const forward = relaxed
+      ? s < 0
+        ? 0.592
+        : 0.392
+      : (musician(seat) ? 0.292 : seat.watch != null ? 0.484 + 0.079 * Math.sin(index * 2) : 0.416) +
+        0.031 * s * Math.cos(3.412 * index + 0.34)
     const cosine = (down * down + forward * forward - thigh * thigh - shin * shin) / (2 * thigh * shin)
     const angle = Math.acos(MathUtils.clamp(cosine, -1, 1))
     const upper =
       -Math.atan2(forward, down) - Math.atan2(shin * Math.sin(angle), thigh + shin * Math.cos(angle))
-    const spread = seat.style === 'wheel' ? 0.591 : 0.051 + 0.041 * (index % 3)
+    const spread = relaxed
+      ? s < 0
+        ? 0.044
+        : 0.163
+      : seat.style === 'wheel'
+        ? 0.591
+        : 0.051 + 0.041 * (index % 3)
     leg.rotation.set(upper, s * spread, 0, 'YXZ')
     knee.rotation.x = angle
     foot.rotation.x = -upper - angle
@@ -577,6 +588,102 @@ function lead(actor, spot, time, arms) {
   )
 }
 
+// Keep the computer and paperback in the existing visitor draw. Each
+// gets a small independent range. Coordinates are measured from the
+// sitter, with the keyboard laid along the slope of the thighs.
+function homework({ loft }, actor) {
+  const { rig, index, height } = actor
+  const bind = rig.origin
+  const plate = (tint, x, y, z, w, h, d, pitch = 0, roll = 0) => {
+    const ax = Math.sin(pitch),
+      bx = Math.cos(pitch)
+    const az = Math.sin(roll),
+      bz = Math.cos(roll)
+    loft(
+      bind,
+      tint,
+      [
+        [0, 1, -1, 1],
+        [1, 1, -1, 1],
+      ],
+      {
+        n: 4,
+        bend(v, a, j) {
+          const du = a < Math.PI ? w / 2 : -w / 2,
+            dv = a === 0 || a > Math.PI ? d / 2 : -d / 2
+          const dh = (j - 0.5) * h
+          const dy = du * az + dh * bz
+          v.x = x + du * bz - dh * az
+          v.y = (y + dy * bx - dv * ax - (index === 4 ? 0.026 : 0)) / height
+          v.z = z + dy * ax + dv * bx
+        },
+      },
+    )
+  }
+  if (index === 4) {
+    const tilt = 0.151
+    plate('#b5bdc9', 0, 0.636, 0.276, 0.346, 0.016, 0.23, tilt)
+    plate('#343c46', 0, 0.639, 0.317, 0.31, 0.005, 0.119, tilt)
+    plate('#89949f', 0, 0.657, 0.211, 0.121, 0.004, 0.062, tilt)
+    for (let i = -1; i <= 1; i++) {
+      const dz = i * 0.026
+      plate('#7b818a', 0, 0.642 - dz * 0.152, 0.318 + dz, 0.29, 0.002, 0.003, tilt)
+    }
+    plate('#717881', 0, 0.72, 0.412, 0.342, 0.226, 0.011, 0.209)
+    plate('#b3bdc9', 0, 0.72, 0.418, 0.339, 0.223, 0.004, 0.209)
+    plate('#152637', 0, 0.723, 0.405, 0.322, 0.205, 0.004, 0.209)
+    plate('#8eafbe', 0, 0.721, 0.401, 0.291, 0.173, 0.002, 0.209)
+    plate('#e9c877', 0.113, 0.801, 0.439, 0.061, 0.024, 0.003, 0.209)
+  } else {
+    // A shallow V at the binding, with rows of gray type on each page.
+    const tilt = -0.901
+    for (const s of [-1, 1]) {
+      plate('#813e2e', s * 0.079, 0.812, 0.326, 0.158, 0.027, 0.219, tilt, s * 0.118)
+      plate('#f5eacf', s * 0.079, 0.822, 0.313, 0.151, 0.019, 0.211, tilt, s * 0.118)
+      for (let j = -2; j <= 2; j++) {
+        const dz = j * 0.028
+        plate(
+          '#a19d91',
+          s * 0.079,
+          0.83 + 0.784 * dz,
+          0.303 + 0.621 * dz,
+          0.109,
+          0.002,
+          0.007,
+          tilt,
+          s * 0.118,
+        )
+      }
+    }
+  }
+}
+
+function atSofa(actor, activity, t, arms) {
+  const { rig, height } = actor
+  const typing = activity === 'type'
+  const look = Math.sin(t * 0.581),
+    shift = Math.sin(t * 1.24)
+  const lean = (typing ? 0.146 : 0.198) + 0.021 * look
+  rig.chest.rotation.set(lean, 0.045 * shift, -0.024)
+  rig.head.rotation.set((typing ? 0.642 : 0.802) - lean + 0.051 * shift, 0.086 * look, 0.023 * look)
+  for (let i = 0; i < 2; i++) {
+    if (typing) {
+      const phase = t * 6.05 + Math.PI * i
+      arms[i](
+        rig,
+        true,
+        0.108 + 0.02 * Math.sin(phase * 0.531),
+        (0.711 + 0.008 * Math.sin(phase)) / height,
+        0.22 + 0.012 * Math.cos(phase),
+        -1.101,
+        0.212,
+      )
+    } else {
+      arms[i](rig, true, 0.191, (0.792 + 0.004 * shift) / height, 0.175, -1.614, 0.024)
+    }
+  }
+}
+
 export function seatedActor(fabric, index, band = 0) {
   const first = fabric.count()
   const actor = { ...dress(fabric, index + 12 * band), index, first, last: fabric.count() }
@@ -587,6 +694,8 @@ export function seatedActor(fabric, index, band = 0) {
   if (band && index < 3) counterProp(fabric, rig, index)
   if (!band && index < 6) actor.tool = studioTool(fabric, actor)
   actor.withProp = fabric.count()
+  if (!band && (index === 4 || index === 5)) homework(fabric, actor)
+  actor.withStudy = fabric.count()
   const arms = rig.sides.map(reach)
   let current
   actor.pose = ({ seat, floor, activity, table }, time) => {
@@ -637,6 +746,17 @@ export function seatedActor(fabric, index, band = 0) {
     )
     const blink = Math.abs((t % 4.71) - 2.33)
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
+    if (activity === 'type' || activity === 'page') return atSofa(actor, activity, t, arms)
+    if (seat.room === 'union' && Math.abs(seat.a) === Math.PI / 2) {
+      // The end cushion has an armrest on the sitter’s left. Drop
+      // the elbow over the padding and turn towards the opposite wall.
+      const lean = -0.161 + breath
+      rig.chest.rotation.set(lean, 0.316 * twist, 0.094)
+      rig.head.rotation.set(0.068 - 0.019 * glance, 0.696 * twist + 0.081 * glance, -0.065)
+      arms[0](rig, true, 0.345, 0.758 / height, 0.22, -1.382, 0.073)
+      arms[1](rig, true, 0.184, (0.742 + 0.018 * glance) / height, 0.232, -1.122, 0.497)
+      return
+    }
     for (let i = 0; i < 2; i++) {
       const shift = Math.sin(index * 2.113 + i * 1.836)
       if (musician(seat) && actor.withInstrument > actor.last) {

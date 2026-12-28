@@ -1,5 +1,6 @@
 import { rearWindows, endWindows, landingGlass, lawnWindow, seligBays } from '../selig-glazing.js'
 import { seligAxis, chapelAxis, local, world } from '../layout.js'
+import { lowerThreshold } from './selig-stairs.js'
 import { bridgeDoor, passageDoor, passageWidth } from './vault-stair.js'
 import { exit, finish, level, link, room, cab } from './plan.js'
 
@@ -101,7 +102,17 @@ function circulation(f, L) {
     landing,
     L === 1 ? 'Selig landing' : 'East landing',
     'seligStair',
-    [east, lo, 16.96, lower ? 5.24 : 5.01],
+    // On G the lower stair begins at the south edge of the passage.
+    // Split this edge at that corner to keep the whole passage open.
+    lower
+      ? [
+          [east, lo],
+          [16.96, lo],
+          [16.96, 5.24],
+          [east, 5.24],
+          [east, lowerThreshold],
+        ]
+      : [east, lo, 16.96, 5.01],
     {
       selig: 'east',
       stack: 'selig-east',
@@ -110,8 +121,7 @@ function circulation(f, L) {
       windows: glazing(L),
     },
   )
-  const approach = link(f, lower ? 'union' : hall, landing, 1.676, [east, 0], lower ? 'door' : 'open')
-  if (lower) approach.finish = 'metal #aaa9a6'
+  link(f, lower ? 'union' : hall, landing, 0, [east, 0], 'open')
   if (!L) return
   const center = 'stair-' + L
   const sill = [0, 208.426, 211.543, 214.604][L] - bases[L]
@@ -180,10 +190,10 @@ function circulation(f, L) {
 }
 function common() {
   const f = level('common', 'G', 'Student Union', bases[0], 2.716, {
-    finish: 'stone #a49f9b',
+    finish: 'stone #afa6a0',
     main: 'union',
   })
-  const exposed = { ceiling: '#646264', lamps: false, windows: glazing(0), wall: 'plaster #e2e0dc' }
+  const exposed = { ceiling: 'plaster #d3d1cf', lamps: false, windows: glazing(0), wall: 'plaster #e2e0dc' }
   room(f, 'union', 'Student Union', 'union', [0.61, -4.9, east, 5.01], { ...exposed, selig: 'union' })
   room(f, 'commons', 'Games area', 'meeting', [gameEdge, -4.9, 0.61, lowerAisle], {
     ...exposed,
@@ -208,7 +218,8 @@ function common() {
   link(f, 'common-hall', 'commons', 0, null, 'open')
   link(f, 'union', 'commons', 0, null, 'open')
   link(f, 'union', 'alcove', 0, null, 'open')
-  exit(f, 'alcove', 16.96, -3.72, 1.17, { id: 'union', clear: 2.17 })
+  link(f, 'alcove', 'link-lower', 0, null, 'open')
+  exit(f, 'alcove', 16.96, -3.72, 1.17, { id: 'union', clear: 2.17, solid: true })
   link(f, 'common-hall', 'wash-0', 1.122).finish = 'metal #aaa9a6'
   link(f, 'common-hall', 'laundry', 1.546).finish = 'metal #aaa9a6'
   return f

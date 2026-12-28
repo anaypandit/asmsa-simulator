@@ -242,14 +242,21 @@ export function nook(f, w, d, H) {
   if (f.room.id === 'alcove') {
     // Keep the northern half of this bay open to the Union's side door.
     lineLight(f.at(0, 0), 2.092, H, 0.437)
-    const g = f.at(0, d / 2 - 0.547, Math.PI)
-    table(g, w - 1.016, 0.739, 0.76, maple)
+    const g = f.at(-0.741, -d / 2 + 0.547)
+    table(g, 2.114, 0.739, 0.76, maple)
     for (const s of [-1, 1]) {
-      chair(g.at(s * 0.653, 0.597, Math.PI), s > 0 ? '#42615e' : '#555b64', 'office')
-      book(g.at(s * 0.63, 0.079, s * 0.113, 0.76), 0.236, s > 0 ? '#964b38' : navy)
+      chair(g.at(s * 0.549, 0.597, Math.PI), s > 0 ? '#42615e' : '#555b64', 'office')
+      book(g.at(s * 0.543, 0.079, s * 0.113, 0.76), 0.236, s > 0 ? '#964b38' : navy)
     }
     pinboard(g.at(0, -0.439))
-    f.target(-1.117, -1.126, 0.745, 0.124)
+    const wall = f.at(w / 2 - 0.119, 0.876, -half)
+    wall.box(0, 1.565, 0.012, 0.422, 0.166, 0.021, 'metal #46454a')
+    wall.label(0, 1.568, 0.026, 0.353, 0.099, 'SELIG HALL', null, '#e2e6ed')
+    for (const x of [-1.334, -0.643, 0.484]) {
+      wall.cyl(x, 1.493, 0.018, 0.024, 2.401, steel)
+      wall.box(x, x < -1 ? 1.111 : 0.355, 0.036, 0.113, 0.141, 0.082, 'metal #dedde0')
+    }
+    f.target(-1.117, 0.976, 2.451, 0.174)
     return
   }
   if (f.room.id === 'reception') {

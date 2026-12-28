@@ -2,8 +2,8 @@ import { half, sequence, seed } from './model.js'
 import { playArea, hockey, foosball } from './game-tables.js'
 import { steel, ink, paper, navy, table, book, cup } from './furniture.js'
 
-const dotted = 'dots #384f60',
-  blue = 'fabric #394e71'
+const dotted = 'dots #354951',
+  blue = 'fabric #344561'
 const lightSteel = 'metal #b4b2af',
   pipe = 'metal #969594'
 
@@ -44,27 +44,125 @@ function ceiling(f, w, d, H) {
     })
   }
   const cols = Math.max(1, Math.round(d / 1.872))
-  const across = f.room.id === 'union'
   for (let i = 0; i < rows; i++) {
     const x = w * ((i + 0.5) / rows - 0.5)
     for (let j = 0; j < cols; j++) {
-      const g = f.at(x, d * ((j + 0.5) / cols - 0.5), across ? half : 0)
-      const length = across ? d / cols - 0.23 : w / rows - 0.43
+      const g = f.at(x, d * ((j + 0.5) / cols - 0.5), 0)
+      const length = w / rows - 0.43
       for (const s of [-1, 1]) g.cyl(s * length * 0.429, H - 0.223, 0, 0.011, 0.446, '#59575b')
       g.box(0, H - 0.442, 0, length, 0.114, 0.149, 'metal #bfbdb8')
       g.box(0, H - 0.506, 0, length - 0.038, 0.021, 0.142, 'glow #fffdf7')
-      g.light(0, H - 0.563, 0, across ? 2.722 : 1.994, across ? 1.475 : 0.644, '#eff4ff')
+      g.light(0, H - 0.563, 0, 1.994, 0.644, '#eff4ff')
+    }
+  }
+}
+// Long light boxes are suspended in pairs above the sofas. Their ends
+// and the viewing angle come from the school photo. The quiet side of
+// the room continues the grid at the same spacing.
+function strip(q, length, y, H, power) {
+  const white = 'metal #d2d0ce'
+  q.box(0, y + 0.059, 0, length, 0.107, 0.174, white)
+  q.box(0, y + 0.009, 0, length - 0.022, 0.021, 0.168, 'glow #fffaff')
+  for (const s of [-1, 1]) {
+    const u = s * (length / 2 - 0.097)
+    q.cyl(u, (y + 0.117 + H) / 2, 0, 0.009, H - y - 0.114, 'metal #626262')
+    q.cyl(u, y + 0.118, 0, 0.023, 0.025, pipe)
+    q.box(s * (length / 2 + 0.003), y + 0.059, 0, 0.008, 0.106, 0.173, lightSteel)
+  }
+  q.light(0, y - 0.041, 0, 2.834, power, '#f4f4ff')
+  q.block(0, 0, length, 0.174, H, 0, y, 'soffit')
+}
+function unionCeiling(q, H) {
+  const white = 'metal #e6e3dd'
+  const seam = 'metal #9b9da2'
+  const blue = 'metal #565484'
+  const east = 13.111,
+    west = 0.61
+  for (const x of [1.673, 4.745, 8.934, 12.184]) {
+    q.box(x, H - 0.074, 0, 0.111, 0.144, 9.644, 'metal #969593')
+    q.box(x, H - 0.151, 0, 0.231, 0.022, 9.644, 'metal #bebeba')
+    // Conduit follows one edge of each joist.
+    for (const off of [0.159, 0.207, 0.261]) {
+      q.rod([x + off, H - 0.056, -4.79], [x + off, H - 0.056, 4.891], 0.031, lightSteel)
+    }
+    const grille = q.at(x, -4.778)
+    grille.box(0, H - 0.41, 0, 0.74, 0.217, 0.04, lightSteel)
+    for (let k = -3; k <= 3; k++) grille.box(0, H - 0.41 + 0.025 * k, 0.027, 0.678, 0.014, 0.011, '#6b6865')
+  }
+  for (const z of [1.305, -1.034]) {
+    q.box(6.86, H - 0.081, z, 12.5, 0.161, 0.242, 'plaster #c0bdb8')
+    q.box(6.86, H - 0.138, z, 12.5, 0.045, 0.293, 'plaster #d1d0cb')
+  }
+  // Foil-wrapped runs under the beams. Break up their reflections at
+  // the sleeve joints, leaving space for the pendant wires in between.
+  for (const [z, diam] of [
+    [-3.71, 0.174],
+    [-2.519, 0.059],
+    [-2.408, 0.055],
+    [0.105, 0.083],
+    [0.823, 0.141],
+    [3.413, 0.166],
+  ]) {
+    const y = 2.552 - diam / 2
+    const wrap = diam > 0.13
+    q.rod([west, y, z], [east, y, z], diam, wrap ? 'metal #c6c5cb' : pipe)
+    sequence(west + 0.211, east - 0.234, wrap ? 26 : 10, (x, i) => {
+      const mount = i % 4 === 1
+      q.rod(
+        [x, y, z],
+        [x + (mount ? 0.035 : 0.011), y, z],
+        diam + (mount ? 0.017 : 0.005),
+        mount ? seam : 'metal #dbdade',
+      )
+      if (mount) q.cyl(x + 0.014, (y + H) / 2, z, 0.014, H - y, 'metal #686869')
+    })
+  }
+  // The small white branches turn down into the cross pipe over the
+  // central seating group. Use rounded elbows at each change in direction.
+  const connection = (x, y, z, d) => {
+    q.ball(x, y, z, d, d, d, white)
+    for (const s of [-1, 1]) q.rod([x, y, z + s * 0.058], [x, y, z + s * 0.072], d + 0.007, blue)
+  }
+  const y = 2.339
+  for (const x of [7.451, 10.585]) {
+    q.rod([x, y, -0.621], [x, y, 4.906], 0.065, white)
+    for (const z of [0.336, 1.902, 2.764, 3.998, 4.612]) {
+      q.rod([x, y, z], [x, y, z + 0.041], 0.098, lightSteel)
+      q.cyl(x, (y + H) / 2, z + 0.021, 0.016, H - y, pipe)
+      q.rod([x, y, z - 0.019], [x, y, z - 0.01], 0.081, blue)
+    }
+    q.rod([x, y, 4.792], [x, y, 4.924], 0.136, white)
+  }
+  for (const z of [2.294, 4.373]) {
+    q.rod([6.826, y, z], [7.451, y, z], 0.074, white)
+    q.rod([6.826, y, z], [6.826, H, z], 0.076, white)
+    q.ball(6.826, y, z, 0.08, 0.08, 0.08, white)
+    connection(7.451, y, z, 0.082)
+  }
+  for (const s of [-1, 1]) {
+    const p = q.at(8.613, 0.641 + s * 0.119)
+    p.rod([-7.968, 2.405, 0], [4.452, 2.405, 0], 0.043, pipe)
+    p.cyl(0, 2.351, 0, 0.055, 0.102, steel)
+    p.box(0, 2.261, 0, 0.066, 0.104, 0.012, '#e4a436')
+  }
+  for (const [i, x] of [3.467, 6.462, 9.423, 12.416].entries()) {
+    for (const [j, z] of [-3.886, -2.328, -0.717, 0.698, 2.284, 3.867].entries()) {
+      const arm = j > 3
+      const length = arm ? 1.433 : 1.234
+      // The nearer strip at the wall is staggered forward in the view.
+      const offset = j === 5 && i === 1 ? -0.596 : i === 3 && j < 4 ? 0.137 : 0
+      strip(q.at(x + offset, z, half), length, arm ? 2.256 : 2.29, H, arm ? 1.56 : 1.055)
     }
   }
 }
 function post(g, H, conduit) {
-  g.box(0, H * 0.5, 0, 0.439, H, 0.429, 'plaster #e0dedb')
-  g.box(0, 0.055, 0, 0.478, 0.109, 0.466, '#847f77')
-  g.box(0, H - 0.182, 0, 0.556, 0.347, 0.508, 'plaster #d1cfcd')
-  g.shade(0, 0, 0.569, 0.574, 0.622)
-  g.block(0, 0, 0.463, 0.45, H)
+  g.box(0, H * 0.5, 0, 0.333, H, 0.353, 'plaster #e0dedb')
+  g.box(0, 0.055, 0, 0.348, 0.109, 0.366, '#847f77')
+  g.box(0, H - 0.182, 0, 0.378, 0.294, 0.396, 'plaster #d1cfcd')
+  g.shade(0, 0, 0.398, 0.428, 0.61)
+  g.block(0, 0, 0.348, 0.366, H)
   if (conduit) {
-    const face = g.at(0, 0.234)
+    const face = g.at(0, 0.188)
     for (const x of [0.046, 0.089]) {
       face.rod([x, 0.591, 0], [x, H - 0.194, 0], 0.023, steel)
       for (const y of [0.689, 1.294, 1.904]) face.box(x, y, 0.012, 0.033, 0.019, 0.022, lightSteel)
@@ -136,9 +234,11 @@ function nightSky(g, W, H, poster) {
   g.fillRect(W * 0.694, H * 0.947, W * 0.26, H * 0.008)
 }
 function reef(g, W, H) {
-  const sea = g.createLinearGradient(0, 0, 0, H)
-  sea.addColorStop(0, '#b2e6e3')
-  sea.addColorStop(1, '#168699')
+  const sea = g.createRadialGradient(0.558 * W, 0.44 * H, 0, 0.572 * W, 0.404 * H, 0.559 * W)
+  sea.addColorStop(0, '#fff5cc')
+  sea.addColorStop(0.267, '#fed7c7')
+  sea.addColorStop(0.618, '#df7687')
+  sea.addColorStop(1, '#30103d')
   g.fillStyle = sea
   g.fillRect(0, 0, W, H)
   const rnd = seed('selig-tank')
@@ -152,7 +252,7 @@ function reef(g, W, H) {
   for (let i = 0; i < 31; i++) {
     const x = W * rnd()
     g.lineWidth = (0.006 + 0.022 * rnd()) * W
-    g.strokeStyle = ['#31766d', '#554275', '#ffa67a'][i % 3]
+    g.strokeStyle = ['#311242', '#674987', '#936eb3'][i % 3]
     g.beginPath()
     g.moveTo(x, H)
     g.quadraticCurveTo(x - W * 0.078, H * 0.813, x + W * 0.029, H * (0.664 + 0.24 * rnd()))
@@ -165,7 +265,7 @@ function reef(g, W, H) {
     g.save()
     g.translate(x, y)
     if (i === 1 || i === 2) g.scale(-1, 1)
-    g.fillStyle = i % 2 ? '#f17251' : '#f4ba41'
+    g.fillStyle = i % 2 ? '#7adad6' : '#52abc9'
     g.beginPath()
     g.moveTo(-r, 0)
     g.lineTo(-1.926 * r, -r)
@@ -186,35 +286,63 @@ function reef(g, W, H) {
     g.restore()
   }
 }
-function television(f, w, sky) {
-  const h = (w * 9) / 16
-  f.box(0, 1.528, 0, w + 0.054, h + 0.055, 0.067, '#16171d')
+function television(f, width, y, depth, sky) {
+  // The screen is slightly forward of its wall plate. Pitch both bezel
+  // and display together so the glass stays inside the edge from the side.
+  const a = 0.042
+  const w = width - 0.033,
+    h = (w * 9) / 16
+  const z = -depth
+  f.box(0, y, z + 0.018, 0.482, 0.273, 0.034, 'metal #5a5b5e')
+  f.box(0, y, (z - 0.054) / 2, 0.313, 0.178, depth - 0.049, 'metal #242327')
+  f.box(0, y, 0, width, h + 0.039, 0.056, 'metal #141519', 0, a)
   f.panel(
     0,
-    1.528,
-    0.037,
+    y - 0.0014,
+    0.0296,
     w,
     h,
     sky ? 'selig-orbit' : 'selig-reef',
     sky ? (g, W, H) => nightSky(g, W, H, false) : reef,
     0,
-    0,
+    a,
     true,
   )
-  const cable = [
-    [-0.516, 1.239, -0.018],
-    [-0.548, 0.918, -0.019],
-    [-0.459, 0.668, -0.024],
-    [-0.463, 0.528, -0.012],
-    [-0.376, 0.328, -0.022],
-  ]
-  for (let i = 1; i < cable.length; i++) f.rod(cable[i - 1], cable[i], 0.009, ink)
-  f.box(-0.376, 0.327, -0.047, 0.098, 0.157, 0.025, paper)
-  f.box(-0.376, 0.327, -0.028, 0.042, 0.044, 0.039, ink)
+  f.box(0.027, y - h / 2 - 0.021, 0.007, 0.058, 0.009, 0.01, '#252428')
+  f.box(0.035, y - h / 2 - 0.023, 0.014, 0.009, 0.004, 0.002, 'glow #759aac')
+  f.light(0, y, 0.241, 1.619, 0.364, sky ? '#90b8ff' : '#fed0bd')
+  const cable = (x, y, z, dx, dy, dz, l, r) => {
+    let p = [x, y, z]
+    for (let j = 1; j <= 16; j++) {
+      const t = j / 16,
+        s = Math.sin(Math.PI * t)
+      const q = [
+        x + t * (dx - x) + s * (l * Math.sin(2 * Math.PI * t) + r),
+        y + t * (dy - y),
+        z + t * (dz - z) + 0.012 * s,
+      ]
+      f.rod(p, q, 0.0085, ink)
+      p = q
+    }
+  }
+  const u = sky ? 0.099 : 0.086,
+    outlet = sky ? 0.467 : 0.341
+  const wall = z + 0.009
+  f.box(u, outlet, wall, 0.083, 0.129, 0.017, paper)
+  f.box(u, outlet, wall + 0.012, 0.041, 0.044, 0.026, ink)
+  if (!sky) {
+    cable(-0.577, 1.163, -0.078, -0.489, 0.661, wall, 0.019, 0.018)
+    cable(-0.489, 0.661, wall, u, 0.341, wall + 0.018, 0.028, -0.166)
+  } else {
+    cable(-0.713, 1.177, -0.071, -0.633, 0.149, wall + 0.026, 0.048, 0.046)
+    cable(-0.633, 0.149, wall + 0.026, -0.192, 0.153, wall + 0.029, 0.018, 0)
+    cable(-0.192, 0.153, wall + 0.029, -0.19, 0.421, wall + 0.027, -0.018, 0.036)
+    cable(-0.19, 0.421, wall + 0.027, u, outlet, wall + 0.018, 0.011, 0.016)
+  }
 }
 function poster(g, i) {
-  const w = i === 2 ? 0.618 : 0.408
-  g.panel(0, 1.575, 0, w, w * 1.477, 'selig-poster-' + i, (c, W, H) => {
+  const w = i === 2 ? 0.61 : 0.326
+  g.panel(0, 1.513, 0, w, w * 1.477, 'selig-poster-' + i, (c, W, H) => {
     if (i === 0) {
       nightSky(c, W, H, true)
       return
@@ -267,14 +395,14 @@ function feet(q, w) {
 function loops(q, x, y, z, w, h, key, angle = 0, pitch = 0) {
   const art = (g, W, H) => {
     const random = seed('selig-weave-' + key)
-    const step = (W / w) * 0.034
-    const yarn = ['#879749', '#839891', '#4a7284', '#395579']
+    const step = (W / w) * 0.029
+    const yarn = ['#8c983d', '#637270', '#385b7b', '#3f4b7c']
     for (let j = 0; j * step < H; j++)
       for (let i = 0; i * step < W; i++) {
         const u = step * (i + (j % 2) * 0.5 + random() * 0.18)
         const v = step * (j + random() * 0.21)
         g.strokeStyle = yarn[Math.floor(random() * yarn.length)]
-        g.lineWidth = step * (0.06 + random() * 0.059)
+        g.lineWidth = step * (0.06 + random() * 0.082)
         g.beginPath()
         g.arc(u, v, step * (0.17 + random() * 0.202), 0, 2 * Math.PI)
         g.stroke()
@@ -302,7 +430,7 @@ function armchair(q, w) {
   q.shade(0, 0, w - 0.028, 0.818, 0.698)
   q.at(0, 0.082).seat(0.476, 'sofa')
 }
-function couch(q, width, seats, fabric = blue) {
+function couch(q, width, seats, fabric = blue, watch) {
   feet(q, width)
   q.soft(0, 0.228, 0, width, 0.263, 0.846, fabric)
   q.soft(0, 0.512, -0.307, width - 0.032, 0.556, 0.217, fabric, 0, -0.064)
@@ -320,49 +448,58 @@ function couch(q, width, seats, fabric = blue) {
   for (let i = 0; i < seats; i++) {
     const x = step * (i - (seats - 1) / 2)
     q.soft(x, 0.406, 0.111, step - 0.007, 0.155, 0.648, fabric, 0, -0.021)
+    q.at(x, 0.092).seat(0.489, 'sofa', watch)
     if (fabric === dotted) {
       loops(q, x, 0.485, 0.112, step - 0.071, 0.541, 'sofa-seat', 0, -half - 0.021)
-      q.at(x, 0.092).seat(0.489, 'sofa')
     }
   }
   if (fabric === dotted) loops(q, 0, 0.705, -0.094, width - 0.513, 0.391, 'sofa-back-' + seats, 0, -0.107)
   q.block(0, 0, width, 0.862, 0.935)
   q.shade(0, 0, width - 0.047, 0.806, 0.62)
 }
+// Coordinates are shared with the Selig floor plan. Register the columns
+// against the two faces of the open room on the 2024 lower-level sheet.
 export function union(f, w, d, H) {
-  ceiling(f, w, d, H)
-  for (const x of [-3.498, -0.698, 2.09])
-    for (const z of [-1.295, 1.174]) post(f.at(x, z), H, x < -3 && z > 0)
-  const front = f.at(-1.49, d / 2 - 0.17, Math.PI)
-  television(front, 1.716, true)
-  // The shallow pier between the screens carries the skirting around it.
-  const pier = f.at(0.411, d / 2 - 0.256)
-  pier.box(0, H / 2, 0, 0.636, H, 0.321, 'plaster #e0dedb')
-  pier.box(0, 0.058, 0, 0.665, 0.116, 0.356, '#847f77')
-  pier.block(0, 0, 0.665, 0.356, H, 0, 0, 'wall')
-  poster(front.at(-1.258, -0.046), 0)
-  poster(front.at(1.546, -0.046), 1)
-  const end = f.at(w / 2 - 0.169, 2.887, -half)
-  television(end, 2.049, false)
-  poster(end.at(-1.433, -0.068), 1)
-  poster(end.at(1.512, -0.041), 2)
-  poster(f.at(2.447, d / 2 - 0.118, Math.PI), 2)
-  poster(f.at(4.961, d / 2 - 0.118, Math.PI), 0)
-  for (const z of [2.474, 3.571]) {
-    const q = f.at(-3.245, z, half)
-    armchair(q, 0.973)
-  }
-  couch(f.at(-2.15, 1.403), 1.991, 3, dotted)
-  couch(f.at(-0.662, 2.816, -half), 2.068, 3)
-  pad(f.at(-0.916, 2.661, 1.096, 0.487))
-  book(f.at(-0.822, 3.425, -0.182, 0.489), 0.171, '#c39865')
-  couch(f.at(1.538, 2.701, half), 2.166, 3)
-  for (const x of [3.187, 4.34]) armchair(f.at(x, 4.286, Math.PI), 1.042)
-  couch(f.at(4.573, 1.419), 1.189, 2, dotted)
-  coffeeTable(f.at(3.22, 2.885, half))
+  const q = f.at(-f.room.x, -f.room.z)
+  unionCeiling(q, H)
+  for (const [x, z] of [
+    [4.745, 1.291],
+    [8.934, 1.318],
+    [13.053, 1.296],
+    [4.745, -1.043],
+    [8.15, -1.043],
+    [12.183, -1.043],
+  ])
+    post(q.at(x, z), H, x < 5 && z > 0)
+  const front = q.at(6.559, 4.764, Math.PI)
+  television(front, 1.861, 1.512, 0.143, true)
+  // Skirting steps out below the two side posters, then returns to the wall.
+  const pier = q.at(8.462, 4.819)
+  pier.box(0, H / 2, 0, 1.287, H, 0.19, 'plaster #e5e2df')
+  pier.box(0, 0.048, 0, 1.298, 0.096, 0.211, '#746e69')
+  pier.block(0, 0, 1.298, 0.211, H, 0, 0, 'wall')
+  const end = q.at(13.018, 3.102, -half)
+  television(end, 1.612, 1.503, 0.095, false)
+  poster(q.at(13.105, 1.858, -half), 1)
+  poster(q.at(13.105, 4.337, -half), 0)
+  poster(q.at(10.015, 4.903, Math.PI, 0.051), 2)
+  poster(q.at(8.274, 4.718, Math.PI, 0.039), 0)
+  const plate = q.at(8.463, 4.719, Math.PI)
+  plate.cylinder(0, 0.933, 0, 0.141, 0.017, 0.141, 'metal #a3a3a2', 0, half)
+  for (const s of [-1, 1]) plate.cylinder(0, 0.933 + s * 0.043, 0.011, 0.008, 0.007, 0.008, steel, 0, half)
+  for (const z of [2.582, 3.651]) armchair(q.at(4.794, z, half), 0.916)
+  const watch = { x: 6.559, z: 4.736 }
+  couch(q.at(6.457, 1.296), 1.945, 3, dotted, watch)
+  couch(q.at(8.386, 2.972, -half), 2.083, 3, blue, watch)
+  pad(q.at(8.128, 2.844, 0.04, 0.488))
+  book(q.at(8.255, 2.996, 0.025, 0.489), 0.245, '#e2c68f')
+  couch(q.at(9.274, 2.972, half), 2.083, 3, blue, { x: 12.99, z: 3.102 })
+  for (const x of [10.711, 11.803]) armchair(q.at(x, 4.424, Math.PI), 0.985)
+  couch(q.at(11.32, 1.407), 1.943, 3, dotted)
+  coffeeTable(q.at(11.112, 2.941, half))
   // Keep a continuous central aisle between the games and east stair.
   playArea(f)
-  f.target(-5.884, 2.674, half - 0.012, 0.188)
+  q.target(1.698, 2.775, half - 0.011, 0.184)
 }
 export function games(f, w, d, H) {
   ceiling(f, w, d, H)

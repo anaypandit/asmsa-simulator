@@ -105,8 +105,8 @@ export const indoorViews = [
     estimated: true,
     url: media + '2023/02/Selig-Hall-Student-Union.jpg',
     text: 'The lounge on Selig Hall’s lower level has two viewing areas. The screen graphics and upholstery are illustrative.',
-    pose: [1.041, 1.623, 2.805, 1.581, -0.181, -0.003],
-    lens: [880, 585, 682, 441, 273],
+    pose: [1.6869, 1.6165, 2.7798, 1.5598, -0.1842, 0.0074],
+    lens: [840, 559, 807.06, 419.938, 284.095],
   },
   {
     code: 'selig',

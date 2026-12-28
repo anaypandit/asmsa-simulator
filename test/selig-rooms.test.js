@@ -104,3 +104,70 @@ test('Selig lawn apertures align inside and out on both bedroom levels and at th
     }
   }
 })
+
+test('Student Union posts follow both rows of the lower-level diagram', () => {
+  const { model, nav } = buildLevel(selig.rooms.get('union').floor)
+  // Centres read in the 2500 by 1841 embedded drawing on page 23.
+  // Normalize each axis separately between walls, leaving room for
+  // line widths, the crop and offsets implied by the photograph.
+  const bases = model.pieces.filter((p) => p.room === 'union' && p.mat === '#847f77')
+  assert.equal(bases.length, 6)
+  const controls = [
+    [963, 698.75],
+    [1108.5, 698.75],
+    [1252, 698.75],
+    [963, 626.25],
+    [1081.25, 626.25],
+    [1221.5, 626.25],
+  ]
+  const seen = new Set()
+  for (const [u, v] of controls) {
+    const x = 0.61 + ((u - 819.75) * 12.575) / (1256 - 819.75)
+    const z = -4.9 + ((v - 499) * 9.91) / (826 - 499)
+    const p = bases.find((p) => Math.abs(p.x - x) < 0.18 && Math.abs(p.z - z) < 0.19)
+    assert.ok(p, 'Missing column near ' + x + ' ' + z)
+    assert.ok(!nav.open(p.x, p.z, 0.04))
+    seen.add(p)
+  }
+  assert.equal(seen.size, 6)
+  const lights = model.pieces.filter((p) => p.room === 'union' && p.mat === 'glow #fffaff')
+  assert.equal(lights.length, 24)
+  for (const p of lights) {
+    assert.ok(p.y > 2.24)
+    assert.ok(bases.every((b) => Math.abs(b.x - p.x) > 0.273 || Math.abs(b.z - p.z) > p.w / 2 + 0.193))
+  }
+})
+test('The Union opens into the east passage with the swinging leaf clear of the first step', () => {
+  const { model, nav } = buildLevel(selig.rooms.get('union').floor)
+  const door = nav.doors.find((d) => d.d.from === 'link-lower')
+  assert.ok(door)
+  assert.equal(door.dir, -1)
+  assert.equal(door.angle, Math.PI)
+  assert.deepEqual(door.leaves, [1])
+  const flight = model.stairs.find((s) => s.room === 'link-lower')
+  assert.ok(Math.abs(door.d.x - flight.start.x) < 0.02)
+  assert.ok(door.d.z < flight.start.z - 0.24)
+  assert.ok(nav.canWalk({ x: 10.65, z: 0 }, { x: 15.86, z: 0 }, 0.258))
+  for (const offset of [-0.126, 0, 0.126]) {
+    const x = door.d.x + offset
+    for (let z = 0.11; z < flight.start.z; z += 0.042) {
+      assert.ok(nav.open(x, z, 0.258))
+      assert.ok(nav.ceiling(x, z) - nav.upright(x, z) > 2.15)
+    }
+  }
+  // The same player can reach both viewing groups and enter from
+  // either end of the patterned side sofa without cutting a corner.
+  const start = nav.targets.get('alcove')
+  for (const [x, z] of [
+    [5.196, 1.486],
+    [7.699, 1.769],
+    [6.361, 2.521],
+    [5.94, 3.375],
+    [12.817, 2.187],
+    [10.095, 2.73],
+  ]) {
+    const path = nav.route(start, { x, z })
+    assert.ok(nav.open(x, z, 0.258) && path.length >= 2)
+    for (let k = 1; k < path.length; k++) assert.ok(nav.canWalk(path[k - 1], path[k], 0.258))
+  }
+})

@@ -36,7 +36,8 @@ export function doorLayouts(model, nav) {
   if (nav.doors) return nav.doors
   const byId = new Map(model.floor.rooms.map((r) => [r.id, r]))
   const result = []
-  for (const d of model.openings) {
+  const openings = model.innerDoors ? model.openings.concat(model.innerDoors) : model.openings
+  for (const d of openings) {
     if (d.external || !['door', 'glass', 'frame'].includes(d.style) || d.w > 2.765) continue
     const from = byId.get(d.from),
       to = byId.get(d.to)

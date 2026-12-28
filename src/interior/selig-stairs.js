@@ -327,6 +327,61 @@ function flights(g, up, { axis, span, foot, turn, travel, landing, dir } = east)
       rail,
     )
 }
+// The drawn door is at the foot of the first flight. The approach and
+// the stair belong to the same destination, so give the leaf a real
+// sweep without turning it into another portal in the room graph.
+export const lowerThreshold = 0.817
+function lowerDoor(g, H) {
+  const x = axis - span / 4,
+    z = lowerThreshold,
+    w = 1.01,
+    h = 2.268
+  const frame = g.at(x, z)
+  const trim = 'metal #818486'
+  const wall = (a, b) => {
+    const pos = (a + b) / 2
+    g.box(pos, H / 2, z, b - a, H, 0.141, plaster)
+    g.box(pos, 0.048, z - 0.073, b - a, 0.096, 0.015, '#77726a')
+    g.block(pos, z, b - a, 0.156, H, 0, 0, 'wall')
+    g.model.walls.push({ x: pos, z, w: b - a, d: 0.141, h: H, a: 0, external: false })
+  }
+  wall(g.room.x0, x - w / 2)
+  wall(x + w / 2, g.room.x1)
+  frame.box(0, (h + H) / 2, 0, w, H - h, 0.141, plaster)
+  frame.block(0, 0, w, 0.156, H, 0, h - 0.0655, 'soffit')
+  frame.box(0, h - 0.032, 0, w, 0.067, 0.169, trim)
+  for (const s of [-1, 1]) {
+    frame.box(s * (w / 2 - 0.029), h / 2, 0, 0.058, h, 0.168, trim)
+    frame.box(s * (w / 2 - 0.061), h / 2, 0.015, 0.012, h, 0.08, nosing)
+  }
+  g.model.innerDoors = [
+    {
+      x,
+      z,
+      w,
+      h,
+      a: 0,
+      style: 'frame',
+      finish: 'metal #aaa9a6',
+      from: g.room.id,
+      to: g.room.id,
+      side: 1,
+      hinge: 1,
+    },
+  ]
+  plaque(g.at(15.048, z - 0.084, Math.PI))
+  // The pair at the end of the passage is shown closed in the model.
+  // Keep the exterior transition at the separate door in the study bay.
+  const plane = g.at(g.room.x1 - 0.111, 0.062, -half)
+  for (const s of [-1, 1]) {
+    const p = plane.at(s * 0.478, 0)
+    p.box(0, 1.046, 0.011, 0.951, 2.091, 0.024, 'metal #a0a0a1')
+    p.box(-s * 0.086, 0.995, 0.043, 0.701, 0.074, 0.052, nosing)
+    p.box(s * 0.264, 2.019, 0.046, 0.301, 0.069, 0.057, rail)
+    p.box(s * 0.478, 1.077, 0.031, 0.052, 2.153, 0.067, 'metal #898884')
+  }
+  plane.box(0, 2.122, 0.031, 1.943, 0.062, 0.073, 'metal #898884')
+}
 export function eastStair(f, w, d, H) {
   const g = frame(f.model, 0, 0, 0, 0, f.room)
   const { room, model } = g
@@ -370,7 +425,8 @@ export function eastStair(f, w, d, H) {
     if (low) g.block(axis, end, span, 0.206, up.lower + 2.235, 0, 0, 'wall')
   }
   fixture(g.at(axis, 0.019), H, 1.25)
-  plaque(g.at(13.787, -0.947))
+  if (low) lowerDoor(g, H)
+  else plaque(g.at(13.787, -0.947))
   if (!up) fixture(g.at(axis, 4.071), H, 1.25)
   const block = (x, z, W, D) => g.block(x, z, W, D, (up?.rise || 0) + 1.24, 0, -(down?.rise || 0), 'rail')
   block(axis, foot + travel * 0.5, 0.131, travel + 0.012)

@@ -97,6 +97,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Student Center lobby | Stair fasteners, landing, handrail bend, stone coping, glass and window jambs | 21 | 1,040 px | 1.48 px | 8.47 px |
 | Sugg Library | Aisle uprights, pendant lights, high windows and wood doors | 25 | 1,040 px | 1.61 px | 5.45 px |
 | Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
+| Student Union | Two screens, suspended lights, wall return, column base, sofa feet and armchairs | 27 | 840 px | 2.20 px | 5.84 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
 
 Look through the [café windows](https://anaypandit.github.io/asmsa-simulator/#view/cafe) at the wood doors on the left, then find them in the [library](https://anaypandit.github.io/asmsa-simulator/#view/library). Those upper corners used to miss by as much as 142 pixels in the library. Looking toward the court from under the [overhang](https://anaypandit.github.io/asmsa-simulator/#view/dining) helped resolve how far the floor extends. The line where the ceiling leaves the picture sets a constraint on the overhang. Both marks on that line share the same constraint.
@@ -106,6 +107,8 @@ The model uses one pair of doors in both images. The corners now agree to within
 In the [lobby](https://anaypandit.github.io/asmsa-simulator/#view/lobby), the [architect’s 2,250-pixel photograph](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0496.jpg) shows the fasteners more clearly. It shows the same scene from the same camera as the school’s copy. Fourteen of the 21 marks are the top and bottom fasteners on seven steel plates. They tell us more about the pitch of the first flight than the depth of the room. The largest difference is at the corner of the stone coping near the first table.
 
 The lounge comparison starts in the hall. The largest mismatch is at the head of the recessed window. The modeled opening stops under the first-floor ceiling shared with the rest of the wing. [Compare the plan, outside photo and laser returns](INTERIORS.md#residence-lounges).
+
+For the [Student Union](https://anaypandit.github.io/asmsa-simulator/#view/union), the [school photograph](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Union.jpg) records a 35 mm lens. We used that as a starting point, then compared both TV frames, the edges of five suspended lights and their supports in the room. The side and end screens face perpendicular walls. The greatest difference is at the base of the column on the left. The [lower-level drawing](INTERIORS.md#student-union) helps check the depth of the room beyond the sofas.
 
 The marks guided the fit. Some edges are partly hidden by people or furniture. A close fit from one direction can still hide errors in depth or scale. These differences measure agreement in the photograph and cannot establish a physical tolerance on campus.
 

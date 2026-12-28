@@ -433,3 +433,90 @@ observe('library', 1040, ({ model, pieces, at }) => {
       386,
     )
 })
+
+// Mike Kemp's Student Union photo. The corners are on the front of
+// each bezel, with a small downward tilt shared by the two displays.
+observe('union', 840, ({ at, select, pieces }) => {
+  for (const [i, marks] of [
+    [
+      [688, 75],
+      [822, 46],
+      [682, 224],
+      [810, 266],
+    ],
+    [
+      [377, 108],
+      [495, 110],
+      [377, 174],
+      [492, 176],
+    ],
+  ].entries()) {
+    const tv = select((p) => p.mat === 'metal #141519' && (i ? p.x > 12 : p.x < 12))
+    for (const [j, [u, v]] of marks.entries()) {
+      const dx = ((j % 2 ? 1 : -1) * tv.w) / 2
+      const dy = ((j < 2 ? 1 : -1) * tv.h) / 2
+      const z = (tv.d / 2) * Math.cos(tv.pitch) + dy * Math.sin(tv.pitch)
+      at(
+        (i ? 'Far' : 'Side') + ' TV ' + (j + 1),
+        {
+          x: tv.x + dx * Math.cos(tv.a) + z * Math.sin(tv.a),
+          y: tv.y + dy * Math.cos(tv.pitch) - (tv.d / 2) * Math.sin(tv.pitch),
+          z: tv.z - dx * Math.sin(tv.a) + z * Math.cos(tv.a),
+        },
+        u,
+        v,
+      )
+    }
+  }
+  const lamps = pieces
+    .filter((p) => p.mat === 'glow #fffaff' && p.z > 1.5 && p.x > 6)
+    .sort((a, b) => a.x - b.x || a.z - b.z)
+  assert.equal(lamps.length, 5)
+  for (const [i, [l, r, h]] of [
+    [201, 449, 18],
+    [278, 437, 63],
+    [455, 610, 63],
+    [321, 424, 84],
+    [439, 545, 84],
+  ].entries()) {
+    const p = lamps[i]
+    for (const s of [-1, 1])
+      at(
+        'Lamp ' + (i + 1) + (s < 0 ? ' left' : ' right'),
+        { x: p.x, y: p.y - p.h / 2, z: p.z + (s * p.w) / 2 },
+        s < 0 ? l : r,
+        h,
+      )
+  }
+  const pier = select((p) => p.mat === '#746e69' && p.w > 1.2)
+  for (const [i, [s, t, u, v]] of [
+    [-1, -1, 659, 344],
+    [-1, 1, 681, 344],
+    [1, -1, 617, 309],
+  ].entries()) {
+    at('Pier base ' + (i + 1), { x: pier.x + (s * pier.w) / 2, y: 0, z: pier.z + (t * pier.d) / 2 }, u, v)
+  }
+  const post = select((p) => p.mat === '#847f77' && p.z > 1 && p.x < 5)
+  for (const s of [-1, 1])
+    at(
+      'Post ' + (s < 0 ? 'front' : 'back'),
+      { x: post.x + (s * post.w) / 2, y: 0, z: post.z + post.d / 2 },
+      s < 0 ? 69 : 101,
+      s < 0 ? 555 : 519,
+    )
+  const feet = pieces
+    .filter((p) => p.h === 0.105 && p.w === 0.069 && p.x > 7.8 && p.x < 8.15)
+    .sort((a, b) => a.z - b.z)
+  assert.equal(feet.length, 2)
+  at('Sofa left foot', { ...feet[0], y: 0 }, 318, 335)
+  at('Sofa right foot', { ...feet[1], y: 0 }, 554, 336)
+  const backs = pieces.filter((p) => p.h === 0.769 && p.x < 5).sort((a, b) => a.z - b.z)
+  assert.equal(backs.length, 2)
+  for (const [i, p] of backs.entries())
+    at(
+      'Armchair ' + (i + 1),
+      { x: p.x + (p.h / 2) * Math.sin(p.pitch), y: p.y + (p.h / 2) * Math.cos(p.pitch), z: p.z },
+      i ? 660 : 358,
+      i ? 347 : 350,
+    )
+})

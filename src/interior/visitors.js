@@ -55,7 +55,11 @@ const groups = {
   'auditorium/chapel': [
     ['nave', 'folding', 'listen', [31, 32, 85, 86, 109, 110], [23, 39, 40, 93, 95, 52]],
   ],
-  'selig-hall/common': [['union', 'sofa', 'talk', [0, 3], [6, 8]]],
+  'selig-hall/common': [
+    ['union', 'sofa', 'type', [2]],
+    ['union', 'sofa', 'page', [4]],
+    ['union', 'sofa', 'listen', [5, 8], [13]],
+  ],
   'academic-building/academic-1': [
     ['a1-ceramics-0', 'chair', 'paint', [1, 5, 6], [2]],
     ['a1-ceramics-0', 'wheel', 'throw', [0]],
@@ -116,6 +120,7 @@ function arrange({ building, floor, model, nav }, compact) {
       for (const i of order) {
         const local = places.length - (previous[band] ?? 0)
         let actor = (start + local) % capacity
+        if (room === 'union') actor = (local + 4) % capacity
         if (room === 'oaklawn-music') {
           // Leave slot 1 in the first batch for the standing conductor.
           actor = local + (!band && local > 0 ? 1 : 0)
@@ -222,16 +227,16 @@ function batch(compact, band) {
   geometry.setDrawRange(0, 0)
   mesh.name = band ? 'Additional visitors' : 'Seated visitors'
   let visible = 0
-  function show(mask, instruments = 0, props = 0) {
+  function show(mask, instruments = 0, props = 0, homework = false) {
     mesh.visible = mask !== 0
     // The lower twelve bits select figures, the next twelve their
     // instruments and the upper bits the baton, pottery or café
-    // props on actors 0–5. The same actors work across floors.
-    const selection = mask | (instruments << 12) | (props << 24)
+    // props on actors 0–5. Bit 30 swaps in the two study props.
+    const selection = mask | (instruments << 12) | (props << 24) | (Number(homework) << 30)
     if (visible === selection) return
     visible = selection
     let count = 0
-    for (const { index, first, last, withInstrument, withProp } of actors) {
+    for (const { index, first, last, withInstrument, withProp, withStudy } of actors) {
       if (!(mask & (1 << index))) continue
       const end = instruments & (1 << index) ? withInstrument : last
       indices.array.set(original.subarray(first, end), count)
@@ -239,6 +244,10 @@ function batch(compact, band) {
       if (props & (1 << index)) {
         indices.array.set(original.subarray(withInstrument, withProp), count)
         count += withProp - withInstrument
+      }
+      if (homework && withStudy > withProp) {
+        indices.array.set(original.subarray(withProp, withStudy), count)
+        count += withStudy - withProp
       }
     }
     geometry.setDrawRange(0, count)
@@ -265,6 +274,7 @@ export function visitors(compact) {
     for (let i = 0; i < Math.max(pools.length, plan.bands.length); i++) {
       let pool = pools[i],
         props = 0,
+        homework = false,
         mask = 0,
         instruments = 0
       for (const spot of plan.bands[i] || []) {
@@ -280,6 +290,7 @@ export function visitors(compact) {
         if (pool.mesh.parent !== scene) scene.add(pool.mesh)
         const actor = pool.actors[spot.actor]
         actor.pose(spot, time)
+        if (spot.activity === 'type' || spot.activity === 'page') homework = true
         mask |= 1 << actor.index
         if (
           spot.activity === 'conduct' ||
@@ -294,7 +305,7 @@ export function visitors(compact) {
         )
           instruments |= 1 << actor.index
       }
-      pool?.show(mask, instruments, props)
+      pool?.show(mask, instruments, props, homework)
     }
   }
   function dispose() {

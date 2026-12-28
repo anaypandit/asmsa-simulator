@@ -471,3 +471,60 @@ test('The lounge pair sit below the landing and face each other with clear space
     people.dispose()
   }
 })
+
+test('A laptop and an open book stay with the side sofa readers, including on compact screens', () => {
+  const shot = indoorViews.find((p) => p.code === 'union'),
+    place = photoPlace(shot),
+    eye = overview()
+  setViewpoint(eye, shot)
+  eye.updateMatrixWorld(true)
+  const seats = place.model.seats.filter((s) => s.room === 'union')
+  for (const compact of [true, false]) {
+    const scene = new Scene(),
+      people = visitors(compact),
+      v = new Vector3()
+    for (const time of [0.24, 0.61, 1.5, 7.11]) {
+      people.update(scene, place, eye, time, true)
+      const mesh = scene.children[0],
+        { geometry: g, skeleton } = mesh
+      const visible = occupants(mesh, place)
+      assert.equal(visible.size, compact ? 4 : 5)
+      const bindings = skeleton.bones.map((b) => {
+        while (b.parent !== mesh) b = b.parent
+        return visible.get(b)
+      })
+      const work = new Set()
+      let gap = [1, 1]
+      for (const i of new Set(g.index.array.subarray(0, g.drawRange.count))) {
+        const k = g.attributes.skinIndex.getX(i),
+          seat = bindings[k],
+          bone = skeleton.bones[k].name
+        if (bone === 'Origin') work.add(seat)
+        if (bone !== 'Knuckles') continue
+        mesh.getVertexPosition(i, v)
+        if (seat === seats[2]) {
+          // The keyboard tilts down toward the knees. At least one
+          // fingertip on each hand should stay near the keycaps.
+          const side = Number(v.x > seat.x)
+          const keyGap = v.y - 0.623 + 0.152 * ((v.z - seat.z) / 0.934 - 0.276)
+          gap[side] = Math.min(gap[side], keyGap)
+        } else if (seat === seats[4]) {
+          assert.ok(Math.abs(v.x - seat.x) > 0.142, 'Hands should hold the two outside edges')
+        }
+      }
+      assert.ok(gap.every((h) => h >= -0.003 && h < 0.024))
+      assert.deepEqual(work, new Set([seats[2], seats[4]]))
+    }
+    // When a reader yields to the camera, their equipment must go too.
+    for (const seat of [seats[2], seats[4]]) {
+      const p = { x: seat.x, z: seat.z + 0.602 }
+      assert.ok(place.nav.open(p.x, p.z, 0.258))
+      people.update(scene, { ...place, p }, eye, 8, true)
+      const visible = occupants(scene.children[0], place)
+      assert.ok(![...visible.values()].includes(seat))
+    }
+    people.update(scene, place, eye, 9, false)
+    assert.equal(scene.children[0].geometry.drawRange.count, 0)
+    people.dispose()
+  }
+})
