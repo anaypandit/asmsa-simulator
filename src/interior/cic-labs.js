@@ -1,4 +1,4 @@
-import { mounted } from './mounts.js'
+import { classroom, groups } from './seminar.js'
 import { programmingBench } from './maker-lab.js'
 import { writingExercise, codingExercise, blueprint } from './cic-coursework.js'
 import { half, seed } from './model.js'
@@ -115,35 +115,7 @@ function computing(f, w, d) {
   const rng = seed(f.room.id)
   const front = f.at(0, -d / 2 + 0.216)
   if (f.room.id === 'computing') {
-    // The upper strip of windows turns into two vertical slots on the
-    // left. Offset the projected lesson to keep both slots uncovered.
-    const wall = mounted(front.at(1.205, 0), 0.0325)
-    board(wall.at(0.995, 0), 1.52)
-    wall.box(-0.82, 1.577, 0, 1.938, 1.116, 0.065, steel)
-    wall.panel(-0.82, 1.579, 0.033, 1.892, 1.064, writingExercise.key, writingExercise.paint)
-    const projector = wall.at(-0.823, 0.441)
-    projector.box(0, 2.478, -0.45, 0.203, 0.222, 0.047, steel)
-    projector.box(0, 2.478, -0.201, 0.096, 0.096, 0.541, steel)
-    projector.soft(0, 2.409, 0, 0.508, 0.194, 0.329, '#dad9ce')
-    projector.cylinder(0, 2.409, -0.162, 0.083, 0.037, 0.083, ink, 0, half)
-    const podium = front.at(2.07, 0.998)
-    table(podium, 1.411, 0.672, 0.762, paper)
-    chair(podium.at(0.038, -0.579), navy, 'office')
-    notebook(podium.at(-0.314, 0, Math.PI + 0.023, 0.769), true)
-    cup(podium.at(0.49, 0.031, 0, 0.769))
-    // Leave a cross aisle ahead of the back row at the side entrance.
-    for (const z of [-1.527, -0.008, 1.875]) {
-      for (const side of [-1, 1]) {
-        const q = f.at(side * 1.631 - 0.284, z)
-        table(q, 2.033, 0.682, 0.747, '#dbd7c8')
-        for (const x of [-0.519, 0.519]) {
-          const seat = q.at(x, 0)
-          chair(seat.at(0, 0.6, Math.PI + (rng() - 0.5) * 0.183), '#303741', 'dark')
-          notebook(seat.at(0, 0, (rng() - 0.5) * 0.14, 0.752), rng() > 0.27)
-          if (rng() > 0.4) notes(seat.at(0.311, 0.016, 0.083, 0.752))
-        }
-      }
-    }
+    classroom(f, front)
     pinboard(f.at(w / 2 - 0.145, 0.398, -half), 2.357, true)
     planter(f.at(-w / 2 + 0.573, -d / 2 + 0.573), 1.483)
     f.target(-0.176, d / 2 - 0.509, Math.PI - 0.142, 0.166)
@@ -222,25 +194,14 @@ function it(f, w, d) {
 function projectLab(f, w, d) {
   const top = f.at(0.043, -d / 2 + 0.23)
   board(top, 3.451)
-  // The six-place tables turn lengthwise. A discussion leader can
-  // move between them without walking through either row of seats.
+  // The instructor has space to move between the two groups.
   const display = f.at(-w / 2 + 0.16, -0.86, half)
   pinboard(display, 2.398, true)
-  const cabinetFace = f.at(w / 2 - 0.446, -0.044, -half)
-  cabinet(cabinetFace, 3.587, 0.554, 0.874, maple)
+  const cabinetFace = f.at(w / 2 - 0.323, -0.044, -half)
+  cabinet(cabinetFace, 3.587, 0.363, 0.874, maple)
   pencils(cabinetFace.at(0.472, -0.068, 0, 0.88))
   book(cabinetFace.at(-0.411, 0, 0.208, 0.877), 0.229, navy)
-  for (const s of [-1, 1]) {
-    const q = f.at(s * 1.563, -0.233, half)
-    table(q, 2.704, 1.031, 0.754, '#e0dac8')
-    for (const k of [-1, 1])
-      for (const j of [-1, 0, 1]) {
-        chair(q.at(0.853 * j, 0.824 * k, k < 0 ? 0 : Math.PI), s > 0 ? '#436664' : '#464d54')
-      }
-    notebook(q.at(-0.816, 0.122 * s, s < 0 ? Math.PI : 0, 0.757), true)
-    notes(q.at(0.846, -0.134, 0.119, 0.759))
-    pencils(q.at(0.01, 0, 0, 0.759))
-  }
+  groups(f)
   f.target(-0.593, d / 2 - 0.577, Math.PI - 0.261, 0.199)
 }
 export const labs = { advising, arts, computing, it, projectLab, writing, digitalLab, venture }

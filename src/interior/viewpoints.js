@@ -4,7 +4,7 @@ import { visit } from './visit.js'
 
 // Indoor frames use local floor coordinates. Focal length, station point
 // and principal point are visual estimates. Dates marked Uploaded refer
-// to publication. The eight camera dates use Central time. See the
+// to publication. The camera dates use Central time. See the
 // viewpoint notes for missing or inconsistent offsets. In the Selig
 // Union image the very early recorded time is itself uncertain.
 const media = 'https://www.asmsa.org/wp-content/uploads/'
@@ -309,6 +309,29 @@ export const indoorViews = [
     text: 'Look past the stand toward Whittington Avenue. The window and street suggest this corner of the CIC. The school hasn’t identified the room.',
     pose: [17.297, 1.42301, -6.528023, 2.505222, -0.434546, 0.004482],
     lens: [1080, 720, 643.54849, 540, 360],
+  },
+  {
+    code: 'writing',
+    title: 'Morning class',
+    building: 'cic',
+    room: 'computing',
+    credit: 'Mike Kemp via ASMSA',
+    date: 'Sep 30, 2025',
+    url: 'https://www.flickr.com/photos/armathsciarts/55092632005/',
+    text: 'The green desks curve down at the front. The school photos suggest a lower CIC classroom. Room 112, the seat positions and the morning light are estimates.',
+    light: 'Photo',
+    captured: '2025-09-30T08:19:28-05:00',
+    estimated: true,
+    exposure: [4, 1 / 125, 1600],
+    // The desk edge and low band behind it put the lens below a standing eye.
+    cameraHeight: 1.231,
+    pose: [14.464, 1.231, 15.352, 2.404, -0.0651, -0.005],
+    lens: [660, 440, 1650, 330, 220],
+    optics: [90, 3.215],
+    portrait: true,
+    sunlight: 25,
+    windowStops: 3,
+    roomStops: 0.612,
   },
   {
     code: 'painting',

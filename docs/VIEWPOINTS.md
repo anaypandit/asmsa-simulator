@@ -69,6 +69,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Residence lounge](https://anaypandit.github.io/asmsa-simulator/#view/lounge) | [Timothy Hursley via ASMSA](https://www.asmsa.org/wp-content/uploads/2019/02/TH140519_PSW_ASMSA_P0685_EDIT.jpg), uploaded Feb 2019 | The camera stands in the open hall behind the sofas. Check the staggered window bars, the table and the TV against the photograph. The angle of the sunlight is an estimate. |
 | [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) | [ASMSA dorm photograph](https://www.asmsa.org/wp-content/uploads/2019/02/23682445468_ba1fed6ffc_k.jpg) | The window, gathered shade, raised bed and writing desk share a wall. The [second-floor room](https://anaypandit.github.io/asmsa-simulator/#inside/student-center/s2ei0a) is an example. Art and personal effects are original. |
 | [Wind ensemble](https://anaypandit.github.io/asmsa-simulator/#view/ensemble) | [ASMSA musician photo](https://www.asmsa.org/wp-content/uploads/2026/02/all-state-band.jpg), uploaded Feb 2026 | Look across the curved rows to the two narrow glazed panels, the recessed door and the ring of light. The match to the music end of Oaklawn is tentative. **Walk here** keeps the divider closed. |
+| [Morning class](https://anaypandit.github.io/asmsa-simulator/#view/writing) | [Mike Kemp via ASMSA, DSC1_0067](https://www.flickr.com/photos/armathsciarts/55092632005/), Sep 30, 2025 | [CIC teaching wing](INTERIORS.md#writing-desks-in-cic-111-and-112). Desk profile and sunlight are visible. The room assignment is inferred. |
 | [String lesson](https://anaypandit.github.io/asmsa-simulator/#view/strings) | [ASMSA Public Relations, DSC1_0175](https://www.flickr.com/photos/armathsciarts/55091386842/), Sep 30, 2025 | Two low panes, a maple desk and the end of the avenue. The room assignment is inferred. |
 | [Painting studio](https://anaypandit.github.io/asmsa-simulator/#view/painting) | [Mike Kemp via ASMSA, DSC1_0675](https://www.flickr.com/photos/armathsciarts/54334880325/), Oct 8, 2024 | Look along the edge of the nearest easel at the projecting entry, two bowls, common drain, drying rack and towel dispenser. The painting stations are movable. |
 | [Drawing board](https://anaypandit.github.io/asmsa-simulator/#view/drawing) | [ASMSA Public Relations, ASMSA-0428](https://www.flickr.com/photos/armathsciarts/55092264546/), Mar 5, 2025 | The subject is the shallow drafting surface, also seen [from the side](https://www.flickr.com/photos/armathsciarts/55092632635/). The camera looks down across a spiral pad to leave it visible when people are hidden. The framing and background are illustrative. |
@@ -166,6 +167,12 @@ The marks guided the fit. Some edges are partly hidden by people or furniture. A
 
 The [art studios](INTERIORS.md#painting-and-drawing) and [physics lab](INTERIORS.md#motion-lab) use groups of school photographs to locate equipment and estimate proportions. The retrieved focal lengths constrain the fields of view. Neither the number of easels in daily use nor the precise spacing of lab benches follows from those images. The standing board is shown at a high angle to keep the writing surface readable. No survey accuracy or pixel residual is claimed for these three views.
 
+### Framing the morning class
+
+The school’s [camera data](https://www.flickr.com/photos/armathsciarts/55092632005/meta/) gives a full-frame equivalent of 90 mm. At a reference width of 660 pixels, this gives a 1,650 px focal length. The position is a visual fit to the curved edge nearest the student and the horizontal edge of the dark panel behind the row. The estimated camera is 1.23 m above the floor, with focus about 3.2 m away. The people are fictional. Turn **Walkers** off to see the furniture in focus.
+
+Using the recorded clock as daylight time puts the sun about 14° above the horizon. A ray from the page then passes between the jambs of the tall slot. The camera’s original UTC−06 offset instead gives 9:19 am daylight time. The resulting ray misses the page. The choice of room, seat and time is one possible explanation. The sunlight and exposure gains approximate contrast on the page and sleeves. Choosing another light setting removes the photo adjustments.
+
 ### Framing the study lounge
 
 The [school photo](https://www.flickr.com/photos/armathsciarts/55092264466/) looks past a laptop toward the far chair. Using a 660 × 440 px reference, a 100 mm lens on a 36 mm wide sensor would give a focal length of 1,833 px. The simulator uses 1,560 px for framing. The subject distance, furniture dimensions and crop are uncertain. These hand-picked positions are a check on the composition, in pixels from the upper left.
@@ -180,7 +187,7 @@ For the depth of field, the [shared lens model](../src/focus.js) uses the record
 
 ### Reading the indoor clock
 
-The light control cycles through the five presets and returns to the camera time for the twelve views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through the five presets and returns to the camera time for the thirteen views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -193,11 +200,12 @@ The light control cycles through the five presets and returns to the camera time
 | Robotics bench | Feb 4, 2025, 3:50 pm | Nikon D5200, 24 mm, f/4, 1/60 s, ISO 500 | Camera clock assumed local at UTC−06. The metadata records flash. Its strength and the contribution from ceiling lights are estimated. |
 | Painting studio | Oct 8, 2024, 10:04 am | 31 mm, f/4, 1/125 s, ISO 3200 | Local clock reading assumed at UTC−05. Movable easels are fitted relative to the entry. |
 | Drawing board | Mar 5, 2025, 10:27 am | 67 mm, f/4, 1/125 s, ISO 1000 | Local clock reading assumed at UTC−06. This interpretation uses the lens and clock of ASMSA-0428. |
+| Morning class | Sep 30, 2025, 8:19 am | Nikon Z 8, 90 mm, f/4, 1/125 s, ISO 1600 | Local daylight time assumed. The [alternative offset](#framing-the-morning-class) would put it an hour later. |
 | Study break | Mar 5, 2025, 10:42 am | 100 mm, f/2.8, 1/80 s, ISO 1000 | The camera records UTC−06. The offset agrees with standard time in Hot Springs on that date. |
 | Physics lab | Oct 8, 2024, 1:55 pm | Nikon Z 9, 24 mm, f/4, 1/100 s, ISO 1600 | The camera offset says UTC−06. The simulation treats the clock as daylight time at UTC−05 and estimates how far the window highlights wash out. |
 | Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
 
-Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the twelve clocks.
+Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the thirteen clocks.
 
 The [EXIF flash field](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-constant-property-item-descriptions#propertytagexifflash) indicates that a flash fired in the Selig single (0x09), life sciences (0x0f), robotics bench and student exhibit (0x0f) photographs. At the photo time these views include a steady foreground fill that falls off with distance. The relative strength and white balance are estimates. Switching presets or leaving the camera returns to normal illumination.
 

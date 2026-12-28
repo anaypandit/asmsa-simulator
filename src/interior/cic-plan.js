@@ -127,8 +127,8 @@ function glazing(edge, start, end) {
     for (const [a, b] of officeLights) add(a, b, officeSill - lowWalk, officeHead - lowWalk)
     for (const [a, b] of officeSlots) add(a, b, 0.085, officeHead - lowWalk)
   } else if (dz > 0.99 && x > 20) {
-    for (const { a, b, sill, head, rails } of avenueLights) {
-      add(
+    for (const { a, b, sill, head, rails, frame } of avenueLights) {
+      const bay = add(
         a,
         b,
         sill - lowWalk,
@@ -136,6 +136,9 @@ function glazing(edge, start, end) {
         1,
         rails.map((y) => y - lowWalk),
       )
+      // Use the outside mullion width in the reveal too. Running a
+      // double jamb through the entire wall pinched the slanting light.
+      if (bay) Object.assign(bay, { frame, jamb: 0.104 })
     }
   } else if (dz < -0.99 && x < -15.8) {
     if (r.id === 'rehearsal') {

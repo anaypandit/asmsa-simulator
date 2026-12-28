@@ -82,6 +82,7 @@ export const avenueLights = [
   b,
   slot,
   head: 198.081,
+  frame: 0.046,
   sill: slot ? 195.335 : 197.534,
   rails: slot ? [195.86] : [],
 }))

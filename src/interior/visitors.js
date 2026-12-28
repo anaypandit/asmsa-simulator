@@ -53,8 +53,8 @@ const groups = {
   'cic/technology': [
     ['strings', 'dark', 'violin', [0]],
     ['strings', 'office', 'viola', [0]],
-    ['computing', 'dark', 'study', [1, 6, 7], [3, 8]],
-    ['projects', 'chair', 'study', [1, 2], [4, 7]],
+    ['computing', 'sled', 'study', [8, 13, 12, 7], [11, 3, 0, 9]],
+    ['projects', 'sled', 'study', [1, 7], [4, 10]],
   ],
   'auditorium/luncheon': lunchSeats.map(([base, extra], band) => [
     'nave',
@@ -141,7 +141,8 @@ function arrange({ building, floor, model, nav }, compact) {
           s.room === room &&
           (style === 'art'
             ? s.board
-            : s.style === style && (standing ? s.y === 0 : s.y > 0.43 && s.y < 0.51)),
+            : s.style === style &&
+              (standing ? s.y === 0 : s.y > (style === 'sled' ? 0.41 : 0.43) && s.y < 0.51)),
       )
       const order = compact ? base : base.concat(extra)
       const places = (bands[band] ??= [])
@@ -173,7 +174,7 @@ function arrange({ building, floor, model, nav }, compact) {
         const seat = offset ? { ...raw, y: raw.y + offset } : raw
         const { x, z, a } = seat
         const table =
-          standing || seat.board || activity === 'listen' || room === 'strings'
+          standing || seat.board || seat.lesson || activity === 'listen' || room === 'strings'
             ? null
             : [-1, 1].map((side) => desktop(model.pieces, seat, side, layer, offset))
         places.push({

@@ -388,9 +388,10 @@ function paperLines(g, w, h) {
   g.fillStyle = '#d6a3a5'
   g.fillRect(w * 0.114, 0, 0.004 * w, h)
 }
-export function notes(f) {
+export function notes(f, pencil = true) {
   f.box(0, 0.003, 0, 0.212, 0.006, 0.274, paper)
   f.panel(0, 0.007, 0, 0.21, 0.273, 'ruled-paper', paperLines, 0, -half)
+  if (!pencil) return
   f.box(0.062, 0.012, 0.012, 0.008, 0.009, 0.158, '#d29a35', -0.324)
   f.box(0.035, 0.012, 0.092, 0.008, 0.009, 0.014, '#cd7e68', -0.324)
 }

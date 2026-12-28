@@ -222,7 +222,7 @@ export function indoorView(renderer, compact, prefs) {
       }
       route.instanceMatrix.needsUpdate = true
     }
-    stage.relight(renderer, place.building.axis, environment, p)
+    stage.relight(renderer, place.building.axis, environment, p, timed)
     stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
     pass.contacts.clear()
     const occupied = prefs.walkers && !prefs.reduced && !place.experiment

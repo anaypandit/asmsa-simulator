@@ -105,7 +105,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 25)
+  assert.equal(indoorViews.length, 26)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -121,6 +121,7 @@ test('Each indoor view starts in the named space with a walkable path back to it
   }
   const flickr = {
     strings: '55091386842',
+    writing: '55092632005',
     painting: '54334880325',
     drawing: '55092264546',
     study: '55092264466',
@@ -152,8 +153,8 @@ test('Each indoor view starts in the named space with a walkable path back to it
     assert.equal(a.p.z, z)
     assert.ok(a.nav.open(x, z), shot.code)
     const cameraHeight = y - a.nav.upright(x, z)
-    if (shot.code === 'landing') {
-      assert.equal(shot.cameraHeight, 2.211)
+    if (shot.code === 'landing' || shot.code === 'writing') {
+      assert.equal(shot.cameraHeight, shot.code === 'landing' ? 2.211 : 1.231)
       assert.ok(Math.abs(cameraHeight - shot.cameraHeight) < 0.001)
     } else assert.ok(Math.abs(cameraHeight - 1.608) < 0.24, shot.code)
     assert.ok(a.nav.route(a.p, a.nav.targets.get(shot.room)).length, shot.code)

@@ -428,14 +428,14 @@ export function creativity(art) {
   )
   // Eleven independent horizontal shades stand just below the brick
   // band. The thin paired straps at their ends return to the wall.
-  for (const { a, b, slot, sill, head, rails } of avenueLights) {
+  for (const { a, b, slot, sill, head, rails, frame } of avenueLights) {
     const t = (a + b) / 2,
       w = b - a
     street.pane(t, w, sill, head, {
       trim: '#927459',
       tint: slot ? '#85918c' : '#716454',
       sill: false,
-      frame: 0.046,
+      frame,
       rails,
     })
     street.panel(t, w + 0.126, sill - 0.131, sill - 0.019, 0.159, '#86523c', masonry)

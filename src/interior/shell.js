@@ -34,7 +34,7 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
             ? 'metal #857760'
             : bright
   const vertical = style === 'curtain' || style === 'cafe'
-  const m = style === 'cafe' ? 0.058 : vertical ? 0.084 : 0.055
+  const m = spec.frame ?? (style === 'cafe' ? 0.058 : vertical ? 0.084 : 0.055)
   if (exterior && spec.film) {
     const split = clamp(spec.film.bottom, base, head)
     if (split > base) f.box(0, (base + split) * 0.5, 0, w + 0.002, split - base, 0.012, 'view #ffffff')
@@ -77,7 +77,8 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
   }
   const n = columns || Math.max(1, Math.round(w / (vertical ? 1.1 : 1.34)))
   sequence((-w + m) * 0.5, (w - m) * 0.5, n + 1, (x, i) => {
-    f.box(x, y, 0, m, h, depth, trim)
+    f.box(x, y, 0, m, h, spec.jamb ?? depth, trim)
+    if (spec.jamb) return
     if (i === 0 || i === n) f.box(x, y, 0.018, m + 0.034, h + 0.024, depth + 0.06, trim)
     else if (vertical) f.box(x, y, 0.071, 0.069, h, 0.151, trim)
   })

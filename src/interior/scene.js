@@ -1,3 +1,4 @@
+import { bentShell, sled } from './bent-shell.js'
 import { chairSide } from './armchair.js'
 import { moveLab } from './cart-motion.js'
 import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
@@ -192,6 +193,9 @@ function buildMeshes(scene, model, materials, compact) {
     if (kind === 'scopeHead' && !shapes.scopeHead) shapes.scopeHead = instrumentShell(true)
     if (kind === 'soundBox' && !shapes.soundBox) shapes.soundBox = soundBox()
     if (kind === 'labBack' && !shapes.labBack) shapes.labBack = chairShell(compact)
+    if ((kind === 'deskTop' || kind === 'deskChair') && !shapes[kind])
+      shapes[kind] = bentShell(kind, compact)
+    if ((kind === 'deskRail' || kind === 'chairRail') && !shapes[kind]) shapes[kind] = sled(kind, compact)
     if (kind === 'gear' && !shapes.gear) shapes.gear = gearBlank(compact)
     if (kind === 'channel' && !shapes.channel) shapes.channel = railWeb(compact)
     if ((kind === 'armrest' || kind === 'welt') && !shapes[kind])
@@ -419,7 +423,10 @@ export function assembly(model, compact, environment, outdoor, nav) {
   let lastX = Infinity,
     lastZ = Infinity,
     prev
-  function relight(renderer, axis, env, p) {
+  function relight(renderer, axis, env, p, shot) {
+    const exposure = 2 ** (shot?.roomStops ?? 0)
+    sun.intensity = env.power * 1.19 * (env.roomSun ?? shot?.sunlight ?? 1) * exposure
+    ambient.intensity = (1.62 + 0.26 * env.sun) * exposure
     if (prev === env && Math.hypot(p.x - lastX, p.z - lastZ) < radius * 0.42) return
     prev = env
     lastX = p.x
@@ -428,8 +435,6 @@ export function assembly(model, compact, environment, outdoor, nav) {
     sun.target.position.set(lastX, 1.3, lastZ)
     sun.position.copy(sun.target.position).add(dir.setLength(51))
     sun.color.copy(env.colors[2])
-    sun.intensity = env.power * 1.19 * (env.roomSun ?? 1)
-    ambient.intensity = 1.62 + 0.26 * env.sun
     materials.uniforms.interiorDay.value = 1 - env.glow
     materials.uniforms.windowTint.value.copy(env.colors[2])
     sun.shadow.needsUpdate = true

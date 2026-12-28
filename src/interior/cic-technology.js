@@ -148,6 +148,27 @@ function studios({ add, open, door, office }) {
 
 // A recessed doorway leads to each of the two flex rooms, and another
 // lets the rear passage continue between the former computer rooms.
+// Paired rectangles in the school diagram agree with the light
+// mullions behind the classroom rows. Sill heights and glazing are
+// estimates. Keep the central pier solid and the bases continuous.
+function classroomWindows(edge, start, end) {
+  if (!['projects', 'computing'].includes(edge.other?.id) || Math.abs(edge.dx) < 0.999) return []
+  return [
+    [15.22, 17.065],
+    [17.255, 18.95],
+  ]
+    .map(([a, b]) => ({
+      mid: ((a + b) / 2 - edge.x) / edge.dx - start,
+      width: b - a,
+      base: 0.976,
+      head: 2.289,
+      columns: 2,
+      rails: [],
+      style: 'bright',
+    }))
+    .filter((p) => p.mid >= p.width / 2 && p.mid + p.width / 2 <= end - start)
+}
+
 function streetWing({ add, glazing, passage, door, open }) {
   passage(
     'south',
@@ -205,7 +226,7 @@ function streetWing({ add, glazing, passage, door, open }) {
       [13.696, 8.342],
       [12.81, 8.342],
     ],
-    { windows: glazing, floor: soft, cicUse: 'projectLab', angle: 0 },
+    { windows: glazing, floor: soft, cicUse: 'projectLab', angle: 0, interiorWindows: classroomWindows },
   )
   door('south', 'projects', [13.696, 9.147], 1.161)
   add(
@@ -220,7 +241,13 @@ function streetWing({ add, glazing, passage, door, open }) {
       [12.81, 11.614],
       [13.696, 11.614],
     ],
-    { windows: glazing, cicUse: 'computing', angle: Math.PI, floor: carpet },
+    {
+      windows: glazing,
+      cicUse: 'computing',
+      angle: Math.PI,
+      floor: carpet,
+      interiorWindows: classroomWindows,
+    },
   )
   door('south', 'computing', [13.696, 10.769], 1.161)
 }

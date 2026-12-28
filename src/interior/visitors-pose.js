@@ -782,6 +782,8 @@ export function seatedActor(fabric, index, band = 0) {
     else if (activity === 'type') rig.fixation = fixation.set(-0.026, 0.736, 0.401)
     else if (activity === 'page') rig.fixation = fixation.set(0.037 * Math.sin(time * 1.19), 0.827, 0.312)
     else if (activity === 'phone') rig.fixation = fixation.set(0, 0.787, 0.337)
+    else if (seat.lesson === 'screen') rig.fixation = fixation.set(0, 0.836, 0.573)
+    else if (seat.lesson === 'notes') rig.fixation = fixation.set(-0.033, 0.718, 0.423)
     if (band && index < 2) rig.crown.scale.setScalar(seat.activity ? 0.781 : 1)
     if (activity === 'read' || activity === 'browse') {
       current = null
@@ -817,7 +819,8 @@ export function seatedActor(fabric, index, band = 0) {
     // the head needs only a comfortable fraction of the viewing angle.
     const watching = seat.watch != null
     const twist = watching ? MathUtils.clamp(seat.watch, -1.242, 1.242) : 0
-    const listen = watching ? -0.064 : lap ? -0.032 : reading ? 0.483 : 0.074
+    const listen =
+      seat.lesson === 'screen' ? 0.274 : watching ? -0.064 : lap ? -0.032 : reading ? 0.483 : 0.074
     const lean =
       (watching ? (index % 3 === 0 ? 0.26 : -0.102) : lap ? 0.048 : reading ? 0.163 : 0.138) +
       breath +
@@ -834,6 +837,66 @@ export function seatedActor(fabric, index, band = 0) {
     )
     const blink = Math.abs((t % 4.71) - 2.33)
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
+    if (seat.lesson) {
+      const typing = seat.lesson === 'screen'
+      const front = seat.look != null
+      const down = MathUtils.smoothstep(Math.sin(0.71 * t), 0.532, 0.991)
+      if (front) {
+        const watch = seat.look
+        const rest = seat.lesson === 'thinking'
+        const slope = rest ? 0.23 : index % 2 ? -0.047 : 0.083
+        rig.chest.rotation.set(slope + breath, 0.154 * watch, 0.019 * glance)
+        rig.head.rotation.set(
+          -slope - 0.048 + down * 0.248,
+          0.467 * watch + 0.146 * glance,
+          0.033 * Math.sin(t),
+        )
+        rig.fixation = fixation.set(4 * Math.sin(watch), 1.57 / height - down * 0.986, 4 * Math.cos(watch))
+        if (rest) {
+          for (let i = 0; i < 2; i++)
+            arms[i](
+              rig,
+              false,
+              0.058,
+              (0.962 + 0.005 * glance) / height,
+              0.351,
+              -2.914,
+              0.862,
+              false,
+              0.236,
+            )
+          return
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const variation = Math.sin(3.15 * i + index * 2.143)
+        if (typing) {
+          const stroke = 0.004 * (1 + Math.cos(18.89 * t + 3.2 * i))
+          arms[i](
+            rig,
+            false,
+            0.101 + 0.014 * Math.sin(1.78 * t + i),
+            (0.779 + 0.05 * (height - 1) + stroke) / height,
+            0.352 + 0.016 * Math.sin(3.207 * t + 3 * i),
+            -1.424,
+            0.19,
+          )
+        } else if (front && i === (index % 2 === 0 ? 1 : 0) && index % 3 !== 0) {
+          arms[i](rig, true, 0.138, 0.627 / height, 0.147, -1.487, 0.441)
+        } else {
+          arms[i](
+            rig,
+            false,
+            0.091 + 0.011 * variation,
+            0.043 + 0.7163 / height,
+            0.316 + 0.011 * variation,
+            -1.475,
+            0.29,
+          )
+        }
+      }
+      return
+    }
     if (activity === 'graph') {
       // Partners sit to either side of the screen. Turn each head
       // toward the graph, with occasional glances down to the keys.
