@@ -21,6 +21,7 @@ import { projects } from './changes.js'
 import { nextLight } from './daylight.js'
 import { localTime } from './sun.js'
 import { createAerial } from './aerial.js'
+import { stairHeading } from './office-stair.js'
 import { arrivalHeading } from './camera.js'
 import { siteAt } from './orbit.js'
 import { home, sites, move, clamp, dist, PI } from './campus.js'
@@ -605,6 +606,10 @@ function toggleWalk() {
     notice('Move into open ground first')
     return
   }
+  if (prefs.reduced && !prefs.flat) {
+    const frame = stairHeading(p, trail, prefs.eye)
+    if (frame) Object.assign(p, frame)
+  }
   $('follow').textContent = 'Pause walk'
   $(prefs.flat ? 'flat' : 'world').focus({ preventScroll: true })
 }
@@ -693,7 +698,7 @@ function walkOutside({ entry, apron }, name, done) {
   const door = {
     ...apron,
     yaw: entry.yaw,
-    name: entry.building.short + ' entrance',
+    name: entry.building.short + (entry.door.stairOnly ? ' stair entrance' : ' entrance'),
     destination: name,
     arrive: done,
   }

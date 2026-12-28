@@ -7,6 +7,7 @@ import { onFootRay } from './orbit.js'
 import { setViewpoint } from './viewpoints.js'
 import { createComparison } from './scan.js'
 import { daylight } from './daylight.js'
+import { dormantGrass } from './turf.js'
 import { evening } from './illumination.js'
 import * as T from 'three'
 import { surface as ground, PI, TAU, random, dist, footing } from './campus.js'
@@ -218,7 +219,7 @@ export function createView(canvas, opts, prepare = null) {
     sun.intensity = env.power
     stars.visible = env.stars > 0.005
     stars.material.opacity = env.stars
-    glow(env.glow, env.overcast)
+    glow(env.glow, env.overcast, dormantGrass(setting, now))
     art.light.color.copy(bulb)
     art.glass.emissive.copy(lit)
     art.glass.emissiveIntensity = env.intensity

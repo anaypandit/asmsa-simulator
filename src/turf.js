@@ -112,3 +112,30 @@ export function tintGrass(g, near) {
   if (near(22, 10, 20)) stamp(g, lower, 7, -1, 34, 21, 0.203)
   if (near(11, 16, 13)) stamp(g, rim, 1, 10, 20, 14, 0.237)
 }
+
+// A seasonal crossfade between the growth seen in the city's July
+// image and the drier straw visible in ASMSA's December photograph.
+// Fixed lighting presets keep the summer lawn.
+export function dormantGrass(setting, instant) {
+  if (setting !== 'Photo' && setting !== 'Local') return 0
+  const winter = Date.UTC(instant.getUTCFullYear(), 0, 10)
+  const days = Math.abs(instant.getTime() - winter) / 86400000
+  return 1 - smooth((Math.min(days, 365.25 - days) - 32) / 67)
+}
+
+// Lower-lawn wear follows the sloping band in the ground photograph.
+// Vary the cover on the ground and on the tips of individual clumps.
+export const winterShader = `
+  uniform float dormancy;
+  vec3 turfTint(vec2 site,float edgeOffset,float grain) {
+    float bareBand=abs(site.y-(.521*site.x-2.43));
+    float reach=smoothstep(9.58,13.2,site.x)*(1.-smoothstep(19.35,22.047,site.x)
+                    +smoothstep(26.,33.,site.x)*(1.-smoothstep(34.,38.57,site.x)));
+    float wear=reach*(1.-smoothstep(1.73,3.022,bareBand+edgeOffset));
+    vec2 toe=(site-vec2(24.,1.24))*vec2(.205,.216);
+    float amber=1.-smoothstep(.30,1.16,dot(toe,toe)+.133*edgeOffset);
+    vec3 cold=mix(vec3(1.103,1.,.694),vec3(1.955,1.192,3.972),wear);
+    cold=mix(cold,vec3(2.199,1.107,1.152),amber);
+    return mix(vec3(1.),cold*(1.+grain),dormancy);
+  }
+`

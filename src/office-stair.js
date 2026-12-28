@@ -5,6 +5,19 @@ import { datum } from './elevation.js'
 // upper landing. The number of risers and tread spacing are estimates.
 const lower = 205.634
 const upper = 210.019
+// Centre the diagonal run between the two guards. Its width only
+// accommodates two or three columns of the half-metre navigation grid.
+const middle = (12.59 + 14.128) * 0.5
+// The dark framed leaf directly above the two blue panes is visible
+// in ASMSA's elevated view. Its use in the tour is illustrative.
+export const landingDoor = {
+  u: 12.46,
+  v: 2.979,
+  width: 0.949,
+  apron: middle - 12.46,
+  sill: upper,
+  head: 212.128,
+}
 const rise = (upper - lower) / 26
 const width = 0.2794
 export const officeRuns = [
@@ -46,6 +59,28 @@ export function officeDeck(x, z) {
   for (const [, end, y] of officeDecks) if (v < end) return y - datum
   return null
 }
+export function centerOffice(p) {
+  if (officeDeck(p.x, p.z) == null) return p
+  const [, v] = local(cabAxis, p.x, p.z)
+  const [x, z] = world(cabAxis, middle, v)
+  return { x, z }
+}
+
+// A single stationary heading keeps the landing in view when camera
+// steering is disabled for reduced motion. The user can still look around.
+export function stairHeading(p, trail, eye) {
+  let first, last
+  for (const q of [p, ...trail]) {
+    const h = officeDeck(q.x, q.z)
+    if (h == null) continue
+    first ??= h
+    last = h
+  }
+  if (first == null || Math.abs(last - first) < 0.48) return
+  const up = last > first
+  return { yaw: cabAxis.a + (up ? 0 : Math.PI), pitch: up ? (eye ? -0.175 : 0.271) : eye ? 0.528 : 0.613 }
+}
+
 export const officeRails = [
   volume(cabAxis, 'rail', 12.518, 12.59, -5.689, 2.119, 205.54, 210.992),
   volume(cabAxis, 'rail', 12.46, 14.208, 3.814, 3.906, 205.46, 211.104),

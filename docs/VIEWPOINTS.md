@@ -46,7 +46,7 @@ For these five dated views, [camera settings](../src/viewpoints.js) guide relati
 | --- | --- | --- | --- | --- | --- |
 | Upper campus | f/14 | 1/125 s | 100 | 17 mm | 29.0 m |
 | Above the lawn | f/6.3 | 1/160 s | 100 | 70 mm | 60.3 m |
-| Clock tower | f/5 | 1/13 s | 1600 | 28 mm | 33.7 m |
+| Clock tower | f/5 | 1/13 s | 1600 | 28 mm | 37.7 m |
 | Pine Street | f/6.3 | 1/20 s | 6400 | 32 mm | 48.5 m |
 | Over the rooftops | f/6.3 | 1/640 s | 200 | 70 mm | 100.1 m |
 
@@ -138,7 +138,11 @@ On narrow displays, **Site**, **Rooms** and **Plans** open the Outside, Inside a
 
 ## How close is the outdoor framing?
 
-The [control table](view-control.csv) pairs 350 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.372% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.448%**. The 90th percentile is **1.100%** and the largest miss is **1.950%**.
+The [control table](view-control.csv) pairs 355 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.356% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.440%**. The 90th percentile is **0.990%** and the largest miss is **2.248%**.
+
+The clock-tower view uses four bright lamp centers with higher weight and a separate set of 27 marks on the paths across the lawn. The camera fit compares the height of a projected edge at each marked image column. It keeps the edges when withholding individual points. The marks help constrain the camera height, pitch and crop. They do not independently verify the width of the walks. The [pavement test](../test/office-screen.test.js) follows all three edges on the walkable surface, including the foreground strip that was previously out of frame. The ten vents, downspouts and stepped caps are on the modeled face of the screen in front of the building.
+
+For the clock-tower lawn, the pale strip in the December photograph is less apparent in the [July 2025 city aerial](SURVEY.md#comparing-the-city-aerial-with-the-laser-scan). The dated views and Hot Springs time blend the two appearances over the year. Fixed presets retain summer growth. Blade height, the worn edge of the grass, branch growth, artificial light and the season of the transition are illustrated estimates.
 
 The two CIC cameras use the revised edge of the upper hall and the gallery, masonry and glazing described in the [survey notes](SURVEY.md). The Whittington view starts at dusk with diffuse light so the entrance lamps, lit rooms and wall lettering are visible in the same shot. Those conditions are an interpretation of the photograph. Its capture time is unknown.
 
@@ -151,7 +155,7 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 | View | Reference width | Points | Median error | 90th percentile | Largest error | Median with point held out |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Student Center | 930 | 20 | 3.56 | 8.67 | 10.18 | 4.37 |
-| Clock tower | 980 | 24 | 5.38 | 10.75 | 12.58 | 9.07 |
+| Clock tower | 980 | 29 | 4.09 | 7.86 | 13.78 | 5.25 |
 | Above the lawn | 930 | 25 | 4.86 | 9.73 | 16.38 | 5.72 |
 | Pine Street | 980 | 29 | 4.75 | 9.04 | 13.83 | 5.85 |
 | Whittington Avenue | 800 | 20 | 2.49 | 5.26 | 6.67 | 3.22 |

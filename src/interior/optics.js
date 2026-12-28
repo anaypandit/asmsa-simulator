@@ -6,8 +6,9 @@ import { vertex, indirect, resolveLight } from './post.js'
 // Sample the campus ONLY on exterior glass. In particular, a person
 // looking through the café windows sees the brick sides of the wings
 // across the lawn instead of the back of another room's plaster wall.
-export function windowMaterial(outdoor) {
+export function windowMaterial(outdoor, diffuse = false) {
   return new T.ShaderMaterial({
+    defines: diffuse ? { DIFFUSING_PANE: 1 } : {},
     uniforms: {
       ...outdoor.glazing,
       campus: outdoor.sample,
@@ -17,7 +18,13 @@ export function windowMaterial(outdoor) {
     side: T.DoubleSide,
     vertexShader: `
       varying vec3 pos,normalEye,worldGlass;
+      #ifdef DIFFUSING_PANE
+        varying vec3 filmColor;
+      #endif
       void main(){
+        #ifdef DIFFUSING_PANE
+          filmColor=instanceColor;
+        #endif
         vec4 p=vec4(position,1.);
         vec3 n=normal;
         #ifdef USE_INSTANCING
@@ -37,6 +44,9 @@ export function windowMaterial(outdoor) {
       uniform vec2 size;
       uniform vec2 light;
       varying vec3 pos,normalEye,worldGlass;
+      #ifdef DIFFUSING_PANE
+        varying vec3 filmColor;
+      #endif
       void main(){
         ${
           outdoor.glazing
@@ -59,6 +69,20 @@ export function windowMaterial(outdoor) {
         color=min(color,vec3(.71))+excess/(1.+excess*3.06);
         vec3 coat=mix(vec3(.138,.139,.133),vec3(.58,.686,.727),light.x);
         color=mix(color,coat,.052+sheen*.281);
+        #ifdef DIFFUSING_PANE
+          // Diffusion keeps the large change in brightness between sky
+          // and shadow while obscuring the scene behind the pale bands.
+          vec3 field=through;
+          float radius=clamp(.235/max(.28,-pos.z),.025,.217)*size.y;
+          for(int i=1;i<10;i++){
+            float fi=float(i);
+            vec2 offset=vec2(cos(fi*2.4),sin(fi*2.4))*sqrt(.101*fi)*radius;
+            field+=texture2D(campus,uv+offset/size).rgb;
+          }
+          vec3 scattering=min(vec3(1.27),field*.116);
+          color=filmColor*(.249+light.x*.604+scattering*.327)+coat*.08;
+        #endif
+
         ${
           outdoor.glazing
             ? `

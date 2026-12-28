@@ -82,6 +82,12 @@ function nightMap() {
     fixture(x, z, y, low ? 2.72 : 3.61, low ? 1.67 : 1.964)
     fixture(x, z, y - (low ? 1.42 : 2.95), low ? 5.172 : 8.06, low ? 0.67 : 0.93)
   }
+  // The bank beyond the flags is lit from below, with foliage
+  // visible above the entrance in the evening photographs.
+  fixture(-9.737, 38.72, 5.58, 8.37, 2.05)
+  fixture(-4.723, 33.91, 2.394, 7.25, 1.472)
+  fixture(25.63, 17.57, 5.872, 6.84, 0.791)
+  fixture(22.531, 18.96, 1.68, 6.41, 1.616)
   // Broad light pools on the lawn and walks in the school's evening views.
   for (const [x, z] of [
     [16.03, 13.35],
@@ -199,6 +205,7 @@ export function evening(scene, compact, actor) {
   const visibility = ambientShader(compact)
   const strength = { value: 0 },
     spotPower = { value: 0 },
+    dormancy = { value: 0 },
     field = { value: null }
   const lights = new T.Group()
   scene.add(lights)
@@ -281,7 +288,7 @@ export function evening(scene, compact, actor) {
     flare.position.set(x, y - 0.118, z)
     // The front and lower wall lamps have smaller coronas than the
     // lights seen against the dark sky across Pine Street.
-    flare.scale.setScalar(y < 4 ? 1.834 : y < 7.1 ? 2.483 : 4.492)
+    flare.scale.setScalar(y < 4 ? 2.144 : y < 7.1 ? 3.497 : 5.155)
     lights.add(flare)
   }
   // The three lamps point up the sign. Restrict their strongest
@@ -346,7 +353,51 @@ export function evening(scene, compact, actor) {
   // A rough reflection of the light from the long, stepped frontage.
   // The view and the pavement normal determine where a highlight falls.
   // The neutral asphalt mask comes from the pavement finish shader.
-  const pavingLights = `
+  // Scattered light through the open crown over the lawn. The wall
+  // and brick piers still occlude the light sources themselves.
+  const [lampX, lampZ, lampY] = officeLights[7]
+  const canopySpill = `
+    vec3 towardLamp=vec3(${lampX},${lampY - 0.118},${lampZ})-footPoint;
+    vec3 eyeRay=normalize(footPoint-cameraPosition);
+    float forward=dot(towardLamp,eyeRay);
+    vec3 offsetLamp=towardLamp-eyeRay*forward;
+    float miss=dot(offsetLamp,offsetLamp);
+    vec2 bankOffset=footPoint.xz-vec2(-10.,38.5);
+    float bankLight=max(0.,1.-dot(bankOffset,bankOffset)*.0185);
+    float heightFade=1.-smoothstep(6.,13.,footPoint.y);
+    vec2 canopyPos=footPoint.xz-vec2(25.,9.9);
+    float trees=max(0.,1.-dot(canopyPos*vec2(.021,.00697),canopyPos));
+    vec3 gold=vec3(1.45,.963,.412);
+    float scattering=trees*smoothstep(0.,3.,forward)*(1.-smoothstep(14.,25.,forward));
+    outgoingLight+=poolPower*(
+        diffuseColor.rgb*(vec3(3.82,3.215,1.36)*bankLight*heightFade+.161*trees*gold)
+        +scattering*vec3(.842,.92,1.)*(.138/(.145+miss)+.108/(1.94+miss)));
+  `
+  const lawnLights = `
+    // The clock-tower facade casts a broad beam over the sloping lawn.
+    // Stems and the rough face of the grass scatter it much more toward
+    // the camera than concrete. Keep the falloff in campus coordinates.
+    vec2 court=footPoint.xz-vec2(17.,10.);
+    float reachCourt=(1.-smoothstep(.46,1.,dot(court*vec2(.00173,.0038),court)))*groundFacing;
+    if(reachCourt>.001){
+      float spill=poolPower*reachCourt;
+      vec2 eastPool=(footPoint.xz-vec2(11.,14.))*vec2(.091,.136);
+      float bankPool=max(0.,1.-dot(eastPool,eastPool));
+      float scattered=.285+bankPool*1.496+.296*(1.-smoothstep(1.,5.57,footPoint.z));
+      vec2 base=footPoint.xz-vec2(23.54,11.02);
+      // The trunk splits the light from the two upper-story fixtures.
+      vec2 trunkBeam=vec2(base.x-.298*base.y,base.x+.48*base.y);
+      vec2 shadows=1.-smoothstep(vec2(.04),vec2(.22)+.142*abs(base.y),abs(trunkBeam));
+      float clear=1.-(.42*shadows.x+.268*shadows.y)*(1.-smoothstep(-.4,.08,base.y));
+      float sward=turf*spill;
+      outgoingLight+=diffuseColor.rgb*scattered*vec3(1.172,1.088,.334)*sward;
+      outgoingLight*=mix(vec3(1.),vec3(1.189,1.,.243)*clear,sward);
+      outgoingLight*=mix(vec3(1.),vec3(.949,.996,1.204)*(.949+.47*(1.-smoothstep(0.,6.54,footPoint.z))),spill*slab);
+    }
+  `
+  const pavingLights =
+    lawnLights +
+    `
     float stripe=smoothstep(.256,.533,albedo.r)*smoothstep(.06,.19,albedo.g-albedo.b)*(1.-turf);
     float roadway=max(street,stripe);
     if(roadway>.03&&groundFacing>.02){
@@ -392,12 +443,17 @@ export function evening(scene, compact, actor) {
             ? '-soffit'
             : m.userData.paving
               ? '-paving'
-              : '')
+              : m.userData.blades
+                ? '-blades'
+                : m.userData.openCrown
+                  ? '-spray'
+                  : '')
     m.onBeforeCompile = (shader) => {
       install.call(m, shader)
       shader.uniforms.massMap = mass
       shader.uniforms.poolPower = strength
       shader.uniforms.spotPower = spotPower
+      if (m.userData.paving || m.userData.blades) shader.uniforms.dormancy = dormancy
       shader.uniforms.poolMap = field
       const pos = 'varying vec3 footPoint;\n'
       shader.vertexShader =
@@ -462,7 +518,8 @@ export function evening(scene, compact, actor) {
           outgoingLight+=diffuseColor.rgb*vec3(.228,.137,.041)*spotPower;
         #endif
         outgoingLight+=diffuseColor.rgb*vec3(6.25,2.493,.491)*spotPower*endLit*endLit*(.37+1.55*eastFace);
-        ${m.userData.paving ? pavingLights : ''}
+        ${m.userData.paving ? pavingLights : m.userData.blades ? 'float turf=1., slab=0.;' + lawnLights : ''}
+        ${m.userData.openCrown ? canopySpill : ''}
         ${m.userData.nameWall ? wallWash : ''}
         ${m.userData.stepGarden ? stepWash : ''}
         ${m.userData.cicSoffit ? canopy : ''}
@@ -472,7 +529,8 @@ export function evening(scene, compact, actor) {
       if (!m.userData.avatar) actor?.install(shader)
     }
   })
-  return (value, overcast = false) => {
+  return (value, overcast = false, dryGrass = 0) => {
+    dormancy.value = dryGrass
     if (value > 0.001 && !field.value) field.value = nightMap()
     strength.value = overcast ? value * 0.282 : value
     spotPower.value = value

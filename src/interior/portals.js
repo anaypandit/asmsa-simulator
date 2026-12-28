@@ -1,5 +1,6 @@
 import { arrivalHeading } from '../camera.js'
-import { sites, blocked, dist, home } from '../campus.js'
+import { datum } from '../elevation.js'
+import { sites, blocked, dist, home, surface } from '../campus.js'
 import { local, world } from '../layout.js'
 import { contains } from './model.js'
 import { directory, buildingAt, buildingById } from './catalog.js'
@@ -39,7 +40,7 @@ export function threshold(entry) {
     dz = Math.cos(yaw)
   // Prefer a position with a little room to turn around. The covered
   // entries have short aprons, so fall back to the actual doorstep.
-  for (const forward of [1.187, 0.92, 0.702, 0.52, 0.44, 1.56, 2.04, 2.6, 3.2]) {
+  for (const forward of [entry.door.apronOffset ?? 1.187, 0.92, 0.702, 0.52, 0.44, 1.56, 2.04, 2.6, 3.2]) {
     for (const side of [0, -0.29, 0.29, -0.63, 0.63]) {
       const u = x - forward * dx + side * dz,
         v = z - forward * dz - side * dx
@@ -78,13 +79,18 @@ export function exitLocation(place, action) {
   const door = entrances.find((e) => e.building === building)
   return (door && threshold(door)) || home
 }
+// A raised landing may be close in plan to a path below it.
+function onApproach(entry, p) {
+  const limit = entry.door.approachHeight
+  return limit == null || Math.abs(surface(p.x, p.z) + datum - entry.floor.base) <= limit
+}
 export function nearby(p) {
   let found,
     closest = 4.24
   for (const e of entrances) {
     if (e.building.group === 'project') continue
     const distance = dist(p, e)
-    if (distance >= closest) continue
+    if (distance >= closest || !onApproach(e, p)) continue
     const x = p.x - e.x,
       z = p.z - e.z
     if (Math.sin(e.yaw) * x + Math.cos(e.yaw) * z > 0.39) continue
@@ -135,7 +141,7 @@ export function walkingDoor(place, p, forward, right) {
     const t = place
       ? approach(p, forward, right, e.inward, e.door.x, e.door.z, e.door.w, 1)
       : approach(p, forward, right, e.yaw, e.x, e.z, e.door.w, -1)
-    if (t) return { entry: e, ...t }
+    if (t && (place || onApproach(e, p))) return { entry: e, ...t }
   }
   return null
 }

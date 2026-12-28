@@ -101,3 +101,38 @@ test('Preview distances follow the moving visitor across stairs, lifts and a his
       )
     }
 })
+
+test('An Administration walk weighs the gallery and stairs on both sides of the entrance', () => {
+  const b = buildingById('administration'),
+    cache = previewCache()
+  const lower = preview(null, b, 'office-end2', {}, cache)
+  assert.equal(lower.legs[0].entry.door.id, 'court')
+  assert.deepEqual(kinds(lower), ['outside', 'room'])
+  const stairs = preview(null, b, 'office-end3', {}, cache)
+  assert.equal(stairs.legs[0].entry.door.id, 'landing')
+  assert.equal(stairs.steps[0].stairOnly, true)
+  const prefs = { elevators: true }
+  const car = preview(null, b, 'office-end3', prefs, cache)
+  assert.equal(car.legs[0].entry.door.id, 'court')
+  assert.deepEqual(kinds(car), ['outside', 'elevator', 'room'])
+  assert.ok(car.distance > stairs.distance + 30)
+  assert.deepEqual(car.legs, trip(null, home, b, 'office-end3', prefs))
+  assert.deepEqual(point(car.steps.at(-1).line.at(-1)), point(stairs.steps.at(-1).line.at(-1)))
+})
+
+test('An elevator trip also avoids the outdoor flights when leaving and approaching a second building', () => {
+  const here = visit(buildingById('administration'), 'office-end3')
+  const cic = buildingById('cic'),
+    cache = previewCache()
+  const regular = preview(here, cic, cic.entry, {}, cache)
+  const accessible = preview(here, cic, cic.entry, { elevators: true }, cache)
+  assert.equal(regular.legs[0].entry.door.id, 'landing')
+  assert.equal(regular.steps[0].stairOnly, true)
+  assert.ok(regular.steps.some((s) => s.kind === 'outside' && s.stairOnly))
+  assert.ok(!accessible.steps.some((s) => s.stairOnly))
+  assert.equal(accessible.legs[1].entry.door.id, 'plaza')
+  assert.ok(kinds(accessible).includes('elevator'))
+  const upper = preview(null, cic, 'terrace-landing', { elevators: true }, cache)
+  assert.equal(upper.legs[0].entry.door.id, 'plaza')
+  assert.ok(kinds(upper).includes('elevator'))
+})

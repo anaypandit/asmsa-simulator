@@ -194,6 +194,10 @@ The school [reported opening the building in August 2024](https://www.asmsa.org/
 
 The Pine Street records room opens from the west. The two floors above share a copier recess, kitchenette, gallery and offices. The upper drawing adds a third open desk. On the courtyard side, one paired window and three narrower windows repeat on both levels. A tall glazed opening with a transom occupies the lower recess. The upper recess has a solid end wall. The interior and exterior share the window dimensions. The school photos and surveyed exterior take precedence over small differences in the footprint on the diagram.
 
+The [view from above the lawn](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-D.jpg) shows a dark, glazed leaf at the head of the two metal flights, a blue band below it and two partly screened bays beside the stair. The [Admissions room](https://anaypandit.github.io/asmsa-simulator/#inside/administration/office-end2) and upper office keep a clear view below their pale upper panes. The simulation estimates the diffusion and light transmission. The [December view](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-C.jpg) guides the evening light across the meeting table.
+
+The outdoor stair now meets the [upper lounge](https://anaypandit.github.io/asmsa-simulator/#inside/administration/office-end3). The deck height of 210.019 m and simulated floor at 209.997 m differ by 22 mm. That is an internal fit between estimates. The real clearance and permitted use of this door are unknown. The simulation lets you walk in both directions.
+
 ### Checking the Administration drawings
 
 Run `node tools/check-plans.js --detail` from the project root. The [control table](plan-control.csv) records samples from the 2,500 × 1,656 pixel image embedded on PDF page 16. Pixel centers start at zero in the upper left. The horizontal axis `u` follows the long wing, and `v` runs down the sheet. The line locations come from the dark centers of wall strokes. Some overlap other drawing symbols.
@@ -294,7 +298,9 @@ The [route comparison](../src/interior/court-route.js) tests both café doors an
 
 ### Reading a route
 
-The guide and the moving character share the same walking grid, stair choices, outdoor door selection and elevator preference. [Preview calculations](../src/interior/preview.js) follow a copy of the starting position. A blue line shows the final approach. The detailed steps show the earlier floors and use the campus map’s amber line outdoors. Each step is a section of the journey, so one step may cover a whole floor.
+The guide and the moving character share the same walking grid, stair choices, outdoor door selection and elevator preference. The [route planner](../src/interior/trips.js) measures the walks from the starting room to each available exit and from each possible entrance to the destination, including any stairs or elevator stops. It compares these distances with routes on the grounds. From the starting courtyard, the model uses the lower lobby for Admissions and the outside stair for the upper lounge. With **Prefer elevators** it also avoids the outside stair entrances at Administration and the CIC terrace. Other outdoor paths can still include steps and slopes.
+
+[Preview calculations](../src/interior/trip-steps.js) follow a copy of the starting position. A blue line shows the final approach. The detailed steps show the earlier floors and use the campus map’s amber line outdoors. Each step is a section of the journey, so one step may cover a whole floor.
 
 The distance adds up the horizontal model segments, including the runs and turns of stairs. It excludes vertical elevator travel and the short transitions between separate models. Rounding each section separately can give a slightly different total. Shelf positions, door clearances, accessible routes and floor heights are approximate. These are in-game directions only. Historical and design interiors remain separate from the grounds. The historical Cedar Wing’s guide switches floors without inventing a walk between them.
 

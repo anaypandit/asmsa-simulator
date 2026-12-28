@@ -341,7 +341,7 @@ export function interiors({
   // an old doorway after a different route has been selected.
   function walkTrip(b, id) {
     const name = b.rooms.get(id).room.name
-    const legs = journey.legs ?? trip(state.indoor, state.p, b, id)
+    const legs = journey.legs ?? trip(state.indoor, state.p, b, id, prefs)
     if (!legs.length) {
       $('roomNotice').classList.remove('visuallyHidden')
       const action = $('roomGo').firstChild.textContent

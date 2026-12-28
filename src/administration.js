@@ -1,6 +1,7 @@
 import { drawFlagWall } from './flag-walk.js'
 import { drawCourtStair } from './path-stairs.js'
 import { treadFinish } from './pavement-finish.js'
+import { landingDoor } from './office-stair.js'
 import { metalStairs } from './stair-metal.js'
 import { officeWalk, officeHandrails } from './landings.js'
 import { localTime } from './sun.js'
@@ -65,7 +66,10 @@ function clockHands(dial) {
   return (now, glow) => {
     if (glow != null) {
       dial.color.setScalar(0.935 - 0.78 * glow)
-      dial.emissive.copy(shaded).lerp(backlit, glow)
+      dial.emissive
+        .copy(shaded)
+        .lerp(backlit, glow)
+        .multiplyScalar(1 + glow * 1.41)
     }
     const t = Math.floor(now.getTime() / 60000)
     if (last === t) return
@@ -212,15 +216,15 @@ export function administration(art) {
     upper.panel(v, 0.811, 207.926, 208.622, 0.018, '#6e8996', simple, 0.047)
   }
   upper.panel(2.979, 1.275, 210.005, 212.229, 0.069, '#686768')
-  upper.pane(2.979, 0.949, 210.04, 212.128, {
+  upper.pane(landingDoor.v, landingDoor.width, landingDoor.sill, landingDoor.head, {
     tint: '#263b45',
     trim: '#45474e',
     offset: 0.067,
     sill: false,
     frame: 0.084,
   })
-  upper.panel(2.858, 0.768, 210.117, 212.043, 0.048, '#8c9694', simple, 0.114)
-  upper.panel(2.964, 0.603, 210.372, 211.94, 0.036, '#2d393f', art.darkGlass, 0.168)
+  upper.panel(landingDoor.v, 0.792, 210.059, 210.254, 0.049, '#656b69', simple, 0.115)
+  upper.panel(landingDoor.v, 0.789, 211.949, 212.057, 0.049, '#525b60', simple, 0.115)
   upper.panel(2.963, 0.636, 210.96, 211.009, 0.037, '#373c3c', simple, 0.207)
   upper.panel(2.519, 0.046, 210.871, 211.157, 0.079, reveal, simple, 0.191)
   upper.panel(2.898, 1.105, 210.017, 210.055, 0.254, '#898d8e')

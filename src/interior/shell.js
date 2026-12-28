@@ -32,7 +32,20 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
           : bright
   const vertical = style === 'curtain' || style === 'cafe'
   const m = style === 'cafe' ? 0.058 : vertical ? 0.084 : 0.055
-  f.box(0, y, 0, w + 0.002, h, 0.012, exterior ? 'view #ffffff' : glass)
+  if (exterior && spec.film) {
+    const split = clamp(spec.film.bottom, base, head)
+    if (split > base) f.box(0, (base + split) * 0.5, 0, w + 0.002, split - base, 0.012, 'view #ffffff')
+    if (split < head)
+      f.box(
+        0,
+        (head + split) * 0.5,
+        0,
+        w + 0.002,
+        head - split,
+        0.012,
+        'view ' + spec.film.color + ' diffuse',
+      )
+  } else f.box(0, y, 0, w + 0.002, h, 0.012, exterior ? 'view #ffffff' : glass)
   f.box(0, base - 0.015, 0.035, w + 0.073, 0.049, depth + 0.164, base > 0.25 ? '#dfdad0' : bright)
   for (const yy of [base + 0.026, head - 0.026]) f.box(0, yy, 0, w, 0.057, depth, trim)
   // Asymmetric operable lights in the residence wings. If a room
@@ -282,6 +295,7 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
         room: spec.terraceLight && other ? other.id : room.id,
         borrowed: !!spec.interior,
         ...(spec.terraceLight ? { transmittance: spec.terraceLight } : {}),
+        ...(spec.film ? { transmittance: spec.film.transmission } : {}),
       })
     left = hi
   }

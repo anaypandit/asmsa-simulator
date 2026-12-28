@@ -622,13 +622,15 @@ export function finishes(model, compact, environment, outdoor) {
   function find(desc) {
     if (!desc) throw Error('Missing material')
     if (values.has(desc)) return values.get(desc)
-    const [type, tint] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
+    const [type, tint, coating] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
+    const diffusePane = type === 'view' && coating === 'diffuse'
+    const key = diffusePane ? 'view diffuse' : type
     const color = new T.Color(tint)
     const spec = specs[type]
-    if (!table.has(type)) {
+    if (!table.has(key)) {
       let mat
       if (type === 'glow') mat = new T.MeshBasicMaterial({ toneMapped: false })
-      else if (type === 'view' && outdoor) mat = windowMaterial(outdoor)
+      else if (type === 'view' && outdoor) mat = windowMaterial(outdoor, diffusePane)
       else if (type === 'glass' || type === 'view')
         mat = new T.MeshPhongMaterial({
           opacity: 0.118,
@@ -726,7 +728,7 @@ export function finishes(model, compact, environment, outdoor) {
                   ? uniforms.panels?.value.length || 0
                   : 0)
       }
-      table.set(type, mat)
+      table.set(key, mat)
     }
     if (spec) {
       const base = new T.Color(spec[1])
@@ -734,7 +736,7 @@ export function finishes(model, compact, environment, outdoor) {
       color.g /= base.g
       color.b /= base.b
     }
-    const value = { mat: table.get(type), color, type }
+    const value = { mat: table.get(key), color, type }
     values.set(desc, value)
     return value
   }

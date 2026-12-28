@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { viewpoints, setViewpoint } from '../src/viewpoints.js'
-import { cabAxis, officeLights, world } from '../src/layout.js'
+import { stairHeading, officeDeck, landingDoor } from '../src/office-stair.js'
+import { entrances, threshold } from '../src/interior/portals.js'
+import { cabAxis, officeLights, world, local } from '../src/layout.js'
 import {
   officeCourtBays,
   officeVents,
@@ -12,9 +14,11 @@ import {
 } from '../src/office-entry.js'
 import { buildingById } from '../src/interior/catalog.js'
 import { populate } from '../src/interior/level.js'
-import { blocked, surface, dist } from '../src/campus.js'
+import { blocked, surface, dist, home } from '../src/campus.js'
 import { clear, navigatorTo } from '../src/route.js'
 import { cameraDistance, cameraRay } from '../src/camera.js'
+import { dormantGrass } from '../src/turf.js'
+import { pavingPaths } from '../src/grounds.js'
 import { flagWall } from '../src/flag-walk.js'
 
 function projection(code) {
@@ -54,6 +58,74 @@ test('The ten screen grilles agree with both lawn photographs and stay below the
     for (const bay of officeCourtBays)
       assert.ok(Math.abs(u - bay.u) > bay.width / 2 + (j === 7 ? 0.0815 : 0.116))
   }
+})
+
+test('The central walk and both diagonal edges remain in the clock tower photograph', () => {
+  const project = projection('clock')
+  // Find the point on the actual concrete edge under each marked image
+  // column. Keep the height query 2 mm inside the slab to avoid its lip.
+  function rowAt(path, side, column) {
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i - 1],
+        [x1, z1] = path[i]
+      const dx = x1 - x,
+        dz = z1 - z
+      const offset = ((path.width / 2 - 0.002) * side) / Math.hypot(dx, dz)
+      const u = x - offset * dz,
+        v = z + offset * dx
+      const point = (t) => {
+        const a = u + t * dx,
+          b = v + t * dz
+        return project(a, b, surface(a, b))
+      }
+      if (point(0)[0] < column || point(1)[0] > column) continue
+      let lo = 0,
+        hi = 1
+      for (let k = 0; k < 16; k++) {
+        const t = (lo + hi) * 0.5
+        if (point(t)[0] > column) lo = t
+        else hi = t
+      }
+      return point(lo)[1]
+    }
+    assert.fail('No crossing at column ' + column)
+  }
+  for (const [i, side, marks] of [
+    [
+      3,
+      1,
+      [
+        [339, 647],
+        [501, 638],
+        [755, 623],
+        [967, 611],
+      ],
+    ],
+    [
+      5,
+      1,
+      [
+        [490, 507],
+        [694, 510],
+        [898, 513],
+        [966, 514],
+      ],
+    ],
+    [
+      5,
+      -1,
+      [
+        [490, 513],
+        [694, 517],
+        [898, 521],
+        [966, 522],
+      ],
+    ],
+  ])
+    for (const [x, y] of marks) {
+      const row = rowAt(pavingPaths[i], side, x)
+      assert.ok(Math.abs(row - y) < 5, 'column ' + x + ' row ' + row + ' expected ' + y)
+    }
 })
 
 test('The upper facade lights and the lamp beside the glazed leaf match the reference views', () => {
@@ -122,4 +194,47 @@ test('The automatic route uses the short turn beside the flags, both ways', () =
     }
     assert.ok(length < dist(a, b) + 4)
   }
+})
+
+test('Dated winter lawn views change cover smoothly and the lighting presets keep the summer turf', () => {
+  const date = (day) => new Date(day + 'T18:00:00Z')
+  const dec = date('2024-12-10')
+  assert.equal(dormantGrass('Photo', dec), 1)
+  assert.equal(dormantGrass('Local', date('2025-01-01')), 1)
+  assert.equal(dormantGrass('Local', date('2025-07-12')), 0)
+  const fall = dormantGrass('Photo', date('2024-11-21'))
+  assert.ok(fall > 0 && fall < 1)
+  for (const preset of ['Day', 'Cloudy', 'Dusk', 'Night']) assert.equal(dormantGrass(preset, dec), 0)
+})
+
+test('Both flight directions stay centered with a clear fixed view for reduced motion', () => {
+  const portal = entrances.find((e) => e.building.id === 'administration' && e.door.id === 'landing')
+  const landing = threshold(portal)
+  for (const [a, b] of [
+    [home, landing],
+    [landing, home],
+  ]) {
+    const route = navigatorTo(b)(a)
+    const frame = stairHeading(a, route.slice(1), false)
+    const delta = cameraRay(frame.yaw, frame.pitch)
+    const ascent = a === home
+    const line = route
+      .map((p) => local(cabAxis, p.x, p.z))
+      .filter((_, i) => officeDeck(route[i].x, route[i].z) != null)
+    assert.ok(line.length >= 2)
+    for (let i = 0; i < line.length; i++) {
+      const [u, v] = line[i]
+      assert.ok(Math.abs(u - landingDoor.u - landingDoor.apron) < 0.001)
+      if (i) assert.ok((v - line[i - 1][1]) * (ascent ? 1 : -1) > 0)
+    }
+    const eye = stairHeading(a, route.slice(1), true)
+    assert.equal(eye.yaw, frame.yaw)
+    assert.equal(eye.pitch < 0, ascent)
+    for (let v = -5.6; v <= 2.98; v += 0.11) {
+      const [x, z] = world(cabAxis, landingDoor.u + landingDoor.apron, v)
+      const y = surface(x, z) + 1.27
+      assert.equal(cameraDistance({ x, y, z }, delta, 5.52), 5.52)
+    }
+  }
+  assert.equal(stairHeading(home, [{ x: 12, z: 1 }], false), undefined)
 })

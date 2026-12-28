@@ -28,8 +28,8 @@ export const viewpoints = [
   },
   {
     code: 'clock',
-    shadows: [15.5, 27.9, 36],
-    optics: [28, 33.7],
+    shadows: [14.2, 24.8, 36],
+    optics: [28, 37.7],
     title: 'Clock tower',
     site: 1,
     walk: true,
@@ -40,8 +40,8 @@ export const viewpoints = [
     light: 'Photo',
     captured: '2024-12-10T18:16:37-06:00',
     exposure: [5, 1 / 13, 1600],
-    pose: [22.19979, 2.07458, -2.09017, -0.22696, 0.07053, 0.02649],
-    lens: [980.0, 653.0, 812.79574, 540.82755, 336.28774],
+    pose: [22.81208, 1.58948, -6.30322, -0.31541, 0.1492, 0.0165],
+    lens: [980.0, 653.0, 929.85829, 631.23423, 271.03648],
   },
   {
     code: 'stairs',

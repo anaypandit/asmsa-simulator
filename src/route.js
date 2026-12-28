@@ -13,6 +13,7 @@ import {
 import { inflate } from './elevation.js'
 import { upperRoutes } from './upland.js'
 import { westExit } from './selig-stair.js'
+import { centerOffice, officeDeck } from './office-stair.js'
 import { centerGarden } from './garden-stair.js'
 import { centerFlight } from './auditorium.js'
 import { pastCurb } from './cic-curb.js'
@@ -146,6 +147,9 @@ function calculateCosts() {
 }
 // Avoid rounding a corner across a roadway when smoothing the grid path.
 function shortcut(a, b) {
+  // Both flights and the intermediate landing share one rectangular
+  // deck. A chord inside it cannot skip a turn or cross a planting bed.
+  if (officeDeck(a.x, a.z) != null && officeDeck(b.x, b.z) != null) return clear(a, b, 0.391)
   const n = Math.ceil(dist(a, b) * 3)
   const start = walk[index(a.x, a.z)]
   for (let i = 1; i < n; i++) {
@@ -274,7 +278,7 @@ export function navigatorTo(goal) {
     if (bend) raw.push(bend)
     while (i !== -1) {
       const cell = point(i)
-      const centered = centerGarden(centerFlight(centerReturn(cell)))
+      const centered = centerOffice(centerGarden(centerFlight(centerReturn(cell))))
       // Preserve the end connections at pins near the corners.
       raw.push(
         centered !== cell &&

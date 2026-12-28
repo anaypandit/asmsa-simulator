@@ -21,7 +21,7 @@ export function windows(level, datum) {
       q = world(cabAxis, ...b)
     const windows = []
     const size = end - start
-    const add = (pos, span, base, top, n, dividers, frame = 'curtain') => {
+    const add = (pos, span, base, top, n, dividers, frame = 'curtain', film) => {
       const lo = Math.max(0.079, pos - span / 2),
         hi = Math.min(size - 0.079, pos + span / 2)
       if (hi - lo < 0.256) return
@@ -35,6 +35,7 @@ export function windows(level, datum) {
         head: headY,
         columns: Math.max(1, Math.round((n * (hi - lo)) / span)),
         style: frame,
+        film,
         rails: dividers.map((h) => h - datum),
       })
     }
@@ -86,10 +87,18 @@ export function windows(level, datum) {
       }
       if (e.dz > 0.99 && near(e.x, -3.356)) wide(7.685 - a[1], 1.289, 2)
       if (e.dz > 0.99 && near(e.x, 12.46)) {
-        if (upper) add(-3.492 - a[1], 2.317, 210.039, 212.736, 2, [211.428, 212.313])
-        else add(-3.492 - a[1], 2.317, 205.71, 209.211, 2, [207.838, 208.654])
-        if (upper) add(2.979 - a[1], 0.949, 210.04, 212.128, 1, [210.989], 'black')
-        else add(2.908 - a[1], 1.774, 205.734, 208.659, 2, [207.873])
+        // The elevated stair photograph shows clear low glass below
+        // two pale transoms and a separate blue bay below the landing.
+        const film = { bottom: (upper ? 211.428 : 207.838) - datum, color: '#c1d2d2', transmission: 0.769 }
+        if (upper) add(-3.492 - a[1], 2.317, 210.039, 212.736, 2, [211.428, 212.313], 'curtain', film)
+        else {
+          add(-3.492 - a[1], 2.317, 205.71, 209.211, 2, [207.838, 208.654], 'curtain', film)
+          add(2.908 - a[1], 1.774, 205.734, 208.659, 2, [207.873], 'curtain', {
+            bottom: 0,
+            color: '#8da7b4',
+            transmission: 0.364,
+          })
+        }
       }
     }
     return windows

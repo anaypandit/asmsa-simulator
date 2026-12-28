@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { winterShader } from './turf.js'
 import { random } from './campus.js'
 import { terrainBed } from './landings.js'
 import { walkDistance } from './walk-edges.js'
@@ -47,7 +48,7 @@ function turfMask(canvas, low) {
         break
       }
     }
-    if (walkDistance(x, z) < 0.067) return null
+    if (walkDistance(x, z) < 0.094) return null
     return [linear[r], linear[g], linear[b]]
   }
 }
@@ -87,26 +88,39 @@ function tuft(low) {
 
 export function meadow(scene, canvas, low) {
   const mask = turfMask(canvas, low)
-  const size = 2,
-    n = low ? 15 : 25,
-    reach = low ? 4 : 6
+  // Dense short blades close to the eye. A sparser second layer carries
+  // the silhouette past the first few metres, without growing the dense
+  // buffer over the whole visible field.
+  grassLayer(scene, mask, low, 2, low ? 15 : 25, low ? 4 : 6, false)
+  if (!low) grassLayer(scene, mask, true, 4, 14, 20, true)
+}
+
+function grassLayer(scene, mask, low, size, n, reach, middle) {
   const geometry = tuft(low)
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  material.userData.blades = true
+  material.customProgramCacheKey = () => 'turf-' + reach
   material.onBeforeCompile = (s) => {
     s.vertexShader =
+      winterShader +
       'attribute vec4 clump; attribute vec3 turfColor;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       float angle=clump.w*6.283185;
       float cs=cos(angle), sn=sin(angle);
-      float visible=1.-smoothstep(${reach - 2}.,${reach}.,distance(cameraPosition,clump.xyz));
+      float range=distance(cameraPosition,clump.xyz);
+      float visible=1.-smoothstep(${reach - (middle ? 6 : 2)}.,${reach}.,range);
+      ${middle ? 'visible*=smoothstep(3.,5.,range);' : ''}
       vec2 spread=mat2(cs,sn,-sn,cs)*position.xz;
       float growth=smoothstep(.693,1.31,turfColor.g/max(.01,turfColor.r));
       float height=visible*position.y*(.576+.424*growth)*(.75+.50*fract(clump.w*24.371));
+      ${middle ? 'spread*=1.61; height*=1.271;' : ''}
+      spread*=smoothstep(0.,.385,visible);
       vec3 transformed=clump.xyz+vec3(spread.x,height,spread.y);
       float sun=fract(clump.w*82.103);
       vColor.rgb*=turfColor*vec3(.86+.35*sun,.93+.196*sun,.96+.10*sun);
+      if(dormancy>.001) vColor.rgb*=turfTint(clump.xz,clump.w-.5,.552*(sun-.5));
       `,
       )
     // Both sides face the sky for diffuse lighting.
@@ -137,7 +151,7 @@ export function meadow(scene, canvas, low) {
   geometry.instanceCount = 0
 
   function seed(i, j) {
-    const rnd = random(318 + Math.imul(i, 1140671485) + Math.imul(j, 32345627))
+    const rnd = random((middle ? 139 : 318) + Math.imul(i, 1140671485) + Math.imul(j, 32345627))
     const row = []
     let min = Infinity,
       max = -Infinity
@@ -147,6 +161,7 @@ export function meadow(scene, canvas, low) {
           z = (j + (v + rnd()) / n) * size
         const shade = mask(x, z)
         if (!shade) continue
+        if (middle && walkDistance(x, z) < 0.149) continue
         const level = terrainBed(x, z)
         row.push(x, level - 0.015, z, rnd(), ...shade)
         min = Math.min(min, level)

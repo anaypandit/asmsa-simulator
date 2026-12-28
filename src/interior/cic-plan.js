@@ -301,6 +301,7 @@ function terraceEntry(f, lobby) {
   )
   exit(f, id, turnEntry, turnCenter, cicDoorLine - turnEdge, {
     id: 'terrace',
+    stairOnly: true,
     threshold: turnHeight - upperBase,
     style: 'open',
     label: 'Continue down the plaza steps',

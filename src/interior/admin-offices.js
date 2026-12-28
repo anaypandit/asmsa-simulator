@@ -158,11 +158,6 @@ export function upperLounge(f, H) {
   // chairs are visible. Keep the short dog-leg to the two offices clear.
   cafe(plan(f, 10.033, 3.014), { diameter: 0.797, chairs: 2, color: '#29465a', offset: half - 0.153 })
   const wall = plan(f, 12.324, 2.979, -half)
-  // Opaque framing around the dark inset at the exterior stair.
-  for (const side of [-1, 1]) wall.box(side * 0.427, 1.056, 0, 0.153, 2.091, 0.081, black)
-  wall.box(0, 0.137, 0, 0.731, 0.266, 0.067, black)
-  wall.box(0, 1.984, 0, 0.713, 0.239, 0.067, black)
-  wall.box(0, 1.007, 0, 0.728, 0.062, 0.066, black)
   planter(wall.at(-1.18, 0.479), 1.387, 11)
   const near = plan(f, 7.014, 3.639, pi)
   cabinet(near, 1.804, 0.443, 0.873, linen)

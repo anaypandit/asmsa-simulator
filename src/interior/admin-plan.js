@@ -1,4 +1,5 @@
 import { cabAxis, local, world } from '../layout.js'
+import { landingDoor } from '../office-stair.js'
 import { lawnFront } from '../office-entry.js'
 import { half } from './model.js'
 import { exit, finish, level, link, room } from './plan.js'
@@ -243,6 +244,14 @@ function administrationLevel(L) {
   } else {
     add(east, 'Administration lounge', 'east', [end, 1.059, 12.46, 4.032])
     join(route, east, 1.262, [end, 1.822], 'arch')
+    exit(f, east, landingDoor.u, landingDoor.v, landingDoor.width, {
+      id: 'landing',
+      label: 'Outside stair',
+      clear: landingDoor.head - base,
+      approachHeight: 0.49,
+      stairOnly: true,
+      apronOffset: landingDoor.apron,
+    })
     for (const [id, name, x0, x1] of [
       ['n33', 'Administration', end, 9.068],
       ['director', 'Director’s office', 9.068, 12.46],

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { winterShader } from './turf.js'
 import { grass, cutLawn, asphalt, asphaltNormal, concrete, concreteNormal } from './pavement-data.js'
 import { jointField } from './joints.js'
 
@@ -126,6 +127,7 @@ export function pavementFinish(low, joints) {
     shader.fragmentShader =
       `
       uniform bool finishesReady;
+      ${winterShader}
       uniform sampler2D lawnMap,lawnBump,roadMap,roadBump,walkMap,walkBump,sawCuts;
       centroid varying vec2 vSeam;
       varying vec3 vSite;
@@ -203,6 +205,10 @@ export function pavementFinish(low, joints) {
             modulate*=mix(vec3(.962,1.,1.),vec3(1.26,1.048,.997),wear);
             // Paler dry blades over looser, mottled soil.
             modulate=mix(modulate,vec3(1.+(tuft+.721*(straw.g-1.))*.52),.81*stubble);
+            // Fine variation remains visible when oblique angles blur
+            // the directional grass fibres into a single mip level.
+            float nap=clamp((tuft*.67+(straw.g-1.)*.484)*nearField,-.54,.785);
+            modulate*=1.+nap;
             albedo*=mix(vec3(1.),modulate,turf*nearField);
             vec2 bladesXY=(blades.rb-blades.gg)*3.39;
             vec2 clumpXY=(mottled.rb-mottled.gg)*2.1;
@@ -259,6 +265,12 @@ export function pavementFinish(low, joints) {
           float end=1.-smoothstep(radius-.022,radius+.008,across);
           albedo*=1.+nearField*end*(.08*band-.72*kerf);
         }
+      }
+      // Use the painted material mask to keep grass off pavement.
+      if(dormancy>.001 && turf>.02){
+        float delta=(speck.r-.875)*2.65+(dirt.g-.5)*1.657;
+        float grain=(speck.g-.5)*.73+(dirt.g-.5)*.437;
+        albedo*=mix(vec3(1.),turfTint(vSite.xz,delta,grain),turf);
       }
       diffuseColor.rgb=max(albedo,vec3(0.));
     `,

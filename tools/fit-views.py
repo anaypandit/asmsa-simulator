@@ -88,14 +88,87 @@ def project(camera, xyz):
     return [cx, cy] + f * local[..., :2] / local[..., 2:]
 
 
-def fit(name, points):
+# Visible pavement edges in Campus-Administration-Building-C.jpg. Use the
+# central walk and both edges of the diagonal path. Each record contains
+# 3D edge samples, image columns and the observed edge row in each column.
+# Project a line through the samples so the fit does not assume which part
+# of a featureless strip of concrete corresponds to an individual pixel.
+CLOCK_EDGES = [
+    (
+        np.array(
+            [
+                [16.0108, -0.1009, 0.8604],
+                [19.0031, -0.097, 0.8586],
+                [21.9954, -0.0957, 0.8568],
+                [25.9852, -0.0966, 0.8543],
+            ]
+        ),
+        np.array([339, 382, 429, 501, 572, 653, 717, 755, 815, 887, 967]),
+        np.array([647, 646, 643, 638, 633, 628, 625, 623, 619, 616, 611]),
+    ),
+    (
+        np.array(
+            [
+                [12.0199, -0.2119, 9.2364],
+                [13.9991, -0.2744, 10.5861],
+                [16.001, -0.3347, 12.0234],
+                [18.0185, -0.3837, 13.3059],
+                [19.016, -0.4031, 13.962],
+                [19.9785, -0.4164, 14.6278],
+                [21.0065, -0.4191, 15.3371],
+            ]
+        ),
+        np.array([490, 558, 626, 694, 762, 830, 898, 966]),
+        np.array([507, 508, 509, 510, 511, 512, 513, 514]),
+    ),
+    (
+        np.array(
+            [
+                [12.0041, -0.185, 7.1178],
+                [13.9801, -0.2414, 8.4326],
+                [15.9795, -0.3048, 9.8505],
+                [17.9771, -0.3605, 11.2],
+                [19.0117, -0.3845, 11.8577],
+                [20.0145, -0.4033, 12.5187],
+                [20.9769, -0.4164, 13.1845],
+            ]
+        ),
+        np.array([490, 558, 626, 694, 762, 830, 898, 966]),
+        np.array([513, 513, 516, 517, 518, 519, 521, 522]),
+    ),
+]
+
+
+def clock_ground(p):
+    errors = []
+    for path, columns, marks in CLOCK_EDGES:
+        line = project(p, path)
+        order = line[:, 0].argsort()
+        predicted = np.interp(columns, line[order, 0], line[order, 1])
+        errors.extend(predicted - marks)
+    return np.array(errors)
+
+
+def fit(name, points, omitted=None):
     initial, scale, weight = SETTINGS[name]
+    start = initial
+    if name == "clock":
+        # The four bright lamp centers, 25 to 28 in the table, can be
+        # located more reliably than partly screened masonry corners.
+        gains = np.ones(len(points) + int(omitted is not None))
+        gains[24:28] = 2.5
+        if omitted is not None:
+            gains = np.delete(gains, omitted)
+        start = [22, 1.55, -5, -0.266, 0.08, 0.01, 860, 535, 326]
 
     def residual(p):
         delta = project(p, points[:, :3]) - points[:, 3:]
-        return np.r_[delta.ravel(), weight * (p - initial) / scale]
+        error = delta.ravel()
+        if name == "clock":
+            error = np.r_[(delta * gains[:, None]).ravel(), 0.8 * clock_ground(p)]
+        return np.r_[error, weight * (p - initial) / scale]
 
-    result = least_squares(residual, initial, loss="soft_l1", f_scale=3, max_nfev=2500)
+    result = least_squares(residual, start, loss="soft_l1", f_scale=3, max_nfev=2500)
     if not result.success:
         raise RuntimeError(result.message)
     return result.x
@@ -118,7 +191,7 @@ def run():
         missing = []
         for i, row in enumerate(points):
             other = np.delete(points, i, axis=0)
-            prediction = project(fit(name, other), row[:3])
+            prediction = project(fit(name, other, i), row[:3])
             missing.append(np.linalg.norm(prediction - row[3:]))
         # Each reference width is twice the initial principal x.
         width = SETTINGS[name][0][7] * 2

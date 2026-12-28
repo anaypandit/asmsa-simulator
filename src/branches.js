@@ -42,14 +42,15 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
   // The reddish tree opposite the clock has a notably open crown in
   // the September photo. Keep the surveyed branch ends but break up
   // the foliage there into small sprays joined by thin rising twigs.
-  const fine = crown.name === 'court1'
+  const byOffice = crown.name === 'court4'
+  const fine = crown.name === 'court1' || byOffice || crown.name === 'court3'
   const shaft = Math.min(
     lawn ? 0.201 : crown.name === 'pineCorner' ? 0.68 : 0.49,
     h * (lawn ? 0.026 : 0.034),
   )
   const fork = [x, foot + Math.min((crown.low - foot) * 0.71, h * (small ? 0.13 : 0.217)), z]
   const line = (a, b, w) => beam(a, b, w, bark, 'trunk')
-  beam([x, foot - 0.25, z], fork, shaft * 1.126, bark, 'stem')
+  beam([x, foot - 0.25, z], fork, shaft * (byOffice ? 1.446 : 1.126), bark, 'stem')
   for (let i = 0; i < 5; i++) {
     const a = i * 1.257 + rng() * 0.14
     line(
@@ -70,7 +71,7 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
       for (let i = 0; i < n; i++) {
         const angle = a + i * 2.4
         const reach = r * (0.41 + 0.75 * rng())
-        const up = r * (0.156 + 0.902 * rng())
+        const up = r * ((byOffice ? -0.181 : 0.156) + 0.902 * rng())
         const tip = [u + Math.cos(angle) * reach, y + up, v + Math.sin(angle) * reach]
         const elbow = [0.42 * u + 0.58 * tip[0], y + 0.391 * up, 0.53 * v + 0.47 * tip[2]]
         line(end, elbow, 0.014)
@@ -123,7 +124,8 @@ export function branches(art, tree, palette, bark, fan, rng, low) {
       mid[1] = Math.min(mid[1], Math.min(a.point[1], b.point[1]) + 0.13)
       const point = mid.map((v, i) => v + (fork[i] - v) * t)
       for (const q of [a, b]) {
-        const w = shaft * Math.max(0.078, Math.sqrt(q.weight / crown.clumps.length) * 0.92)
+        const w =
+          shaft * Math.max(0.078, Math.sqrt(q.weight / crown.clumps.length) * (byOffice ? 1.357 : 0.92))
         const bend = point.map((v, i) => v + (q.point[i] - v) * 0.53)
         const offset = (rng() - 0.5) * Math.min(0.4, 0.2 * Math.sqrt(min))
         bend[0] += offset

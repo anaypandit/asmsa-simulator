@@ -117,6 +117,12 @@ const inside = `
   // plaster and a warm wash even on the darker faces of the desks.
   through*=1.+office*atNight*.84;
   through+=vec3(.061,.043,.022)*office*atNight*(.54+.46*large);
+  // The meeting table beside the outdoor stair is strongly backlit
+  // in the December evening view. The other bays stay much cooler.
+  if(office>.5 && exteriorPoint.x>21.82 && exteriorPoint.z<21.86 && exteriorPoint.y<3.46){
+    float plaster=smoothstep(.114,.321,through.g);
+    through*=mix(vec3(1.),mix(vec3(1.09,1.012,1.),vec3(2.638,2.272,1.625),plaster),atNight);
+  }
   // IMG_2869 shows the illuminated office row beneath the projecting
   // hall. Keep its student work, desks and window frames in silhouette.
   if (avenue) {

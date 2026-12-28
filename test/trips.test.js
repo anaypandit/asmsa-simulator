@@ -179,3 +179,11 @@ test('Both levels of the Selig passage can be crossed on foot from either side',
     assert.equal(walkingDoor(b, after, 1, 0), null)
   }
 })
+
+test('The outdoor stair walk reaches the Administration lounge, exits again and continues to the plaza', () => {
+  const a = walk(null, buildingById('administration'), 'office-end3')
+  const cic = buildingById('cic')
+  const [exit] = trip(a, home, cic, cic.entry)
+  assert.equal(exit.entry.door.id, 'landing')
+  walk(a, cic)
+})

@@ -6,7 +6,7 @@ const metres = (n) => (n < 0.5 ? '<1 m' : Math.round(n) + ' m')
 const stepsText = (n) => (n === 1 ? '1 step' : n + ' steps')
 const context = (step) =>
   step.floor ? step.building.short + ' · Floor ' + step.floor.label : 'Campus grounds'
-function instruction({ kind, target }) {
+function instruction({ kind, target, stairOnly }) {
   switch (kind) {
     case 'elevator':
       return 'Elevator to floor ' + target
@@ -15,9 +15,9 @@ function instruction({ kind, target }) {
     case 'link':
       return 'Cross to ' + target
     case 'exit':
-      return 'Exit via ' + target
+      return stairOnly ? 'Take the outside stairs down' : 'Exit via ' + target
     case 'outside':
-      return 'Walk to ' + target
+      return stairOnly ? 'Take the outside stairs up to ' + target : 'Walk to ' + target
     default:
       return 'Arrive at ' + target
   }
@@ -189,7 +189,7 @@ export function itinerary($, state, prefs, draw) {
       }
       const via = steps.some((s) => s.kind === 'elevator')
         ? 'Elevator'
-        : steps.some((s) => s.kind === 'stairs')
+        : steps.some((s) => s.kind === 'stairs' || s.stairOnly)
           ? 'Stairs'
           : steps.some((s) => s.kind === 'outside')
             ? 'Outdoors'
