@@ -668,7 +668,7 @@ function lead(actor, spot, time, arms) {
 // Keep the computer and paperback in the existing visitor draw. Each
 // gets a small independent range. Coordinates are measured from the
 // sitter, with the keyboard laid along the slope of the thighs.
-function homework({ loft }, actor) {
+function homework({ loft, pipe }, actor, portrait = false) {
   const { rig, index, height } = actor
   const bind = rig.origin
   const plate = (tint, x, y, z, w, h, d, pitch = 0, roll = 0) => {
@@ -696,6 +696,38 @@ function homework({ loft }, actor) {
         },
       },
     )
+  }
+  if (portrait) {
+    // Original navy volume with a linen spine and a sewn curve design.
+    // This closed book occupies the same index range as the other props.
+    const c = '#162c4e',
+      jade = '#38a39e',
+      gold = '#f6c862'
+    const y = 1.127,
+      z = 0.1855
+    const part = (ink, x, v, d, w, h, t) => plate(ink, x, y + v, z + d, w, h, t)
+    part('#efe7d9', 0, 0, 0, 0.224, 0.304, 0.048)
+    for (const s of [-1, 1]) part(c, 0, 0, s * 0.026, 0.236, 0.314, 0.006)
+    part('#14716e', 0.113, 0, 0, 0.014, 0.315, 0.059)
+    part('#247e7e', 0.092, 0, 0.029, 0.029, 0.314, 0.002)
+    for (const v of [-0.135, 0.131]) part(gold, 0.089, v, 0.031, 0.035, 0.006, 0.002)
+    for (let i = 1; i <= 14; i++) {
+      const j = i / 14
+      pipe(
+        bind,
+        i % 3 === 0 ? '#fcf8d5' : i % 3 === 1 ? jade : gold,
+        [
+          [-0.089, (y - 0.055 + 0.155 * j) / height, z + 0.031],
+          [-0.089 + 0.16 * j, (y - 0.055) / height, z + 0.031],
+        ],
+        0.00129,
+        0.0012,
+        0.96,
+        4,
+      )
+    }
+    part(gold, -0.014, 0.123, 0.031, 0.145, 0.006, 0.002)
+    return
   }
   if (index === 3) {
     // Both hands cradle the case. The glass faces the reader, with the
@@ -834,6 +866,7 @@ export function seatedActor(fabric, index, band = 0) {
   woodwind(fabric, rig.origin, index, band)
   actor.withInstrument = fabric.count()
   if (!band && index === 1) baton(fabric, rig)
+  if (band && index === 3) homework(fabric, actor, true)
   if (band && index < 3) counterProp(fabric, rig, index)
   if (!band && index < 6) actor.tool = studioTool(fabric, actor)
   actor.withProp = fabric.count()
@@ -857,6 +890,17 @@ export function seatedActor(fabric, index, band = 0) {
     if (activity === 'read' || activity === 'browse') {
       current = null
       atShelf(actor, seat, time, arms, activity === 'browse')
+      return
+    }
+    if (activity === 'pose') {
+      current = null
+      stand(actor, seat, time, 0.067)
+      const breath = Math.sin(time * 1.82)
+      rig.chest.rotation.set(0.033 + 0.006 * breath, -0.092, 0.009)
+      rig.head.rotation.set(0.037 + 0.013 * breath, 0.041 + 0.023 * Math.sin(time * 0.98), -0.034)
+      rig.fixation = fixation.set(0, 1.496 / height, 2.61)
+      for (const [i, hand] of arms.entries())
+        hand(rig, true, 0.134, (1.012 + 0.085 * i) / height, 0.256, -1.558, 1.645, false, 0.107, 0.384)
       return
     }
     if (activity === 'explain') {
@@ -911,6 +955,24 @@ export function seatedActor(fabric, index, band = 0) {
     )
     const blink = Math.abs((t % 4.71) - 2.33)
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
+    if (seat.worksheet) {
+      // The right hand rests on a 10 mm pad. Leave the strip to the
+      // left clear, with the calculator just outboard of the other hand.
+      const y = actor.short ? 0.0487 : 0.0762
+      for (let i = 0; i < 2; i++) {
+        const drift = 0.005 * Math.sin(t * 1.124 + i)
+        arms[i](
+          rig,
+          false,
+          i ? 0.112 : 0.118,
+          (0.751 + 0.01 * i) / height + y,
+          0.312 + drift,
+          actor.short ? -1.43 : -1.221,
+          0.107,
+        )
+      }
+      return
+    }
     if (seat.style === 'math' && seat.lesson)
       return trigonometry(actor, seat, arms, fixation, t, breath, glance)
     if (seat.lesson) {

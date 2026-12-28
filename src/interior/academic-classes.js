@@ -24,7 +24,10 @@ const schedule = {
   'a5-math-5': ['2502', 'calculus trigonometry cauchy room'],
   'a5-math-9': ['2503', 'precalculus trigonometry college algebra fisher room'],
   'a5-stats': ['2504', 'statistics smartboard connor room'],
-  'a5-math-7': ['2506', 'college algebra calculus sophie germain room'],
+  'a5-math-7': [
+    '2506',
+    'bridge to college algebra calculus 3 sophie germain room paper skies folded birds origami',
+  ],
   'a5-math-1': ['2521', 'calculus precalculus college algebra discrete math hilbert room'],
 }
 

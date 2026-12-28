@@ -1,4 +1,5 @@
 import { laptop } from './class-tools.js'
+import { germain } from './germain.js'
 import { hilbert } from './hilbert.js'
 import { mounted } from './mounts.js'
 import { boardStand } from './furniture.js'
@@ -49,7 +50,8 @@ function projection(f, H) {
   f = mounted(f, 0.092)
   const w = 2.09,
     h = 1.176,
-    stats = f.room.name.startsWith('Statistics')
+    stats = f.room.name.startsWith('Statistics'),
+    calculus = f.room.id === 'a5-math-7'
   f.box(0, 1.574, -0.056, w - 0.126, h - 0.137, 0.072, ink)
   f.box(0, 1.574, 0, w + 0.056, h + 0.06, 0.042, steel)
   f.panel(
@@ -58,7 +60,7 @@ function projection(f, H) {
     0.023,
     w,
     h,
-    stats ? 'histogram-lesson' : 'circle-lesson',
+    stats ? 'histogram-lesson' : calculus ? 'tangent-lesson' : 'circle-lesson',
     (g, W, H) => {
       g.scale(W / 640, H / 360)
       const segment = (c, ...pts) => {
@@ -72,6 +74,30 @@ function projection(f, H) {
       g.fillRect(0, 0, 640, 360)
       g.fillStyle = '#24465b'
       g.font = '600 27px sans-serif'
+      if (calculus) {
+        g.fillText('Tangent line', 31, 71)
+        g.font = 'italic 24px serif'
+        g.fillText('f(x) = x²', 34, 136)
+        g.fillText('f ′(1) = 2', 34, 183)
+        g.fillStyle = '#a54a3b'
+        g.fillText('y = 2x − 1', 34, 248)
+        const point = (x, y) => [389 + 86 * x, 291 - 61 * y]
+        segment('#99a1a3', point(-1.83, 0), point(2.64, 0))
+        segment('#99a1a3', point(0, -0.75), point(0, 4.29))
+        segment(
+          '#2b617c',
+          ...Array.from({ length: 86 }, (_, i) => {
+            const x = -1.72 + 0.045 * i
+            return point(x, x * x)
+          }),
+        )
+        segment('#a54a3b', point(0.239, -0.522), point(2.577, 4.154))
+        g.beginPath()
+        g.arc(...point(1, 1), 6, 0, Math.PI * 2)
+        g.fill()
+        g.fillText('(1, 1)', 491, 255)
+        return
+      }
       if (stats) {
         g.fillText('Histogram', 52, 128)
         g.font = 'italic 22px serif'
@@ -397,28 +423,29 @@ function upperMath(f, w, d, H, rnd) {
     return
   }
   if (id === 'a5-math-1') return hilbert(frame(f.model, -3.984, -5.086, -half, 0, f.room), H)
-  const germain = id === 'a5-math-7',
-    fisher = id === 'a5-math-9'
-  const q = f.at(0, 0, fisher || germain ? -half : half)
-  const entrance = fisher ? -4.479 : germain ? -1.13 : -3.23
+  if (id === 'a5-math-7') {
+    const g = frame(f.model, 0, 0, 0, 0, f.room)
+    germain(g, H)
+    mathWall(g.at(12.341, 3.317, -half), 6.538, 2.748)
+    instructor(g.at(11.135, 1.106, -half - 0.106))
+    return
+  }
+  const fisher = id === 'a5-math-9'
+  const q = f.at(0, 0, fisher ? -half : half)
+  const entrance = fisher ? -4.479 : -3.23
   const width = d,
     depth = w
   const wall = q.at(id === 'a5-math-5' ? 1.186 : -0.066, -depth / 2 + 0.208)
   mathWall(wall, Math.min(6.964, width), H)
   const narrow = width < 7.2
-  const rows = fisher || germain ? 4 : 3
+  const rows = fisher ? 4 : 3
   const spacing = narrow ? 1.446 : 1.971
   const deskWidth = narrow ? 1.772 : 2.539
   sequence(-depth / 2 + 2.654, depth / 2 - 1.998, rows, (z, i) => {
     for (const side of [-1, 1]) row(q.at(spacing * side, z), deskWidth, 'math', rnd, i === 0)
   })
   instructor(q.at(narrow ? -2.283 : 2.772, -depth / 2 + (narrow ? 1.168 : 1.563)))
-  if (germain) {
-    stacks(q.at(-1.662, depth / 2 - 0.315, Math.PI), 3.628, 0.954, 2)
-    pinboard(q.at(1.472, depth / 2 - 0.197, Math.PI), 2.611)
-    planter(q.at(-3.77, depth / 2 - 0.584), 1.144)
-    q.target(3.699, entrance, -2.403, 0.225)
-  } else if (fisher) {
+  if (fisher) {
     stacks(q.at(width / 2 - 0.316, 0.993, -half), 3.865, 1.106, 3)
     pinboard(q.at(width / 2 - 0.188, 0.953, -half), 2.557)
     q.target(2.363, entrance, -0.646, 0.225)

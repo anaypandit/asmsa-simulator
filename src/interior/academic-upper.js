@@ -50,7 +50,7 @@ export function teachingFloor(f, L, windows, stair) {
   if (L === 2) lifeSciences(kit)
   if (L === 3) humanities(kit, windows)
   if (L === 4) science(kit, windows)
-  if (L === 5) mathematics(kit)
+  if (L === 5) mathematics(kit, windows)
   open(mid, east)
   door(west, stair(f, L, false), [-13.311, 1.628], 1.044, 'frame')
   door(east, stair(f, L, true), [14.187, -3.259], 1.044, 'frame')
@@ -589,7 +589,7 @@ function science(kit, windows) {
 
 // Sheet 21. The office cluster fills most of the west wing. The
 // teaching spaces line up with rooms in the Fall 2026 schedule.
-function mathematics(kit) {
+function mathematics(kit, windows) {
   const { add, hall, recess, stock, wc, office, teach, door, open, front, mid, west, east } = kit
   const faculty = (id, outline, angle = 0, options) => office(id, 'Math office', outline, angle, options)
   hall(west, 'West hall', [-18.942, 1.628, -4.236, 3.406])
@@ -769,7 +769,27 @@ function mathematics(kit) {
   door('east-turn5', 'a5-math-9')
   teach('a5-stats', 'Statistics · Connor', 'math', [19.885, -12.22, 24.88, -1.298])
   door(east, 'a5-stats', null, 1.366)
-  teach('a5-math-7', 'Applied math · Germain', 'math', [1.15, -1.298, 12.526, 7.67], Math.PI)
+  // The paired strips match the long fifth-floor wall. One continues
+  // beyond the partition. Keep the last full stile inside the return.
+  teach('a5-math-7', 'Applied math · Germain', 'math', [1.15, -1.298, 12.526, 7.67], Math.PI, {
+    lamps: false,
+    floor: 'vct #e7e1cf',
+    wall: 'plaster #ece6d8',
+    floorOrigin: [1.278, -1.164],
+    ceilingOrigin: [1.278, -1.164],
+    windows: (edge, start, end) =>
+      windows(edge, start, end).map((pane) => {
+        if (pane.width > 5) return { ...pane, columns: 5 }
+        const inset = 0.2365
+        return {
+          ...pane,
+          mid: pane.mid + inset / 2,
+          width: pane.width - inset,
+          columns: 1,
+          split: -0.11725,
+        }
+      }),
+  })
   door(east, 'a5-math-7', [5.709, -1.298], 1.683)
   teach('a5-computer-8', 'Boole computer lab', 'computer', [12.526, -1.298, 24.88, 7.67], half)
   door(east, 'a5-computer-8', [16.197, -1.298], 1.472)

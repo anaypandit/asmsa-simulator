@@ -2,6 +2,14 @@
 // walking grid. Leave the normal layout intact in other open views.
 export const roomLayouts = [
   {
+    site: 'academic-building',
+    id: 'paper',
+    label: 'September 2021',
+    normal: 'Regular class',
+    floor: 'academic-5',
+    rooms: ['a5-math-7'],
+  },
+  {
     site: 'auditorium',
     id: 'luncheon',
     label: '2022 luncheon',
@@ -26,8 +34,12 @@ export const roomLayouts = [
     rooms: ['oaklawn-music', 'oaklawn', 'oaklawn-plaza'],
   },
 ]
-export function roomLayout(building, setup) {
-  return roomLayouts.find((item) => item.site === building && item.id === setup)
+// Walking to a neighboring room preserves the event for the return
+// trip. Only label the rooms that actually change with that event.
+export function roomLayout(building, setup, room) {
+  return roomLayouts.find(
+    (item) => item.site === building && item.id === setup && (!room || item.rooms.includes(room)),
+  )
 }
 
 const separated = new WeakMap()

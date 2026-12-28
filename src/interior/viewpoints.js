@@ -418,6 +418,27 @@ export const indoorViews = [
     pose: [-8.66846, 1.6345, -6.28223, 0.682074, -0.33658, 0.02203],
     lens: [1080, 720, 710.447, 539.4, 351.584],
   },
+  {
+    code: 'folds',
+    title: 'Paper skies',
+    building: 'academic-building',
+    room: 'a5-math-7',
+    setup: 'paper',
+    credit: 'Mike Kemp via ASMSA',
+    date: 'Sep 15, 2021',
+    url: 'https://www.flickr.com/photos/armathsciarts/51862700509/',
+    text: 'A canopy of folded paper hangs above the desks in a 2021 class photo. The windows suggest the fifth floor. The room, folds and people are illustrative.',
+    light: 'Photo',
+    captured: '2021-09-15T15:34:52-05:00',
+    exposure: [2.8, 1 / 80, 100],
+    flash: [0.909, 1.03, 1.193, 4.684],
+    estimated: true,
+    pose: [1.584922, 1.490155, 3.319716, 0.986188, -0.089078, -0.000854],
+    lens: [1080, 720, 2036.815, 540, 360],
+    optics: [70, 2.777],
+    portrait: true,
+    windowStops: 2.03,
+  },
 ].map((shot) => ({ light: 'Day', ...shot }))
 
 // The bid set shows the design, not a record of the completed building.

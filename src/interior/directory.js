@@ -111,7 +111,7 @@ export function interiors({
     mode('play')
     hud()
     const status = badges[b.group]
-    const layout = roomLayout(b.id, a.model.setup)
+    const layout = roomLayout(b.id, a.model.setup, id)
     notice(b.short + ' · ' + (layout ? layout.label + ' · Approximation' : status), true)
   }
   function through(forward, right) {
@@ -273,7 +273,7 @@ export function interiors({
       ? 'Room ' + r.classCode + ' · ' + r.classSource
       : 'Floor ' + floor.label + (r.basis ? ' · ' + r.basis : '')
     const layout =
-      state.indoor?.building === building ? roomLayout(building.id, state.indoor.model.setup) : null
+      state.indoor?.building === building ? roomLayout(building.id, state.indoor.model.setup, r.id) : null
     if (layout) $('roomLevel').textContent += ' · ' + layout.label
     const option = roomLayouts.find((item) => item.site === building.id && item.rooms.includes(r.id))
     const swap = $('changeLayout')

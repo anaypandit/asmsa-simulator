@@ -14,7 +14,7 @@ function bore(shape, x, y, r) {
   shape.holes.push(hole)
 }
 
-export function chairShell(compact) {
+export function chairShell(compact, solid = false) {
   const shell = new Shape()
   shell.moveTo(-0.161, -0.187)
   shell.bezierCurveTo(-0.201, -0.175, -0.202, -0.058, -0.218, 0.031)
@@ -29,8 +29,9 @@ export function chairShell(compact) {
   grip.bezierCurveTo(0.067, 0.147, 0.067, 0.114, 0.047, 0.113)
   grip.closePath()
   shell.holes.push(grip)
-  for (let row = 0; row < 5; row++)
-    for (let i = -3; i <= 3; i++) bore(shell, i * 0.025, 0.011 - row * 0.025, 0.0046)
+  if (!solid)
+    for (let row = 0; row < 5; row++)
+      for (let i = -3; i <= 3; i++) bore(shell, i * 0.025, 0.011 - row * 0.025, 0.0046)
   const geo = extrude(shell, 0.017, compact ? 3 : 5)
   const p = geo.attributes.position
   const face = geo.attributes.normal.clone()

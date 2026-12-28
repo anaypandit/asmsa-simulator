@@ -96,7 +96,8 @@ const groups = {
   'academic-building/academic-5': [
     ['a5-math-1', 'instructor', 'explain', [0]],
     ['a5-math-1', 'math', 'study', [0, 2, 1, 3, 7], [4, 5, 6]],
-    ['a5-math-7', 'dark', 'study', [1, 2, 5, 7], [8, 10], 1],
+    ['a5-math-7', 'dark', 'study', [0, 4, 5, 3, 6], [1, 2, 9], 1],
+    ['a5-math-7', 'portrait', 'pose', [0], [], 1],
   ],
 }
 
@@ -139,7 +140,8 @@ function arrange({ building, floor, model, nav }, compact) {
     // the dining room belong to the students at the window tables.
     const previous = bands.map((batch) => batch.length)
     for (const [room, style, activity, base, extra = [], band = 0] of rows) {
-      const standing = activity === 'read' || activity === 'browse' || activity === 'explain'
+      const standing =
+        activity === 'read' || activity === 'browse' || activity === 'explain' || activity === 'pose'
       const chairs = seats.filter(
         (s) =>
           s.room === room &&
@@ -155,6 +157,9 @@ function arrange({ building, floor, model, nav }, compact) {
         let actor = (start + local) % capacity
         // The laptop and paperback travel with actors 4 and 5. The
         // students behind classroom doors use the remaining slots.
+        // Reserve the fourth slot in the extra batch for the student
+        // carrying a book. On ordinary days that slot stays empty.
+        if (room === 'a5-math-7') actor = activity === 'pose' ? 3 : [1, 4, 5, 0, 2, 6, 8, 10][local]
         if (room === 'union') actor = (local + 4) % capacity
         if (id === 'academic-3' && !band) actor = (local + 3) % capacity
         if (room === 'oaklawn-music') {
@@ -374,6 +379,7 @@ export function visitors(compact, light) {
           homework |= 1 << actor.index
         mask |= 1 << actor.index
         if (
+          spot.activity === 'pose' ||
           spot.activity === 'conduct' ||
           spot.activity === 'paint' ||
           spot.activity === 'throw' ||

@@ -1,3 +1,4 @@
+import { writingLeaf, foldedBird } from './paper-shapes.js'
 import { bentShell, sled } from './bent-shell.js'
 import { chairSide } from './armchair.js'
 import { moveLab } from './cart-motion.js'
@@ -192,7 +193,10 @@ function buildMeshes(scene, model, materials, compact) {
     if (kind === 'scopeFrame' && !shapes.scopeFrame) shapes.scopeFrame = instrumentShell(false)
     if (kind === 'scopeHead' && !shapes.scopeHead) shapes.scopeHead = instrumentShell(true)
     if (kind === 'soundBox' && !shapes.soundBox) shapes.soundBox = soundBox()
-    if (kind === 'labBack' && !shapes.labBack) shapes.labBack = chairShell(compact)
+    if ((kind === 'labBack' || kind === 'schoolBack') && !shapes[kind])
+      shapes[kind] = chairShell(compact, kind === 'schoolBack')
+    if (kind === 'fieldDesk' && !shapes.fieldDesk) shapes.fieldDesk = writingLeaf(compact)
+    if (kind === 'foldedBird' && !shapes.foldedBird) shapes.foldedBird = foldedBird()
     if ((kind === 'deskTop' || kind === 'deskChair') && !shapes[kind])
       shapes[kind] = bentShell(kind, compact)
     if ((kind === 'deskRail' || kind === 'chairRail') && !shapes[kind]) shapes[kind] = sled(kind, compact)

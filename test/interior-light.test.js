@@ -68,7 +68,7 @@ test('Selig Auditorium keeps the same light field at the balcony and on the main
   }
 })
 
-test('Fourteen indoor views retain their camera times, exposure and source uncertainty', () => {
+test('Fifteen indoor views retain their camera times, exposure and source uncertainty', () => {
   const expected = new Map([
     ['union', ['2:45 AM', 6.966]],
     ['suite', ['3:13 PM', 9.937]],
@@ -84,6 +84,7 @@ test('Fourteen indoor views retain their camera times, exposure and source uncer
     ['study', ['10:42 AM', 5.971]],
     ['physics', ['1:55 PM', 6.644]],
     ['trig', ['9:10 AM', 7.966]],
+    ['folds', ['3:34 PM', 9.293]],
   ])
   for (const shot of indoorViews) {
     const record = expected.get(shot.code)
@@ -91,7 +92,7 @@ test('Fourteen indoor views retain their camera times, exposure and source uncer
     assert.equal(Boolean(shot.captured), !!record)
     assert.equal(
       Boolean(shot.flash),
-      ['life', 'suite', 'robotics', 'exhibits', 'reslife'].includes(shot.code),
+      ['life', 'suite', 'robotics', 'exhibits', 'reslife', 'folds'].includes(shot.code),
     )
     if (!record) continue
     const date = new Date(shot.captured)

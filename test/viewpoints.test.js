@@ -105,7 +105,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 27)
+  assert.equal(indoorViews.length, 28)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -127,6 +127,7 @@ test('Each indoor view starts in the named space with a walkable path back to it
     study: '55092264466',
     physics: '54334463616',
     trig: '54333561157',
+    folds: '51862700509',
   }
   for (const shot of roomViews) {
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })
@@ -160,7 +161,8 @@ test('Each indoor view starts in the named space with a walkable path back to it
     } else assert.ok(Math.abs(cameraHeight - 1.608) < 0.24, shot.code)
     assert.ok(a.nav.route(a.p, a.nav.targets.get(shot.room)).length, shot.code)
     if (previous?.floor === a.floor) {
-      assert.equal(previous.model, a.model)
+      assert.equal(a.model.setup, shot.setup ?? null)
+      assert.equal(previous.model === a.model, previous.model.setup === a.model.setup)
       assert.notEqual(previous.p, a.p)
     }
     previous = a

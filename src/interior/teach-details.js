@@ -247,7 +247,7 @@ function lesson(g, w, h, kind, title) {
     note('Δt', 553, 182, red)
   } else if (kind === 'math' || title.includes('Mathematics') || kind === 'physics') {
     const stats = title.startsWith('Statistics'),
-      slope = title.startsWith('Calculus') || title.includes('Hilbert')
+      slope = title.startsWith('Calculus') || title.includes('Hilbert') || title.includes('Germain')
     heading(
       stats
         ? 'Distribution'
