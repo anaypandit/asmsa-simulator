@@ -136,9 +136,9 @@ export const indoorViews = [
     exposure: [2.8, 1 / 200, 160],
     estimated: true,
     url: media + '2023/02/Selig-Hall-Student-Room.jpg',
-    text: 'A representative single room with a raised bed, storage and a desk. The furnishings and position are illustrative.',
-    pose: [14.304, 1.562, -1.479, 2.476, -0.183, 0.006],
-    lens: [880, 587, 475, 479, 266],
+    text: 'Compare the corner windows, raised bed, guitar and drawer chests. The room location is illustrative.',
+    pose: [14.235, 1.478, -1.059, 2.50291, -0.14725, 0.01404],
+    lens: [840, 560, 536.42, 477.48, 264.15],
   },
   {
     code: 'life',

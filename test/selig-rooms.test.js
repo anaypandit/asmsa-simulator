@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readLink } from '../src/links.js'
 import { buildingById } from '../src/interior/catalog.js'
 import { doorApproach } from '../src/interior/doors.js'
+import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
 import { roomAt } from '../src/interior/model.js'
 import { buildLevel } from '../src/interior/level.js'
 import { lightGrid } from '../src/interior/irradiance.js'
@@ -264,4 +265,53 @@ test('The elevator aligns across four floors with separate service space behind 
       assert.ok(nav.route(end, { x: 0.392, z: 2.61 }).length > 1)
     }
   }
+})
+
+test('Selig single leaves the entrance, aisle, sink and foot of the desk connected', () => {
+  const { model, room, p, nav } = photoPlace(indoorViews.find((v) => v.code === 'suite'))
+  const openings = model.windows.filter((w) => w.room === room.id)
+  const ledges = model.pieces.filter((t) => t.room === room.id && t.mat === 'stone #b6a686')
+  assert.equal(openings.length, 2)
+  assert.equal(ledges.length, 2)
+  for (const w of openings) {
+    const q = ledges.find((t) => t.a === w.a)
+    assert.ok(q && q.w > w.w && q.y > w.base && q.y < w.base + 0.1)
+    assert.ok(Math.abs((q.x - w.x) * Math.cos(w.a) - (q.z - w.z) * Math.sin(w.a)) < 0.001)
+  }
+  const clear = 0.258
+  assert.ok(nav.open(p.x, p.z, clear))
+  for (const [x, z] of [
+    [15.34, -3],
+    [13.44, -3.82],
+    [15.31, -2.256],
+  ]) {
+    assert.ok(nav.canWalk(p, { x, z }, clear))
+    assert.ok(nav.canWalk({ x, z }, p, clear))
+  }
+  // Turn around the door jamb to reach points alongside the desk.
+  for (const desk of [
+    { x: 15.304, z: -2.019 },
+    { x: 15.7, z: -1.965 },
+  ]) {
+    const path = nav.route(p, desk)
+    assert.ok(path?.length > 1 && Math.hypot(path.at(-1).x - desk.x, path.at(-1).z - desk.z) < 0.16)
+    for (let i = 1; i < path.length; i++) assert.ok(nav.canWalk(path[i - 1], path[i]))
+  }
+})
+
+test('Guitar stand, bed, bags and other furniture in the corner single have separate footprints', () => {
+  const { model, room } = photoPlace(indoorViews.find((v) => v.code === 'suite'))
+  const items = model.obstacles.filter((item) => item.room === room.id && item.kind === 'furniture')
+  assert.ok(items.length >= 11)
+  // Project both rectangles onto all four edge normals.
+  for (const [i, a] of items.entries())
+    for (const b of items.slice(i + 1)) {
+      const separate = [a.a, b.a, a.a + Math.PI / 2, b.a + Math.PI / 2].some((angle) => {
+        const reach = (o) =>
+          (Math.abs(Math.cos(o.a - angle)) * o.w + Math.abs(Math.sin(o.a - angle)) * o.d) * 0.5
+        const distance = Math.abs((b.x - a.x) * Math.cos(angle) - (b.z - a.z) * Math.sin(angle))
+        return distance >= reach(a) + reach(b) - 0.001
+      })
+      assert.ok(separate, `Furniture overlap near ${a.x}, ${a.z} with ${b.x}, ${b.z}`)
+    }
 })

@@ -112,6 +112,25 @@ function chairBack(x, y) {
 
 export function textileGeometry(style) {
   if (style === 'pillow') return cushion()
+  if (style === 'leaf') {
+    // A page resting against the binding. The long outer corner falls
+    // back toward the book, keeping the whole sheet attached at x=0.
+    const paper = new PlaneGeometry(1, 1, 24, 8)
+    const p = paper.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) + 0.5,
+        v = p.getY(i),
+        k = 0.645 + 0.132 * v
+      p.setXYZ(
+        i,
+        u * (0.168 + k * u * 0.827),
+        v,
+        0.17 * (u - 0.332 * u * u - 0.18 * u ** 3 + 0.075 * v * u),
+      )
+    }
+    paper.computeVertexNormals()
+    return paper
+  }
   const curtain = style === 'gather-l' || style === 'gather-r'
   const geo = curtain
     ? new PlaneGeometry(1, 1, 72, 24)

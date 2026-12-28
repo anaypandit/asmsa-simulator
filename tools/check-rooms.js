@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
+import { cornerPrints } from '../src/interior/selig-suites.js'
 import { setViewpoint } from '../src/viewpoints.js'
 
 function observe(code, width, mark) {
@@ -637,4 +638,102 @@ observe('selig', 840, ({ model, at, select }) => {
       440,
       v,
     )
+})
+
+// Selig Hall photograph published by ASMSA. Use the jambs, sill ends,
+// corners of the furniture and small objects identifiable in the foreground.
+observe('suite', 840, ({ model, room, pieces, select, at }) => {
+  for (const q of pieces.filter((p) => p.mat === 'stone #b6a686')) {
+    if (q.a === 0) at('Rear ledge left', { x: q.x - q.w / 2, y: q.y - q.h / 2, z: q.z + q.d / 2 }, 4, 291)
+    else {
+      at('Side ledge left', { x: q.x - q.d / 2, y: q.y + q.h / 2, z: q.z - q.w / 2 }, 500, 259)
+      at('Side ledge right', { x: q.x - q.d / 2, y: q.y - q.h / 2, z: q.z + q.w / 2 }, 640, 290)
+    }
+  }
+  const rail = select((p) => p.mat === 'metal #393637' && p.a < 0 && p.h === 0.109)
+  at('Side shade', { x: rail.x - rail.d / 2, y: rail.y - rail.h / 2, z: rail.z - rail.w / 2 }, 510, 33)
+  const rear = select((p) => p.mat === 'metal #393637' && p.a === 0 && p.h === 0.109)
+  at('Rear shade', { x: rear.x + rear.w / 2, y: rear.y - rear.h / 2, z: rear.z + rear.d / 2 }, 239, 11)
+  const led = pieces.filter((p) => p.mat === 'glow #bbfffb')
+  at('Light strip, first turn', led[3], 264, 18)
+  at('Light strip, last bulb', led.at(-1), 642, 273)
+  const cable = select((p) => p.mat === '#f0ede6' && p.w === 0.122)
+  at('High wall plate', cable, 378, 13)
+  const controls = model.panels.find((p) => p.room === room.id && p.key === 'selig-art-study')
+  const targets = [
+    [270, 48],
+    [352, 60],
+    [396, 67],
+    [435, 72],
+    [366, 113],
+    [277, 169],
+    [314, 170],
+  ]
+  assert.equal(cornerPrints.length, targets.length)
+  for (const [i, [x, y]] of cornerPrints.entries())
+    at(
+      'Wall print ' + (i + 1),
+      { x: controls.x + (x - 0.5) * controls.w, y: controls.y + (0.5 - y) * controls.h, z: controls.z },
+      ...targets[i],
+    )
+  const posts = pieces.filter((p) => p.w === 0.053 && p.h === 0.966)
+  assert.equal(posts.length, 4)
+  for (const [name, right, front, u, v] of [
+    ['Left rear', false, false, 137, 274],
+    ['Left front', false, true, 156, 306],
+    ['Right front', true, true, 542, 267],
+  ]) {
+    const q = posts.find((t) => t.x > 15 === right && t.z > -4 === front)
+    at(name + ' bedpost', { ...q, y: q.y + q.h / 2 }, u, v)
+  }
+  const cabinet = select((p) => p.w === 0.781 && p.x > 15)
+  for (const [s, u, v] of [
+    [-1, 353, 457],
+    [1, 477, 424],
+  ]) {
+    at(
+      'Chest ' + (s < 0 ? 'left' : 'right'),
+      { x: cabinet.x + (s * cabinet.w) / 2, y: cabinet.y - cabinet.h / 2, z: cabinet.z + cabinet.d / 2 },
+      u,
+      v,
+    )
+  }
+  const guitar = select((p) => p.h === 0.146 && p.w === 0.076)
+  at('Guitar head', { ...guitar, y: guitar.y + guitar.h / 2 }, 563, 265)
+  at(
+    'Sound hole',
+    select((p) => p.w === 0.092 && p.h === 0.005 && p.mat === '#211a19'),
+    553,
+    365,
+  )
+  at(
+    'Guitar bridge',
+    select((p) => p.w === 0.158 && p.h === 0.022),
+    551,
+    394,
+  )
+  const trim = select((p) => p.mat === 'metal #211e1f' && p.h === 0.043)
+  for (const [s, u, v] of [
+    [-1, 608, 331],
+    [1, 719, 359],
+  ])
+    at(
+      'Refrigerator top ' + s,
+      { x: trim.x - trim.d / 2, y: trim.y + trim.h / 2, z: trim.z + (s * trim.w) / 2 },
+      u,
+      v,
+    )
+  const door = select((p) => p.mat === 'metal #211e1f' && p.h === 0.776)
+  at(
+    'Refrigerator foot',
+    { x: door.x - door.d / 2, y: door.y - door.h / 2, z: door.z - door.w / 2 },
+    593,
+    507,
+  )
+  at(
+    'Landscape',
+    model.panels.find((p) => p.key === 'selig-mountain'),
+    625,
+    396,
+  )
 })

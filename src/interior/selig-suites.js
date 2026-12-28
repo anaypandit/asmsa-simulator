@@ -1,7 +1,8 @@
-import { shirt, postcard, cap, effects } from './selig-details.js'
-import { cotton, stripes } from './suite-prints.js'
+import { cornerWindow, ribbon, kitchenette } from './selig-corner.js'
+import { shirt, textbook, effects } from './selig-details.js'
+import { cotton, stripes, nightChart, terrain, fernStudy } from './suite-prints.js'
 import { shower, toilet } from './bath-fixtures.js'
-import { frame, half, sequence, seed } from './model.js'
+import { frame, half, seed } from './model.js'
 import { book, cup, ink, navy, moss, paper, steel, print, planter } from './furniture.js'
 
 const espresso = 'oak #382f2b',
@@ -130,7 +131,7 @@ function bed(f, variant, corner = false) {
     false,
     'quilt',
   )
-  f.soft(0.401, 0.851, 0, 0.192, 0.093, 0.973, corner ? 'fabric #43413e' : 'fabric #d5d3ca')
+  f.soft(0.401, 0.851, 0, 0.192, 0.093, 0.973, corner ? 'fabric #393530' : 'fabric #d5d3ca')
   f.pillow(
     0.743,
     0.901,
@@ -143,11 +144,24 @@ function bed(f, variant, corner = false) {
     0.009,
     -0.183,
   )
-  f.pillow(0.817, 0.994, -0.213, 0.233, 0.352, 0.413, accent, 0.059, -0.065, -0.369)
+  if (!corner) f.pillow(0.817, 0.994, -0.213, 0.233, 0.352, 0.413, accent, 0.059, -0.065, -0.369)
   if (corner) {
-    cap(f.at(-0.638, 0.171, 0.073, 0.887))
-    f.pillow(0.672, 0.997, 0.083, 0.332, 0.264, 0.359, 'fabric #d5cfc8', 0.069, -0.117, -0.286)
-    f.pillow(0.589, 0.971, 0.227, 0.259, 0.245, 0.265, accent, 0.154, -0.071, -0.128)
+    textbook(f.at(-0.436, -0.024, -1.751, 0.887))
+    f.pillow(0.836, 1.017, -0.233, 0.234, 0.405, 0.52, 'fabric #f1eee8', 0.022, 0.045, -0.195)
+    f.pillow(0.817, 1.037, -0.124, 0.232, 0.364, 0.483, 'fabric #252527', 0.031, 0.047, -0.281)
+    f.pillow(0.765, 1.014, 0.09, 0.215, 0.278, 0.375, 'fabric #524c3d', -0.754, -0.187, -0.351)
+    // An original plush dog tucked next to the pillows.
+    const pup = f.at(0.534, 0.113, -0.69, 0.886)
+    pup.ball(0, 0.093, 0, 0.168, 0.227, 0.153, 'fabric #eee4cb')
+    pup.ball(0, 0.217, 0, 0.179, 0.148, 0.142, 'fabric #f6ecd7')
+    for (const s of [-1, 1]) {
+      pup.ball(s * 0.077, 0.228, 0, 0.048, 0.124, 0.066, 'fabric #b4784c', 0, 0, s * 0.27)
+      pup.ball(s * 0.029, 0.227, 0.066, 0.013, 0.014, 0.013, ink)
+      pup.ball(s * 0.053, 0.042, 0.069, 0.074, 0.063, 0.079, 'fabric #dec8a6')
+    }
+    pup.ball(0, 0.202, 0.084, 0.056, 0.038, 0.044, 'fabric #ecddbf')
+    pup.ball(0, 0.208, 0.105, 0.02, 0.016, 0.018, ink)
+    f.soft(0.563, 0.896, 0.268, 0.087, 0.072, 0.081, '#b94375', 0.142, -0.097, -0.214)
   } else if (variant !== 0) {
     // A folded blanket wraps over the exposed edge of the mattress.
     f.soft(-0.719, 0.91, 0.005, 0.43, 0.046, 0.923, accent)
@@ -255,17 +269,15 @@ function fridge(q, variant) {
   q.box(0, 0.453, 0.251, 0.545, 0.822, 0.051, 'metal #777b7b')
   q.box(0, 0.747, 0.28, 0.546, 0.016, 0.023, ink)
   q.box(0.187, 0.714, 0.282, 0.083, 0.021, 0.008, steel)
-  if (q.room.id === 'h2n7') q.panel(-0.127, 0.543, 0.293, 0.206, 0.19, 'selig-mountain', postcard)
-  else
-    q.panel(-0.101, 0.615, 0.281, 0.183, 0.126, 'selig-fridge-card', (g, W, H) => {
-      g.fillStyle = '#e4dfcc'
-      g.fillRect(0, 0, W, H)
-      for (let k = 0; k < 7; k++) {
-        g.fillStyle = k % 2 ? '#9fc0c5' : '#305674'
-        g.fillRect(W * 0.103, H * (0.14 + k * 0.105), W * (0.76 - (k % 3) * 0.092), 0.043 * H)
-      }
-    })
-  if (q.room.id !== 'h2n7') q.ball(-0.087, 0.672, 0.287, 0.035, 0.035, 0.017, '#a1503f')
+  q.panel(-0.101, 0.615, 0.281, 0.183, 0.126, 'selig-fridge-card', (g, W, H) => {
+    g.fillStyle = '#e4dfcc'
+    g.fillRect(0, 0, W, H)
+    for (let k = 0; k < 7; k++) {
+      g.fillStyle = k % 2 ? '#9fc0c5' : '#305674'
+      g.fillRect(W * 0.103, H * (0.14 + k * 0.105), W * (0.76 - (k % 3) * 0.092), 0.043 * H)
+    }
+  })
+  q.ball(-0.087, 0.672, 0.287, 0.035, 0.035, 0.017, '#a1503f')
   q.block(0, 0, 0.558, 0.55, 0.872)
   if (variant % 2) cup(q.at(-0.102, 0.106, 0, 0.886), paper)
 }
@@ -280,28 +292,28 @@ function guitar(f) {
   f.soundBox(0, 0.286, 0.051, 0.364, 0.539, 0.014, 'oak #efe0be')
   f.soundBox(0, 0.286, 0.059, 0.353, 0.531, 0.012, 'oak #e6ac60')
   f.box(0, 0.654, 0.005, 0.058, 0.507, 0.055, dark, 0, -0.052)
-  f.box(0, 0.954, -0.009, 0.076, 0.146, 0.043, espresso)
+  f.box(0, 0.936, -0.009, 0.076, 0.146, 0.043, espresso)
   for (const s of [-1, 1])
-    for (const y of [0.915, 0.958, 0.991]) f.cyl(s * 0.049, y, -0.014, 0.017, 0.026, steel)
+    for (const y of [0.897, 0.94, 0.973]) f.cyl(s * 0.049, y, -0.014, 0.017, 0.026, steel)
   for (const [z, diameter, tone] of [
     [0.065, 0.116, espresso],
     [0.068, 0.111, '#e6ce9d'],
     [0.069, 0.1, '#332722'],
     [0.071, 0.092, '#211a19'],
   ])
-    f.cylinder(0, 0.378, z, diameter, 0.005, diameter, tone, 0, half)
-  f.box(0, 0.159, 0.079, 0.158, 0.022, 0.013, espresso)
+    f.cylinder(0, 0.393, z, diameter, 0.005, diameter, tone, 0, half)
+  f.box(0, 0.198, 0.079, 0.158, 0.022, 0.013, espresso)
   for (let i = 1; i < 11; i++) {
     const y = 0.851 - 0.389 * (1 - Math.pow(0.891, i))
     f.box(0, y, 0.039 - (y - 0.52) * 0.055, 0.055, 0.004, 0.004, steel)
   }
   for (const i of [-5, -3, -1, 1, 3, 5]) {
     const x = 0.0045 * i
-    f.ball(x * 1.37, 0.159, 0.089, 0.008, 0.008, 0.008, paper)
-    f.beam([x * 1.37, 0.16, 0.093], [x * 0.811, 0.907, 0.033], 0.0016, 'metal #d6d3c4')
+    f.ball(x * 1.37, 0.198, 0.089, 0.008, 0.008, 0.008, paper)
+    f.beam([x * 1.37, 0.199, 0.093], [x * 0.811, 0.907, 0.033], 0.0016, 'metal #d6d3c4')
     f.beam(
       [x * 0.811, 0.907, 0.033],
-      [Math.sign(i) * 0.043, 0.913 + 0.019 * (5 - Math.abs(i)), 0.014],
+      [Math.sign(i) * 0.043, 0.895 + 0.019 * (5 - Math.abs(i)), 0.014],
       0.0015,
       steel,
     )
@@ -325,16 +337,24 @@ function planets(g, W, H) {
   const rnd = seed('orbit quilt')
   const across = 12,
     rows = Math.ceil((across * H) / W)
-  g.strokeStyle = '#b0b3af'
+  g.strokeStyle = '#acaeaa'
   g.lineWidth = H > W / 2 ? 1.426 : 1.111
   for (let i = 0; i < across * rows; i++) {
-    const r = W * (0.012 + 0.014 * rnd())
+    const r = W * (0.0105 + 0.018 * rnd())
     g.save()
     g.translate(
       (W * ((i % across) + 0.35 + 0.32 * rnd())) / across,
       (H * (Math.floor(i / across) + 0.37 + 0.29 * rnd())) / rows,
     )
     g.rotate(rnd() * 2.5 - 1.25)
+    if (i % 5 === 2) {
+      g.strokeRect(-r * 1.095, -r * 0.673, 2.19 * r, 1.346 * r)
+      g.fillStyle = '#b8b9b5'
+      for (let j = -1; j <= 1; j++)
+        g.fillRect(-0.821 * r, j * r * 0.333, r * (1.428 + 0.263 * rnd()), 0.117 * r)
+      g.restore()
+      continue
+    }
     if (i % 7 === 0) {
       g.fillStyle = '#939d9a'
       g.fillRect(-r, 0, 2 * r, 1)
@@ -346,7 +366,9 @@ function planets(g, W, H) {
     g.arc(0, 0, r, 0, Math.PI * 2)
     g.stroke()
     g.beginPath()
-    if (i % 3 === 0) g.ellipse(0, 0, 1.54 * r, 0.366 * r, 0, 0, Math.PI * 2)
+    if (i % 4 === 1) {
+      for (let j = -2; j <= 2; j++) g.ellipse(0, 0, r * (0.37 + 0.16 * j), r, 0, 0, Math.PI * 2)
+    } else if (i % 3 === 0) g.ellipse(0, 0, 1.54 * r, 0.366 * r, 0, 0, Math.PI * 2)
     else
       for (const j of [-1, 1]) {
         g.moveTo(-0.879 * r, j * 0.419 * r)
@@ -359,19 +381,20 @@ function planets(g, W, H) {
 
 // Original landscape studies and astronomy prints, with no resident
 // names, photographs or exact personal artwork from the reference.
+export const cornerPrints = [
+  [0.023, 0.049, 0.333, 0.553],
+  [0.399, 0.059, 0.157, 0.228],
+  [0.615, 0.059, 0.151, 0.235],
+  [0.819, 0.051, 0.158, 0.227],
+  [0.461, 0.307, 0.432, 0.436],
+  [0.041, 0.667, 0.165, 0.272],
+  [0.224, 0.663, 0.204, 0.271],
+]
 function collage(g, W, H) {
   const rnd = seed('hill prints')
   g.scale(W, H)
   let index = 0
-  for (const [x, y, w, h] of [
-    [0.023, 0.05, 0.353, 0.553],
-    [0.413, 0.083, 0.165, 0.205],
-    [0.634, 0.075, 0.152, 0.212],
-    [0.838, 0.072, 0.141, 0.213],
-    [0.481, 0.329, 0.418, 0.422],
-    [0.058, 0.688, 0.168, 0.264],
-    [0.255, 0.687, 0.202, 0.258],
-  ]) {
+  for (const [x, y, w, h] of cornerPrints) {
     g.save()
     g.translate(x, y)
     g.scale(w, h)
@@ -404,11 +427,11 @@ function collage(g, W, H) {
     g.fillStyle = '#bac7c3'
     g.fillRect(0.116, 0.806, 0.471, 0.019)
     g.fillRect(0.116, 0.854, 0.751, 0.008)
-    if (index === 0 || index === 5) {
+    const study = [terrain, null, null, fernStudy, nightChart, art, null][index]
+    if (study) {
       g.save()
-      g.translate(0.391, 0.405)
-      g.scale(0.477 / 128, 0.519 / 160)
-      art(g, 128, 160)
+      g.scale(1 / 320, 1 / 420)
+      study(g, 320, 420)
       g.restore()
     }
     index++
@@ -418,50 +441,10 @@ function collage(g, W, H) {
         g.save()
         g.translate(x + w * s, y)
         g.rotate(s ? 0.567 : -0.567)
-        g.fillStyle = '#3d7291'
-        g.fillRect(-0.033, -0.011, 0.066, 0.022)
+        g.fillStyle = '#39647f'
+        g.fillRect(-0.019, -0.007, 0.041, 0.016)
         g.restore()
       }
-  }
-}
-
-function cornerWindow(f, win) {
-  const q = frame(f.model, win.x, win.z, win.a, 0, f.room)
-  // A deeper interior ledge leaves a little space for books and planters.
-  const h = win.base + 0.019
-
-  q.box(0, h - 0.026, 0.134, win.w + 0.087, 0.052, 0.273, 'stone #baaa8e')
-  q.box(0, h + 0.031, 0.046, win.w, 0.062, 0.084, 'metal #393a39')
-  q.box(0, win.head + 0.008, 0.131, win.w + 0.066, 0.074, 0.126, 'metal #575149')
-  q.box(0, win.head - 0.021, 0.113, win.w - 0.051, 0.055, 0.026, 'fabric #dad8cf')
-  q.box(0, win.head - 0.051, 0.119, win.w - 0.042, 0.014, 0.034, steel)
-  const row = q.at(-win.w * 0.5 + 0.104, 0.188, 0, h)
-  for (let i = 0; i < 4; i++) {
-    const y = 0.173 + 0.029 * (i % 3)
-    row.box(i * 0.042, y * 0.5, 0, 0.041, y, 0.142, jackets[(i + 1) % jackets.length])
-    row.box(i * 0.042, y - 0.036, 0.073, 0.032, 0.008, 0.004, paper)
-  }
-  const pot = row.at(0.234, 0)
-  pot.cyl(0, 0.041, 0, 0.102, 0.082, paper)
-  pot.cyl(0, 0.083, 0, 0.097, 0.006, espresso)
-  for (const s of [-1, 0, 1]) pot.ball(0.019 * s, 0.102, 0, 0.033, 0.062, 0.037, moss, 0, 0, -s * 0.649)
-  const photo = q.at(0.412, 0.162, -0.086, h)
-  photo.box(0, 0.069, 0, 0.113, 0.138, 0.031, dark)
-  photo.panel(0, 0.071, 0.017, 0.098, 0.127, 'selig-atoms', art)
-}
-
-function coffee(q) {
-  q.soft(0.072, 0.021, 0, 0.191, 0.042, 0.267, '#dddcd9')
-  q.soft(0.072, 0.158, -0.078, 0.164, 0.297, 0.121, '#eeece6')
-  q.soft(0.072, 0.267, 0.004, 0.187, 0.119, 0.219, paper)
-  q.cyl(0.072, 0.326, 0, 0.154, 0.014, ink)
-  q.cyl(0.072, 0.203, 0.076, 0.066, 0.029, ink)
-  cup(q.at(0.061, 0.061, 0, 0.042), '#c0cbcb')
-  const jar = q.at(-0.139, 0.073)
-  jar.cyl(0, 0.064, 0, 0.094, 0.127, '#b2523a')
-  for (const i of [-1, 0, 1]) {
-    jar.rod([0, 0.098, 0], [i * 0.036, 0.249, 0], 0.009, 'oak #b48757')
-    jar.ball(i * 0.036, 0.253, 0, 0.032, 0.056, 0.018, 'oak #c9a578', 0, 0, -i * 0.214)
   }
 }
 
@@ -471,16 +454,19 @@ function dayBag(g) {
     g.rod([x, 0.027, -0.118], [x, 0.214, -0.158], 0.039, ink)
     g.rod([x, 0.214, -0.158], [x, 0.411, -0.093], 0.038, ink)
   }
-  g.pillow(0, 0.235, 0, 0.386, 0.526, 0.261, ink)
+  g.pillow(0, 0.241, 0, 0.362, 0.51, 0.239, ink)
   g.pillow(0, 0.234, 0.059, 0.332, 0.458, 0.184, canvas)
   g.pillow(0, 0.162, 0.13, 0.28, 0.278, 0.14, canvas)
   for (const s of [-1, 1]) {
     g.rod([0.135 * s, 0.021, 0.156], [0.125 * s, 0.297, 0.17], 0.023, ink)
     g.rod([0.125 * s, 0.297, 0.17], [0, 0.397, 0.136], 0.017, ink)
-    g.pillow(0.171 * s, 0.096, 0.051, 0.091, 0.184, 0.217, ink)
+    g.pillow(0.085 * s, 0.156, 0.149, 0.081, 0.208, 0.094, ink)
+    g.rod([0.117 * s, 0.292, 0.164], [0.094 * s, 0.274, 0.182], 0.008, steel)
+    g.soft(0.091 * s, 0.257, 0.187, 0.015, 0.035, 0.006, steel)
+    g.pillow(0.157 * s, 0.094, 0.051, 0.091, 0.184, 0.217, ink)
     g.box(0.023 * s, 0.131, 0.199, 0.016, 0.192, 0.015, 'fabric #333035')
   }
-  g.box(0, 0.295, 0.168, 0.066, 0.054, 0.009, 'oak #40282d')
+  g.box(0, 0.295, 0.171, 0.066, 0.054, 0.009, 'oak #40282d')
   g.box(0, 0.295, 0.174, 0.027, 0.033, 0.006, 'oak #b9955f', 0, 0, 0.79)
   g.rod([-0.056, 0.443, 0], [0, 0.489, 0], 0.023, ink)
   g.rod([0.056, 0.443, 0], [0, 0.489, 0], 0.023, ink)
@@ -492,44 +478,21 @@ function cornerSingle(f, x, z, windows) {
   // The public room example suggests this corner arrangement. The
   // other layouts group the desk and wardrobe beside the door.
   const v = f.room.variant
-  const bedAt = f.at(0.601, -z + 0.819)
+  const bedAt = f.at(0.837, -1.177)
   bed(bedAt, v, true)
   wardrobe(f.at(-x + 0.391, 0.55, half))
-  desk(f.at(x - 0.469, 1.277, -half), v, 0.997)
-  const cold = f.at(x - 0.389, 0.496, -half)
-  fridge(cold, v)
-  coffee(cold.at(0, 0, 0, 0.889))
-  for (const win of windows) cornerWindow(f, win)
-  const rear = windows.find((win) => Math.abs(win.z - f.z) > z - 0.08)
-  const left = rear.x - f.x + rear.w / 2
-  const artCenter = (left + x - 0.105) / 2
-  f.panel(
-    artCenter,
-    1.757,
-    -z + 0.119,
-    Math.min(1.419, x - left - 0.267),
-    1.176,
-    'selig-art-study',
-    collage,
-  )
-  const strand = f.at(artCenter, -z + 0.145)
-  for (const [g, length, n] of [
-    [strand, 1.688, 28],
-    [f.at(x - 0.139, -0.815, -half), 1.942, 29],
-  ]) {
-    g.box(0, 2.57, 0, length, 0.011, 0.012, '#d9e0db')
-    sequence(-length / 2, length / 2, n, (t) =>
-      g.ball(t, 2.561, 0.004, 0.016, 0.017, 0.016, 'glow #b9fff3'),
-    )
-    g.light(0, 2.43, 0.178, 2.36, 0.55, '#b9fff3')
-  }
-  guitar(f.at(x - 0.387, -0.314, -0.612))
-  dayBag(f.at(-0.415, -0.231, 0.239))
+  desk(f.at(x - 0.469, 1.356, -half), v, 0.929)
+  kitchenette(f.at(1.673, 0.583, -half))
+  for (const win of windows) cornerWindow(f, win, art)
+  f.panel(1.384, 1.779, -z + 0.119, 1.593, 1.213, 'selig-art-study', collage)
+  ribbon(f.at(x, -z))
+  guitar(f.at(1.873, -0.424, -0.795))
+  dayBag(f.at(-0.187, -0.454, 0.152))
   effects(f)
-  const rug = f.at(0.599, 0.087)
-  rug.box(0, 0.009, 0, 1.564, 0.018, 1.072, 'carpet #323433')
-  for (const s of [-1, 1]) rug.box(0, 0.018, s * 0.492, 1.549, 0.004, 0.008, '#55554e')
-  f.target(0.062, z - 0.469, Math.PI - 0.414, 0.248)
+  const rug = f.at(0.854, -0.121, -0.004)
+  rug.box(0, 0.009, 0, 1.641, 0.018, 0.843, 'carpet #323433')
+  for (const s of [-1, 1]) rug.box(0, 0.018, s * 0.393, 1.61, 0.004, 0.008, '#55554e')
+  f.target(-0.403, z - 0.498, Math.PI - 0.63, 0.214)
 }
 // Mirrored pairs beside shared partitions on the upper floors. The
 // fixtures in the drawing indicate location, not a particular product.

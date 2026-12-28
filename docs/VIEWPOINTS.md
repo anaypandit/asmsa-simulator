@@ -99,7 +99,10 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
 | Student Union | Two screens, suspended lights, wall return, column base, sofa feet and armchairs | 27 | 840 px | 2.20 px | 5.78 px |
 | Selig Hall corridor | Two door frames, four wall returns, four light panels, exit sign, three plaques and west door | 38 | 840 px | 1.32 px | 5.11 px |
+| Selig Hall single | Window ledges, shades, wall lights, seven prints, bed frame, drawer chest, guitar and refrigerator | 27 | 840 px | 2.86 px | 13.22 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+The [Selig single](https://anaypandit.github.io/asmsa-simulator/#view/suite) uses the exterior window centerlines and widths. I estimated the camera at the threshold using both openings, the bed and the corner of the room. The fitted focal length of 536 pixels on an 840-pixel-wide picture gives a wider view than the recorded 70 mm lens would give on a full-frame camera. The file does not explain the discrepancy. The far front bedpost has the largest remaining difference. The repeated bed frame also follows the [contractor’s view of an empty room](https://eastharding.com/wp-content/uploads/2022/08/1-3-scaled.jpeg). The seven print positions refer to the upper left corners of the paper. Their illustrations are original.
 
 Look through the [café windows](https://anaypandit.github.io/asmsa-simulator/#view/cafe) at the wood doors on the left, then find them in the [library](https://anaypandit.github.io/asmsa-simulator/#view/library). Those upper corners used to miss by as much as 142 pixels in the library. Looking toward the court from under the [overhang](https://anaypandit.github.io/asmsa-simulator/#view/dining) helped resolve how far the floor extends. The line where the ceiling leaves the picture sets a constraint on the overhang. Both marks on that line share the same constraint.
 
