@@ -15,6 +15,8 @@ import { upperRoutes } from './upland.js'
 import { westExit } from './selig-stair.js'
 import { centerGarden } from './garden-stair.js'
 import { centerFlight } from './auditorium.js'
+import { pastCurb } from './cic-curb.js'
+import { insideIncline } from './plaza-walk.js'
 import { serviceCost } from './service-walk.js'
 import { centerReturn } from './frontage.js'
 import { avenueDistance, placeDistance, placeGap } from './junction.js'
@@ -120,6 +122,14 @@ function calculateCosts() {
             ? 7
             : 9 + Math.min(22, Math.floor(rise * rise * 60))
     if (besideWestWalk(x, z) && walkDistance(x, z) > -0.04) walk[i] = Math.max(walk[i], 24)
+    // Count the whole lane at the CIC elbow, including diagonal cells
+    // missed by the sampled centreline. Slightly prefer the ramp on
+    // similar journeys without losing the grade penalty or stair access.
+    if (insideIncline(x, z)) {
+      pathCost[i] -= 1
+      walk[i] = pathCost[i]
+    }
+    if (pastCurb(x, z)) walk[i] = Math.max(walk[i], 24)
     walk[i] = serviceCost(x, z) || walk[i]
   }
   for (const line of [...paths, ...upperRoutes])

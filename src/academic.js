@@ -220,7 +220,7 @@ export function creativity(art) {
   const clay = '#b88d71',
     lightClay = '#d3ad86',
     metal = '#70737d',
-    slate = '#494950'
+    slate = '#525058'
   const green = '#63897d',
     greenLight = '#83a596',
     greenDark = '#3f6059'
@@ -232,8 +232,13 @@ export function creativity(art) {
   box(hallPier.left, hallPier.right, hallPier.front, cicDoorLine, 194.2, 198.212, clay, masonry)
   const backRoof = (u) => 206.1 + 0.0973 * u
   shed(-15.91, hallEdge + 0.03, cicDoorLine, 17.58, 193.89, backRoof, green, simple)
-  shed(hallEdge, 17.17, -15.15, 17.92, 198.36, (u) => 207.55 - 0.08431 * u, slate, art.wave)
-  box(hallEdge - 0.01, 17.18, -15.16, 17.91, 198.21, 198.4, '#72655a')
+  const hallPanels = art.wave.clone()
+  hallPanels.onBeforeCompile = art.wave.onBeforeCompile
+  hallPanels.defines = { ...hallPanels.defines, HALL_RIB: 1 }
+  shed(hallEdge, 17.17, -15.15, 17.92, 198.36, (u) => 207.55 - 0.08431 * u, slate, hallPanels)
+  const soffit = simple.clone()
+  soffit.userData.cicSoffit = true
+  box(hallEdge - 0.01, 17.18, -15.16, 17.91, 198.21, 198.4, '#615041', soffit)
   const plaza = wall('z-', -15.15),
     main = wall('z-', cicDoorLine)
   // In the school's avenue view the sill is level, while the head and
@@ -528,7 +533,9 @@ export function creativity(art) {
   sign.box(-half, half, -0.257, 0.257, 192.16, 195.23, '#ddc59a', marker)
   sign.box(-half - 0.035, half + 0.035, -0.291, 0.291, 195.23, 195.32, '#e7d6b8')
   art.register('inscription', wallLetters())
-  sign.part(0, 0.263, 193.659, 1, 1, 1, '#675842', simple, 0, 'inscription')
+  const letters = simple.clone()
+  letters.userData.nameWall = true
+  sign.part(0, 0.27, 193.659, 1, 1, 1, '#83755f', letters, 0, 'inscription')
   const signGrade = (u, v) => foundation(...world(cicSign, u, v)) + 206
   // Segment the edging to follow the slope of the street apron.
   for (let i = 1; i < wallBed.length - 2; i++) {

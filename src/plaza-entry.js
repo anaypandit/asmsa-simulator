@@ -17,6 +17,7 @@ import {
   curveStart,
   curveEnd,
   bayCuts,
+  bayLightHousings,
 } from './cic-plaza.js'
 
 // Looking uphill from Whittington, the right-hand flight has three
@@ -118,6 +119,8 @@ export function plazaEntry(art, rnd) {
   }
   // A continuous curved concrete lip, raised above the street. The two
   // stepped recesses terminate behind it, interleaved with planted slopes.
+  const recess = art.simple.clone()
+  recess.userData.stepGarden = true
   const faceTop = -13.082
   const bedBack = -12.072
   const bedFront = -13.158
@@ -130,7 +133,7 @@ export function plazaEntry(art, rnd) {
     const eu = polar(curveIn, a, -12.066),
       ev = polar(curveIn, b, -12.066)
     poly([polar(curveIn - 0.368, a, -12.075), polar(curveIn - 0.368, b, -12.075), ev, eu], trim)
-    poly([eu, ev, polar(curveIn, b, -12.764), polar(curveIn, a, -12.764)], concrete)
+    poly([eu, ev, polar(curveIn, b, -12.764), polar(curveIn, a, -12.764)], concrete, recess)
     for (const off of [0, 0.2]) {
       poly(
         [
@@ -161,8 +164,13 @@ export function plazaEntry(art, rnd) {
           const f = j * 0.25,
             e = f + 0.25
           const y = -12.389 - j * 0.308
-          poly([pt(f, a, y), pt(f, b, y), pt(e, b, y), pt(e, a, y)], j === 3 ? '#827361' : '#b5a99d')
-          if (j > 0) poly([pt(f, a, y), pt(f, b, y), pt(f, b, y + 0.312), pt(f, a, y + 0.312)], '#b6a899')
+          poly(
+            [pt(f, a, y), pt(f, b, y), pt(e, b, y), pt(e, a, y)],
+            j === 3 ? '#827361' : '#b5a99d',
+            recess,
+          )
+          if (j > 0)
+            poly([pt(f, a, y), pt(f, b, y), pt(f, b, y + 0.312), pt(f, a, y + 0.312)], '#b6a899', recess)
           poly(
             [
               pt(f, a, y + 0.305),
@@ -172,8 +180,6 @@ export function plazaEntry(art, rnd) {
             ],
             trim,
           )
-          if (j < 3 && i === 0)
-            shape('ball', ...pt(f + 0.134, a + 0.012, y + 0.113), 0.096, 0.089, 0.106, '#ffe6aa', 0, light)
         }
         for (let k = 0; k < 5; k++) {
           const d = 0.076 + rnd() * 0.049
@@ -190,10 +196,14 @@ export function plazaEntry(art, rnd) {
       }
     }
   }
+  for (const { back, rim, lamp } of bayLightHousings) {
+    beam(back, rim, 0.115, '#8c7356', 'cyl')
+    beam(rim, lamp, 0.074, '#ffedbe', 'cyl', light)
+  }
   for (const a of bayCuts) {
     const x = polar(curveIn, a, -12.011),
       y = polar(curveOut(a) - 0.127, a, faceTop - 0.013)
     beam(x, y, 0.151, trim)
-    poly([x, y, polar(curveOut(a) - 0.127, a, low - 0.24), polar(curveIn, a, low - 0.24)], concrete)
+    poly([x, y, polar(curveOut(a) - 0.127, a, low - 0.24), polar(curveIn, a, low - 0.24)], concrete, recess)
   }
 }

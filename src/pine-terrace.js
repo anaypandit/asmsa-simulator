@@ -1,4 +1,5 @@
-import { cicAxis, volume, world } from './layout.js'
+import { datum } from './elevation.js'
+import { cicAxis, local, volume, world } from './layout.js'
 import { retainingCut } from './retaining.js'
 
 // The long fall beside Pine Terrace is hidden under several trees in
@@ -55,6 +56,59 @@ export const academicWell = retainingCut(cicAxis, [
   [-27.34, -24.848, 195.934, 195.45],
   [-25.056, -24.821, 195.578, 195.495],
 ])
+// Independent fits to bright first returns on the concrete at the top
+// of the window well. [u, NAVD88 height at v = -23.7, rise per metre v].
+// The pavement pitches toward the lot near the corner, then levels out.
+const wellSections = [
+  [-46.0, 197.26, -0.086],
+  [-45.2, 197.227, -0.097],
+  [-44.4, 197.206, -0.094],
+  [-43.6, 197.146, -0.123],
+  [-42.8, 197.082, -0.141],
+  [-42.0, 197.024, -0.13],
+  [-41.2, 196.957, -0.132],
+  [-40.4, 196.882, -0.149],
+  [-39.6, 196.822, -0.166],
+  [-38.8, 196.756, -0.153],
+  [-38.0, 196.683, -0.145],
+  [-37.2, 196.624, -0.134],
+  [-36.4, 196.582, -0.08],
+  [-35.6, 196.521, -0.053],
+  [-34.8, 196.46, -0.043],
+  [-34.0, 196.391, -0.025],
+  [-33.2, 196.325, 0.002],
+  [-32.4, 196.259, 0.018],
+  [-31.6, 196.187, 0.02],
+  [-30.8, 196.12, 0.005],
+  [-30.0, 196.054, -0.013],
+  [-29.2, 195.987, 0.017],
+  [-28.4, 195.894, 0.041],
+  [-27.6, 195.805, 0.033],
+  [-26.8, 195.732, 0.012],
+]
+export function wellGrade(x, z, base, bed) {
+  if (x < 74 || x > 100 || z < 60 || z > 74) return base
+  const [u, v] = local(cicAxis, x, z)
+  const weight = Math.min(
+    1,
+    (u + 46) / 1.6,
+    (-26.8 - u) / 1.36,
+    (v + 26.68) / 1.16,
+    (-21.19 - v) / 1.25,
+    (v + 25.14 + Math.max(0, -40.94 - u) * 0.55) / 0.59,
+  )
+  if (weight <= 0) return academicWell.grade(x, z, base, bed)
+  let i = 1
+  while (wellSections[i][0] < u) i++
+  const a = wellSections[i - 1],
+    b = wellSections[i]
+  const t = (u - a[0]) / (b[0] - a[0])
+  const across = Math.min(0.69, v + 23.7)
+  const level = (row) => row[1] + across * row[2] - datum
+  const fitted = level(a) + (level(b) - level(a)) * t
+  const influence = weight * weight * (3 - 2 * weight)
+  return academicWell.grade(x, z, base + (fitted - base) * influence, bed, influence)
+}
 export const terracePole = world(cicAxis, -62.28, -40.36)
 export const terraceStop = world(cicAxis, -64.733, -39.617)
 export const terraceBarriers = [

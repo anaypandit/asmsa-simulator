@@ -1,3 +1,4 @@
+import { yellowRuns, pullOff } from './cic-curb.js'
 import { uplandFloor } from './understory.js'
 import { courtFinish } from './court-landscape.js'
 import {
@@ -58,7 +59,6 @@ import {
   cars,
   curbCars,
   tables,
-  paths,
   roads,
   widths,
   crossings,
@@ -102,9 +102,9 @@ import {
   channel,
   boulevardGrass,
   warningPads,
-  apronEdge,
   lawnPanels,
   mulchBeds,
+  pavingPaths as paths,
   hardscape,
   cafePatio,
   seligFork,
@@ -989,7 +989,8 @@ export function paving(g, diagram = false, near = () => true) {
     g.restore()
   }
   if (!diagram) {
-    stroke(g, apronEdge, '#d19a39', 0.163)
+    area(g, pullOff, '#c6beb0')
+    for (const run of yellowRuns) stroke(g, run, '#d19a39', 0.141)
     for (const pad of [...warningPads, [152.426, 13.047, 1.7888, 1.72, 0.64]]) {
       plot(g, ...pad, '#e9b955')
     }
@@ -1215,7 +1216,7 @@ export function plantingBank(mat) {
   driveCover(tri)
   // Give narrow shoulders the same grain, joints and ambient shading
   // as their adjacent paths. Tuck the inland edge under the DEM.
-  for (const cut of [terraceWall, academicWell, stairBank, ...cedarCuts, ...laneCuts]) {
+  for (const cut of [terraceWall, stairBank, ...cedarCuts, ...laneCuts]) {
     function lip(p, back) {
       const offset = back ? 1.334 : 0.328
       const [x, z] = lipOffset(p, offset)
@@ -1249,6 +1250,20 @@ export function plantingBank(mat) {
       previous = row
     }
   }
+  // The coping above the window well can stand higher than the
+  // sidewalk. Carry the slab into its back face at pavement height.
+  const well = []
+  for (const { a, b, len } of academicWell.spans) {
+    const n = Math.ceil(len / 0.29)
+    for (let i = well.length ? 1 : 0; i <= n; i++) {
+      well.push((d) => {
+        const [ax, az] = lipOffset(a, d + 0.301),
+          [bx, bz] = lipOffset(b, d + 0.301)
+        return [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]
+      })
+    }
+  }
+  shoulder(well)
   const stone = []
   for (let i = 1; i < entryEdge.length; i++) {
     const [u, v] = entryEdge[i - 1],

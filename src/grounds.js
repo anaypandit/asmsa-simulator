@@ -1,10 +1,11 @@
 import { serviceSlab, serviceSoil } from './service-walk.js'
+import { pad as bayPad, pullOff } from './cic-curb.js'
 import { arcStation, southStation, westPads } from './residence-court.js'
 import { pineBankWalk, pineLine, pineRoadEdge, officeCrossing } from './pine-street.js'
 import { crossover, pineLadder, avenueCurb, walkEdge, channelReturn } from './junction.js'
 import { cedarRows, cedarSidewalk } from './cedar-lots.js'
 import { westRows, northBays } from './parking.js'
-import { entryPaving, stairX } from './pine-entry.js'
+import { entryPaving, stairX, footV, pineSidewalk, academicWalkWidth } from './pine-entry.js'
 import { pineSoil } from './academic-lawn.js'
 import { incline, borders } from './plaza-walk.js'
 import { walkToRamp, walkToStair, walkToEnd, northAprons } from './north-walk.js'
@@ -272,7 +273,7 @@ lawnPanels[0] = island.flatMap((p, i) =>
 
 // Shared routing lines are explicitly separated from the much wider areas
 // of paving outside the five main entrances.
-export const paths = [
+export const pavingPaths = [
   // The lawn edge moves from about 10.3 m to 10.6 m from the
   // entrance centre. Offset the arc slightly toward the clock tower.
   track(1.523, arc(9.681, -Math.PI / 2, Math.PI / 2, 88, 0, 0.134)), //0
@@ -461,31 +462,20 @@ export const paths = [
     [-1.06, 28.59],
     [0.2, 27.8],
   ]),
-  track(1.75, [
+  // Approximate width includes the curb. The reflectance break stays
+  // about 4.7 m from the road center through the academic entrance.
+  track(academicWalkWidth, [
     pineBankWalk.at(-1),
-    [55.8, 54.88],
-    [59.93, 53.45],
-    [65.49, 50.96],
-    [72.35, 47.79],
-    inCourt(-22.866, -10.975),
-    inCourt(-15.747, -13.288),
-    inCourt(-6.11, -16.612),
-    inCourt(-4.3, -17.202),
-    inCourt(stairX, -17.632),
-    inCourt(-0.32, -18.169),
-    // Reflectance along Pine places the walk about 5.8 m from the
-    // double stripe before it flares into the Whittington corner.
-    [108.42, 29.674],
-    [111.7, 27.978],
-    [119.41, 24.28],
-    [131.79, 18.342],
+    ...[55.8, 65.49, 80.01].map(pineSidewalk),
+    inCourt(stairX, footV),
+    pineSidewalk(131.79),
     [135.6, 16.726],
     [138.7, 15.79],
   ]),
   // Grass verge along Pine Terrace. Keep it traversable without
   // drawing a sidewalk or a driveway through the retaining wall.
   track(0, [
-    [55.8, 54.88],
+    pineSidewalk(55.8),
     inPlaza(-63.84, -40.88),
     inPlaza(-63.93, -38.17),
     inPlaza(-63.93, -25.07),
@@ -494,7 +484,7 @@ export const paths = [
     inPlaza(-63.86, 22.98),
   ]),
   track(1.79, [
-    [65.49, 50.96],
+    pineSidewalk(65.49),
     inPlaza(-49.177, -43.02),
     inPlaza(-48.236, -41.94),
     inPlaza(-48.001, -40.39),
@@ -525,8 +515,19 @@ export const paths = [
     inPlaza(22.59, -55.84),
     inPlaza(22.51, -39.53),
     inPlaza(22.42, -29.97),
-    inPlaza(22.14, -24.04),
-    inPlaza(22.13, -17.59),
+    // Stay on the school side of the concrete loading bay. The
+    // warning surface opens toward the bay at the middle of this run.
+    inPlaza(21.55, -27.838),
+    inPlaza(20.254, -26.322),
+    inPlaza(19.263, -25.036),
+    inPlaza(18.638, -23.452),
+    inPlaza(18.28, -21.568),
+    inPlaza(18.264, -19.94),
+    inPlaza(18.571, -17.462),
+    inPlaza(18.991, -15.91),
+    inPlaza(19.745, -14.633),
+    inPlaza(21.034, -13.164),
+    inPlaza(21.765, -12.224),
     inPlaza(22.37, -10.84),
     inPlaza(22.37, 19.94),
     inPlaza(22.56, 32.41),
@@ -543,8 +544,9 @@ export const paths = [
     ...plazaPath,
     [136.598, 60.973],
     [139.533, 62.12],
-    [143.3, 64.28],
-    inPlaza(22.16, -20.32),
+    inPlaza(18.007, -21.763),
+    inPlaza(18.264, -19.94),
+    bayPad.slice(0, 2),
   ]),
   track(1.63, [
     academicJunction,
@@ -696,9 +698,9 @@ export const paths = [
     [40.37, 34.7],
   ]),
   // The two approaches meet on the exterior landing under the bridge.
-  track(1.913, [inCourt(stairX, -17.632), inCourt(stairX, -12.116), inCourt(stairX, -8.38)]),
+  track(1.913, [inCourt(stairX, footV), inCourt(stairX, -12.116), inCourt(stairX, -8.38)]),
   track(1.521, [
-    inCourt(-22.866, -10.975),
+    pineSidewalk(80.01),
     inCourt(-20.631, -10.688),
     inCourt(-17.856, -10.629),
     inCourt(-15.27, -10.851),
@@ -751,6 +753,25 @@ export const paths = [
     [-91.328, -11.925],
   ]),
 ]
+// The rail at the Academic Building stair and the fence uphill of it
+// project over the sidewalk. Pass just to their street side without
+// pulling the actual curb, surface, joints or slope around the posts.
+export const paths = pavingPaths.slice()
+const byRail = (x, d) => {
+  const [, z] = pineSidewalk(x)
+  return [x, z - d]
+}
+const pineSlab = pavingPaths[15]
+paths[15] = track(pineSlab.width, [
+  ...pineSlab.slice(0, 4),
+  byRail(84.12, 0.208),
+  byRail(85.37, 0.208),
+  pineSidewalk(88.72),
+  pineSidewalk(95.13),
+  byRail(97.937, 0.285),
+  byRail(98.722, 0.285),
+  ...pineSlab.slice(4),
+])
 // The square insets trace two concentric arcs. Fit the paving separately
 // from the curved seat and from the street stair. Projecting the 2020
 // overhead view onto the slab gives their common centre. The 2025 city
@@ -904,6 +925,7 @@ export const cafePatio = [
   [-46.19, 8.036],
 ]
 export const hardscape = [
+  pour(pullOff, { axis: cicAxis, flush: true }),
   pour(
     [
       [-17.75, 3.6],
@@ -1299,28 +1321,13 @@ export const boulevardGrass = [
     [24.49, 25.72],
   ],
 ].map((line) => line.map(([u, v]) => inPlaza(u, v)))
-export const apronEdge = [
-  [23.37, -6.47],
-  [23.37, -10.14],
-  [23.53, -11.22],
-  [23.944, -12.38],
-  [24.29, -12.97],
-  [24.29, -13.71],
-  [23.31, -14.67],
-  [21.41, -16.5],
-  [20.87, -17.32],
-  [20.728, -18.32],
-  [20.728, -23.02],
-  [20.92, -24.2],
-  [21.33, -25.04],
-  [23.834, -27.25],
-  [24.33, -27.48],
-].map(([u, v]) => inPlaza(u, v))
 export const warningPads = [
-  [20.22, -20.38, cicAxis.a + Math.PI / 2, 1.72, 0.635],
-  [22.23, 19.53, cicAxis.a, 1.64, 0.63],
-  [22.32, 25.911, cicAxis.a, 1.69, 0.63],
-].map(([u, v, ...rest]) => [...inPlaza(u, v), ...rest])
+  bayPad,
+  ...[
+    [22.23, 19.53, cicAxis.a, 1.64, 0.63],
+    [22.32, 25.911, cicAxis.a, 1.69, 0.63],
+  ].map(([u, v, ...rest]) => [...inPlaza(u, v), ...rest]),
+]
 export const drives = [
   // Pine Street climbs beyond the school. A separate paved spur rises
   // more steeply toward the old field. Littlepine is on the opposite side.

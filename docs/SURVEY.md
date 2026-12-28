@@ -117,7 +117,7 @@ I compared the color change at exposed concrete edges with the change in laser i
 
 ### Walking surfaces
 
-The half-metre terrain grid blends narrow walks with curbs, planting beds and retaining walls. The [pavement model](../src/path-grades.js) samples the estimated centerlines at intervals up to 48 cm. It smooths the longitudinal grade over nearby samples, levels each section across the path and blends sections at corners and crossings. The slope along the path still follows the hill. The ground mesh and walking controls use these same profiles. The separate lidar viewer retains the original sampled returns.
+The half-metre terrain grid blends narrow walks with curbs, planting beds and retaining walls. The [pavement model](../src/path-grades.js) samples the estimated centerlines at intervals up to 48 cm. It smooths the longitudinal grade over nearby samples, generally levels each section across the path and blends sections at corners and crossings. The slope along the path still follows the hill. The ground mesh and walking controls use these same profiles. The separate lidar viewer retains the original sampled returns.
 
 At [exposed path edges](../src/walk-edges.js), the model lowers the adjoining soil by up to **52 mm** and blends it back into the slope over a shoulder. This is an estimated reveal. [Adaptive triangles](../src/walk-faces.js) follow the edges through bends and across terrain patches. The height change tapers off where paving meets paving or a ramp meets a drive. [Edge tests](../test/walk-edges.test.js) check the walking and rendered surfaces for agreement, open seams, unintended curbs and disconnected landings.
 
@@ -132,6 +132,21 @@ Two steep connections use [estimated stairs](../src/path-stairs.js). The rise be
 The [Administration driveway](../src/office-drive.js) follows a curved height profile fitted to 895 filtered 2025 returns. Absolute differences within that sample have a 1.5 cm median and a 5.7 cm 90th percentile. Lower returns beside the building sit around 201.13–201.64 m NAVD88. The retaining edge separates this strip from the upper drive. The screen, cabinets, rails and stone bed are approximate.
 
 [Walking tests](../test/path-grades.test.js) sample the cross slope along Whittington and the Academic Building, compare foot height against the modeled treads, check side collisions and try routing the diagonal approach in both directions. They test the simulation. Do not use them to judge real-world access or accessibility.
+
+### Checking the sidewalks
+
+Walk [past the CIC at dusk](https://anaypandit.github.io/asmsa-simulator/#view/cic) or compare the [school’s photograph](https://www.asmsa.org/wp-content/uploads/2019/02/IMG_2869.jpg). The [Whittington pull-off](../src/cic-curb.js) has two runs of painted curb, a sloped opening and a raised-dot panel. The July 2025 aerial resolves a bright patch about 1.52 m long. Its position, the curb flares, paint edges and individual domes are estimates. The city image and the photo also guide the stepped garden. In that 2,436 px wide photo, the six small lights project within about 5–21 px of their marked centers. These lights are separate from the six on the walkable stairs. The color, reflections and light falloff are interpretations.
+
+On Pine Street, the pavement near the academic entrance follows a straight line through the foot of the stairs. The reflectance change is about 4.7 m from the center stripe. The modeled width including the curb is 2.08 m. The walking line bends slightly around the handrail. At Selig Auditorium, the narrow cap rises about 9 cm along its length. The slope was fitted to the same returns used to check it.
+
+At the [window well](../src/pine-terrace.js) near the Academic Building, the concrete falls toward the lot. The top of the retaining wall sits above the walk. The [fit script](../tools/fit-walk.py) selects bright first returns within 85 cm of the approximate path and estimates a series of local planes at 80 cm intervals. The initial exploration used both aircraft passes. The final fit uses flight line 439 alone. The comparison samples the walking surface across the central 17.4 m of this bend.
+
+| March 2025 flight line | Returns | Median absolute height difference | 95th percentile |
+| --- | ---: | ---: | ---: |
+| 439, used for the final fit | 293 | 0.9 cm | 3.1 cm |
+| 438, omitted from the final fit | 123 | 1.0 cm | 4.4 cm |
+
+Both flight lines belong to the same USGS project. These are local differences relative to that scan. They cannot establish absolute survey accuracy or the present condition of the sidewalk. The [terrain tests](../test/walk-edges.test.js) also compare the player’s footing and drawn surfaces at 560 positions beside the CIC curb on each detail setting. That is a separate check on the game itself.
 
 ### What the survey resolves at ground level
 
@@ -181,6 +196,7 @@ python3.12 -m venv ../asmsa-env
 python -m pip install -r tools/requirements.txt
 D=../asmsa-data
 python tools/check-survey.py "$D/15SVU940190.laz" --panels
+python tools/fit-walk.py "$D/15SVU940190.laz"
 python tools/prepare-scan.py "$D/15SVU940190.laz"
 ```
 

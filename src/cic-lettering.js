@@ -319,7 +319,8 @@ export function wallLetters() {
     curveSegments: 5,
     bevelEnabled: true,
     bevelSegments: 1,
-    bevelSize: 0.0027,
+    bevelSize: 0.003,
+    bevelOffset: -0.006,
     bevelThickness: 0.003,
   })
 }

@@ -2,7 +2,7 @@
 // The reveal is an estimate. Lower the soil alongside it by about two
 // inches, blending back to the elevation field across the outer bank.
 import {
-  paths,
+  pavingPaths as paths,
   hardscape,
   stairApron,
   entrancePads,
@@ -11,6 +11,7 @@ import {
   lotApron,
   crossings,
   lawnPanels,
+  boulevardGrass,
   mulchBeds,
   roads,
   roadWidth,
@@ -111,6 +112,7 @@ for (const panel of [...lawnPanels, ...mulchBeds, bedEdge]) index(panel, shoulde
 for (const apron of [
   ...courtAprons,
   ...curbReturns,
+  ...boulevardGrass,
   ...seligPaving,
   checkerPath,
   ...laneWalk,

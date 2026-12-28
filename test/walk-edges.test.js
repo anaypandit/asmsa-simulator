@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DataUtils, Mesh, Raycaster, Vector3 } from 'three'
 import { halfWidth, halfDepth, datum } from '../src/elevation.js'
-import { paths, courtTables, tablePads } from '../src/grounds.js'
-import { world, seligAxis, legacyAxis, origin } from '../src/layout.js'
+import { pavingPaths as paths, courtTables, tablePads } from '../src/grounds.js'
+import { world, seligAxis, legacyAxis, origin, cicAxis } from '../src/layout.js'
 import {
   surface,
   terrainBed,
   seligReturns,
+  seligEdgeHeight,
   officeWalk,
   courtRadii,
   courtHeights,
@@ -19,6 +20,7 @@ import { entranceV, halfFlight, steps, stairLandings } from '../src/frontage.js'
 import { shops, shopAxis } from '../src/shops.js'
 import { patch } from '../src/relief.js'
 import { plantingBank } from '../src/paving.js'
+import { curbSections } from '../src/cic-curb.js'
 import { reveal, walkDistance } from '../src/walk-edges.js'
 import { jointField, slabJoints } from '../src/joints.js'
 import { cedarSidewalk } from '../src/cedar-lots.js'
@@ -73,6 +75,10 @@ test('The visible slab and walker share the same small step at both shoulders', 
 })
 
 test('Sidewalks, corners and the shared terrain seam close without T-junctions', () => {
+  checkSeam(-16, -16)
+  checkSeam(112, 48)
+})
+function checkSeam(x0, z0) {
   // Merge positions only. The same physical edge has separate lighting
   // normals for its upper surface, vertical return and surrounding turf.
   for (const tolerance of [0.024, 0.06]) {
@@ -80,8 +86,8 @@ test('Sidewalks, corners and the shared terrain seam close without T-junctions',
       points = [],
       open = new Set()
     const stride = 1e6
-    for (const x of [-16, 16]) {
-      const mesh = patch(x, -16, terrainBed, tolerance)
+    for (const x of [x0, x0 + 32]) {
+      const mesh = patch(x, z0, terrainBed, tolerance)
       const pos = mesh.getAttribute('position')
       const ids = Array.from({ length: pos.count }, (_, i) => {
         const p = [pos.getX(i), pos.getY(i), pos.getZ(i)],
@@ -108,9 +114,24 @@ test('Sidewalks, corners and the shared terrain seam close without T-junctions',
       const [x, , z] = points[Math.floor(k / stride)],
         [u, , v] = points[k % stride]
       assert.ok(
-        (x === u && (x === -16 || x === 48)) || (z === v && Math.abs(z) === 16),
+        (x === u && (x === x0 || x === x0 + 64)) || (z === v && (z === z0 || z === z0 + 32)),
         'Open edge at ' + [x, z, u, v],
       )
+    }
+  }
+}
+
+test('The Whittington gutter meets both sides of the painted curb at both mesh resolutions', () => {
+  for (const tolerance of [0.024, 0.06]) {
+    const height = terrain(tolerance)
+    for (let i = 1; i < curbSections.length; i++) {
+      const [v0, u0] = curbSections[i - 1],
+        [v1, u1] = curbSections[i]
+      for (let j = 0; j < 10; j++)
+        for (const side of [-0.081, 0.081]) {
+          const [x, z] = world(cicAxis, u0 + ((u1 - u0) * j) / 10 + side, v0 + ((v1 - v0) * j) / 10)
+          assert.ok(Math.abs(height(x, z) - surface(x, z)) < 0.02, 'Gutter at ' + [x, z])
+        }
     }
   }
 })
@@ -244,12 +265,14 @@ test('The Selig caps clear the soil, table pads are level and upper garage ramps
   }
   for (const tolerance of [0.024, 0.06]) {
     const height = terrain(tolerance)
-    for (const [l, r, a, b, , y] of seligReturns) {
+    for (const strip of seligReturns) {
+      const [l, r, a, b] = strip
       for (const u of [l + 0.02, (l + r) * 0.5, r - 0.02])
         for (const v of [a + 0.02, (a + b) * 0.5, b - 0.02]) {
           const point = world(seligAxis, u, v)
+          const y = seligEdgeHeight(strip, v)
           assert.ok(height(...point) < y - 0.007)
-          assert.ok(surface(...point) >= y)
+          assert.ok(surface(...point) >= y - 1e-12)
         }
     }
     for (const shop of shops)

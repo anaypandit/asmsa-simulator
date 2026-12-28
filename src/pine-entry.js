@@ -6,6 +6,22 @@ import { datum } from './elevation.js'
 // are interpreted from public exterior views, not a measured stair plan.
 const at = (u, v) => world(axis, u, v)
 export const stairX = -2.272
+// The reflectance break beside the Academic Building follows a single
+// straight line. The sidewalk's axis also fixes the foot of the steps.
+const streetAngle = 0.449
+const footAngle = streetAngle - axis.a
+const cosFoot = Math.cos(footAngle),
+  sinFoot = Math.sin(footAngle)
+export const footV = -17.632
+const stairCentre = at(stairX, footV)
+export const pineSidewalk = (x) => [x, stairCentre[1] - (x - stairCentre[0]) * Math.tan(streetAngle)]
+export const academicWalkWidth = 2.082
+// The cap straddles the reflectance line. Sample on the paving side
+// of the vertical reveal to keep the cap flush with the walk.
+export const pineLip = (x) => [
+  x,
+  pineSidewalk(x)[1] - (academicWalkWidth / 2 - 0.018) / Math.cos(streetAngle),
+]
 export const stairLimits = [-3.574, -0.961]
 export const stairRails = [-3.405, -1.128]
 export const entryFloor = 195.503 - datum
@@ -55,7 +71,7 @@ export const entranceBarriers = [
 ]
 export const entryPaving = [
   [-3.779, -16.856],
-  [-0.768, -16.942],
+  [-0.768, -17.253],
   [-0.707, -14.561],
   [0.903, -12.241],
   [0.855, -6.79],
@@ -119,7 +135,19 @@ export function academicGrade(x, z, y, bed) {
   // Smooth the foot of the steps into the crossfall of Pine Street.
   const slope = Math.max(0, Math.min(1, (v - entryStart) / (entryEnd - entryStart)))
   const height = entryBase + (entryFloor - entryBase) * slope
-  blend(height, Math.min((2.396 - cross) / 0.916, (v + 17.907) / 1.02, (-6.054 - v) / 1.049))
+  // The diagonal sidewalk descends across the entrance. Its sloping
+  // slab ends at a short apron, not at the centreline of the sidewalk.
+  // Resolve the tangent and transverse offset at the foot of the stair.
+  const along = (u - stairX) * cosFoot - (v - footV) * sinFoot
+  const offset = (v - footV) * cosFoot + (u - stairX) * sinFoot
+  const foot = 194.673 - 0.095 * along + 0.014 * offset
+  blend(foot - datum, Math.min((3.51 - Math.abs(along)) / 1.698, (1.68 - Math.abs(offset)) / 0.775))
+  const landing =
+    height +
+    Math.max(0, Math.min(1, (cross - 1.274) / 0.75, (entryStart + 0.57 - v) / 0.57)) *
+      Math.max(0, foot - datum - entryBase)
+  const join = Math.min(1, Math.max((v + 16.819) / 0.36, (offset - 0.856) / 0.53))
+  blend(landing, Math.min((2.04 - cross) / 0.68, join, (-6.054 - v) / 1.049))
   if (v > -14.199 && u < 0.61) {
     blend(
       entryFloor,

@@ -3,7 +3,8 @@ import { shadeVolume, ambientShader } from './occlusion.js'
 import { surface as ground, lamps } from './campus.js'
 import { world, cabAxis, cicAxis, officeLights } from './layout.js'
 import { paint } from './paint.js'
-import { stairPoint, stepLights, plazaPoint, wallSpots } from './cic-plaza.js'
+import { stairPoint, stepLights, bayLightHousings, wallSpots } from './cic-plaza.js'
+import { officeLights as clerestories, officeSill, officeHead, cicDoorLine } from './cic-lobby.js'
 import { cicSign } from './landings.js'
 
 // Soft pools of light for the paths, entrance recesses and roof overhangs.
@@ -151,12 +152,10 @@ function nightMap() {
     const [x, z] = stairPoint(l.u + 0.19, l.v)
     fixture(x, z, l.y, 0.958, 1.74)
   }
-  for (const angle of [-0.421, 0.135]) {
-    for (const r of [7.69, 8.44, 9.18]) {
-      const [x, z] = plazaPoint(r, angle)
-      fixture(x, z, -12.147 - (r - 7.39) * 0.427, 0.977, 1.83)
-    }
-  }
+  for (const {
+    lamp: [x, y, z],
+  } of bayLightHousings)
+    fixture(x, z, y, 0.791, 1.31)
   // A warm linear light at the end of the upper gallery grazes
   // the ribbed wall. Small downlights illuminate the recessed offices.
   for (const u of [-3.7, 0.23, 4.18, 8.06, 11.66]) {
@@ -293,11 +292,50 @@ export function evening(scene, compact, actor) {
     float x=dot(local,across);
     float h=max(0.,footPoint.y+13.114);
     float litFace=smoothstep(.61,.87,dot(worldFacing.xz,vec2(-across.y,across.x)));
-    float spread=.486+h*.488;
+    float spread=.538+h*.552;
     float field=0.;
     ${wallSpots.map((u) => `field+=exp(-.876*pow(abs(x-(${u}))/spread,2.));`).join('\n')}
-    outgoingLight+=diffuseColor.rgb*vec3(1.15,.916,.394)*litFace*spotPower*
-                     field*2.622/(.972+h*h*1.845);
+    outgoingLight+=diffuseColor.rgb*vec3(1.15,.872,.187)*litFace*spotPower*
+                     field*2.39/(.972+h*h*1.34);
+  `
+  // The 50 cm light map cannot resolve these small lamps. Shade
+  // their nearby concrete using the actual socket centers.
+  const stepWash = bayLightHousings
+    .map(
+      ({ lamp }) => `
+    {
+      vec3 d=footPoint-vec3(${lamp.map((p) => p.toFixed(5)).join(',')});
+      float gap=dot(d,d);
+      float fade=max(0.,1.-gap*2.4);
+      outgoingLight+=diffuseColor.rgb*vec3(1.84,.853,.202)*spotPower*
+                       fade*fade*.075/(.023+gap);
+    }
+  `,
+    )
+    .join('\n')
+  // Mirror the five high office windows onto the metal underside of
+  // the projecting hall. Roughness increases with the reflected path.
+  const canopy = `
+    if(worldFacing.y<-.92){
+      vec2 span=vec2(${Math.cos(cicAxis.a)},${-Math.sin(cicAxis.a)});
+      mat2 localFrame=mat2(span.x,-span.y,span.y,span.x);
+      vec2 point=localFrame*(footPoint.xz-vec2(${cicAxis.x}.,${cicAxis.z}.));
+      vec3 sight=normalize(footPoint-cameraPosition);
+      vec2 direction=localFrame*sight.xz;
+      float travel=(${cicDoorLine}-point.y)/max(.001,direction.y);
+      float h=footPoint.y-sight.y*travel+206.;
+      float u=point.x+direction.x*travel;
+      float mask=smoothstep(.06,.22,direction.y)*smoothstep(.0,.41,travel);
+      float blur=.09+.028*max(0.,travel);
+      float arc=0.;
+      ${clerestories.map(([left, right]) => `arc+=1.-smoothstep(${(right - left) * 0.5}-blur,${(right - left) * 0.5}+blur,abs(u-(${(left + right) * 0.5})));`).join('\n')}
+      float band=smoothstep(${officeSill}-blur,${officeSill}+blur,h)*(1.-smoothstep(${officeHead}-blur,${officeHead}+blur,h));
+      float pane=1.-smoothstep(1.66,2.01,abs(u-15.172));
+      pane*=smoothstep(195.08,195.49,h)*(1.-smoothstep(198.12,198.33,h));
+      float light=mask*max(pane*.65,band*arc);
+      float rim=exp(-9.*abs(point.y+15.155))+exp(-9.*abs(point.x-17.17));
+      outgoingLight+=vec3(.161,.072,.011)*spotPower*(.982*light+1.82*rim);
+    }
   `
   // Broad amber reflection over the avenue in the elevated view.
   // Its brightest part lies on the road, with a short, dimmer skirt
@@ -346,7 +384,15 @@ export function evening(scene, compact, actor) {
       key +
       '-light-field-' +
       Number(compact) +
-      (m.userData.nameWall ? '-wall' : m.userData.paving ? '-paving' : '')
+      (m.userData.nameWall
+        ? '-wall'
+        : m.userData.stepGarden
+          ? '-step-garden'
+          : m.userData.cicSoffit
+            ? '-soffit'
+            : m.userData.paving
+              ? '-paving'
+              : '')
     m.onBeforeCompile = (shader) => {
       install.call(m, shader)
       shader.uniforms.massMap = mass
@@ -406,10 +452,20 @@ export function evening(scene, compact, actor) {
         outgoingLight+=diffuseColor.rgb*vec3(2.745,.923,.174)*pool*pool*groundFacing*poolPower;
         // Light bar across the end of the covered upper walkway.
         vec3 q=footPoint-vec3(${endX},-4.157,${endZ});
-        float endLit=max(0.,1.-dot(q*vec3(.135,.067,.23),q));
-        outgoingLight+=diffuseColor.rgb*vec3(3.92,1.937,.653)*spotPower*endLit*endLit;
+        float fall=-q.y;
+        float offset=q.z+.116*q.x;
+        float width=1.09+.24*max(fall,0.);
+        float endLit=max(0.,1.-dot(vec3(q.x,fall,offset)*vec3(.17,.058,.77/width/width),vec3(q.x,fall,offset)));
+        endLit*=smoothstep(-.46,.24,fall);
+        float eastFace=smoothstep(.05,.84,worldFacing.x);
+        #ifdef HALL_RIB
+          outgoingLight+=diffuseColor.rgb*vec3(.228,.137,.041)*spotPower;
+        #endif
+        outgoingLight+=diffuseColor.rgb*vec3(6.25,2.493,.491)*spotPower*endLit*endLit*(.37+1.55*eastFace);
         ${m.userData.paving ? pavingLights : ''}
         ${m.userData.nameWall ? wallWash : ''}
+        ${m.userData.stepGarden ? stepWash : ''}
+        ${m.userData.cicSoffit ? canopy : ''}
       }
       #include <opaque_fragment>`,
         )

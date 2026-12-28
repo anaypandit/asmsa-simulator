@@ -39,7 +39,7 @@ export function retainingCut(axis, stations, options = {}) {
     xmax = Math.max(...xs) + 2,
     zmin = Math.min(...zs) - 2,
     zmax = Math.max(...zs) + 2
-  function grade(x, z, base, bed) {
+  function grade(x, z, base, bed, paved = 0) {
     if (x < xmin || x > xmax || z < zmin || z > zmax) return base
     let best = 1.82 * 1.82,
       hit = null,
@@ -69,7 +69,10 @@ export function retainingCut(axis, stations, options = {}) {
     const alpha = Math.min(1, end / 0.762, (1.82 - dist) / 0.953)
     const lo = a.low + t * (b.low - a.low)
     const hi = a.high + t * (b.high - a.high)
-    const target = high && dist > (bed ? 0.688 : 0.138) ? hi : lo - (bed && dist < 0.45 ? 0.044 : 0)
+    // A fitted pavement beside the cap can have its own cross slope.
+    // The lower face and terrain cut remain independent of that fit.
+    const upper = hi + (base - hi) * paved
+    const target = high && dist > (bed ? 0.688 : 0.138) ? upper : lo - (bed && dist < 0.45 ? 0.044 : 0)
     return base + alpha * (target - base)
   }
   return { line, spans, barriers, grade, railTo, railStart, coping: options.coping ?? 0.078 }

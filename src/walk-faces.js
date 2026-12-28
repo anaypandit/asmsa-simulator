@@ -1,3 +1,5 @@
+import { curbOffset } from './cic-curb.js'
+import { foundation } from './landings.js'
 import { walkDistance, exposedEdge, vergeDrop, reveal } from './walk-edges.js'
 import { halfWidth, halfDepth } from './elevation.js'
 
@@ -10,23 +12,29 @@ function refine(coords, normals, uv, triangles, distances) {
     const di = distances[i],
       dj = distances[j]
     const near = Math.abs(di) + Math.abs(dj)
-    if (near > 0.708) return 0
     const a = i * 3,
       b = j * 3
+    const x = (coords[a] + coords[b]) * 0.5,
+      z = (coords[a + 2] + coords[b + 2]) * 0.5
+    const bay = x > 141.8 && x < 149.8 && z > 55 && z < 80.4
+    if (!bay && near > 0.708) return 0
     const d2 = (coords[a] - coords[b]) ** 2 + (coords[a + 2] - coords[b + 2]) ** 2
-    if (d2 < 0.012 ** 2 || near * near > d2 + 0.0004) return 0
+    // The ordinary 50 cm mesh can jump the entire painted face and
+    // push the gutter through it. Both adjacent triangles choose the
+    // same finer spacing, including where the curb crosses patch borders.
+    const resample =
+      bay && d2 > (z < 57.36 ? 0.044 : 0.079) ** 2 && curbOffset(x, z) < 0.026 + Math.sqrt(d2) * 0.916
+    if (!resample && (d2 < 0.012 ** 2 || near * near > d2 + 0.0004)) return 0
     const key = Math.min(i, j) * 65536 + Math.max(i, j)
     const cached = splits.get(key)
     if (cached !== undefined) return cached
-    const x = (coords[a] + coords[b]) * 0.5,
-      z = (coords[a + 2] + coords[b + 2]) * 0.5
     const d = walkDistance(x, z)
-    if (Math.abs(d - 0.5 * (di + dj)) < 0.005) {
+    if (!resample && Math.abs(d - 0.5 * (di + dj)) < 0.005) {
       splits.set(key, 0)
       return 0
     }
     const k = distances.length
-    coords.push(x, (coords[a + 1] + coords[b + 1]) * 0.5, z)
+    coords.push(x, resample ? foundation(x, z) : (coords[a + 1] + coords[b + 1]) * 0.5, z)
     for (let m = 0; m < 3; m++) normals.push((normals[a + m] + normals[b + m]) * 0.5)
     uv.push(0.5 + x / (2 * halfWidth), 0.5 - z / (2 * halfDepth))
     distances.push(Math.abs(d) < 0.0001 ? 0.0001 : d)

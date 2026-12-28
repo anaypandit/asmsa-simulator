@@ -1,4 +1,5 @@
 import { gardenLevel, gardenGrade } from './garden-stair.js'
+import { bayGrade } from './cic-curb.js'
 import { southGrade } from './residence-court.js'
 import { flagWalk } from './flag-walk.js'
 import { courtStair, stairBank, northBank, northSteps, landingRecess } from './path-stairs.js'
@@ -12,7 +13,7 @@ import { serviceGrade, sideLevel } from './auditorium.js'
 import { laneGrade } from './alumni.js'
 import { bankHeight } from './bluff.js'
 import { cedarStair, cedarGrade } from './cedar-lots.js'
-import { terraceWall, academicWell } from './pine-terrace.js'
+import { terraceWall, wellGrade } from './pine-terrace.js'
 import { academicGrade, entrySteps, entryFloor, entryEnd } from './pine-entry.js'
 import { pineGrade } from './pine-walls.js'
 import { lawnGrade } from './academic-lawn.js'
@@ -117,17 +118,25 @@ const tableLevels = courtPads.map((pad) => ({ ...pad, height: ground(pad.x, pad.
 // Their faces supersede the narrow soil verge beneath the stairwell.
 export const seligReturns = [
   [13.236, 14.234, 4.95, 9.393, -0.452, 0.381],
-  [17.207, 18.294, 4.95, 9.393, -0.452, 0.381],
+  // The east strip rises with the walk to the auditorium. Its seventh
+  // coordinate gives the top at the building end of the strip.
+  [17.207, 18.294, 4.95, 9.393, -0.452, 0.383, 0.469],
   [13.236, 14.234, 4.95, 7.306, 0.38, 0.428],
-  [17.207, 18.294, 4.95, 7.306, 0.38, 0.428],
   [13.92, 17.645, 9.221, 9.85, -0.08, 0.372],
 ]
+export function seligEdgeHeight(strip, v) {
+  const [, , start, end, , low, high = low] = strip
+  return low + ((high - low) * (end - v)) / (end - start)
+}
 function seligCap(x, z) {
   if (x < 21 || x > 28 || z < -28 || z > -20) return null
   const [u, v] = local(seligAxis, x, z)
   let high = null
-  for (const [left, right, start, end, , y] of seligReturns)
-    if (u >= left && u <= right && v >= start && v <= end) high = Math.max(high ?? 0, y)
+  for (const strip of seligReturns) {
+    const [left, right, start, end] = strip
+    if (u >= left && u <= right && v >= start && v <= end)
+      high = Math.max(high ?? 0, seligEdgeHeight(strip, v))
+  }
   return high
 }
 // On the chapel lawn the scan steps from about +0.40 m to grade.
@@ -240,7 +249,7 @@ function approach(x, z, base, deck = true) {
     )
     base += (-0.305 + 0.004 * (z - 29.5) - base) * apron
   }
-  if (x > 19 && x < 30 && z > -30 && z < -18) {
+  if (x > 19 && x < 32 && z > -31 && z < -18) {
     const [u, v] = local(seligAxis, x, z)
     // Keep the sloping cells below both shoulders of the stairwell.
     const near = Math.max(
@@ -340,10 +349,24 @@ function approach(x, z, base, deck = true) {
   if (z < -61.59) base = bankHeight(x, z, base, !deck)
   if (z < -64) base = cedarGrade(x, z, base, !deck)
   base = terraceWall.grade(x, z, base, !deck)
-  base = academicWell.grade(x, z, base, !deck)
+  base = wellGrade(x, z, base, !deck)
   if ((x > 134.8 && x < 138 && z > 43.32 && z < 49.47) || (x > 116.3 && x < 122.2 && z > 26.4 && z < 30.7))
     base = lawnGrade(x, z, base, deck)
   base = driveGrade(x, z, base, !deck)
+  // The east edge of Selig's stairwell and the adjoining walk rise
+  // together toward the auditorium. Keep the flat landing below its
+  // own wall instead of continuing it into the pitched pavement.
+  if (x > 23 && x < 34 && z > -31 && z < -15) {
+    const [u, v] = local(seligAxis, x, z)
+    const cross = Math.abs(u - (19.096 + (4.508 - v) * (v < 4.508 ? 0.569 : 0.101)))
+    const along = Math.min(1, (v - 2.28) / 1.89, (11.95 - v) / 1.58)
+    const mix = Math.max(0, Math.min(along, (1.885 - cross) / 0.819, (u - 17.278) / 0.843))
+    const road = seligEdgeHeight(seligReturns[1], v) + Math.max(0, 4.95 - v) * 0.014
+    const recess = deck
+      ? 0
+      : 0.033 * Math.max(0, Math.min(1, (18.84 - u) / 0.59, (v - 4.22) / 0.69, (9.92 - v) / 0.56))
+    base += mix * (road - recess - base)
+  }
   // Ease the side approach into the lowest step. The scanned apron
   // continues around the glazed corner slightly above this landing.
   if (x > 8.04 && x < 10.73 && z > 43.73 && z < 49.6) {
@@ -371,6 +394,7 @@ function approach(x, z, base, deck = true) {
     )
     base += weight * ((z < 0 ? 7.177 : 7.2) - base)
   }
+  base = bayGrade(x, z, base, deck)
   return pineGrade(x, z, inclineGrade(x, z, base), !deck)
 }
 export function surface(x, z) {

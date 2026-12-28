@@ -300,8 +300,24 @@ export function selig(art) {
   westStair(F)
   // Cap the narrow cut in the half-metre terrain mesh at the masonry.
   // Its grid is rotated relative to these walls.
-  for (const [a, b, from, to, base, y] of seligReturns)
-    F.box(a, b, from, to, 206 + base, 206 + y, '#c5bfb6', treadFinish)
+  for (const [a, b, from, to, base, low, high] of seligReturns) {
+    if (high == null) {
+      F.box(a, b, from, to, 206 + base, 206 + low, '#c5bfb6', treadFinish)
+      continue
+    }
+    const corners = [
+      [a, from, 206 + high],
+      [b, from, 206 + high],
+      [b, to, 206 + low],
+      [a, to, 206 + low],
+    ]
+    F.face(corners.slice().reverse(), '#c5bfb6', treadFinish)
+    for (let i = 0; i < 4; i++) {
+      const p = corners[i],
+        q = corners[(i + 1) % 4]
+      F.face([p, q, [q[0], q[1], 206 + base], [p[0], p[1], 206 + base]], '#b2ac9b', treadFinish)
+    }
+  }
   for (const [from, to, y] of seligSteps) {
     F.box(14.285, 17.265, from, to, 205.025, 206 + y - 0.036, '#aa9b88', treadFinish)
     F.box(14.285, 17.265, from - 0.016, to, 206 + y - 0.036, 206 + y, '#c6bfb3', treadFinish)

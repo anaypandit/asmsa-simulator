@@ -1,5 +1,5 @@
 import { academicWell } from './pine-terrace.js'
-import { paths } from './grounds.js'
+import { pavingPaths as paths } from './grounds.js'
 import { ground, datum } from './elevation.js'
 import { bankZ } from './pine-street.js'
 import { local, world } from './layout.js'

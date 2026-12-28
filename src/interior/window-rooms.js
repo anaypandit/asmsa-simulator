@@ -121,14 +121,26 @@ const inside = `
   // hall. Keep its student work, desks and window frames in silhouette.
   if (avenue) {
     float hall=smoothstep(-7.25,-6.23,exteriorPoint.y);
-    vec3 tungsten=mix(vec3(1.115,.627,.208),vec3(.934,.572,.262),hall);
-    through*=mix(vec3(1.32,1.293,1.198),tungsten,atNight);
-    through+=mix(vec3(.088,.046,.011),vec3(.019,.009,.002),hall)*atNight;
+    // The narrow avenue lights are brighter than the deep corner
+    // glazing and the hall. Keep the lamp cores brighter than the walls.
+    float avenueWall=smoothstep(143.,144.,exteriorPoint.x+.117*(88.-exteriorPoint.z));
+    float sheltered=1.-avenueWall;
+    vec3 tungsten=mix(vec3(1.295,.713,.184),vec3(.526,.278,.049),sheltered);
+    tungsten=mix(tungsten,vec3(.504,.269,.044),hall*sheltered);
+    float bulb=smoothstep(.56,1.29,max(through.r,through.g));
+    tungsten=mix(tungsten,vec3(1.17,.94,.51),bulb);
+    float dusk=smoothstep(.014,.62,atNight);
+    through*=mix(vec3(1.32,1.293,1.198),tungsten,mix(atNight,dusk,sheltered));
+    through+=mix(vec3(.054,.028,.003),vec3(.013,.006,.001),hall)*atNight;
   }
   // Most of the transmitted image remains visible at night. As the
   // angle shallows, the reflection of the sky covers the room.
   float specular=clamp(.32+.14*sky+.55*fresnel-.218*atNight,.07,.956);
   vec3 furnished=mix(through+.087*daylight,outside,specular)+.0047;
+  if(avenue){
+    float litRoom=1.-smoothstep(143.,144.,exteriorPoint.x+.117*(88.-exteriorPoint.z));
+    furnished*=mix(vec3(1.),vec3(.895,.759,.481),litRoom*atNight);
+  }
   // Recessed glass sees the underside of the shade as well as the
   // sky. The fixed awning also screens the lower levels of the west
   // lounges. Keep the real room geometry visible at these openings.

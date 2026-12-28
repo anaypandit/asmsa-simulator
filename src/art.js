@@ -1,3 +1,4 @@
+import { shadowBothSides } from './shadow-offset.js'
 import { barkFinish, stemGeometry } from './bark.js'
 import { plantDetail } from './screen-detail.js'
 import { fieldstoneTexture, rubbleTexture } from './fieldstone.js'
@@ -55,7 +56,13 @@ export function makeArt(scene, baking = false) {
       float angle=ribs*6.2831853;
       vec3 up=mat3(viewMatrix)*vec3(0.,1.,0.);
       normal=normalize(normal+sin(angle)*.57*show*up);
-      diffuseColor.rgb*=1.+.161*cos(angle)*show;
+      // Deeper ribs on the projecting hall show through at twilight.
+      #ifdef HALL_RIB
+        float contrast=.398;
+      #else
+        float contrast=.161;
+      #endif
+      diffuseColor.rgb*=1.+contrast*cos(angle)*show;
     `,
       )
   }
@@ -67,6 +74,7 @@ export function makeArt(scene, baking = false) {
     bud: new T.IcosahedronGeometry(0.5, 0),
     crown: new T.IcosahedronGeometry(0.5, 1),
     cone: new T.ConeGeometry(0.5, 1, 8),
+    tactile: new T.CylinderGeometry(0.278, 0.5, 1, 7),
     cyl: new T.CylinderGeometry(0.5, 0.5, 1, 12),
     trunk: new T.CylinderGeometry(0.29, 0.5, 1, 7, 1, true),
     disk: new T.CircleGeometry(0.5, 56),
@@ -141,9 +149,12 @@ export function makeArt(scene, baking = false) {
       geometry.computeVertexNormals()
       if (!materials.has(mat.id)) {
         const material = mat.clone()
+        // MeshLambertMaterial.clone omits custom shader defines.
+        if (mat.defines) material.defines = { ...mat.defines }
         material.onBeforeCompile = mat.onBeforeCompile
         material.side = T.DoubleSide
         material.vertexColors = true
+        shadowBothSides(material)
         // Sloping glass panels use a double-sided mesh. Share the
         // changing sky and light settings with the rectangular glazing.
         if (mat === glass || mat === darkGlass) {

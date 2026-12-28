@@ -1,3 +1,4 @@
+import { shadowBothSides } from '../shadow-offset.js'
 import { textileGeometry } from './textiles.js'
 import { mirrors } from './mirrors.js'
 import { triangleIndices } from './triangulate.js'
@@ -239,6 +240,7 @@ function buildMeshes(scene, model, materials) {
       material.side = T.DoubleSide
       material.onBeforeCompile = mat.onBeforeCompile
       material.customProgramCacheKey = mat.customProgramCacheKey
+      shadowBothSides(material)
       extra.add(material)
     }
     const mesh = new T.Mesh(geo, material)

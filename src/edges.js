@@ -1,6 +1,8 @@
+import { yellowRuns } from './cic-curb.js'
 import { driveLip, driveWalk } from './residence-court.js'
 import { treadFinish } from './pavement-finish.js'
 import { pineEdges } from './pine-stone.js'
+import { pineLip } from './pine-entry.js'
 import { pineLine } from './pine-street.js'
 import { cedarParking } from './cedar-edges.js'
 import { pineTerrace } from './cut-faces.js'
@@ -12,14 +14,7 @@ import { roughStone, pineMasonry } from './stone.js'
 import { ground, roads, surface, widths } from './campus.js'
 import { rampRail } from './ramp-rail.js'
 import { stations, slab, coping } from './plaza-walk.js'
-import {
-  wallsByStreet,
-  terraceCurb,
-  warningPads,
-  apronEdge,
-  lotBoundary,
-  medianIslands,
-} from './grounds.js'
+import { wallsByStreet, terraceCurb, warningPads, lotBoundary, medianIslands } from './grounds.js'
 
 export function streetEdges(art) {
   const { beam, poly, masonry } = art
@@ -209,40 +204,87 @@ export function streetEdges(art) {
     }
   }
   // The two runs of painted curb drop to the paved cut at the yellow pad.
-  for (let i = 0; i < apronEdge.length - 1; i++) {
-    if (i === 8) continue
-    const [ax, az] = apronEdge[i],
-      [bx, bz] = apronEdge[i + 1]
-    const p = (t) => {
-      const x = ax + (bx - ax) * t,
-        z = az + (bz - az) * t
-      return [x, ground(x, z) + 0.031, z]
+  for (const run of yellowRuns) {
+    let previous = null
+    for (let i = 1; i < run.length; i++) {
+      const [x, z] = run[i - 1],
+        [X, Z] = run[i]
+      const n = Math.ceil(Math.hypot(X - x, Z - z) / 0.22)
+      for (let j = i === 1 ? 0 : 1; j <= n; j++) {
+        const a = x + ((X - x) * j) / n,
+          b = z + ((Z - z) * j) / n
+        const height = surface(a, b) + 0.015
+        const half = 0.076
+        const left = [a - half, height, b + 0.009],
+          right = [a + half, height, b - 0.009]
+        const beneath = (p) => [p[0], p[1] - 0.265, p[2]]
+        if (previous) {
+          const [l, r] = previous
+          poly([l, left, right, r], '#e7a333')
+          poly([r, right, beneath(right), beneath(r)], '#d48e24')
+          poly([left, l, beneath(l), beneath(left)], '#c2842e')
+        }
+        if (!previous || (i === run.length - 1 && j === n))
+          poly([left, right, beneath(right), beneath(left)], '#d48e24')
+        previous = [left, right]
+      }
     }
-    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.548)
-    for (let j = 0; j < n; j++) beam(p(j / n), p((j + 1) / n), 0.098, '#df9e2b')
   }
   for (const [x, z, a, w, d] of warningPads) {
     const c = Math.cos(a),
       s = Math.sin(a)
-    const p = (u, v, drop = 0.024) => {
+    const thickness = 0.009
+    const p = (u, v, drop = thickness) => {
       const X = x + u * c + v * s,
         Z = z - u * s + v * c
-      return [X, ground(X, Z) + drop, Z]
+      return [X, surface(X, Z) + drop, Z]
     }
     const n = 6
     for (let j = 0; j < n; j++) {
       const u = (j / n - 0.5) * w,
         b = u + w / n
-      poly([p(u, -d / 2), p(b, -d / 2), p(b, d / 2), p(u, d / 2)], '#eabc56')
+      const corners = [p(u, -d / 2), p(b, -d / 2), p(b, d / 2), p(u, d / 2)]
+      poly(corners, '#eabc56')
+      for (let k = 0; k < 4; k++) {
+        if ((k === 1 && j < n - 1) || (k === 3 && j > 0)) continue
+        const A = corners[k],
+          B = corners[(k + 1) % 4],
+          base = ([x, y, z]) => [x, y - 0.032, z]
+        poly([A, B, base(B), base(A)], '#b77521')
+      }
     }
-    for (let j = 0; j < 19; j++)
-      for (let k = 0; k < 7; k++) {
-        const [X, Y, Z] = p((w * (j - 9)) / 19, (d * (k - 3)) / 7, 0.028)
-        art.shape('cyl', X, Y, Z, 0.033, 0.015, 0.033, '#d29731', a)
+    // Estimated truncated domes. Fit whole rows to each plate.
+    const across = Math.round(w / 0.061),
+      down = Math.round(d / 0.061)
+    for (let j = 0; j < across; j++)
+      for (let k = 0; k < down; k++) {
+        const [X, Y, Z] = p(
+          w * ((j + 0.5) / across - 0.5),
+          d * ((k + 0.5) / down - 0.5),
+          thickness + 0.0015,
+        )
+        art.shape('tactile', X, Y, Z, 0.026, 0.008, 0.026, '#cf9333', a)
       }
   }
   // Raised curb faces are small enough to step over. Leave gaps at the
   // actual crossings and driveway entries.
+  // One unbroken edge past the academic entrance, including under
+  // the bridge. There is no driveway on this side of Pine Street.
+  const lipPoint = (x) => {
+    const [, z] = pineLip(x)
+    return [x, surface(x, z) - 0.062, z]
+  }
+  const finish = 131.79,
+    begin = 57.4,
+    nLip = Math.ceil((finish - begin) / 0.54)
+  let last = lipPoint(begin)
+  for (let j = 1; j <= nLip; j++) {
+    const next = lipPoint(begin + ((finish - begin) * j) / nLip)
+    beam(last, next, 0.14, '#bcb5a9')
+    last = next
+  }
+  const startBay = yellowRuns[0][0],
+    endBay = yellowRuns[1].at(-1)
   const gaps = [
     [
       [-95, -75],
@@ -280,6 +322,11 @@ export function streetEdges(art) {
         const point = (t) => {
           const x = ax + dx + t * (bx - ax),
             z = az + dz + t * (bz - az)
+          if (i === 0 && sign === 1 && Math.abs(x - finish) < 0.79) return lipPoint(finish)
+          if (i === 2 && sign === 1) {
+            for (const [X, Z] of [startBay, endBay])
+              if (Math.abs(Z - z) < 0.27) return [X, surface(X, Z) - 0.046, Z]
+          }
           return [x, ground(x, z) + 0.013, z]
         }
         for (let k = 0; k < n; k++) {
@@ -287,6 +334,8 @@ export function streetEdges(art) {
             b = point((k + 1) / n)
           const t = i === 2 ? a[2] : a[0]
           if (
+            (i === 0 && sign === 1 && t < finish && t > 54) ||
+            (i === 2 && sign === 1 && t >= startBay[1] && t < endBay[1]) ||
             (i === 0 && sign === -1 && t > 28.9 && t < 96.8) ||
             Math.abs(a[0]) > 206 ||
             Math.abs(a[2]) > 142 ||

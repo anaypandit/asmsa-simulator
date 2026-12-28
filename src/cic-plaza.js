@@ -47,7 +47,21 @@ export const curveEnd = 0.398
 export const curveStart = -0.714
 export const curveIn = 7.288
 export const curveOut = (a) => 9.777 - 0.336 * Math.sin(a + 0.353)
-export const bayCuts = [curveStart, -0.479, -0.207, 0.073, curveEnd]
+// Bright radial dividers in the city aerial. In the dusk photograph
+// both recessed rows face across their bays from the sign side.
+export const bayCuts = [curveStart, -0.45, -0.185, 0.081, curveEnd]
+export const bayLightHousings = [2, 4].flatMap((i) =>
+  [0, 1, 2].map((j) => {
+    const a = bayCuts[i]
+    const r = curveIn + (curveOut(a) - 0.197 - curveIn) * (0.25 * j + 0.154)
+    const y = -12.389 - 0.308 * j + 0.102
+    const side = (d) => {
+      const [x, z] = plazaPoint(r, a - d / r)
+      return [x, y, z]
+    }
+    return { back: side(0), rim: side(0.055), lamp: side(0.067) }
+  }),
+)
 // Slightly tapered planter footprints, then short annular sections for
 // the two closed bays and beds. The ramp remains open behind the north wall.
 export const plazaBarriers = plazaPlanters.flatMap(([edge, back, front, start, end]) => {

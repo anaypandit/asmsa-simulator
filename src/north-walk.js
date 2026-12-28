@@ -74,8 +74,17 @@ export function northApproach(x, z, base) {
     Math.min((x + 38.75) / 3.75, (-27.25 - x) / 1.82, (z + 33.52) / 1.51, (-24.05 - z) / 1.23),
   )
   if (!fade) return base
-  const t = ease((z - mid) / (inner - mid)) * ease((x + 36.5 + (z + 29) * 0.87) / 3.31)
-  return mix(base, mix(lower, stairBase, t), fade)
+  // Resolve the little diagonal between the high walk beside the
+  // parking bays and the lower, striped end of the row. Its gradient
+  // follows the direction of travel. The flat stair apron stays above it.
+  const along = (x + 34.5 - (z + 28.97)) * Math.SQRT1_2
+  const across = (x + 34.5 + (z + 28.97)) * Math.SQRT1_2
+  const court = mix(5.783, lower, ease((x + 32.57) / 2.524))
+  const run = mix(5.943, court, ease((along + 0.02) / 2.87))
+  const road = mix(court, run, Math.max(ease((across + 1.34) / 0.59), ease((z + 30.327) / 0.591)))
+  const stair = mix(5.948, stairBase, ease((x + 35.49) / 2.07))
+  const plane = mix(road, stair, ease((across - 0.72) / 0.81) * ease((z + 29.94) / 1.41))
+  return mix(base, plane, fade)
 }
 export function atRampBase(x, z) {
   return x >= -29.57 && x < x0 && z >= outer && z < mid
