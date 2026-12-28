@@ -55,6 +55,7 @@ function hallway(f, w, d, H) {
   // normal also works on the staggered sides of the residential wings.
   for (const e of f.model.floor.parts) {
     if (e.room !== r && e.other !== r) continue
+    if (e.counter) continue
     const other = e.room !== r
     const neighbor = other ? e.room : e.other
     if (!neighbor || Math.abs(e.dx) < 0.7 === long) continue

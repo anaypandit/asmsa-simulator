@@ -447,6 +447,7 @@ export function drawPlan(
   }
   const candidates = []
   for (const e of roomEdges(floor, setup)) {
+    if (e.counter) continue
     let start = 0
     g.strokeStyle = e.other ? '#78838c' : '#374652'
     g.lineWidth = e.other ? clamp(scale * 0.124, 0.98, 2.81) : clamp(scale * 0.172, 1.657, 4.11)

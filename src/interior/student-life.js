@@ -1,6 +1,7 @@
 // First-floor public rooms. Room names follow published programs.
 // The counters, office partitions, seating and point-of-arrival views
 // tell the story of each space without names, records or real signage.
+import { reception, mailTray } from './residential-life.js'
 import { half } from './model.js'
 import {
   book,
@@ -101,32 +102,13 @@ function smallOffice(f, w, d) {
   stacks(f.at(w / 2 - 0.304, 0.235, -half), 1.429, 1.45, 4)
   f.target(-0.617, d / 2 - 0.48, pi - 0.457, 0.207)
 }
-function reception(f, w, d) {
-  const x = w / 2,
-    z = d / 2
-  // L-shaped return set just inside the glazed front.
-  const front = f.at(-x + 0.684, -0.844, half)
-  cabinet(front, 2.488, 0.81, 1.028, oak)
-  front.box(0, 1.04, 0, 2.551, 0.054, 0.862, tile)
-  brochures(front.at(0.627, 0.031, pi, 1.068))
-  const back = f.at(0.502, -z + 0.498)
-  cabinet(back, 2.211, 0.747, 0.906, oak)
-  back.box(0, 0.918, 0, 2.322, 0.061, 0.782, tile)
-  book(back.at(0.482, 0.072, 0.213, 0.95), 0.271, navy)
-  book(back.at(0.463, 0.068, 0.076, 0.983), 0.273, paper)
-  stripBoard(back.at(0, -0.383, 0, 1.751))
-  worktop(f.at(-0.53, 0.016, half))
-  planter(f.at(x - 0.558, -z + 1.399), 1.567)
-  const title = f.at(x - 0.119, -0.011, -half, 1.644)
-  title.box(0, 0, 0, 1.873, 0.438, 0.036, navy)
-  title.label(0, 0, 0.022, 1.701, 0.198, 'Residential Life', null, '#eedcb7', 0, true)
-  f.target(-x + 0.604, z - 0.638, pi - 0.768, 0.179)
-}
 function office(f, w, d) {
   const x = w / 2,
     z = d / 2
-  worktop(f.at(0.226, -0.564, pi), true)
-  cabinet(f.at(-0.165, -z + 0.43), 2.962, 0.561, 0.778, oak)
+  worktop(f.at(0.326, -0.564, pi), true)
+  mailTray(f.at(-x + 0.554, -0.576, pi))
+  f.light(-x + 0.843, 1.923, -1.163, 1.844, 1.515, '#ffe0a7', true)
+  cabinet(f.at(0.459, -z + 0.43), 2.221, 0.561, 0.778, oak)
   print(f.at(0.279, z - 0.128, pi, 1.697), 1.347, 0.938, 2)
   stripBoard(f.at(-1.382, z - 0.138, pi, 1.781), 1.216)
   // The green crown visible just behind the lobby glass.
@@ -134,7 +116,7 @@ function office(f, w, d) {
   brochures(f.at(0.136, -z + 0.411, pi, 0.778))
   f.light(0.181, 2.874, -1.56, 3.014, 0.863, '#fff1ce')
   for (const i of [-1, 1]) chair(f.at(i * 0.523 + 0.398, 0.361, pi + 0.112 * i), '#4d5b5a')
-  stacks(f.at(-x + 0.297, -0.714, half), 2.566, 1.708, 4)
+  stacks(f.at(-x + 0.297, 0.91, half), 2.335, 1.708, 4)
   planter(f.at(x - 0.53, z - 0.588), 1.406, 3)
   f.target(-x + 1.323, z - 0.542, pi - 0.355, 0.219)
 }

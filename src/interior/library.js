@@ -1,7 +1,7 @@
 import { libraryClerestory, studentLevels } from '../wing-bays.js'
 import { readingTables } from './reading-tables.js'
 import { readingStack } from './library-display.js'
-import { diningSoffit, libraryOverhang } from './reading-bay.js'
+import { libraryOverhang } from './reading-bay.js'
 import { referenceDesk, studyArea } from './library-service.js'
 import { half, seed, sequence } from './model.js'
 import { riverBed } from './stairs.js'
@@ -222,10 +222,11 @@ export function atrium(f, w, d, H) {
     const q = f.at(2.132, 1.436 * s)
     q.box(0, 0.928, 0, 0.052, 1.855, 0.05, 'metal #818589')
     q.box(0, 0.043, 0, 0.092, 0.086, 0.086, pier)
-    for (const x of [-4.742, 5.154]) {
-      if (x < 0 && s < 0) continue
-      const surround = f.at(x, s * (d / 2 - (x < 0 ? 0.345 : 0.311)))
-      const height = x < 0 ? diningSoffit : H - 0.259
+    // The west end opens into Residential Life. A matching pier
+    // there would stand between the camera and the service counter.
+    {
+      const surround = f.at(5.154, s * (d / 2 - 0.311))
+      const height = H - 0.259
       surround.box(0, height / 2, 0, 0.649, height, 0.448, 'brick #dbb577')
       surround.box(0, 0.061, 0, 0.67, 0.122, 0.472, 'stone #726e61')
       surround.block(0, 0, 0.657, 0.465, height)

@@ -342,6 +342,14 @@ function plaque(room) {
 function wall(model, edge) {
   const { room, other } = edge
   const at = frame(model, edge.x, edge.z, edge.a, 0, room)
+  if (edge.counter) {
+    // A built-in counter divides these spaces at waist height. Its
+    // worktops already provide the collision surfaces. Leave sight
+    // lines above them open from both sides.
+    const [x, z] = edge.point(edge.len / 2)
+    model.internalPanes.push({ x, z, a: edge.a, w: edge.len, room: room.id, other: other.id })
+    return
+  }
   const thickness = other && !other.openAir ? 0.144 : 0.206
   const paint = room.wall || cream,
     reverse = other && (other.wall || cream)

@@ -79,6 +79,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), Dec 5, 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
 | [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. Across the aisle the kitchen door and clock are to the right of the hood. The equipment layout is approximate. |
 | [Robotics bench](https://anaypandit.github.io/asmsa-simulator/#view/robotics) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0699.jpg), Feb 4, 2025 | Look for the yellow parts bins and blue chairs. The [MakerSpace setting](INTERIORS.md#robotics-in-cic-113-and-the-makerspace) is approximate. The school lists Robotics in nearby CIC 113. |
+| [Residential Life desk](https://anaypandit.github.io/asmsa-simulator/#view/reslife) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0676.jpg), Feb 4, 2025 | From the Student Center lobby, compare the green wall, calendar, mail organizer, trim and bows. The [visit report](https://www.asmsa.org/news/new-ua-system-president-visits-campus/) provides context. The layout and placement are approximate. |
 | [Student exhibits](https://anaypandit.github.io/asmsa-simulator/#view/exhibits) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0669.jpg), Feb 4, 2025 | Four inset shelves rise with the silver stair. The [lobby setting](INTERIORS.md#pine-street-stair-and-exhibits) is inferred. |
 | [Ceramics studio](https://anaypandit.github.io/asmsa-simulator/#view/ceramics) | [ASMSA ceramics class](https://www.asmsa.org/wp-content/uploads/2025/04/ASMSA-0365.jpg), spring 2025 | Compare the brush, white mug and glaze containers. The [worktable study](INTERIORS.md#ceramics-and-3d-art) illustrates the class in 2104. The room and camera station in the reference are unknown. |
 
@@ -94,6 +95,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | --- | --- | ---: | ---: | ---: | ---: |
 | Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
 | Advanced chemistry | Cabinet frames, hinges and pulls, chart, vent, lights, counters, tile and instruments | 51 | 880 px | 2.77 px | 6.42 px |
+| Residential Life desk | Green wall, lettering, glass jamb, planner, file pockets, bows, monitor, door and woodwork | 35 | 1,024 px | 1.24 px | 5.91 px |
 | Student exhibits | Sills, jambs, baseboard, treads, posts and steel stringer | 46 | 1,024 px | 2.70 px | 10.26 px |
 | Student exhibits, second angle | Same fixtures seen seven seconds later | 33 | 1,024 px | 1.88 px | 4.86 px |
 | Robotics bench | Door and window edges, switch, supplies, chair shells, bin rims, gears, workstation and wheels | 43 | 917 px | 2.44 px | 9.34 px |
@@ -126,6 +128,8 @@ The [robotics marks](../tools/robotics-landmarks.js) use a 917-pixel-wide versio
 
 At the [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing), the [49 marks](../tools/landing-landmarks.js) use the [school’s 2,048-pixel photograph](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg). A point such as a window corner has a corresponding point in the model. For a rail partly hidden by the group, the check measures the shortest distance to the projected rail centerline. The same method follows the two rims of the circular ceiling feature. The largest difference occurs along its upper edge. The overall fit depends on the estimated focal length, principal point and camera position. It cannot establish construction dimensions.
 
+The [Residential Life view](https://anaypandit.github.io/asmsa-simulator/#view/reslife) uses [35 marks](../tools/desk-landmarks.js) on the background and exposed ends of the counter. The group in the source photo hides most of the front. We used the [floor drawing](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=27) to continue the ledge across the hidden part. The image does not establish the camera distance or the depth of the desk independently. The [room notes](INTERIORS.md) explain the interpretation of the plan and seasonal details.
+
 In [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life), the [54 marks](../tools/lab-landmarks.js) include the edges of three ceiling lights and two staggered lines of olive tiles. The largest difference is at the corner of the light near the upper right. The [school photo](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg) obscures much of the bench. The central microscope and outlets follow separate [school images](INTERIORS.md#looking-across-the-two-science-labs).
 
 In [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements), the [May 2024 view](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg) shows the periodic table to the right of the whiteboard. The back corner and a row of cabinet hinges constrain the angle. The separate ceiling runs, metal outlets, calculator and corners of the white housing help check the depth. The lower hinge behind a student is excluded. This photograph does not establish an exact position on the second floor.
@@ -150,7 +154,7 @@ The marks guided the fit. Some edges are partly hidden by people or furniture. A
 
 ### Reading the indoor clock
 
-The light control cycles through the five presets and returns to the camera time for the seven views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through the five presets and returns to the camera time for the eight views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -158,11 +162,12 @@ The light control cycles through the five presets and returns to the camera time
 | Selig Hall single | Aug 29, 2022, 3:13 pm | Canon EOS 5D Mark IV, 70 mm, f/2.8, 1/200 s, ISO 160 | The file reports UTC−06 during daylight saving time. The model assumes a local clock reading at UTC−05. The apparent field of view is much wider than the lens tag suggests. The model uses the window and furniture edges to estimate the framing. |
 | Life sciences | Mar 9, 2022, 1:55 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 560 | Camera clock assumed local at UTC−06. |
 | Advanced chemistry | May 7, 2024, 1:17 pm | Nikon D5200, 30 mm, f/4.5, 1/30 s, ISO 1000 | Camera clock assumed local at UTC−05. |
+| Residential Life desk | Feb 4, 2025, 3:34 pm | Nikon D5200, 26 mm, f/4.2, 1/60 s, ISO 2000 | Camera clock assumed local at UTC−06. Flash recorded. The strength and range of the fill light are estimates. |
 | Student exhibits | Feb 4, 2025, 3:31 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 800 | Camera time assumed local at UTC−06. The second exposure used ISO 640. Both report flash. |
 | Robotics bench | Feb 4, 2025, 3:50 pm | Nikon D5200, 24 mm, f/4, 1/60 s, ISO 500 | Camera clock assumed local at UTC−06. The metadata records flash. Its strength and the contribution from ceiling lights are estimated. |
 | Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
 
-Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the seven clocks.
+Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the eight clocks.
 
 The [EXIF flash field](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-constant-property-item-descriptions#propertytagexifflash) indicates that a flash fired in the Selig single (0x09), life sciences (0x0f), robotics bench and student exhibit (0x0f) photographs. At the photo time these views include a steady foreground fill that falls off with distance. The relative strength and white balance are estimates. Switching presets or leaving the camera returns to normal illumination.
 

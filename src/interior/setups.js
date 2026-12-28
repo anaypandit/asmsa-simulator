@@ -10,6 +10,14 @@ export const roomLayouts = [
     rooms: ['nave', 'balcony', 'stage'],
   },
   {
+    site: 'student-center',
+    id: 'february',
+    label: 'February 2025',
+    normal: 'Everyday desk',
+    floor: 'residence-1',
+    rooms: ['s1front', 'atrium'],
+  },
+  {
     site: 'cic',
     id: 'ensemble',
     label: 'Wind rehearsal',

@@ -120,7 +120,12 @@ export function diningWing(f, frontWindows, studyPanes) {
 }
 
 export function lifeWing(f, frontWindows, studyPanes) {
+  // FA-2 shows the front of the counter open to the stair lobby. The
+  // passage widens alongside the short leg as far as the inset gate.
   const passage = -21.742,
+    counter = -21.267,
+    ledge = 7.208,
+    gate = 9.315,
     inside = -17.651,
     returnWall = -13.164
   const corner = 10.579,
@@ -133,13 +138,35 @@ export function lifeWing(f, frontWindows, studyPanes) {
   const add = (id, name, kind, points, studentSpace, opts = {}) =>
     room(f, 's1' + id, name, kind, points, { windows: false, floor: quiet, basis, studentSpace, ...opts })
   const join = (a, b, w, at, style) => link(f, 's1' + a, 's1' + b, w, at, style)
-  add('way', 'South passage', 'corridor', [west, 5.64, passage, junction], null, {
-    windows: studyPanes,
-    floor: hall,
-    basis: undefined,
-  })
-  add('front', 'Residential Life', 'office', [passage, 5.64, inside, corner], 'reception', {
-    keywords: 'student life front desk reception',
+  add(
+    'way',
+    'South passage',
+    'corridor',
+    [
+      [west, 5.64],
+      [counter, 5.64],
+      [counter, ledge],
+      [counter, gate],
+      [counter, corner],
+      [passage, corner],
+      [passage, junction],
+      [west, junction],
+    ],
+    null,
+    {
+      fit: [west, 5.64, passage, junction],
+      windows: studyPanes,
+      floor: hall,
+      basis: undefined,
+    },
+  )
+  add('front', 'Residential Life desk', 'office', [counter, 5.64, inside, corner], 'reception', {
+    counterEdge: 's1way',
+    aliases: ['Residential Life', 'Residence Life', 'Res Life', 'ResLife', 'RLO'],
+    keywords: 'student life front desk reception mail',
+    basis: 'Counter position estimated',
+    lamps: false,
+    floor: 'sealed #544f47',
   })
   add('office', 'Residential Life office', 'office', [inside, 5.64, returnWall, corner], 'office', {
     keywords: 'student life assistant dean',
@@ -189,9 +216,19 @@ export function lifeWing(f, frontWindows, studyPanes) {
   add('wash', 'Washroom', 'ag-wash', [inside, 22.99, divider, end], 'wash', { floor: tile, angle: -half })
 
   link(f, 's1way', 'atrium', 0, null, 'open')
-  const desk = join('way', 'front', 1.127, [passage, 9.682], 'glass')
-  desk.sidelight = { run: -2.784, head: 2.592, columns: 3, rails: [1.003, 2.198] }
-  join('front', 'office', 1.098, [inside, 9.483])
+  link(f, 's1front', 'atrium', 0, null, 'open')
+  // One opening in front, one at the inward swing behind the desk.
+  join('way', 'front', 0, [counter, 6.41], 'open')
+  join('way', 'front', 0, [counter, 9.84], 'open')
+  // The photograph shows an aluminium jamb beside the counter.
+  // The exact opening into the adjacent glazed office is inferred.
+  const office = join('front', 'office', 1.276, [inside, 6.536], 'glass')
+  office.plaque = false
+  // Hinge by the lobby so the resting leaf misses the mail shelf.
+  office.hinge = -1
+  office.finish = 'metal #b1aca0'
+  office.clear = 2.728
+  office.aluminiumTrim = true
   join('office', 'supply', 1.083, [returnWall, 7.215])
   join('way', 'waiting', 1.194, [passage, 12.218], 'glass')
   join('waiting', 'health', 1.126, [split, 12.419])

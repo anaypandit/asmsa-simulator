@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { cornerPrints } from '../src/interior/selig-suites.js'
 import { auditoriumMarks, rear, side } from './auditorium-landmarks.js'
 import { exhibitMarks, secondExhibitView } from './exhibit-landmarks.js'
+import { deskMarks } from './desk-landmarks.js'
 import { roboticsMarks } from './robotics-landmarks.js'
 import { landingMarks } from './landing-landmarks.js'
 import { lifeMarks, chemistryMarks } from './lab-landmarks.js'
@@ -38,6 +39,7 @@ observe('life', 2048, lifeMarks)
 observe('elements', 2048, chemistryMarks)
 observe('landing', 2048, landingMarks)
 observe('robotics', 917, roboticsMarks)
+observe('reslife', 1024, deskMarks)
 observe('exhibits', 1024, exhibitMarks())
 observe('exhibits', 1024, exhibitMarks(true), secondExhibitView)
 observe('chapel', 1920, auditoriumMarks(0))

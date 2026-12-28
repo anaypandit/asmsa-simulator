@@ -107,7 +107,8 @@ function arrange({ building, floor, model, nav }, compact) {
   const bands = []
   function add(id, seats, layer, offset, owner) {
     const event = roomLayout(building.id, model.setup)?.floor === id
-    const rows = groups[building.id + '/' + (event ? model.setup : id)]
+    // Decorations alone leave the normal café visitors in place.
+    const rows = (event && groups[building.id + '/' + model.setup]) || groups[building.id + '/' + id]
     if (!rows || !seats?.length) return
     // Keep the same clothes and poses when crossing the gallery stair.
     // The café and library can be seen together through the reading bay.

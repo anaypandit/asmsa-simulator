@@ -97,9 +97,11 @@ function indexed() {
     )
     for (const { room: r, floor: f } of b.rooms.values()) {
       const name = normal(r.name)
+      const aliases = r.aliases?.map(normal)
       const tags = normal(
         [
           r.keywords,
+          aliases?.join(' '),
           r.sections?.map((section) => section.keywords).join(' '),
           related[r.kind],
           related[r.selig],
@@ -122,7 +124,18 @@ function indexed() {
       )
       const other = normal([building, 'floor', f.label, 'level', f.label, f.name].join(' '))
       const combined = [name, tags, other].join(' ')
-      index.push({ b, r, f, name, tags, building, combined, short: normal(b.short), full: normal(b.name) })
+      index.push({
+        b,
+        r,
+        f,
+        name,
+        aliases,
+        tags,
+        building,
+        combined,
+        short: normal(b.short),
+        full: normal(b.name),
+      })
     }
   }
   return index
@@ -132,7 +145,7 @@ export function findRooms(query) {
   if (!wanted) return []
   const words = wanted.split(' ')
   const found = new Map()
-  for (const { b, f, r, name, tags, building, combined, short, full } of indexed()) {
+  for (const { b, f, r, name, aliases, tags, building, combined, short, full } of indexed()) {
     if (!words.every((word) => combined.includes(word))) continue
     const key = b.id + '/' + f.id + '/' + name
     const group = found.get(key)
@@ -147,7 +160,7 @@ export function findRooms(query) {
       (entry && (short === wanted || full === wanted)) ||
       (code && (wanted === code || wanted === 'room ' + code))
         ? -1
-        : name === wanted
+        : name === wanted || aliases?.includes(wanted)
           ? 0
           : entry && building.includes(wanted)
             ? 1

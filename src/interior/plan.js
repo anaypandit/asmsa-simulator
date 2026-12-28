@@ -138,6 +138,14 @@ export function partitions(floor) {
     edge.doors.push({ ...opening, x, z, t, w, side: from === edge.room.id ? 1 : -1, external: !to })
   }
   for (const edge of edges) {
+    // A fitted counter is solid at the floor, with an open view above.
+    // Only the spans between the two passage openings hold furniture.
+    if (
+      !edge.doors.length &&
+      edge.other &&
+      (edge.room.counterEdge === edge.other.id || edge.other.counterEdge === edge.room.id)
+    )
+      edge.counter = true
     edge.doors.sort((a, b) => a.t - b.t)
     for (let i = 1; i < edge.doors.length; i++) {
       const p = edge.doors[i - 1],

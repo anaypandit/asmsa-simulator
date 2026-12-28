@@ -4,7 +4,7 @@ import { visit } from './visit.js'
 
 // Indoor frames use local floor coordinates. Focal length, station point
 // and principal point are visual estimates. Dates marked Uploaded refer
-// to publication. The seven camera dates use Central time. See the
+// to publication. The eight camera dates use Central time. See the
 // viewpoint notes for missing or inconsistent offsets. In the Selig
 // Union image the very early recorded time is itself uncertain.
 const media = 'https://www.asmsa.org/wp-content/uploads/'
@@ -256,6 +256,25 @@ export const indoorViews = [
     lens: [1024, 731.5, 735.527, 535.014, 359.845],
   },
   {
+    code: 'reslife',
+    title: 'Residential Life desk',
+    building: 'student-center',
+    room: 'atrium',
+    also: ['s1front'],
+    setup: 'february',
+    credit: 'ASMSA',
+    date: 'Feb 4, 2025',
+    flash: [1.077, 1.13, 1.377, 6.538],
+    captured: '2025-02-04T15:34:17-06:00',
+    light: 'Photo',
+    exposure: [4.2, 1 / 60, 2000],
+    estimated: true,
+    url: media + '2025/02/DSC_0676.jpg',
+    text: 'Paper hearts hang above the counter for the February visit. Choose Walk here to see the low work surface behind the ledge. The desk position and finishes are estimates.',
+    pose: [-23.3256, 1.4395, 1.9931, 0.5198, -0.0979, 0.0005],
+    lens: [1024, 731.5, 1702.5831, 678.5786, 407.0105],
+  },
+  {
     code: 'ceramics',
     title: 'Ceramics studio',
     building: 'academic-building',
@@ -472,7 +491,16 @@ export function frameForRoom(building, room) {
 }
 
 export function photoPlace(shot, previous) {
-  const a = visit(buildingById(shot.building), shot.room, previous, null, photoPoint(shot), shot.setup)
+  // A walk carries its layout across rooms. Switching photographs
+  // must restore the pictured setup even on the very same floor.
+  const a = visit(
+    buildingById(shot.building),
+    shot.room,
+    previous,
+    null,
+    photoPoint(shot),
+    shot.setup ?? null,
+  )
   a.eyeMode = true
   return a
 }
