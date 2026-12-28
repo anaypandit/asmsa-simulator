@@ -75,23 +75,26 @@ function sleeve(
         [0.769, 0.022, -0.046, 0.028, palm, 0.96],
         [0.801, 0.027, -0.049, 0.034, palm],
         [0.855, 0.026, -0.043, 0.021, palm, 0.96],
-        [0.897, 0.032, -0.047, 0.02, palm, 0.59],
+        [0.886, 0.021, -0.034, 0.01, palm, 0.79],
       ],
       { n: compact ? 6 : 12 },
     )
     const curl = hinge(wrist, grip, 0.772, 0.015)
     if (compact) {
-      loft(
-        curl,
-        Skin,
-        [
-          [0.709, 0.01, -0.032, 0.016, palm - 0.022 * s, 0.8],
-          [0.727, 0.016, -0.038, 0.021, palm - 0.008 * s],
-          [0.763, 0.02, -0.042, 0.022, palm],
-          [0.778, 0.019, -0.04, 0.022, palm],
-        ],
-        { n: 6 },
-      )
+      // Seated visitors provide four articulated fingers after this
+      // palm. Keep the simplified finger pad only for distant walkers.
+      if (!handQueue)
+        loft(
+          curl,
+          Skin,
+          [
+            [0.709, 0.01, -0.032, 0.016, palm - 0.022 * s, 0.8],
+            [0.727, 0.016, -0.038, 0.021, palm - 0.008 * s],
+            [0.763, 0.02, -0.042, 0.022, palm],
+            [0.778, 0.019, -0.04, 0.022, palm],
+          ],
+          { n: 6 },
+        )
       pipe(
         wrist,
         Skin,

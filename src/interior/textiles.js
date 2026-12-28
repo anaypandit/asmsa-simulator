@@ -124,6 +124,27 @@ function chairBack(x, y) {
 
 export function textileGeometry(style) {
   if (style === 'pillow') return cushion()
+  if (style === 'toss') {
+    // Two gently puffed faces meet along a sewn square. Keep the print
+    // attached to the cloth as it gathers near the corners.
+    const surface = new PlaneGeometry(1, 1, 32, 32)
+    const p = surface.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const u = 2 * p.getX(i),
+        v = 2 * p.getY(i),
+        U = u * u,
+        V = v * v
+      const crease = 0.017 * sin(13 * u + 3 * v) + 0.009 * sin(27 * v + 2 * u) + 0.014 * sin(8 * v + 14 * u)
+      const x = u * 0.5 * (0.929 + 0.071 * V)
+      const y = v * 0.5 * (0.924 + 0.076 * U) - 0.037 * (1 - U) * V
+      const z =
+        Math.sqrt(Math.max(0, (1 - U) * (1 - V))) *
+        (0.477 + crease - 0.051 * Math.exp(-38 * (u + 0.24 * v) ** 2))
+      p.setXYZ(i, x, y, z)
+    }
+    surface.computeVertexNormals()
+    return surface
+  }
   if (style === 'leaf') {
     // A page resting against the binding. The long outer corner falls
     // back toward the book, keeping the whole sheet attached at x=0.

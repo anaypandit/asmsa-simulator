@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { contactShadows } from './contacts.js'
 import { halation } from './halation.js'
+import { focusParameters } from '../focus.js'
 import { vertex, indirect, resolveLight } from './post.js'
 
 // The room and the landscape are two passes from the same camera.
@@ -198,13 +199,15 @@ export function optics(renderer, compact) {
     ...uniforms,
     lighting: { value: lightPass.texture },
     bloom: scatter.bloom,
+    focus: { value: new T.Vector2() },
     cameraFill: { value: new T.Vector4(0, 0, 0, 0) },
   })
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), effects)
   quad.frustumCulled = false
   stage.add(quad)
   const gain = { value: 1 }
-  function begin(env, flash, time, photograph, stops = 0) {
+  function begin(env, time, photograph, shot, eye, occupied) {
+    const { flash, windowStops: stops = 0 } = shot || {}
     gain.value = 2 ** (stops * (1 - env.glow))
     if (glazing) {
       glazing.time = time
@@ -214,6 +217,11 @@ export function optics(renderer, compact) {
     if (flash) fill.fromArray(flash)
     else fill.set(0, 0, 0, 0)
     renderer.getDrawingBufferSize(size)
+    const focus = composite.uniforms.focus.value
+    // A portrait lens is focused on a seated visitor. With visitors
+    // disabled show the whole room in focus, including the far wall.
+    if (shot?.optics && (!shot.portrait || occupied)) focus.fromArray(focusParameters(shot, eye, size.y))
+    else focus.set(0, 0)
     if (indoor.width !== size.x || indoor.height !== size.y) {
       backdrop.setSize(size.x, size.y)
       indoor.setSize(size.x, size.y)

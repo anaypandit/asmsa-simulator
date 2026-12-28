@@ -255,6 +255,20 @@ The [June 2024 diagram, p. 19](https://www.asmsa.org/wp-content/uploads/2024/06/
 - The March 2025 school series shows a [low-angle pad](https://www.flickr.com/photos/armathsciarts/55092632635/), [chairs and a supply cart](https://www.flickr.com/photos/armathsciarts/55092264546/) and a [reflector on a tripod](https://www.flickr.com/photos/armathsciarts/55092473603/). The emphasis on perspective, color and observed form comes from the [visual arts curriculum](https://catalog.asmsa.org/arts-and-humanities/visual-arts). The exercises, still life, students, number of stations, wall colors and exact tile pattern are illustrative.
 - [Studio tests](../test/academic-art.test.js) check the paths to work surfaces, sight lines, board angles, sink clearance, the lamp’s aim and the connection between wrists and tools. Animated brushes and pencils lift from the page between strokes. The drawings and paintings themselves stay fixed.
 
+### Third-floor student lounge
+
+Open [Study break](https://anaypandit.github.io/asmsa-simulator/#view/study) and choose **Walk here**. Behind the sofa, a glass case holds ceramics and a small tilted prism. The other side of the room has a raised table and stools by a green wall. The laptop user types, and the person in the armchair holds a phone. The figures and screen graphics are original.
+
+**The room assignment is tentative.** ASMSA’s [third-floor drawing, page 19](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=19) shows an open area by the elevators. Its estimated 7.8 × 10.9 m footprint can accommodate the camera, seating and tables while leaving a route to the stairs. The model keeps the smaller reading space in the arts wing separate. The photos have no room number, so the floor, orientation and relationship to the studios remain uncertain.
+
+ASMSA Public Relations published several angles taken within four minutes on March 5, 2025.
+
+- [ASMSA-0481](https://www.flickr.com/photos/armathsciarts/55092264466/) shows the slope of the arms, orange upholstery, chevron cushions, light tumbler and high table. [ASMSA-0506](https://www.flickr.com/photos/armathsciarts/55092536169/) gives a side view of the laptop and its seat.
+- [ASMSA-0502](https://www.flickr.com/photos/armathsciarts/55092536219/) and [ASMSA-0516](https://www.flickr.com/photos/armathsciarts/55092632380/) show the white sash, partially lowered dark blinds and deep wood sill. [ASMSA-0517](https://www.flickr.com/photos/armathsciarts/55092473468/) shows the backless stool and bottles.
+- [ASMSA-0524](https://www.flickr.com/photos/armathsciarts/55092264296/) and [ASMSA-0533](https://www.flickr.com/photos/armathsciarts/55092536059/) show seating facing the other way, a display cabinet and framed documents. The simulation uses original abstract objects and prints in their place. The extent of shelving outside the frame is an estimate.
+
+The [seat shapes](../src/interior/armchair.js) use curved side profiles and raised piping. The [room model](../src/interior/academic-lounge.js) draws the textile pattern and builds the furniture, case and drinkware. [Walking tests](../test/academic-lounge.test.js) check access to the studios and stairs. [Pose tests](../test/visitors.test.js) check the hands against the moving phone and the shoes against the seating.
+
 ### Motion lab
 
 Open the [physics view](https://anaypandit.github.io/asmsa-simulator/#view/physics), choose **Walk here** and press **E** or choose **Inspect cart**. **Graph** compares position in metres on the left with velocity in metres per second on the right. The solid blue curve traces position. The dashed green curve traces velocity. The slider sets the time to a hundredth of a second and pauses the motion. Select **1×** for quarter speed, then **¼×** to return. With reduced motion the experiment waits for **Play**. The floor-plan version opens the diagram directly. Escape returns you to the same spot.

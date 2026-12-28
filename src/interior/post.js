@@ -1,5 +1,7 @@
 // These filters see the composited view through the glazing, so the
 // projected reflections include the campus without drawing it again.
+import { focusShader } from '../focus.js'
+
 export const vertex = `
   varying vec2 sampleUV;
   void main(){
@@ -137,7 +139,7 @@ export function resolveLight(compact, landscape) {
     declarations +
     `
     uniform sampler2D lighting;
-    ${landscape?.declarations || 'uniform sampler2D bloom; uniform vec4 cameraFill;'}
+    ${landscape?.declarations || 'uniform sampler2D bloom; uniform vec4 cameraFill;' + focusShader(compact, compact ? 16 : 28)}
     const int count=${compact ? 4 : 8};
     void main(){
       vec2 uv=sampleUV;
@@ -179,6 +181,7 @@ export function resolveLight(compact, landscape) {
         landscape
           ? landscape.tone
           : `
+      color=throughLens(uv,color,z);
       // A fixed photographic exposure with flash. Estimate the ambient
       // color under the camera's white balance, then add the reflected
       // light of a source close to the lens. Never pulse or animate it.

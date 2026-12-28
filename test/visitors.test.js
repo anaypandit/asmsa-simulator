@@ -536,3 +536,86 @@ test('A laptop and an open book stay with the side sofa readers, including on co
     people.dispose()
   }
 })
+
+test('The study group keeps phones, hands and shoes clear of hard surfaces', () => {
+  const place = enter('academic-building', 'academic-3')
+  const seats = place.model.seats.filter((q) => q.room === 'lift3')
+  const bases = place.model.pieces.filter(
+    (q) => q.room === 'lift3' && !q.shell && q.h > 0.18 && q.y < 0.25 && q.w > 0.7,
+  )
+  assert.equal(bases.length, 3)
+  for (const compact of [true, false]) {
+    const crowd = visitors(compact)
+    const scene = new Scene(),
+      eye = overview()
+    const frame = (t) => {
+      crowd.update(scene, place, eye, t, true)
+      scene.updateMatrixWorld(true)
+    }
+    frame(0)
+    const mesh = scene.getObjectByName('Seated visitors')
+    const active = occupants(mesh, place)
+    const {
+      geometry: g,
+      skeleton: { bones },
+    } = mesh
+    const seat = bones.map((j) => {
+      while (j.parent !== mesh) j = j.parent
+      return active.get(j)
+    })
+    const indices = [...new Set(g.index.array.subarray(0, g.drawRange.count))]
+    const bone = (i) => g.attributes.skinIndex.getX(i)
+    const atPhone = (i) => seat[bone(i)] === seats[0]
+    const point = (i) => mesh.getVertexPosition(i, new Vector3())
+    // Measure the actual skinned vertices against the first eight
+    // corners of the case. No dependence on the artist's wrist angles.
+    const corners = indices
+      .filter((i) => atPhone(i) && bones[bone(i)].name === 'Origin')
+      .sort((a, b) => a - b)
+      .slice(0, 8)
+      .map(point)
+    assert.equal(corners.length, 8)
+    const center = corners.reduce((c, v) => c.add(v), new Vector3()).multiplyScalar(1 / 8)
+    const axes = [
+      corners[1].clone().sub(corners[0]),
+      corners[2].clone().sub(corners[1]),
+      corners[4].clone().sub(corners[0]),
+    ]
+    const radii = axes.map((v) => v.length() / 2)
+    axes.forEach((a) => a.normalize())
+    const distance = (i) => {
+      const v = point(i).sub(center)
+      return Math.max(...axes.map((a, j) => Math.abs(a.dot(v)) - radii[j]))
+    }
+    for (const i of indices) {
+      if (!seats.includes(seat[bone(i)])) continue
+      const { x, y, z } = point(i)
+      if (y > 0.31) continue
+      for (const q of bases) {
+        const dx = x - q.x,
+          dz = z - q.z
+        const u = dx * Math.cos(q.a) - dz * Math.sin(q.a),
+          v = dx * Math.sin(q.a) + dz * Math.cos(q.a)
+        assert.ok(Math.abs(u) > q.w / 2 || Math.abs(v) > q.d / 2, 'Keep shoes outside the plinth')
+      }
+    }
+    for (const sign of [-1, 1]) {
+      const joint = (name) =>
+        bones.find((b, i) => seat[i] === seats[0] && b.name === name && Math.sign(b.station.x) === sign)
+      const arm = ['Elbow', 'Wrist', 'Knuckles'].map(joint)
+      const grips = arm.slice(1).map((b) => indices.filter((i) => bones[bone(i)] === b))
+      for (let t = 0; t < 12; t += 0.217) {
+        frame(t)
+        const [elbow, wrist, fingers] = arm.map((b) => b.getWorldPosition(new Vector3()))
+        assert.ok(wrist.clone().sub(elbow).angleTo(fingers.sub(wrist)) < 0.59)
+        for (const ids of grips) {
+          const gap = Math.min(...ids.map(distance))
+          assert.ok(gap > -0.001 && gap < 0.0018, 'Each hand should cradle the case, gap ' + gap)
+        }
+      }
+    }
+    crowd.update(scene, place, eye, 0, false)
+    assert.equal(mesh.geometry.drawRange.count, 0)
+    crowd.dispose()
+  }
+})

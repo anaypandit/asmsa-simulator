@@ -353,7 +353,7 @@ function wall(model, edge) {
     return
   }
   const thickness = other && !other.openAir ? 0.144 : 0.206
-  const paint = room.wall || cream,
+  const paint = (!other && room.exteriorPaint?.(edge)) || room.wall || cream,
     reverse = other && (other.wall || cream)
   if (room.openAir && !other) {
     // A preview ends at the edge of its surveyed or drawn apron. Use

@@ -10,7 +10,7 @@ The terrain, [interactive laser comparison](https://anaypandit.github.io/asmsa-s
 
 The [City of Hot Springs GIS](https://www.hotspringsar.gov/163/Geographic-Information-System-GIS) [Aerial 2025 layer](https://www.arcgis.com/home/item.html?id=254c8758d1bf4b5cb5b2194d430e8e8c) helped distinguish sidewalks, curb returns, planting beds and the terrace near the CIC. See the [ground comparisons](SURVEY.md#comparing-the-city-aerial-with-the-laser-scan) for the local offsets, image date limitations, seating estimates and photo sources. The city imagery was used for visual reference and measurements only. The simulator contains no city imagery and makes no map requests.
 
-The [photo viewer](VIEWPOINTS.md) pairs 12 exterior and 19 interior views with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
+The [photo viewer](VIEWPOINTS.md) pairs 12 exterior and 25 interior views with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
 
 Two photographs from the [February 2025 campus visit](https://www.asmsa.org/news/new-ua-system-president-visits-campus/) show the same student displays from [one angle](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0669.jpg) and [another](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0674.jpg). The school does not identify the room in those photographs. The [Pine Street setting](INTERIORS.md#pine-street-stair-and-exhibits) is an inference from the stair arrangement, materials and windows.
 

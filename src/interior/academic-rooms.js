@@ -1,3 +1,4 @@
+import { sittingRoom } from './academic-lounge.js'
 import { sanitary } from './bath-fixtures.js'
 import { wallSink } from './lavatories.js'
 import { mounted } from './mounts.js'
@@ -167,15 +168,7 @@ function entrance(f, w, d, H) {
       planter(f.at(s * 3.234, 4.065), 1.473)
     }
     f.target(-0.029, 2.924, Math.PI + 0.236, 0.147)
-  } else {
-    sofa(west.at(-0.504, 0.558), 2.81, neutral)
-    for (let i = -1; i <= 1; i++)
-      print(west.at(i * 0.992 - 0.344, 0, 0, 1.774), 0.754, 0.831, i + Number(label))
-    table(west.at(-0.491, 1.794), 1.69, 0.573, 0.409, oak)
-    planter(west.at(-2.327, 0.594), 1.442)
-    stacks(east.at(0.872, 0.22), 2.133, 1.501, 4)
-    f.target(-0.361, d / 2 - 0.951, Math.PI + 0.157, 0.112)
-  }
+  } else sittingRoom(f.at(w / 2, d / 2, Math.PI), w)
   // Solid side of the elevator core, with the level in large type.
   const band = f.at(0.026, -d / 2 + 0.138)
   band.box(0, H / 2, 0, 2.187, H, 0.117, 'plaster #5c716e')

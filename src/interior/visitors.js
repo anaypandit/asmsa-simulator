@@ -76,6 +76,10 @@ const groups = {
   ],
   'academic-building/academic-2': [['bay', 'dark', 'study', [1, 4, 8, 11, 13], [0, 6, 14]]],
   'academic-building/academic-3': [
+    ['lift3', 'sofa', 'phone', [0]],
+    ['lift3', 'sofa', 'type', [3]],
+    ['lift3', 'sofa', 'page', [2]],
+    ['lift3', 'sofa', 'listen', [], [1]],
     ['a3-japanese', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
     ['a3-classroom-3', 'dark', 'study', [2, 3, 9], [8, 13]],
     ['a3-art', 'art', 'canvas', [1, 4, 5], [0, 3], 1],
@@ -142,7 +146,10 @@ function arrange({ building, floor, model, nav }, compact) {
       for (const i of order) {
         const local = places.length - (previous[band] ?? 0)
         let actor = (start + local) % capacity
+        // The laptop and paperback travel with actors 4 and 5. The
+        // students behind classroom doors use the remaining slots.
         if (room === 'union') actor = (local + 4) % capacity
+        if (id === 'academic-3' && !band) actor = (local + 3) % capacity
         if (room === 'oaklawn-music') {
           // Leave slot 1 in the first batch for the standing conductor.
           actor = local + (!band && local > 0 ? 1 : 0)
@@ -357,7 +364,12 @@ export function visitors(compact, light) {
         }
         actor.pose(spot, time, instrument)
         contacts?.visitor(actor.rig.sides, spot)
-        if (spot.activity === 'type' || spot.activity === 'page' || spot.seat.board)
+        if (
+          spot.activity === 'type' ||
+          spot.activity === 'page' ||
+          spot.activity === 'phone' ||
+          spot.seat.board
+        )
           homework |= 1 << actor.index
         mask |= 1 << actor.index
         if (

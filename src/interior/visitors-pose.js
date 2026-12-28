@@ -179,7 +179,8 @@ function sit(actor, seat, floor) {
       ? s < 0
         ? 0.592
         : 0.392
-      : (musician(seat) ? 0.292 : seat.watch != null ? 0.484 + 0.079 * Math.sin(index * 2) : 0.416) +
+      : (seat.forward ??
+          (musician(seat) ? 0.292 : seat.watch != null ? 0.484 + 0.079 * Math.sin(index * 2) : 0.416)) +
         0.031 * s * Math.cos(3.412 * index + 0.34)
     const cosine = (down * down + forward * forward - thigh * thigh - shin * shin) / (2 * thigh * shin)
     const angle = Math.acos(MathUtils.clamp(cosine, -1, 1))
@@ -213,7 +214,7 @@ function reach({ s, arm, elbow, wrist, grip }) {
     p = new Quaternion(),
     turn = new Euler(),
     up = new Vector3(0, 1, 0)
-  return (rig, lap, x, y, z, pitch, yaw, sketch = false) => {
+  return (rig, lap, x, y, z, pitch, yaw, sketch = false, twist = 1.29, spread = 0.26) => {
     const { chest, hips } = rig
     start.copy(arm.position).applyQuaternion(chest.quaternion).add(hips.position)
     axis.set(s * x, y, z).sub(start)
@@ -223,7 +224,7 @@ function reach({ s, arm, elbow, wrist, grip }) {
     // A low drafting board leaves room outside the shoulder for
     // the elbow. Keep the sleeve above the sloping desk edge.
     if (sketch) pole.set(s * 1.54, -0.721, -0.54)
-    else pole.set(s * (lap ? 0.26 : 0.255), -1, lap ? -0.736 : -0.94)
+    else pole.set(s * (lap ? spread : 0.255), -1, lap ? -0.736 : -0.94)
     pole.addScaledVector(axis, -pole.dot(axis)).normalize()
     bend
       .copy(axis)
@@ -235,7 +236,7 @@ function reach({ s, arm, elbow, wrist, grip }) {
     arm.quaternion.copy(chest.quaternion).invert().multiply(q)
     elbow.quaternion.copy(q).invert().multiply(p)
     wrist.quaternion.copy(p).invert()
-    q.setFromEuler(turn.set(pitch, -s * 1.29, 0))
+    q.setFromEuler(turn.set(pitch, -s * twist, 0))
     q.premultiply(p.setFromAxisAngle(up, -s * yaw))
     wrist.quaternion.multiply(q)
     grip.rotation.z = -s * 0.086
@@ -638,7 +639,41 @@ function homework({ loft }, actor) {
       },
     )
   }
-  if (index === 4) {
+  if (index === 3) {
+    // Both hands cradle the case. The glass faces the reader, with the
+    // lower edge tilted in toward the body. No account data or artwork.
+    const tilt = 0.3033
+    const part = (color, x, y, z, w, h, d) =>
+      plate(
+        color,
+        x,
+        0.78675 + y * Math.cos(tilt) - z * Math.sin(tilt),
+        0.34505 + y * Math.sin(tilt) + z * Math.cos(tilt),
+        w,
+        h,
+        d,
+        tilt,
+      )
+    part('#385154', 0, 0, 0, 0.084, 0.161, 0.012)
+    part('#16272b', 0, 0, -0.006, 0.08, 0.156, 0.002)
+    part('#8baab4', 0, 0.001, -0.007, 0.073, 0.145, 0.002)
+    part('#2e393e', 0.022, 0.057, 0.007, 0.034, 0.034, 0.007)
+    part('#171c21', 0.03, 0.065, 0.011, 0.012, 0.012, 0.003)
+    part('#181c20', 0.014, 0.05, 0.011, 0.012, 0.012, 0.003)
+    for (let i = 0; i < 3; i++) {
+      part('#ebeae7', 0, 0.05 - i * 0.049, -0.009, 0.062, 0.035, 0.0015)
+      for (let j = 0; j < 3; j++)
+        part(
+          '#597078',
+          0.005 - j * 0.002,
+          0.057 - j * 0.006 - i * 0.049,
+          -0.01,
+          0.039 + j * 0.005,
+          0.002,
+          0.001,
+        )
+    }
+  } else if (index === 4) {
     const tilt = 0.151
     plate('#b5bdc9', 0, 0.636, 0.276, 0.346, 0.016, 0.23, tilt)
     plate('#343c46', 0, 0.639, 0.317, 0.31, 0.005, 0.119, tilt)
@@ -651,6 +686,34 @@ function homework({ loft }, actor) {
     plate('#b3bdc9', 0, 0.72, 0.418, 0.339, 0.223, 0.004, 0.209)
     plate('#152637', 0, 0.723, 0.405, 0.322, 0.205, 0.004, 0.209)
     plate('#8eafbe', 0, 0.721, 0.401, 0.291, 0.173, 0.002, 0.209)
+    // A document with a sidebar and a small illustrated study. Offset
+    // each layer along the normal of the lid to avoid sparkling strips.
+    const screen = (color, x, y, w, h, d = 0) => {
+      const a = 0.209,
+        v = -0.0016 - 0.00072 * d
+      plate(
+        color,
+        x,
+        0.721 + Math.cos(a) * y - Math.sin(a) * v,
+        0.401 + Math.sin(a) * y + Math.cos(a) * v,
+        w,
+        h,
+        0.00078,
+        a,
+      )
+    }
+    screen('#253945', 0, 0.076, 0.29, 0.019)
+    screen('#475d6c', 0.119, -0.009, 0.052, 0.151)
+    screen('#f0ece4', -0.027, -0.009, 0.16, 0.148)
+    for (let i = 0; i < 5; i++) screen('#bac6c7', 0.119, 0.049 - 0.019 * i, 0.037, 0.005, 1)
+    screen('#566878', -0.009, 0.046, 0.083, 0.007, 1)
+    screen('#e49b62', -0.027, 0.016, 0.125, 0.032, 1)
+    for (let i = 0; i < 7; i++)
+      screen('#708490', -0.026, -0.011 - 0.009 * i, 0.105 + ((i * 7) % 6) * 0.003, 0.0025, 1)
+    for (let i = 0; i < 13; i++) {
+      const x = (i - 6) * 0.021
+      plate('#77818a', x, 0.642, 0.318, 0.0012, 0.0015, 0.115, tilt)
+    }
     plate('#e9c877', 0.113, 0.801, 0.439, 0.061, 0.024, 0.003, 0.209)
   } else {
     // A shallow V at the binding, with rows of gray type on each page.
@@ -683,7 +746,11 @@ function atSofa(actor, activity, t, arms) {
     shift = Math.sin(t * 1.24)
   const lean = (typing ? 0.146 : 0.198) + 0.021 * look
   rig.chest.rotation.set(lean, 0.045 * shift, -0.024)
-  rig.head.rotation.set((typing ? 0.642 : 0.802) - lean + 0.051 * shift, 0.086 * look, 0.023 * look)
+  rig.head.rotation.set(
+    (typing ? 0.512 : 0.754) - lean + 0.051 * shift,
+    (typing ? 0.143 : 0) + 0.086 * look,
+    0.023 * look,
+  )
   for (let i = 0; i < 2; i++) {
     if (typing) {
       const phase = t * 6.05 + Math.PI * i
@@ -712,7 +779,7 @@ export function seatedActor(fabric, index, band = 0) {
   if (band && index < 3) counterProp(fabric, rig, index)
   if (!band && index < 6) actor.tool = studioTool(fabric, actor)
   actor.withProp = fabric.count()
-  if (!band && (index === 4 || index === 5)) homework(fabric, actor)
+  if (!band && index >= 3 && index <= 5) homework(fabric, actor)
   if (band && index < 10) actor.art = easelTool(fabric, actor)
   actor.withStudy = fabric.count()
   const arms = rig.sides.map(reach)
@@ -791,6 +858,20 @@ export function seatedActor(fabric, index, band = 0) {
         )
       }
       return
+    }
+    if (activity === 'phone') {
+      rig.chest.rotation.set(0.141 + breath, 0.023 * glance, -0.016)
+      rig.head.rotation.set(0.618 + 0.025 * glance, 0.022 * Math.sin(t), -0.036)
+      for (const [i, side] of rig.sides.entries()) {
+        const tap = 0.0011 * Math.sin(2.747 * t + i * 4.2)
+        arms[i](rig, true, 0.0958, (0.8043 + tap) / height, 0.2552, -1.326, 0.217, false, 0.382, 0.094)
+        side.grip.rotation.z = -side.s * 0.818
+      }
+      return
+    }
+    if (activity === 'listen' && seat.room === 'lift3') {
+      rig.chest.rotation.set(0.165 + breath, 0.296, 0.087)
+      rig.head.rotation.set(0.411 + 0.092 * glance, 0.538 + glance * 0.146, 0.082)
     }
     if (activity === 'type' || activity === 'page') return atSofa(actor, activity, t, arms)
     if (seat.room === 'union' && Math.abs(seat.a) === Math.PI / 2) {

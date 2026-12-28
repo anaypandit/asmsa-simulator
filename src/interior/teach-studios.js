@@ -23,7 +23,7 @@ const paints = ['#a83d37', '#e29f3e', '#286e78', '#284875', '#60613b', '#563f44'
 
 // Revolve a two-sided profile, including the lip and inside wall. Cups,
 // round bowls and slip-cast bottles differ in more than just their size.
-function pot(f, size, type, color) {
+export function pot(f, size, type, color) {
   const [h, profile] = [
     [
       1.048,

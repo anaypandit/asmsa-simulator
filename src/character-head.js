@@ -171,7 +171,7 @@ function hairPoint(a, t, variant) {
   const sn = Math.sin(a),
     cs = Math.cos(a)
   const nape =
-    (variant === 1 ? 1.55 : 1.569) +
+    (variant === 1 ? 1.55 + 0.014 * Math.max(0, cs) : 1.569) +
     0.056 * (cs + 1) +
     0.012 * sn * sn -
     0.019 * bell((cs - 0.33) / 0.154) +
@@ -181,7 +181,10 @@ function hairPoint(a, t, variant) {
   const [, w, b, f] = section(cut, y)
   const u = 4 * t * (1 - t)
   const curl = Math.sin(a * 9 + 3 * t) + 0.65 * Math.cos(a * 13 - 4 * t) + 0.26 * Math.sin(a * 35 + 11 * t)
-  const gain = 1 + (0.033 * curl + (variant === 2 ? 0.134 : 0)) * u
+  // Keep the layer behind the ear outside the skull. In the short
+  // profile adjacent strips span a larger arc and can cut the temple.
+  const temple = 0.09 * bell((y - 1.613) / 0.051) * bell((cs + 0.32) / 0.72)
+  const gain = 1 + temple + (0.033 * curl + (variant === 2 ? 0.134 : 0)) * u
   return [
     w * sn * gain - 0.009 * t + 0.002 * Math.sin(a * 5 + t * 6) * u,
     y + (variant === 2 ? 0.009 : 0.0025) * u * curl,
@@ -214,15 +217,17 @@ function hairStyle({ loft, pipe, oval, compact }, head, hair, variant) {
     }
   }
   if (variant === 1) {
-    oval(head, hair, 0, 1.672, -0.108, 0.053, 0.057, 0.045, 1, 8)
+    oval(head, hair, 0, 1.68, -0.103, 0.051, 0.054, 0.045, 1, 8)
     pipe(
       head,
       hair,
       [
-        [0, 1.674, -0.122],
-        [0, 1.59, -0.14],
-        [0.016, 1.51, -0.147, 0.78],
-        [0.03, 1.438, -0.161, 0.27],
+        [0, 1.679, -0.124, 0.66],
+        [0, 1.652, -0.143, 0.92],
+        [0.005, 1.585, -0.146],
+        [0.016, 1.515, -0.153, 0.78],
+        [0.029, 1.457, -0.16, 0.34],
+        [0.035, 1.448, -0.16, 0.09],
       ],
       0.048,
       0.039,

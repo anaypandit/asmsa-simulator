@@ -48,7 +48,7 @@ export function teachingFloor(f, L, windows, stair) {
   const { add, mid, west, east, open, door } = kit
   add(mid, 'Elevator hall', 'ag-elevator', [-1.555, -7.25, 1.15, 1.628], { lamps: false })
   if (L === 2) lifeSciences(kit)
-  if (L === 3) humanities(kit)
+  if (L === 3) humanities(kit, windows)
   if (L === 4) science(kit, windows)
   if (L === 5) mathematics(kit)
   open(mid, east)
@@ -301,11 +301,17 @@ function centralWashrooms({ wc, door, open, mid, west, recess }, L) {
   open(mid, 'landing-bay' + L)
 }
 
-function humanities(kit) {
+function humanities(kit, windows) {
   const { add, hall, recess, stock, teach, door, open, front, mid, west, east } = kit
   // Sheet 19. The former composition labs in the east wing are
   // identified as visual arts rooms in the fall 2026 class schedule.
-  add(front, 'Student lounge', 'academicLobby', [-6.639, 1.628, 1.15, 12.55], { lamps: false })
+  add(front, 'Student lounge', 'academicLobby', [-6.639, 1.628, 1.15, 12.55], {
+    lamps: false,
+    exteriorPaint: (edge) => Math.abs(edge.dx) > 0.99 && 'plaster #c5c668',
+    wall: 'plaster #f0ece7',
+    windows: (edge, start, end) =>
+      windows(edge, start, end).map((p) => ({ ...p, style: 'bright', base: 1.143, rails: [] })),
+  })
   open(mid, front)
   hall(west, 'West hall', [-16.751, 1.628, -6.639, 3.589])
   open(west, front)

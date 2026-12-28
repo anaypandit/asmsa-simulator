@@ -72,6 +72,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [String lesson](https://anaypandit.github.io/asmsa-simulator/#view/strings) | [ASMSA Public Relations, DSC1_0175](https://www.flickr.com/photos/armathsciarts/55091386842/), Sep 30, 2025 | Two low panes, a maple desk and the end of the avenue. The room assignment is inferred. |
 | [Painting studio](https://anaypandit.github.io/asmsa-simulator/#view/painting) | [Mike Kemp via ASMSA, DSC1_0675](https://www.flickr.com/photos/armathsciarts/54334880325/), Oct 8, 2024 | Look along the edge of the nearest easel at the projecting entry, two bowls, common drain, drying rack and towel dispenser. The painting stations are movable. |
 | [Drawing board](https://anaypandit.github.io/asmsa-simulator/#view/drawing) | [ASMSA Public Relations, ASMSA-0428](https://www.flickr.com/photos/armathsciarts/55092264546/), Mar 5, 2025 | The subject is the shallow drafting surface, also seen [from the side](https://www.flickr.com/photos/armathsciarts/55092632635/). The camera looks down across a spiral pad to leave it visible when people are hidden. The framing and background are illustrative. |
+| [Study break](https://anaypandit.github.io/asmsa-simulator/#view/study) | [ASMSA Public Relations, ASMSA-0481](https://www.flickr.com/photos/armathsciarts/55092264466/), Mar 5, 2025 | The orange seating, coffee table, high table and green wall follow the photograph. The [choice of floor](INTERIORS.md#third-floor-student-lounge) is tentative. |
 | [Physics lab](https://anaypandit.github.io/asmsa-simulator/#view/physics) | [Mike Kemp via ASMSA, DSC2_0241](https://www.flickr.com/photos/armathsciarts/54334463616/), Oct 8, 2024 | The window sequence, cabinets, return wall and direction of the cart tracks guided the fit. Room and workstation locations are approximate. **Walk here** brings the red cart within reach. |
 | [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | Three narrow windows face the low conducting platform. Look for the exterior shade in the high side window and the three recessed lights by the window wall. |
 | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/10/3-scaled.jpg), Oct 7, 2022 | Look across the wood balcony toward the round window. Choose Walk here to go downstairs to the dedication luncheon. A regular visit shows lecture seating. |
@@ -165,9 +166,21 @@ The marks guided the fit. Some edges are partly hidden by people or furniture. A
 
 The [art studios](INTERIORS.md#painting-and-drawing) and [physics lab](INTERIORS.md#motion-lab) use groups of school photographs to locate equipment and estimate proportions. The retrieved focal lengths constrain the fields of view. Neither the number of easels in daily use nor the precise spacing of lab benches follows from those images. The standing board is shown at a high angle to keep the writing surface readable. No survey accuracy or pixel residual is claimed for these three views.
 
+### Framing the study lounge
+
+The [school photo](https://www.flickr.com/photos/armathsciarts/55092264466/) looks past a laptop toward the far chair. Using a 660 × 440 px reference, a 100 mm lens on a 36 mm wide sensor would give a focal length of 1,833 px. The simulator uses 1,560 px for framing. The subject distance, furniture dimensions and crop are uncertain. These hand-picked positions are a check on the composition, in pixels from the upper left.
+
+| Landmark | Photo, x and y | Simulator, x and y |
+| --- | --- | --- |
+| Center of high tabletop | 505, 35 | 505, 52 |
+| Far corner of coffee table | 183, 308 | 201, 313 |
+| Top corner of chair | 430, 86 | 432, 99 |
+
+For the depth of field, the [shared lens model](../src/focus.js) uses the recorded 100 mm focal length and f/2.8 aperture. It estimates the blur from the depth of each surface, with focus set 3.26 m from the camera at the laptop user. Choose **Photo** lighting with visitors on for this effect. Walking, changing the lighting or switching visitors off brings the room back into focus.
+
 ### Reading the indoor clock
 
-The light control cycles through the five presets and returns to the camera time for the eleven views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through the five presets and returns to the camera time for the twelve views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -180,10 +193,11 @@ The light control cycles through the five presets and returns to the camera time
 | Robotics bench | Feb 4, 2025, 3:50 pm | Nikon D5200, 24 mm, f/4, 1/60 s, ISO 500 | Camera clock assumed local at UTC−06. The metadata records flash. Its strength and the contribution from ceiling lights are estimated. |
 | Painting studio | Oct 8, 2024, 10:04 am | 31 mm, f/4, 1/125 s, ISO 3200 | Local clock reading assumed at UTC−05. Movable easels are fitted relative to the entry. |
 | Drawing board | Mar 5, 2025, 10:27 am | 67 mm, f/4, 1/125 s, ISO 1000 | Local clock reading assumed at UTC−06. This interpretation uses the lens and clock of ASMSA-0428. |
+| Study break | Mar 5, 2025, 10:42 am | 100 mm, f/2.8, 1/80 s, ISO 1000 | The camera records UTC−06. The offset agrees with standard time in Hot Springs on that date. |
 | Physics lab | Oct 8, 2024, 1:55 pm | Nikon Z 9, 24 mm, f/4, 1/100 s, ISO 1600 | The camera offset says UTC−06. The simulation treats the clock as daylight time at UTC−05 and estimates how far the window highlights wash out. |
 | Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
 
-Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the eleven clocks.
+Camera metadata comes from the school photographs linked above and their full-size originals. The timestamps refer to the photographs. Room contents may have changed since then. [Lighting tests](../test/interior-light.test.js) cover the twelve clocks.
 
 The [EXIF flash field](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-constant-property-item-descriptions#propertytagexifflash) indicates that a flash fired in the Selig single (0x09), life sciences (0x0f), robotics bench and student exhibit (0x0f) photographs. At the photo time these views include a steady foreground fill that falls off with distance. The relative strength and white balance are estimates. Switching presets or leaving the camera returns to normal illumination.
 

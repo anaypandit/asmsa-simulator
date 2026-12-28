@@ -103,7 +103,7 @@ export function indoorView(renderer, compact, prefs) {
     }
     route.dispose()
   }
-  function camera(place, dt, time, aspect, environment, shot, crop, frame, flash, minute, stops) {
+  function camera(place, dt, time, aspect, environment, shot, crop, frame, timed, minute) {
     const { model, nav, p, eyeMode, trail } = place
     photograph = Boolean(shot)
     const changedRoom = model !== current
@@ -225,14 +225,8 @@ export function indoorView(renderer, compact, prefs) {
     stage.relight(renderer, place.building.axis, environment, p)
     stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
     pass.contacts.clear()
-    people.update(
-      stage.scene,
-      place,
-      eye,
-      time,
-      prefs.walkers && !prefs.reduced && !place.experiment,
-      pass.contacts,
-    )
+    const occupied = prefs.walkers && !prefs.reduced && !place.experiment
+    people.update(stage.scene, place, eye, time, occupied, pass.contacts)
     const labTime = place.experiment?.at ?? (prefs.reduced || photograph ? 4 : (time + 4) % 10)
     exterior = stage.update(eye, stage.reflectors, minute, labTime)
     if (!eyeMode || (!photograph && stage.reflectors?.visible())) {
@@ -251,7 +245,7 @@ export function indoorView(renderer, compact, prefs) {
       )
     }
     if (actor.root.visible) pass.contacts.player(actor, p, y)
-    pass.begin(environment, flash, time, photograph, stops)
+    pass.begin(environment, time, photograph, timed, eye, occupied)
     return eye
   }
   function draw(backdrop) {

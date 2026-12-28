@@ -264,6 +264,8 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     lid: primitive('lid'),
     rounded: primitive('rounded'),
     pillow: primitive('pillow'),
+    armrest: primitive('armrest'),
+    welt: primitive('welt'),
     shadeCone: primitive('shadeCone'),
     soundBox: primitive('soundBox'),
     labBack: primitive('labBack'),
