@@ -175,13 +175,16 @@ function sit(actor, seat, floor) {
     const angle = Math.acos(MathUtils.clamp(cosine, -1, 1))
     const upper =
       -Math.atan2(forward, down) - Math.atan2(shin * Math.sin(angle), thigh + shin * Math.cos(angle))
-    const spread = relaxed
-      ? s < 0
-        ? 0.044
-        : 0.163
-      : seat.style === 'wheel'
-        ? 0.591
-        : 0.051 + 0.041 * (index % 3)
+    const spread =
+      seat.style === 'math'
+        ? 0.017
+        : relaxed
+          ? s < 0
+            ? 0.044
+            : 0.163
+          : seat.style === 'wheel'
+            ? 0.591
+            : 0.051 + 0.041 * (index % 3)
     leg.rotation.set(upper, s * spread, 0, 'YXZ')
     knee.rotation.x = angle
     foot.rotation.x = -upper - angle
@@ -509,6 +512,72 @@ function stand(actor, spot, time, dip) {
   rig.eyes.scale.y = 0.08 + 0.92 * MathUtils.smoothstep(Math.abs((time % 4.8) - 1.921), 0.013, 0.082)
 }
 
+// Alternate between the class and the two similar triangles. The
+// teaching mat is 11 mm high and the screen stands proud of the wall.
+function explain(actor, seat, t, arms, fixation) {
+  const { rig, height } = actor
+  const raise = MathUtils.smoothstep(Math.sin(t * 0.81), -0.272, 0.76)
+  const turn = MathUtils.smoothstep(Math.sin(t * 0.81 + 0.76), 0.18, 0.986)
+  const trace = Math.sin(t * 1.58)
+  stand(actor, seat, t, 0.092 + 0.013 * trace)
+  rig.origin.position.y += seat.floor
+  rig.chest.rotation.set(0.032 + 0.017 * trace, -0.417 * turn, -0.022 * raise)
+  rig.head.rotation.set(0.063 + turn * 0.241, -0.791 * turn + Math.sin(0.91 * t) * 0.169, 0.028 * trace)
+  rig.fixation = fixation.set(-0.62 * turn, (1.21 + 0.112 * trace) / height, 3.48 - 3.425 * turn)
+  arms[0](
+    rig,
+    true,
+    0.207 + 0.372 * raise,
+    (1.038 + raise * (0.27 + 0.14 * trace)) / height,
+    0.325 - 0.19 * raise,
+    -1.9,
+    0.173 - 1.26 * raise,
+    false,
+    0.237,
+  )
+  arms[1](
+    rig,
+    true,
+    0.114 + 0.026 * trace,
+    (1.056 + 0.049 * trace) / height,
+    0.269,
+    -1.712,
+    0.57,
+    false,
+    0.285,
+  )
+}
+
+function trigonometry({ rig, height }, seat, arms, fixation, t, breath, glance) {
+  const { lesson } = seat
+  const work = lesson === 'work'
+  const writing = lesson === 'notebook'
+  const keys = lesson === 'keys'
+  const calculating = lesson === 'calculate'
+  const lean = work ? 0.286 : writing ? 0.534 : keys ? 0.118 : calculating ? 0.19 : 0.023
+  const look = seat.watch != null ? MathUtils.clamp(seat.watch, -1.21, 1.21) : 0
+  const lift = seat.watch != null ? MathUtils.smoothstep(Math.cos(t * 0.634), -0.573, 0.149) : 0
+  rig.chest.rotation.set(lean + breath, 0.027 + 0.302 * lift * look, -0.015)
+  rig.head.rotation.set(
+    (keys ? 0.436 : 0.767) * (1 - lift) - 0.045 * lift - lean + 0.041 * glance,
+    0.077 * Math.sin(t) + 0.614 * lift * look,
+    0.016,
+  )
+  rig.fixation = fixation.set(
+    3.61 * lift * Math.sin(look),
+    ((keys ? 0.873 : 0.751) + 0.687 * lift) / height,
+    0.543 + 3.12 * lift * Math.cos(look),
+  )
+  for (const [i, arm] of arms.entries()) {
+    const stroke = keys ? Math.sin(15.424 * t + 2.27 * i) : Math.sin(t * 2.216)
+    const tap = calculating && i === 0
+    const x = keys ? 0.094 : tap ? 0.041 : work ? 0.112 : 0.138
+    const z = writing ? 0.499 : keys ? 0.453 : tap ? 0.38 : calculating ? 0.406 : 0.357
+    const h = keys ? 0.83 : tap ? 0.829 : calculating ? 0.803 : 0.809
+    arm(rig, false, x, (h + 0.015 + 0.004 * stroke) / height, z + 0.01 * stroke, -1.426, 0.285)
+  }
+}
+
 // At the stacks the book and shelf remain stationary. Move the eyes
 // across the spread and reach to the actual page or the row of spines.
 function atShelf(actor, spot, time, arms, browse) {
@@ -790,6 +859,11 @@ export function seatedActor(fabric, index, band = 0) {
       atShelf(actor, seat, time, arms, activity === 'browse')
       return
     }
+    if (activity === 'explain') {
+      current = null
+      explain(actor, seat, time, arms, fixation)
+      return
+    }
     if (activity === 'conduct') {
       current = null
       lead(actor, seat, time, arms)
@@ -837,6 +911,8 @@ export function seatedActor(fabric, index, band = 0) {
     )
     const blink = Math.abs((t % 4.71) - 2.33)
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
+    if (seat.style === 'math' && seat.lesson)
+      return trigonometry(actor, seat, arms, fixation, t, breath, glance)
     if (seat.lesson) {
       const typing = seat.lesson === 'screen'
       const front = seat.look != null

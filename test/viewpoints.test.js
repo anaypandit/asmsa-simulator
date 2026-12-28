@@ -105,7 +105,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 26)
+  assert.equal(indoorViews.length, 27)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -126,6 +126,7 @@ test('Each indoor view starts in the named space with a walkable path back to it
     drawing: '55092264546',
     study: '55092264466',
     physics: '54334463616',
+    trig: '54333561157',
   }
   for (const shot of roomViews) {
     assert.deepEqual(readLink(new URL(viewpointLink(shot)).hash), { mode: 'view', shot })

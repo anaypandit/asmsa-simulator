@@ -74,6 +74,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Painting studio](https://anaypandit.github.io/asmsa-simulator/#view/painting) | [Mike Kemp via ASMSA, DSC1_0675](https://www.flickr.com/photos/armathsciarts/54334880325/), Oct 8, 2024 | Look along the edge of the nearest easel at the projecting entry, two bowls, common drain, drying rack and towel dispenser. The painting stations are movable. |
 | [Drawing board](https://anaypandit.github.io/asmsa-simulator/#view/drawing) | [ASMSA Public Relations, ASMSA-0428](https://www.flickr.com/photos/armathsciarts/55092264546/), Mar 5, 2025 | The subject is the shallow drafting surface, also seen [from the side](https://www.flickr.com/photos/armathsciarts/55092632635/). The camera looks down across a spiral pad to leave it visible when people are hidden. The framing and background are illustrative. |
 | [Study break](https://anaypandit.github.io/asmsa-simulator/#view/study) | [ASMSA Public Relations, ASMSA-0481](https://www.flickr.com/photos/armathsciarts/55092264466/), Mar 5, 2025 | The orange seating, coffee table, high table and green wall follow the photograph. The [choice of floor](INTERIORS.md#third-floor-student-lounge) is tentative. |
+| [Trigonometry](https://anaypandit.github.io/asmsa-simulator/#view/trig) | [Mike Kemp via ASMSA, DSC1_0337](https://www.flickr.com/photos/armathsciarts/54333561157/), Oct 8, 2024 | The two writing boards flank the large display. Compare the marker trays, tile patches and seam between the nearest gray tables. The [room identification](INTERIORS.md#hilbert-room) is inferred. |
 | [Physics lab](https://anaypandit.github.io/asmsa-simulator/#view/physics) | [Mike Kemp via ASMSA, DSC2_0241](https://www.flickr.com/photos/armathsciarts/54334463616/), Oct 8, 2024 | The window sequence, cabinets, return wall and direction of the cart tracks guided the fit. Room and workstation locations are approximate. **Walk here** brings the red cart within reach. |
 | [Morris Rehearsal Studio](https://anaypandit.github.io/asmsa-simulator/#view/morris) | [Mike Kemp via ASMSA](https://www.asmsa.org/wp-content/uploads/2020/09/50061306098_6c0084a7c4_k.jpg), uploaded Sep 2020 | Three narrow windows face the low conducting platform. Look for the exterior shade in the high side window and the three recessed lights by the window wall. |
 | [Selig Auditorium](https://anaypandit.github.io/asmsa-simulator/#view/chapel) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/10/3-scaled.jpg), Oct 7, 2022 | Look across the wood balcony toward the round window. Choose Walk here to go downstairs to the dedication luncheon. A regular visit shows lecture seating. |
@@ -99,6 +100,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 
 | View | Details marked | Marks | Width | Median difference | Largest difference |
 | --- | --- | ---: | ---: | ---: | ---: |
+| Trigonometry | Writing boards, screen, chart, wall fixtures, floor tiles, light, side print and desk edges | 37 | 1,080 px | 1.07 px | 7.33 px |
 | String lesson | Window rails and jambs, stand, desk, laptop, fan, cup, wall fixtures and street poles | 35 | 1,080 px | 3.13 px | 14.44 px |
 | String lesson, second angle | Same room and street with a second lens estimate | 33 | 1,080 px | 4.79 px | 11.99 px |
 | Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
@@ -124,6 +126,8 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Selig Hall vanity | Counter, cabinet, backsplash, tile, mirror, outlet, dispenser, tap and sill | 25 | 590 px | 1.97 px | 9.78 px |
 | Selig Hall single | Window ledges, shades, wall lights, seven prints, bed frame, drawer chest, guitar and refrigerator | 27 | 840 px | 2.86 px | 13.22 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+For [Trigonometry](https://anaypandit.github.io/asmsa-simulator/#view/trig), the nominal 24 mm lens gives roughly 720 px of focal length at this width on a full-frame camera. The fit gives about 710 px, with an eye height near 1.63 m. I used three directions of straight edges and assumed common board and tile sizes to estimate the camera, wall and table positions. The [37 marks](../tools/hilbert-landmarks.js) include edges used to fit the model. The largest residual is at the rust-colored tile near the foreground chair. The image alone leaves absolute scale, hidden surfaces and the room number uncertain.
 
 For the [string lesson](https://anaypandit.github.io/asmsa-simulator/#view/strings), both sets of [landmarks](../tools/lesson-landmarks.js) use 1,080 × 720 frames. We fitted the two views of the office to the same walls, desk, music stand and street poles. The [second photograph](https://www.flickr.com/photos/armathsciarts/55092263866/) shows a reflection of the chair. It also shows how the desk end meets the floor. The largest differences lie on the nearer street pole and the left reveal. The pole positions come from the laser survey. The camera, glass stops and desk placement use the photographs. These residuals describe the fit to those two frames. They cannot establish the room number or precision in inches. The animated people are excluded from the comparison.
 
@@ -187,7 +191,7 @@ For the depth of field, the [shared lens model](../src/focus.js) uses the record
 
 ### Reading the indoor clock
 
-The light control cycles through the five presets and returns to the camera time for the thirteen views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through the five presets and returns to the camera time for the fourteen views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower, classroom clock and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -202,6 +206,7 @@ The light control cycles through the five presets and returns to the camera time
 | Drawing board | Mar 5, 2025, 10:27 am | 67 mm, f/4, 1/125 s, ISO 1000 | Local clock reading assumed at UTC−06. This interpretation uses the lens and clock of ASMSA-0428. |
 | Morning class | Sep 30, 2025, 8:19 am | Nikon Z 8, 90 mm, f/4, 1/125 s, ISO 1600 | Local daylight time assumed. The [alternative offset](#framing-the-morning-class) would put it an hour later. |
 | Study break | Mar 5, 2025, 10:42 am | 100 mm, f/2.8, 1/80 s, ISO 1000 | The camera records UTC−06. The offset agrees with standard time in Hot Springs on that date. |
+| Trigonometry | Oct 8, 2024, 9:10 am | Nikon Z 9, 24 mm, f/4, 1/250 s, ISO 1600 | The [camera settings](https://www.flickr.com/photos/armathsciarts/54333561157/meta/) give UTC−06. The clock visible in the frame supports reading the time as local daylight time at UTC−05. |
 | Physics lab | Oct 8, 2024, 1:55 pm | Nikon Z 9, 24 mm, f/4, 1/100 s, ISO 1600 | The camera offset says UTC−06. The simulation treats the clock as daylight time at UTC−05 and estimates how far the window highlights wash out. |
 | Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
 

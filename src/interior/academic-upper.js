@@ -615,7 +615,14 @@ function mathematics(kit) {
       [-12.778, -0.845],
     ],
     0,
-    { fit: [-12.778, -7.25, -3.914, -0.845] },
+    {
+      fit: [-12.778, -7.25, -3.914, -0.845],
+      floor: 'vct #e0cb9b',
+      wall: 'plaster #d2bb8a',
+      floorOrigin: [-4.002, -5.091],
+      ceilingOrigin: [-4.368, -4.7],
+      lamps: false,
+    },
   )
   door('landing-bay5', 'a5-math-1', [-2.966, -5.814], 1.241)
   // Two short runs of offices and supply closets meet at a T.

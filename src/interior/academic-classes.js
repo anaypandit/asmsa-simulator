@@ -25,7 +25,7 @@ const schedule = {
   'a5-math-9': ['2503', 'precalculus trigonometry college algebra fisher room'],
   'a5-stats': ['2504', 'statistics smartboard connor room'],
   'a5-math-7': ['2506', 'college algebra calculus sophie germain room'],
-  'a5-math-1': ['2521', 'calculus precalculus discrete math hilbert room'],
+  'a5-math-1': ['2521', 'calculus precalculus college algebra discrete math hilbert room'],
 }
 
 // Use these older numbers for lookup without implying that the

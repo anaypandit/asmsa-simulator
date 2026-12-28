@@ -15,7 +15,7 @@ import {
   teal,
 } from './furniture.js'
 import { board, notes, pencils } from './teach-details.js'
-import { laptop } from './teach-class.js'
+import { laptop } from './class-tools.js'
 
 // A slotted dynamics rail, wheeled carts and two spirit levels reproduce
 // the gray demonstration surface and orange/blue measuring instruments.

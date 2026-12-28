@@ -205,7 +205,8 @@ function buildMeshes(scene, model, materials, compact) {
     const suffix = e ? ':' + e.kind + (e.side || '') : ''
     add(kind + mat.id + suffix, shapes[kind], mat, p, color)
   }
-  let repaintClock, paintedMinute
+  const clocks = []
+  let paintedMinute
   for (const p of model.panels) {
     if (p.surface === 'letters') {
       const key = 'letters:' + p.key
@@ -235,12 +236,12 @@ function buildMeshes(scene, model, materials, compact) {
         uniforms.chartPlane = { value: new T.Vector3(p.x, p.y, p.z) }
         uniforms.chartSize = { value: new T.Vector2(p.w, p.h) }
       }
-      if (p.key === 'cafe-clock') {
+      if (p.key === 'cafe-clock' || p.key === 'math-clock') {
         const g = tex.image.getContext('2d')
-        repaintClock = (minute) => {
+        clocks.push((minute) => {
           p.paint(g, w, h, minute * 60000)
           tex.needsUpdate = true
-        }
+        })
       }
       tex.colorSpace = T.SRGBColorSpace
       tex.anisotropy = 8
@@ -353,8 +354,8 @@ function buildMeshes(scene, model, materials, compact) {
   }
   let previous
   function update(eye, reflectors, minute, time = 4) {
-    if (repaintClock && paintedMinute !== minute) {
-      repaintClock(minute)
+    if (clocks.length && paintedMinute !== minute) {
+      for (const paintClock of clocks) paintClock(minute)
       paintedMinute = minute
     }
     const { rooms, exterior } = inspect(...viewCone(eye))

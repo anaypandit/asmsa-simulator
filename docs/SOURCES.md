@@ -10,7 +10,7 @@ The terrain, [interactive laser comparison](https://anaypandit.github.io/asmsa-s
 
 The [City of Hot Springs GIS](https://www.hotspringsar.gov/163/Geographic-Information-System-GIS) [Aerial 2025 layer](https://www.arcgis.com/home/item.html?id=254c8758d1bf4b5cb5b2194d430e8e8c) helped distinguish sidewalks, curb returns, planting beds and the terrace near the CIC. See the [ground comparisons](SURVEY.md#comparing-the-city-aerial-with-the-laser-scan) for the local offsets, image date limitations, seating estimates and photo sources. The city imagery was used for visual reference and measurements only. The simulator contains no city imagery and makes no map requests.
 
-The [photo viewer](VIEWPOINTS.md) pairs 12 exterior and 26 interior views with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
+The [photo viewer](VIEWPOINTS.md) pairs 12 exterior and 27 interior views with public photographs. Each has an online link to the reference. The game renders the scene and its thumbnail locally.
 
 Two photographs from the [February 2025 campus visit](https://www.asmsa.org/news/new-ua-system-president-visits-campus/) show the same student displays from [one angle](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0669.jpg) and [another](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0674.jpg). The school does not identify the room in those photographs. The [Pine Street setting](INTERIORS.md#pine-street-stair-and-exhibits) is an inference from the stair arrangement, materials and windows.
 
@@ -114,6 +114,8 @@ I also viewed the area in [Google Earth](https://earth.google.com/web/search/Ark
 The [building directory](https://anaypandit.github.io/asmsa-simulator/#inside) includes six main campus entries, the greenhouse, two sheds, three historical buildings and two design previews. Some exterior doors, the elevated street connector and off-campus buildings are scenery. Parked cars, walkers, signs, seasonal planting, fences, road markings, path connections and off-campus details are approximate or illustrative. Day, sunset and night are artistic presets. Hot Springs time uses approximate [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) with a local clock. Weather, sky and window lighting are simulated. Selected windows show geometry from the adjacent rooms, including tables, seating and estimated contact shadows. Small supports and casters drop out of view at a distance. Other panes use simplified simulated lighting. The people and activities are fictional.
 
 ## Art, code and licenses
+
+The [Hilbert Room notes](INTERIORS.md#hilbert-room) link the ASMSA Public Relations photo series, camera settings and two semesters of schedules. The October 2024 photographs are marked All rights reserved. The triangle diagrams, practice problem, line prints, digital clock, calculator, school supplies and fictional occupants were created for the simulator.
 
 The [CIC classroom notes](INTERIORS.md#writing-desks-in-cic-111-and-112) credit the school photos, schedules and comparable furniture specifications. The photographs on ASMSA’s Flickr page are marked all rights reserved. The simulator includes its own meshes, drawings and renders. It links out to the references.
 

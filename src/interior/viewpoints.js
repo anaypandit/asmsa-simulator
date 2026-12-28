@@ -401,6 +401,23 @@ export const indoorViews = [
     pose: [19.69, 1.54, -3.637, 0.582, -0.377, 0.008],
     lens: [1080, 720, 717, 540, 360],
   },
+  {
+    code: 'trig',
+    title: 'Trigonometry',
+    building: 'academic-building',
+    room: 'a5-math-1',
+    credit: 'Mike Kemp via ASMSA',
+    date: 'Oct 8, 2024',
+    url: 'https://www.flickr.com/photos/armathsciarts/54333561157/',
+    text: 'A lesson from fall 2024. The timetable points to the Hilbert Room. The teaching wall, table positions and room assignment are estimates.',
+    light: 'Photo',
+    captured: '2024-10-08T09:10:00-05:00',
+    exposure: [4, 1 / 250, 1600],
+    estimated: true,
+    roomStops: 0.423,
+    pose: [-8.66846, 1.6345, -6.28223, 0.682074, -0.33658, 0.02203],
+    lens: [1080, 720, 710.447, 539.4, 351.584],
+  },
 ].map((shot) => ({ light: 'Day', ...shot }))
 
 // The bid set shows the design, not a record of the completed building.

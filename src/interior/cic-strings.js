@@ -2,7 +2,7 @@ import { lessonMullion, lessonPier, plazaGlass } from '../cic-glazing.js'
 import { cicDoorLine, lowWalk } from '../cic-lobby.js'
 import { frame, half } from './model.js'
 import { book, chair, cup, ink, lineLight, paper, planter, print, table } from './furniture.js'
-import { laptop } from './teach-class.js'
+import { laptop } from './class-tools.js'
 import { notes, pencils, pinboard } from './teach-details.js'
 import { rehearsalChair, stand } from './teach-stage.js'
 

@@ -1,7 +1,7 @@
 import { half } from './model.js'
 import { board, notes } from './teach-details.js'
 import { labTiles } from './teach-lab-casework.js'
-import { laptop } from './teach-class.js'
+import { laptop } from './class-tools.js'
 import { runway, terminal } from './dynamics.js'
 import { sink } from './sink.js'
 const mat = '#202128',

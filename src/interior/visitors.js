@@ -93,7 +93,11 @@ const groups = {
     // at that desk open so the experiment can be viewed from the aisle.
     ['a4-physics-6', 'lab', 'graph', [4, 8, 0, 10, 2], [5, 3, 7, 9]],
   ],
-  'academic-building/academic-5': [['a5-math-7', 'dark', 'study', [1, 2, 5, 7], [8, 10]]],
+  'academic-building/academic-5': [
+    ['a5-math-1', 'instructor', 'explain', [0]],
+    ['a5-math-1', 'math', 'study', [0, 2, 1, 3, 7], [4, 5, 6]],
+    ['a5-math-7', 'dark', 'study', [1, 2, 5, 7], [8, 10], 1],
+  ],
 }
 
 // Find the desktop under the fingertips. A closed book, laptop keyboard
@@ -135,7 +139,7 @@ function arrange({ building, floor, model, nav }, compact) {
     // the dining room belong to the students at the window tables.
     const previous = bands.map((batch) => batch.length)
     for (const [room, style, activity, base, extra = [], band = 0] of rows) {
-      const standing = activity === 'read' || activity === 'browse'
+      const standing = activity === 'read' || activity === 'browse' || activity === 'explain'
       const chairs = seats.filter(
         (s) =>
           s.room === room &&

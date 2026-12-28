@@ -1,3 +1,5 @@
+import { laptop } from './class-tools.js'
+import { hilbert } from './hilbert.js'
 import { mounted } from './mounts.js'
 import { boardStand } from './furniture.js'
 import { frame, half, seed, sequence } from './model.js'
@@ -115,42 +117,6 @@ function projection(f, H) {
   f.soft(0, y - 0.033, 0.682, 0.367, 0.147, 0.264, '#e4e2da')
   f.cylinder(0, y - 0.065, 0.548, 0.095, 0.025, 0.095, graphite, 0, half)
   f.block(0, 0.347, 0.372, 0.874, y + 0.135, 0, y - 0.115)
-}
-
-export function laptop(f, active) {
-  const metal = 'metal #878c8d'
-  f.box(0, 0.012, 0, 0.345, 0.024, 0.242, metal)
-  f.box(0, 0.025, -0.033, 0.322, 0.007, 0.139, ink)
-  for (let i = 0; i < 5; i++) f.box(0, 0.03, -0.089 + i * 0.026, 0.317, 0.003, 0.02, '#495057')
-  f.box(0, 0.025, 0.085, 0.109, 0.002, 0.062, '#64686a')
-  f.box(0, 0.118, -0.13, 0.349, 0.209, 0.014, metal, 0, -0.164)
-  f.box(0, 0.119, -0.122, 0.333, 0.19, 0.006, '#19212a', 0, -0.164)
-  if (active)
-    f.panel(
-      0,
-      0.12,
-      -0.116,
-      0.325,
-      0.181,
-      'notebook-screen',
-      (g, w, h) => {
-        g.scale(w / 320, h / 180)
-        const rect = (x, y, W, H, c) => {
-          g.fillStyle = c
-          g.fillRect(x, y, W, H)
-        }
-        rect(0, 0, 320, 180, '#d6dce0')
-        rect(0, 0, 320, 16, '#466f90')
-        rect(0, 17, 40, 163, '#b5bdc0')
-        rect(97, 28, 151, 153, '#f0f3ef')
-        rect(111, 47, 63, 5, '#3d5c70')
-        for (let i = 0; i < 9; i++) rect(111, 64 + 9 * i, 116 - (i % 4) * 7, 2, '#7e8789')
-      },
-      0,
-      -0.164,
-      true,
-    )
-  f.block(0, 0, 0.355, 0.293, 0.229)
 }
 
 function headphones(f) {
@@ -430,11 +396,11 @@ function upperMath(f, w, d, H, rnd) {
     f.target(0.172, 4.386, 3.368, 0.226)
     return
   }
-  const hilbert = id === 'a5-math-1',
-    germain = id === 'a5-math-7',
+  if (id === 'a5-math-1') return hilbert(frame(f.model, -3.984, -5.086, -half, 0, f.room), H)
+  const germain = id === 'a5-math-7',
     fisher = id === 'a5-math-9'
   const q = f.at(0, 0, fisher || germain ? -half : half)
-  const entrance = fisher ? -4.479 : germain ? -1.13 : hilbert ? 4.19 : -3.23
+  const entrance = fisher ? -4.479 : germain ? -1.13 : -3.23
   const width = d,
     depth = w
   const wall = q.at(id === 'a5-math-5' ? 1.186 : -0.066, -depth / 2 + 0.208)
@@ -447,14 +413,7 @@ function upperMath(f, w, d, H, rnd) {
     for (const side of [-1, 1]) row(q.at(spacing * side, z), deskWidth, 'math', rnd, i === 0)
   })
   instructor(q.at(narrow ? -2.283 : 2.772, -depth / 2 + (narrow ? 1.168 : 1.563)))
-  if (hilbert) {
-    // Return behind the stair, leading to the wider window end.
-    const g = f.at(2.021, d / 2 + 2.139, Math.PI)
-    stacks(g, 3.738, 1.368, 4)
-    canvasStudy(g.at(0.469, -0.147, 0, 1.966), 1.191, 2, true)
-    pinboard(f.at(w / 2 - 0.181, 1.205, -half), 2.119)
-    f.target(entrance, -1.292, -1.312, 0.208)
-  } else if (germain) {
+  if (germain) {
     stacks(q.at(-1.662, depth / 2 - 0.315, Math.PI), 3.628, 0.954, 2)
     pinboard(q.at(1.472, depth / 2 - 0.197, Math.PI), 2.611)
     planter(q.at(-3.77, depth / 2 - 0.584), 1.144)

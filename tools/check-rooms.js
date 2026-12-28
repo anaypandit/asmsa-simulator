@@ -2,6 +2,7 @@
 // linked in docs/VIEWPOINTS.md. The targets are pixels in the original
 // aspect ratios at the widths below. These mark correspondences used to
 // build the rooms, not independent measurements. No photos are required.
+import { hilbertMarks } from './hilbert-landmarks.js'
 import { roomProjection } from './room-projection.js'
 import assert from 'node:assert/strict'
 import { cornerPrints } from '../src/interior/selig-suites.js'
@@ -38,6 +39,7 @@ function observe(code, width, mark, alternate) {
   )
 }
 
+observe('trig', 1080, hilbertMarks)
 observe('strings', 1080, lessonMarks())
 observe('strings', 1080, lessonMarks(true), secondLesson)
 observe('suite', 590, vanityMarks, vanityView)
