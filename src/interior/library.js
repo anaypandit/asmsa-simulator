@@ -5,7 +5,7 @@ import { diningSoffit, libraryOverhang } from './reading-bay.js'
 import { referenceDesk, studyArea } from './library-service.js'
 import { half, seed, sequence } from './model.js'
 import { riverBed } from './stairs.js'
-import { clubSeat, endTable, loungeCorner } from './lobby-seating.js'
+import { clubSeat, endTable, loungeCorner, lobbyDisplays, inscription } from './lobby-seating.js'
 import {
   east,
   west,
@@ -30,54 +30,99 @@ function spot(f, x, z, H, power = 0.66) {
   f.cyl(x, H - 0.044, z, 0.139, 0.023, warm)
   f.light(x, H - 0.073, z, 2.287, power)
 }
+// Projecting the rim in P0496 onto a horizontal plane places the lip
+// near 2.74 m. The west end is close to a half ellipse. The short
+// return above the stair eases in toward the two flights. Keep that
+// lower rim outside the smaller opening in the floor above.
 function cove(f, H) {
-  // A continuous half-ellipse is trimmed out of the soffit. The
-  // opposite side is bounded by the edge of the stair slab.
   const cx = coveCenter,
     rx = 5.148,
-    rz = 3.193,
-    n = 38
+    rz = 3.46,
+    n = 48
+  const lip = 2.743,
+    inner = 3.082,
+    diffuser = lip + 0.044
   const p = (i) => [cx - rx * Math.sin((i * Math.PI) / n), rz * Math.cos((i * Math.PI) / n)]
+  const panel = (x, z) => [x, lip, z]
+  const outer = (a, b, c, d) => {
+    if (c - a < 0.001 || d - b < 0.001) return
+    f.box((a + c) / 2, (lip + H) / 2, (b + d) / 2, c - a, H - lip, d - b, pale)
+    f.block((a + c) / 2, (b + d) / 2, c - a, d - b, H, 0, lip, 'soffit')
+  }
+  function rim(a, b, c, d, lit) {
+    const q = f.at((a + c) / 2, (b + d) / 2, Math.atan2(b - d, c - a))
+    const l = Math.hypot(c - a, d - b)
+    q.box(0, (inner + lip + 0.008) / 2, 0, l + 0.011, inner - lip - 0.008, 0.089, 'plaster #eadfc5')
+    q.box(0, lip + 0.024, 0.026, l + 0.012, 0.032, 0.091, 'plaster #f4f1eb')
+    if (lit) {
+      q.box(0, diffuser, 0.051, l + 0.014, 0.042, 0.045, 'glow #fff7d4')
+      q.box(0, diffuser + 0.036, 0.014, l + 0.021, 0.048, 0.083, 'glow #fbdfa9')
+    }
+  }
   for (let i = 0; i < n; i++) {
     const [a, b] = p(i),
       [c, d] = p(i + 1)
-    const q = f.at((a + c) / 2, (b + d) / 2, Math.atan2(b - d, c - a))
-    const l = Math.hypot(c - a, d - b)
-    q.box(0, H - 0.143, 0, l + 0.017, 0.224, 0.139, 'plaster #f0e9d9')
-    q.box(0, H - 0.139, 0.09, l + 0.014, 0.076, 0.075, warm)
-    q.box(0, H - 0.246, 0.139, l + 0.017, 0.035, 0.044, warm)
-    q.box(0, H - 0.245, -0.009, l + 0.04, 0.031, 0.303, 'plaster #f4f0e2')
-    if ((i + 1) % 5 === 0) q.light(0, H - 0.303, 0.167, 1.991, 0.704)
-    // Vertical extensions use the same edge endpoints so the outer
-    // ceiling has no dark seams, even from the base of the stairs.
-    const y = H - 0.254
-    const top = (x, z) => [x, y, z]
-    f.poly([top(a, b), top(c, d), top(west, d), top(west, b)], pale)
+    rim(a, b, c, d, true)
+    if (i % 6 === 2) f.light(a, diffuser + 0.054, b, 2.151, 0.771, '#ffe6aa')
+    f.poly([panel(a, b), panel(c, d), panel(west, d), panel(west, b)], pale)
+    f.block((a + c + 2 * west) / 4, (b + d) / 2, (a + c) / 2 - west, b - d, H, 0, lip, 'soffit')
   }
-  // The recess is darker than both the outer white plaster and the
-  // light tracing its rim. Continue the panel joints into the recess.
-  const recess = Array.from({ length: n + 1 }, (_, i) => {
-    const [x, z] = p(i)
-    return [x, H - 0.011, z]
-  })
-  f.poly(recess, 'plaster #989074')
-  for (const z of [-1.589, 0, 1.589]) {
-    const x = cx - rx * Math.sqrt(1 - (z / rz) ** 2) + 0.057
-    f.box((x + cx) / 2, H - 0.014, z, cx - x, 0.006, 0.007, '#655f4c')
+  f.poly(
+    Array.from({ length: n + 1 }, (_, i) => {
+      const [x, z] = p(i)
+      return [x, inner, z]
+    }),
+    'plaster #9a906e',
+  )
+  f.block(cx - rx / 2, 0, rx, rz * 2, H, 0, inner, 'soffit')
+  for (const z of [-1.696, 0, 1.696]) {
+    const x = cx - rx * Math.sqrt(1 - (z / rz) ** 2) + 0.061
+    f.box((x + cx) / 2, inner - 0.004, z, cx - x, 0.007, 0.008, '#615d50')
   }
-  const trim = (a, b, c, d) => f.box((a + c) / 2, H - 0.132, (b + d) / 2, c - a, 0.255, d - b, pale)
+  // The quarter curves end at the east side of the well. Only the
+  // underside of the outer band is dropped, keeping the steps clear.
+  const nose = shaftX + 0.005
+  const end = 2.278
+  const turn = (t) => [cx + (nose - cx) * t, rz - (rz - end) * t * t * (0.842 + 0.158 * t)]
   for (const s of [-1, 1]) {
-    trim(west, s < 0 ? -5.64 : rz, 7.045, s < 0 ? -rz : 5.64)
-    trim(shaftX + 0.005, s < 0 ? -rz : 1.549, 7.045, s < 0 ? -1.549 : rz)
-    f.box(cx, H - 0.154, (s * (rz + 3.086)) / 2, 0.104, 0.188, rz - 3.086, pale)
-    // Slender, recessed air slots run parallel to the steel stair.
-    for (const x of [-1.96, 2.363]) {
-      const g = f.at(x, s * 3.729, 0, H - 0.261)
-      g.box(0, -0.003, 0, 2.53, 0.012, 0.162, '#353535')
-      for (let j = -3; j <= 3; j++) g.box(0, -0.011, j * 0.026, 2.54, 0.012, 0.009, steel)
-      for (const k of [-1, 1]) g.box(1.269 * k, -0.013, 0, 0.013, 0.01, 0.172, steel)
+    for (let i = 0; i < 20; i++) {
+      const [a, b] = turn(i / 20),
+        [c, d] = turn((i + 1) / 20)
+      if (s > 0) rim(c, d, a, b, false)
+      else rim(a, -b, c, -d, false)
+      const row = [panel(a, s * b), panel(c, s * d), panel(c, s * rz)]
+      if (i) row.push(panel(a, s * rz))
+      f.poly(s < 0 ? row.reverse() : row, pale)
+      const t = (b + d) / 2
+      f.block((a + c) / 2, (s * (rz + t)) / 2, c - a, rz - t, H, 0, lip, 'soffit')
+      f.poly(
+        [
+          [a, inner, s * b],
+          [a, H, s * b],
+          [c, H, s * d],
+          [c, inner, s * d],
+        ],
+        pale,
+      )
     }
+    outer(west, s < 0 ? -5.64 : rz, 7.045, s < 0 ? -rz : 5.64)
+    outer(nose, s < 0 ? -rz : end, 7.045, s < 0 ? -end : rz)
+    f.box(cx, 0.5 * (inner + H), (s * (rz + 3.193)) / 2, 0.075, H - inner, rz - 3.193, pale)
+    for (const x of [-1.946, 4.392]) {
+      const q = f.at(x, s * 3.642, 0, lip)
+      q.box(0, -0.003, 0, 2.53, 0.009, 0.162, '#353535')
+      for (let j = -4; j <= 4; j++) q.box(0, -0.01, j * 0.019, 2.54, 0.012, 0.008, steel)
+      for (const k of [-1, 1]) q.box(1.269 * k, -0.013, 0, 0.013, 0.01, 0.172, steel)
+    }
+    for (const x of [-6.492, -5.214]) for (const z of [0.721, 2.131, 3.608]) spot(f, x, s * z, lip, 0.509)
+    for (const x of [-3.822, -0.348, 2.437, 4.202]) spot(f, x, s * 4.216, lip, 0.724)
+    spot(f, 6.241, s * 2.601, lip, 0.64)
+    f.light(-1.22, inner - 0.067, s * 2.131, 2.896, 0.691, '#fff2c4')
   }
+  // Light from the upper glazing washes down the stair opening.
+  for (const s of [-1, 1]) f.light(0.93, 3.798, s * 1.271, 4.995, 1.13, '#e4f4ff')
+  // Terminate the return just beyond the last step.
+  outer(nose, -end, 7.045, end)
 }
 
 function lobbyFinishes(f, H) {
@@ -94,17 +139,19 @@ function lobbyFinishes(f, H) {
   // Low returns beyond the dining beam face each other across the
   // passage. Set the light into the vertical lip, clear of the header.
   for (const s of [-1, 1]) {
-    const angle = s < 0 ? 0 : 0.069
-    const q = f.at(-1.992, s < 0 ? -5.278 : 5.025, angle)
-    const span = 7.522
+    const angle = s < 0 ? 0 : 0.038
+    const q = f.at(s < 0 ? -1.992 : 0, s < 0 ? -5.278 : 5.18, angle)
+    const span = s < 0 ? 7.522 : 12.192
     const bottom = 2.511
     q.box(0, (H + bottom) / 2, 0, span, H - bottom, 0.508, pale)
     q.box(0, bottom + 0.035, -s * 0.086, span + 0.012, 0.07, 0.687, 'plaster #eee9d9')
     q.box(0, bottom + 0.132, -s * 0.257, span - 0.136, 0.109, 0.027, 'glow #fff2cb')
+    q.box(0, bottom + 0.151, -s * 0.41, span - 0.061, 0.127, 0.041, 'glow #fff9d7')
+    q.box(0, bottom + 0.217, -s * 0.428, span, 0.022, 0.055, metal)
     q.block(0, -s * 0.086, span, 0.687, H, 0, bottom, 'soffit')
     for (let j = -1; j <= 1; j++) {
-      q.light(j * 2.486, bottom + 0.143, -s * 0.39, 2.265, 0.619)
-      spot(q, j * 2.486, -s * 0.021, bottom, 0.418)
+      q.light(j * span * 0.341, bottom + 0.177, -s * 0.448, 3.098, 1.068, '#fff2c7', true)
+      spot(q, j * span * 0.341, -s * 0.021, bottom, 0.493)
     }
   }
   // Buff masonry and a framed picture flank the opening to the tower.
@@ -139,6 +186,7 @@ function stairGarden(f) {
   const height = f.room.up.rise / 2 - 0.188
   const width = 3.318
   pane.box(0, height / 2, 0, width, height, 0.017, 'glass #b5cecf')
+  inscription(pane)
   pane.box(0, 0.093, 0, width + 0.009, 0.186, 0.079, steel)
   pane.box(0, 0.168, 0.04, width + 0.01, 0.009, 0.009, pier)
   pane.box(0, height - 0.016, 0, width, 0.055, 0.045, metal)
@@ -153,11 +201,13 @@ export function atrium(f, w, d, H) {
   stairGarden(f)
   cove(f, H)
   lobbyFinishes(f, H)
+  lobbyDisplays(f)
   const turn = f.at(east, 0, half)
   const landing = f.room.up.rise / 2
   glass(turn.at(0, 0, 0, landing), 3.012, H - landing)
   turn.box(0, H - 0.153, 0.186, 3.182, 0.288, 0.183, metal)
-  turn.box(0, H + 0.151, 0.136, 6.425, 0.349, 0.111, 'metal #4b4d51')
+  turn.box(0, H + 0.151, 0.136, 6.425, 0.349, 0.111, 'metal #75808a')
+  turn.box(0, H + 0.137, 0.209, 2.862, 0.283, 0.042, 'metal #8793a0')
   turn.box(0, H + 0.315, 0.128, 6.443, 0.027, 0.197, pier)
   // The continuous header runs over the landing posts.
   for (const i of [-1, 1]) {
@@ -172,11 +222,6 @@ export function atrium(f, w, d, H) {
     const q = f.at(2.132, 1.436 * s)
     q.box(0, 0.928, 0, 0.052, 1.855, 0.05, 'metal #818589')
     q.box(0, 0.043, 0, 0.092, 0.086, 0.086, pier)
-    for (const x of [-5.329, -3.717, -1.73, 0.28, 2.528, 4.748, 6.338])
-      spot(f, x, s * (x < 2 ? 4.154 : 4.629), H - 0.255)
-    for (const x of [-5.322, -4.237]) spot(f, x, s * 1.697, H - 0.255)
-    for (const x of [-1.722, 0.72]) spot(f, x, s * 2.269, H)
-    spot(f, 6.241, s * 2.286, H - 0.255)
     for (const x of [-4.742, 5.154]) {
       if (x < 0 && s < 0) continue
       const surround = f.at(x, s * (d / 2 - (x < 0 ? 0.345 : 0.311)))

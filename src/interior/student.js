@@ -98,6 +98,23 @@ function upper(L) {
   if (L === 1) {
     room(f, 'atrium', 'Student Center lobby', 'atrium', [-23.65, -5.64, -9.56, 5.64], {
       windows: false,
+      // P0496 catches the lighted room through the frames on the far
+      // side of the steps. Continue the spacing behind the hidden part.
+      interiorWindows(edge, start, end) {
+        if (edge.other?.id !== 's1office') return []
+        const w = end - start
+        return [
+          {
+            mid: w / 2,
+            width: w - 0.332,
+            base: 0.844,
+            head: 2.276,
+            columns: 6,
+            rails: [],
+            style: 'regular',
+          },
+        ]
+      },
       lamps: false,
       stack: 'library',
       stair: true,

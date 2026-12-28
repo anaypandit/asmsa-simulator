@@ -15,7 +15,8 @@ const groups = {
   'student-center/residence-1': [
     ['cafe', 'chair', 'talk', [24, 26, 56, 58], [25, 9, 11, 43, 45, 57]],
     ['s1hub', 'chair', 'talk', [3, 7]],
-    ['cafe', 'chair', 'talk', [12, 38, 54], [5, 7, 32, 47, 52, 65], 1],
+    ['atrium', 'sofa', 'listen', [1, 3], [], 1],
+    ['cafe', 'chair', 'talk', [12], [38, 54, 7, 32, 47, 52], 1],
     // From the halls the lounges are visible beyond their open ends.
     // They are outside the café sightline, so reuse the same actors.
     ['n1lounge', 'sofa', 'listen', [2, 4], [0]],
@@ -123,7 +124,9 @@ function arrange({ building, floor, model, nav }, compact) {
         // Slot 1 holds the conductor's baton on a different floor.
         if (activity === 'paint') actor = [2, 0, 4, 3][order.indexOf(i)]
         if (activity === 'throw') actor = 5
-        if (band && room === 'cafe') actor = (local + 3) % capacity
+        // The lobby and dining room share a sight line. Slots 0–2
+        // in this batch remain with the three people at the servery.
+        if (band && (room === 'cafe' || room === 'atrium')) actor = local + 3
         const raw = chairs[i]
         if (!raw) continue
         const seat = offset ? { ...raw, y: raw.y + offset } : raw
@@ -139,7 +142,7 @@ function arrange({ building, floor, model, nav }, compact) {
           table,
           visibleIn: owner || seat.room,
           offset,
-          floor: offset || nav.upright(x, z),
+          floor: offset || (seat.floor ?? nav.upright(x, z)),
           toeX: x + Math.sin(a) * (standing ? 0.09 : 0.42),
           toeZ: z + Math.cos(a) * (standing ? 0.09 : 0.42),
         })

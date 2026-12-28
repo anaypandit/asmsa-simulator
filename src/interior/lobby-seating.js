@@ -1,5 +1,85 @@
 import { half } from './model.js'
-import { book, navy, paper, steel } from './furniture.js'
+import { book, navy, paper, steel, ink } from './furniture.js'
+
+// Three lines are visible through the glass behind the stairs in
+// P0496. The words face the seats. Both faces share one thin print.
+export function inscription(pane) {
+  pane.panel(
+    0.414,
+    1.176,
+    -0.01,
+    1.612,
+    0.522,
+    'lobby-education',
+    (g, w, h) => {
+      g.fillStyle = '#363731'
+      g.textAlign = 'left'
+      g.textBaseline = 'middle'
+      g.font = '400 ' + Math.round(h * 0.173) + 'px Arial, sans-serif'
+      for (const [i, line] of [
+        'Intelligence plus character—',
+        'that is the goal of',
+        'true education.',
+      ].entries())
+        g.fillText(line, w * 0.033, h * (0.244 + i * 0.195), w * 0.941)
+      g.font = 'italic ' + Math.round(h * 0.117) + 'px Arial, sans-serif'
+      g.fillText('Martin Luther King, Jr.', w * 0.033, h * 0.871, w * 0.871)
+    },
+    Math.PI,
+    0,
+    false,
+    'panel',
+  )
+}
+
+// Two dark displays by the lobby window, with original small galleries
+// of abstract art in place of the indistinct items on their screens.
+export function lobbyDisplays(f) {
+  for (let i = 0; i < 2; i++) {
+    const mount = f.at(3.869 + i * 0.599, 5.548, Math.PI, 1.548)
+    mount.box(0, 0, 0.027, 0.265, 0.225, 0.058, ink)
+    mount.box(0, 0, 0.083, 0.09, 0.067, 0.108, steel)
+    const face = mount.at(0, 0.154, 0.028)
+    face.box(0, 0, 0, 0.572, 0.421, 0.072, ink, 0, 0.078)
+    face.panel(
+      0,
+      -0.003,
+      0.039,
+      0.518,
+      0.362,
+      'lobby-screen-' + i,
+      (g, w, h) => {
+        g.fillStyle = '#14202c'
+        g.fillRect(0, 0, w, h)
+        g.fillStyle = '#abc0ce'
+        g.font = '600 ' + Math.round(h * 0.076) + 'px Arial, sans-serif'
+        g.fillText(i ? 'SCIENCE' : 'ART', w * 0.045, h * 0.122)
+        for (let k = 0; k < 10; k++) {
+          g.save()
+          g.translate(w * (0.134 + 0.183 * (k % 5)), h * (0.346 + 0.38 * Math.floor(k / 5)))
+          g.fillStyle = ['#515f67', '#526071', '#3f535f', '#4b4d52'][k % 4]
+          g.fillRect(-w * 0.081, -h * 0.148, w * 0.162, h * 0.293)
+          g.rotate(k * 0.36)
+          g.strokeStyle = ['#ddc79f', '#cbd5d6', '#9cc8c4', '#cea394'][k % 4]
+          g.lineWidth = w * 0.007
+          for (let m = 0; m < 4; m++) {
+            g.rotate(Math.PI / 4)
+            g.beginPath()
+            if (i) g.ellipse(0, 0, w * 0.059, w * 0.027, 0, 0, Math.PI * 2)
+            else g.rect(-w * 0.042, -w * 0.026, w * 0.09, w * 0.048)
+            g.stroke()
+          }
+          g.restore()
+        }
+      },
+      0,
+      0.078,
+      true,
+    )
+    face.box(0.25, -0.194, 0.024, 0.015, 0.005, 0.013, 'glow #bfd0e3')
+    mount.block(0, 0.088, 0.587, 0.221, 0.227, 0, -0.228, 'fixture')
+  }
+}
 
 // An original woven star motif for the blue-green chairs in P0496.
 // Physical repeat stays similar on the ends of the short and long bays.
@@ -33,10 +113,10 @@ function weave(f, w, h, side = 0, pitch = 0) {
           g.lineTo(k % 2 ? -0.047 : 0.047, 0.19)
           g.lineTo(0, k % 2 ? 0.387 : 0.329)
           g.lineWidth = k % 2 ? 0.066 : 0.057
-          g.strokeStyle = k % 2 ? '#97b4ac' : '#beb699'
+          g.strokeStyle = k % 2 ? '#bad6cc' : '#ddcfb4'
           g.stroke()
           if (k % 2) {
-            g.fillStyle = '#71918e'
+            g.fillStyle = '#99bbb6'
             g.fillRect(-0.03, 0.421, 0.065, 0.079)
           }
         }
@@ -49,8 +129,8 @@ function weave(f, w, h, side = 0, pitch = 0) {
   f.panel(0, 0, 0, w, h, 'lobby-weave-' + nx + '-' + ny + '-' + side, paint, 0, pitch)
 }
 
-const wool = 'fabric #42747b'
-const cushion = 'fabric #406363'
+const wool = 'fabric #50828a'
+const cushion = 'fabric #517a7b'
 const wood = 'oak #633724'
 
 function feet(f, w, d, height) {
@@ -63,7 +143,7 @@ function feet(f, w, d, height) {
   }
 }
 
-export function clubSeat(f, w, underLanding = false) {
+export function clubSeat(f, w, underLanding = false, watch) {
   feet(f, w, 0.844, 0.112)
   f.soft(0, 0.216, 0, w - 0.024, 0.215, 0.832, wool)
   f.soft(0, 0.429, -0.326, w - 0.011, 0.64, 0.199, wool)
@@ -81,6 +161,9 @@ export function clubSeat(f, w, underLanding = false) {
   const span = (w - 0.301) / seats
   for (let i = 0; i < seats; i++) {
     const q = f.at(span * (i - (seats - 1) / 2), 0)
+    const seat = q.at(0, 0.052).seat(0.449, 'sofa', watch)
+    // The navigable surface above this seat belongs to the landing.
+    if (underLanding) seat.floor = 0
     q.soft(0, 0.378, 0.099, span - 0.006, 0.147, 0.636, cushion, 0, -0.029)
     q.soft(0, 0.57, -0.222, span - 0.012, 0.313, 0.157, wool, 0, -0.134)
     weave(q.at(0, -0.1432, 0, 0.5806), span - 0.09, 0.254, 0, -0.134)
@@ -114,12 +197,13 @@ export function loungeCorner(f) {
   const row = f.at(1.482, 0, -half)
   // The stair rail already owns the footprint of the under-landing
   // seats. Only their projecting corner reaches the lobby walkway.
-  clubSeat(row.at(-0.951, 0), 1.601, true)
+  const chair = f.at(0.703, -2.225)
+  clubSeat(row.at(-0.951, 0), 1.601, true, chair)
   endTable(row.at(0.083, 0), 0.424, 0.771, { underLanding: true })
   clubSeat(row.at(0.847, 0), 1.063, true)
   row.block(-1.626, 0, 0.252, 0.852, 0.758)
   endTable(f.at(1.637, -2.164, -half), 0.641, 0.782, { books: true })
-  clubSeat(f.at(0.703, -2.225), 1.028)
+  clubSeat(chair, 1.028, false, row.at(-0.626, 0))
   endTable(f.at(-0.081, -2.277), 0.491, 0.728)
   clubSeat(f.at(-0.88, -2.225), 1.052)
 }

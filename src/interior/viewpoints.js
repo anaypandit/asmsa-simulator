@@ -43,8 +43,8 @@ export const indoorViews = [
     title: 'Student Center lobby',
     room: 'atrium',
     text: 'The open staircase rises beside a bed of smooth stones. Follow the curve of the light above the seating toward the café.',
-    pose: [-10.394, 1.584, -4.333, -1.0107, -0.0043, 0.0003],
-    lens: [750, 500, 499.54, 486.716, 266.284],
+    pose: [-10.43, 1.7257, -4.1031, -0.9889, -0.0072, -0.0097],
+    lens: [1040, 693, 669.1453, 629.9321, 363.6963],
   },
   {
     ...student('0113'),

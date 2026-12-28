@@ -52,7 +52,7 @@ function occupants(mesh, place) {
     if (position.getY(i) < 0.001 && skeleton.bones[joint].name === 'Heel') {
       const seat = seats.get(root)
       const layer = place.model.beyond.find((b) => b.seats.includes(seat))
-      const floor = layer ? layer.offset : place.nav.upright(seat.x, seat.z)
+      const floor = layer ? layer.offset : (seat.floor ?? place.nav.upright(seat.x, seat.z))
       mesh.getVertexPosition(i, v)
       assert.ok(Math.abs(v.y - floor) < 0.0001, 'Both soles should be flat on the floor')
       feet.add(joint)
@@ -90,7 +90,7 @@ test('Visitor batches follow the active floor and use separate seats and work po
       if (scene.children[1]) {
         const extras = occupants(scene.children[1], place)
         assert.ok(extras.size <= (compact ? 6 : 12))
-        for (const seat of extras.values()) assert.ok(['cafe', 'n1rear'].includes(seat.room))
+        for (const seat of extras.values()) assert.ok(['cafe', 'n1rear', 'atrium'].includes(seat.room))
         assert.equal(new Set([...seats.values(), ...extras.values()]).size, seats.size + extras.size)
       }
     }
@@ -425,6 +425,49 @@ test('Library readers clear the planks as they reach for books and yield to the 
     }
     people.update(scene, { ...place, p: reader }, eye, 18, true)
     assert.ok(![...occupants(scene.children[0], place).values()].includes(reader))
+    people.dispose()
+  }
+})
+
+test('The lounge pair sit below the landing and face each other with clear space for their feet', () => {
+  const shot = indoorViews.find((v) => v.code === 'lobby')
+  const place = photoPlace(shot),
+    eye = overview()
+  setViewpoint(eye, shot)
+  eye.updateMatrixWorld(true)
+  for (const compact of [true, false]) {
+    const scene = new Scene(),
+      people = visitors(compact),
+      v = new Vector3()
+    for (const t of [0, 1.8, 3.1, 7.8, 14]) {
+      people.update(scene, place, eye, t, true)
+      const mesh = scene.getObjectByName('Additional visitors')
+      const { geometry: g, skeleton } = mesh
+      const seats = occupants(mesh, place)
+      const pair = [...seats.values()].filter((s) => s.room === 'atrium')
+      assert.equal(pair.length, 2)
+      const inside = pair.find((s) => s.floor === 0)
+      assert.ok(place.nav.upright(inside.x, inside.z) > 1.99)
+      const roots = skeleton.bones.map((b) => {
+        while (b.parent !== mesh) b = b.parent
+        return b
+      })
+      let left = Infinity,
+        right = -Infinity
+      for (const i of new Set(g.index.array.subarray(0, g.drawRange.count))) {
+        const k = g.attributes.skinIndex.getX(i)
+        const seat = seats.get(roots[k])
+        if (seat?.room !== 'atrium') continue
+        mesh.getVertexPosition(i, v)
+        assert.ok(v.y > -0.001 && v.y < 1.76 && v.x < -14.588)
+        if (v.y > 0.21) continue
+        if (seat === inside) left = Math.min(left, v.z)
+        else right = Math.max(right, v.z)
+      }
+      assert.ok(isFinite(left - right) && left - right > 0.045, 'Space between shoes ' + (left - right))
+    }
+    people.update(scene, place, eye, 15, false)
+    assert.ok(!scene.getObjectByName('Additional visitors').visible)
     people.dispose()
   }
 })

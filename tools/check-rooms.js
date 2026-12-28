@@ -334,6 +334,53 @@ observe('lounge', 600, ({ model, at }) => {
   }
 })
 
+// P0496. The architect's 2,250 px version exposes the pairs of
+// clamping plates on each stair post. Read the upper and lower bolt
+// of each visible row. Only the first section of the office is visible.
+observe('lobby', 1040, ({ pieces, select, at }) => {
+  const bolts = pieces
+    .filter(
+      (p) =>
+        p.kind === 'cylinder' && p.w === 0.025 && p.mat === 'metal #bbbdb7' && p.z < -1.4 && p.x > -14.048,
+    )
+    .sort((a, b) => a.x - b.x || a.y - b.y)
+  assert.equal(bolts.length, 32)
+  for (const [i, [u, high, low]] of [
+    [588, 187, 250],
+    [536, 234, 305],
+    [496, 251, 326],
+    [427, 316, 399],
+    [369, 343, 432],
+    [264, 435, 538],
+    [175, 481, 595],
+  ].entries()) {
+    at('Bolt ' + (i + 1) + ' high', bolts[4 * i + 3], u, high)
+    at('Bolt ' + (i + 1) + ' low', bolts[4 * i], u, low)
+  }
+  const grip = select(
+    (p) => p.kind === 'cylinder' && p.w === 0.044 && p.h > 1.4 && p.h < 1.41 && p.z < -1.4,
+  )
+  at('Landing corner', { ...grip, x: grip.x + grip.h / 2 }, 590, 141)
+  at('Landing end', { ...grip, x: grip.x - grip.h / 2 }, 693, 189)
+  const turn = select(
+    (p) =>
+      p.kind === 'ball' && p.w === 0.045 && Math.abs(p.x + 14.048) < 0.004 && Math.abs(p.z + 0.058) < 0.004,
+  )
+  at('Handrail bend', turn, 451, 180)
+  const edge = select((p) => p.mat === 'stone #c3bda9' && p.w > 2)
+  at('Stone coping', { x: edge.x - edge.w / 2, y: edge.y + edge.h / 2, z: edge.z - edge.d / 2 }, 754, 583)
+  const pane = select((p) => p.mat === 'glass #b5cecf' && p.w > 3)
+  at('Bottom of glass', { ...pane, z: pane.z - 0.5 * pane.w, y: 0.186 }, 686, 576)
+  const frames = pieces
+    .filter((p) => p.mat === 'metal #c6c7bf' && p.w === 0.055 && p.h > 1 && p.z > 5.6)
+    .sort((a, b) => b.x - a.x)
+  assert.equal(frames.length, 7)
+  for (const [i, u] of [70, 134].entries()) {
+    const frame = frames[i]
+    at('Office jamb ' + (i + 1), { ...frame, y: frame.y + frame.h / 2 }, u, i ? 325 : 319)
+  }
+})
+
 observe('library', 1040, ({ model, pieces, at }) => {
   const tops = pieces.filter((p) => p.h === 0.044 && p.d === 0.616).sort((a, b) => b.z - a.z || a.x - b.x)
   assert.equal(tops.length, 8)

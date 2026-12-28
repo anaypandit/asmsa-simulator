@@ -190,3 +190,53 @@ test('The kitchen cart and service stations leave a path through the café', () 
     for (let i = 1; i < path.length; i++) assert.ok(nav.canWalk(path[i - 1], path[i], 0.258))
   }
 })
+
+test('One steel panel spans the turn on each side of the lobby landing', () => {
+  const pieces = model.pieces.filter((p) => p.room === 'atrium')
+  const grips = pieces.filter((p) => p.kind === 'cylinder' && p.w === 0.044 && p.h > 1.4 && p.h < 1.41)
+  assert.equal(grips.length, 2)
+  for (const grip of grips) {
+    const { x, y, z } = grip
+    const across = pieces.filter((p) => Math.abs(p.z - z) < 0.04 && Math.abs(p.x - x) < grip.h / 2)
+    assert.ok(
+      !across.some(
+        (p) =>
+          Math.abs(p.x - x) < 0.55 &&
+          Math.abs(p.y - y + 0.6) < 0.34 &&
+          p.h * Math.abs(Math.cos(p.pitch || 0)) > 0.5,
+      ),
+    )
+    const bolts = across.filter((p) => p.kind === 'cylinder' && p.w === 0.025 && p.mat === grip.mat)
+    assert.equal(bolts.length, 8)
+    for (const sign of [-1, 1]) {
+      const row = bolts.filter((p) => sign * (p.x - x) > 0.5)
+      assert.equal(row.length, 4)
+      assert.equal(new Set(row.map((p) => p.x)).size, 1)
+      assert.ok(row.every((p) => p.y < y - 0.22 && p.y > y - 0.71))
+    }
+  }
+})
+
+test('The lobby cove, office window, display pair and lettering stay on their supporting surfaces', () => {
+  for (const [x, z, y] of [
+    [-20.7, 0, 2.743],
+    [-18.2, 0, 3.082],
+    [-13, 3.8, 2.743],
+  ]) {
+    assert.ok(nav.open(x, z))
+    assert.ok(Math.abs(nav.ceiling(x, z) - y) < 0.002)
+  }
+  const window = model.internalPanes.find((p) => p.room === 'atrium' && p.other === 's1office')
+  assert.ok(window.w > 4)
+  for (const dx of [-1.95, 0, 1.95]) assert.ok(!nav.open(window.x + dx, window.z, 0.06))
+  const screens = model.panels.filter((p) => p.key.startsWith('lobby-screen-'))
+  assert.equal(screens.length, 2)
+  for (const p of screens)
+    assert.ok(p.x - p.w / 2 > window.x + window.w / 2 && p.z < window.z && window.z - p.z < 0.33)
+  const print = model.panels.find((p) => p.key === 'lobby-education')
+  const glass = model.pieces.find((p) => p.mat === 'glass #b5cecf' && p.w > 3 && p.room === 'atrium')
+  assert.ok(print.x < glass.x && Math.abs(glass.x - print.x - glass.d / 2) < 0.002)
+  assert.ok(Math.abs(glass.z - print.z) + print.w / 2 < glass.w / 2)
+  assert.ok(Math.abs(glass.y - print.y) + print.h / 2 < glass.h / 2)
+  assert.ok(Math.sin(print.a) < -0.99)
+})

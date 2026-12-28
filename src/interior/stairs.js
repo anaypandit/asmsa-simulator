@@ -150,6 +150,7 @@ function riverRocks(g, w, travel, hand) {
 }
 
 function rail(g, x, a, b, h0, h1, metal, balustrade, joined = false, gripSide = 0) {
+  if (balustrade?.draw) return balustrade.draw(g, x, a, b, h0, h1, joined, gripSide)
   const span = Math.hypot(a - b, h0 - h1)
   const n = Math.max(1, Math.ceil(span / 1.04))
   for (let i = joined ? 1 : 0; i <= n; i++) {
@@ -307,7 +308,7 @@ function run(
       bridge.box(x, turn - 0.057, 0, 0.084, 0.313, land + 0.043, side)
       bridge.box(x, turn - 0.228, 0, 0.136, 0.029, land + 0.046, metal)
       bridge.box(x, turn + 0.113, 0, 0.116, 0.027, land + 0.064, side)
-      for (const z of [-land * 0.5 + 0.041, 0, land * 0.5 - 0.036]) {
+      for (const z of [-land * 0.5 + 0.041, land * 0.5 - 0.036]) {
         bridge.box(x, turn + 0.508, z, 0.081, 1.072, 0.097, side)
         for (const h of [0.195, 0.268, 0.918, 0.991])
           bridge.cylinder(x + 0.048 * s, turn + h, z, 0.021, 0.033, 0.021, steel, 0, 0, Math.PI / 2)

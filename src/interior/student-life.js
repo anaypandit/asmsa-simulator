@@ -127,7 +127,12 @@ function office(f, w, d) {
     z = d / 2
   worktop(f.at(0.226, -0.564, pi), true)
   cabinet(f.at(-0.165, -z + 0.43), 2.962, 0.561, 0.778, oak)
-  print(f.at(0.08, -z + 0.091, 0, 1.697), 1.347, 0.938, 2)
+  print(f.at(0.279, z - 0.128, pi, 1.697), 1.347, 0.938, 2)
+  stripBoard(f.at(-1.382, z - 0.138, pi, 1.781), 1.216)
+  // The green crown visible just behind the lobby glass.
+  planter(f.at(x - 1.218, -z + 0.485, 0, 0.778), 0.935, 2)
+  brochures(f.at(0.136, -z + 0.411, pi, 0.778))
+  f.light(0.181, 2.874, -1.56, 3.014, 0.863, '#fff1ce')
   for (const i of [-1, 1]) chair(f.at(i * 0.523 + 0.398, 0.361, pi + 0.112 * i), '#4d5b5a')
   stacks(f.at(-x + 0.297, -0.714, half), 2.566, 1.708, 4)
   planter(f.at(x - 0.53, z - 0.588), 1.406, 3)
