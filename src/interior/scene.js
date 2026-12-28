@@ -388,7 +388,7 @@ function buildMeshes(scene, model, materials, compact) {
     }
     for (const m of extra) m.dispose()
   }
-  return { update, drop, supports }
+  return { update, drop, supports, stainedGlass: bitmaps.get('selig-rosette') }
 }
 
 export function roomEnvironment(renderer) {
@@ -402,7 +402,7 @@ export function roomEnvironment(renderer) {
 export function assembly(model, compact, environment, outdoor, nav) {
   const scene = new T.Scene(),
     materials = finishes(model, compact, environment, outdoor)
-  const { update, drop, supports } = buildMeshes(scene, model, materials, compact)
+  const { update, drop, supports, stainedGlass } = buildMeshes(scene, model, materials, compact)
   const reflectors = mirrors(scene, model, compact, outdoor)
   const doors = liveDoors(scene, materials, model, nav)
   if (environment) scene.environment = environment.texture
@@ -432,6 +432,15 @@ export function assembly(model, compact, environment, outdoor, nav) {
     const exposure = 2 ** (shot?.roomStops ?? 0)
     sun.intensity = env.power * 1.19 * (env.roomSun ?? shot?.sunlight ?? 1) * exposure
     ambient.intensity = (1.62 + 0.26 * env.sun) * exposure
+    // Daylight passes through the coloured window. After sunset the
+    // chandeliers leave a little reflected light on the face of the glass.
+    if (stainedGlass) {
+      const daylight = 1 - env.glow
+      stainedGlass.color
+        .setRGB(1, 1, 1)
+        .lerp(env.colors[2], 0.27 + 0.22 * env.glow)
+        .multiplyScalar((0.088 + daylight * (0.984 + env.sun * 0.271)) * exposure)
+    }
     if (prev === env && Math.hypot(p.x - lastX, p.z - lastZ) < radius * 0.42) return
     prev = env
     lastX = p.x

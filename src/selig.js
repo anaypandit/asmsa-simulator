@@ -347,7 +347,7 @@ export function selig(art) {
   box(-3.57, 3.72, 11.42, 15.39, 209.67, 213.649, brick, masonry)
   chapelRoof(G, art, brick)
   wingRoof(G)
-  chapelRose(G)
+  chapelRose(G, art.rose)
   for (const s of [-1, 1]) {
     const side = wall(s > 0 ? 'x+' : 'x-', s > 0 ? 5.48 : -5.23)
     for (const { v, upper, depth, base, width } of chapelPiers.filter((pier) => pier.s === s)) {

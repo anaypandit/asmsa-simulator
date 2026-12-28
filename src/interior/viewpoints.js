@@ -90,8 +90,8 @@ export const indoorViews = [
     afternoon: 'luncheon',
     url: builder + '10/3-scaled.jpg',
     text: 'Look across the wood balcony toward the round window. Choose Walk here to go downstairs to the dedication luncheon. A regular visit shows lecture seating.',
-    pose: [0.0447, 1.5396, -5.2627, 0.0022, -0.14904, -0.00582],
-    lens: [960, 1280, 773.217, 487.548, 660.628],
+    pose: [0.04351, 1.549081, -5.274251, 0.001788, -0.152437, -0.005949],
+    lens: [960, 1280, 774.43568, 488.064898, 663.184074],
   },
   {
     code: 'union',

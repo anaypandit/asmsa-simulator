@@ -1,4 +1,15 @@
-import { archPoint, chapelBays, chapelRibs, rearLancet, sideLancet, tracery, courtDoor } from '../lancet.js'
+import { rosette } from '../rose-glass.js'
+import {
+  archPoint,
+  chapelFloor,
+  roseWindow,
+  chapelBays,
+  chapelRibs,
+  rearLancet,
+  sideLancet,
+  tracery,
+  courtDoor,
+} from '../lancet.js'
 import { half, seed, sequence } from './model.js'
 import { luncheon } from './luncheon.js'
 import {
@@ -515,147 +526,6 @@ function seating(f) {
   }
 }
 
-// Approximate the palette, segmented rim and shield of the round window
-// in the dedication photographs. The hills and open book are our own
-// illustration, not a scan or a reproduction of the official seal.
-function rosette(g, w, h) {
-  g.save()
-  g.translate(w / 2, h / 2)
-  g.scale(w / 2, h / 2)
-  const glass = g.createLinearGradient(-0.8, 0.5, 0.7, -0.72)
-  for (const [t, color] of [
-    [0, '#004636'],
-    [0.27, '#078254'],
-    [0.58, '#005d4d'],
-    [0.83, '#21c0a2'],
-    [1, '#056953'],
-  ])
-    glass.addColorStop(t, color)
-  const gold = '#ffda60'
-  const lead = '#0e181d'
-  function pane(fill, stroke = lead, width = 0.012) {
-    g.closePath()
-    g.fillStyle = fill
-    g.fill()
-    g.strokeStyle = stroke
-    g.lineWidth = width
-    g.stroke()
-  }
-  function ring(r, fill) {
-    g.beginPath()
-    g.arc(0, 0, r, 0, 2 * Math.PI)
-    pane(fill)
-  }
-  ring(0.993, lead)
-  ring(0.982, '#123728')
-  ring(0.957, glass)
-  ring(0.738, '#153e31')
-  ring(0.721, '#192849')
-  for (let i = 0; i < 20; i++) {
-    g.rotate(Math.PI / 10)
-    g.beginPath()
-    g.moveTo(0, 0)
-    g.arc(0, 0, 0.703, 0, Math.PI / 10)
-    pane(['#201c41', '#281f41', '#17204a', '#101a37'][i % 4], '#263055', 0.005)
-  }
-  // The four principal bars divide the surrounding inscription.
-  for (let i = 0; i < 4; i++) {
-    g.rotate(Math.PI / 2)
-    g.fillStyle = lead
-    g.fillRect(-0.019, -0.979, 0.038, 0.273)
-  }
-  for (const sign of [-1, 1]) {
-    g.save()
-    g.scale(sign, 1)
-    g.strokeStyle = gold
-    g.lineWidth = 0.021
-    g.beginPath()
-    g.moveTo(0.085, 0.636)
-    g.quadraticCurveTo(0.618, 0.428, 0.558, -0.194)
-    g.stroke()
-    for (let i = 0; i < 8; i++) {
-      g.save()
-      const a = -0.321 + i * 0.219
-      g.translate(0.569 * Math.cos(a), 0.579 * Math.sin(a))
-      g.rotate(a + 0.15)
-      g.beginPath()
-      g.moveTo(-0.032, 0.122)
-      g.quadraticCurveTo(0.126, 0.006, 0.076, -0.127)
-      g.quadraticCurveTo(-0.04, -0.079, -0.032, 0.122)
-      pane(i % 2 ? '#edaf29' : gold, '#bb8329', 0.006)
-      g.restore()
-    }
-    g.restore()
-  }
-  g.beginPath()
-  g.moveTo(0, -0.602)
-  for (const s of [1, -1]) {
-    if (s < 0) g.moveTo(0, -0.602)
-    g.quadraticCurveTo(s * 0.139, -0.385, s * 0.457, -0.349)
-    g.quadraticCurveTo(s * 0.447, 0.223, 0, 0.502)
-    g.lineTo(0, -0.602)
-  }
-  pane(glass, gold, 0.038)
-  for (const s of [1, -1]) {
-    g.beginPath()
-    g.moveTo(0, 0.298)
-    g.quadraticCurveTo(s * 0.142, 0.216, s * 0.252, 0.218)
-    g.lineTo(s * 0.32, -0.117)
-    g.quadraticCurveTo(s * 0.146, -0.17, 0, -0.021)
-    pane(s > 0 ? '#ffd862' : '#eb9b28', '#233464', 0.016)
-    g.beginPath()
-    g.moveTo(0, 0.221)
-    g.quadraticCurveTo(s * 0.078, 0.143, s * 0.224, 0.166)
-    g.lineTo(s * 0.292, -0.175)
-    g.quadraticCurveTo(s * 0.146, -0.182, 0, -0.039)
-    pane(s > 0 ? '#ffeda1' : '#ffe373', '#a96028', 0.006)
-  }
-  g.fillStyle = gold
-  for (const s of signs) {
-    g.save()
-    g.translate(0.832 * s, -0.089)
-    g.beginPath()
-    for (let i = 0; i < 10; i++) {
-      const angle = 0.2 * Math.PI * i
-      const r = i % 2 ? 0.024 : 0.065
-      g.lineTo(r * Math.sin(angle), -r * Math.cos(angle))
-    }
-    pane(gold, '#82701e', 0.004)
-    g.restore()
-  }
-  g.fillStyle = gold
-  for (const [t, span, s] of [
-    ['ARKANSAS SCHOOL FOR', 2.435, 1],
-    ['MATHEMATICS • SCIENCES • ARTS', 2.959, -1],
-  ]) {
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    for (const [i, c] of Array.from(t).entries()) {
-      g.save()
-      g.rotate(s * span * (i / (t.length - 1) - 0.5))
-      // Draw with a larger working font to avoid subpixel font rounding.
-      g.translate(0, -s * 0.836)
-      g.scale(0.001, 0.001)
-      g.font = 'bold ' + (s > 0 ? 141 : 120) + 'px Georgia, serif'
-      g.fillText(c, 0, 0, 104)
-      g.restore()
-    }
-  }
-  const gleam = g.createRadialGradient(0.433, -0.653, 0.02, 0.42, -0.64, 0.67)
-  gleam.addColorStop(0, 'rgba(197,255,207,.46)')
-  gleam.addColorStop(0.52, 'rgba(96,225,154,.123)')
-  gleam.addColorStop(1, 'rgba(120,212,160,0)')
-  ring(0.959, gleam)
-  const random = seed('lead')
-  for (let j = 0; j < 7700; j++) {
-    const t = random() * Math.PI * 2,
-      r = Math.sqrt(random()) * 0.944
-    g.fillStyle = random() < 0.62 ? 'rgba(239,244,239,.11)' : 'rgba(3,23,39,.17)'
-    g.fillRect(Math.cos(t) * r, Math.sin(t) * r, 0.012, 0.018)
-  }
-  g.restore()
-}
-
 function slide(g, w, h) {
   // The projection is illustrative. Keep its whites less intense than
   // the daylight and leave a little light wash at the screen edges.
@@ -726,24 +596,36 @@ function proscenium(f) {
     }
     q.box(s * 3.175, h + 2.1, 0.049, 0.457, 4.224, 0.076, cream)
     // Short wall brackets and slim dark sound cabinets flanking the arch.
-    const b = q.at(s * 4.473, 0.158, -s * 0.102)
+    const b = q.at(s * 4.5, 0.158, -s * 0.102, 0.049)
     b.box(0, 3.041, -0.034, 0.094, 0.439, 0.173, black)
-    q.box(s * 4.473, 3.041, -0.047, 0.157, 0.324, 0.211, black)
+    q.box(s * 4.5, 3.09, -0.047, 0.157, 0.324, 0.211, black)
     b.soft(0, 3.028, 0.117, 0.337, 0.762, 0.239, '#191b20')
     b.box(0, 3.024, 0.241, 0.291, 0.711, 0.011, 'fabric #2b2d2f')
     b.box(0, 2.728, 0.25, 0.045, 0.018, 0.008, '#929088')
     for (let i = 0; i < 17; i++) b.box(0, 2.749 + 0.037 * i, 0.248, 0.284, 0.007, 0.007, '#222425')
   }
   const wall = f.at(-0.031, screenWall, Math.PI)
-  const round = wall.at(-0.07, 0)
+  const { x, center, diameter } = roseWindow
+  const round = wall.at(wall.x - x, 0, 0, center - chapelFloor)
+  // Stepped plaster return, metal fillet and a dark rebate. The metal
+  // bars sit just proud of the glass so they catch light from the side.
   for (const [size, z, d, mat] of [
     [2.108, 0.016, 0.046, fillet],
-    [1.98, 0.061, 0.063, pale],
-    [1.895, 0.089, 0.028, brass],
-    [1.867, 0.11, 0.034, black],
+    [2.067, 0.037, 0.024, pale],
+    [2.022, 0.049, 0.017, fillet],
+    [1.989, 0.061, 0.063, pale],
+    [1.96, 0.082, 0.036, fillet],
+    [1.932, 0.089, 0.037, pale],
+    [1.895, 0.105, 0.018, brass],
+    [1.867, 0.113, 0.029, black],
   ])
-    round.cylinder(0, 7.075, z, size, d, size, mat, 0, half)
-  round.panel(0, 7.075, 0.131, 1.852, 1.852, 'selig-rosette', rosette, 0, 0, true)
+    round.cylinder(0, 0, z, size, d, size, mat, 0, half)
+  round.panel(0, 0, 0.131, diameter, diameter, 'selig-rosette', rosette, 0, 0, true)
+  for (let j = 0; j < 4; j++) {
+    const a = j * half
+    const pt = (t) => [Math.cos(a) * t, Math.sin(a) * t, 0.14]
+    round.rod(pt(0.657), pt(0.917), 0.025, 'metal #292927')
+  }
   wall.box(0, 3.21, 0.16, 4.394, 2.811, 0.068, '#191e22')
   wall.panel(0, 3.21, 0.198, 4.28, 2.684, 'selig-slide', slide, 0, 0, true)
   wall.box(0, 4.685, 0.121, 4.572, 0.158, 0.229, pale)

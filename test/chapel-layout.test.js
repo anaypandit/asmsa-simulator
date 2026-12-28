@@ -8,6 +8,8 @@ import { buildLevel, wayfinding } from '../src/interior/level.js'
 import { auditorium } from '../src/interior/court.js'
 import { stepInside, visit, walkToRoom } from '../src/interior/visit.js'
 import { chapelBays, chapelPiers, sideLancet } from '../src/lancet.js'
+import { chapelRose } from '../src/chapel-rose.js'
+import { rosette } from '../src/rose-glass.js'
 import { blocked } from '../src/campus.js'
 import { world } from '../src/layout.js'
 import { interiorLink, readLink } from '../src/links.js'
@@ -142,6 +144,61 @@ test('The pointed heads of all nine side windows admit a view beneath the ceilin
         hit.applyMatrix4(local.clone().invert())
         assert.ok(hit.distanceTo(eye) > 1.18, 'Blocked by ' + p.mat + ' at bay ' + pane.z)
       }
+    }
+  }
+})
+
+test('The round glass fits one stone opening across the lawn, floor and balcony', () => {
+  const faces = [],
+    discs = [],
+    metal = []
+  const paint = {}
+  chapelRose(
+    {
+      face: (points) => faces.push(...points),
+      part: (...p) => discs.push(p),
+      bar: (a, b) => metal.push([a, b]),
+    },
+    paint,
+  )
+  assert.equal(discs.length, 1)
+  const [x, z, y, w, , h, , finish, , shape] = discs[0]
+  assert.equal(shape, 'disk')
+  assert.equal(finish, paint)
+  assert.equal(w, h)
+  assert.ok(w > 1.8 && w < 1.9)
+  assert.equal(metal.length, 4)
+  const same = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} vs ${b}`)
+  // Check the actual masonry vertices, including the shadow line,
+  // independently of the constants used to locate the glass.
+  for (const [axis, center] of [
+    [0, x],
+    [2, y],
+  ]) {
+    const coords = faces.map((q) => q[axis])
+    same((Math.min(...coords) + Math.max(...coords)) / 2, center)
+  }
+  const rims = faces.map(([u, , v]) => Math.hypot(u - x, v - y))
+  assert.ok(Math.min(...rims) < w / 2 && Math.max(...rims) > w / 2)
+  for (const floor of [main, gallery]) {
+    const m = buildLevel(floor).model
+    const panes = m.panels.filter((p) => p.key === 'selig-rosette')
+    assert.equal(panes.length, 1)
+    const [p] = panes
+    assert.equal(p.paint, rosette)
+    same(p.x, x)
+    same(p.y + floor.base, y)
+    same(p.w, w)
+    same(p.h, h)
+    same(Math.cos(p.a), -1)
+    assert.ok(z - p.z > 0.25 && z - p.z < 0.58)
+    const bars = m.pieces.filter(
+      (v) => v.room === 'nave' && v.mat === 'metal #292927' && Math.abs(v.z - p.z) < 0.012,
+    )
+    assert.equal(bars.length, 4)
+    for (const bar of bars) {
+      same(Math.hypot(bar.x - p.x, bar.y - p.y), 0.787)
+      assert.ok(bar.z < p.z && bar.z + bar.w / 2 > p.z)
     }
   }
 })

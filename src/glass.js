@@ -56,7 +56,17 @@ export function glazing(env, closed = false) {
     vec3 daylight=max(vec3(.008),outgoingLight-emissive)*variation;
     float reflectivity=.41+.16*sky+.35*fresnel;
     vec3 outside=reflection*mix(vec3(.92,.99,1.04),vec3(.037,.053,.094),atNight);
-    #ifdef UNLIT_BLOCK
+    #ifdef ROSE_GLASS
+      // Rippled glass reflects the trees, lawn and sky over the coloured
+      // panes. Oblique views pick up a stronger reflection. The material's
+      // emissive map transmits the warm light of the hall after sunset.
+      float band=length(aperture.xy);
+      float edge=1.-smoothstep(.4,.485,band);
+      float tilt=.061+.118*edge+.039*warp;
+      float diffuseSky=.011+.002*warp;
+      outgoingLight+=mix(vec3(diffuseSky),vec3(.001),atNight)+
+                     outside*(tilt+.43*fresnel)*(.47+.53*edge);
+    #elif defined(UNLIT_BLOCK)
       // Smoke-tinted windows in the former hospital and Pine Street span.
       // Retain sky reflections at grazing angles without lighting the rooms.
       vec3 smoked=mix(vec3(.29,.32,.41),vec3(.66,.69,.74),fresnel);

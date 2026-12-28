@@ -1,5 +1,5 @@
 import { chapelAxis } from '../layout.js'
-import { courtDoor, wingDoor, wingLights, dressingLight } from '../lancet.js'
+import { chapelFloor, courtDoor, wingDoor, wingLights, dressingLight } from '../lancet.js'
 import { exit, finish, level, link, room } from './plan.js'
 import { galleryRise, galleryFront, galleryBend, galleryDoors, westStore } from './vault-stair.js'
 
@@ -73,7 +73,10 @@ function backstage(f, tall) {
   exit(f, 'lobby', -0.23, 16.59, 1.21, { clear: 2.242 })
 }
 function chapel() {
-  const f = level('chapel', '1', 'Restored chapel', 206.54, 3.01, { main: 'nave', finish: 'stone #9f9485' })
+  const f = level('chapel', '1', 'Restored chapel', chapelFloor, 3.01, {
+    main: 'nave',
+    finish: 'stone #9f9485',
+  })
   const tall = { height: 9.602, handmade: true, wall: 'plaster #eeeae2' }
   room(
     f,

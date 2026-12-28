@@ -222,6 +222,9 @@ export function createView(canvas, opts, prepare = null) {
     stars.material.opacity = env.stars
     glow(env.glow, env.overcast, dormantGrass(setting, now))
     art.light.color.copy(bulb)
+    art.rose.color.setScalar(0.064 + 0.048 * env.glow)
+    art.rose.emissive.copy(bulb)
+    art.rose.emissiveIntensity = 0.052 + 0.61 * env.glow
     art.glass.emissive.copy(lit)
     art.glass.emissiveIntensity = env.intensity
     art.darkGlass.emissive.copy(art.glass.emissive)

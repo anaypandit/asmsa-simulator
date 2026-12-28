@@ -65,6 +65,8 @@ Indoors, [figures sample the room’s light](../src/interior/people-light.js) af
 
 ### Daylight and glass
 
+Selig Auditorium’s [round glass](../src/rose-glass.js) is drawn in code. The green rim, dark center, three panels and gold details follow the [dedication photographs](VIEWPOINTS.md#checking-indoor-landmarks). The emblems, inscription and patterns in the glass are interpretations. A single drawing supplies both sides. Daylight brightens the indoor face. The exterior reflects the simulated campus, and after dark the warm hall lighting shows through the glass. The lighting is illustrative.
+
 The [roof material](../src/standing-seam.js) reflects the simulated sun, clouds and sky across raised seams. The apparent sheen changes with the angle of view. The paving reflects a broad band of light below Administration at night. Fixture placement and the lighting conditions in the [photographic views](VIEWPOINTS.md) are approximate.
 
 Furnishings behind the exterior glass come from the [same room descriptions](../src/interior/window-rooms.js) as the walkable interiors. Small details, people and labels are omitted from that pass. Reflections use campus views rendered from the model. The [room light grid](../src/interior/irradiance.js) separates nearby lamps from daylight so the café can light the library indirectly. The fourth channel of the grid stores a brightness-weighted color shift, so the LED panels in Selig Hall can light the corridor more coolly than lamps in the lounge. The [final filter](../src/interior/halation.js) diffuses a small amount of light from the brightest surfaces. These effects approximate illumination, exposure and glass reflectivity. They are not photometric measurements.

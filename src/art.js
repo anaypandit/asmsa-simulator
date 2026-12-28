@@ -9,6 +9,7 @@ import { reflectionMap } from './reflections.js'
 import * as T from 'three'
 import { runningBond } from './masonry.js'
 import { paint } from './paint.js'
+import { rosette } from './rose-glass.js'
 export { paint, plot, circle, stroke } from './paint.js'
 export { terrain } from './paving.js'
 
@@ -19,7 +20,16 @@ export function makeArt(scene, baking = false) {
   const coated = standingSeam()
   const leaves = new T.MeshLambertMaterial({ flatShading: true })
   const light = new T.MeshBasicMaterial()
+  // The lettering faces the room. From outside the glass is dark in
+  // daylight and the lit interior shows through after sunset.
+  const disc = paint(384, 384, rosette)
+  disc.repeat.x = -1
+  disc.offset.x = 1
   const env = baking ? null : reflectionMap()
+  const rose = glazing(env)
+  rose.defines.ROSE_GLASS = 1
+  rose.map = rose.emissiveMap = disc
+  rose.alphaTest = 0.3
   const glass = glazing(env),
     darkGlass = glazing(env, true)
   const { masonry, buffBrick } = runningBond()
@@ -203,6 +213,7 @@ export function makeArt(scene, baking = false) {
     light,
     glass,
     darkGlass,
+    rose,
     masonry,
     buffBrick,
     fieldstone,

@@ -1,3 +1,5 @@
+import { roseWindow } from './lancet.js'
+
 // The dark opening in the two calibrated 2024 exterior views is
 // about 1.8 m across. The older lawn photo shows the profile of the
 // stonework more clearly. Each pair is radius and projection in metres.
@@ -17,10 +19,11 @@ const surround = [
   [0.901, 0.041, '#6d6860'],
   [0.878, 0.023, '#212225'],
 ]
-const rim = ['#2a2b35', '#212636', '#2b3036', '#2a3139', '#212738', '#232936']
 
-export function chapelRose({ face, bar }) {
-  const point = (x, y, d) => [0.07 + x, 15.454 + d, 213.42 + y]
+export function chapelRose({ face, bar, part }, material) {
+  const { x, center, diameter } = roseWindow
+  const depth = 15.454
+  const point = (u, y, d) => [x + u, depth + d, center + y]
   const radial = (angle, r, d) => point(r * Math.cos(angle), r * Math.sin(angle), d)
   const step = Math.PI / 24
   for (let i = 0; i < 48; i++) {
@@ -36,44 +39,10 @@ export function chapelRose({ face, bar }) {
       if (seam > a) band(p, q, '#968e82', a, seam)
       band(p, q, q[2], seam)
     }
-    band([0.889, 0.024], [0.822, 0.028], '#17181b')
-    band([0.822, 0.028], [0.634, 0.028], rim[Math.floor(i / 2) % 6])
-    band([0.634, 0.028], [0.617, 0.037], '#6e7070')
-    band([0.617, 0.037], [0.591, 0.028], '#5e5e57')
-    const gold = Math.abs(Math.sin(a + step / 2)) < 0.44
-    face(
-      [point(0, 0, 0.028), radial(a, 0.591, 0.028), radial(b, 0.591, 0.028)],
-      gold ? '#5b462c' : i % 3 ? '#23282a' : '#1f2529',
-    )
-    if (i % 3 === 0) {
-      bar(radial(a, 0.619, 0.04), radial(a, 0.82, 0.04), i % 12 ? 0.012 : 0.024, '#717371')
-    }
+    band([0.889, 0.024], [0.852, 0.036], '#17181b')
+    band([0.852, 0.036], [0.851, 0.024], '#343631')
+    if (i % 12 === 0) bar(radial(a, 0.657, 0.039), radial(a, 0.867, 0.039), 0.025, '#34332f', 'cyl')
   }
-
-  // Original, simplified leadwork with a shield and amber side panes.
-  const edge = [
-    [0, 0.537],
-    [0.077, 0.459],
-    [0.232, 0.387],
-    [0.405, 0.346],
-    [0.371, 0.103],
-    [0.341, -0.035],
-    [0.269, -0.179],
-    [0.168, -0.301],
-    [0, -0.405],
-  ]
-  for (const s of [-1, 1]) {
-    const at = ([x, y], depth = 0.055) => point(s * x, y, depth)
-    for (let i = 1; i < edge.length; i++) {
-      const a = at(edge[i - 1])
-      const b = at(edge[i])
-      const facet = [point(0, 0, 0.038), at(edge[i - 1], 0.038), at(edge[i], 0.038)]
-      face(s < 0 ? facet : facet.reverse(), i % 2 ? '#182923' : '#1b2825')
-      bar(a, b, 0.032, '#88897b')
-    }
-    bar(at([0, 0.02]), at([0.279, -0.175]), 0.027, '#838174')
-    bar(at([0.354, 0.016]), at([0.605, 0.016]), 0.017, '#8b8470')
-    for (const d of [-1, 1]) bar(at([0.313, 0.298 * d]), at([0.406, 0.447 * d]), 0.014, '#766b50')
-  }
-  bar(point(0, 0.53, 0.055), point(0, 0.02, 0.055), 0.027, '#898775')
+  // A stone reveal masks the outside edge of the same glazed disc.
+  part(x, depth + 0.022, center, diameter, 0.001, diameter, '#fff', material, 0, 'disk')
 }

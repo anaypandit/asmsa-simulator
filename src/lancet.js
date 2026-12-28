@@ -3,6 +3,9 @@
 // the local v coordinates of the existing exterior model. The first bay
 // on the Selig Hall side contains the garden doors.
 export const chapelFloor = 206.54
+// A joint estimate from three gallery angles and two distant views
+// of the gable. The nave and both faces share one local centreline.
+export const roseWindow = { x: 0.125, center: 213.525, diameter: 1.848 }
 // Estimated doorway positions and window stations, shared
 // with the two covered entrances on the Selig Hall side.
 export const courtDoor = { x: -6.28, z: -3.095, span: 2.86, w: 1.994, h: 2.238 }
