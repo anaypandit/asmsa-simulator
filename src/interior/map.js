@@ -1,3 +1,4 @@
+import { roomEdges } from './setups.js'
 import { wayfinding } from './level.js'
 import { clamp, roomAt, contains } from './model.js'
 
@@ -445,7 +446,7 @@ export function drawPlan(
     }
   }
   const candidates = []
-  for (const e of floor.parts) {
+  for (const e of roomEdges(floor, setup)) {
     let start = 0
     g.strokeStyle = e.other ? '#78838c' : '#374652'
     g.lineWidth = e.other ? clamp(scale * 0.124, 0.98, 2.81) : clamp(scale * 0.172, 1.657, 4.11)

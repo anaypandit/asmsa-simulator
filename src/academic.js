@@ -8,6 +8,8 @@ import {
   galleryBays as opening,
   galleryFace,
   galleryReturn,
+  hallSideLights,
+  hallGalleryDoor,
   hallFront,
   hallFrame,
   studioSlots,
@@ -386,7 +388,14 @@ export function creativity(art) {
   interior.panel(5.579, 29.184, highWalk, 202.13, 0.035, '#78847b')
   box(17.12, 20.449, galleryReturn.z, 20.14, 198.632, highWalk - 0.006, '#946d55', masonry)
   deckSurface(art, frame(art, cicAxis))
-  for (const v of [-7.992, 9.61]) interior.door(v, 1.188, highWalk, 2.272, 0.044)
+  interior.door(-7.992, 1.188, highWalk, 2.272, 0.044)
+  interior.door(hallGalleryDoor.z, hallGalleryDoor.w, highWalk, hallGalleryDoor.head, 0.044)
+  for (const { z, w, base, head } of hallSideLights)
+    interior.pane(z, w, highWalk + base, highWalk + head, {
+      offset: 0.048,
+      trim: '#b3b4b0',
+      tint: '#50646d',
+    })
   const screen = perforated(simple)
   function guard(side, a, b, count) {
     const t = (a + b) / 2,

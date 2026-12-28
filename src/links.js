@@ -1,3 +1,4 @@
+import { roomLayout } from './interior/setups.js'
 import { buildingById } from './interior/catalog.js'
 import { gardenStops } from './pollinators.js'
 import { lighting } from './options.js'
@@ -24,8 +25,8 @@ export const destinations = [
 const live = 'https://anaypandit.github.io/asmsa-simulator/'
 
 export function interiorLink(building, room, setup) {
-  const event = setup === 'luncheon' && building.id === 'auditorium'
-  return live + '#inside/' + building.id + '/' + room.id + (event ? '/luncheon' : '')
+  const event = roomLayout(building.id, setup)
+  return live + '#inside/' + building.id + '/' + room.id + (event ? '/' + event.id : '')
 }
 
 export function destinationLink(site) {
@@ -111,7 +112,7 @@ export function readLink(hash) {
   if (hash.length > 128 || !hash.startsWith('#')) return null
   const [mode, a, b, rest, extra] = hash.slice(1).split('/')
   if (rest !== undefined) {
-    if (mode !== 'inside' || a !== 'auditorium' || rest !== 'luncheon' || extra !== undefined) return null
+    if (mode !== 'inside' || !roomLayout(a, rest) || extra !== undefined) return null
     const building = buildingById(a)
     return building.rooms.has(b) ? { mode, building, room: b, setup: rest } : null
   }

@@ -1,4 +1,4 @@
-// Match identifiable details of two rooms against the public photographs
+// Match identifiable details of three rooms against the public photographs
 // linked in docs/VIEWPOINTS.md. The targets are pixels in the original
 // aspect ratios at the widths below. These mark correspondences used to
 // build the rooms, not independent measurements. No photos are required.
@@ -127,4 +127,40 @@ observe('serving', 900, ({ model, room, nav, select, at }) => {
     804,
     211,
   )
+})
+
+observe('ensemble', 672, ({ pieces, nav, room, select, at }) => {
+  const panes = pieces.filter((p) => p.mat === 'glow #c9d9e1' && p.x > 16).sort((a, b) => a.z - b.z)
+  assert.equal(panes.length, 2)
+  for (const [i, [left, right, head, u, v]] of [
+    [132, 150.3, 65, 143, 84],
+    [404.8, 420.8, 70, 412.4, 86.4],
+  ].entries()) {
+    const { x, y, z, w, h } = panes[i]
+    at('Transom ' + (i + 1) + ' upper left', { x, y: y + h / 2, z: z - w / 2 }, left, head)
+    at('Transom ' + (i + 1) + ' upper right', { x, y: y + h / 2, z: z + w / 2 }, right, head)
+    at('Transom ' + (i + 1) + ' cross rail', { x, y: y - h / 2, z }, u, v)
+  }
+  const door = nav.doors.find(({ d }) => d.from === room.id && d.to === 'terrace').d
+  at('Gallery door upper left', { x: door.x, y: door.h, z: door.z - door.w / 2 }, 170, 94)
+  at('Gallery door upper right', { x: door.x, y: door.h, z: door.z + door.w / 2 }, 201, 94.5)
+  at(
+    'Gallery door sign',
+    select((p) => p.mat === 'glow #6cc48a'),
+    184.5,
+    75,
+  )
+  const seam = select((p) => p.mat === '#a7a49e')
+  at('Jamb at transom height', { ...seam, y: seam.y - seam.h / 2 }, 219, 67)
+  // Two opposite ends of the horizontal diameter. Average the two
+  // nearest luminous segments on each side of the suspension ring.
+  const ring = pieces
+    .filter((p) => p.mat === 'glow #fffadf' && p.x > 9 && p.x < 12)
+    .sort((a, b) => a.z - b.z)
+  assert.equal(ring.length, 36)
+  function mid(a, b) {
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }
+  }
+  at('Ring, left', mid(ring[0], ring[1]), 317, 7.5)
+  at('Ring, right', mid(ring.at(-2), ring.at(-1)), 382.5, 7.5)
 })

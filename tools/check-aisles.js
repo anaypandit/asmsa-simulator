@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { directory } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
+import { roomLayouts } from '../src/interior/setups.js'
 import { seed } from '../src/interior/model.js'
 import { follow } from '../src/walk.js'
 
@@ -16,7 +17,7 @@ let starts = 0,
   corrections = 0,
   checked = 0
 for (const building of directory) {
-  const setups = building.id === 'auditorium' ? [undefined, 'luncheon'] : [undefined]
+  const setups = [undefined, ...roomLayouts.filter((q) => q.site === building.id).map((q) => q.id)]
   for (const floor of building.floors)
     for (const setup of setups) {
       const { nav, model } = buildLevel(floor, setup)

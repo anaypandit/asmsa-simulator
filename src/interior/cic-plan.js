@@ -4,6 +4,8 @@ import {
   hallFrame,
   avenueLights,
   galleryBays,
+  hallSideLights,
+  hallGalleryDoor,
   studioSlots,
   studioClerestories,
   workshopLights,
@@ -317,8 +319,26 @@ function terraceEntry(f, lobby) {
     })
   }
 }
+// The gallery itself is lit by the tall openings along Whittington.
+// Keep the two sidelights transparent to that second space.
+function musicGlazing(edge, start, end) {
+  if (edge.other?.id !== 'terrace' || edge.dz < 0.99) return []
+  return hallSideLights
+    .filter(({ z }) => z > edge.z + start && z < edge.z + end)
+    .map(({ z, w, base, head }) => ({
+      mid: z - edge.z - start,
+      width: w,
+      base,
+      head,
+      columns: 1,
+      rails: [],
+      style: 'regular',
+    }))
+}
+
 // The dashed cross-lines on sheet A110 indicate three sections. The
-// simulator shows an open event setup with the tracks visible above.
+// regular hall has the tracks visible above the open floor. The
+// rehearsal setup closes the divider next to the music wing.
 // Room names in the schedule do not establish which end is which.
 function oaklawnHall(f, lobby, hall) {
   const wall = -2.54
@@ -369,7 +389,13 @@ function oaklawnHall(f, lobby, hall) {
       [-1.415, 10.07],
       [wall, 10.07],
     ],
-    setup,
+    {
+      ...setup,
+      wall: 'plaster #d0cfce',
+      floor: 'ribbed #75736c',
+      interiorWindows: musicGlazing,
+      keywords: 'wind rehearsal ensemble conductor',
+    },
   )
   open(f, 'oaklawn', 'oaklawn-plaza')
   open(f, 'oaklawn', 'oaklawn-music')
@@ -430,7 +456,14 @@ function oaklawnHall(f, lobby, hall) {
     height: 2.54,
   })
   link(f, 'oaklawn-plaza', 'terrace', 1.188, [17.17, -7.992], 'frame')
-  link(f, 'oaklawn-music', 'terrace', 1.188, [17.17, 9.61], 'frame')
+  const door = link(f, 'oaklawn-music', 'terrace', hallGalleryDoor.w, [17.17, hallGalleryDoor.z], 'glass')
+  Object.assign(door, {
+    sidelight: { run: 0 },
+    plaque: false,
+    aluminiumTrim: true,
+    finish: 'metal #d3d7dc',
+    h: hallGalleryDoor.head,
+  })
 }
 
 function morrisWing(f, hall) {

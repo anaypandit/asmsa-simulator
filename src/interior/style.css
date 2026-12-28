@@ -367,6 +367,21 @@
   font-weight: 625;
   background: #eceef1;
 }
+#levelButtons #changeLayout {
+  width: auto;
+  margin-left: auto;
+  font-size: 13px;
+  gap: 6px;
+  background: #e6eef6;
+  color: #174664;
+}
+#levelButtons #changeLayout:hover {
+  background: #d6e6f6;
+}
+#changeLayout svg {
+  width: 16px;
+  height: 16px;
+}
 #levelButtons [aria-pressed='true'] {
   color: #fff;
   background: #171b20;
@@ -878,6 +893,11 @@
     overflow: hidden;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+  }
+}
+@media (max-width: 367px) {
+  #levelButtons:has(#changeLayout:not([hidden])) span {
+    display: none;
   }
 }
 @media (max-width: 420px) {

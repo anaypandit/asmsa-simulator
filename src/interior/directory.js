@@ -1,3 +1,4 @@
+import { roomLayout, roomLayouts } from './setups.js'
 import { elevatorAt, stops, takeElevator, stepRide } from './rides.js'
 import { directory, buildingAt, buildingById } from './catalog.js'
 import { visit, atDoor, stopInside, goInside } from './visit.js'
@@ -109,10 +110,8 @@ export function interiors({
     mode('play')
     hud()
     const status = badges[b.group]
-    notice(
-      b.short + ' · ' + (a.model.setup === 'luncheon' ? '2022 luncheon · Approximation' : status),
-      true,
-    )
+    const layout = roomLayout(b.id, a.model.setup)
+    notice(b.short + ' · ' + (layout ? layout.label + ' · Approximation' : status), true)
   }
   function through(forward, right) {
     if (prefs.flat) return false
@@ -201,7 +200,11 @@ export function interiors({
       buttons.append(key)
     }
     const desc = make('span')
-    buttons.append(desc)
+    desc.id = 'floorTitle'
+    const swap = make('button')
+    swap.id = 'changeLayout'
+    swap.hidden = true
+    buttons.append(desc, swap)
     show()
     chooseFloor(picked.floor, id)
     $('directoryBack').focus({ preventScroll: true })
@@ -224,8 +227,8 @@ export function interiors({
     plan.reset(f)
     const bar = $('levelButtons')
     building.floors.forEach((level, i) => bar.children[i].setAttribute('aria-pressed', level === f))
-    bar.lastElementChild.textContent = f.name
-    bar.lastElementChild.title = levelText(f)
+    $('floorTitle').textContent = f.name
+    $('floorTitle').title = levelText(f)
     const order = building.highlights.map((name) => f.rooms.find((r) => r.id === name)).filter(Boolean)
     const list = $('byRoom')
     list.replaceChildren()
@@ -268,8 +271,20 @@ export function interiors({
     $('roomLevel').textContent = r.classCode
       ? 'Room ' + r.classCode + ' · ' + r.classSource
       : 'Floor ' + floor.label + (r.basis ? ' · ' + r.basis : '')
-    if (state.indoor?.building === building && state.indoor.model.setup === 'luncheon')
-      $('roomLevel').textContent += ' · 2022 luncheon'
+    const layout =
+      state.indoor?.building === building ? roomLayout(building.id, state.indoor.model.setup) : null
+    if (layout) $('roomLevel').textContent += ' · ' + layout.label
+    const option = roomLayouts.find((item) => item.site === building.id && item.rooms.includes(r.id))
+    const swap = $('changeLayout')
+    swap.hidden = !option
+    if (option) {
+      const name = layout ? option.normal : option.label
+      swap.innerHTML = icon('swap')
+      swap.append(name)
+      swap.title = 'Switch to ' + name + ' and enter ' + r.name
+      swap.setAttribute('aria-label', swap.title)
+      swap.onclick = () => enter(building, r.id, null, null, layout ? null : option.id)
+    }
     const frame = frameForRoom(building.id, r.id)
     $('roomPhoto').hidden = !frame
     $('roomPhoto').lastChild.textContent = frame?.history

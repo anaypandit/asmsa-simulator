@@ -1,3 +1,4 @@
+import { roomEdges } from './setups.js'
 import { roomAt } from './model.js'
 
 // Conservative horizontal portal traversal. Project each opening onto
@@ -14,9 +15,11 @@ export function sightLines(model) {
   const rooms = model.floor.rooms
   const simple = !!model.floor.viewOf || rooms.some((r) => r.handmade)
   for (const r of rooms) graph.set(r.id, { room: r, doors: [] })
-  for (const edge of model.floor.parts) {
+  for (const edge of roomEdges(model.floor, model.setup)) {
     if (!edge.other || !edge.doors.length) continue
-    const t = edge.doors.some((d) => d.style === 'glass') ? [{ t: edge.len / 2, w: edge.len }] : edge.doors
+    const t = edge.doors.some((d) => d.style === 'glass' && !d.sidelight)
+      ? [{ t: edge.len / 2, w: edge.len }]
+      : edge.doors
     for (const d of t) {
       const [x, z] = edge.point(d.t)
       for (const [r, other] of [

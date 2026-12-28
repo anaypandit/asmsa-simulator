@@ -1,3 +1,4 @@
+import { musicEnd, windRehearsal } from './cic-winds.js'
 import { scienceFair } from './cic-showcase.js'
 import { half, seed } from './model.js'
 import { ink, maple, oak, paper, planter, ring, steel, table } from './furniture.js'
@@ -98,7 +99,8 @@ function forumCeiling(f, w, d, H) {
           z = j * depth * 0.34
         q.cyl(x, H - 0.247, z, 0.235, 0.038, 'metal #878681')
         q.cyl(x, H - 0.269, z, 0.177, 0.011, 'glow #fff3d6')
-        if (i % 2 === 0) q.light(x, H - 0.292, z, 3.11, 0.45)
+        if (f.room.id === 'oaklawn-music') q.light(x, H - 0.3, z, 5.317, 1.07, '#fbfcff')
+        else if (i % 2 === 0) q.light(x, H - 0.292, z, 3.11, 0.45)
       }
     for (const s of [-1, 1]) {
       const vent = q.at(s * width * 0.304, -depth * 0.36)
@@ -106,8 +108,14 @@ function forumCeiling(f, w, d, H) {
       for (let k = 0; k < 5; k++)
         vent.box(0, H - 0.265 - k * 0.013, 0, 0.562 - k * 0.1, 0.017, 0.552 - k * 0.1, 'metal #a19e93')
     }
-    const offset = f.room.id === 'oaklawn-plaza' ? 1.009 : f.room.id === 'oaklawn-music' ? -0.628 : 0
-    ring(f.at((side < 0 ? 3.192 : 10.493) - f.x, offset), 2.37, H - 0.24, 1.46)
+    const music = f.room.id === 'oaklawn-music'
+    const offset = f.room.id === 'oaklawn-plaza' ? 1.009 : music ? 12.74 - f.z : 0
+    ring(
+      f.at((side < 0 ? 3.192 : 10.493) - f.x, offset),
+      music ? 1.424 : 2.37,
+      H - 0.24,
+      music ? 1.45 : 1.46,
+    )
   }
   for (const side of [-1, 1]) {
     const h = side > 0 ? 0.151 : 0.315
@@ -125,12 +133,18 @@ function forumCeiling(f, w, d, H) {
     )
     if (f.room.id !== 'oaklawn') continue
     // Folded leaves at each return and a pair of overhead tracks mark
-    // the two divisions. The hall is open from end to end for this event.
+    // the two divisions. When closed, each half of the jamb is
+    // rendered with the room that can see it.
     const rail = f.at(0, (side * d) / 2)
     for (const t of [-1, 1]) {
       rail.box(0, H - 0.117, t * 0.083, w - 0.278, 0.201, 0.065, 'metal #6d6b64')
       rail.box(0, H - 0.22, t * 0.083, w - 0.265, 0.011, 0.043, 'metal #373a35')
       const pocket = rail.at(t * (w / 2 - 0.517), 0, -t * half)
+      if (side > 0 && f.model.setup === 'ensemble') {
+        pocket.box(t * 0.418, (H - 0.25) / 2, 0.023, 0.692, H - 0.25, 0.865, 'metal #4b4b50')
+        pocket.block(0, 0.023, 1.528, 0.865, H - 0.249)
+        continue
+      }
       pocket.box(0, (H - 0.287) / 2, 0, 1.476, H - 0.287, 0.781, 'metal #726f68')
       for (let i = 0; i < 8; i++) {
         const y = (H - 0.419) / 2 + 0.053
@@ -217,7 +231,11 @@ export function oaklawn(f, w, d, H) {
   forumCeiling(f, w, d, H)
   const center = f.room.id === 'oaklawn'
   if (center) forumStage(f, w, d, H)
-  else wallPanels(f, w, d, H)
+  else if (f.room.id === 'oaklawn-music') {
+    musicEnd(f, w, d, H)
+    if (f.model.setup === 'ensemble')
+      return windRehearsal(f, { deck, tallSeat, stand, rehearsalChair, percussion, bassDrum })
+  } else wallPanels(f, w, d, H)
   if (f.room.id === 'oaklawn-plaza') {
     scienceFair(f, w)
     return
@@ -280,7 +298,7 @@ function stand(f, h, open, pitch = -0.336) {
 // The wind ensemble photo shows a moulded shell with a handhold,
 // chrome runners and a gap just above the seat.
 function rehearsalChair(f) {
-  const shell = '#55565a',
+  const shell = f.room.id === 'oaklawn-music' ? '#777679' : '#55565a',
     frame = 'metal #b3b4b3'
   f.seat(0.465, 'dark')
   f.soft(0, 0.444, 0, 0.448, 0.041, 0.427, shell, 0, -0.043)

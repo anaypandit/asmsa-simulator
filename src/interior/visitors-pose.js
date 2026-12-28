@@ -19,6 +19,19 @@ const outfits = [
   [5, 0, 0, '#873847', '#373e4d', true, 1.028, 'cap'],
   [2, 4, 1, '#496e82', '#41403f', false, 1.004],
   [4, 1, 2, '#b78b46', '#435268', true, 0.987, 'stripe'],
+  // Second section, loaded only for a full ensemble.
+  [2, 1, 2, '#b73934', '#364651', false, 0.967],
+  [0, 3, 0, '#476091', '#353748', true, 1.031, 'glasses'],
+  [3, 2, 1, '#d4be96', '#4d4d43', false, 0.984],
+  [4, 0, 0, '#40526e', '#50453c', false, 0.969, 'stripe'],
+  [1, 0, 1, '#677f8f', '#30313a', true, 0.976],
+  [5, 1, 0, '#497660', '#3a3b43', true, 1.043, 'glasses'],
+  [3, 4, 1, '#806289', '#4d4b4b', true, 1.022],
+  [2, 0, 1, '#b87c39', '#353950', false, 0.97, 'stripe'],
+  [4, 2, 0, '#42435a', '#5d5348', false, 1.001],
+  [0, 3, 2, '#305e65', '#433d3b', true, 0.958, 'glasses'],
+  [1, 1, 2, '#6f3e39', '#504733', false, 0.993],
+  [5, 0, 0, '#465852', '#333740', false, 1.039],
 ]
 
 function dress(fabric, index) {
@@ -128,6 +141,7 @@ function dress(fabric, index) {
 
 // The feet sit flat on the floor with a slight stagger. Solve each knee
 // from the seat height and the lengths of the existing walking skeleton.
+const musician = (seat) => seat.room === 'rehearsal' || seat.room === 'oaklawn-music'
 function sit(actor, seat, floor) {
   const { rig, height, index } = actor
   const { origin, hips } = rig
@@ -143,7 +157,7 @@ function sit(actor, seat, floor) {
   for (const { s, leg, knee, foot, arm } of rig.sides) {
     arm.position.set(s * 0.19, arm.station.y - rig.chest.station.y - 0.016, 0.014)
     // Music stands have a tripod directly in front of each chair.
-    const forward = (seat.room === 'rehearsal' ? 0.292 : 0.416) + 0.031 * s * Math.cos(3.412 * index + 0.34)
+    const forward = (musician(seat) ? 0.292 : 0.416) + 0.031 * s * Math.cos(3.412 * index + 0.34)
     const cosine = (down * down + forward * forward - thigh * thigh - shin * shin) / (2 * thigh * shin)
     const angle = Math.acos(MathUtils.clamp(cosine, -1, 1))
     const upper =
@@ -198,9 +212,9 @@ function reach({ s, arm, elbow, wrist, grip }) {
 // A few players hold a woodwind upright at rest during the rehearsal.
 // Both hands meet the bore in the seated frame. Keeping this short
 // index range separate lets the same rig take a seat in any other room.
-function woodwind({ pipe, loft }, origin, index) {
-  if (![0, 2, 4, 6, 9, 11].includes(index)) return
-  const brass = index === 4 || index === 9
+function woodwind({ pipe, loft }, origin, index, band) {
+  if (!band && ![0, 2, 4, 6, 9, 11].includes(index)) return
+  const brass = band ? index % 3 === 0 : index === 4 || index === 9
   const tube = brass ? '#bc8536' : '#202022'
   const fittings = brass ? '#ffd877' : '#d6d8d6'
   const z = (y) => 0.397 - 0.176 * y
@@ -318,22 +332,96 @@ function woodwind({ pipe, loft }, origin, index) {
     )
   }
 }
-export function seatedActor(fabric, index) {
-  const first = fabric.count()
-  const actor = { ...dress(fabric, index), index, first, last: fabric.count() }
+// A quiet conducting gesture for the Oaklawn rehearsal. Both shoes
+// stay planted on the dais. The baton is attached to the fingers and
+// the two elbows are solved from the wrist positions, as for players.
+function baton(fabric, rig) {
+  const hand = rig.sides[0].grip
+  const x = hand.station.x
+  fabric.pipe(
+    hand,
+    '#644736',
+    [
+      [x + 0.042, 0.742, -0.012],
+      [x - 0.037, 0.74, -0.009],
+    ],
+    0.009,
+  )
+  fabric.pipe(
+    hand,
+    '#fff8e8',
+    [
+      [x - 0.035, 0.74, -0.009],
+      [x - 0.371, 0.75, -0.01, 0.43],
+    ],
+    0.0052,
+  )
+}
+function lead(actor, spot, time, arms) {
   const { rig, height } = actor
-  woodwind(fabric, rig.origin, index)
+  const { origin, hips, head, chest, sides } = rig
+  origin.scale.set(0.992, height, 0.977)
+  origin.position.set(spot.x, spot.y, spot.z)
+  origin.rotation.y = spot.a
+  const arc = time * 2.941,
+    low = Math.max(0, Math.sin(arc * 2 - 0.917)) ** 2
+  const wide = Math.cos(arc)
+  const dip = 0.104 + 0.083 * low
+  hips.position.set(0, hips.station.y - (thigh + shin) * (1 - Math.cos(dip)), 0)
+  for (const { leg, knee, foot, arm, s } of sides) {
+    leg.rotation.set(-dip, 0, 0, 'YXZ')
+    knee.rotation.x = dip * 2
+    foot.rotation.x = -dip
+    arm.position.set(0.201 * s, arm.station.y - chest.station.y, 0)
+  }
+  chest.rotation.set(0.028 + low * 0.056, -0.146 + 0.157 * wide, 0.024 * wide)
+  head.position.y = head.station.y - chest.station.y
+  head.scale.setScalar(1)
+  head.rotation.set(-0.006 + 0.039 * low, 0.154 * Math.cos(arc * 0.497), -0.03 * wide)
+  rig.eyes.scale.y = 0.08 + 0.92 * MathUtils.smoothstep(Math.abs((time % 4.8) - 1.921), 0.013, 0.082)
+  arms[0](
+    rig,
+    false,
+    0.271 + 0.186 * wide,
+    1.563 - 0.422 * low,
+    0.361 + 0.036 * wide,
+    -1.11 + 0.826 * low,
+    0.56 + 0.32 * wide,
+  )
+  arms[1](
+    rig,
+    false,
+    0.297 + 0.096 * Math.sin(arc),
+    1.214 + 0.163 * Math.sin(arc - 0.312),
+    0.358,
+    -1.21,
+    0.71,
+  )
+}
+
+export function seatedActor(fabric, index, band = 0) {
+  const first = fabric.count()
+  const actor = { ...dress(fabric, index + 12 * band), index, first, last: fabric.count() }
+  const { rig, height } = actor
+  woodwind(fabric, rig.origin, index, band)
   actor.withInstrument = fabric.count()
+  if (!band && index === 1) baton(fabric, rig)
+  actor.withBaton = fabric.count()
   const arms = rig.sides.map(reach)
   let current
   actor.pose = ({ seat, floor, activity, table }, time) => {
+    if (activity === 'conduct') {
+      current = null
+      lead(actor, seat, time, arms)
+      return
+    }
     if (current !== seat) {
       sit(actor, seat, floor)
       current = seat
     }
     const reading = activity === 'study'
     const lap = activity === 'listen'
-    const t = time * (0.93 + index * 0.017) + index * 4.817
+    const t = time * (0.93 + index * 0.017) + index * 4.817 + band * 1.883
     const breath = Math.sin(t * 1.61) * 0.008
     const glance = MathUtils.smoothstep(Math.sin(t * 0.753), 0.23, 0.96) * Math.sin(t * 0.46)
     const listen = lap ? -0.032 : reading ? 0.483 : 0.074
@@ -352,7 +440,7 @@ export function seatedActor(fabric, index) {
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
     for (let i = 0; i < 2; i++) {
       const shift = Math.sin(index * 2.113 + i * 1.836)
-      if (seat.room === 'rehearsal' && actor.withInstrument > actor.last) {
+      if (musician(seat) && actor.withInstrument > actor.last) {
         const key = i === 0 ? 0.651 : 0.826
         arms[i](rig, true, 0.095, key + 0.015, 0.397 - 0.176 * key - 0.059, -1.426, 0.932)
         rig.sides[i].grip.rotation.z = -rig.sides[i].s * 0.361

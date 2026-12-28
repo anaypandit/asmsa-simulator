@@ -1,3 +1,4 @@
+import { roomEdges } from './setups.js'
 import { frame, clamp, contains, sequence, half } from './model.js'
 
 const bright = 'metal #c6c7bf'
@@ -382,7 +383,7 @@ function wall(model, edge) {
         d.w,
         high,
         d.external,
-        d.style,
+        d.aluminiumTrim ? 'aluminium' : d.style,
         caption && (d.route ? d.label : plaque(other)),
         1,
         caption && plaque(room),
@@ -480,7 +481,7 @@ function shell(model, r) {
 }
 export function structure(model, subset) {
   for (const r of subset || model.floor.rooms) shell(model, r)
-  for (const e of model.floor.parts) {
+  for (const e of roomEdges(model.floor, model.setup)) {
     const first = model.pieces.length
     if (!subset) wall(model, e)
     else if (subset.includes(e.room) || subset.includes(e.other)) {

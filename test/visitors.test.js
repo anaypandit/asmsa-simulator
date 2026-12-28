@@ -37,10 +37,12 @@ function occupants(mesh, place) {
       root = roots[joint]
     if (!seats.has(root)) {
       const { x, z } = root.position
-      const seat = [...place.model.seats, ...place.model.beyond.flatMap((b) => b.seats)].find(
-        (s) => s.x === x && s.z === z,
-      )
-      assert.ok(seat && seat.y < 0.51, 'Visitor must use an existing seat away from the stage')
+      const seat = [
+        place.model.conductor,
+        ...place.model.seats,
+        ...place.model.beyond.flatMap((b) => b.seats),
+      ].find((s) => s?.x === x && s.z === z)
+      assert.ok(seat && seat.y < 0.51, 'Visitors need a chair or the conductor position')
       assert.equal(root.rotation.y, seat.a)
       seats.set(root, seat)
     }
@@ -194,5 +196,58 @@ test('Players take their instruments only in the rehearsal studio, including aft
     assert.equal(visit('oaklawn'), 0)
     assert.equal(visit('rehearsal'), n)
     people.dispose()
+  }
+})
+
+test('The rehearsal has one conductor and two disjoint sets of players that leave with the layout', () => {
+  const active = enter('cic', 'community', 'ensemble'),
+    normal = enter('cic', 'community')
+  const { conductor } = active.model
+  for (const compact of [true, false]) {
+    const people = visitors(compact),
+      scene = new Scene(),
+      eye = overview()
+    people.update(scene, normal, eye, 0, true)
+    assert.equal(scene.children.length, 1)
+    people.update(scene, active, eye, 0, true)
+    scene.updateMatrixWorld(true)
+    assert.equal(scene.children.length, 2)
+    const [first, other] = scene.children
+    const all = scene.children.flatMap((mesh) => [...occupants(mesh, active).values()])
+    assert.equal(all.length, compact ? 12 : 24)
+    assert.ok(all.every((p) => p.room === 'oaklawn-music'))
+    assert.equal(new Set(all).size, all.length)
+    assert.ok(all.includes(conductor))
+    // The tip of the baton is attached to the knuckles. Sample its arc
+    // through a downbeat and check both feet still touch the platform.
+    const g = first.geometry
+    const tip = g.index.array
+      .subarray(0, g.drawRange.count)
+      .find(
+        (i) =>
+          g.attributes.position.getX(i) < -0.47 &&
+          first.skeleton.bones[g.attributes.skinIndex.getX(i)].name === 'Knuckles',
+      )
+    assert.ok(Number.isInteger(tip))
+    const v = new Vector3()
+    let low = Infinity,
+      high = -Infinity
+    for (const t of [0, 0.236, 0.398, 0.465, 0.739, 1.38, 2.06, 3.5]) {
+      people.update(scene, active, eye, t, true)
+      scene.updateMatrixWorld(true)
+      occupants(first, active)
+      first.getVertexPosition(tip, v)
+      low = Math.min(v.y, low)
+      high = Math.max(v.y, high)
+    }
+    assert.ok(low > conductor.y + 1.02 && high - low > 0.56)
+    people.update(scene, normal, eye, 4, true)
+    assert.equal(other.visible, false)
+    assert.ok(!first.geometry.index.array.subarray(0, g.drawRange.count).includes(tip))
+    occupants(first, normal)
+    people.update(scene, active, eye, 5, false)
+    assert.ok(scene.children.every((p) => !p.visible))
+    people.dispose()
+    assert.equal(scene.children.length, 0)
   }
 })

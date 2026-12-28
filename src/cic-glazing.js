@@ -70,6 +70,16 @@ export const avenueLights = [
   rails: slot ? [195.86] : [],
 }))
 
+// Two narrow lights flank the wall recess at the gallery end in the
+// wind ensemble photos. Use the same lower frames on both sides and
+// limit their clear glass to the underside of the gallery soffit.
+export const hallSideLights = [
+  { z: 8.221, w: 0.607 },
+  { z: 17.319, w: 0.602 },
+].map((light) => ({ ...light, base: 0.113, head: 2.512, transom: 3.048 }))
+
+export const hallGalleryDoor = { z: 9.516, w: 1.041, head: 2.22 }
+
 // Five openings and the number of framed guard panels visible in each.
 // The canopy projects beyond the end rail. The wall of the hall is visible behind it.
 export const galleryReturn = { a: 17.278, b: 20.024, z: -9.014, count: 2 }

@@ -3,6 +3,7 @@ import { tailor } from '../character-mesh.js'
 import { garmentShade } from '../character-material.js'
 import { clamp, seed } from './model.js'
 import { sightLines, viewCone } from './sight.js'
+import { roomLayout } from './setups.js'
 import { lunchSeats } from './luncheon.js'
 import { seatedActor } from './visitors-pose.js'
 
@@ -28,6 +29,12 @@ const groups = {
     ['oaklawn', 'banquet', 'talk', [18, 21, 43, 46], [19, 24, 27, 36, 39]],
     // Both rooms share the existing batch. Seats beyond the doorway
     // fill the spare slots when the banquet hall is out of sight.
+    ['rehearsal', 'dark', 'listen', [2, 10, 17, 24, 8, 31], [5, 12, 26, 28, 33, 11]],
+  ],
+  'cic/ensemble': [
+    ['oaklawn-music', 'dark', 'listen', [20, 0, 7, 25, 32], [13, 2, 11, 15, 17, 28]],
+    ['oaklawn-music', 'dark', 'listen', [9, 21, 4, 18, 23, 14], [3, 6, 10, 22, 24, 30], 1],
+    ['oaklawn', 'banquet', 'talk', [18, 21, 43, 46], [19, 24, 27, 36, 39]],
     ['rehearsal', 'dark', 'listen', [2, 10, 17, 24, 8, 31], [5, 12, 26, 28, 33, 11]],
   ],
   'cic/technology': [
@@ -70,22 +77,28 @@ function desktop(pieces, seat, side, layer, offset) {
 
 function arrange({ building, floor, model, nav }, compact) {
   if (building.group !== 'campus') return null
-  const places = []
   const capacity = compact ? 6 : 12
+  // The rehearsal can fill a second batch. Its seats are disjoint,
+  // and its mesh is never built on a normal visit to the open hall.
+  const bands = []
   function add(id, seats, layer, offset, owner) {
-    const rows =
-      groups[building.id + '/' + (id === 'chapel' && model.setup === 'luncheon' ? model.setup : id)]
+    const event = roomLayout(building.id, model.setup)?.floor === id
+    const rows = groups[building.id + '/' + (event ? model.setup : id)]
     if (!rows || !seats?.length) return
     // Keep the same clothes and poses when crossing the gallery stair.
     // The café and library can be seen together through the reading bay.
     const start =
       id === 'residence-1' ? 0 : id === 'residence-2' ? capacity - 2 : Math.floor(seed(id)() * 12)
-    let index = start
-    for (const [room, style, activity, base, extra = []] of rows) {
+    for (const [room, style, activity, base, extra = [], band = 0] of rows) {
       const chairs = seats.filter((s) => s.room === room && s.style === style && s.y > 0.43 && s.y < 0.51)
       const order = compact ? base : base.concat(extra)
+      const places = (bands[band] ??= [])
       for (const i of order) {
-        const actor = index++ % capacity
+        let actor = (start + places.length) % capacity
+        if (room === 'oaklawn-music') {
+          // Leave slot 1 in the first batch for the standing conductor.
+          actor = places.length + (!band && places.length > 0 ? 1 : 0)
+        }
         const raw = chairs[i]
         if (!raw) continue
         const seat = offset ? { ...raw, y: raw.y + offset } : raw
@@ -116,8 +129,22 @@ function arrange({ building, floor, model, nav }, compact) {
       : floor.rooms.find((r) => r.stair && r.stack === layer.owner)?.id
     if (owner) add(layer.source, layer.seats, layer.source, layer.offset, owner)
   }
-  if (!places.length) return null
-  return { places, inspect: sightLines(model) }
+  const places = bands[0]
+  if (!places?.length) return null
+  if (model.conductor) {
+    const seat = model.conductor
+    places.splice(1, 0, {
+      seat,
+      actor: 1,
+      activity: 'conduct',
+      visibleIn: seat.room,
+      offset: 0,
+      floor: seat.y,
+      toeX: seat.x,
+      toeZ: seat.z,
+    })
+  }
+  return { bands, inspect: sightLines(model) }
 }
 
 // Leave navigation and picking unchanged. A camera backed up to a chair,
@@ -133,11 +160,11 @@ function clear({ seat, toeX, toeZ }, { p, eyeMode }, eye) {
   return (x - dx * t) ** 2 + (z - dz * t) ** 2 > 0.185
 }
 
-// A single skinned mesh is retained when changing floors. Cull by portal
+// Retain each skinned mesh when changing floors. Cull by portal
 // visibility and repack its index buffer only when a group enters or leaves.
-function batch(compact) {
+function batch(compact, band) {
   const fabric = tailor(true)
-  const actors = Array.from({ length: compact ? 6 : 12 }, (_, i) => seatedActor(fabric, i))
+  const actors = Array.from({ length: compact ? 6 : 12 }, (_, i) => seatedActor(fabric, i, band))
   const { mesh } = fabric.finish(new MeshLambertMaterial({ vertexColors: true }))
   for (const actor of actors) if (actor.cap) actor.rig.crown.scale.setScalar(0.78)
   const { geometry } = mesh
@@ -150,19 +177,19 @@ function batch(compact) {
   const indices = geometry.index.setUsage(DynamicDrawUsage)
   const original = indices.array.slice()
   geometry.setDrawRange(0, 0)
-  mesh.name = 'Seated visitors'
+  mesh.name = band ? 'Second wind section' : 'Seated visitors'
   let visible = 0
-  function show(mask, instruments = 0) {
+  function show(mask, instruments = 0, conducting = false) {
     mesh.visible = mask !== 0
     // The lower twelve bits select figures, the next twelve their
     // instruments. A floor change can retain every actor in the batch.
-    const selection = mask | (instruments << 12)
+    const selection = mask | (instruments << 12) | (conducting ? 1 << 24 : 0)
     if (visible === selection) return
     visible = selection
     let count = 0
-    for (const { index, first, last, withInstrument } of actors) {
+    for (const { index, first, last, withInstrument, withBaton } of actors) {
       if (!(mask & (1 << index))) continue
-      const end = instruments & (1 << index) ? withInstrument : last
+      const end = conducting && index === 1 ? withBaton : instruments & (1 << index) ? withInstrument : last
       indices.array.set(original.subarray(first, end), count)
       count += end - first
     }
@@ -174,53 +201,58 @@ function batch(compact) {
 
 export function visitors(compact) {
   const plans = new WeakMap()
-  let pool
+  const pools = []
   function update(scene, place, eye, time, enabled) {
-    if (!enabled) {
-      pool?.show(0)
-      return
-    }
     const { model } = place
-    if (!plans.has(model)) plans.set(model, arrange(place, compact))
-    const plan = plans.get(model)
+    if (enabled && !plans.has(model)) plans.set(model, arrange(place, compact))
+    const plan = enabled && plans.get(model)
     if (!plan) {
-      pool?.show(0)
+      for (const pool of pools) pool?.show(0)
       return
     }
     const [x, z, heading, span] = viewCone(eye)
     const { rooms } = plan.inspect(x, z, heading, span)
-    let mask = 0,
-      instruments = 0
-    for (const spot of plan.places) {
-      // Prioritize seats on this floor, then use spare actors for sight
-      // lines down into the auditorium or across the glazed reading bay.
-      if (mask & (1 << spot.actor) || !rooms.has(spot.visibleIn)) continue
-      if (spot.offset) {
-        if ((spot.seat.x - x) ** 2 + (spot.seat.z - z) ** 2 > 27 ** 2) continue
-      } else if (!clear(spot, place, eye.position)) continue
-      if (
-        span < Math.PI / 2 &&
-        (spot.seat.x - x) * Math.sin(heading) + (spot.seat.z - z) * Math.cos(heading) < -0.8
-      )
-        continue
-      pool ??= batch(compact)
-      if (pool.mesh.parent !== scene) scene.add(pool.mesh)
-      const actor = pool.actors[spot.actor]
-      actor.pose(spot, time)
-      mask |= 1 << actor.index
-      if (spot.seat.room === 'rehearsal' && actor.withInstrument > actor.last)
-        instruments |= 1 << actor.index
+    const forwardX = Math.sin(heading),
+      forwardZ = Math.cos(heading)
+    for (let i = 0; i < Math.max(pools.length, plan.bands.length); i++) {
+      let pool = pools[i],
+        conducting = false,
+        mask = 0,
+        instruments = 0
+      for (const spot of plan.bands[i] || []) {
+        // Prioritize seats on this floor, then use spare actors for sight
+        // lines down into the auditorium or across the glazed reading bay.
+        if (mask & (1 << spot.actor) || !rooms.has(spot.visibleIn)) continue
+        if (spot.offset) {
+          if ((spot.seat.x - x) ** 2 + (spot.seat.z - z) ** 2 > 27 ** 2) continue
+        } else if (!clear(spot, place, eye.position)) continue
+        if (span < Math.PI / 2 && (spot.seat.x - x) * forwardX + (spot.seat.z - z) * forwardZ < -0.8)
+          continue
+        pool ??= pools[i] = batch(compact, i)
+        if (pool.mesh.parent !== scene) scene.add(pool.mesh)
+        const actor = pool.actors[spot.actor]
+        actor.pose(spot, time)
+        mask |= 1 << actor.index
+        if (spot.activity === 'conduct') conducting = true
+        else if (
+          (spot.seat.room === 'rehearsal' || spot.seat.room === 'oaklawn-music') &&
+          actor.withInstrument > actor.last
+        )
+          instruments |= 1 << actor.index
+      }
+      pool?.show(mask, instruments, conducting)
     }
-    pool?.show(mask, instruments)
   }
   function dispose() {
-    if (!pool) return
-    const { mesh } = pool
-    mesh.removeFromParent()
-    mesh.geometry.dispose()
-    mesh.skeleton.dispose()
-    mesh.material.dispose()
-    pool = null
+    for (const pool of pools) {
+      if (!pool) continue
+      const { mesh } = pool
+      mesh.removeFromParent()
+      mesh.geometry.dispose()
+      mesh.skeleton.dispose()
+      mesh.material.dispose()
+    }
+    pools.length = 0
   }
   return { update, dispose }
 }

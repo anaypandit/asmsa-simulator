@@ -60,7 +60,9 @@ export function populate(floor, rooms, setup) {
 const regularPlans = new WeakMap()
 const eventPlans = new WeakMap()
 export function wayfinding(floor, known, setup = known?.setup) {
-  const guides = setup === 'luncheon' ? eventPlans : regularPlans
+  // Each building has at most one alternate layout. Keep those guides
+  // out of the default cache, including the upper floor of the CIC.
+  const guides = setup === 'luncheon' || setup === 'ensemble' ? eventPlans : regularPlans
   if (guides.has(floor)) return guides.get(floor)
   const model = known || populate(floor, undefined, setup)
   const stairs = model.stairs.map(

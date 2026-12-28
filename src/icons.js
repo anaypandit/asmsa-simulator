@@ -2,6 +2,7 @@ const paths = {
   door: '<path d="M3 21h18M5 21V4h11v17M5 4l8-2v20l-8-1m5-9v1M16 6h3v15"/>',
   exit: '<path d="M13 4H4v16h9M9 12h12m-4.5-4.5L21 12l-4.5 4.5"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.75"/><path d="M16 16l5 5"/>',
+  swap: '<path d="M3 8h17m-5-5 5 5-5 5M21 16H4m5 5-5-5 5-5"/>',
   layers: '<path d="M2 7l10-5 10 5-10 5L2 7zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
   campus: '<path d="m2 8 10-5 10 5H2Zm0 13h20M4 18h16M6 11v6m4-6v6m4-6v6m4-6v6"/>',
   ruler: '<path d="M3 15 15 3l6 6L9 21l-6-6Zm3-3 3 3m0-6 1.7 1.7M12 6l3 3"/>',
