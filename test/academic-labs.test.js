@@ -4,6 +4,7 @@ import { buildingById } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { indoorViews } from '../src/interior/viewpoints.js'
+import { lifeMarks } from '../tools/lab-landmarks.js'
 import { setViewpoint } from '../src/viewpoints.js'
 import { contains } from '../src/interior/model.js'
 
@@ -90,7 +91,9 @@ test('Olive insets are whole 12-inch tiles aligned to each lab floor', () => {
           [u, , v] = vertices[(i + 1) % 4]
         assert.ok(contains(room.points, x, z))
         assert.ok(Math.abs(Math.hypot(x - u, z - v) - pitch) < 0.005)
-        for (const coord of [x, z]) assert.ok(Math.abs(coord - pitch * Math.round(coord / pitch)) < 0.003)
+        const [ox, oz] = room.floorOrigin || [0, 0]
+        for (const coord of [x - ox, z - oz])
+          assert.ok(Math.abs(coord - pitch * Math.round(coord / pitch)) < 0.003)
       }
     }
   }
@@ -140,11 +143,11 @@ test('The two lab cameras keep the fitted cabinet seams, chart and worktops in f
             ['tall-bay/right-top', -16.946 + 0.493, 2.568, -7.25 + 4.4985 - 0.095, 134, 232],
             ['rear-door/seam1', -16.946 + 0.51, 2.567, -7.25 + 3.295 - 0.095, 281, 235],
             ['rear-door/seam2', -16.946 + 0.51, 2.567, -7.25 + 2.093 - 0.095, 406, 235],
-            ['back-counter', -16.946 + 3.792 + 0.601, 0.921, -7.25 + 4.405 - 0.095, 151, 475],
-            ['near-counter-far', -16.946 + 7.159 - 0.6295, 0.921, -7.25 + 4.405 - 0.095, 151, 553],
-            ['near-counter-front', -16.946 + 7.159 + 0.6295, 0.921, -7.25 + 4.405 - 0.095, 151, 689],
-            ['first-return/end', -16.946 + 4.245 + 0.5015, 2.658, -7.25 + 0.477 + 0.021 + 0.036, 840, 138],
-            ['turret-cap', -16.946 + 7.159 + 0.119, 0.921 + 0.348, -7.25 + 2.656 - 0.095 - 0.221, 900, 403],
+            ['back-counter', -16.946 + 3.901 + 0.601, 0.921, -7.25 + 4.405 - 0.095, 151, 475],
+            ['near-counter-far', -16.946 + 7.215 - 0.6295, 0.921, -7.25 + 4.405 - 0.095, 151, 553],
+            ['near-counter-front', -16.946 + 7.215 + 0.6295, 0.921, -7.25 + 4.405 - 0.095, 151, 689],
+            ['first-return/end', -16.946 + 4.287 + 0.4, 2.623, -7.25 + 0.477 + 0.021 + 0.036, 840, 138],
+            ['turret-cap', -16.946 + 7.215 + 0.075, 0.921 + 0.348, -7.25 + 2.656 - 0.095 - 0.206, 900, 403],
           ]
         : [
             ['back-corner', 1.222, 3.24, -1.226, 678, 73],
@@ -180,4 +183,29 @@ test('The two lab cameras keep the fitted cabinet seams, chart and worktops in f
       assert.ok(distance < 0.049, name + ' displaced by ' + distance + ' m')
     }
   }
+})
+
+test('The Life Sciences camera lines up with cabinetry, counters, lights, inlays and equipment', () => {
+  const shot = indoorViews.find((s) => s.code === 'life')
+  const camera = new PerspectiveCamera(46, 1, 0.08, 144)
+  setViewpoint(camera, shot)
+  camera.updateMatrixWorld()
+  const points = []
+  const [W, H] = shot.lens
+  function mark(key, v, u, t) {
+    const p = new Vector3(...v).project(camera)
+    const dx = ((1 + p.x) * W) / 2 - (u * W) / 2048,
+      dy = ((1 - p.y) * H) / 2 - (t * H) / 1462
+    points.push({ key, err: Math.hypot(dx, dy) })
+  }
+  lifeMarks({
+    model,
+    room: floor.rooms.find((r) => r.id === biology),
+    at: (key, { x, y, z }, u, v) => mark(key, [x, y, z], u, v),
+  })
+  points.sort((a, b) => a.err - b.err)
+  const median = (points[26].err + points[27].err) / 2
+  assert.equal(points.length, 54)
+  assert.ok(median < 3.2, 'median projection error ' + median)
+  for (const { key, err } of points) assert.ok(err < 9.2, key + ' missed by ' + err + ' px')
 })

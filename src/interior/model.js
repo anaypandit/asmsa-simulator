@@ -122,8 +122,8 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     })
   }
   const rod = (p, q, diameter, mat) => beam(p, q, diameter, mat, diameter, 'cylinder')
-  function poly(vertices, mat) {
-    model.polygons.push({ room: room?.id, vertices: vertices.map(xyz), mat })
+  function poly(vertices, mat, origin) {
+    model.polygons.push({ room: room?.id, vertices: vertices.map(xyz), mat, origin })
   }
   // A surface can share its illustration with every matching copy in
   // the scene. A panel faces +z, and a positive pitch tips the top back
@@ -261,6 +261,8 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     pillow: primitive('pillow'),
     shadeCone: primitive('shadeCone'),
     soundBox: primitive('soundBox'),
+    scopeHead: primitive('scopeHead'),
+    scopeFrame: primitive('scopeFrame'),
     pebble: primitive('pebble'),
     reflector: primitive('reflector'),
     bowl: primitive('bowl'),

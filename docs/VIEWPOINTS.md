@@ -90,6 +90,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 
 | View | Details marked | Marks | Width | Median difference | Largest difference |
 | --- | --- | ---: | ---: | ---: | ---: |
+| Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
 | Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
 | Wind ensemble | Two sidelights, door frame, sign, wall recess and ring light | 12 | 672 px | 1.02 px | 2.71 px |
 | Dolphin Bay Café | Eight posts, four pendant lights and the line of the ceiling over the passage | 18 | 990 px | 3.05 px | 6.35 px |
@@ -102,6 +103,8 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Student Center twin | Window head and rail, plaster return, atlas, poster rails, shelving, corkboard, mirror, lamps and desk | 27 | 900 px | 2.25 px | 9.84 px |
 | Selig Hall single | Window ledges, shades, wall lights, seven prints, bed frame, drawer chest, guitar and refrigerator | 27 | 840 px | 2.86 px | 13.22 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
+
+In [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life), the [54 marks](../tools/lab-landmarks.js) include the edges of three ceiling lights and two staggered lines of olive tiles. The largest difference is at the corner of the light near the upper right. The [school photo](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg) obscures much of the bench. The central microscope and outlets follow separate [school images](INTERIORS.md#looking-across-the-two-science-labs).
 
 The [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) uses the exterior window position and a room chosen for its orientation toward the screened courtyard. At 900 pixels wide, the furthest of the 27 marked features is the front corner of the desk, about 10 pixels from its mark. The image is a single perspective with part of the bed and shelf obscured. The camera position, shelf depth, mattress and desk heights remain estimates. The personal notes and pictures are represented by original drawings.
 

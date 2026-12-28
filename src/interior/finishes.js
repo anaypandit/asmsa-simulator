@@ -6,7 +6,8 @@ import { paint } from '../paint.js'
 import { seed } from './model.js'
 import { atlasCoordinates } from '../reflection-faces.js'
 import { counterProbes, counterShader } from './counter-probes.js'
-import { counterData } from './counter-data.js'
+import { labProbes, labShader, cabinet, polishSteel, polishResin } from './lab-probes.js'
+import { counterData, labData } from './counter-data.js'
 import { finishes as files } from '../media.js'
 
 const specs = {
@@ -276,16 +277,17 @@ function imageTexture(type, normal, url) {
   )
   return t
 }
-function counterMap() {
-  if (!textures.has('counterMap')) {
-    const t = imageTexture('brushed', false, 'data:image/webp;base64,' + counterData)
+function album(key, data) {
+  if (!textures.has(key)) {
+    const t = imageTexture('brushed', false, 'data:image/webp;base64,' + data)
     t.colorSpace = T.SRGBColorSpace
-    textures.set('counterMap', t)
+    textures.set(key, t)
   }
-  return textures.get('counterMap')
+  return textures.get(key)
 }
 export async function warmFinishes() {
-  if (counterData) counterMap()
+  if (counterData) album('counterMap', counterData)
+  if (labData) album('labMap', labData)
   for (const type of Object.keys(specs)) {
     if (files[type]) texture(type)
     if (files[type + 'Normal']) texture(type, true)
@@ -427,8 +429,12 @@ export function irradiance(scene, compact) {
     windowTint: { value: new T.Color('#fff6df') },
   }
   if (counterData && model.floor.rooms.some((r) => r.id === 'n1rear' && r.kind === 'servery')) {
-    uniforms.counterMap = { value: counterMap() }
+    uniforms.counterMap = { value: album('counterMap', counterData) }
     uniforms.counterCenters = { value: counterProbes.map((p) => new T.Vector3(...p)) }
+  }
+  if (labData && uniforms.labImage) {
+    uniforms.labMap = { value: album('labMap', labData) }
+    uniforms.labCenters = { value: labProbes.map(([, x, y, z]) => new T.Vector3(x, y, z)) }
   }
   if (uniforms.counterMap) {
     // Store the highest bowl on each stack. They are close enough
@@ -460,6 +466,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   // 17/255 identifies stainless panels, which reflect in any orientation.
   const lamps = (type === 'resin' || type === 'vct') && uniforms.labImage
   const polish = { sealed: 1, vct: 0.619, stone: 0.536, wood: 0.634, vinyl: 0.842 }[type] || 0
+  const lab = (type === 'brushed' || type === 'resin') && uniforms.labMap
   const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
   const dishes = counters && uniforms.dishRows?.value.length
   const spots = type === 'brushed' || type === 'glaze' ? uniforms.spots?.value.length : 0
@@ -475,6 +482,11 @@ function shade(shader, uniforms, repeat, normal, type) {
     pos = pos*dimensions + instanceMatrix[3].xyz;
     #endif
     vec2 atlasUV = faceDirection.y>.62?pos.xz:faceDirection.x>faceDirection.z?pos.zy:pos.xy;
+    // Horizontal tile sheets store their pattern origin in the polygon
+    // UVs. Geometry and the lighting field stay in world coordinates.
+    #ifndef USE_INSTANCING
+    ${type === 'tile' || type === 'vct' ? 'atlasUV-=uv;' : ''}
+    #endif
     vMapUv = atlasUV / ${repeat.toFixed(4)};
     ${type === 'slats' ? 'vMapUv = vMapUv.yx * vec2(.69,1.06);' : ''}
     ${
@@ -514,7 +526,9 @@ function shade(shader, uniforms, repeat, normal, type) {
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
     ${washes ? 'uniform vec4 washes[' + washes + '];' : ''}
     ${lamps ? 'uniform sampler2D labImage; uniform vec4 labFrame; uniform float labHeight;' : ''}
-    ${counters ? atlasCoordinates + counterShader : ''}
+    ${lab || counters ? atlasCoordinates : ''}
+    ${counters ? counterShader : ''}
+    ${lab ? labShader : ''}
     ${dishes ? 'uniform vec4 dishRows[' + dishes + '];' : ''}
     uniform vec4 interiorFrame;
     uniform sampler2D interiorField;
@@ -707,6 +721,19 @@ function shade(shader, uniforms, repeat, normal, type) {
         : ''
     }
     ${
+      lab
+        ? `
+       // The science rooms share a floor with other labs and lounges.
+       // Keep the two room maps off those adjacent surfaces.
+       bool insideWest=hallPosition.x>-16.946&&hallPosition.x< -3.91&&hallPosition.z>-7.25&&hallPosition.z<(hallPosition.x< -8.58?-.844:1.628);
+       bool insideEast=hallPosition.x>1.15&&hallPosition.x<16.84&&hallPosition.z>(hallPosition.x>8.02?-.258:-1.298)&&hallPosition.z<7.67;
+       if(insideWest||insideEast){
+          ${type === 'brushed' ? polishSteel : polishResin}
+       }
+    `
+        : ''
+    }
+    ${
       spots
         ? `
       // Project each real track light onto the reflection lobe.
@@ -764,7 +791,16 @@ export function finishes(model, compact, environment, outdoor) {
     const diffusePane = type === 'view' && coating === 'diffuse'
     const guard = type === 'glass' && coating === 'counter'
     const reading = type === 'glass' && coating === 'bay'
-    const key = diffusePane ? 'view diffuse' : guard ? 'glass counter' : reading ? 'glass bay' : type
+    const door = type === 'glass' && coating === 'cabinet'
+    const key = door
+      ? 'glass cabinet'
+      : diffusePane
+        ? 'view diffuse'
+        : guard
+          ? 'glass counter'
+          : reading
+            ? 'glass bay'
+            : type
     const color = new T.Color(tint)
     const spec = specs[type]
     if (!table.has(key)) {
@@ -805,6 +841,20 @@ export function finishes(model, compact, environment, outdoor) {
               )
           }
           mat.customProgramCacheKey = () => 'library-glass'
+        }
+        if (door && uniforms.labMap) {
+          mat.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, uniforms)
+            shader.fragmentShader =
+              atlasCoordinates +
+              labShader +
+              'uniform float interiorDay;\n' +
+              shader.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                cabinet + '\n#include <opaque_fragment>',
+              )
+          }
+          mat.customProgramCacheKey = () => 'cabinet-glass'
         }
         if (guard && uniforms.counterMap) {
           mat.onBeforeCompile = (shader) => {
@@ -905,7 +955,7 @@ export function finishes(model, compact, environment, outdoor) {
           type +
           '-' +
           normal +
-          '-' +
+          (uniforms.labMap && (type === 'brushed' || type === 'resin') ? '-lab-' : '-') +
           ((type === 'brushed' || type === 'glaze') && uniforms.counterMap
             ? 'counter-' + (uniforms.dishRows?.value.length || 0) + '-'
             : '') +

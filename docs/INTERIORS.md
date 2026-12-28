@@ -224,13 +224,15 @@ The [life sciences view](https://anaypandit.github.io/asmsa-simulator/#view/life
 
 Additional ASMSA photographs informed the furnishings. The dates here are posting dates.
 
-- [October 2023](https://www.asmsa.org/wp-content/uploads/2023/10/DSC2_0267-1.jpg) shows the upright steel outlets, clear pencil cup and microscope.
+- [October 2023](https://www.asmsa.org/wp-content/uploads/2023/10/DSC2_0267-1.jpg) shows the upright steel outlets, clear pencil cup, coiled leads and microscope frame. A [second view](https://www.asmsa.org/wp-content/uploads/2023/10/2024-ASMSA-Admissions-cycle.jpg) shows the eyepieces, two focus wheels and rear vents. The [microscope](../src/interior/teach-microscope.js) uses an original beveled shell with separate lenses, stage and objectives.
 - [April 2024](https://www.asmsa.org/wp-content/uploads/2024/04/DSC1_0882.jpg) shows a binocular microscope, cords and a low stand.
 - [January 2025](https://www.asmsa.org/wp-content/uploads/2025/01/STEM-Pathways-2024-story.jpg) shows black worktops and different blind heights on paired windows.
 - [October 2025](https://www.asmsa.org/wp-content/uploads/2025/10/asmsalabfall2025-e1759592928275.jpg) shows the pegboard and glassware in wooden wall cupboards.
 - [September 2026](https://www.asmsa.org/wp-content/uploads/2026/09/ASMSA-TIP-2026-registration.jpg) shows a round stool, the dispenser and equipment by a window.
 
-The estimates use 2 × 4 ft ceiling fixtures, a 2 ft ceiling module and a worktop about 3 ft high. The modeled room height is 3.24 m. The 18 and 30 mm camera tags were starting points. Cropping is uncertain. The fitted focal lengths are 895 and 1,331 pixels in an 880 px wide reference frame. In the [reprojection check](../test/academic-labs.test.js), the largest horizontal or vertical difference among 16 selected points was 9 px at 988 px wide. This measures agreement with the views used for fitting. The precise classroom assignments, hidden furniture, window openings, equipment and seat counts remain estimates. The [camera notes](VIEWPOINTS.md#reading-the-indoor-clock) explain the difference between the two lighting conditions.
+The estimates start from nominal 2 × 4 ft ceiling fixtures, a 2 ft grid and worktops about 3 ft high. The modeled room height is 3.24 m. In Life Sciences the dark ceiling panels and olive floor tiles suggest different starting points for the two grids. A shorter ceiling row near the windows accounts for the light spacing. The first wall cabinet is narrower than the others. Its position leaves room for the pair of tabletop units below.
+
+The 18 and 30 mm camera tags were starting points. Cropping is uncertain. The fitted focal lengths are about 901 and 1,331 pixels in an 880 px wide reference frame. The [Life Sciences check](../tools/lab-landmarks.js) follows 54 points in the 2022 picture. The median difference is 3.17 px and the largest is 9.15 px. A [second check](../test/academic-labs.test.js) covers 16 points across both labs at 988 px wide. These measure agreement with the views used for fitting. The precise classroom assignments, hidden furniture, window openings, equipment and seat counts remain estimates. The [camera notes](VIEWPOINTS.md#reading-the-indoor-clock) explain the difference between the two lighting conditions.
 
 ### Checking the Academic Building drawings
 

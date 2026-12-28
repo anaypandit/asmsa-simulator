@@ -488,12 +488,13 @@ function shell(model, r) {
   // footprint is oblique (the tapered dining room, for example).
   const vertices = r.points.map(([u, v]) => [u, 0, v])
   const g = frame(model, 0, 0, 0, 0, r)
-  if (!r.customFloor) g.poly(vertices.slice().reverse(), mat)
+  if (!r.customFloor) g.poly(vertices.slice().reverse(), mat, r.floorOrigin)
   if (!r.handmade) {
     if (!r.customCeiling)
       g.poly(
         vertices.map(([x, , z]) => [x, H, z]),
         ceiling,
+        r.ceilingOrigin,
       )
     if (r.lamps !== false) tiledLights(f, r)
   }

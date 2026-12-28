@@ -156,8 +156,8 @@ export const indoorViews = [
     estimated: true,
     url: 'https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg',
     text: 'Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate.',
-    pose: [-7.39, 1.465, -2.964, -1.898, -0.001, -0.028],
-    lens: [880, 628.203, 895, 440, 314],
+    pose: [-7.377693, 1.449979, -2.963999, -1.873008, 0.000003, -0.030186],
+    lens: [880, 628.203, 901.435, 418.958, 315.47],
   },
   {
     code: 'elements',

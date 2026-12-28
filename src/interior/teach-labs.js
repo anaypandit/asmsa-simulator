@@ -22,6 +22,7 @@ import {
   windowUnit,
   dispenser,
 } from './teach-lab-tools.js'
+import { microscope, scopeStation } from './teach-microscope.js'
 import { elements } from './teach-elements.js'
 
 const fitted = (f) => f.room.id === 'a2-biology-1' || f.room.id === 'a2-chemistry-7'
@@ -29,35 +30,6 @@ const fitted = (f) => f.room.id === 'a2-biology-1' || f.room.id === 'a2-chemistr
 const honey = 'oak #c49358',
   ebony = 'stone #282729',
   glazing = 'glass #c0e3dc'
-
-// White binocular scopes with the cantilevered lamp and paired oculars
-// visible on the work islands in the school's laboratory photographs.
-function microscope(f) {
-  const body = '#e1ddd0'
-  f.soft(0, 0.027, 0, 0.204, 0.054, 0.306, body)
-  f.box(0, 0.056, -0.041, 0.179, 0.015, 0.219, body)
-  f.cyl(0, 0.069, 0.063, 0.089, 0.024, ink)
-  f.cyl(0, 0.084, 0.063, 0.069, 0.006, 'glow #f9e9b8')
-  f.box(0, 0.186, -0.121, 0.081, 0.308, 0.072, body)
-  f.box(0, 0.176, -0.159, 0.061, 0.277, 0.006, graphite)
-  f.box(0, 0.223, -0.164, 0.039, 0.016, 0.003, '#bea674')
-  f.beam([0, 0.309, -0.12], [0, 0.377, 0.042], 0.08, body, 0.063)
-  f.box(0, 0.162, 0.012, 0.195, 0.019, 0.169, ink)
-  f.box(0, 0.173, 0.036, 0.085, 0.006, 0.044, '#98b8b5')
-  f.cyl(0, 0.234, 0.045, 0.039, 0.076, ink)
-  f.cyl(0, 0.229, 0.045, 0.041, 0.009, steel)
-  f.cyl(0, 0.288, 0.045, 0.074, 0.051, ink)
-  f.cyl(0, 0.34, 0.045, 0.059, 0.055, body)
-  f.soft(0, 0.394, 0.038, 0.122, 0.066, 0.094, body)
-  for (const s of [-1, 1]) {
-    f.rod([s * 0.029, 0.418, 0.044], [s * 0.037, 0.482, 0.109], 0.036, ink)
-    f.rod([s * 0.037, 0.467, 0.094], [s * 0.038, 0.483, 0.111], 0.047, graphite)
-    f.rod([s * 0.04, 0.134, -0.113], [s * 0.072, 0.134, -0.113], 0.07, ink)
-    f.rod([s * 0.065, 0.134, -0.113], [s * 0.085, 0.134, -0.113], 0.039, graphite)
-    f.rod([0, 0.27, 0.045], [s * 0.05, 0.224, 0.045], 0.027, steel)
-  }
-  f.block(0, 0, 0.21, 0.305, 0.484)
-}
 
 function vessel(f, h, color) {
   f.cyl(0, h * 0.48, 0, h * 0.62, h * 0.96, color)
@@ -380,8 +352,8 @@ function rearStorage(f) {
 }
 
 const peninsulas = [
-  [3.792, 1.202],
-  [7.159, 1.259],
+  [3.901, 1.202],
+  [7.215, 1.259],
 ]
 
 function returnStorage(q, f) {
@@ -395,16 +367,19 @@ function returnStorage(q, f) {
   dryingRack(side.at(1.765, -0.353, 0, 1.547))
   dispenser(side.at(2.793, -0.372, 0, 1.619))
   sink(top.at(2.605, 0.039))
-  for (const [i, z] of [4.245, 5.651, 6.871, 8.087].entries()) {
-    casework(side.at(z - 0.819, 0.021, 0, 1.62), i ? 1.201 : 1.003, 1.038)
-    if (i) supplyTrays(side.at(z - 0.819, -0.168, 0, 2.658), i)
+  for (const [i, z] of [4.287, 5.783, 7.003, 8.219].entries()) {
+    casework(side.at(z - 0.819, 0.021, 0, 1.57), i ? 1.201 : 0.8, 1.053)
+    if (i) supplyTrays(side.at(z - 0.819, -0.168, 0, 2.623), i)
   }
-  for (const z of [4.621, 4.953]) {
+  for (const z of [4.55, 4.882]) {
     const device = top.at(z, 0)
     incubator(device)
-    for (let j = 0; j < 4; j++) device.cyl(0.053, 0.543 + j * 0.025, 0.053, 0.108, 0.024, '#d4b991')
-    device.cyl(-0.089, 0.661, 0.14, 0.013, 0.267, steel)
-    device.cyl(-0.089, 0.79, 0.14, 0.021, 0.027, '#4280ac')
+    for (let j = 0; j < (z > 4.7 ? 4 : 1); j++) {
+      device.cyl(0.053, 0.546 + j * 0.024, 0.053, 0.108, 0.024, '#dfc8a7')
+      device.cyl(0.053, 0.555 + j * 0.024, 0.053, 0.111, 0.005, '#b28d69')
+    }
+    device.cyl(-0.089, 0.641, 0.173, 0.013, 0.224, steel)
+    device.cyl(-0.089, 0.75, 0.173, 0.021, 0.027, z > 4.7 ? '#9d4538' : '#4280ac')
   }
   tub(top.at(5.489, -0.047), 0.379, 0.315, 0.196, '#f1e9db')
   balance(top.at(5.893, 0.036))
@@ -421,14 +396,12 @@ function islands(f) {
     const top = bench(f.at(-2.656, z), 3.498, d, 0.921, true)
     for (const x of [-3.689, -1.873]) stool(f.at(x, z - d / 2 - 0.212))
     const pair = top.at(-0.624, 0.011)
-    for (const s of [-1, 1]) tower(pair.at(0.169 * s, 0), s > 0)
-    pencils(pair.at(0, 0.091), glazing)
-    microscope(top.at(-0.492, -0.327, i ? Math.PI + 0.21 : -1.03))
+    scopeStation(pair, i === 1)
     if (i) {
-      cooler(top.at(-1.447, 0.035, -0.035), 0.356, 0.276, 0.123)
-      top.box(-1.463, 0.102, 0.173, 0.064, 0.014, 0.004, '#ddd6b0')
-      turret(top.at(0.221, 0.119))
-      cupOfSticks(top.at(0.236, 0.316))
+      cooler(top.at(-1.4525, 0.0335, 0.0672), 0.365, 0.278, 0.112)
+      top.at(-1.4525, 0.0335, 0.0672).box(0, 0.091, 0.14, 0.064, 0.014, 0.004, '#ddd6b0')
+      turret(top.at(0.206, 0.075))
+      cupOfSticks(top.at(0.224, 0.29, -0.27))
       for (const s of [-1, 1]) {
         const card = top.at(-1.681, 0.594 * s)
         card.box(0, 0.001, 0, 0.116, 0.002, 0.06, '#dfd7bc')
@@ -436,10 +409,10 @@ function islands(f) {
           card.box(j * 0.032, 0.003, 0.008, 0.03, 0.002, 0.03, ['#b4d5d1', '#d59983', '#dfb380'][j + 1])
       }
     } else {
-      cooler(top.at(-1.514, 0.369, -0.03), 0.369, 0.236, 0.184)
-      top.box(-1.512, 0.172, 0.489, 0.181, 0.025, 0.004, '#b8b5ad')
-      top.box(-1.512, 0.176, 0.492, 0.142, 0.009, 0.004, graphite)
-      top.box(-1.511, 0.114, 0.49, 0.109, 0.035, 0.003, paper)
+      cooler(top.at(-1.494, 0.378, -0.027), 0.365, 0.237, 0.183)
+      top.box(-1.492, 0.172, 0.499, 0.181, 0.025, 0.004, '#b8b5ad')
+      top.box(-1.492, 0.176, 0.502, 0.142, 0.009, 0.004, graphite)
+      top.box(-1.491, 0.114, 0.5, 0.109, 0.035, 0.003, paper)
       tub(top.at(-1.05, -0.183), 0.197, 0.174, 0.082, '#8fbcc6')
       washBottle(top.at(-1.104, 0.031))
       washBottle(top.at(-0.71, 0.273), '#4c5248')

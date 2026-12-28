@@ -1,3 +1,4 @@
+import { instrumentShell } from './instrument-shell.js'
 import { supportField } from './supports.js'
 import { shadowBothSides } from '../shadow-offset.js'
 import { textileGeometry } from './textiles.js'
@@ -139,6 +140,8 @@ function buildMeshes(scene, model, materials) {
     if (kind === 'disk' && !shapes.disk) shapes.disk = new T.CylinderGeometry(0.5, 0.5, 1, 64)
     if (kind === 'shadeCone' && !shapes.shadeCone)
       shapes.shadeCone = new T.CylinderGeometry(0.169, 0.5, 1, 28)
+    if (kind === 'scopeFrame' && !shapes.scopeFrame) shapes.scopeFrame = instrumentShell(false)
+    if (kind === 'scopeHead' && !shapes.scopeHead) shapes.scopeHead = instrumentShell(true)
     if (kind === 'soundBox' && !shapes.soundBox) shapes.soundBox = soundBox()
     if (kind === 'pillow' && !shapes.pillow) shapes.pillow = textileGeometry(kind)
     add(kind + mat.id, shapes[kind], mat, p, color)
@@ -238,22 +241,23 @@ function buildMeshes(scene, model, materials) {
   const batches = new Map()
   for (const p of model.polygons) {
     const { mat, color } = materials.find(p.mat)
-    if (!batches.has(mat.id)) batches.set(mat.id, { mat, vertices: [], colors: [] })
+    if (!batches.has(mat.id)) batches.set(mat.id, { mat, vertices: [], colors: [], origins: [] })
     const b = batches.get(mat.id)
     const triangles = triangleIndices(p.vertices)
     for (const [a, j, k] of triangles) {
       for (const i of [a, j, k]) {
         b.vertices.push(...p.vertices[i])
+        b.origins.push(p.origin?.[0] || 0, p.origin?.[1] || 0)
         b.colors.push(color.r, color.g, color.b)
       }
     }
   }
-  for (const { mat, vertices, colors } of batches.values()) {
+  for (const { mat, vertices, colors, origins } of batches.values()) {
     const geo = new T.BufferGeometry()
     loose.push(geo)
     geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
     geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-    geo.setAttribute('uv', new T.BufferAttribute(new Float32Array((vertices.length / 3) * 2), 2))
+    geo.setAttribute('uv', new T.Float32BufferAttribute(origins, 2))
     geo.computeVertexNormals()
     // The live exterior sampler must retain its render-target texture.
     const material = mat.isShaderMaterial ? mat : mat.clone()

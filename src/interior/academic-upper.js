@@ -111,7 +111,17 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
       [-16.946, -0.845],
     ],
     0,
-    { ...wet, floor: 'vct #e8d5a4', ceiling: 'tile #e2d9c5', lamps: false },
+    {
+      ...wet,
+      floor: 'vct #e8d5a4',
+      ceiling: 'tile #e2d9c5',
+      lamps: false,
+      // Fitted separately. The olive inserts and acoustic tiles do not
+      // start at the same line relative to the end wall in the school photo.
+      floorOrigin: [-0.288, -0.136],
+      customCeiling: true,
+      ceilingOrigin: [0.019, -0.203],
+    },
   )
   door('studio-turn2', 'a2-biology-1', [-15.362, -0.845], 1.27)
   door(mid, 'a2-biology-1', [-1.555, -5.298], 1.223)

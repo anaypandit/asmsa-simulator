@@ -3,10 +3,37 @@ import { chalk, graphite, ink, paper, steel } from './furniture.js'
 
 // The school photos show inset glass, near-black hardware and a thin,
 // smooth black edge. Sizes are estimates from door pairs and ceiling bays.
-const maple = 'oak #db9950',
+const maple = 'oak #dc9650',
   edge = 'oak #ae6b33',
   inside = 'oak #8f5933',
   glass = 'glass #d7ecea'
+
+// A small printed strip on each leaf. These marks describe the
+// inventory tag's appearance without assigning an actual ASMSA code.
+function label(g, w, h) {
+  g.fillStyle = '#f4eed2'
+  g.fillRect(0, 0, w, h)
+  g.fillStyle = '#675955'
+  g.fillRect(0.19 * w, 0.254 * h, 0.53 * w, 0.122 * h)
+  for (let k = 0; k < 15; k++)
+    g.fillRect((0.14 + 0.047 * k) * w, 0.51 * h, (k % 3 ? 0.013 : 0.032) * w, 0.237 * h)
+}
+function casePull(f) {
+  const bar = 'metal #312c29'
+  f.rod([0, -0.059, 0.033], [0, 0.059, 0.033], 0.0125, bar)
+  for (const s of [-1, 1]) {
+    f.cylinder(0, s * 0.071, 0.003, 0.019, 0.006, 0.019, graphite, 0, half)
+    f.rod([0, s * 0.071, 0], [0, s * 0.071, 0.021], 0.012, bar)
+    for (let i = 0; i < 3; i++) {
+      const at = (n) => [
+        0,
+        s * (0.059 + 0.012 * Math.cos((n * Math.PI) / 6)),
+        0.021 + 0.012 * Math.sin((n * Math.PI) / 6),
+      ]
+      f.rod(at(i), at(i + 1), 0.0125, bar)
+    }
+  }
+}
 
 function pull(f, vertical) {
   const x = vertical ? 0 : 0.067,
@@ -153,14 +180,27 @@ export function casework(f, w, h, open = false) {
     const leaf = f.at(s * (w * 0.25 - 0.002), 0.019)
     const width = w / 2 - 0.009,
       rail = Math.min(0.104, width * 0.193)
-    leaf.box(0, h / 2, -0.004, width - 0.078, h - 0.115, 0.008, glass)
+    leaf.box(0, h / 2, -0.004, width - 0.078, h - 0.115, 0.008, glass + ' cabinet')
     for (const j of [-1, 1]) {
       leaf.box(0, h / 2 + j * (h / 2 - 0.022 - rail / 2), 0, width, rail, 0.036, maple)
       leaf.box((j * (width - rail)) / 2, h / 2, 0, rail, h - 2 * rail - 0.043, 0.036, maple)
       leaf.box(s * (width / 2 - 0.008), h * (0.5 + j * 0.318), 0.023, 0.019, 0.095, 0.016, ink)
     }
-    pull(f.at(0.051 * s, 0.037, 0, h * 0.325), true)
-    if (!chemistry) leaf.box(0, 0.06, 0.021, 0.052, 0.016, 0.005, paper)
+    casePull(f.at(0.051 * s, 0.037, 0, h * 0.325))
+    if (!chemistry) leaf.panel(0.015, 0.058, 0.0187, 0.064, 0.021, 'case-inventory', label)
+    // Small hinge barrels stand proud of the timber stile.
+    for (let k of [-1, 1])
+      leaf.cyl(s * (width / 2 - 0.001), h * (0.5 + k * 0.318), 0.032, 0.012, 0.098, 'metal #27211b')
+    if (!chemistry && s > 0)
+      for (let k of [-1, 1])
+        for (let z of [-0.038, -depth + 0.047]) {
+          f.rod(
+            [w / 2 - 0.002, k * (h / 2 - 0.037) + h / 2, z],
+            [w / 2 + 0.001, k * (h / 2 - 0.037) + h / 2, z],
+            0.014,
+            'metal #594a30',
+          )
+        }
   }
   f.block(0, 0.027 - depth / 2, w, depth + 0.054, h)
   return gap
@@ -171,12 +211,13 @@ export function casework(f, w, h, open = false) {
 // on the vinyl composition tile repeat, half a ceiling module wide.
 export function labTiles(q) {
   const cell = 2.438 / 8
+  const [ox, oz] = q.room.floorOrigin || [0, 0]
   const { x0, x1, z0, z1, points } = q.room
-  for (let i = Math.ceil(x0 / cell); i < x1 / cell; i++)
-    for (let j = Math.ceil(z0 / cell); j < z1 / cell; j++) {
+  for (let i = Math.ceil((x0 - ox) / cell); i < (x1 - ox) / cell; i++)
+    for (let j = Math.ceil((z0 - oz) / cell); j < (z1 - oz) / cell; j++) {
       if (i % 2 || (i + j + 1) % 4) continue
-      const x = (i + 0.5) * cell,
-        z = (j + 0.5) * cell
+      const x = ox + (i + 0.5) * cell,
+        z = oz + (j + 0.5) * cell
       if (![-0.21, 0.21].every((u) => [-0.21, 0.21].every((v) => contains(points, x + u, z + v)))) continue
       const r = cell / 2 - 0.002
       q.poly(
@@ -187,6 +228,7 @@ export function labTiles(q) {
           [x + r, 0.002, z - r],
         ],
         'vct #82815d',
+        q.room.floorOrigin,
       )
     }
 }
@@ -195,17 +237,41 @@ export function labTiles(q) {
 // wall. Continue the modular grid down the unseen ends. Test the whole
 // frame before populating the short returns of either L-shaped floor.
 export function labCeiling(q, H, life) {
+  const [ox, oz] = q.room.ceilingOrigin || [0, 0]
   const cell = 2.438 / 4,
     rows = life ? [-25, -21, -17, -13, -9, -5] : [5, 9, 13, 17, 21, 25],
     cols = life ? [-9.5, -6.5, -2.5, 0.5] : [0.5, 4.5, 8.5, 11.5]
+  // On the window side the bright strips are closer together in the
+  // school picture. Fit a cut row at the edge of the full modules and
+  // carry the seams to the wall, including above the cabinet returns.
+  const cut = 0.1955
+  if (life) {
+    const { ceiling, ceilingOrigin, points, x0, x1, z0 } = q.room
+    const split = oz - 8 * cell
+    q.poly(
+      [
+        [x0, H, z0],
+        [x1, H, z0],
+        [x1, H, split],
+        [x0, H, split],
+      ],
+      ceiling,
+      [ox, oz + cut],
+    )
+    q.poly(
+      points.map(([x, z]) => [x, H, Math.max(split, z)]),
+      ceiling,
+      ceilingOrigin,
+    )
+  }
   for (const [i, row] of rows.entries()) {
     for (const col of cols) {
-      const x = row * cell,
-        z = col * cell
+      const x = ox + row * cell,
+        z = oz + col * cell + (life && col === -9.5 ? cut : 0)
       if ([-0.74, 0.74].some((u) => [-0.42, 0.42].some((v) => !contains(q.room.points, x + u, z + v))))
         continue
-      q.box(x, H - 0.012, z, 1.218, 0.022, 0.609, 'metal #c5c2b8')
-      q.box(x, H - 0.024, z, 1.179, 0.009, 0.577, 'glow #fffced')
+      q.box(x, H - 0.012, z, 1.218, 0.022, life ? 0.676 : 0.609, 'metal #c5c2b8')
+      q.box(x, H - 0.024, z, life ? 1.147 : 1.179, 0.009, life ? 0.646 : 0.577, 'glow #fffced')
       q.light(x, H - 0.071, z, 2.735, life ? 0.909 : 1.047, life ? '#ffe6c1' : '#fff2dc', i === 1)
     }
     if (life && i === 0) {
@@ -215,15 +281,15 @@ export function labCeiling(q, H, life) {
         [-22.5, -6.5],
         [-24.5, -7.5],
       ]) {
-        q.box(u * cell, H - 0.015, v * cell, 0.598, 0.025, 0.598, '#a6a395')
+        q.box(ox + u * cell, H - 0.015, oz + v * cell, 0.598, 0.025, 0.598, '#a6a395')
         for (let j = -4; j <= 4; j++)
-          q.box(u * cell + j * 0.057, H - 0.029, v * cell, 0.03, 0.005, 0.509, '#868476')
+          q.box(ox + u * cell + j * 0.057, H - 0.029, oz + v * cell, 0.03, 0.005, 0.509, '#868476')
       }
       continue
     }
     if (i % 2) continue
-    const z = (life ? -7.5 : 2) * cell,
-      x = (row + 0.5) * cell
+    const z = oz + (life ? -7.5 : 2) * cell,
+      x = ox + (row + 0.5) * cell
     if (!contains(q.room.points, x, z)) continue
     const grille = q.at(x, z, half, H)
     grille.box(0, -0.012, 0, 0.608, 0.024, 0.608, '#a5a298')
