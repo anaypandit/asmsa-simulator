@@ -111,8 +111,10 @@ test('The player crosses both ways with stairs or a lift and levels the camera a
   ]) {
     const stairs = cross(a, b, { elevators: false })
     const ride = cross(a, b, { elevators: true })
-    assert.ok(stairs.distance > 125 && stairs.distance < 131)
-    assert.ok(ride.distance > 104 && ride.distance < 109)
+    // New seating by the café doors leaves a more direct path to the hall.
+    assert.ok(Math.abs(stairs.distance - 125) < 2)
+    assert.ok(Math.abs(ride.distance - 103.6) < 2)
+    assert.ok(stairs.distance - ride.distance > 20 && stairs.distance - ride.distance < 23)
     cross(a, b, { elevators: false, reduced: true })
     cross(a, b, { elevators: false }, true)
   }

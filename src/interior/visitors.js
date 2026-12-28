@@ -15,7 +15,7 @@ const groups = {
   'student-center/residence-1': [
     ['cafe', 'chair', 'talk', [24, 26, 56, 58], [25, 9, 11, 43, 45, 57]],
     ['s1hub', 'chair', 'talk', [3, 7]],
-    ['cafe', 'chair', 'talk', [14, 38, 54], [5, 7, 15, 47, 52, 60], 1],
+    ['cafe', 'chair', 'talk', [12, 38, 54], [5, 7, 32, 47, 52, 65], 1],
     // From the halls the lounges are visible beyond their open ends.
     // They are outside the café sightline, so reuse the same actors.
     ['n1lounge', 'sofa', 'listen', [2, 4], [0]],
@@ -24,7 +24,7 @@ const groups = {
     ['s1lounge', 'chair', 'talk', [2, 3]],
   ],
   'student-center/residence-2': [
-    ['reading', 'chair', 'study', [0, 2]],
+    ['reading', 'office', 'study', [3, 4]],
     ['reading', 'stack', 'read', [0, 1]],
     ['reading', 'shelf', 'browse', [], [0]],
     ['s2hub', 'chair', 'talk', [1], [3, 2]],
@@ -101,6 +101,10 @@ function arrange({ building, floor, model, nav }, compact) {
     // The café and library can be seen together through the reading bay.
     const start =
       id === 'residence-1' ? 0 : id === 'residence-2' ? capacity - 2 : Math.floor(seed(id)() * 12)
+    // A second floor can be appended after the diners and both lounges.
+    // Keep actor indices local to this floor. The final two slots above
+    // the dining room belong to the students at the window tables.
+    const previous = bands.map((batch) => batch.length)
     for (const [room, style, activity, base, extra = [], band = 0] of rows) {
       const standing = activity === 'read' || activity === 'browse'
       const chairs = seats.filter(
@@ -109,16 +113,17 @@ function arrange({ building, floor, model, nav }, compact) {
       const order = compact ? base : base.concat(extra)
       const places = (bands[band] ??= [])
       for (const i of order) {
-        let actor = (start + places.length) % capacity
+        const local = places.length - (previous[band] ?? 0)
+        let actor = (start + local) % capacity
         if (room === 'oaklawn-music') {
           // Leave slot 1 in the first batch for the standing conductor.
-          actor = places.length + (!band && places.length > 0 ? 1 : 0)
+          actor = local + (!band && local > 0 ? 1 : 0)
         }
         // Four brushes and one turning wheel share the existing batch.
         // Slot 1 holds the conductor's baton on a different floor.
         if (activity === 'paint') actor = [2, 0, 4, 3][order.indexOf(i)]
         if (activity === 'throw') actor = 5
-        if (band && room === 'cafe') actor = (places.length + 3) % capacity
+        if (band && room === 'cafe') actor = (local + 3) % capacity
         const raw = chairs[i]
         if (!raw) continue
         const seat = offset ? { ...raw, y: raw.y + offset } : raw

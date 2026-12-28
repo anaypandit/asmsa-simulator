@@ -92,12 +92,15 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | --- | --- | ---: | ---: | ---: | ---: |
 | Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
 | Wind ensemble | Two sidelights, door frame, sign, wall recess and ring light | 12 | 672 px | 1.02 px | 2.71 px |
-| Above the dining tables | Heads and sills of nine window uprights, two steel flanges and two pendant lights | 24 | 960 px | 2.51 px | 8.43 px |
-| Sugg Library | Aisle uprights, both pendant lights and the far wood cabinet | 20 | 1,040 px | 3.89 px | 141.81 px |
+| Dolphin Bay Café | Eight posts, four pendant lights and the line of the ceiling over the passage | 18 | 990 px | 3.05 px | 6.35 px |
+| Above the dining tables | Nine window uprights, two steel flanges, two pendant lights and wood doors behind the glass | 26 | 960 px | 2.37 px | 12.94 px |
+| Sugg Library | Aisle uprights, pendant lights, high windows and wood doors | 25 | 1,040 px | 1.61 px | 5.45 px |
 | Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
 
-In the [library](https://anaypandit.github.io/asmsa-simulator/#view/library), the 18 marks on the stacks and pendants differ by at most 8.3 pixels. The cabinet at the far left projects about 100 to 142 pixels too far right. Moving it to match this photograph would carry it across the glazed wall in the [café model](https://anaypandit.github.io/asmsa-simulator/#view/cafe). The two rooms share the same bay, so the model keeps the cabinet inside and shows the discrepancy here. The depth of the room, the camera positions and the identity of that fixture are uncertain.
+Look through the [café windows](https://anaypandit.github.io/asmsa-simulator/#view/cafe) at the wood doors on the left, then find them in the [library](https://anaypandit.github.io/asmsa-simulator/#view/library). Those upper corners used to miss by as much as 142 pixels in the library. Looking toward the court from under the [overhang](https://anaypandit.github.io/asmsa-simulator/#view/dining) helped resolve how far the floor extends. The line where the ceiling leaves the picture sets a constraint on the overhang. Both marks on that line share the same constraint.
+
+The model uses one pair of doors in both images. The corners now agree to within 3 pixels from the stacks. From the café they appear about 12 pixels too high. The reflections obscure the farther corner. The [low roof](SURVEY.md#library-step) provides another check on the depth of the bay, but the framing and the positions of movable furniture remain uncertain.
 
 The lounge comparison starts in the hall. The largest mismatch is at the head of the recessed window. The modeled opening stops under the first-floor ceiling shared with the rest of the wing. [Compare the plan, outside photo and laser returns](INTERIORS.md#residence-lounges).
 

@@ -3,7 +3,7 @@ import { loungeHeight, loungeProfile } from '../roofs.js'
 import { half, sequence } from './model.js'
 import { steel } from './furniture.js'
 import { diningDuct } from './dining-details.js'
-import { diningBeam } from './reading-bay.js'
+import { diningBeam, libraryOverhang } from './reading-bay.js'
 
 const iron = 'metal #46423d'
 const flange = 'metal #655f55'
@@ -264,7 +264,8 @@ export function diningRoof(f, w) {
   boards(f, section, sideZ, top)
   // The bay nearest the library is noticeably deeper in the two
   // interior photographs. The first two runs are approximately equal.
-  const frames = [-hw + 0.15, -3.297, 0.885, hw - 0.862]
+  const face = hw - libraryOverhang
+  const frames = [-hw + 0.15, -3.297, 0.885, face - 0.862]
   frames.forEach((x, j) => {
     const span = sideZ(1, x) - sideZ(-1, x) - 0.09
     const H = top(x)
@@ -291,19 +292,19 @@ export function diningRoof(f, w) {
       }
     }
   })
-  joists(f, [...frames, hw], section, top)
+  joists(f, [...frames, face], section, top)
   for (const s of sides) {
     const front = [-hw + 0.162, top(-hw + 0.162) - 1.537, s * 5.784]
-    const back = [hw - 0.041, top(hw - 0.041) - 1.041, s * 4.823]
+    const back = [face - 0.041, top(face - 0.041) - 1.041, s * 4.823]
     diningDuct(f, front, back, s, top)
     // Approximate centers fitted to the two opposite dining views.
     for (const [x, y, z] of [
-      [-5.414, 5.564, 2.647],
-      [-1.023, 5.586, 2.703],
-      [5.059, 5.376, 2.683],
+      [-5.406, 5.612, 2.63],
+      [-1.3, 5.567, 2.647],
+      [3.029, 5.293, 2.619],
     ])
       pendant(f.at(x, s * z, 0, y), top(x) - y - 0.024)
   }
-  diningBeam(f.at(hw, -f.z, -half))
+  diningBeam(f.at(face, -f.z, -half))
   return { hw, sideZ, flare }
 }

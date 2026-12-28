@@ -797,7 +797,7 @@ export function finishes(model, compact, environment, outdoor) {
                   float edge=pow(clamp(1.-abs(dot(wall.xy,eye.xz)),0.,1.),2.);
                   vec3 room=texture2D(pane,q).rgb;
                   outgoingLight=mix(outgoingLight,room*vec3(.569,.705,.639),wall.w);
-                  diffuseColor.a=mix(diffuseColor.a,.394+edge*.24,wall.w);
+                  diffuseColor.a=mix(diffuseColor.a,.216+edge*.261,wall.w);
                 }
               }
               #include <opaque_fragment>

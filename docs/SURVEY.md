@@ -190,6 +190,21 @@ Both flight lines belong to the same USGS project. These are local differences r
 - **Retaining walls.** The half-metre grid spreads sharp changes in elevation into ramps. The game models [Pine Terrace](../src/pine-terrace.js) and the [curved Alumni Lane walls](../src/alumni.js) as separate upper and lower surfaces with a [shared vertical face](../src/retaining.js). Collision boundaries prevent climbing directly through them. The slope at the ends of each wall blends into the grid. Exact top edges, cap thicknesses and railing profiles remain uncertain.
 - **Parked cars and pedestrians.** The game places original generic vehicles within estimated parking stripes. Their tire contact points use the walking surface at each wheel. Vehicles, walking figures, landscaping and lighting illustrate the scene. They do not indicate current occupancy or access.
 
+<a id="library-step"></a>
+### Roof above the library windows
+
+The [lower roof profile](../src/roofs.js) changes slope near local X = −26.20 m. Directly under that break, the [glazed reading bay](../src/interior/reading-bay.js) projects into the café. Farther east the 3DEP tile shows a small step. The [check](../tools/check-library.py) selects returns between 220.40 and 221.40 m NAVD88 and within 4.35 m of the centerline.
+
+| Local X interval (m) | Returns | Median elevation (m) |
+| --- | ---: | ---: |
+| −26.15 to −24.50 | 128 | 220.540 |
+| −24.50 to −23.65 | 47 | 220.550 |
+| −23.65 to −23.35 | 13 | 220.770 |
+| −23.35 to −22.90 | 12 | 220.725 |
+| −22.90 to −22.40 | 0 | — |
+
+Eleven of the twelve returns in the fourth strip lie between 220.67 and 220.78 m. A raised ledge under a recessed window is consistent with these points and the [photographic comparison](VIEWPOINTS.md#checking-indoor-landmarks). The [upper glass line](../src/wing-bays.js) comes from the sight lines through the reading room. Sparse returns, reflections and the unknown thickness of the wall limit that interpretation. The laser scan gives no measurements of the room furnishings.
+
 ## Reproduce the checks
 
 The normal [build](../README.md#build-and-test) uses the committed data. These extra steps are for checking or regenerating the geometry. Use Node.js and Python 3.12. Keep the large inputs outside the checkout. [inputs.json](../tools/inputs.json) lists the source URLs, local filenames and SHA-256 hashes. The roof check and central part of the comparison require only the [central LAZ file](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/AR_Western_B24/AR_Western_5_B24/LAZ/USGS_LPC_AR_Western_B24_15SVU940190.laz).
@@ -200,6 +215,7 @@ python3.12 -m venv ../asmsa-env
 python -m pip install -r tools/requirements.txt
 D=../asmsa-data
 python tools/check-survey.py "$D/15SVU940190.laz" --panels
+python tools/check-library.py "$D/15SVU940190.laz"
 python tools/fit-walk.py "$D/15SVU940190.laz"
 python tools/prepare-scan.py "$D/15SVU940190.laz"
 ```

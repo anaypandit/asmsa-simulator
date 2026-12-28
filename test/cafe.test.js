@@ -67,7 +67,8 @@ test('Open grating, shade columns and the dropped lobby beam leave headroom', ()
       assert.ok(nav.ceiling(u, z) < 2.45)
     }
   }
-  assert.ok(nav.ceiling(-25, 0) > 7)
+  for (let x = -25.8; x < -22.56; x += 0.08) assert.ok(Math.abs(nav.ceiling(x, 0) - 2.437) < 0.001)
+  assert.ok(nav.ceiling(-26.01, 0) > 7)
   assert.equal(model.polygons.filter((p) => p.room === 'cafe' && p.vertices.length === 5).length, 30)
 })
 

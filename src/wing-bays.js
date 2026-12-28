@@ -18,6 +18,19 @@ const { west, stairEnd, loungeEnd, jog, seam } = wingPlan
 // have a much shorter pitch than the first two. Compare the campus
 // panorama and the independent west-end transoms in view-control.csv.
 export const studentLevels = [0, 213.22, 217.222, 220.266]
+
+// A small step in the laser returns at the inside edge of the low roof
+// fits a recessed upper window in P0113. The glass line is inferred.
+export const libraryClerestory = {
+  x: -22.573,
+  width: 8.515,
+  base: 221.184,
+  head: 222.65,
+  // The end lights are narrower. Mirror the visible joints about midspan.
+  bars: [-3.13, -1.602, 0, 1.602, 3.13],
+  ledge: 220.72,
+  end: 5.64,
+}
 export const entryBays = [9.63, 12.76, 15.89, 19.02]
 export const cornerLight = -21.955
 export const studyProjection = { x: -8.065, z: 22.31, width: 3.82 }

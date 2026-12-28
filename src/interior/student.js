@@ -1,7 +1,7 @@
-import { studentLevels, entryWindow, entryBays } from '../wing-bays.js'
+import { studentLevels, libraryClerestory, entryWindow, entryBays } from '../wing-bays.js'
 import { diningFront, origin } from '../layout.js'
 import { exit, finish, level, link, room } from './plan.js'
-import { readingWindow } from './reading-bay.js'
+import { readingWindow, libraryOverhang } from './reading-bay.js'
 import { upperBays } from './student-bays.js'
 import { lower, tower } from './student-tower-plan.js'
 import { diningWing, lifeWing } from './student-services.js'
@@ -161,36 +161,53 @@ function upper(L) {
     link(f, 'atrium', 'cafe', 9.885, null, 'arch')
     f.links.at(-1).top = studentLevels[2] - studentLevels[1]
   } else if (L === 2) {
-    room(f, centre, 'B. Alan Sugg Library Research Center', 'library', [-23.65, -5.64, -9.56, 5.64], {
-      stack: 'library',
-      stair: true,
-      windows: readingWindow,
-      floor: 'carpet #999887',
-      ceiling: 'plaster #faf9f4',
-      lamps: false,
-    })
+    room(
+      f,
+      centre,
+      'B. Alan Sugg Library Research Center',
+      'library',
+      [-23.65 - libraryOverhang, -5.64, -9.56, 5.64],
+      {
+        // Keep the stair and the upper floor in the main block's frame.
+        fit: [-23.65, -5.64, -9.56, 5.64],
+        stack: 'library',
+        stair: true,
+        windows: readingWindow,
+        floor: 'carpet #999887',
+        ceiling: 'plaster #faf9f4',
+        lamps: false,
+      },
+    )
   } else {
-    room(f, centre, 'Reading gallery', 'gallery', [-23.65, -5.64, -9.56, 5.64], {
-      floor: quiet,
-      stack: 'library',
-      stair: true,
-      lamps: false,
-      ceiling: 'plaster #f5f1ea',
-      windows: (e, a, b) =>
-        e.dz < -0.99
-          ? [
-              {
-                mid: (b - a) / 2,
-                width: 8.515,
-                base: 221.624 - f.base,
-                head: 223.331 - f.base,
-                columns: 7,
-                rails: [],
-                style: 'regular',
-              },
-            ]
-          : false,
-    })
+    room(
+      f,
+      centre,
+      'Reading gallery',
+      'gallery',
+      [libraryClerestory.x, -libraryClerestory.end, -9.56, libraryClerestory.end],
+      {
+        fit: [-23.65, -5.64, -9.56, 5.64],
+        floor: quiet,
+        stack: 'library',
+        stair: true,
+        lamps: false,
+        ceiling: 'plaster #f5f1ea',
+        windows: (e, a, b) =>
+          e.dz < -0.99
+            ? [
+                {
+                  mid: (b - a) / 2,
+                  width: libraryClerestory.width,
+                  base: libraryClerestory.base - f.base,
+                  head: libraryClerestory.head - f.base,
+                  columns: 1,
+                  rails: [],
+                  style: 'regular',
+                },
+              ]
+            : false,
+      },
+    )
   }
   link(f, 'lift' + L, centre, 3.058, null, L === 2 ? 'glass' : 'arch')
   return f

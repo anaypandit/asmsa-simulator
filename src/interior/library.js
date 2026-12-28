@@ -1,24 +1,25 @@
+import { libraryClerestory, studentLevels } from '../wing-bays.js'
+import { readingTables } from './reading-tables.js'
 import { readingStack } from './library-display.js'
-import { diningSoffit } from './reading-bay.js'
+import { diningSoffit, libraryOverhang } from './reading-bay.js'
 import { referenceDesk, studyArea } from './library-service.js'
 import { half, seed, sequence } from './model.js'
 import { riverBed } from './stairs.js'
 import { clubSeat, endTable, loungeCorner } from './lobby-seating.js'
-import { east, west, north, south, shaftX, turnX, hubStair, insideWell } from './library-well.js'
 import {
-  table,
-  chair,
-  planter,
-  book,
-  cup,
-  pendants,
-  lineLight,
-  paper,
-  navy,
-  print,
-  steel,
-} from './furniture.js'
+  east,
+  west,
+  clerestoryWest,
+  north,
+  south,
+  shaftX,
+  turnX,
+  hubStair,
+  insideWell,
+} from './library-well.js'
+import { table, planter, book, pendants, lineLight, paper, navy, print, steel, ink } from './furniture.js'
 
+const bay = west - libraryOverhang
 const metal = 'metal #44484c'
 const pale = 'plaster #f6f5ee'
 const warm = 'glow #fff2ca'
@@ -215,38 +216,48 @@ function squares(f, w, d, well = false) {
     '#aca99b',
     '#413e39',
   ]
-  const nx = Math.round(w / 0.597),
-    nz = Math.round(d / 1.157)
+  // The two edges of the dark square at the aisle mouth fall about
+  // 45 cm apart in P0113. Group adjacent tiles of similar tone into
+  // longer strips away from the books, trimming them at the stair.
+  const nx = Math.round(w / (well ? 0.45 : 0.597)),
+    nz = Math.round(d / (well ? 0.45 : 1.157))
+  const rows = well
+    ? [0, 3, 6, 8, 10, 11, 13, 14, 15, 16, 17, 18, 21, nz]
+    : Array.from({ length: nz + 1 }, (_, i) => i)
+  const tile = w / nx
   for (let i = 0; i < nx; i++)
-    for (let j = 0; j < nz; j++) {
-      let color = palette[Math.floor(rnd() * palette.length)]
-      const a = (i * w) / nx - w / 2,
-        b = (j * d) / nz - d / 2
+    for (let j = 0; j < rows.length - 1; j++) {
+      const a = i * tile - w / 2,
+        b = (rows[j] * d) / nz - d / 2,
+        len = ((rows[j + 1] - rows[j]) * d) / nz
+      const left = a - libraryOverhang / 2
       if (
         well &&
-        a < shaftX + 0.005 &&
-        a + w / nx > turnX - 0.046 &&
-        insideWell(Math.max(a, turnX - 0.046), Math.max(b, Math.min(0, b + d / nz)))
+        left < shaftX + 0.005 &&
+        left + tile > turnX - 0.046 &&
+        insideWell(Math.max(left, turnX - 0.046), Math.max(b, Math.min(0, b + len)))
       )
         continue
-      // The carpet has short runs of darker squares and lime stripes.
-      // Keep the main aisle predominantly grey like the view down the stacks.
-      if (f.room.id === 'reading') {
-        const u = a + w / nx / 2,
-          v = b + d / nz / 2
-        if (u < 0.7) {
-          if (v > 2.1 && v < 3.38 && (Math.abs(u + 2.48) < 0.38 || Math.abs(u + 0.88) < 0.17))
-            color = palette[2]
-          else if (v > 2.1 && (Math.abs(u + 4.67) < 0.64 || Math.abs(u + 1.4) < 0.23))
-            color = v > 3.38 ? palette[5] : '#a6ac4b'
-          else if (v > 2 || color === palette[10] || color === palette[2])
+      let color = palette[Math.floor(rnd() * palette.length)]
+      if (well) {
+        const u = i - nx / 2,
+          v = rows[j]
+        if (u < 4) {
+          if ((v === 17 && (u === -4 || u === -3)) || (v >= 17 && u === 1)) color = palette[2]
+          else if (
+            (v >= 17 && u === -1) ||
+            (v === 17 && u <= -9 && u >= -12) ||
+            (v >= 18 && (u === -7 || u === -10 || u === -11))
+          )
+            color = v === 17 ? '#a6ac4b' : palette[5]
+          else if (v >= 16 || color === palette[10] || color === palette[2])
             color = palette[[0, 1, 3, 8, 9][(i * 7 + j * 3) % 5]]
         }
       }
-      f.box(a + w / nx / 2, 0.003, b + d / nz / 2, w / nx - 0.002, 0.006, d / nz - 0.002, 'weave ' + color)
+      f.box(a + tile / 2, 0.003, b + len / 2, tile - 0.002, 0.006, len - 0.002, 'weave ' + color)
     }
 }
-function glass(q, w, h, low = false) {
+function glass(q, w, h) {
   q.box(0, h / 2, 0, w, h, 0.017, 'glass #b7cad6')
   q.box(0, -0.154, 0, w, 0.332, 0.158, metal)
   for (const y of [0.065, h - 0.562, h - 0.052]) q.box(0, y, 0, w, 0.064, 0.098, metal)
@@ -255,48 +266,65 @@ function glass(q, w, h, low = false) {
     q.box(x, h / 2, 0, 0.047, h, 0.102, metal)
     for (const side of [-1, 1]) q.box(x, h / 2, side * 0.052, 0.034, h, 0.027, 'metal #8f9495')
   })
-  if (low) q.box(0, 1.068, 0, w, 0.047, 0.067, metal)
+  if (w > 8) {
+    // Paired exposed columns with light grey fascia panels between.
+    // The rails on the landing behind these windows remain visible.
+    for (const s of [-1, 1]) {
+      const col = (s * w) / 6
+      q.box(col, h / 2 - 0.147, 0, 0.144, h + 0.32, 0.161, metal)
+      for (const face of [-1, 1]) q.box(col, h / 2 - 0.147, face * 0.091, 0.088, h + 0.32, 0.024, pier)
+    }
+    for (const face of [-1, 1]) q.box(0, -0.159, face * 0.084, w, 0.253, 0.01, 'metal #989da0')
+    for (const s of [-1, 1]) {
+      const seg = w / 8
+      for (const u of [2.5, 3.5]) q.box(s * u * seg, h / 2, 0, 0.037, h, 0.102, 'metal #828784')
+    }
+  }
   q.block(0, 0, w, 0.115, h, 0, -0.31, 'rail')
 }
-function readingDesk(q, span, n) {
-  table(q, span, 0.59, 0.754, '#d6d5cd')
-  sequence(-(span / 2 - 0.629), span / 2 - 0.629, n, (x, k) => {
-    chair(q.at(x, 0.536, Math.PI + (k % 2 ? 0.072 : -0.05)), k % 2 ? '#474b4b' : '#395e69', 'chair')
-    if (k % 2 === 0) book(q.at(x + 0.116, 0.047, 0.196, 0.756), 0.209, navy, 0.047)
-    else cup(q.at(x + 0.126, -0.054, 0, 0.754), '#92734c')
-  })
+// Two pairs of wood panels bookend the study tables. Use a solid
+// return behind each pair since the photographs do not show the inside.
+function storage(q, depth, width, h, screen) {
+  const wood = 'oak #a3623b'
+  const frame = 'metal #484747'
+  const w = 2.312
+  const cx = 1.341
+  q.box(width / 2, h / 2, -depth / 2, width, h, depth, 'plaster #e6e3d7')
+  q.block(width / 2, -depth / 2 + 0.019, width, depth + 0.038, h)
+  q.box(width / 2, 0.05, 0.006, width, 0.1, 0.012, pier)
+  q.box(cx, 1.083, 0.016, w + 0.069, 2.166, 0.033, frame)
+  for (const side of [-1, 1]) {
+    q.box(cx + (side * w) / 4, 1.087, 0.031, w / 2 - 0.004, 2.097, 0.034, wood)
+    for (const y of [0.234, 1.124, 1.96]) {
+      q.cyl(cx + (side * w) / 2, y, 0.048, 0.019, 0.109, steel)
+      q.box(cx + side * (w / 2 - 0.019), y, 0.05, 0.026, 0.098, 0.004, steel)
+    }
+  }
+  q.cylinder(cx + 0.094, 1.032, 0.065, 0.076, 0.039, 0.076, steel, 0, half)
+  q.rod([cx + 0.094, 1.032, 0.085], [cx + 0.21, 1.032, 0.085], 0.024, steel)
+  if (screen) {
+    q.box(cx, 1.588, 0.086, 1.593, 0.919, 0.029, '#4a494a')
+    q.box(cx, 1.59, 0.102, 1.556, 0.884, 0.007, '#deded8')
+    q.cylinder(cx, 2.072, 0.087, 0.067, 1.681, 0.067, ink, half, half)
+  }
 }
 
-// The paired wood panels in the dining and library photographs are at
-// the north end of the low reading bay. Allow for a shallow cabinet,
-// with space behind it for the return to the desk.
-function studyCabinet(q, w, h) {
-  q.box(0, h / 2, 0, w, h, 0.317, 'plaster #e8e2ce')
-  q.box(0, 1.091, 0.169, w - 0.168, 2.182, 0.055, metal)
-  q.box(0, 0.071, 0.179, w - 0.1, 0.142, 0.051, pier)
-  for (const s of [-1, 1]) {
-    const x = (s * (w - 0.236)) / 4
-    q.box(x, 1.132, 0.195, (w - 0.244) / 2, 2.007, 0.042, 'oak #a3623b')
-    q.cyl(s * 0.068, 1.046, 0.26, 0.017, 0.193, steel)
-    for (const y of [0.973, 1.121]) q.cylinder(s * 0.068, y, 0.239, 0.018, 0.055, 0.018, steel, 0, half)
-  }
-  q.block(0, 0.025, w, 0.368, h)
-}
 function studySoffit(f) {
   // The reverse panorama and the café view both show the desk
-  // and the two-door cabinet beneath a continuous pale soffit.
-  // End the return just beyond the cabinet, below the clerestory.
+  // and the wood doors beneath a continuous pale soffit.
+  // End the return just beyond the doors, below the clerestory.
   const bottom = 2.561,
-    depth = 2.205,
+    depth = 3.319,
     top = f.room.up.rise
-  const s = f.at(west, 0, half)
+  const s = f.at(bay, 0, half)
   const w = 2 * south
   s.box(0, (top + bottom) / 2, depth / 2, w, top - bottom, depth, pale)
   s.block(0, depth / 2, w, depth, top, 0, bottom, 'soffit')
 
-  studyCabinet(f.at(west + 1.137, -4.243), 2.018, bottom)
+  storage(f.at(bay, -3.541), 2.098, depth, bottom, false)
+  storage(f.at(bay + depth, 4.146, Math.PI), 1.493, depth, bottom, true)
   for (const z of [0.462, depth - 0.391])
-    for (const x of [-3.47, -1.161, 1.161, 3.47]) {
+    for (const x of [-3.234, -1.161, 1.161, 3.234]) {
       s.cyl(x, bottom - 0.003, z, 0.147, 0.012, metal)
       s.cyl(x, bottom - 0.012, z, 0.128, 0.015, warm)
       s.light(x, bottom - 0.044, z, 1.807, 0.403)
@@ -307,17 +335,11 @@ function studySoffit(f) {
   const rail = top - 0.166
   s.box(0, rail - 0.093, depth + 0.026, w, 0.186, 0.076, metal)
   for (const h of [rail - 0.18, rail]) s.box(0, h, depth + 0.005, w, 0.027, 0.203, pier)
-  s.box(0, rail + 0.089, depth + 0.228, w, 0.031, 0.074, steel)
-  s.box(0, rail + 0.071, depth + 0.241, w, 0.015, 0.063, warm)
-  for (let i = -3; i <= 3; i++) {
-    const x = i * 1.319
-    s.box(x, rail + 0.053, depth + 0.026, 0.145, 0.147, 0.058, pier)
-    s.box(x, rail + 0.089, depth + 0.138, 0.052, 0.026, 0.171, steel)
-    s.light(x, rail + 0.117, depth + 0.259, 1.683, 0.526, '#ffefac')
-  }
+  // The light brackets above this steel return are on the gallery side.
+  s.box(0, rail + 0.084, depth + 0.027, w, 0.167, 0.081, 'plaster #e7dfce')
   // Each fascia below the short sides of the gallery is continuous
   // with the boxed edge above, with inset grilles over the aisles.
-  const left = west + depth
+  const left = bay + depth
   const vent = top - 0.33
   const edge = vent - 0.131
   for (const side of [-1, 1]) {
@@ -337,17 +359,17 @@ function studySoffit(f) {
 }
 export function library(f, w, d, H) {
   hubStair(f)
-  squares(f, w, d, true)
+  squares(f.at(-libraryOverhang / 2, 0), w + libraryOverhang, d, true)
   // Glazed bay overlooking the dining pavilion. The long reading
   // aisle and the opposite glazed stair enclosure are parallel.
-  readingDesk(f.at(-6.63, 0, half), 4.591, 3)
+  readingTables(f.at(bay + 1.277, 0))
   studySoffit(f)
-  for (let i = 0; i < 5; i++)
+  for (let i = 0; i < 4; i++)
     for (const sign of [-1, 1]) {
-      // Keep a straight central aisle. The runs against the glass can
-      // extend farther than the ones opposite the reading chairs.
-      const z = -3.394 + i * 1.43
-      const width = sign > 0 ? 2.844 : i === 4 ? 2.586 : 2.013
+      // Four transverse pairs. Behind the fourth row the taller
+      // surface in P0113 is the angled return of the desk.
+      const z = 2.085 + (i - 3) * 1.495
+      const width = 2.743
       readingStack(f.at(-2.714 + sign * (0.51 + width * 0.5), z), i, sign, width)
     }
   glass(f.at(east, 0, -half), south - north, f.room.up.rise)
@@ -356,16 +378,17 @@ export function library(f, w, d, H) {
     for (const x of [1.759, 3.583, 5.976]) spot(f, x, s * 3.604, H)
     f.light(-4.554, f.room.up.rise - 0.106, s * 1.99, 3.664, 1.044)
   }
-  f.target(-2.58, 5.404, Math.PI - 0.005, 0.049)
+  f.target(-2.658, 5.404, Math.PI - 0.005, 0.049)
 }
 export function gallery(f, w, d, H) {
+  const west = clerestoryWest
   hubStair(f)
   f.block((west + east) / 2, 0, east - west, south - north, 1.161, 0, 0, 'void')
   const wallFace = west + 0.103
-  const overlook = 1.17
+  const overlook = 1.516
   const span = east - wallFace - overlook,
     cx = (wallFace + east - overlook) / 2
-  glass(f.at(east, 0, -half), south - north, H, true)
+  glass(f.at(east, 0, -half), south - north, H)
   for (const s of [-1, 1]) {
     // Plaster spandrels on the short sides, with a wash of indirect
     // light along the shelf on the library side.
@@ -391,7 +414,7 @@ export function gallery(f, w, d, H) {
       for (let j = -5; j <= 5; j++) g.box(x + 0.094 * j, -0.199, 0.114, 0.042, 0.118, 0.033, '#1e272c')
       g.light(x, 0.015, 0.277, 3.439, 0.816)
     }
-    lineLight(f.at(0.153, s * 4.992), 10.615, H, 0.151)
+    lineLight(f.at((west + 5.46) / 2, s * 4.992), 5.46 - west - 0.86, H, 0.151)
     for (const x of [1.726, 3.757, 5.878]) spot(f, x, s * 2.941, H)
   }
   // The dark paired beams along the high ceiling turn at the ends.
@@ -404,19 +427,31 @@ export function gallery(f, w, d, H) {
     f.box(x + s * 0.112, H - 0.082, 0, 0.125, 0.093, 2 * south, 'plaster #e4e4db')
   }
   for (const s of [-1, 1]) f.box(east - 0.852, H - 0.277, s * (south - 0.046), 1.72, 0.22, 0.135, metal)
-  const side = f.at(west + 0.166, 0, half)
-  side.box(0, -0.161, 0.011, 8.587, 0.349, 0.208, metal)
-  side.box(0, 0.112, 0.046, 8.549, 0.052, 0.215, 'glow #ffefc6')
-  side.box(0, 0.086, 0.132, 8.587, 0.101, 0.167, pier)
-  for (let j = -2; j <= 2; j++) {
-    side.box(j * 1.711, 0.068, 0.061, 0.288, 0.137, 0.258, 'metal #777a79')
-    side.light(j * 1.711, 0.218, 0.15, 2.682, 0.655, '#fff5c4')
+  const side = f.at(west, 0, half)
+  const { base, head, bars } = libraryClerestory
+  const y = (base + head) / 2 - studentLevels[3]
+  for (const x of bars) {
+    const broad = Math.abs(x) < 0.01 || Math.abs(x) > 2
+    side.box(x, y, 0, broad ? 0.106 : 0.056, head - base, 0.209, 'metal #c6c7bf')
+    side.box(x, y, -0.067, 0.015, head - base, 0.083, 'metal #838a8e')
+    if (broad) side.box(x, y, 0.091, 0.096, head - base, 0.135, 'metal #d2d4cb')
+  }
+  // Above the shelf, short standoffs support a slender continuous
+  // light. The dark channel underneath belongs to the lower soffit.
+  side.box(0, 0.375, 0.137, 8.722, 0.799, 0.078, 'plaster #f3f0e6')
+  for (let j = -3; j <= 3; j++) {
+    const x = j * 1.337
+    side.box(x, 0.361, 0.186, 0.105, 0.169, 0.037, 'metal #b5b7ac')
+    side.box(x, 0.363, 0.321, 0.016, 0.02, 0.262, 'metal #a0a398')
+    side.box(x, 0.363, 0.457, 1.243, 0.033, 0.045, pier)
+    side.box(x, 0.361, 0.468, 1.222, 0.032, 0.051, 'glow #fffde5')
+    side.light(x, 0.339, 0.493, 1.85, 0.828, '#ffe7ae')
   }
   // Both rows sit between the flanges of the high steel beams.
   for (const x of [-5.237, -1.43]) for (const z of [-3.548, -1.186, 1.186, 3.548]) spot(f, x, z, H)
   // The two globes line up just off the centre of the stack aisle.
   // Both are seen from below in P0113, in front of the upper spandrel.
-  pendants(f.at(-3.247, -0.744, half), H, 0.859, 5.416, 2)
+  pendants(f.at(-3.223, -0.8135, half), H, 0.756, 5.507, 2)
   f.target(1.584, 3.778, -half - 0.734, 0.284)
 }
 export function libraryAnnex(f, w, d, H) {

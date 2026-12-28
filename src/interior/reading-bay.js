@@ -7,6 +7,10 @@ import { sequence } from './model.js'
 // to the photograph in the common floor frame.
 const span = 8.748
 const extension = 0.467
+// The low part of the dining roof reaches its flat section near x=-26.20.
+// Align the face of the glazed bay with this change in slope. Its depth
+// inside the roof is an estimate from both directions of photography.
+export const libraryOverhang = 2.048
 const silver = 'metal #bdbcb3'
 const steel = 'metal #818384'
 const web = 'metal #656970'
@@ -104,8 +108,9 @@ export function diningBeam(f) {
   }
   const bottom = diningSoffit
   // The return over the passage continues past the transfer beam.
-  const reach = 2.312
-  const center = 0.974 - reach / 2
+  const front = 0.153
+  const reach = 1.338 + libraryOverhang + front
+  const center = front - reach / 2
   const casing = (x, w, near, far) => {
     const at = (near + far) / 2
     f.box(x, (3.31 + bottom) / 2, at, w, 3.31 - bottom, far - near, head)
@@ -113,21 +118,22 @@ export function diningBeam(f) {
   }
   // Notch the finish at each side of the 9.885 m opening.
   const jamb = 9.885 / 2
-  casing(0, 2 * jamb, 0.974 - reach, 0.974)
+  casing(0, 2 * jamb, front - reach, front)
   for (const s of [-1, 1]) {
     const x = (s * (5.32 + jamb)) / 2
-    casing(x, 5.32 - jamb, 0.072, 0.974)
-    casing(x, 5.32 - jamb, 0.974 - reach, -0.072)
+    casing(x, 5.32 - jamb, 0.072 - libraryOverhang, front)
+    casing(x, 5.32 - jamb, front - reach, -0.072 - libraryOverhang)
   }
   f.box(0, 3.318, center, 10.666, 0.028, reach + 0.024, silver)
   f.block(0, center, 10.64, reach, 3.332, 0, bottom, 'soffit')
-  for (const x of [-4.231, -2.12, 0, 2.12, 4.231]) {
-    f.cyl(x, bottom - 0.001, -0.928, 0.157, 0.018, silver)
-    f.cyl(x, bottom - 0.009, -0.928, 0.119, 0.014, 'glow #fff7de')
-    f.light(x, bottom - 0.051, -0.928, 1.949, 0.462)
-  }
+  for (const at of [-0.771, -2.861])
+    for (const x of [-4.231, -2.12, 0, 2.12, 4.231]) {
+      f.cyl(x, bottom - 0.001, at, 0.157, 0.018, silver)
+      f.cyl(x, bottom - 0.009, at, 0.119, 0.014, 'glow #fff7de')
+      f.light(x, bottom - 0.051, at, 1.949, 0.462)
+    }
   for (const s of [-1, 1]) {
-    endLite(f, s, bottom)
+    endLite(f.at(0, -libraryOverhang), s, bottom)
     // Short steel returns tie the beam to the round end columns.
     const q = f.at(s * 5.272, 0)
     q.box(0, 3.614, 0.516, 0.093, 0.51, 0.714, web)

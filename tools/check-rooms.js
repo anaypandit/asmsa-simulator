@@ -1,4 +1,4 @@
-// Match identifiable details from six views against the public photographs
+// Match identifiable details from indoor views against the public photographs
 // linked in docs/VIEWPOINTS.md. The targets are pixels in the original
 // aspect ratios at the widths below. These mark correspondences used to
 // build the rooms, not independent measurements. No photos are required.
@@ -191,6 +191,69 @@ observe('cafe', 960, ({ model, pieces, at }) => {
   assert.equal(lamps.length, 2)
   at('Left pendant', lamps[0], 248, 183)
   at('Right pendant', lamps[1], 563, 130)
+  // These corners were picked from the other side of the same glazed
+  // wall. The right edge in particular is interrupted by reflections.
+  const doors = model.pieces
+    .filter((p) => p.room === 'reading' && p.mat === 'oak #a3623b' && p.z < 0)
+    .sort((a, b) => a.x - b.x)
+  assert.equal(doors.length, 2)
+  for (const [i, p] of doors.entries())
+    at(
+      'Wood doors from below ' + (i + 1),
+      { x: p.x + (i ? 1 : -1) * 0.5 * p.w, y: p.y + 0.5 * p.h, z: p.z + 0.5 * p.d },
+      i ? 348 : 288,
+      i ? 230 : 201,
+    )
+})
+
+// The café's opposite view shows the full-height window posts, the
+// bottom of the dark canopy and the four hanging globes. The plates
+// intersect the uprights, so read their height from the modeled beam.
+observe('dining', 990, ({ model, pieces, at }) => {
+  const windowBars = pieces.filter((p) => p.x < -38.7 && p.mat === 'metal #88857a' && p.w > 6)
+  const head = Math.max(...windowBars.map((p) => p.y))
+  const rail = windowBars.find((p) => p.y > 3 && p.y < 3.2).y
+  const posts = pieces.filter(
+    (p) => p.kind === 'cylinder' && p.w >= 0.238 && p.w < 0.244 && p.h > 6 && p.h < 9,
+  )
+  const front = posts.filter((p) => p.x < -38.7).sort((a, b) => b.z - a.z)
+  assert.equal(front.length, 4)
+  for (const [i, [x, high, low]] of [
+    [306, 214, 358],
+    [433, 192, 355],
+    [598, 162, 350],
+    [805, 124, 342],
+  ].entries()) {
+    at('Front post ' + (i + 1) + ' head', { ...front[i], y: head }, x, high)
+    at('Front post ' + (i + 1) + ' rail', { ...front[i], y: rail }, x, low)
+  }
+  for (const [i, [x, z, u, v]] of [
+    [-34.642, 1, 211, 343],
+    [-30.46, 1, 48, 321],
+    [-34.642, -1, 846, 307],
+    [-30.46, -1, 939, 217],
+  ].entries()) {
+    const post = posts.find((p) => Math.abs(p.x - x) < 0.01 && p.z * z > 0)
+    assert.ok(post)
+    at('Side post ' + (i + 1), { ...post, y: rail }, u, v)
+  }
+  const lights = pieces
+    .filter((p) => p.mat === 'glow #fff2b1' && p.x < -31)
+    .sort((a, b) => a.x - b.x || b.z - a.z)
+  assert.equal(lights.length, 4)
+  for (const [i, [u, v]] of [
+    [394, 256],
+    [593, 233],
+    [289, 201],
+    [561, 148],
+  ].entries())
+    at('Dining pendant ' + (i + 1), lights[i], u, v)
+  const beam = model.obstacles.find((q) => q.room === 'cafe' && q.kind === 'soffit')
+  for (const [z, u, v] of [
+    [-2.113, 0, 120],
+    [-3.334, 330, 0],
+  ])
+    at('Overhang at ' + (u ? 'top' : 'left'), { x: beam.x - beam.d / 2, y: beam.bottom, z }, u, v)
 })
 
 // P0685 was taken from the open hall. Use the adjacent lounge's
@@ -273,13 +336,13 @@ observe('lounge', 600, ({ model, at }) => {
 
 observe('library', 1040, ({ model, pieces, at }) => {
   const tops = pieces.filter((p) => p.h === 0.044 && p.d === 0.616).sort((a, b) => b.z - a.z || a.x - b.x)
-  assert.equal(tops.length, 10)
+  assert.equal(tops.length, 8)
   // Near faces of the two uprights flanking each visible part of the aisle.
   for (const [i, [left, right, top, foot]] of [
-    [431, 597, 496, 703],
-    [458, 568, 463, 601],
-    [471, 558, 449, 554],
-    [482, 545, 441, 518],
+    [431, 598, 493, 699],
+    [458, 568, 463, 597],
+    [471, 557, 450, 549],
+    [481, 545, 442, 519],
   ].entries()) {
     for (const side of [0, 1]) {
       const p = tops[2 * i + side]
@@ -294,16 +357,32 @@ observe('library', 1040, ({ model, pieces, at }) => {
     .filter((p) => p.room === 'gallery' && p.mat === 'glow #fff3bf')
     .sort((a, b) => b.z - a.z)
   assert.equal(lamps.length, 2)
-  at('Near pendant', lamps[0], 445, 120)
-  at('Far pendant', lamps[1], 487, 306)
-  // Deliberately include the mismatch at the far left of the picture.
-  const pair = pieces.filter((p) => p.mat === 'oak #a3623b').sort((a, b) => a.x - b.x)
+  at('Near pendant', lamps[0], 445, 119)
+  at('Far pendant', lamps[1], 487, 303)
+  const rails = model.pieces
+    .filter((p) => p.room === 'gallery' && p.mat === 'metal #c6c7bf' && Math.abs(p.w - 8.515) < 0.01)
+    .sort((a, b) => b.y - a.y)
+  assert.equal(rails.length, 2)
+  for (const [i, p] of rails.entries())
+    at('Clerestory ' + (i ? 'sill' : 'head'), { ...p, z: p.z - p.w / 2 }, 357, i ? 300 : 231)
+  const joints = model.pieces
+    .filter((p) => p.room === 'gallery' && p.mat === 'metal #c6c7bf' && p.d === 0.209)
+    .sort((a, b) => a.z - b.z)
+  assert.equal(joints.length, 5)
+  for (const [i, [u, v]] of [
+    [335, 207],
+    [292, 158],
+    [224, 79],
+  ].entries())
+    at('Clerestory bar ' + (i + 1), { ...joints[i], y: rails[0].y }, u, v)
+  // Outside corners at the top of the north pair of wood doors.
+  const pair = pieces.filter((p) => p.mat === 'oak #a3623b' && p.z < 0).sort((a, b) => a.x - b.x)
   assert.equal(pair.length, 2)
   for (const [i, p] of pair.entries())
     at(
-      'Wood cabinet ' + (i + 1),
+      'Wood doors ' + (i + 1),
       { x: p.x + ((i ? 1 : -1) * p.w) / 2, y: p.y + p.h / 2, z: p.z + p.d / 2 },
       i ? 309 : 185,
-      389,
+      386,
     )
 })

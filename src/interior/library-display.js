@@ -252,7 +252,7 @@ export function readingStack(f, index, s, width = 1.927) {
   shelfContents(f, index, s, width, pitch)
   // Side aisles leave the centre unobstructed. The reading points
   // share the same orientation and height as their respective books.
-  if ((index === 3 && s < 0) || (index === 4 && s > 0)) {
+  if ((index === 2 && s < 0) || (index === 3 && s > 0)) {
     const u = s < 0 ? 0.336 : -0.287
     const y = h + 0.022
     openBook(f.at(u, -0.169, Math.PI, y), s < 0)
@@ -263,7 +263,7 @@ export function readingStack(f, index, s, width = 1.927) {
   // The bottom shelf stands on a continuous folded white plinth.
   f.box(0, 0.041, 0, width - 0.034, 0.077, 0.568, '#d9d8ce')
   f.shade(0, 0, width + 0.032, 0.636, 0.46)
-  if ((index + (s > 0 ? 1 : 0)) % 2 === 1 && index !== 3 && index !== 4) {
+  if ((index + (s > 0 ? 1 : 0)) % 2 === 1 && index !== 2 && index !== 3) {
     displayCopy(
       f.at(-s * 0.369, 0.041, s < 0 ? 0.047 : Math.PI + 0.088, h + 0.022),
       (index + (s < 0 ? 3 : 2)) % 6,
@@ -271,7 +271,7 @@ export function readingStack(f, index, s, width = 1.927) {
     displayCopy(f.at(s * 0.383, -0.023, s < 0 ? Math.PI + 0.021 : -0.121, h + 0.022), index % 6)
   }
   const end = f.at(-s * (width / 2 + 0.0175), 0, -s * half)
-  if (index === 2 || index === 4) end.panel(0, 0.66, 0.001, 0.576, 1.228, 'blue endpaper', endpaper)
+  if (index === 1 || index === 3) end.panel(0, 0.66, 0.001, 0.576, 1.228, 'blue endpaper', endpaper)
   end.box(0, 1.187, 0.0035, 0.237, 0.104, 0.007, paper)
   end.box(-0.088, 1.187, 0.008, 0.034, 0.077, 0.002, '#317299')
   for (let j = 0; j < 3; j++)

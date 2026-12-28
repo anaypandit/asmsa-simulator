@@ -355,6 +355,30 @@ test('The hall camera sees the lounge through the open boundary and reuses the c
   }
 })
 
+test('The same two seated readers appear from both sides of the café glazing', () => {
+  for (const compact of [false, true]) {
+    const people = visitors(compact),
+      scene = new Scene()
+    const read = (code) => {
+      const shot = indoorViews.find((p) => p.code === code)
+      const place = photoPlace(shot),
+        eye = overview()
+      setViewpoint(eye, shot)
+      eye.updateMatrixWorld(true)
+      people.update(scene, place, eye, 1, true)
+      const seats = [...occupants(scene.children[0], place).values()]
+      return seats
+        .filter((p) => p.room === 'reading' && p.style === 'office')
+        .map((p) => [p.x, p.z])
+        .sort((a, b) => a[1] - b[1])
+    }
+    const lower = read('cafe')
+    assert.equal(lower.length, 2)
+    assert.deepEqual(read('library'), lower)
+    assert.deepEqual(read('cafe'), lower)
+    people.dispose()
+  }
+})
 test('Library readers clear the planks as they reach for books and yield to the player', () => {
   const shot = indoorViews.find((p) => p.code === 'library'),
     place = photoPlace(shot),

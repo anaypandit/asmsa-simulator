@@ -24,8 +24,8 @@ export const indoorViews = [
     title: 'Dolphin Bay Café',
     room: 'cafe',
     text: 'The tall glass wall faces the residence court. Look up at the timber ceiling, steel beams and pendant lights.',
-    pose: [-23.712, 1.565, -4.501, -1.18, -0.001, 0],
-    lens: [600, 400, 334, 277, 247],
+    pose: [-24.97, 1.551, -3.997, -1.186, -0.0006, 0.0005],
+    lens: [990, 660, 493.746, 458.685, 407.622],
   },
   {
     ...student('0383'),
@@ -34,8 +34,8 @@ export const indoorViews = [
     title: 'Above the dining tables',
     room: 'cafe',
     text: 'From the courtyard end of the café, the library windows frame a view of the second floor above the lobby.',
-    pose: [-37.452, 1.394, 5.241, 2.017, -0.0046, -0.0023],
-    lens: [960, 640, 790.602, 382.506, 420.287],
+    pose: [-38.016, 1.376, 4.531, 1.9661, -0.0041, -0.0022],
+    lens: [960, 640, 701.613, 417.853, 420.307],
   },
   {
     ...student('0496'),
@@ -52,8 +52,8 @@ export const indoorViews = [
     title: 'Sugg Library',
     room: 'reading',
     text: 'The low stacks leave the views across the reading room open. The windows on the left overlook the café.',
-    pose: [-19.297, 1.742, 5.166, 3.1787, 0.0013, 0.006],
-    lens: [1040, 768, 433.66, 501.294, 411.35],
+    pose: [-19.319, 1.761, 5.162, 3.133, 0.002, 0.005],
+    lens: [1040, 763, 457.639, 518.545, 408.458],
   },
   {
     ...student('0685'),

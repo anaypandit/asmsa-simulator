@@ -3,6 +3,7 @@ import { treadFinish } from './pavement-finish.js'
 import { studentTower } from './student-tower.js'
 import { courtEnd } from './court-ends.js'
 import {
+  libraryClerestory,
   bedroomWindow,
   entryWindow,
   entryBays,
@@ -67,7 +68,15 @@ export function residences(art) {
   // head of that court connects to the tower on the much lower lawn.
   const front = blocks.student.x + blocks.student.w / 2
   const top = (x, z) => Math.max(225.72 + 0.08591 * x, 222.73 + 0.0848 * Math.abs(z))
-  shed(-23.65, front, -25.52, 25.58, 204.98, top, pale)
+  const high = libraryClerestory
+  const { end, ledge } = high
+  shed(wingPlan.east, front, -25.52, -end, 204.98, top, pale)
+  shed(high.x, front, -end, end, 204.98, top, pale)
+  shed(wingPlan.east, front, end, 25.58, 204.98, top, pale)
+  box(wingPlan.east, high.x, -end, end, 204.98, ledge - 0.094, pale)
+  // Close the gap between the end of the shallow roof and the flashing.
+  box(-23.88, wingPlan.east + 0.014, -6.086, 6.317, 220.294, 220.521, '#535756')
+  box(wingPlan.east - 0.02, high.x + 0.02, -end, end, ledge - 0.24, ledge, '#656c70')
   box(-23.65, front + 0.026, -25.55, 25.61, 205.27, 213.28, base, buffBrick)
   const east = wall('x+', front)
   for (const s of [-1, 1]) {
@@ -377,16 +386,29 @@ export function residences(art) {
   const rear = wall('x-', -23.65)
   // The school library photograph looks along this clerestory over
   // the dining pavilion. Its lower edge clears the sloping roof.
-  rear.panel(0, 11.596, 220.385, 223.581, 0.071, '#555957')
-  rear.pane(0, 8.515, 221.624, 223.331, {
-    columns: 7,
+  const upper = wall('x-', high.x)
+  upper.panel(0, 2 * end, ledge - 0.014, 223.581, 0.071, '#555957')
+  upper.pane(0, high.width, high.base, high.head, {
+    columns: 1,
     frame: 0.065,
     offset: 0.117,
     trim: '#898e8e',
     tint: '#496072',
     sill: false,
   })
-  for (const h of [221.577, 223.345]) rear.panel(0, 8.678, h, h + 0.055, 0.186, '#858988')
+  for (const z of high.bars)
+    upper.panel(
+      z,
+      Math.abs(z) < 0.01 || Math.abs(z) > 2 ? 0.094 : 0.056,
+      high.base,
+      high.head,
+      0.094,
+      '#898e8e',
+      simple,
+      0.156,
+    )
+  for (const h of [high.base - 0.047, high.head + 0.014])
+    upper.panel(0, high.width + 0.163, h, h + 0.055, 0.186, '#858988')
   for (const s of [-1, 1]) {
     rear.panel(s * 8.98, 6.41, 220.93, 223.62, 0.077, '#596064')
     // The return visible behind the patio has a dark band at the

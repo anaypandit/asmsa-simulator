@@ -1,3 +1,4 @@
+import { libraryClerestory, wingPlan } from '../wing-bays.js'
 import { half } from './model.js'
 import { returnStair } from './stairs.js'
 
@@ -17,7 +18,9 @@ const back = turnX - 0.046,
   nose = shaftX + 0.005
 const throat = width / 2 + 0.045
 const breadth = 3.193
-const opening = [north, west - shaftX, south, east - shaftX]
+// Keep the common stair datum while the high glass steps inward.
+export const clerestoryWest = west + (libraryClerestory.x - wingPlan.east)
+const opening = [north, clerestoryWest - shaftX, south, east - shaftX]
 const curved = [-breadth, back - shaftX, breadth, 0.005]
 const steel = 'metal #47494b'
 const rim = 'metal #bbbdb7'

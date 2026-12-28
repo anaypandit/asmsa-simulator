@@ -51,6 +51,8 @@ function cafeteriaSet(f, k) {
         placeSetting(f.at(0.407, s * 0.185, s > 0 ? Math.PI : 0, 0.751), k)
       }
     }
+  } else if (k === 3) {
+    placeSetting(f.at(-0.386, -0.171, 0, 0.751), 17)
   } else if (k === 5 || k === 7) {
     book(f.at(-0.381, 0.028, 0.19, 0.751), 0.196, k === 7 ? navy : moss)
     cup(f.at(-0.566, 0.182, 0, 0.751), k === 7 ? paper : navy)
@@ -61,7 +63,8 @@ function cafe(f, w) {
   for (const s of [-1, 1]) {
     for (let j = 0; j < 4; j++) {
       const k = j + (s + 1) * 2
-      if (k === 3) cafeteriaSet(f.at(5.273, -3.234, -0.023), k)
+      if (k === 3) cafeteriaSet(f.at(4.303, -2.812, -0.023), k)
+      else if (k === 2) cafeteriaSet(f.at(1.081, -2.727, -0.035), k)
       else if (k === 4) cafeteriaSet(f.at(-4.349, 4.323, half), k)
       else
         cafeteriaSet(f.at(-4.568 + j * 2.957, s * [4.406, 3.627, 3.606, 4.043][j], j % 2 ? 0.03 : -0.04), k)
@@ -74,7 +77,8 @@ function cafe(f, w) {
     for (let i = -3; i <= last; i += 2) diningTable(row.at(i * 0.748, 0), 1, false, 0.668)
     for (let j = -3; j <= last; j++)
       diningChair(row.at(j * 0.802, -s * 0.469, s > 0 ? 0.046 : Math.PI + 0.039), j + 4)
-    for (const x of [-1.776, s < 0 ? 0.686 : 1.776]) {
+    placeSetting(row.at(0.867, -s * 0.056, s < 0 ? Math.PI : 0, 0.751), s < 0 ? 4 : 8)
+    for (const x of [-1.776, s < 0 ? 0.524 : 1.776]) {
       const at = row.at(x, s * 0.121, s > 0 ? Math.PI : 0, 0.751)
       dispenser(at, x < 0 ? 1 : 2)
       tableCard(at.at(0.197, 0, 0.145), x < 0)
@@ -82,10 +86,10 @@ function cafe(f, w) {
   }
   // P0662 shows a round two-top at the near end of this row. Keep its
   // seats on the short axis of the aisle, clear of the lobby approach.
-  const end = f.at(4.601, -5.226, -0.091)
+  const end = f.at(3.512, -5.314, -0.064)
   diningTable(end, 5, true)
-  dispenser(end.at(0.058, -0.182, -half, 0.751), 17)
-  lunchPlate(end.at(0.208, -0.384, 0.77, 0.751), 17)
+  dispenser(end.at(-0.068, 0.279, -half, 0.751), 17)
+  lunchPlate(end.at(0.052, -0.079, 0.77, 0.751), 17)
   for (const s of [-1, 1]) diningChair(end.at(-s * 0.759, 0, s * half), s + 1)
   for (const s of [-1, 1]) {
     cafeteriaSet(f.at(s < 0 ? 5.564 : 5.235, s < 0 ? -1.162 : 1.474, s * 0.039), s < 0 ? 19 : 22)
