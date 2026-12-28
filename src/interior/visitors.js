@@ -1,6 +1,6 @@
-import { DynamicDrawUsage, MeshLambertMaterial } from 'three'
+import { DynamicDrawUsage } from 'three'
 import { tailor } from '../character-mesh.js'
-import { garmentShade } from '../character-material.js'
+import { garmentShade, clothing } from '../character-material.js'
 import { clamp, seed } from './model.js'
 import { sightLines, viewCone } from './sight.js'
 import { roomLayout } from './setups.js'
@@ -210,10 +210,11 @@ function clear({ seat, toeX, toeZ }, { p, eyeMode }, eye) {
 
 // Retain each skinned mesh when changing floors. Cull by portal
 // visibility and repack its index buffer only when a group enters or leaves.
-function batch(compact, band) {
+function batch(compact, band, light) {
   const fabric = tailor(true)
   const actors = Array.from({ length: compact ? 6 : 12 }, (_, i) => seatedActor(fabric, i, band))
-  const { mesh } = fabric.finish(new MeshLambertMaterial({ vertexColors: true }))
+  const { mesh } = fabric.finish(clothing())
+  light?.attach(mesh.material)
   for (const actor of actors) if (actor.cap) actor.rig.crown.scale.setScalar(0.78)
   const { geometry } = mesh
   const shade = garmentShade(geometry)
@@ -256,10 +257,10 @@ function batch(compact, band) {
   return { mesh, actors, show }
 }
 
-export function visitors(compact) {
+export function visitors(compact, light) {
   const plans = new WeakMap()
   const pools = []
-  function update(scene, place, eye, time, enabled) {
+  function update(scene, place, eye, time, enabled, contacts) {
     const { model } = place
     if (enabled && !plans.has(model)) plans.set(model, arrange(place, compact))
     const plan = enabled && plans.get(model)
@@ -286,10 +287,11 @@ export function visitors(compact) {
         } else if (!clear(spot, place, eye.position)) continue
         if (span < Math.PI / 2 && (spot.seat.x - x) * forwardX + (spot.seat.z - z) * forwardZ < -0.8)
           continue
-        pool ??= pools[i] = batch(compact, i)
+        pool ??= pools[i] = batch(compact, i, light)
         if (pool.mesh.parent !== scene) scene.add(pool.mesh)
         const actor = pool.actors[spot.actor]
         actor.pose(spot, time)
+        contacts?.visitor(actor.rig.sides, spot)
         if (spot.activity === 'type' || spot.activity === 'page') homework = true
         mask |= 1 << actor.index
         if (

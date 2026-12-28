@@ -37,7 +37,7 @@ export function tailor(compact = false) {
     const mix = Array.isArray(bone)
     const offset = position.length
     position.push(x, y, z)
-    if (!compact) surfaces.push(tint.key === 'Skin' ? 1 : tint.key === 'Hair' ? 2 : 0)
+    surfaces.push(tint.finish ?? (tint.key === 'Skin' ? 1 : tint.key === 'Hair' ? 2 : 0))
     if (mix) {
       skinIndices.push(bone[0].slot, bone[1].slot, 0, 0)
       weights.push(1 - bone[2], bone[2], 0, 0)
@@ -89,6 +89,37 @@ export function tailor(compact = false) {
   }
   function oval(bind, tint, x, y, z, u, v, w, shade = 1, n = compact ? 6 : 12) {
     const rows = Math.round(n / 2) + 1
+    if (compact) {
+      // Both end rings converge to a single pole. Share it instead of
+      // packing two fans of nearly zero-area triangles into every ear,
+      // elbow and button in a crowd.
+      const bottom = position.length / 3
+      point(bind, tint, x, y - v, z, shade)
+      for (let i = 1; i < rows - 1; i++) {
+        const angle = Math.PI * (i / (rows - 1) - 0.5),
+          d = Math.cos(angle)
+        const start = position.length / 3
+        for (let j = 0; j < n; j++) {
+          const a = (circle * j) / n
+          point(
+            bind,
+            tint,
+            x + Math.sin(a) * u * d,
+            y + Math.sin(angle) * v,
+            z + Math.cos(a) * w * d,
+            shade,
+          )
+          const from = start + j,
+            to = start + ((j + 1) % n)
+          if (i === 1) faces.push(from, bottom, to)
+          else faces.push(from - n, to - n, from, from, to - n, to)
+        }
+      }
+      const top = position.length / 3
+      point(bind, tint, x, y + v, z, shade)
+      for (let j = 0; j < n; j++) faces.push(top - n + j, top - n + ((j + 1) % n), top)
+      return
+    }
     patch(rows, n, (i, angle) => {
       const a = Math.PI * (i / (rows - 1) - 0.5),
         d = Math.max(0.001, Math.cos(a))
@@ -143,9 +174,9 @@ export function tailor(compact = false) {
     geo.setAttribute('color', colors)
     geo.setIndex(faces)
     geo.computeVertexNormals()
+    geo.setAttribute('finish', new T.Uint8BufferAttribute(surfaces, 1))
+    surfaces.length = 0
     if (!compact) {
-      geo.setAttribute('finish', new T.Uint8BufferAttribute(surfaces, 1))
-      surfaces.length = 0
       const shade = garmentShade(geo)
       for (let i = 0; i < colors.count; i++) {
         const j = i * 3,

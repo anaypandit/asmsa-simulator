@@ -35,6 +35,14 @@ The university and school drawings, campus photographs, promotional film and com
 
 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180), including RoundedBoxGeometry and RoomEnvironment, uses the [MIT license](THREE-LICENSE.txt). [fflate](https://github.com/101arrowz/fflate) uses the [MIT license](FFLATE-LICENSE.txt). Both notices are also included in **Settings → About → Software and licenses**. The project uses system fonts. Third-party licenses apply to their respective components.
 
+### People and indoor lighting
+
+The people are original, fictional figures. The [clothing shader](../src/character-material.js) adds a fabric weave, hair strands, skin tones and eye details in coordinates that follow the animated skeleton. Smaller figures use curved eye surfaces that close with the eyelids. Each group still shares a single mesh.
+
+Indoors, [figures sample the room’s light](../src/interior/people-light.js) after the skeleton has moved. A side facing a window receives more daylight. Electric lights and reflected light from furnishings remain after sunset. The figures switch to the next room’s light volume at a change of level.
+
+[Contact shadows](../src/interior/contacts.js) use the depth of the visible room to approximate the light blocked by people. Separate shadows follow each shoe, including when the feet rest on different treads. A seated figure also shades the cushion and chair back. The estimate uses soft volumes. Mirrors use a simpler footprint under the walker. Turning visitors off removes their shadows.
+
 ### Daylight and glass
 
 The [roof material](../src/standing-seam.js) reflects the simulated sun, clouds and sky across raised seams. The apparent sheen changes with the angle of view. The paving reflects a broad band of light below Administration at night. Fixture placement and the lighting conditions in the [photographic views](VIEWPOINTS.md) are approximate.

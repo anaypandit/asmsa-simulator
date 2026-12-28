@@ -37,7 +37,13 @@ const outfits = [
 
 function dress(fabric, index) {
   const [skin, hair, cut, Jacket, Pants, short, height, detail] = outfits[index]
-  const colors = { Skin: choices.Skin[skin], Hair: choices.Hair[hair], Jacket, Pants, short }
+  const colors = {
+    Skin: { color: choices.Skin[skin], finish: 1 },
+    Hair: { color: choices.Hair[hair], finish: 2 },
+    Jacket,
+    Pants,
+    short,
+  }
   // The back of a trouser leg becomes its underside at a right angle.
   // Flatten it against the front rim of a chair, particularly for shorter
   // figures whose thighs slope more steeply down towards the knee.

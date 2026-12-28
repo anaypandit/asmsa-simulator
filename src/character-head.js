@@ -189,11 +189,12 @@ function hairPoint(a, t, variant) {
   ]
 }
 function hairStyle({ loft, pipe, oval, compact }, head, hair, variant) {
-  const levels = Array.from({ length: compact ? 6 : 20 }, (_, i) => [i, 1, 0, 0])
+  const levels = Array.from({ length: compact ? 7 : 20 }, (_, i) => [i, 1, 0, 0])
   loft(head, hair, levels, {
-    n: compact ? 15 : 80,
+    n: compact ? 17 : 80,
     bend(v, a, i) {
-      const t = i / (levels.length - 1)
+      const fraction = i / (levels.length - 1)
+      const t = compact ? 1 - Math.pow(1 - fraction, 1.29) : fraction
       ;[v.x, v.y, v.z] = hairPoint(a, t, variant)
       v.shade = 0.66 + 0.54 * t + 0.22 * Math.sin(26 * a + 7 * t) + 0.15 * Math.cos(7 * a - 5 * t)
     },
@@ -262,32 +263,56 @@ export function portrait(fabric, { chest, head, eyes, crown }, { Skin, Hair }, v
   for (const s of [-1, 1]) {
     oval(head, Skin, s * 0.079, 1.61, 0.009, 0.0105, 0.026, 0.015, 0.94)
     if (compact) {
+      const brow = (u, y, k = 1) => [s * u, y, contour(u, y) + 0.0006, k]
       pipe(
         head,
         Hair,
-        [
-          [s * 0.016, 1.642, 0.107],
-          [s * 0.035, 1.645, 0.104],
-          [s * 0.052, 1.642, 0.087, 0.4],
-        ],
-        0.0035,
+        [brow(0.016, 1.644, 0.41), brow(0.023, 1.645), brow(0.041, 1.646, 0.79), brow(0.055, 1.642, 0.16)],
+        0.00284,
+        0.00219,
+        0.79,
       )
-      oval(eyes, '#ddd1b8', s * 0.032, 1.629, 0.098, 0.014, 0.0048, 0.004)
-      oval(eyes, '#362423', s * 0.032, 1.629, 0.101, 0.006, 0.005, 0.004)
+      // One curved lens per eye, bound to the blinking joint. Paint the
+      // iris, lashes and catchlight in bind coordinates to keep the edge
+      // smooth on a small face seen from half a room away.
+      loft(
+        eyes,
+        { finish: 3, color: '#fff5eb' },
+        [
+          [1.6249, 0.0031, -0.001, 0.0003],
+          [1.6267, 0.0118, -0.002, 0.0011],
+          [1.629, 0.015, -0.002, 0.0014],
+          [1.6321, 0.0107, -0.002, 0.0012],
+          [1.6337, 0.0038, -0.001, 0.0004],
+        ],
+        {
+          n: 6,
+          bend(v) {
+            v.x += s * 0.033
+            v.y += 0.051 * (Math.abs(v.x) - 0.033)
+            v.z += contour(v.x, v.y) + 0.00084
+          },
+        },
+      )
     }
   }
-  if (compact)
+  if (compact) {
+    const lip = (x, y, k = 1) => [x, y, contour(x, y) + 0.00097, k]
     pipe(
       head,
-      '#653f34',
+      Skin,
       [
-        [-0.018, 1.578, 0.104, 0.5],
-        [0, 1.576, 0.107],
-        [0.018, 1.578, 0.104, 0.5],
+        lip(-0.021, 1.578, 0.21),
+        lip(-0.01, 1.5755),
+        lip(0, 1.5751),
+        lip(0.01, 1.5755),
+        lip(0.021, 1.578, 0.21),
       ],
-      0.0021,
+      0.00128,
+      0.00139,
+      0.26,
     )
-  else features(fabric, head, eyes, Skin, Hair)
+  } else features(fabric, head, eyes, Skin, Hair)
   hairStyle(fabric, hinge(crown, head, 1.661, 0.016), Hair, variant)
 }
 

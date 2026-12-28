@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { contactShadows } from './contacts.js'
 import { halation } from './halation.js'
 import { vertex, indirect, resolveLight } from './post.js'
 
@@ -153,6 +154,7 @@ export function optics(renderer, compact) {
       vertexShader: vertex,
       fragmentShader,
     })
+  const contacts = contactShadows(compact, uniforms)
   const effects = material(indirect(compact), uniforms)
   const scatter = halation(material, uniforms.frameTex, compact)
   const composite = material(resolveLight(compact), {
@@ -199,6 +201,7 @@ export function optics(renderer, compact) {
       uniforms.axisOffset.value.fromArray(eye.projectionMatrix.elements, 8)
       up.set(0, 1, 0).transformDirection(eye.matrixWorldInverse)
       pass(effects, lightPass)
+      contacts.draw(renderer, eye)
       scatter.draw(size, pass)
     } finally {
       renderer.setRenderTarget(null)
@@ -211,6 +214,7 @@ export function optics(renderer, compact) {
     indoor.dispose()
     lightPass.dispose()
     scatter.dispose()
+    contacts.dispose()
     quad.geometry.dispose()
     effects.dispose()
     composite.dispose()
@@ -222,5 +226,11 @@ export function optics(renderer, compact) {
         frame: { value: new T.Vector4() },
         pane: { value: null },
       }
-  return { begin, resolve, dispose, outdoor: { glazing, sample: { value: backdrop.texture }, size, day } }
+  return {
+    begin,
+    resolve,
+    dispose,
+    contacts,
+    outdoor: { glazing, sample: { value: backdrop.texture }, size, day },
+  }
 }

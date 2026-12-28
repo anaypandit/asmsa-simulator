@@ -429,12 +429,17 @@ export function evening(scene, compact, actor) {
     )
       return
     seen.add(m)
+    // The walker and passing figures share the clothing shader. Only the
+    // latter sample the walker's depth texture, so their programs need
+    // distinct sampler layouts even when every other feature agrees.
+    const receivesPlayer = Boolean(actor && !m.userData.avatar)
     const install = m.onBeforeCompile,
       key = m.customProgramCacheKey()
     m.customProgramCacheKey = () =>
       key +
       '-light-field-' +
       Number(compact) +
+      (receivesPlayer ? '-player-depth' : '') +
       (m.userData.nameWall
         ? '-wall'
         : m.userData.stepGarden
@@ -526,7 +531,7 @@ export function evening(scene, compact, actor) {
       }
       #include <opaque_fragment>`,
         )
-      if (!m.userData.avatar) actor?.install(shader)
+      if (receivesPlayer) actor.install(shader)
     }
   })
   return (value, overcast = false, dryGrass = 0) => {

@@ -1,4 +1,5 @@
 import { doorLayouts, restingPanels } from './doors.js'
+import { cameraSolids } from './camera-solids.js'
 import { roomAt, clamp } from './model.js'
 
 // Keep arms clear of door jambs while permitting single-file walking
@@ -152,15 +153,20 @@ export function navigation(model, motionOnly = false) {
       else if (safe(p.x, z)) p.z = z
     }
   }
+  let limit
   function cameraLength(target, delta, length) {
     for (let t = 0.04; t <= length + 0.13; t += 0.067) {
       const x = target.x + t * delta.x,
         z = target.z + t * delta.z,
         y = target.y + t * delta.y
-      if (!safe(x, z, 0.136, y) || y < upright(x, z) + 0.21 || y > ceiling(x, z) - 0.18)
-        return Math.max(0.025, t - 0.135)
+      if (!safe(x, z, 0.136, y) || y < upright(x, z) + 0.21 || y > ceiling(x, z) - 0.18) {
+        length = Math.max(0.025, t - 0.135)
+        break
+      }
     }
-    return length
+    if (motionOnly || length <= 0.025) return length
+    limit ??= cameraSolids(model.pieces)
+    return limit(target, delta, length)
   }
   // The middle run of a three-flight stair only needs collision and height.
   if (motionOnly) return { upright, ceiling, canWalk, open, move, cameraLength }

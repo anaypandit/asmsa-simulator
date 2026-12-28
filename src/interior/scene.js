@@ -360,5 +360,5 @@ export function assembly(model, compact, environment, outdoor, nav) {
     sun.shadow.dispose()
     scene.clear()
   }
-  return { scene, relight, dispose, sun, update, doors, reflectors }
+  return { scene, relight, dispose, sun, update, doors, reflectors, uniforms: materials.uniforms }
 }

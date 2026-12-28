@@ -1,5 +1,6 @@
 import { setViewpoint } from '../viewpoints.js'
 import { visitors } from './visitors.js'
+import { peopleLight } from './people-light.js'
 import { optics } from './optics.js'
 import * as T from 'three'
 import { world } from '../layout.js'
@@ -32,7 +33,11 @@ export function outsideEye(cam, inner, place) {
 export function indoorView(renderer, compact, prefs) {
   const eye = new T.PerspectiveCamera(66, 1, 0.038, 184)
   const actor = avatar()
-  const people = visitors(compact)
+  const light = peopleLight()
+  light.attach(actor.root.material)
+  const people = visitors(compact, light)
+  // The mirror target has no depth resolve for analytic shoe shadows.
+  // Keep a low-resolution approximation only in that reflected view.
   const contact = new T.Mesh(
     new T.PlaneGeometry(1.46, 1.18),
     new T.MeshBasicMaterial({
@@ -48,6 +53,7 @@ export function indoorView(renderer, compact, prefs) {
       }),
     }),
   )
+  contact.visible = false
   contact.rotation.x = -Math.PI / 2
   const target = new T.Vector3(),
     dir = new T.Vector3()
@@ -65,11 +71,13 @@ export function indoorView(renderer, compact, prefs) {
     current,
     previousRoute,
     zoom = 3,
+    retreated = false,
     smooth = 0,
     markerX = 0,
     markerZ = 0
   function dropLevel() {
     if (!stage) return
+    light.use(null)
     stage.dispose()
     current = stage = null
     previousRoute = null
@@ -104,6 +112,7 @@ export function indoorView(renderer, compact, prefs) {
       current = model
       pass ??= optics(renderer, compact)
       stage = assembly(model, compact, env, pass.outdoor, nav)
+      light.use(stage.uniforms)
       stage.scene.add(actor.root, contact, route)
       actor.customize(prefs)
       zoom = place.zoom
@@ -123,8 +132,8 @@ export function indoorView(renderer, compact, prefs) {
         ? 78
         : 68
     eye.updateProjectionMatrix()
-    actor.root.visible = !eyeMode
-    contact.visible = !eyeMode
+    actor.root.visible = !eyeMode && !shot
+    if (changedRoom || eyeMode) retreated = false
     if (shot) setViewpoint(eye, shot, crop)
     else if (eyeMode) {
       eye.position.set(p.x, smooth + 1.608 + p.jump, p.z)
@@ -138,7 +147,8 @@ export function indoorView(renderer, compact, prefs) {
         eye.setViewOffset(aspect, 1, x, narrow ? frame.lower : 0, aspect, 1)
       }
     } else {
-      target.set(p.x, smooth + 1.35 + p.jump * 0.7, p.z)
+      const pivot = 1.092 + 0.209 * (1 - T.MathUtils.smoothstep(rot, -0.235, 0.21))
+      target.set(p.x, smooth + pivot + p.jump * 0.68, p.z)
       cameraRay(p.yaw, clamp(rot, -0.235, 0.87), dir)
       let length = nav.cameraLength(target, dir, place.zoom)
       // A moving cab is temporarily an enclosed room. Keep a trailing
@@ -154,17 +164,23 @@ export function indoorView(renderer, compact, prefs) {
         }
       }
       zoom = Math.min(length, zoom + dt * 7.35)
-      const amount = T.MathUtils.smoothstep(zoom, 0.87, 1.81)
+      // A nearer shoulder pivot keeps a visible figure under low beams.
+      // At the last metre ease into the same position as walking at eye
+      // level. The wider threshold on portrait screens keeps a sightline
+      // beside the backpack. Leave a small deadband to avoid flashing
+      // the figure on alternate treads.
+      const retreat = 1.194 + 0.228 * (1 - T.MathUtils.smoothstep(aspect, 0.53, 1.12))
+      const amount = T.MathUtils.smoothstep(zoom, retreat * 0.52, retreat + 0.08)
       // Fade over time so a wall holding the camera at a fixed distance
       // cannot leave a stippled silhouette in the middle of the room.
       const fade = actor.coverage
-      const shift = changedRoom || prefs.reduced || zoom < 1.64 ? 1 : dt * 8.9
-      fade.value = zoom < 1.86 ? Math.max(0, fade.value - shift) : Math.min(1, fade.value + shift)
+      const shift = changedRoom || prefs.reduced || zoom < retreat * 0.87 ? 1 : dt * 9.8
+      retreated = zoom < retreat + (retreated ? 0.159 : 0)
+      fade.value = retreated ? Math.max(0, fade.value - shift) : Math.min(1, fade.value + shift)
       actor.root.visible = actor.coverage.value > 0.01
-      contact.visible = actor.root.visible
       eye.position.copy(target).addScaledVector(dir, zoom * amount)
-      eye.position.y += (0.26 + 0.3 * p.jump) * (1 - amount)
-      eye.rotation.set(-rot + 0.109, p.yaw + Math.PI, 0, 'YXZ')
+      eye.position.y += (1.608 - pivot + 0.32 * p.jump) * (1 - amount)
+      eye.rotation.set(-rot + 0.064 + 0.031 * (1 - amount), p.yaw + Math.PI, 0, 'YXZ')
     }
     // Rebuild the trail only after turning a corner. Drop markers that
     // have passed the walker along the current segment.
@@ -196,7 +212,8 @@ export function indoorView(renderer, compact, prefs) {
     }
     stage.relight(renderer, place.building.axis, environment, p)
     stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
-    people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced)
+    pass.contacts.clear()
+    people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced, pass.contacts)
     exterior = stage.update(eye, stage.reflectors, minute)
     if (!eyeMode || (!photograph && stage.reflectors?.visible())) {
       contact.position.set(p.x, y + 0.027, p.z)
@@ -213,6 +230,7 @@ export function indoorView(renderer, compact, prefs) {
         (u, v) => nav.upright(p.x + c * u + s * v, p.z - s * u + c * v) - y,
       )
     }
+    if (actor.root.visible) pass.contacts.player(actor, p, y)
     pass.begin(environment, flash, time, photograph)
     return eye
   }
@@ -225,7 +243,8 @@ export function indoorView(renderer, compact, prefs) {
         actor.coverage.value = 1
         stage.reflectors.draw(renderer, eye, backdrop)
       } finally {
-        actor.root.visible = contact.visible = visible
+        actor.root.visible = visible
+        contact.visible = false
         actor.coverage.value = fade
       }
     }

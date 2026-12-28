@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { clothing } from './character-material.js'
 import { tailor } from './character-mesh.js'
 import { ballCap } from './character-head.js'
 import { newStride, advanceStride, stridePose } from './stride.js'
@@ -83,8 +84,8 @@ export function createWalkers(scene, shadowMaterial) {
   for (const actor of actors) {
     const { id, color } = actor
     const outfit = {
-      Skin: choices.Skin[(3 + id * 5) % 6],
-      Hair: choices.Hair[(1 + id * 3) % 5],
+      Skin: { color: choices.Skin[(3 + id * 5) % 6], finish: 1 },
+      Hair: { color: choices.Hair[(1 + id * 3) % 5], finish: 2 },
       Jacket: choices.Jacket[color],
       Backpack: [2, 5, 7].includes(id) ? null : choices.Backpack[(id + 1) % 6],
       short: id % 2 === 1 || id === 8,
@@ -101,7 +102,7 @@ export function createWalkers(scene, shadowMaterial) {
     }
     actor.last = fabric.count()
   }
-  const { mesh } = fabric.finish(new T.MeshLambertMaterial({ vertexColors: true }))
+  const { mesh } = fabric.finish(clothing())
   const sole = shoeProfile(mesh.geometry, actors[0].rig)
   for (const actor of actors) if (actor.id % 4 === 3) actor.rig.crown.scale.setScalar(0.78)
   const geometry = mesh.geometry,

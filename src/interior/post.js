@@ -7,12 +7,10 @@ export const vertex = `
     gl_Position=vec4(position.xy,0.,1.);
   }
 `
-const declarations = `
-  varying vec2 sampleUV;
+export const screenDepth = `
   uniform vec4 clip;
   uniform vec2 size;
-  uniform sampler2D frameTex,zTex;
-  uniform vec3 up;
+  uniform sampler2D zTex;
   uniform vec2 axisOffset;
   float depthAt(vec2 uv){
     return clip.x*clip.y/(clip.y-texture2D(zTex,uv).r*(clip.y-clip.x));
@@ -21,6 +19,14 @@ const declarations = `
     float z=depthAt(uv);
     return vec3((uv*2.-1.+axisOffset)*clip.zw*z,-z);
   }
+`
+
+const declarations =
+  screenDepth +
+  `
+  varying vec2 sampleUV;
+  uniform sampler2D frameTex;
+  uniform vec3 up;
 `
 
 // Start just off the surface. Intersect the reflected ray with visible

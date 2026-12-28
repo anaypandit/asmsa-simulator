@@ -50,5 +50,5 @@ export function avatar() {
     poseBody(rig, pose, time, reduced)
     return pose
   }
-  return { root, animate, customize, coverage }
+  return { root, animate, customize, coverage, sides: rig.sides }
 }

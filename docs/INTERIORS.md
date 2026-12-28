@@ -330,6 +330,10 @@ These are **fit residuals**. The walls were placed using the same drawings, so s
 2. Select the distance to preview a route where available. Choose a numbered step to see its floor or the outdoor crossing. Choose **Rooms** to go back, or **Walk here** to travel. **Go inside** and **Teleport** take you directly to the selected space. Copy a room link to identify a discrepancy precisely.
 3. For a code check, run `npm test`. The [interior tests](../test/interior.test.js) exercise outlines, entrances, reachable targets, stair transitions, sight lines and search. [Floor guide](../test/floor-plan.test.js), [room journeys](../test/trips.test.js), [route previews](../test/preview.test.js) and [Wellness](../test/wellness.test.js) checks cover selection, continuous walks, equipment and glazing. These tests check agreement within the model. They cannot verify an undocumented real room.
 
+### Checking the stair camera
+
+From the [Student Center lobby](https://anaypandit.github.io/asmsa-simulator/#view/lobby), choose **Walk here** and switch to third person. Climb the open stair, turn at the landing and look down the steps. The [camera clearance check](../src/interior/camera-solids.js) includes pieces on adjacent floors, angled stair supports and the tops of door frames. Near a wall, the view moves closer and then shifts to eye level to keep the route visible. The [camera tests](../test/camera-solids.test.js) also check the high doorway at the Morris Rehearsal Studio. The test uses padded boxes around the larger static pieces. Clearance around rounded surfaces is approximate.
+
 ### Walking near furniture
 
 A person can walk around a curved chair back and end up partway between the points on the 18 cm routing grid. The [walking code](../src/interior/walking.js) tries a direct connection first, then searches with shorter steps. For the tightest curves it can slide along an obstacle as it would under manual control. Both modes keep the same body width. Beams, light fixtures and upper galleries above head height can stop a camera without pushing someone sideways.
