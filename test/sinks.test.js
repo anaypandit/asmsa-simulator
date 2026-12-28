@@ -90,20 +90,35 @@ test('Every recessed sink is supported around the rim and clear through the dept
             }
         assert.equal(supported, 12, message + ' has an unsupported edge')
         if (q.w < 0.5) assert.ok(q.d < 0.35, message)
-        const pipe = model.pieces.find(
-          (p) => p.room === q.room && p.kind === 'spout' && Math.hypot(q.x - p.x, q.z - p.z) < 0.25,
-        )
+        const swivel = q.room === 'a3-art'
+        const taps = model.pieces.filter((p) => p.room === q.room && p.kind === 'spout')
+        if (swivel) assert.equal(taps.length, 1, message)
+        const pipe = swivel ? taps[0] : taps.find((p) => Math.hypot(q.x - p.x, q.z - p.z) < 0.25)
         assert.ok(pipe, message)
         assert.ok(Math.abs(pipe.y - 0.5 * pipe.h - top) < 0.0001, message)
         // Check every vertex, including the return at the back of each faucet.
         const dx = pipe.x - q.x,
           dz = pipe.z - q.z
-        const x0 = dx * c - dz * s,
-          z0 = dx * s + dz * c
-        assert.ok(Math.abs(x0) < 0.00001 && Math.abs(pipe.a - q.a) < 0.00001, message)
+        const z0 = dx * s + dz * c
+        let x0 = dx * c - dz * s,
+          angle = pipe.a - q.a
+        if (swivel) {
+          // Swing the studio mixer around its stem toward each bowl.
+          // The tap shape has a 197 mm reach in a 227 mm deep envelope.
+          const half = (0.0985 / 0.227) * pipe.d
+          const stem = x0 - half * Math.sin(angle)
+          angle = -Math.sign(stem) * Math.abs(angle)
+          x0 = stem + half * Math.sin(angle)
+          assert.ok(Math.abs(x0 + half * Math.sin(angle)) < 0.36 * q.w, message)
+          assert.ok(Math.abs(z0 + half * Math.cos(angle)) < 0.34 * q.d, message)
+        } else assert.ok(Math.abs(x0) < 0.00001 && Math.abs(angle) < 0.00001, message)
+        const cos = Math.cos(angle),
+          sin = Math.sin(angle)
         for (let j = 0; j < verts.count; j++) {
-          const x = x0 + verts.getX(j) * pipe.w
-          const z = z0 + verts.getZ(j) * pipe.d
+          const u = verts.getX(j) * pipe.w,
+            v = verts.getZ(j) * pipe.d
+          const x = x0 + u * cos + v * sin
+          const z = z0 - u * sin + v * cos
           const y = pipe.y + verts.getY(j) * pipe.h
           assert.equal(at(x, y, z), undefined, message + ' has a blocked faucet')
         }
@@ -130,7 +145,8 @@ test('Every recessed sink is supported around the rim and clear through the dept
       }
     }
   shape.dispose()
-  assert.equal(count, 59)
+  assert.equal(count, 58)
+  assert.equal(data.filter((id) => id === 'a3-art').length, 2)
   assert.equal(data.filter((id) => id === 'n1front').length, 3)
   assert.ok(data.includes('n1rear') && data.includes('laundry') && data.includes('catering'))
 })

@@ -200,6 +200,28 @@
  <label class="row">Baseball cap <input type="checkbox" id="cap"></label>
  <div class="actions"><button class="soft" id="rotate">Turn around</button><button class="gold" id="done">Done</button></div>
 </section>
+<dialog id="cartLab" aria-labelledby="cartTitle" aria-describedby="cartHint">
+ <div class="cartTop">
+  <div class="cartCaption"><h2 id="cartTitle">Spring cart</h2><p>Physics lab · Room 2405</p></div>
+  <button id="cartChart" aria-pressed="false"><i data-icon="chart"></i>Graph</button>
+  <button class="close" data-icon="close" aria-label="Return to physics lab" title="Return to physics lab (Esc)"></button>
+ </div>
+ <canvas hidden id="cartDiagram" role="img" aria-label="Spring cart with position and velocity plotted over ten seconds. One cycle lasts two seconds."></canvas>
+ <div id="cartPanel">
+  <div class="cartValues">
+   <div>Position<b id="cartPosition"></b></div>
+   <div>Velocity<b id="cartVelocity"></b></div>
+   <div>Net force<b id="cartForce"></b></div>
+  </div>
+  <div class="cartSeek">
+   <button id="cartPlay" autofocus><i data-icon="play"></i></button>
+   <span id="cartTime"></span>
+   <input id="cartSeek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Experiment time in seconds">
+   <button id="cartSpeed" title="Change playback speed" aria-label="Slow to quarter speed">1×</button>
+  </div>
+  <p id="cartHint">Drag the timeline to study a 243 g cart between two springs. Idealized motion.</p>
+ </div>
+</dialog>
 <dialog id="elevator" class="panel" aria-labelledby="liftName" aria-describedby="liftContext">
   <div class="liftTop">
     <div><span id="liftBuilding"></span><h2 id="liftName">Choose a floor</h2></div>
@@ -376,6 +398,7 @@
    <p>Use <b>Model</b> to see the same points on the reconstruction, Backspace to undo or Esc to finish.</p>
   </details>
   <details><summary>Photo views</summary>
+   <p>In physics lab 2405, press <b>E</b> or choose <b>Inspect cart</b> by the red cart. Drag the timeline to pause and scrub, or focus it and use the arrow keys. Choose <b>1×</b> for slow motion. The graph also works in 2D. Press Escape to return to the lab.</p>
    <p>Press <b>P</b> for reconstructions of public photographs. Choose <b>Outside</b> or <b>Inside</b>, then use the arrow keys or swipe to browse. Interior camera positions are estimates. Choose <b>Walk here</b> to explore from a room view. Click, scroll or pinch to zoom. Drag or use WASD to pan, then press 0 to fit the frame. In 2D, the campus map or floor plan marks the viewpoint. Original photos open online in a new tab.</p>
   </details>
  </div>

@@ -27,6 +27,8 @@ const frames = [
   ['auditorium', '#inside/auditorium/nave'],
   ['twin', '#view/twin', '#photoWalk'],
   ['strings', '#view/strings', '#photoWalk'],
+  ['physics', '#view/physics', '#photoWalk'],
+  ['painting', '#view/painting', '#photoWalk'],
   ['single', '#view/suite', '#photoWalk'],
   ['cic', '#visit/cic', '#light'],
 ]

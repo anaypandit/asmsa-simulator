@@ -103,7 +103,7 @@ export function indoorView(renderer, compact, prefs) {
     }
     route.dispose()
   }
-  function camera(place, dt, time, aspect, environment, shot, crop, frame, flash, minute) {
+  function camera(place, dt, time, aspect, environment, shot, crop, frame, flash, minute, stops) {
     const { model, nav, p, eyeMode, trail } = place
     photograph = Boolean(shot)
     const changedRoom = model !== current
@@ -135,7 +135,19 @@ export function indoorView(renderer, compact, prefs) {
     actor.root.visible = !eyeMode && !shot
     if (changedRoom || eyeMode) retreated = false
     if (shot) setViewpoint(eye, shot, crop)
-    else if (eyeMode) {
+    else if (place.experiment) {
+      // Keep the cart over the open part of the view, above the
+      // scrubber. Portrait views look farther down the length of the rail.
+      const tall = aspect < 0.94
+      const track = place.model.instrument
+      if (tall) eye.position.set(track.x + 0.904, track.y + 0.871, track.z + 0.414)
+      else eye.position.set(track.x + 0.278, track.y + 0.559, track.z + 0.756)
+      eye.fov = tall
+        ? Math.min(89, (2 * Math.atan(0.378 / aspect) * 180) / Math.PI)
+        : Math.max(44, Math.min(77, (2 * Math.atan(0.891 / aspect) * 180) / Math.PI))
+      eye.lookAt(track.x, track.y, track.z)
+      eye.setViewOffset(aspect, 1, 0, place.experiment.center, aspect, 1)
+    } else if (eyeMode) {
       eye.position.set(p.x, smooth + 1.608 + p.jump, p.z)
       eye.rotation.set(-rot + 0.095, p.yaw + Math.PI, 0, 'YXZ')
       if (frame) {
@@ -213,8 +225,16 @@ export function indoorView(renderer, compact, prefs) {
     stage.relight(renderer, place.building.axis, environment, p)
     stage.doors.update(p, eye, dt, prefs.reduced, place.ride)
     pass.contacts.clear()
-    people.update(stage.scene, place, eye, time, prefs.walkers && !prefs.reduced, pass.contacts)
-    exterior = stage.update(eye, stage.reflectors, minute)
+    people.update(
+      stage.scene,
+      place,
+      eye,
+      time,
+      prefs.walkers && !prefs.reduced && !place.experiment,
+      pass.contacts,
+    )
+    const labTime = place.experiment?.at ?? (prefs.reduced || photograph ? 4 : (time + 4) % 10)
+    exterior = stage.update(eye, stage.reflectors, minute, labTime)
     if (!eyeMode || (!photograph && stage.reflectors?.visible())) {
       contact.position.set(p.x, y + 0.027, p.z)
       contact.material.opacity = Math.max(0.2, 1 - p.jump)
@@ -231,7 +251,7 @@ export function indoorView(renderer, compact, prefs) {
       )
     }
     if (actor.root.visible) pass.contacts.player(actor, p, y)
-    pass.begin(environment, flash, time, photograph)
+    pass.begin(environment, flash, time, photograph, stops)
     return eye
   }
   function draw(backdrop) {

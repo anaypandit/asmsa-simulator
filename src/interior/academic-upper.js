@@ -49,7 +49,7 @@ export function teachingFloor(f, L, windows, stair) {
   add(mid, 'Elevator hall', 'ag-elevator', [-1.555, -7.25, 1.15, 1.628], { lamps: false })
   if (L === 2) lifeSciences(kit)
   if (L === 3) humanities(kit)
-  if (L === 4) science(kit)
+  if (L === 4) science(kit, windows)
   if (L === 5) mathematics(kit)
   open(mid, east)
   door(west, stair(f, L, false), [-13.311, 1.628], 1.044, 'frame')
@@ -381,6 +381,9 @@ function humanities(kit) {
     arrival: [15.295, -0.738, 2.295],
   })
   open(east, 'east-turn3')
+  // Two studio classrooms open onto the same work area. Current
+  // course lists combine their use, so the arrangement is illustrative.
+  const artFinish = { floor: 'vct #dcc7a1', wall: 'plaster #ccb495', lamps: false }
   recess('a3-art-hall', 'Studio entry', [9.39, -1.298, 11.119, 0.136], { arrival: [10.151, -1.063, 0.217] })
   open(east, 'a3-art-hall')
   teach(
@@ -401,10 +404,10 @@ function humanities(kit) {
       [1.15, 7.67],
     ],
     Math.PI,
-    { ...studio, fit: [1.15, -1.298, 8.986, 7.67], lamps: false, arrival: [9.306, 1.429, -1.198, 0.241] },
+    artFinish,
   )
   door('a3-art-hall', 'a3-art', null, 1.354, 'frame')
-  teach('a3-drawing', 'Drawing studio', 'art', [16.747, -12.22, 24.88, -3.259], 0, { ...studio })
+  teach('a3-drawing', 'Drawing studio', 'art', [16.747, -12.22, 24.88, -3.259], 0, artFinish)
   add(
     'a3-studio',
     'Studio work area',
@@ -417,7 +420,7 @@ function humanities(kit) {
       [20.928, 7.67],
       [16.747, 7.67],
     ],
-    { ...studio, lamps: false },
+    artFinish,
   )
   open('a3-studio', 'a3-drawing')
   door(east, 'a3-studio', null, 1.628, 'frame')
@@ -428,7 +431,7 @@ function humanities(kit) {
 
 // Sheet 20. In this wing a narrow cross hall, instead of the deep
 // lounge below, separates the lift from the row of science rooms.
-function science(kit) {
+function science(kit, windows) {
   const { add, hall, recess, wc, office, teach, door, open, front, mid, west, east } = kit
   hall(west, 'West hall', [-16.373, 1.628, -3.914, 3.589])
   hall(front, 'Floor lobby', [-3.914, 1.628, 2.357, 3.589]).arrival = [0.791, 2.557, -1.535]
@@ -563,7 +566,17 @@ function science(kit) {
       [19.344, 3.589],
     ],
     0,
-    { ...studio, lamps: false },
+    {
+      floor: 'vct #e5e1d9',
+      wall: 'plaster #e4dbc7',
+      floorOrigin: [21.419, -2.525],
+      ceilingOrigin: [20.664, 0.503],
+      lamps: false,
+      // The ordinary full-height exterior slot has an opaque infill
+      // up to desk level on the inside in the 2024 cart photographs.
+      windows: (edge, start, end) =>
+        windows(edge, start, end).map((p) => ({ ...p, base: 1.014, rails: [] })),
+    },
   )
   door('a4-out', 'a4-physics-6', [19.344, -0.506], 1.116)
 }

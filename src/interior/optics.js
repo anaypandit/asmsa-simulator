@@ -15,6 +15,7 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
       campus: outdoor.sample,
       size: { value: outdoor.size },
       light: { value: outdoor.day },
+      gain: outdoor.gain,
     },
     side: T.DoubleSide,
     vertexShader: `
@@ -50,6 +51,7 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
       uniform sampler2D campus;
       uniform vec2 size;
       uniform vec2 light;
+      uniform float gain;
       varying vec3 pos,normalEye,worldGlass;
       #ifdef DIFFUSING_PANE
         varying vec3 filmColor;
@@ -133,6 +135,9 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
         `
             : ''
         }
+        // A camera exposed for the lab loses bright outdoor detail.
+        // Keep the view through the blinds at night and during walks.
+        if(gain>1.) color=1.-pow(clamp(1.-color,0.,1.),vec3(gain));
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -198,7 +203,9 @@ export function optics(renderer, compact) {
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), effects)
   quad.frustumCulled = false
   stage.add(quad)
-  function begin(env, flash, time, photograph) {
+  const gain = { value: 1 }
+  function begin(env, flash, time, photograph, stops = 0) {
+    gain.value = 2 ** (stops * (1 - env.glow))
     if (glazing) {
       glazing.time = time
       glazing.photograph = photograph
@@ -263,6 +270,6 @@ export function optics(renderer, compact) {
     resolve,
     dispose,
     contacts,
-    outdoor: { glazing, sample: { value: backdrop.texture }, size, day },
+    outdoor: { glazing, gain, sample: { value: backdrop.texture }, size, day },
   }
 }

@@ -11,12 +11,12 @@ import {
   oak,
   paper,
   steel,
-  stacks,
   table,
   teal,
 } from './furniture.js'
 import { board, pinboard, sink } from './teach-details.js'
 import { canvasStudy } from './teach-gallery.js'
+import { studio, studioFinish } from './teach-art.js'
 
 const glaze = ['#7d9e99', '#e6ddce', '#cba678', '#4b6979', '#b47757', '#b7a2bc']
 const paints = ['#a83d37', '#e29f3e', '#286e78', '#284875', '#60613b', '#563f44']
@@ -516,6 +516,10 @@ function artCart(q, large) {
   q.shade(0, 0, 0.876, 0.458, 0.557)
 }
 export function art(f, w, d) {
+  if (f.room.id === 'a3-art' || f.room.id === 'a3-drawing') {
+    studio(frame(f.model, 0, 0, 0, 0, f.room), { brushes, palette, pot, printRack })
+    return
+  }
   const rnd = seed(f.room.id)
   const start = Math.floor(rnd() * 4)
   const design = f.room.name === 'Design studio'
@@ -531,9 +535,8 @@ export function art(f, w, d) {
     if (tight || design || side > 0) artistDesk(near)
     else {
       easel(near, (k + 1) % 4)
-      chair(near.at(0, f.room.id === 'a3-art' ? 1.113 : 0.939, Math.PI + 0.13), graphite, 'stool')
+      chair(near.at(0, 0.939, Math.PI + 0.13), graphite, 'stool')
     }
-    if (side < 0 && f.room.id === 'a3-art') continue
     const wall = f.at(side * (w * 0.5 - 0.204), 0.02, -side * half)
     for (let j = 0; j < 3; j++) {
       const art = wall.at((j - 1) * 1.486, 0, 0, 1.78)
@@ -546,71 +549,13 @@ export function art(f, w, d) {
   canvasStudy(back.at(0.02, 0, 0, 1.951), 1.243, 1, true)
   if (tight && w < 8.44) rinse(f.at(w * 0.5 - 1.527, d * 0.5 - 0.491, Math.PI), 2.074)
   else rinse(f.at(w * 0.5 - 0.482, -d * 0.166, -half), 2.536)
-  if ((!tight || w > 8.44) && f.room.id !== 'a3-art')
-    printRack(f.at(-w * 0.5 + 0.486, d * 0.5 - 1.574, half))
-  if (f.room.id === 'a3-art') {
-    const H = f.room.height
-    paintingBay(frame(f.model, 0, 0, 0, 0, f.room), H)
-    for (const z of [-1.911, 1.907]) {
-      f.box(0, H - 0.129, z, w - 0.174, 0.259, 0.193, 'plaster #83959f')
-      f.box(0, H - 0.259, z, w - 0.177, 0.046, 0.235, 'plaster #778e9a')
-    }
-    artCart(f.at(-2.993, 0.315, half + 0.06), true)
-    artCart(f.at(2.031, -3.79, -0.158), false)
-    const storage = f.at(-1.848, -3.989)
-    cabinet(storage, 1.736, 0.579, 0.819, maple)
-    brushes(storage.at(0.562, 0.007, 0, 0.82))
-    for (let i = 0; i < 6; i++) {
-      const g = storage.at(-0.685 + 0.157 * i, -0.07, 0, 0.822)
-      g.box(0, 0.108, 0, 0.123, 0.214, 0.216, i % 2 ? '#6f787d' : '#4c595e')
-      g.box(0, 0.218, 0, 0.129, 0.013, 0.211, '#343941')
-      g.box(0, 0.106, 0.114, 0.088, 0.028, 0.008, paper)
-    }
-    canvasStudy(storage.at(0.073, -0.263, 0, 1.645), 1.245, 2, true)
-  }
+  if (!tight || w > 8.44) printRack(f.at(-w * 0.5 + 0.486, d * 0.5 - 1.574, half))
   f.target(0.053, d * 0.5 - 0.806, Math.PI - 0.136, 0.235)
 }
 
-function panels(q, H, xs, zs) {
-  for (const x of xs)
-    for (const z of zs) {
-      const light = q.at(x, z)
-      light.box(0, H - 0.027, 0, 1.223, 0.049, 0.612, 'metal #b2b5b5')
-      light.box(0, H - 0.053, 0, 1.175, 0.012, 0.572, 'glow #fffaed')
-      light.light(0, H - 0.104, 0, 3.297, 0.906)
-    }
-}
-
-// Studio A runs almost the whole length of the stair wing. The line
-// of bookshelves drawn between the two labs is open at its south end.
-function paintingBay(q, H) {
-  panels(q, H, [2.862, 5.853, 9.203, 12.653, 15.35], [1.735, 4.98])
-  stacks(q.at(16.403, 2.106, -half), 3.513, 1.483, 4)
-  for (const z of [1.276, 2.113, 2.852]) {
-    const i = z < 2 ? 0 : z > 2.6 ? 1 : 2
-    pot(q.at(16.401, z, 0.318 * z, 1.492), 0.275, i, glaze[3 + i])
-  }
-  printRack(q.at(12.709, -0.79))
-  pinboard(q.at(12.817, -1.112), 2.517)
-  for (const x of [10.687, 13.846]) {
-    artistDesk(q.at(x, 5.329, Math.PI))
-    const g = q.at(x, 2.146, 0.154 * (x - 12.14))
-    easel(g, x < 12 ? 2 : 4)
-    chair(g.at(0, 0.872, Math.PI + 0.047), graphite, 'stool')
-  }
-  const drawers = q.at(12.886, 7.193, Math.PI)
-  cabinet(drawers, 3.901, 0.631, 0.915, maple)
-  for (const [i, x] of [-1.557, -0.982, 0.473, 1.331].entries()) {
-    const g = drawers.at(x, 0, 0.12 * i, 0.92)
-    if (i % 2) brushes(g)
-    else palette(g)
-  }
-}
-
-export function artWork(f, H) {
+export function artWork(f) {
   const q = frame(f.model, 0, 0, 0, 0, f.room)
-  panels(q, H, [18.559, 21.079, 23.674], [-1.732, 0.949])
-  panels(q, H, [18.745], [3.471, 6.451])
+  studioFinish(q)
   // Flat files, canvases waiting for pickup and the cleanup counter.
   rinse(q.at(22.845, 1.742, Math.PI), 3.161)
   pinboard(q.at(22.863, 2.074, Math.PI), 2.671)

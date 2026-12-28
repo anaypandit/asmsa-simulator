@@ -37,9 +37,13 @@ The university and school drawings, campus photographs, promotional film and com
 
 ### Fitted sinks
 
-The [basins and faucets](../src/interior/basin.js) use original geometry. The [counter builder](../src/interior/sink.js) cuts through the finish and cabinet, rests the rolled edge on the slab and fits the taps behind it. The 59 steel sinks in the simulation are estimates of size, number, location and finish. The [fixture checks](../test/sinks.test.js) sample the supports and bowl interiors and test the faucet mesh against nearby shelves, window ledges and other fittings.
+The [basins and faucets](../src/interior/basin.js) use original geometry. The [counter builder](../src/interior/sink.js) cuts through the finish and cabinet, rests the rolled edge on the slab and fits the taps behind it. The 58 steel sinks in the simulation are estimates of size, number, location and finish. The [fixture checks](../test/sinks.test.js) sample the supports and bowl interiors and test the faucet mesh against nearby shelves, window ledges and other fittings.
 
 The [washbasins](../src/interior/lavatories.js) have separate oval and rectangular inserts. The default layouts include 228 of these fixtures across the current, historical and proposed buildings. Of those, 75 have visible curved drainpipes. These counts describe the model. They include repeated room types and estimates. The staggered ceramic tile, speckled quartz, folded towel end, shower fittings and curved porcelain profiles are original work. The [Selig room notes](INTERIORS.md#selig-washrooms) describe the photo reference and assumptions.
+
+### Third- and fourth-floor studios
+
+The [studio exercises](../src/interior/teach-art-studies.js), paint flecks, canvas edges, wire racks, easels, palette colors, sketch pad, lamp, cart hardware, [key labels](../src/interior/dynamics.js), [graph displays](../src/interior/cart-motion.js) and figure poses are original work. The [studio](INTERIORS.md#painting-and-drawing) and [physics](INTERIORS.md#motion-lab) sections link to the public references. The simulator includes no original photographs, student work, logos, captured software screens or student measurements from those references.
 
 ### The world map in the Student Center
 

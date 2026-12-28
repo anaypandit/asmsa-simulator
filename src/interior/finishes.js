@@ -635,7 +635,9 @@ export function irradiance(scene, compact) {
     uniforms.counterMap = { value: album('counterMap', counterData) }
     uniforms.counterCenters = { value: counterProbes.map((p) => new T.Vector3(...p)) }
   }
-  if (labData && uniforms.labImage) {
+  // Other floors also reflect their own ceiling fixtures in the VCT.
+  // Only these two rooms share the calibrated second-floor cube maps.
+  if (labData && uniforms.labImage && model.floor.rooms.some((r) => r.id === 'a2-biology-1')) {
     uniforms.labMap = { value: album('labMap', labData) }
     uniforms.labCenters = { value: labProbes.map(([, x, y, z]) => new T.Vector3(x, y, z)) }
   }

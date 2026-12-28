@@ -1,3 +1,4 @@
+import { motionLab } from './motion-lab.js'
 import { half, frame, seed, sequence } from './model.js'
 import {
   book,
@@ -60,7 +61,7 @@ function level(f) {
 }
 
 export function physics(f, w, d) {
-  if (f.room.id === 'a4-physics-6') return physicsLab(frame(f.model, 0, 0, 0, 0, f.room), f.room.height)
+  if (f.room.id === 'a4-physics-6') return motionLab(frame(f.model, 0, 0, 0, 0, f.room), f.room.height)
   const rnd = seed(f.room.id),
     side = f.room.name === 'Physical science' ? 1 : -1
   const l = (d - 3.44) * 0.49
@@ -287,42 +288,4 @@ export function instruments(f, w, d) {
   table(block, 1.17, 2.739, 0.841, 'stone #aaa699')
   for (const i of [-1, 1]) lensKit(block.at(0.24 * i, 0, half, 0.843), i < 0)
   f.target(1.482, 2.32, 3.691, 0.264)
-}
-
-// The physics lab turns around the little office. Keep the wheeled
-// tracks level on the bench tops, even in the room above the hillside.
-function physicsLab(q, H) {
-  for (const x of [20.771, 23.336])
-    for (const z of [-2.368, 0.57, 3.469, 6.253]) {
-      const l = q.at(x, z)
-      l.box(0, H - 0.026, 0, 0.623, 0.052, 1.226, steel)
-      l.box(0, H - 0.052, 0, 0.581, 0.015, 1.172, 'glow #fffbeb')
-      l.light(0, H - 0.083, 0, 3.137, 0.864)
-    }
-  board(q.at(22.123, -3.817), 4.282)
-  for (const [i, z] of [-2.097, 1.106, 4.297].entries()) {
-    const t = q.at(22.063, z)
-    table(t, 3.178, 0.937, 0.861, 'stone #b0ada7')
-    const top = t.at(0, 0, 0, 0.863)
-    if (i === 1) {
-      cradle(top.at(-0.792, -0.127))
-      lensKit(top.at(0.541, -0.082), false)
-      notes(top.at(-0.789, 0.228, 0.111))
-    } else {
-      track(top.at(-0.358, -0.052), 2.09, '#2353ad')
-      level(top.at(-0.331, 0.223, -0.011))
-      laptop(top.at(1.107, -0.136, -0.134), i === 0)
-      book(top.at(0.609, 0.216, -0.088), 0.21, navy)
-    }
-    for (const x of [-0.932, 0.177, 1.19]) chair(t.at(x, 0.788, Math.PI + x * 0.062), navy, 'stool')
-  }
-  const end = q.at(18.126, 5.532, half)
-  cabinet(end, 3.498, 0.622, 0.93, oak)
-  for (let i = -1; i <= 1; i++) scope(end.at(i * 0.893, 0.017, i * 0.018, 0.934), i === 0)
-  const ledge = q.at(22.011, 7.164, Math.PI)
-  cabinet(ledge, 3.876, 0.653, 0.93, oak)
-  level(ledge.at(-1.262, 0.023, 0, 0.933))
-  cradle(ledge.at(0, 0.005, 0, 0.933))
-  scope(ledge.at(1.391, 0.028, 0, 0.934), false)
-  q.target(20.052, -0.573, 0.646, 0.212)
 }

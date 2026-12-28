@@ -1,3 +1,4 @@
+import { moveLab } from './cart-motion.js'
 import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
 import {
   basinGeometry,
@@ -155,7 +156,8 @@ function buildMeshes(scene, model, materials, compact) {
     loose = []
   const place = new T.Object3D(),
     white = new T.Color()
-  const dynamic = []
+  const dynamic = [],
+    experiment = []
   const inspect = sightLines(model)
   const stackOwners = new Map(model.floor.rooms.filter((r) => r.stair).map((r) => [r.stack, r.id]))
   const owner = (item) => (item.layer ? stackOwners.get(item.owner) : item.shell ? null : item.room)
@@ -192,7 +194,9 @@ function buildMeshes(scene, model, materials, compact) {
     if (kind === 'gear' && !shapes.gear) shapes.gear = gearBlank(compact)
     if (kind === 'channel' && !shapes.channel) shapes.channel = railWeb(compact)
     if (kind === 'pillow' && !shapes.pillow) shapes.pillow = textileGeometry(kind)
-    add(kind + mat.id, shapes[kind], mat, p, color)
+    const e = p.experiment
+    const suffix = e ? ':' + e.kind + (e.side || '') : ''
+    add(kind + mat.id + suffix, shapes[kind], mat, p, color)
   }
   let repaintClock, paintedMinute
   for (const p of model.panels) {
@@ -253,6 +257,7 @@ function buildMeshes(scene, model, materials, compact) {
   for (const { geo, mat, items } of grouped.values()) {
     const mesh = new T.InstancedMesh(geo, mat, items.length)
     const ranges = []
+    if (items[0][0].experiment) experiment.push([mesh, items[0][0].experiment])
     items.forEach(([p, tint], i) => {
       const key = owner(p)
       if (!ranges.length || ranges.at(-1).id !== key) ranges.push({ id: key, first: i, last: i + 1 })
@@ -340,7 +345,7 @@ function buildMeshes(scene, model, materials, compact) {
     scene.add(mesh)
   }
   let previous
-  function update(eye, reflectors, minute) {
+  function update(eye, reflectors, minute, time = 4) {
     if (repaintClock && paintedMinute !== minute) {
       repaintClock(minute)
       paintedMinute = minute
@@ -359,6 +364,7 @@ function buildMeshes(scene, model, materials, compact) {
       supports.select(rooms)
       for (const pack of dynamic) pack(rooms)
     }
+    if (experiment.length && rooms.has(model.instrument.room)) moveLab(experiment, time)
     return exterior
   }
   function drop() {

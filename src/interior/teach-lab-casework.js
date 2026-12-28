@@ -210,13 +210,15 @@ export function casework(f, w, h, open = false) {
 // Olive squares in alternating rows are about one foot across when
 // back-projected to the floor in the microbiology photo. Center these
 // on the vinyl composition tile repeat, half a ceiling module wide.
-export function labTiles(q) {
+export function labTiles(q, physics = false) {
   const cell = 2.438 / 8
   const [ox, oz] = q.room.floorOrigin || [0, 0]
   const { x0, x1, z0, z1, points } = q.room
   for (let i = Math.ceil((x0 - ox) / cell); i < (x1 - ox) / cell; i++)
     for (let j = Math.ceil((z0 - oz) / cell); j < (z1 - oz) / cell; j++) {
-      if (i % 2 || (i + j + 1) % 4) continue
+      // Two pale green tiles in the cart photograph are about eight
+      // tiles across and three rows apart. Continue a sparse repeat.
+      if (physics ? i % 8 || (j + 1 - (3 * i) / 8) % 6 : i % 2 || (i + j + 1) % 4) continue
       const x = ox + (i + 0.5) * cell,
         z = oz + (j + 0.5) * cell
       if (![-0.21, 0.21].every((u) => [-0.21, 0.21].every((v) => contains(points, x + u, z + v)))) continue
@@ -228,7 +230,7 @@ export function labTiles(q) {
           [x + r, 0.002, z + r],
           [x + r, 0.002, z - r],
         ],
-        'vct #82815d',
+        physics ? 'vct #bbb88f' : 'vct #82815d',
         q.room.floorOrigin,
       )
     }

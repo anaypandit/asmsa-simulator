@@ -79,6 +79,7 @@ export function interiors({
   openMap,
   getView,
   showPhoto,
+  showCart,
   locate,
   refreshScene,
   placeOutside,
@@ -596,6 +597,13 @@ export function interiors({
     enter(b, defaultRoom(dest))
     notice(levelText(dest), true)
   }
+  const cartAction = { kind: 'cart', label: 'Inspect cart' }
+  function actionAt(a) {
+    const door = atDoor(a)
+    const track = a.model.instrument
+    if (door || a.goal || !track || a.room?.id !== track.room) return door
+    if (Math.hypot(a.p.x - track.x, a.p.z - track.z) < 2.67) return cartAction
+  }
   function interact() {
     const a = state.indoor
     if (!a) {
@@ -609,7 +617,8 @@ export function interiors({
       hud()
       return
     }
-    const action = atDoor(a)
+    const action = actionAt(a)
+    if (action === cartAction) return showCart(a)
     const car = elevatorAt(a, action)
     if (car) return chooseStop(a, car)
     if (!action || action.kind === 'floors') {
@@ -630,7 +639,7 @@ export function interiors({
   }
   function hud(suppress = false) {
     const a = state.indoor
-    const entry = a ? atDoor(a) : !suppress && nearby(state.p)
+    const entry = a ? actionAt(a) : !suppress && nearby(state.p)
     const visible = (!!entry || !!a?.ride) && !a?.goal
     const go = $('interact')
     go.hidden = !visible

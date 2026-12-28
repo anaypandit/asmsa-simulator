@@ -36,6 +36,8 @@ const paths = {
   close: '<path d="M6 6l12 12M6 18 18 6"/>',
   collapse: '<path d="M11 20v-7H4M20 11h-7V4M5 19l6-6m8-8-6 6"/>',
   expand: '<path d="M4 13v7h7M13 4h7v7M4 20l6-6m10-10-6 6"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="5" stroke-linecap="round"/>',
+  chart: '<path d="M3 3v17h18M5 12c4 0 3-6 6-6s2 10 5 10 2-6 5-6"/>',
   play: '<path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
   mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
   Cloudy:

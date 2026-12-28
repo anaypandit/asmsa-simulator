@@ -35,6 +35,37 @@ async function load(browser, phone = false) {
   await page.locator('#splash').waitFor({ state: 'hidden' })
   return page
 }
+async function checkCart(page, flat = false) {
+  await page.goto(url + (flat ? '#inside/academic-building/a4-physics-6' : '#view/physics'))
+  if (!flat) {
+    await page.waitForFunction(() => document.querySelector('#photoName').textContent === 'Physics lab')
+    await page.click('#photoWalk')
+  }
+  await page.waitForFunction(() => document.querySelector('#interact span').textContent === 'Inspect cart')
+  if (flat) await page.click('#interact')
+  else await page.keyboard.press('e')
+  await page.waitForSelector('#cartLab[open]')
+  assert.equal(await page.isVisible('#cartDiagram'), flat)
+  if (!flat) await page.click('#cartChart')
+  assert.ok(await page.isVisible('#cartDiagram'))
+  const seek = page.locator('#cartSeek')
+  await seek.focus()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowRight')
+  await page.waitForFunction(() => document.querySelector('#cartTime').textContent === '0.01 s')
+  assert.equal(await page.textContent('#cartPosition'), '0.008 m')
+  assert.equal(await page.textContent('#cartForce'), '−0.019 N')
+  assert.equal(await page.getAttribute('#cartPlay', 'title'), 'Play')
+  await page.click('#cartSpeed')
+  assert.equal(await page.textContent('#cartSpeed'), '¼×')
+  await page.click('#cartPlay')
+  await page.waitForFunction(() => parseFloat(document.querySelector('#cartTime').textContent) > 0.075)
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#cartLab', { state: 'hidden' })
+  assert.equal(await page.textContent('#area'), 'Physics lab')
+  assert.equal(await page.textContent('#interact span'), 'Inspect cart')
+}
+
 async function checkPins(page) {
   const gap = await page.evaluate(
     () =>
@@ -779,6 +810,7 @@ try {
   await page.getByRole('button', { name: /^Floor 2 ·/ }).click()
   await page.waitForSelector('#room-elevator-2[aria-pressed="true"]')
   await page.keyboard.press('Escape')
+  await checkCart(page)
   await page.goto(url + '#inside/academic-building/a2-biology-0')
   await page.waitForFunction(() => document.querySelector('#area').textContent === 'Biology lab')
   const roomFrame = await sample()
@@ -1136,6 +1168,7 @@ if (engine === 'chrome') {
     assert.match(await page.textContent('#photoMode'), /map/)
     await page.click('#photoWalk')
     assert.match(await page.textContent('#notice'), /Creativity/)
+    await checkCart(page, true)
     await page.goto(url + '#inside/academic-building/elevator-b-b')
     await page.waitForSelector('#interact')
     await page.click('#interact')

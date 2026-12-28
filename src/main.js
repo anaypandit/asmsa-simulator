@@ -1,3 +1,4 @@
+import { cartExperiment } from './interior/experiment.js'
 import { mapChoices } from './interior/map-choices.js'
 import { westLocation } from './selig-stair.js'
 import { exitLocation } from './interior/portals.js'
@@ -66,7 +67,8 @@ let tapHint,
   explainedTap = false
 let sprinting = false,
   ctx
-const dialogs = [$('map'), $('preferences'), $('interiors'), $('elevator')]
+const dialogs = [$('map'), $('preferences'), $('interiors'), $('elevator'), $('cartLab')]
+const cart = cartExperiment($, state, prefs, dialog, () => view, fallback)
 const inside = interiors({
   $,
   note,
@@ -80,6 +82,7 @@ const inside = interiors({
   openMap,
   showPhoto: (shot, onLeave) => gallery.enter(shot, onLeave),
   getView: () => view,
+  showCart: cart.show,
   locate: (b) => {
     if (b.site != null) selected = sites[b.site]
   },
@@ -1167,7 +1170,8 @@ function frame(now) {
   const backdrop = state.mode === 'title' && !last
   const dt = Math.min(0.09, (now - last) / 1000)
   last = now
-  if ((!paused() || backdrop) && !document.hidden) {
+  if ($('cartLab').open && !document.hidden) cart.tick(dt)
+  else if ((!paused() || backdrop) && !document.hidden) {
     if (prefs.light === 'Local' && !prefs.flat) {
       const now = new Date(),
         minute = Math.floor(now.getTime() / 60000)

@@ -1,6 +1,6 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 import { playStrings } from './bowed-strings.js'
-import { studioTool, atStudio } from './pottery.js'
+import { studioTool, atStudio, easelTool, atEasel } from './pottery.js'
 import { choices, person } from '../avatar.js'
 import { ballCap } from '../character-head.js'
 import { thigh, shin, sole } from '../stride.js'
@@ -129,8 +129,10 @@ function dress(fabric, index) {
     for (const { elbow } of rig.sides)
       fabric.oval(elbow, colors.Skin, elbow.station.x, 1.122, -0.026, 0.046, 0.048, 0.046, 0.93)
   const hands = fabric.count()
-  for (const draw of handQueue) draw()
-  for (const { s, wrist, grip } of rig.sides) {
+  let second
+  for (const [i, { s, wrist, grip }] of rig.sides.entries()) {
+    if (i) second = fabric.count()
+    handQueue[i]()
     const x = wrist.station.x
     for (let j = 0; j < 4; j++) {
       const z = -0.036 + j * 0.018
@@ -151,7 +153,7 @@ function dress(fabric, index) {
       )
     }
   }
-  return { rig, height, short, hands, skin: colors.Skin, cap: detail === 'cap' }
+  return { rig, height, short, hands, second, skin: colors.Skin, cap: detail === 'cap' }
 }
 
 // The feet sit flat on the floor with a slight stagger. Solve each knee
@@ -211,14 +213,17 @@ function reach({ s, arm, elbow, wrist, grip }) {
     p = new Quaternion(),
     turn = new Euler(),
     up = new Vector3(0, 1, 0)
-  return (rig, lap, x, y, z, pitch, yaw) => {
+  return (rig, lap, x, y, z, pitch, yaw, sketch = false) => {
     const { chest, hips } = rig
     start.copy(arm.position).applyQuaternion(chest.quaternion).add(hips.position)
     axis.set(s * x, y, z).sub(start)
     const d = MathUtils.clamp(axis.length(), Math.abs(a - b) + 0.001, a + b - 0.001)
     axis.normalize()
     const along = (a * a - b * b + d * d) / (2 * d)
-    pole.set(s * (lap ? 0.26 : 0.255), -1, lap ? -0.736 : -0.94)
+    // A low drafting board leaves room outside the shoulder for
+    // the elbow. Keep the sleeve above the sloping desk edge.
+    if (sketch) pole.set(s * 1.54, -0.721, -0.54)
+    else pole.set(s * (lap ? 0.26 : 0.255), -1, lap ? -0.736 : -0.94)
     pole.addScaledVector(axis, -pole.dot(axis)).normalize()
     bend
       .copy(axis)
@@ -708,6 +713,7 @@ export function seatedActor(fabric, index, band = 0) {
   if (!band && index < 6) actor.tool = studioTool(fabric, actor)
   actor.withProp = fabric.count()
   if (!band && (index === 4 || index === 5)) homework(fabric, actor)
+  if (band && index < 10) actor.art = easelTool(fabric, actor)
   actor.withStudy = fabric.count()
   const arms = rig.sides.map(reach)
   let current
@@ -728,7 +734,10 @@ export function seatedActor(fabric, index, band = 0) {
       atCounter(actor, seat, time, arms)
       return
     }
-    if (current !== seat) {
+    if (seat.board && seat.y === floor) {
+      current = null
+      stand(actor, seat, time, 0.084 + 0.017 * Math.cos(time))
+    } else if (current !== seat) {
       sit(actor, seat, floor)
       current = seat
     }
@@ -736,6 +745,7 @@ export function seatedActor(fabric, index, band = 0) {
     const lap = activity === 'listen'
     const t = time * (0.93 + index * 0.017) + index * 4.817 + band * 1.883
     if (activity === 'paint' || activity === 'throw') return atStudio(actor, activity, arms, t)
+    if (seat.board) return atEasel(actor, seat, arms, t)
     if (instrument) return playStrings(actor, arms, time, instrument)
     const breath = Math.sin(t * 1.61) * 0.008
     const glance = MathUtils.smoothstep(Math.sin(t * 0.753), 0.23, 0.96) * Math.sin(t * 0.46)
@@ -760,6 +770,28 @@ export function seatedActor(fabric, index, band = 0) {
     )
     const blink = Math.abs((t % 4.71) - 2.33)
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
+    if (activity === 'graph') {
+      // Partners sit to either side of the screen. Turn each head
+      // toward the graph, with occasional glances down to the keys.
+      const face = Math.atan2(Math.sin(seat.screen), Math.cos(seat.screen))
+      const glanceDown = MathUtils.smoothstep(Math.cos(0.911 * t), 0.61, 0.97)
+      rig.chest.rotation.set(0.146 + breath, 0.32 * face, 0.018 * glance)
+      rig.head.rotation.set(0.207 + 0.294 * glanceDown, 0.69 * face + 0.086 * glance, 0.019 * glance)
+      for (const [i, { s }] of rig.sides.entries()) {
+        const near = s * face > 0
+        const tap = near ? 0.0064 * Math.cos(t * 6.739) : 0
+        arms[i](
+          rig,
+          false,
+          near ? 0.186 : 0.135,
+          (near ? 0.84498 + 0.065 * (height - 1) + tap : 0.841 + 0.064 * (height - 1)) / height,
+          near ? 0.377 : 0.306,
+          -1.377,
+          near ? 0.028 : 0.391,
+        )
+      }
+      return
+    }
     if (activity === 'type' || activity === 'page') return atSofa(actor, activity, t, arms)
     if (seat.room === 'union' && Math.abs(seat.a) === Math.PI / 2) {
       // The end cushion has an armrest on the sitter’s left. Drop

@@ -78,8 +78,15 @@ const groups = {
   'academic-building/academic-3': [
     ['a3-japanese', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
     ['a3-classroom-3', 'dark', 'study', [2, 3, 9], [8, 13]],
+    ['a3-art', 'art', 'canvas', [1, 4, 5], [0, 3], 1],
+    ['a3-drawing', 'art', 'sketch', [0, 4, 1], [5, 3], 1],
   ],
-  'academic-building/academic-4': [['a4-classroom-0', 'dark', 'study', [0, 3, 5, 8], [2, 9]]],
+  'academic-building/academic-4': [
+    ['a4-classroom-0', 'dark', 'study', [0, 3, 5, 8], [2, 9]],
+    // The cart station is visible from the hall. Leave the near seat
+    // at that desk open so the experiment can be viewed from the aisle.
+    ['a4-physics-6', 'lab', 'graph', [4, 8, 0, 10, 2], [5, 3, 7, 9]],
+  ],
   'academic-building/academic-5': [['a5-math-7', 'dark', 'study', [1, 2, 5, 7], [8, 10]]],
 }
 
@@ -124,7 +131,11 @@ function arrange({ building, floor, model, nav }, compact) {
     for (const [room, style, activity, base, extra = [], band = 0] of rows) {
       const standing = activity === 'read' || activity === 'browse'
       const chairs = seats.filter(
-        (s) => s.room === room && s.style === style && (standing ? s.y === 0 : s.y > 0.43 && s.y < 0.51),
+        (s) =>
+          s.room === room &&
+          (style === 'art'
+            ? s.board
+            : s.style === style && (standing ? s.y === 0 : s.y > 0.43 && s.y < 0.51)),
       )
       const order = compact ? base : base.concat(extra)
       const places = (bands[band] ??= [])
@@ -140,6 +151,9 @@ function arrange({ building, floor, model, nav }, compact) {
         // Slot 1 holds the conductor's baton on a different floor.
         if (activity === 'paint') actor = [2, 0, 4, 3][order.indexOf(i)]
         if (activity === 'throw') actor = 5
+        // The second batch alternates brushes and sticks of charcoal.
+        if (activity === 'canvas' || activity === 'sketch')
+          actor = order.indexOf(i) * 2 + Number(activity === 'sketch')
         if (activity === 'violin') actor = 4
         if (activity === 'viola') actor = 5
         // The lobby and dining room share a sight line. Slots 0–2
@@ -150,7 +164,7 @@ function arrange({ building, floor, model, nav }, compact) {
         const seat = offset ? { ...raw, y: raw.y + offset } : raw
         const { x, z, a } = seat
         const table =
-          standing || activity === 'listen' || room === 'strings'
+          standing || seat.board || activity === 'listen' || room === 'strings'
             ? null
             : [-1, 1].map((side) => desktop(model.pieces, seat, side, layer, offset))
         places.push({
@@ -161,8 +175,8 @@ function arrange({ building, floor, model, nav }, compact) {
           visibleIn: owner || seat.room,
           offset,
           floor: offset || (seat.floor ?? nav.upright(x, z)),
-          toeX: x + Math.sin(a) * (standing ? 0.09 : 0.42),
-          toeZ: z + Math.cos(a) * (standing ? 0.09 : 0.42),
+          toeX: x + Math.sin(a) * (raw.y === 0 ? 0.09 : 0.42),
+          toeZ: z + Math.cos(a) * (raw.y === 0 ? 0.09 : 0.42),
         })
       }
     }
@@ -252,11 +266,36 @@ function batch(compact, band, light) {
     visible = selection
     held = objects
     let count = 0
-    for (const { index, first, last, hands, withInstrument, withProp, withStudy } of actors) {
+    for (const {
+      index,
+      first,
+      last,
+      hands,
+      second,
+      withInstrument,
+      withProp,
+      withStudy,
+      writing,
+    } of actors) {
       if (!(mask & (1 << index))) continue
-      const end = bowed & (1 << index) ? hands : instruments & (1 << index) ? withInstrument : last
+      // At an easel the writing hand wraps the tool. The other hand
+      // retains its usual skinning and can rest on the desk or lap.
+      const gripping = writing && homework & (1 << index)
+      const end = gripping
+        ? writing > 0
+          ? second
+          : hands
+        : bowed & (1 << index)
+          ? hands
+          : instruments & (1 << index)
+            ? withInstrument
+            : last
       indices.array.set(original.subarray(first, end), count)
       count += end - first
+      if (gripping && writing < 0) {
+        indices.array.set(original.subarray(second, last), count)
+        count += last - second
+      }
       if (props & (1 << index)) {
         indices.array.set(original.subarray(withInstrument, withProp), count)
         count += withProp - withInstrument
@@ -318,7 +357,8 @@ export function visitors(compact, light) {
         }
         actor.pose(spot, time, instrument)
         contacts?.visitor(actor.rig.sides, spot)
-        if (spot.activity === 'type' || spot.activity === 'page') homework |= 1 << actor.index
+        if (spot.activity === 'type' || spot.activity === 'page' || spot.seat.board)
+          homework |= 1 << actor.index
         mask |= 1 << actor.index
         if (
           spot.activity === 'conduct' ||
