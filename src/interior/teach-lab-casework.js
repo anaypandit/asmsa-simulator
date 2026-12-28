@@ -161,12 +161,13 @@ function stored(f, w, rnd, chemistry, row) {
 // bay at the end of the lab, three behind the wall-hung door pairs.
 export function casework(f, w, h, open = false) {
   const chemistry = f.room.kind === 'chemistry',
-    depth = chemistry ? 0.434 : 0.391,
+    depth = chemistry ? 0.453 : 0.391,
     n = open ? 6 : 3,
     gap = (h - 0.044) / n,
     rnd = seed(f.x + 3 * f.z)
   f.box(0, h / 2, 0.009 - depth, w, h, 0.018, inside)
   if (!open) f.box(0, h * 0.69, -depth - 0.014, w - 0.08, h * 0.42, 0.04, inside)
+  const hinge = chemistry ? 0.327 : 0.318
   for (let i = 0; i <= n; i++) {
     const y = 0.022 + gap * i,
       outer = !i || i === n
@@ -184,13 +185,13 @@ export function casework(f, w, h, open = false) {
     for (const j of [-1, 1]) {
       leaf.box(0, h / 2 + j * (h / 2 - 0.022 - rail / 2), 0, width, rail, 0.036, maple)
       leaf.box((j * (width - rail)) / 2, h / 2, 0, rail, h - 2 * rail - 0.043, 0.036, maple)
-      leaf.box(s * (width / 2 - 0.008), h * (0.5 + j * 0.318), 0.023, 0.019, 0.095, 0.016, ink)
+      leaf.box(s * (width / 2 - 0.008), h * (0.5 + j * hinge), 0.023, 0.019, 0.095, 0.016, ink)
     }
-    casePull(f.at(0.051 * s, 0.037, 0, h * 0.325))
+    casePull(f.at(0.051 * s, 0.037, 0, h * (chemistry ? 0.303 : 0.325)))
     if (!chemistry) leaf.panel(0.015, 0.058, 0.0187, 0.064, 0.021, 'case-inventory', label)
     // Small hinge barrels stand proud of the timber stile.
     for (let k of [-1, 1])
-      leaf.cyl(s * (width / 2 - 0.001), h * (0.5 + k * 0.318), 0.032, 0.012, 0.098, 'metal #27211b')
+      leaf.cyl(s * (width / 2 - 0.001), h * (0.5 + k * hinge), 0.032, 0.012, 0.098, 'metal #27211b')
     if (!chemistry && s > 0)
       for (let k of [-1, 1])
         for (let z of [-0.038, -depth + 0.047]) {
@@ -233,6 +234,21 @@ export function labTiles(q) {
     }
 }
 
+// Clip the ceiling on the ventilation strip. The two lighting runs
+// have separate grid origins. A diagonal wall cuts through the split.
+function ceilingBands(q, H, line, front, back) {
+  const { points, ceiling } = q.room
+  for (const direction of [-1, 1]) {
+    const outline = []
+    for (const [i, [x, z]] of points.entries()) {
+      const [u, v] = points[(i + 1) % points.length]
+      if (direction * (z - line) >= 0) outline.push([x, H, z])
+      if ((v - line) * (z - line) < 0) outline.push([x + ((u - x) * (line - z)) / (v - z), H, line])
+    }
+    q.poly(outline, ceiling, direction < 0 ? front : back)
+  }
+}
+
 // The two visible rows of 2 by 4 ft lights run toward the teaching
 // wall. Continue the modular grid down the unseen ends. Test the whole
 // frame before populating the short returns of either L-shaped floor.
@@ -244,35 +260,26 @@ export function labCeiling(q, H, life) {
   // On the window side the bright strips are closer together in the
   // school picture. Fit a cut row at the edge of the full modules and
   // carry the seams to the wall, including above the cabinet returns.
-  const cut = 0.1955
-  if (life) {
-    const { ceiling, ceilingOrigin, points, x0, x1, z0 } = q.room
-    const split = oz - 8 * cell
-    q.poly(
-      [
-        [x0, H, z0],
-        [x1, H, z0],
-        [x1, H, split],
-        [x0, H, split],
-      ],
-      ceiling,
-      [ox, oz + cut],
-    )
-    q.poly(
-      points.map(([x, z]) => [x, H, Math.max(split, z)]),
-      ceiling,
-      ceilingOrigin,
-    )
-  }
+  const cut = life ? 0.1955 : 0.176
+  if (life) ceilingBands(q, H, oz - 8 * cell, [ox, oz + cut], [ox, oz])
+  else ceilingBands(q, H, oz + 3 * cell, [ox, oz], [ox, oz - cut])
   for (const [i, row] of rows.entries()) {
     for (const col of cols) {
       const x = ox + row * cell,
-        z = oz + col * cell + (life && col === -9.5 ? cut : 0)
+        z = oz + col * cell + (life ? (col === -9.5 ? cut : 0) : col > 0.5 ? -cut : 0)
       if ([-0.74, 0.74].some((u) => [-0.42, 0.42].some((v) => !contains(q.room.points, x + u, z + v))))
         continue
-      q.box(x, H - 0.012, z, 1.218, 0.022, life ? 0.676 : 0.609, 'metal #c5c2b8')
-      q.box(x, H - 0.024, z, life ? 1.147 : 1.179, 0.009, life ? 0.646 : 0.577, 'glow #fffced')
-      q.light(x, H - 0.071, z, 2.735, life ? 0.909 : 1.047, life ? '#ffe6c1' : '#fff2dc', i === 1)
+      q.box(x, H - 0.012, z, life ? 1.218 : 1.306, 0.022, life ? 0.676 : 0.68, 'metal #c5c2b8')
+      q.box(x, H - 0.024, z, life ? 1.147 : 1.288, 0.009, life ? 0.646 : 0.663, 'glow #fffced')
+      q.light(
+        x,
+        H - 0.071,
+        z,
+        life ? 2.735 : 3.364,
+        life ? 0.909 : 1.442,
+        life ? '#ffe6c1' : '#fff8ed',
+        i === 1,
+      )
     }
     if (life && i === 0) {
       // Two darker square panels occupy the bays between the
@@ -288,13 +295,14 @@ export function labCeiling(q, H, life) {
       continue
     }
     if (i % 2) continue
-    const z = oz + (life ? -7.5 : 2) * cell,
+    const z = oz + (life ? -7.5 : 1.68) * cell,
       x = ox + (row + 0.5) * cell
     if (!contains(q.room.points, x, z)) continue
     const grille = q.at(x, z, half, H)
-    grille.box(0, -0.012, 0, 0.608, 0.024, 0.608, '#a5a298')
+    const ventSize = life ? 0.608 : 0.716
+    grille.box(0, -0.012, 0, ventSize, 0.024, ventSize, '#a5a298')
     for (let j = 0; j < 5; j++) {
-      const w = 0.492 - j * 0.078
+      const w = (life ? 0.492 : 0.535) - j * (life ? 0.078 : 0.087)
       grille.box(0, -0.022 - j * 0.005, 0, w, 0.008, w, j % 2 ? '#969487' : '#c9c6ba')
     }
   }

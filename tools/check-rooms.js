@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
 import { cornerPrints } from '../src/interior/selig-suites.js'
-import { lifeMarks } from './lab-landmarks.js'
+import { lifeMarks, chemistryMarks } from './lab-landmarks.js'
 import { setViewpoint } from '../src/viewpoints.js'
 
 function observe(code, width, mark) {
@@ -54,6 +54,7 @@ function observe(code, width, mark) {
 }
 
 observe('life', 2048, lifeMarks)
+observe('elements', 2048, chemistryMarks)
 
 observe('morris', 796, ({ model, room, pieces, select, at }) => {
   const slots = model.windows.filter((q) => q.room === room.id && q.x < -15).sort((a, b) => b.z - a.z)

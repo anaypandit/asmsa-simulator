@@ -5,7 +5,6 @@ import { bench, caseBottle, casework, labCeiling, labTiles, stool } from './teac
 import {
   benchTools,
   openShelf,
-  binocular,
   blinds,
   cooler,
   cupOfSticks,
@@ -15,15 +14,16 @@ import {
   tower,
   turret,
   washBottle,
-  keypad,
   supplyCart,
   tub,
   tabletopUnit,
+  trayStand,
   windowUnit,
   dispenser,
 } from './teach-lab-tools.js'
 import { microscope, scopeStation } from './teach-microscope.js'
 import { elements } from './teach-elements.js'
+import { binocular, keypad, samples } from './teach-stereo.js'
 
 const fitted = (f) => f.room.id === 'a2-biology-1' || f.room.id === 'a2-chemistry-7'
 
@@ -443,30 +443,41 @@ function life(q, H, rnd) {
 
 function chemistryWall(f) {
   // The chart and neighboring whiteboard share a head height.
-  elements(f.at(-2.291, 0.117))
-  board(f.at(-6.318, 0.134, 0, 0.339), 3.967, 1.548)
-  const desk = bench(f.at(-6.299, 1.819), 3.883, 0.801, 1.04, true)
+  elements(f.at(-2.294, 0.117))
+  board(f.at(-6.305, 0.134, 0, 0.356), 3.967, 1.548)
+  const desk = bench(f.at(-6.31, 2.007), 3.883, 0.801, 1.058, true)
   smallDevice(desk.at(-1.532, 0.082), chalk)
   sink(desk.at(-0.73, 0))
   rack(desk.at(0.548, 0.047))
   balance(desk.at(1.157, 0.003))
   flask(desk.at(1.705, 0.138))
-  const cartTop = supplyCart(f.at(-1.696, 0.483))
+  const cartTop = supplyCart(f.at(-1.58, 0.428))
   tub(cartTop.at(-0.321, 0), 0.317, 0.349, 0.173, '#e7e5e2')
   caseBottle(cartTop.at(-0.036, 0.047), 0.223, glazing, '#4d75ac')
-  caseBottle(cartTop.at(0.111, 0.094), 0.121, '#e3c548', navy)
-  caseBottle(cartTop.at(0.388, 0.078), 0.104, '#e39646')
-  const side = f.at(-0.514, 0.119, -half)
+  caseBottle(cartTop.at(0.11, 0.106), 0.145, navy, '#e3c548')
+  caseBottle(cartTop.at(0.395, 0.116), 0.104, '#e18636', '#ededcd')
+  const side = f.at(-0.534, 0.119, -half)
   const top = bench(side.at(3.261, 0), 6.522, 0.795, 1.003)
-  for (let j = 0; j < 5; j++) casework(side.at(0.648 + j * 1.295, 0.005, 0, 1.601), 1.29, 0.951)
-  const appliance = top.at(-2.732, 0.106)
-  appliance.box(0, 0.017, 0, 0.607, 0.034, 0.523, graphite)
-  appliance.soft(0, 0.308, 0, 0.643, 0.566, 0.548, 'metal #c0c2bc')
-  appliance.box(0, 0.349, 0.284, 0.54, 0.402, 0.025, '#a1acb0')
-  appliance.box(-0.216, 0.369, 0.318, 0.026, 0.179, 0.046, ink)
-  appliance.box(-0.008, 0.113, 0.274, 0.434, 0.047, 0.018, graphite)
-  appliance.box(0.215, 0.228, 0.298, 0.031, 0.041, 0.005, '#d27941')
-  appliance.block(0, 0.033, 0.643, 0.61, 0.591)
+  // The near pair of doors is wider between the two visible hinges.
+  let start = 0.004
+  for (const width of [1.287, 1.287, 1.398, 1.27, 1.27]) {
+    casework(side.at(start + width / 2, 0.018, 0, 1.572), width - 0.005, 0.936)
+    start += width
+  }
+  const appliance = top.at(-2.771, 0.134)
+  appliance.box(0, 0.026, 0, 0.545, 0.052, 0.512, graphite)
+  appliance.soft(0, 0.305, 0, 0.583, 0.512, 0.578, 'metal #c0c2bc')
+  appliance.box(0, 0.325, 0.298, 0.54, 0.383, 0.025, '#a1acb0')
+  appliance.box(-0.216, 0.336, 0.332, 0.026, 0.179, 0.046, ink)
+  appliance.box(-0.008, 0.102, 0.294, 0.434, 0.047, 0.018, graphite)
+  appliance.box(0.215, 0.228, 0.313, 0.031, 0.041, 0.005, '#d27941')
+  appliance.block(0, 0.033, 0.583, 0.649, 0.561)
+  for (let j = 0; j < 9; j++) {
+    appliance.box(-0.17 + 0.043 * j, 0.102, 0.304, 0.019, 0.032, 0.003, ink)
+    appliance.box(0.292, 0.129 + 0.026 * j, -0.071, 0.002, 0.01, 0.258, '#888984')
+  }
+  appliance.box(-0.207, 0.458, 0.313, 0.071, 0.044, 0.004, '#f2eacf')
+  appliance.box(-0.207, 0.458, 0.316, 0.049, 0.008, 0.003, '#aaa29a')
   for (let j = 0; j < 7; j++)
     caseBottle(
       top.at(-2.157 + j * 0.145, (j % 2) * 0.107),
@@ -474,9 +485,9 @@ function chemistryWall(f) {
       j % 3 ? chalk : '#8a5539',
     )
   sink(top.at(-0.464, 0))
-  cooler(top.at(0.221, -0.045), 0.409, 0.346, 0.207)
-  tub(top.at(0.683, 0.032, 0.047), 0.401, 0.37, 0.242, paper)
-  tub(top.at(1.147, 0.004, -0.139), 0.347, 0.291, 0.214, '#8a9a92')
+  cooler(top.at(0.038, -0.031), 0.347, 0.404, 0.295)
+  tub(top.at(0.473, -0.168, 0.036), 0.316, 0.247, 0.202, paper)
+  trayStand(top)
   smallDevice(top.at(1.759, 0.017), '#ccc9ba', 0.421)
   rack(top.at(2.543, 0.041))
   washBottle(top.at(2.927, 0.02))
@@ -490,20 +501,26 @@ function chemistryBench(f) {
   for (const x of [-1.997, -0.658, 0.662, 1.998]) stool(at.at(x, -0.916))
   sink(top.at(-2.175, 0.115))
   rack(top.at(-1.581, -0.272))
-  tower(top.at(-1.199, -0.344))
-  cooler(top.at(-1.327, 0.051), 0.427, 0.371, 0.143)
+  tower(top.at(-1.128, -0.319), false, false, { height: 0.164 })
+  // Loose sheets lie between the outlet and the cooler.
+  const stack = top.at(-1.097, -0.151, -0.096)
+  for (let j = 0; j < 5; j++) {
+    stack.box(0, j * 0.006 + 0.003, 0, 0.24, 0.006, 0.192, j % 2 ? '#ebeae0' : paper, 0.013 * (j - 2))
+  }
+  cooler(top.at(-1.327, 0.166), 0.427, 0.371, 0.143)
   smallDevice(top.at(-0.537, 0.072), '#e3dbac', 0.411)
   balance(top.at(0.022, -0.219))
-  washBottle(top.at(0.259, 0.426), '#e9df88')
-  const housing = top.at(0.799, -0.342)
-  housing.box(0, 0.007, 0, 0.511, 0.014, 0.382, graphite)
-  housing.soft(0, 0.149, 0, 0.548, 0.274, 0.404, '#efefeb')
-  housing.soft(0, 0.295, 0, 0.553, 0.025, 0.408, '#f6f5ef')
-  housing.block(0, 0, 0.553, 0.408, 0.308)
-  const outlet = top.at(1.162, -0.288)
-  tower(outlet)
-  keypad(outlet.at(0, 0, 0.146, 0.196))
-  binocular(top.at(1.714, -0.302, Math.PI))
+  washBottle(top.at(0.384, 0.468), '#f8e14b')
+  const housing = top.at(0.926, -0.386)
+  housing.box(0, 0.003, 0, 0.189, 0.006, 0.372, '#dbd8cf')
+  housing.box(0, 0.155, 0, 0.193, 0.3, 0.381, '#fffeff')
+  housing.box(0, 0.305, 0, 0.194, 0.004, 0.382, '#f7f8f4')
+  housing.block(0, 0, 0.194, 0.382, 0.307)
+  const outlet = top.at(1.156, -0.305)
+  tower(outlet, false, false, { width: 0.115, depth: 0.09 })
+  keypad(outlet.at(0.003, 0.006, 0.062, 0.196))
+  binocular(top.at(1.708, -0.319, Math.PI))
+  samples(top.at(1.628, -0.104))
   notes(top.at(2.074, -0.226, 0.076))
   flask(top.at(2.411, 0.185))
 }

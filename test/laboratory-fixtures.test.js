@@ -32,38 +32,41 @@ test('Both teaching laboratories have complete reflection captures taken from cl
   }
 })
 
-test('The two ceiling sheets meet, cover the stepped room and line up with all light frames', () => {
-  const sheets = model.polygons.filter((p) => p.mat === room.ceiling && p.room === room.id)
-  assert.equal(sheets.length, 2)
-  function area(points) {
-    return (
-      Math.abs(
-        points.reduce((total, [x, z], i) => {
-          const [nextX, nextZ] = points[(i + 1) % points.length]
-          return total + x * nextZ - z * nextX
-        }, 0),
-      ) * 0.5
-    )
-  }
-  let sum = 0
-  for (const p of sheets) {
-    assert.ok(p.vertices.every(([, y]) => y === room.height))
-    sum += area(p.vertices.map(([x, , z]) => [x, z]))
-  }
-  assert.ok(Math.abs(sum - area(room.points)) < 0.0001)
-  const seam = Math.max(...sheets[0].vertices.map((v) => v[2]))
-  assert.equal(seam, Math.min(...sheets[1].vertices.map((v) => v[2])))
-  for (const { x, z } of parts.filter((p) => p.mat === 'glow #fffced')) {
-    const [ox, oz] = sheets[z < seam ? 0 : 1].origin
-    const cell = 2.438 / 4
-    const u = (x - ox) / cell,
-      v = (z - oz) / cell
-    assert.ok(Math.abs(u - Math.round(u)) < 0.00001 && Math.abs(v - Math.floor(v) - 0.5) < 0.00001)
-  }
-  const tiles = model.polygons.filter((p) => p.room === room.id && p.mat.startsWith('vct '))
-  assert.ok(tiles.length > 60)
-  for (const p of tiles) assert.deepEqual(p.origin, room.floorOrigin)
-})
+for (const code of ['life', 'elements'])
+  test(code + ' ceiling sheets meet, cover the stepped room and line up with all light frames', () => {
+    const { model, room } = photoPlace(indoorViews.find((p) => p.code === code))
+    const parts = model.pieces.filter((p) => p.room === room.id && !p.shell)
+    const sheets = model.polygons.filter((p) => p.mat === room.ceiling && p.room === room.id)
+    assert.equal(sheets.length, 2)
+    function area(points) {
+      return (
+        Math.abs(
+          points.reduce((total, [x, z], i) => {
+            const [nextX, nextZ] = points[(i + 1) % points.length]
+            return total + x * nextZ - z * nextX
+          }, 0),
+        ) * 0.5
+      )
+    }
+    let sum = 0
+    for (const p of sheets) {
+      assert.ok(p.vertices.every(([, y]) => y === room.height))
+      sum += area(p.vertices.map(([x, , z]) => [x, z]))
+    }
+    assert.ok(Math.abs(sum - area(room.points)) < 0.0001)
+    const seam = Math.max(...sheets[0].vertices.map((v) => v[2]))
+    assert.equal(seam, Math.min(...sheets[1].vertices.map((v) => v[2])))
+    for (const { x, z } of parts.filter((p) => p.mat === 'glow #fffced')) {
+      const [ox, oz] = sheets[z < seam ? 0 : 1].origin
+      const cell = 2.438 / 4
+      const u = (x - ox) / cell,
+        v = (z - oz) / cell
+      assert.ok(Math.abs(u - Math.round(u)) < 0.00001 && Math.abs(v - Math.floor(v) - 0.5) < 0.00001)
+    }
+    const tiles = model.polygons.filter((p) => p.room === room.id && p.mat.startsWith('vct '))
+    assert.ok(tiles.length > 60)
+    for (const p of tiles) assert.deepEqual(p.origin, room.floorOrigin)
+  })
 
 test('The microscope castings use finite geometry and stay together through all workstation turns', () => {
   for (const type of [true, false]) {

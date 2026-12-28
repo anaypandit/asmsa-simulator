@@ -5,16 +5,23 @@ import { chalk, graphite, ink, paper, steel } from './furniture.js'
 // cup appear together in ASMSA's October 2023 biology photo.
 const chrome = 'brushed #c7cacf',
   clear = 'glass #d5eeef'
-export function tower(f, occupied = false, compact = false) {
-  f.soft(0, 0.098, 0, 0.098, 0.196, 0.117, chrome)
+export function tower(
+  f,
+  occupied = false,
+  compact = false,
+  { width = 0.098, height = 0.196, depth = 0.117 } = {},
+) {
+  const k = height / 0.196
+  f.soft(0, height / 2, 0, width, height, depth, chrome)
   for (const s of [-1, 1]) {
-    const face = f.at(0, s * 0.059, s > 0 ? 0 : Math.PI)
-    face.box(0, 0.102, 0, 0.081, 0.172, 0.004, 'metal #beb49a')
-    face.box(0, 0.102, 0.004, 0.045, 0.118, 0.012, '#272729')
+    const face = f.at(0, s * (depth / 2 + 0.0005), s > 0 ? 0 : Math.PI)
+    face.box(0, 0.102 * k, 0, width - 0.017, 0.172 * k, 0.004, 'metal #beb49a')
+    face.box(0, 0.102 * k, 0.004, 0.045, 0.118 * k, 0.012, '#272729')
     if (compact) continue
     for (const b of [-1, 1]) {
-      face.box(0, 0.102 + b * 0.075, 0.003, 0.006, 0.006, 0.003, graphite)
-      for (const k of [-1, 1]) face.box(k * 0.009, 0.102 + b * 0.029, 0.011, 0.004, 0.012, 0.004, '#101112')
+      face.box(0, (0.102 + b * 0.075) * k, 0.003, 0.006, 0.006, 0.003, graphite)
+      for (const slot of [-1, 1])
+        face.box(slot * 0.009, (0.102 + b * 0.029) * k, 0.011, 0.004, 0.012, 0.004, '#101112')
     }
   }
   if (occupied) {
@@ -31,7 +38,7 @@ export function tower(f, occupied = false, compact = false) {
     for (let i = 1; i < points.length; i++) f.rod(points[i - 1], points[i], 0.006, ink)
     f.box(-0.165, 0.008, 0.145, 0.029, 0.016, 0.022, graphite)
   }
-  f.block(0, 0, 0.098, 0.126, 0.196)
+  f.block(0, 0, width, depth + 0.009, height)
 }
 
 export function cooler(f, w, d, h) {
@@ -194,62 +201,6 @@ export function tub(f, w, d, h, lid) {
   f.block(0, 0, w, d, h + 0.013)
 }
 
-// Low cream binocular station from the April 2024 lab photograph.
-// The two ocular tubes angle toward the stool. The short lead terminates
-// at the rear of the outlet box on the same worktop.
-export function binocular(f) {
-  const body = '#dedac8'
-  f.soft(0, 0.028, 0, 0.224, 0.056, 0.265, body)
-  f.box(0, 0.006, 0, 0.2, 0.012, 0.241, graphite)
-  f.cyl(0, 0.059, 0.04, 0.108, 0.007, 'glow #fff2c1')
-  f.cyl(0, 0.171, -0.092, 0.025, 0.237, chrome)
-  f.cyl(0, 0.071, -0.092, 0.074, 0.031, ink)
-  f.soft(0, 0.194, -0.043, 0.09, 0.071, 0.149, body)
-  f.cyl(0, 0.196, 0.04, 0.07, 0.068, ink)
-  f.cyl(0, 0.224, 0.04, 0.091, 0.026, graphite)
-  f.cyl(0, 0.163, 0.04, 0.047, 0.009, 'glow #ffe5ab')
-  f.soft(0, 0.259, 0.042, 0.124, 0.053, 0.106, body)
-  for (const side of [-1, 1]) {
-    const x = 0.031 * side
-    f.rod([x, 0.266, 0.012], [x, 0.321, 0.071], 0.058, body)
-    f.rod([x, 0.321, 0.071], [x, 0.391, 0.154], 0.034, ink)
-    f.rod([x, 0.382, 0.144], [x, 0.394, 0.158], 0.042, graphite)
-    f.rod([x, 0.194, -0.074], [x * 2.4, 0.194, -0.074], 0.053, ink)
-    f.rod([x, 0.064, 0.033], [x * 2.25, 0.064, 0.092], 0.004, steel)
-  }
-  f.block(0, 0, 0.226, 0.271, 0.41)
-  const cable = [
-    [0, 0.031, -0.13],
-    [0.042, 0.016, -0.221],
-    [0.118, 0.004, -0.249],
-    [0.226, 0.004, -0.207],
-    [0.29, 0.004, -0.119],
-    [0.328, 0.004, 0.032],
-    [0.366, 0.012, 0.126],
-    [0.433, 0.037, 0.164],
-    [0.508, 0.069, 0.152],
-    [0.552, 0.082, 0.101],
-  ]
-  for (let j = 1; j < cable.length; j++) f.rod(cable[j - 1], cable[j], 0.007, ink)
-  f.box(0.552, 0.082, 0.076, 0.049, 0.041, 0.046, graphite)
-}
-
-export function keypad(f) {
-  f.soft(0, 0.007, 0, 0.127, 0.014, 0.243, graphite)
-  f.box(0, 0.014, -0.075, 0.101, 0.003, 0.067, '#607372')
-  for (let i = 0; i < 5; i++)
-    for (let j = 0; j < 4; j++)
-      f.box(
-        0.022 * (i - 2),
-        0.016,
-        0.03 * j - 0.012,
-        0.017,
-        0.005,
-        0.021,
-        j === 0 && i < 2 ? '#7492ad' : chalk,
-      )
-}
-
 export function tabletopUnit(f) {
   f.box(0, 0.017, 0, 0.377, 0.034, 0.301, graphite)
   f.box(0, 0.084, 0, 0.409, 0.113, 0.349, '#d2c6ae')
@@ -393,4 +344,60 @@ export function openShelf(f) {
     b.cyl(0, 0.178, 0, 0.073, 0.025, '#e9d8bd')
     b.box(0, 0.105, 0.04, 0.046, 0.039, 0.003, paper)
   }
+}
+// Only the outlines of these items are legible at the edge of the
+// May photograph. Group a dark bundle of leads beside the trays.
+export function trayStand(f) {
+  const rack = f.at(0.981, 0.092)
+  rack.box(0, 0.018, 0, 0.517, 0.036, 0.379, '#37383b')
+  rack.soft(0, 0.046, 0, 0.455, 0.031, 0.293, graphite)
+  for (const sign of [-1, 1]) {
+    const x = sign * 0.179
+    rack.rod([x, 0.033, -0.105], [x, 0.327, -0.096], 0.021, steel)
+    rack.rod([x, 0.33, -0.096], [x, 0.33, 0.063], 0.021, ink)
+    rack.rod([x, 0.331, 0.063], [x, 0.046, 0.155], 0.016, graphite)
+  }
+  rack.rod([-0.203, 0.329, 0.057], [0.203, 0.329, 0.057], 0.04, ink)
+  for (let i = 0; i < 5; i++) {
+    const x = -0.15 + i * 0.063
+    const dx = 0.031 + i * 0.013
+    const path = []
+    for (let j = 0; j <= 36; j++) {
+      const a = (j * Math.PI * 2) / 36
+      const drop = (1 - Math.cos(a)) * 0.5
+      const y = 0.355 - (0.28 - 0.006 * i) * drop
+      path.push([
+        x - 0.134 * drop + dx * Math.sin(a),
+        y,
+        0.057 + (0.087 + 0.07 * drop) * Math.sin(a) - 0.016 * i * drop,
+      ])
+    }
+    coiledLead(rack, path, 0.012)
+  }
+  rack.block(0, 0, 0.517, 0.38, 0.363)
+  // Glazed containers and the small orange-bordered label on the tray.
+  const tray = f.at(0.401, 0.192)
+  tray.box(0, 0.017, 0, 0.34, 0.034, 0.281, paper)
+  for (const i of [-1, 1]) {
+    tray.box(0.168 * i, 0.113, 0, 0.009, 0.17, 0.281, 'glass #dfe9ec')
+    tray.box(0, 0.112, 0.138 * i, 0.341, 0.176, 0.008, 'glass #eee')
+    tray.box(0, 0.197, 0.138 * i, 0.341, 0.012, 0.011, '#b5bcbb')
+    tray.box(0.168 * i, 0.197, 0, 0.012, 0.012, 0.281, '#b5bcbb')
+  }
+  tray.box(0, 0.104, 0.146, 0.234, 0.113, 0.006, paper)
+  for (const j of [-1, 1]) tray.box(0, 0.106 + j * 0.041, 0.149, 0.214, 0.011, 0.003, '#dd6d38')
+  for (let j = 0; j < 3; j++)
+    tray.box(-0.017, 0.121 - 0.015 * j, 0.15, 0.14 - (j === 2 ? 0.064 : 0), 0.004, 0.003, '#817d73')
+  for (const side of [-1, 1]) {
+    for (let j = -1; j <= 1; j++) {
+      const x = 0.099 * j,
+        z = 0.058 * side,
+        h = 0.084 + 0.027 * (j + 1) + 0.059 * (1 - side)
+      tray.cyl(x, 0.034 + h / 2, z, 0.082, h, 'glass #c8e1e8')
+      tray.cyl(x, 0.034 + h, z, 0.085, 0.008, steel)
+      tray.cyl(x, 0.033 + h + 0.027, z, 0.038, 0.055, 'glass #e6f6f8')
+      tray.cyl(x, 0.034 + h + 0.056, z, 0.043, 0.009, j === 1 ? '#5a739e' : paper)
+    }
+  }
+  tray.block(0, 0, 0.341, 0.281, 0.353)
 }

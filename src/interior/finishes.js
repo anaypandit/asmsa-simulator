@@ -6,7 +6,7 @@ import { paint } from '../paint.js'
 import { seed } from './model.js'
 import { atlasCoordinates } from '../reflection-faces.js'
 import { counterProbes, counterShader } from './counter-probes.js'
-import { labProbes, labShader, cabinet, polishSteel, polishResin } from './lab-probes.js'
+import { labProbes, labShader, cabinet, chartUniforms, polishSteel, polishResin } from './lab-probes.js'
 import { counterData, labData } from './counter-data.js'
 import { finishes as files } from '../media.js'
 
@@ -32,6 +32,7 @@ const specs = {
   denim: [0.5, '#c1c2ba', 0.85],
   dots: [0.665, '#93a3a2', 0.87],
   lozenge: [0.694, '#888463', 0.91],
+  resin: [1.052, '#858587', 0.31],
   brushed: [0.836, '#b6b6b4', 0.183],
   mesh: [0.304, '#b5b5b5', 0.48],
   fitness: [1.2192, '#b3b3b4', 0.79],
@@ -48,7 +49,41 @@ function finishPattern(type) {
       g.fillStyle = color
       g.fillRect(x, y, w, h)
     }
-    if (type === 'brushed') {
+    if (type === 'resin') {
+      // Rounded swirls left by glassware and fine scratches on a dark
+      // worktop. Repeat the ends so they stay continuous at tile edges.
+      rect('#858587', 0, 0, W, H)
+      for (let i = 0; i < 5100; i++)
+        rect(rnd() < 0.5 ? '#ffffff1c' : '#0b060412', W * rnd(), H * rnd(), 1.15, 0.86)
+      for (let i = 0; i < 110; i++) {
+        const x = W * rnd(),
+          y = H * rnd(),
+          length = 2 + rnd() ** 3 * 115
+        const a = (rnd() - 0.5) * (rnd() < 0.3 ? 0.3 : 5.2)
+        const u = length * Math.cos(a),
+          v = length * Math.sin(a)
+        g.lineWidth = 0.18 + 0.69 * rnd() ** 2
+        g.strokeStyle = i % 5 === 0 ? '#fff8f063' : i % 3 ? '#f6eddd36' : '#392f3433'
+        for (const s of [x, x + (x < W / 2 ? W : -W)])
+          for (const t of [y, y + (y < H / 2 ? H : -H)]) {
+            g.beginPath()
+            g.moveTo(s, t)
+            g.quadraticCurveTo(s + u * 0.52 + v * 0.113, t + v * 0.52 - u * 0.113, s + u, t + v)
+            g.stroke()
+          }
+      }
+      for (let j = 0; j < 11; j++) {
+        const r = 8 + rnd() * 31
+        const x = r + (W - 2 * r) * rnd(),
+          y = r + (H - 2 * r) * rnd()
+        const a = rnd() * 6.28
+        g.lineWidth = 0.47
+        g.strokeStyle = '#f9f4e628'
+        g.beginPath()
+        g.arc(x, y, r, a, a + 0.7 + rnd() * 3.31)
+        g.stroke()
+      }
+    } else if (type === 'brushed') {
       // Long, fine abrasive strokes interrupt the reflections on the
       // steel counters. Keep edges continuous across repeats.
       for (let j = 0; j < H; j++) {
@@ -848,13 +883,14 @@ export function finishes(model, compact, environment, outdoor) {
             shader.fragmentShader =
               atlasCoordinates +
               labShader +
+              (uniforms.chartMap ? chartUniforms : '') +
               'uniform float interiorDay;\n' +
               shader.fragmentShader.replace(
                 '#include <opaque_fragment>',
                 cabinet + '\n#include <opaque_fragment>',
               )
           }
-          mat.customProgramCacheKey = () => 'cabinet-glass'
+          mat.customProgramCacheKey = () => (uniforms.chartMap ? 'cabinet-chart' : 'cabinet-glass')
         }
         if (guard && uniforms.counterMap) {
           mat.onBeforeCompile = (shader) => {
@@ -881,15 +917,7 @@ export function finishes(model, compact, environment, outdoor) {
       } else {
         const metal = type === 'metal' || type === 'brushed'
         const opts = {
-          roughness: spec
-            ? spec[2]
-            : type === 'resin'
-              ? 0.31
-              : type === 'glaze'
-                ? 0.142
-                : metal
-                  ? 0.31
-                  : 0.65,
+          roughness: spec ? spec[2] : type === 'glaze' ? 0.142 : metal ? 0.31 : 0.65,
           metalness: type === 'brushed' ? 0.875 : metal ? 0.69 : 0.025,
           envMap: environment?.texture || null,
           envMapIntensity: type === 'glaze' ? 0.586 : metal ? 0.91 : 0.196,

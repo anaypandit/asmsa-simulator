@@ -4,7 +4,8 @@ import { buildingById } from '../src/interior/catalog.js'
 import { buildLevel } from '../src/interior/level.js'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { indoorViews } from '../src/interior/viewpoints.js'
-import { lifeMarks } from '../tools/lab-landmarks.js'
+import { weights } from '../src/interior/teach-elements.js'
+import { lifeMarks, chemistryMarks } from '../tools/lab-landmarks.js'
 import { setViewpoint } from '../src/viewpoints.js'
 import { contains } from '../src/interior/model.js'
 
@@ -107,15 +108,25 @@ test('The chemistry chart is mounted beside the whiteboard and includes both det
   assert.ok(board.z - board.w / 2 > chart.z + chart.w / 2)
   assert.ok(Math.abs(board.x - chart.x) < 0.1)
   const labels = new Set()
+  const cells = []
   chart.paint(
     {
       scale() {},
       fillRect() {},
-      strokeRect() {},
+      strokeRect(x, y, w, h) {
+        cells.push({ x, y, w, h, text: [] })
+      },
+      save() {},
+      translate() {},
+      rotate() {},
+      restore() {},
       beginPath() {},
       arc() {},
       fill() {},
-      fillText(s) {
+      fillText(s, u, v) {
+        const cell = cells.at(-1)
+        if (cell && u > cell.x && u < cell.x + cell.w && v > cell.y && v < cell.y + cell.h)
+          cell.text.push(s)
         if (typeof s === 'string' && /^[A-Z][a-z]?$/.test(s)) labels.add(s)
       },
     },
@@ -123,6 +134,25 @@ test('The chemistry chart is mounted beside the whiteboard and includes both det
     320,
   )
   assert.equal(labels.size, 118)
+  // Validate number, symbol and printed weight in each cell. Treat the
+  // two direction markers as placeholders, not as extra elements.
+  const all =
+    'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(
+      ' ',
+    )
+  assert.equal(cells.length, 120)
+  assert.equal(weights.filter((s) => s === '—').length, 34)
+  for (const { text } of cells) {
+    if (text.at(-1)?.[0] === '*') continue
+    const number = text.find((s) => typeof s === 'number')
+    assert.ok(number >= 1 && number <= 118)
+    assert.ok(text.includes(all[number - 1]), 'Missing ' + all[number - 1])
+    assert.ok(text.includes(weights[number]), number)
+  }
+  assert.deepEqual(
+    [1, 40, 43, 64, 71, 92, 118].map((n) => weights[n]),
+    ['1.0080', '91.222', '—', '157.25', '174.97', '238.03', '—'],
+  )
   for (const element of ['H', 'La', 'Lu', 'Ac', 'Lr', 'Og']) assert.ok(labels.has(element))
 })
 
@@ -208,4 +238,47 @@ test('The Life Sciences camera lines up with cabinetry, counters, lights, inlays
   assert.equal(points.length, 54)
   assert.ok(median < 3.2, 'median projection error ' + median)
   for (const { key, err } of points) assert.ok(err < 9.2, key + ' missed by ' + err + ' px')
+})
+
+test('The chemistry camera aligns cabinet hardware, floor tile, chart, worktops and appliances', () => {
+  const shot = indoorViews.find((p) => p.code === 'elements')
+  const camera = new PerspectiveCamera(46, 1, 0.08, 144)
+  setViewpoint(camera, shot)
+  camera.updateMatrixWorld()
+  const errors = []
+  const [w, h] = shot.lens
+  chemistryMarks({
+    model,
+    room: floor.rooms.find((r) => r.id === chemistry),
+    at: (key, { x, y, z }, u, v) => {
+      const p = new Vector3(x, y, z).project(camera)
+      assert.ok(p.z > 0 && p.z < 1, key)
+      const dx = ((1 + p.x) * w) / 2 - (u * w) / 2048
+      const dy = ((1 - p.y) * h) / 2 - (v * w) / 2048
+      const e = Math.hypot(dx, dy)
+      assert.ok(e < 6.5, key + ' missed by ' + e + ' px')
+      errors.push(e)
+    },
+  })
+  assert.equal(errors.length, 51)
+  errors.sort((a, b) => a - b)
+  assert.ok(errors[25] < 2.8)
+})
+
+test('Chemistry teaching wall and desk equipment meet their supports without touching the cabinets', () => {
+  const list = model.pieces.filter((p) => p.room === chemistry && !p.shell)
+  const front = list.find((p) => p.mat === 'oak #ae6b33' && p.h === 0.044 && p.y > 1.54 && p.y < 1.69)
+  const unit = list.find((p) => p.mat === 'metal #c0c2bc' && p.w === 0.583)
+  const foot = list.find((p) => p.w === 0.545 && p.h === 0.052)
+  const bench = list.find((p) => p.mat.startsWith('resin ') && p.x < 3 && p.d === 0.795)
+  const tower = list.find((p) => p.w === 0.115 && p.h === 0.196 && p.mat === 'brushed #c7cacf')
+  const calculator = list.find((p) => p.w === 0.127 && p.d === 0.243)
+  const cover = list.find((p) => p.w === 0.194 && p.d === 0.382)
+  const machine = list.find((p) => p.kind === 'scopeHead' && p.w === 0.104)
+  assert.ok(front.y - front.h / 2 > unit.y + unit.h / 2)
+  assert.ok(Math.abs(foot.y - foot.h / 2 - bench.y - bench.h / 2) < 0.0001)
+  assert.ok(Math.abs(foot.y + foot.h / 2 - unit.y + unit.h / 2) < 0.004)
+  assert.ok(Math.abs(calculator.y - calculator.h / 2 - tower.y - tower.h / 2) < 0.0001)
+  assert.ok(cover.x + cover.w / 2 < calculator.x - calculator.w / 2)
+  assert.ok(machine.x - 0.11 > tower.x + tower.w / 2)
 })

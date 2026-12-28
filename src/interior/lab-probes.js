@@ -46,6 +46,12 @@ export const labShader = `
  }
 `
 
+export const chartUniforms = `
+  #define LAB_CHART
+  uniform sampler2D chartMap;
+  uniform vec3 chartPlane;
+  uniform vec2 chartSize;
+`
 export const cabinet = `
   vec3 eye=inverseTransformDirection(-normalize(vViewPosition),viewMatrix);
   vec3 n=inverseTransformDirection(normal,viewMatrix);
@@ -56,6 +62,22 @@ export const cabinet = `
   vec3 reflection=labReflection(p,n,eye,.22);
   outgoingLight=reflection*vec3(.909,.99,1.008)*(.659+.341*interiorDay);
   diffuseColor.a=.054+.424*grazing+.067*smoothstep(.42,.94,reflection.g);
+  #ifdef LAB_CHART
+    // The printed plane faces +X. Its right edge runs toward -Z.
+    // Reflect the view across each pane before intersecting that plane.
+    vec3 ray=reflect(eye,n);
+    if(p.x>chartPlane.x && p.z<-.62 && ray.x<-.01 && ray.z>.001){
+      float distanceToChart=(chartPlane.x-p.x)/ray.x;
+      vec3 hit=p+ray*distanceToChart-chartPlane;
+      vec2 uv=.5+vec2(-hit.z,hit.y)/chartSize;
+      vec2 edge=min(uv,1.-uv);
+      float inside=smoothstep(0.,.003,min(edge.x,edge.y));
+      vec3 ink=texture2D(chartMap,clamp(uv,0.,1.),.59).rgb;
+      float coating=.062+.19*pow(1.-abs(dot(n,eye)),.73);
+      outgoingLight=mix(outgoingLight,ink*(.31+.286*interiorDay),inside);
+      diffuseColor.a=mix(diffuseColor.a,coating,inside);
+    }
+  #endif
 `
 export const polishSteel = `
   vec3 viewRay=normalize(hallPosition-viewpoint);
@@ -68,6 +90,17 @@ export const polishSteel = `
 export const polishResin = `
   vec3 viewRay=normalize(hallPosition-viewpoint);
   float grazing=pow(clamp(1.-abs(dot(viewRay,n)),0.,1.),3.);
-  vec3 room=labReflection(hallPosition,n,viewRay,1.49);
+  float wear=texture2D(map,vMapUv).r-.2345;
+  vec3 room=labReflection(hallPosition,n,viewRay,1.49-wear*.7);
+  outgoingLight+=vec3(1.,.97,.93)*max(0.,wear-.032)*(.16+grazing)*contact;
   outgoingLight+=contact*room*(.016+.085*grazing)*(.748+.252*interiorDay);
+  // Soft reflected light along the end of the chemistry bench. The
+  // pale band fades as the viewer moves past it or stands upright.
+  if(insideEast && n.y>.94){
+     vec3 ray=reflect(viewRay,n);
+     float sheen=pow(max(0.,dot(ray,normalize(vec3(-.911,.236,-.397)))),6.);
+     float upper=smoothstep(.02,.21,ray.y)*(1.-smoothstep(.38,.82,ray.y));
+     float wash=sheen*upper*(.17+.83*interiorDay);
+     outgoingLight+=vec3(.163,.159,.155)*wash*contact*(.59+room.g+wear);
+  }
 `

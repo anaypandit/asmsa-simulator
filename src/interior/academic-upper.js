@@ -258,7 +258,17 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
       [1.15, 7.67],
     ],
     0,
-    { ...wet, floor: 'vct #bdb6a1', lamps: false, wall: 'plaster #a5ada4' },
+    {
+      ...wet,
+      floor: 'vct #ecdcb7',
+      lamps: false,
+      wall: 'plaster #afb6ae',
+      ceiling: 'tile #e3dcc8',
+      // The far olive floor inset is offset from the acoustic ceiling grid.
+      floorOrigin: [0.236, -0.028],
+      ceilingOrigin: [-0.067, 0.065],
+      customCeiling: true,
+    },
   )
   door('a2-junction', 'a2-chemistry-7', [10.344, -0.258], 1.268)
   teach(

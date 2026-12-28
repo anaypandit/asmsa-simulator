@@ -91,6 +91,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | View | Details marked | Marks | Width | Median difference | Largest difference |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
+| Advanced chemistry | Cabinet frames, hinges and pulls, chart, vent, lights, counters, tile and instruments | 51 | 880 px | 2.77 px | 6.42 px |
 | Morris | Window heads, rails, sills and light fixtures | 15 | 880 px | 2.85 px | 7.11 px |
 | Wind ensemble | Two sidelights, door frame, sign, wall recess and ring light | 12 | 672 px | 1.02 px | 2.71 px |
 | Dolphin Bay Café | Eight posts, four pendant lights and the line of the ceiling over the passage | 18 | 990 px | 3.05 px | 6.35 px |
@@ -105,6 +106,8 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Serving line | Countertops, bowl shelf, glass guards, range hood, door and clock | 20 | 900 px | 5.31 px | 14.49 px |
 
 In [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life), the [54 marks](../tools/lab-landmarks.js) include the edges of three ceiling lights and two staggered lines of olive tiles. The largest difference is at the corner of the light near the upper right. The [school photo](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg) obscures much of the bench. The central microscope and outlets follow separate [school images](INTERIORS.md#looking-across-the-two-science-labs).
+
+In [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements), the [May 2024 view](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg) shows the periodic table to the right of the whiteboard. The back corner and a row of cabinet hinges constrain the angle. The separate ceiling runs, metal outlets, calculator and corners of the white housing help check the depth. The lower hinge behind a student is excluded. This photograph does not establish an exact position on the second floor.
 
 The [Student Center twin](https://anaypandit.github.io/asmsa-simulator/#view/twin) uses the exterior window position and a room chosen for its orientation toward the screened courtyard. At 900 pixels wide, the furthest of the 27 marked features is the front corner of the desk, about 10 pixels from its mark. The image is a single perspective with part of the bed and shelf obscured. The camera position, shelf depth, mattress and desk heights remain estimates. The personal notes and pictures are represented by original drawings.
 

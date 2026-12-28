@@ -221,6 +221,8 @@ function lesson(g, w, h, kind, title) {
     dot(573, 130, 31, dark)
     note('C', 564, 139, 'white', 25)
     note('180°', 551, 216, blue)
+    note('2 bonds', 731, 175, red, 14)
+    note('1 axis', 737, 195, red, 14)
   } else if (kind === 'chemistry' || title === 'Chemistry and society' || title === 'Chemistry classroom') {
     heading('Molecular geometry')
     note('H₂O', 90, 151, green, 32)

@@ -172,8 +172,8 @@ export const indoorViews = [
     estimated: true,
     url: 'https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg',
     text: 'Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain.',
-    pose: [11.051, 1.741, 3.716, -1.915, -0.041, -0.025],
-    lens: [880, 628.633, 1331, 440, 314],
+    pose: [11.1267, 1.7269, 3.7376, -1.91366, -0.03839, -0.02722],
+    lens: [880, 628.633, 1355.9, 440, 314],
   },
   {
     code: 'landing',
