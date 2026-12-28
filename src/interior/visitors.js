@@ -51,7 +51,14 @@ const groups = {
     ['computing', 'dark', 'study', [1, 6, 7], [3, 8]],
     ['projects', 'chair', 'study', [1, 2], [4, 7]],
   ],
-  'auditorium/luncheon': [['nave', 'folding', 'talk', ...lunchSeats]],
+  'auditorium/luncheon': lunchSeats.map(([base, extra], band) => [
+    'nave',
+    'folding',
+    'talk',
+    base,
+    extra,
+    band,
+  ]),
   'auditorium/chapel': [
     ['nave', 'folding', 'listen', [31, 32, 85, 86, 109, 110], [23, 39, 40, 93, 95, 52]],
   ],

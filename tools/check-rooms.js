@@ -2,71 +2,23 @@
 // linked in docs/VIEWPOINTS.md. The targets are pixels in the original
 // aspect ratios at the widths below. These mark correspondences used to
 // build the rooms, not independent measurements. No photos are required.
+import { roomProjection } from './room-projection.js'
 import assert from 'node:assert/strict'
-import { PerspectiveCamera, Vector3 } from 'three'
-import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
 import { cornerPrints } from '../src/interior/selig-suites.js'
+import { auditoriumMarks, rear, side } from './auditorium-landmarks.js'
 import { landingMarks } from './landing-landmarks.js'
 import { lifeMarks, chemistryMarks } from './lab-landmarks.js'
-import { setViewpoint } from '../src/viewpoints.js'
 
-function observe(code, width, mark) {
-  const shot = indoorViews.find((q) => q.code === code)
-  const { model, nav, room } = photoPlace(shot)
-  const camera = new PerspectiveCamera(60, 1, 0.02, 200)
-  setViewpoint(camera, shot)
-  camera.updateMatrixWorld()
-  const [w, h] = shot.lens
-  const pieces = model.pieces.filter((p) => p.room === room.id)
-  const select = (match) => {
-    const result = pieces.filter(match)
-    assert.equal(result.length, 1, code + ' ' + String(match))
-    return result[0]
-  }
-  const deviations = []
-  function project({ x, y, z }) {
-    const pt = new Vector3(x, y, z).project(camera)
-    assert.ok(pt.z > 0 && pt.z < 1)
-    return [(1 + pt.x) * 0.5 * width, ((1 - pt.y) * 0.5 * h * width) / w]
-  }
-  function record(name, [x, y], u, v) {
-    const dx = ((x - u) * w) / width
-    const dy = ((y - v) * w) / width
-    const error = Math.hypot(dx, dy)
-    assert.ok(Number.isFinite(error))
-    if (process.argv.includes('--details'))
-      console.log(name.padEnd(28), dx.toFixed(1), dy.toFixed(1), error.toFixed(1))
-    deviations.push(error)
-  }
-  const at = (name, p, u, v) => record(name, project(p), u, v)
-  // A rail disappearing behind someone in a photo has no visible end
-  // to mark. Measure across its visible edge, without extrapolating it.
-  function trace(name, path, marks) {
-    const xy = path.map(project)
-    for (const [u, v] of marks) {
-      let nearest,
-        distance = Infinity
-      for (let i = 1; i < xy.length; i++) {
-        const [x, y] = xy[i - 1],
-          dx = xy[i][0] - x,
-          dy = xy[i][1] - y
-        const t = Math.min(1, Math.max(0, ((u - x) * dx + (v - y) * dy) / (dx * dx + dy * dy)))
-        const q = [x + t * dx, y + t * dy]
-        const e = Math.hypot(u - q[0], v - q[1])
-        if (e < distance) {
-          nearest = q
-          distance = e
-        }
-      }
-      record(name, nearest, u, v)
-    }
-  }
-  mark({ model, room, nav, at, trace, select, pieces })
-  deviations.sort((a, b) => a - b)
-  const n = deviations.length
-  const median = (deviations[Math.floor(n / 2)] + deviations[Math.floor((n - 1) / 2)]) / 2
-  console.log(
+function observe(code, width, mark, alternate) {
+  const { n, w, median, maximum } = roomProjection(
     code,
+    width,
+    mark,
+    alternate,
+    process.argv.includes('--details'),
+  )
+  console.log(
+    alternate?.label || code,
     n +
       ' marks at ' +
       w +
@@ -75,7 +27,7 @@ function observe(code, width, mark) {
       ' px (' +
       ((median * 100) / w).toFixed(2) +
       '% of width), max ' +
-      deviations.at(-1).toFixed(2) +
+      maximum.toFixed(2) +
       ' px',
   )
 }
@@ -83,6 +35,9 @@ function observe(code, width, mark) {
 observe('life', 2048, lifeMarks)
 observe('elements', 2048, chemistryMarks)
 observe('landing', 2048, landingMarks)
+observe('chapel', 1920, auditoriumMarks(0))
+observe('chapel', 2560, auditoriumMarks(1), rear)
+observe('chapel', 2048, auditoriumMarks(2), side)
 
 observe('morris', 796, ({ model, room, pieces, select, at }) => {
   const slots = model.windows.filter((q) => q.room === room.id && q.x < -15).sort((a, b) => b.z - a.z)

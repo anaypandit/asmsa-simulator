@@ -74,7 +74,7 @@ function backstage(f, tall) {
 }
 function chapel() {
   const f = level('chapel', '1', 'Restored chapel', 206.54, 3.01, { main: 'nave', finish: 'stone #9f9485' })
-  const tall = { height: 9.31, handmade: true, wall: 'plaster #eeeae2' }
+  const tall = { height: 9.602, handmade: true, wall: 'plaster #eeeae2' }
   room(
     f,
     'nave',

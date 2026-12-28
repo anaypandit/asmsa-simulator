@@ -7,9 +7,9 @@ import { vertex, indirect, resolveLight } from './post.js'
 // Sample the campus ONLY on exterior glass. In particular, a person
 // looking through the café windows sees the brick sides of the wings
 // across the lawn instead of the back of another room's plaster wall.
-export function windowMaterial(outdoor, diffuse = false) {
+export function windowMaterial(outdoor, diffuse = false, textured = false) {
   return new T.ShaderMaterial({
-    defines: diffuse ? { DIFFUSING_PANE: 1 } : {},
+    defines: textured ? { DIFFUSING_PANE: 1, FIGURED_GLASS: 1 } : diffuse ? { DIFFUSING_PANE: 1 } : {},
     uniforms: {
       ...outdoor.glazing,
       campus: outdoor.sample,
@@ -21,10 +21,16 @@ export function windowMaterial(outdoor, diffuse = false) {
       varying vec3 pos,normalEye,worldGlass;
       #ifdef DIFFUSING_PANE
         varying vec3 filmColor;
+        #ifdef FIGURED_GLASS
+          varying float paneLevel;
+        #endif
       #endif
       void main(){
         #ifdef DIFFUSING_PANE
           filmColor=instanceColor;
+          #ifdef FIGURED_GLASS
+            paneLevel=position.y+.5;
+          #endif
         #endif
         vec4 p=vec4(position,1.);
         vec3 n=normal;
@@ -47,6 +53,9 @@ export function windowMaterial(outdoor, diffuse = false) {
       varying vec3 pos,normalEye,worldGlass;
       #ifdef DIFFUSING_PANE
         varying vec3 filmColor;
+        #ifdef FIGURED_GLASS
+          varying float paneLevel;
+        #endif
       #endif
       void main(){
         ${
@@ -73,15 +82,38 @@ export function windowMaterial(outdoor, diffuse = false) {
         #ifdef DIFFUSING_PANE
           // Diffusion keeps the large change in brightness between sky
           // and shadow while obscuring the scene behind the pale bands.
-          vec3 field=through;
+          vec2 center=uv;
+          #ifdef FIGURED_GLASS
+            // Keep the irregular surface in the plane of each lancet.
+            // Ease out the fine refraction once a grain is subpixel.
+            vec2 p=vec2(worldGlass.z,paneLevel*3.011)*116.;
+            float pixel=max(length(dFdx(p)),length(dFdy(p)));
+            vec3 h=fract(floor(p).xyx*vec3(.1031,.1099,.0973));
+            h+=dot(h,h.yzx+19.19);
+            vec2 slope=fract((h.xx+h.yz)*h.zy)-.5;
+            slope*=1.-smoothstep(.45,1.65,pixel);
+            center+=slope*vec2(.092,.076);
+          #endif
+          vec3 field=texture2D(campus,center).rgb;
           float radius=clamp(.235/max(.28,-pos.z),.025,.217)*size.y;
           for(int i=1;i<10;i++){
             float fi=float(i);
             vec2 offset=vec2(cos(fi*2.4),sin(fi*2.4))*sqrt(.101*fi)*radius;
-            field+=texture2D(campus,uv+offset/size).rgb;
+            field+=texture2D(campus,center+offset/size).rgb;
           }
           vec3 scattering=min(vec3(1.27),field*.116);
-          color=filmColor*(.249+light.x*.604+scattering*.327)+coat*.08;
+          #ifdef FIGURED_GLASS
+            // The relief diffuses the sky across the bright upper part
+            // of the glass. Preserve outdoor color, especially at dusk.
+            vec3 source=clamp(scattering*(1.26+.91*light.x),vec3(0.),vec3(1.));
+            float upper=smoothstep(.025,.42,paneLevel+slope.y*.06);
+            vec3 haze=mix(vec3(.535,.634,.761),filmColor,upper);
+            float level=mix(.055,.752,light.x);
+            color=mix(source,haze*level,.595+.132*upper)+coat*.064;
+            color+=light.x*(.035+.075*light.y+.091*upper+slope.x*.226);
+          #else
+            color=filmColor*(.249+light.x*.604+scattering*.327)+coat*.08;
+          #endif
         #endif
 
         ${

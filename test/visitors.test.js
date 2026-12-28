@@ -148,10 +148,18 @@ test('Looking down from the auditorium gallery preserves the audience and its fl
         eye.position.set(0.121, 1.618 + gallery.floor.base - place.floor.base, -5.397)
         eye.lookAt(0, 1.4 + nave.floor.base - place.floor.base, 11)
         people.update(scene, place, eye, 0, true)
-        assert.equal(scene.children.length, 1)
-        const seats = occupants(scene.children[0], place)
-        assert.equal(seats.size, compact ? 6 : 12)
-        return [...seats].map(([root, s]) => [root.id, s.x, s.z])
+        const batches = setup === 'luncheon' ? 2 : 1
+        assert.equal(scene.children.length, batches)
+        const seats = scene.children.flatMap((mesh) => [...occupants(mesh, place)])
+        assert.equal(seats.length, batches * (compact ? 6 : 12))
+        assert.equal(new Set(seats.map(([, s]) => s)).size, seats.length)
+        if (setup === 'luncheon') {
+          const tables = new Set(
+            seats.map(([, s]) => Math.round(s.x / 3.17) + 10 * Math.round((s.z - 0.479) / 3.09)),
+          )
+          assert.equal(tables.size, 9)
+        }
+        return seats.map(([root, s]) => [root.id, s.x, s.z])
       }
       assert.deepEqual(at(nave), at(gallery))
     }

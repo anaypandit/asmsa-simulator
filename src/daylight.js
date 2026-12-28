@@ -190,6 +190,12 @@ export function daylight(setting, instant, afternoon = false, overcast = false, 
       env.power *= 0.862
       env.fill *= 1.093
       env.roomSun = 3.22
+    } else if (afternoon === 'luncheon') {
+      // No camera time survives. Approximate the diagonal strip of
+      // daylight on the front apron beside the nearer balloon column.
+      env.direction.set(0.704, 0.641, 0.275).setLength(66)
+      env.roomSun = 2.65
+      env.fill *= 1.036
     } else {
       env.direction.set(-0.725, 0.433, 0.468).setLength(66)
       env.power *= 1.179

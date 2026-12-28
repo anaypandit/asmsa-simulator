@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Box3, Euler, Matrix4, Quaternion, Ray, Vector3 } from 'three'
+import { auditoriumMarks, rear, side } from '../tools/auditorium-landmarks.js'
+import { roomProjection } from '../tools/room-projection.js'
 import { indoorViews, photoPlace } from '../src/interior/viewpoints.js'
 import { buildLevel, wayfinding } from '../src/interior/level.js'
 import { auditorium } from '../src/interior/court.js'
@@ -105,4 +108,68 @@ test('Only known auditorium rooms accept a luncheon link', () => {
     'auditorium/nave/luncheon/more',
   ])
     assert.equal(readLink('#inside/' + suffix), null)
+})
+
+test('The pointed heads of all nine side windows admit a view beneath the ceiling', () => {
+  const { model } = buildLevel(main)
+  const panes = model.pieces.filter((p) => p.mat === 'view #fff7e8 figured')
+  assert.equal(panes.length, 9)
+  const top = sideLancet.spring + sideLancet.rise
+  const bounds = new Box3(new Vector3(-0.5, -0.5, -0.5), new Vector3(0.5, 0.5, 0.5))
+  const testBoxes = model.pieces
+    .filter(
+      (p) => p.room === 'nave' && p.kind === 'box' && Math.abs(p.x) > 3.8 && !p.mat.startsWith('view '),
+    )
+    .map((p) => ({
+      p,
+      local: new Matrix4()
+        .compose(
+          new Vector3(p.x, p.y, p.z),
+          new Quaternion().setFromEuler(new Euler(p.pitch, p.a, p.roll, 'YXZ')),
+          new Vector3(p.w, p.h, p.d),
+        )
+        .invert(),
+    }))
+  for (const pane of panes) {
+    assert.ok(Math.abs(pane.y + pane.h * 0.5 - top) < 0.001)
+    const sign = Math.sign(pane.x)
+    for (const drop of [0.124, 0.253]) {
+      const eye = new Vector3(pane.x - 1.18 * sign, top - drop, pane.z)
+      const ray = new Ray(eye, new Vector3(sign, 0, 0))
+      for (const { p, local } of testBoxes) {
+        const hit = ray.clone().applyMatrix4(local).intersectBox(bounds, new Vector3())
+        if (!hit) continue
+        hit.applyMatrix4(local.clone().invert())
+        assert.ok(hit.distanceTo(eye) > 1.18, 'Blocked by ' + p.mat + ' at bay ' + pane.z)
+      }
+    }
+  }
+})
+
+test('Three balcony angles hold their measured framing across the ribs, lights and event furniture', () => {
+  for (const [i, width, angle, count, max] of [
+    [0, 1920, undefined, 102, 9.2],
+    [1, 2560, rear, 104, 5.8],
+    [2, 2048, side, 22, 4.8],
+  ]) {
+    const { n, median, maximum } = roomProjection('chapel', width, auditoriumMarks(i), angle)
+    assert.equal(n, count)
+    assert.ok(median < 1.9 && maximum < max, JSON.stringify({ i, median, maximum }))
+  }
+})
+
+test('The covered easel and decorations belong to the luncheon and stand on the apron', () => {
+  const { model, nav } = buildLevel(main, 'luncheon')
+  const everyday = buildLevel(main).model
+  const eventPiece = (p) => p.mat === 'fabric #c7af89' || (p.kind === 'ball' && p.w > 0.43)
+  const decorations = model.pieces.filter(eventPiece)
+  assert.equal(decorations.length, 5)
+  assert.equal(everyday.pieces.filter(eventPiece).length, 0)
+  for (const p of decorations) {
+    assert.equal(nav.upright(p.x, p.z), 0.16)
+    assert.ok(!nav.open(p.x, p.z))
+  }
+  for (const z of [2.03, 5.09]) {
+    assert.ok(nav.canWalk({ x: -4.67, z }, { x: 4.91, z }))
+  }
 })

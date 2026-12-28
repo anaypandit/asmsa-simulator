@@ -13,6 +13,7 @@ import { finishes as files } from '../media.js'
 const specs = {
   // Physical repeat in metres and mean albedo of the source texture.
   // Retain its grain and highlights when applying the finish schedule.
+  walnut: [0.781, '#9f9080', 0.535],
   oak: [1, '#e2cbb4', 0.48],
   wood: [1.942, '#b88862', 0.34],
   deck: [1.89, '#997752', 0.55],
@@ -51,7 +52,54 @@ function finishPattern(type) {
       g.fillStyle = color
       g.fillRect(x, y, w, h)
     }
-    if (type === 'stoneCast') {
+    if (type === 'walnut') {
+      // Aged gallery wood. Directional pores, changes in stain and
+      // narrow bands of darker heartwood follow one continuous grain.
+      const surface = g.createImageData(W, H)
+      const gray = new Float32Array(W * H).fill(155)
+      const drift = Float32Array.from(
+        { length: H },
+        (_, y) =>
+          4 * Math.sin((2 * Math.PI * y) / H) +
+          Math.sin((6 * Math.PI * y) / H) +
+          0.5 * Math.sin((26 * Math.PI * y) / H),
+      )
+      for (const [sx, sy, amount] of [
+        [64, 128, 32],
+        [32, 64, 36],
+        [16, 256, 40],
+        [8, 64, 29],
+        [4, 32, 48],
+        [2, 128, 42],
+        [1, 16, 46],
+        [1, 4, 36],
+      ]) {
+        const n = W / sx
+        const field = Float32Array.from({ length: (n * H) / sy }, () => amount * (rnd() - 0.5))
+        for (let y = 0; y < H; y++) {
+          const a = Math.floor(y / sy) * n,
+            b = (a + n) % field.length,
+            t = (y % sy) / sy
+          for (let x = 0; x < W; x++) {
+            const u = ((x + W + drift[y]) % W) / sx
+            const i = Math.floor(u),
+              j = (i + 1) % n,
+              s = u - i
+            gray[y * W + x] +=
+              (1 - t) * (field[a + i] * (1 - s) + field[a + j] * s) +
+              t * (field[b + i] * (1 - s) + field[b + j] * s)
+          }
+        }
+      }
+      for (let i = 0; i < gray.length; i++) {
+        const v = gray[i] + (rnd() - 0.5) * 36
+        surface.data[4 * i] = v
+        surface.data[4 * i + 1] = v * 0.904
+        surface.data[4 * i + 2] = v * 0.79
+        surface.data[4 * i + 3] = 255
+      }
+      g.putImageData(surface, 0, 0)
+    } else if (type === 'stoneCast') {
       // Cast stair treads show broad variations in curing, tiny grains
       // and occasional pinholes. Generate an even, seamless repeat.
       const surface = g.createImageData(W, H)
@@ -573,6 +621,9 @@ function shade(shader, uniforms, repeat, normal, type) {
     ${type === 'tile' || type === 'vct' ? 'atlasUV-=uv;' : ''}
     #endif
     vMapUv = atlasUV / ${repeat.toFixed(4)};
+    #ifdef USE_INSTANCING
+    ${type === 'walnut' ? 'if(faceDirection.y>.62 || (faceDirection.z>.62 && dimensions.x>dimensions.y*2.)) vMapUv=vMapUv.yx;' : ''}
+    #endif
     ${type === 'slats' ? 'vMapUv = vMapUv.yx * vec2(.69,1.06);' : ''}
     ${
       type === 'books'
@@ -892,28 +943,33 @@ export function finishes(model, compact, environment, outdoor) {
     if (!desc) throw Error('Missing material')
     if (values.has(desc)) return values.get(desc)
     const [type, tint, coating] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
-    const diffusePane = type === 'view' && coating === 'diffuse'
+    const textured = type === 'view' && coating === 'figured'
+    const diffusePane = type === 'view' && (coating === 'diffuse' || textured)
     const guard = type === 'glass' && coating === 'counter'
     const reading = type === 'glass' && coating === 'bay'
+    const clear = type === 'glass' && coating === 'rail'
     const door = type === 'glass' && coating === 'cabinet'
-    const key = door
-      ? 'glass cabinet'
-      : diffusePane
-        ? 'view diffuse'
-        : guard
-          ? 'glass counter'
-          : reading
-            ? 'glass bay'
-            : type
+    const key = clear
+      ? 'glass rail'
+      : door
+        ? 'glass cabinet'
+        : diffusePane
+          ? 'view ' + coating
+          : guard
+            ? 'glass counter'
+            : reading
+              ? 'glass bay'
+              : type
     const color = new T.Color(tint)
     const spec = specs[type]
     if (!table.has(key)) {
       let mat
       if (type === 'glow') mat = new T.MeshBasicMaterial({ toneMapped: false })
-      else if (type === 'view' && outdoor) mat = windowMaterial(outdoor, diffusePane)
+      else if (type === 'view' && outdoor) mat = windowMaterial(outdoor, diffusePane, textured)
       else if (type === 'glass' || type === 'view') {
         mat = new T.MeshPhongMaterial({
-          opacity: 0.118,
+          opacity: clear ? 0.029 : 0.118,
+          forceSinglePass: clear,
           transparent: true,
           depthWrite: false,
           shininess: 98,
