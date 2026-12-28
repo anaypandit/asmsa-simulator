@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, seed } from './model.js'
 import { ink, paper, steel } from './furniture.js'
 import { tub } from './workshop-fixtures.js'
@@ -85,6 +86,7 @@ export function robotics(q) {
   tub(q.at(0.218, -0.173, -0.054), 0.43, 0.228, 0.217, amber)
 }
 export function partsBoard(f, w) {
+  f = mounted(f, 0.0235)
   f.box(0, 1.625, 0, w, 1.207, 0.047, casework)
   f.panel(0, 1.625, 0.026, w - 0.036, 1.159, 'makers-pegboard', (c, W, H) => {
     c.fillStyle = '#b7bcba'

@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, seed } from './model.js'
 import { chalk, ink, paper, steel, teal } from './furniture.js'
 
@@ -362,6 +363,7 @@ function lesson(g, w, h, kind, title) {
 }
 
 export function board(f, w = 3.9, h = 1.28) {
+  f = mounted(f, 0.092)
   const { name, kind } = f.room
   f.box(0, 1.574, -0.056, w - 0.138, h - 0.147, 0.072, ink)
   f.box(0, 1.574, 0, w + 0.054, h + 0.052, 0.045, steel)
@@ -413,6 +415,7 @@ export { sink } from './sink.js'
 
 // Mixed-media pin-ups above the student work tables.
 export function pinboard(f, w = 2.375, ideas = false) {
+  f = mounted(f, ideas ? 0.021 : 0.092)
   const h = 1.143
   if (!ideas) f.box(0, 1.61, -0.056, w - 0.132, h - 0.144, 0.072, ink)
   f.box(0, 1.61, 0, w + 0.049, h + 0.046, 0.042, steel)

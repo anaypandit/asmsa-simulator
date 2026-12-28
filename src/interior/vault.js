@@ -728,6 +728,7 @@ function proscenium(f) {
     // Short wall brackets and slim dark sound cabinets flanking the arch.
     const b = q.at(s * 4.473, 0.158, -s * 0.102)
     b.box(0, 3.041, -0.034, 0.094, 0.439, 0.173, black)
+    q.box(s * 4.473, 3.041, -0.047, 0.157, 0.324, 0.211, black)
     b.soft(0, 3.028, 0.117, 0.337, 0.762, 0.239, '#191b20')
     b.box(0, 3.024, 0.241, 0.291, 0.711, 0.011, 'fabric #2b2d2f')
     b.box(0, 2.728, 0.25, 0.045, 0.018, 0.008, '#929088')

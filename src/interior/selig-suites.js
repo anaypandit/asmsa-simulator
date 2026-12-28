@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { cornerWindow, ribbon, kitchenette } from './selig-corner.js'
 import { shirt, textbook, effects } from './selig-details.js'
 import { cotton, stripes, nightChart, terrain, fernStudy } from './suite-prints.js'
@@ -199,7 +200,10 @@ function desk(q, variant, width = 1.259) {
   chair.soft(0, 0.459, 0, 0.463, 0.092, 0.447, 'fabric #7f7d72', 0, -0.041)
   chair.soft(0, 0.785, 0.223, 0.457, 0.384, 0.076, 'fabric #89877c', 0, 0.154)
   for (const x of [-0.193, 0.193]) {
-    for (const s of [-1, 1]) chair.rod([x, 0.025, s * 0.238], [x, 0.438, s * 0.17], 0.024, ink)
+    for (const s of [-1, 1]) {
+      chair.rod([x, 0.025, s * 0.238], [x, 0.438, s * 0.17], 0.024, ink)
+      chair.cyl(x, 0.014, s * 0.238, 0.029, 0.028, ink)
+    }
     chair.rod([x, 0.423, 0.143], [x, 0.854, 0.267], 0.023, ink)
   }
   chair.shade(0, 0, 0.507, 0.512, 0.363)
@@ -224,6 +228,7 @@ function desk(q, variant, width = 1.259) {
   }
   if (!variant) return
   // A laptop, a short row of books and a pencil pot are invented props.
+  for (const x of [-0.162, 0.162]) q.box(x, 0.772, 0.068, 0.024, 0.012, 0.214, ink)
   q.box(0, 0.787, 0.068, 0.375, 0.019, 0.258, 'metal #aaa9a6')
   q.box(0, 0.799, 0.031, 0.347, 0.005, 0.133, ink)
   q.box(0, 0.799, 0.148, 0.114, 0.004, 0.073, '#888d8e')
@@ -257,10 +262,12 @@ function desk(q, variant, width = 1.259) {
     pot.rod([0, 0.117, 0], [i * 0.026 - 0.039, 0.2 + (i % 2) * 0.044, 0.013], 0.008, jackets[(i + 2) % 6])
 }
 function wardrobe(f) {
+  f.box(0, 0.018, 0, 0.821, 0.036, 0.455, 'oak #271d19')
   f.box(0, 1.008, 0, 0.879, 1.971, 0.495, dark)
   for (const s of [-1, 1]) {
     f.box(s * 0.216, 1.033, 0.251, 0.423, 1.907, 0.039, espresso)
     f.cyl(s * 0.048, 1.029, 0.291, 0.018, 0.198, steel)
+    for (const y of [0.943, 1.115]) f.rod([s * 0.048, y, 0.268], [s * 0.048, y, 0.291], 0.015, steel)
   }
   f.block(0, 0, 0.879, 0.539, 1.986)
 }
@@ -321,6 +328,11 @@ function guitar(f) {
   f.block(0, 0, 0.364, 0.274, 1.058)
 }
 function stringLights(g, length, warm) {
+  for (const s of [-1, 0, 1]) {
+    const u = s * length * 0.5
+    g.rod([u, 2.382, -0.147], [u, 2.382, 0.025], 0.009, '#766d5e')
+    g.ball(u, 2.382, 0.025, 0.019, 0.019, 0.019, steel)
+  }
   for (let i = 0; i < 24; i++) {
     const point = (j) => [
       length * (j / 24 - 0.5),
@@ -497,6 +509,7 @@ function cornerSingle(f, x, z, windows) {
 // Mirrored pairs beside shared partitions on the upper floors. The
 // fixtures in the drawing indicate location, not a particular product.
 function wallBasin(q) {
+  q = mounted(q, 0)
   const chrome = 'metal #bfc3c3'
   q.box(0, 0.884, 0.018, 0.558, 0.15, 0.036, basin)
   q.soft(0, 0.75, 0.216, 0.487, 0.147, 0.397, basin)
@@ -617,13 +630,13 @@ function vanity(f, side = 1) {
   q.cyl(0, 0.962, -0.025, 0.031, 0.023, chrome)
   q.cyl(0, 1.004, -0.138, 0.031, 0.024, steel)
   q.box(0, 1.021, -0.124, 0.038, 0.014, 0.112, chrome)
-  q.box(0, 1.598, -0.247, 0.656, 1.057, 0.034, steel)
+  q.box(0, 1.598, -0.253, 0.656, 1.057, 0.046, steel)
   q.mirror(0, 1.598, -0.225, 0.625, 1.026)
-  const soap = f.at(-side * 0.492, -0.186)
+  const soap = mounted(f.at(-side * 0.492, -0.186), 0.0645)
   soap.soft(0, 1.324, 0, 0.143, 0.233, 0.129, '#242328')
   soap.ball(0, 1.38, 0.036, 0.135, 0.154, 0.093, '#242328')
   soap.soft(0, 1.272, 0.067, 0.074, 0.097, 0.038, '#88888b')
-  const towels = f.at(side * 0.581, -0.155)
+  const towels = mounted(f.at(side * 0.581, -0.155), 0.111)
   towels.soft(0, 1.425, 0, 0.263, 0.343, 0.222, ink)
   towels.soft(0, 1.406, 0.104, 0.236, 0.224, 0.049, '#262729')
   towels.ball(0, 1.474, 0.12, 0.114, 0.043, 0.034, '#b8b9b5')
@@ -639,6 +652,10 @@ function sharedBasin(f, x, z) {
     q.box(0, 1.096, 0, length, 1.856, 0.038, mat)
     q.block(0, 0, length, 0.042, 2.032, 0, 0, 'wall')
     if (leaf) {
+      for (const y of [0.381, 1.79]) {
+        q.box(-length / 2 + 0.017, y, -0.052, 0.053, 0.071, 0.146, steel)
+        q.cyl(-length / 2 + 0.017, y, -0.025, 0.042, 0.122, steel)
+      }
       q.box(length / 2 - 0.075, 1.003, 0.024, 0.079, 0.074, 0.016, steel)
       q.box(length / 2 - 0.075, 1.003, 0.058, 0.014, 0.063, 0.059, steel)
     } else {

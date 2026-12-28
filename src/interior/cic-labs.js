@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { programmingBench } from './maker-lab.js'
 import { writingExercise, codingExercise, blueprint } from './cic-coursework.js'
 import { half, seed } from './model.js'
@@ -60,8 +61,8 @@ function arts(f, w, d) {
   mon.box(0, 0.032, 0, 0.329, 0.057, 0.215, graphite)
   mon.box(0, 0.179, -0.045, 0.046, 0.318, 0.044, ink)
   graphicsDisplay(mon.at(0, 0, 0, 0.359), 0.696, 3)
-  mon.box(0.14, 0.031, 0.32, 0.415, 0.022, 0.194, ink, -0.111)
-  mon.rod([0.196, 0.047, 0.273], [0.332, 0.047, 0.351], 0.012, steel)
+  mon.box(0.14, 0.008, 0.32, 0.415, 0.022, 0.194, ink, -0.111)
+  mon.rod([0.196, 0.024, 0.273], [0.332, 0.024, 0.351], 0.012, steel)
   pencils(a.at(0.812, -0.178, 0, 0.749))
   notes(a.at(0.527, 0.106, 0.208, 0.749))
   chair(a.at(0.031, 0.689, Math.PI - 0.112), '#484647', 'office')
@@ -116,11 +117,12 @@ function computing(f, w, d) {
   if (f.room.id === 'computing') {
     // The upper strip of windows turns into two vertical slots on the
     // left. Offset the projected lesson to keep both slots uncovered.
-    const wall = front.at(1.205, 0)
+    const wall = mounted(front.at(1.205, 0), 0.0325)
     board(wall.at(0.995, 0), 1.52)
     wall.box(-0.82, 1.577, 0, 1.938, 1.116, 0.065, steel)
     wall.panel(-0.82, 1.579, 0.033, 1.892, 1.064, writingExercise.key, writingExercise.paint)
     const projector = wall.at(-0.823, 0.441)
+    projector.box(0, 2.478, -0.45, 0.203, 0.222, 0.047, steel)
     projector.box(0, 2.478, -0.201, 0.096, 0.096, 0.541, steel)
     projector.soft(0, 2.409, 0, 0.508, 0.194, 0.329, '#dad9ce')
     projector.cylinder(0, 2.409, -0.162, 0.083, 0.037, 0.083, ink, 0, half)

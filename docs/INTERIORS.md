@@ -375,6 +375,16 @@ These are **fit residuals**. The walls were placed using the same drawings, so s
 
 From the [Student Center lobby](https://anaypandit.github.io/asmsa-simulator/#view/lobby), choose **Walk here** and switch to third person. Climb the open stair, turn at the landing and look down the steps. The [camera clearance check](../src/interior/camera-solids.js) includes pieces on adjacent floors, angled stair supports and the tops of door frames. Near a wall, the view moves closer and then shifts to eye level to keep the route visible. The [camera tests](../test/camera-solids.test.js) also check the high doorway at the Morris Rehearsal Studio. The test uses padded boxes around the larger static pieces. Clearance around rounded surfaces is approximate.
 
+### Fixture checks
+
+Run `node tools/check-fixtures.js` after changing interior geometry. The [checker](../tools/fixture-check.js) visits every level in the default layout and repeats the affected buildings with the luncheon, rehearsal and February decorations. The reported totals count repeat visits. No extra scans run in the browser.
+
+- The support check fits boxes around the rendered parts, including the folds of cloth. It groups neighboring boxes within 10 mm along each axis and reports groups with no path to a floor, ceiling or building shell. Rounded forms, diagonal edges and a nearby prop can still conceal a gap. Check a side view too.
+- The doorway check tests rotated object bounds against a 32 cm deep volume across internal doors and framed passages. It allows for the jamb and threshold. At custom arches it checks the central three quarters below 2.04 m to leave room for the parked leaves and built-in trim. Continuous open room boundaries and exterior transitions are outside this test.
+- The [focused tests](../test/fixture-support.test.js) cover the west recess in 2402, the physics shelf, the glazed office jamb beside Residential Life and the [Wellness Center crosshall](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/crosshall). In the design preview the noticeboard fits the solid wall beside the supply room. Its five posters are original illustrations for the simulator.
+
+These checks measure the internal consistency of the model. The 10 mm tolerance says nothing about survey accuracy. Brackets, hinges, cabinet details, artwork and individual possessions remain interpretations unless a source identifies them.
+
 ### Walking near furniture
 
 A person can walk around a curved chair back and end up partway between the points on the 18 cm routing grid. The [walking code](../src/interior/walking.js) tries a direct connection first, then searches with shorter steps. For the tightest curves it can slide along an obstacle as it would under manual control. Both modes keep the same body width. Beams, light fixtures and upper galleries above head height can stop a camera without pushing someone sideways.

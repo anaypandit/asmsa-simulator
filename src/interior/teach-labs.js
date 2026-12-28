@@ -329,7 +329,11 @@ function rearStorage(f) {
   casework(f.at(-5.971, 0.493, 0, 0.083), 0.55, 2.485, true)
   for (const [i, x] of [-6.116, -5.836].entries()) {
     for (let j = 0; j < 6; j++)
-      caseBottle(f.at(x, 0.338, 0, 0.128 + j * 0.406), 0.234, i ? '#93673f' : paper)
+      caseBottle(
+        f.at(x, 0.338, 0, 0.083 + 0.022 + j * ((2.485 - 0.044) / 6) + (j ? 0.011 : 0.022)),
+        0.234,
+        i ? '#93673f' : paper,
+      )
   }
   supplyTrays(f.at(-4.722, 0.296, 0, 2.568), 0)
   const top = bench(f.at(-2.364, 0.462), 4.256, 0.714, 0.923)

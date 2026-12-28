@@ -302,7 +302,7 @@ function elevatorWall(f, w, d, H) {
       if (!base) south.box(at, 0.077, 0.032, width, 0.154, 0.021, trim)
     }
   }
-  const cap = south.at(0.962, 0.04)
+  const cap = south.at(0.962, 0.032)
   cap.label(0, 1.775, 0, 1.04, 0.661, level, null, '#42392b', 0, true)
   cap.label(0, 1.314, 0, 1.87, 0.173, f.model.floor.name, null, '#42392b')
   const hood = south.at(center, 0.134)

@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { oak, paper, ink, steel, book, stacks, cabinet, chair, table, planter, sofa } from './furniture.js'
 import {
@@ -23,6 +24,7 @@ import { catalogue, parcelCart, rolledMats, weights, paddedBench, camera } from 
 import { workTable, turnedBowl, smallHouse, modelBridge } from './workshop-fixtures.js'
 
 function blackboard(f, w, h = 1.295) {
+  f = mounted(f, 0.0285)
   f.box(0, 0, 0, w, h, 0.057, walnut)
   f.box(0, 0, 0.033, w - 0.081, h - 0.078, 0.017, '#2e4844')
   f.box(0, -h / 2 + 0.023, 0.086, w + 0.037, 0.037, 0.164, oakTrim)
@@ -104,7 +106,9 @@ function classroom(f, w, d) {
       book(p.at(0.246, 0.063, 0.146 * i, 0.749), 0.24, marine, 0.023, 0.304)
     })
   }
-  clock(f.at(a - 0.14, 0, -half, 1.935), 0.533)
+  // Leave the two Court Street classroom entrances clear.
+  const clockZ = cedar ? -0.604 : f.room.id.startsWith('l1-cse-') ? 1.364 : 0
+  clock(f.at(a - 0.14, clockZ, -half, 1.935), 0.533)
   if (d > 7)
     for (const s of sides) print(f.at(a - 0.145, s * 3.142, -half, 1.641), 1.829, 1.172, s < 0 ? 0 : 2)
   f.target(a - 0.577, b - 0.521, Math.PI + (d > 8 ? 0.686 : 1.372), 0.197)
@@ -146,6 +150,7 @@ function lab(f, w, d) {
 // individual mailbox numbers appear in this interpretation.
 function mailBank(f, w, variant) {
   const h = 1.609
+  f.box(0, 0.012, 0, w + 0.067, 0.024, 0.361, walnut)
   f.box(0, 1.053, 0, w + 0.105, 2.073, 0.394, walnut)
   f.box(0, 1.261, 0.205, w + 0.017, h + 0.072, 0.067, bronze)
   f.panel(0, 1.261, 0.244, w, h, 'historical-mail-' + variant, (g, W, H) => {
@@ -215,7 +220,17 @@ function library(f, w, d) {
     b = d / 2
   const back = f.at(0, -b + 0.362)
   for (const i of [-3, -2, -1, 1, 2, 3]) stacks(back.at(3.092 * i, 0), 2.937, 2.023, 6)
-  plaque(back.at(0, -0.011, 0, 2.347), 2.854, 'Library', 0.356)
+  // The full-height opening has no transom to hold a sign.
+  const header = back.at(0, -0.011)
+  const cap = 2.477,
+    H = f.room.height
+  plaque(header.at(0, 0, 0, cap), 2.854, 'Library', 0.356)
+  for (const s of sides) {
+    const x = s * 1.106
+    header.cyl(x, (cap + 0.168 + H) / 2, 0, 0.019, H - cap - 0.168, brass)
+    header.cyl(x, H - 0.019, 0, 0.081, 0.038, brass)
+  }
+  header.block(0, 0, 2.875, 0.047, H, 0, cap - 0.19, 'soffit')
   for (const s of sides) {
     for (const x of [3.431, 5.871, 8.311]) {
       const p = f.at(s * x, -2.978, half)
@@ -235,7 +250,6 @@ function library(f, w, d) {
   }
   // Broad square columns and a dropped cross-beam break up the
   // reading room, informed by photo 27 in the inspection's photo log.
-  const H = f.room.height
   for (const s of [-3, -1, 1, 3]) {
     const post = f.at(s * 2.229, -0.79)
     post.box(0, H / 2, 0, 0.549, H, 0.568, 'plaster #e8e2d0')
@@ -265,6 +279,7 @@ function piano(f) {
   }
   f.box(0, 0.858, 0.156, 0.694, 0.023, 0.141, walnut)
   f.box(0, 0.969, 0.15, 0.435, 0.232, 0.024, paper, 0, -0.153)
+  f.box(0, 0.094, 0.095, 0.264, 0.063, 0.066, walnut)
   for (const t of [-1, 0, 1]) f.box(0.061 * t, 0.09, 0.206, 0.028, 0.026, 0.203, brass)
   f.block(0, 0, 1.637, 0.777, 1.303)
   table(f.at(0, 0.815), 0.746, 0.371, 0.521, 'oak #493120')
@@ -292,7 +307,15 @@ function music(f, w, d) {
   for (const s of sides) {
     const g = f.at(s * (a - 0.157), 0, -s * half)
     sequence(-b + 1.022, b - 1.022, large ? 9 : 5, (x, i) =>
-      g.box(x, 1.612, 0.031, 0.641, 1.657, 0.077, 'fabric ' + (i % 2 ? '#7a6252' : '#8a8876')),
+      mounted(g.at(x, 0.031), 0.0385).box(
+        0,
+        1.612,
+        0,
+        0.641,
+        1.657,
+        0.077,
+        'fabric ' + (i % 2 ? '#7a6252' : '#8a8876'),
+      ),
     )
     for (let j = 0; j < (large ? 3 : 1); j++) {
       const n = large ? 3 : 2
@@ -304,6 +327,7 @@ function music(f, w, d) {
         )
         chair(row, '#675448')
         const stand = row.at(-0.156, 0.684, Math.PI)
+        stand.cyl(0, 0.013, 0, 0.389, 0.026, ink)
         stand.cyl(0, 0.048, 0, 0.411, 0.047, ink)
         stand.cyl(0, 0.504, 0, 0.032, 0.948, ink)
         stand.box(0, 1.045, 0, 0.564, 0.36, 0.043, ink, 0, -0.333)
@@ -327,7 +351,15 @@ function activity(f, w, d) {
   for (const s of sides) {
     const side = f.at(s * (a - 0.187), 0, -s * half)
     sequence(-b + 0.831, b - 0.831, large ? 11 : 5, (x, i) =>
-      side.soft(x, 1.074, 0.061, 0.928, 1.867, 0.133, 'fabric ' + (i % 2 ? dark : '#466760')),
+      mounted(side.at(x, 0.061), 0.0665).soft(
+        0,
+        1.074,
+        0,
+        0.928,
+        1.867,
+        0.133,
+        'fabric ' + (i % 2 ? dark : '#466760'),
+      ),
     )
     if (large) bench(side.at(0, 0.464), 3.535)
   }
@@ -348,7 +380,7 @@ function activity(f, w, d) {
         weights(g)
         continue
       }
-      g.box(0, 0.252, 0, 2.867, 0.478, 0.598, dark)
+      g.box(0, 0.245, 0, 2.867, 0.49, 0.598, dark)
       g.box(0, 0.517, 0, 2.91, 0.072, 0.646, oakTrim)
       sequence(-1.113, 1.113, 6, (x, i) => {
         const r = 0.322 + 0.014 * i

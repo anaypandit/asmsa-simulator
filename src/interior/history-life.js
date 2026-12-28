@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { ink, paper, steel, stacks, sofa, table, chair, cabinet, book, planter, cup } from './furniture.js'
 import {
@@ -85,6 +86,13 @@ function alcove(f, a, b, side, tone) {
   const desk = b < 2 ? f.at(0, -b + 0.456) : f.at(-side * (a - 0.418), b - 0.848, side * half)
   table(desk, 1.072, 0.531, 0.749, oakTrim)
   if (b >= 2) {
+    // The shelf sits on a desktop hutch with two side cheeks.
+    // Keep it attached even where the desk is forward of a window.
+    for (const s of sides) {
+      desk.box(s * 0.509, 1.046, -0.139, 0.032, 0.602, 0.229, oakTrim)
+      desk.box(s * 0.509, 0.766, -0.139, 0.047, 0.035, 0.237, walnut)
+    }
+    desk.box(0, 1.301, -0.239, 1.019, 0.093, 0.031, walnut)
     desk.box(0, 1.366, -0.139, 1.088, 0.043, 0.24, walnut)
     looseBooks(desk.at(-0.204, -0.124, 0, 1.39), tone)
   }
@@ -162,7 +170,7 @@ function pairedCore(f, a, b, side, tone) {
   lamp(desk.at(-w * 0.342, -0.113, 0, 0.758), tone % 2 ? marine : sage)
   book(desk.at(w * 0.233, 0.065, -0.219, 0.756), 0.192, paper, 0.018, 0.228)
   desk.box(0, 1.53, -0.255, w, 0.053, 0.258, walnut)
-  for (const s of sides) desk.box(s * (w / 2 - 0.187), 1.427, -0.301, 0.034, 0.207, 0.142, brass)
+  for (const s of sides) desk.box(s * (w / 2 - 0.187), 1.427, -0.324, 0.034, 0.207, 0.164, brass)
   looseBooks(desk.at(0.15, -0.232, 0, 1.557), tone)
   f.target(-side * (a - 0.818), b - 0.582, Math.PI - 0.27 * side, 0.243)
 }
@@ -235,6 +243,7 @@ function twin(f, w, d) {
 }
 
 function corkboard(f) {
+  f = mounted(f, 0.0245)
   f.box(0, 0, 0, 1.81, 0.982, 0.049, walnut)
   f.box(0, 0, 0.027, 1.757, 0.931, 0.017, '#ac855c')
   const paperTone = ['#d5c9ad', '#e7dcbd', '#9ebab1', '#c3b28c']
@@ -288,14 +297,15 @@ function office(f, w, d) {
   if (w < 4.25 && d > 4.181 && d < 7) {
     chair(f.at(-a + 0.553, 0.375, half - 0.096), '#776043', 'soft')
   }
-  if (!f.model.windows.some((p) => p.room === f.room.id)) corkboard(f.at(0, -b + 0.133, 0, 1.979))
+  if (!f.model.windows.some((p) => p.room === f.room.id))
+    corkboard(f.at(f.room.id === 'l2-front-office' ? -1.903 : 0, -b + 0.133, 0, 1.979))
   if (!sideDoors) {
     print(f.at(-a + 0.132, 0.122, half, 1.667), 1.204, 0.832, 2)
-    clock(f.at(a - 0.131, 0.125, -half, 1.987), 0.429)
+    clock(f.at(a - 0.131, f.room.id === 'l4-front-3' ? 1.85 : 0.125, -half, 1.987), 0.429)
   }
   if (w > 7.1) {
     if (!sideDoors && d > 5.8 && d < 7.5) bench(f.at(a - 0.647, 0.08, -half), 1.417, 'fabric #725748')
-    planter(f.at(-a + 0.614, d > 7.5 ? 1.883 : 0.736), 1.301)
+    planter(f.at(-a + 0.614, sideDoors ? -0.924 : d > 7.5 ? 1.883 : 0.736), 1.301)
   } else if (n === 1 && w > 3.32) planter(f.at(a - 0.522, -b + 0.57), 1.157, 9)
   f.target(0.082, b - 0.582, Math.PI + 0.125, 0.242)
 }
@@ -431,6 +441,7 @@ function wash(f, w, d) {
     p.soft(0, 0.906, 0.062, 0.544, 0.018, 0.307, '#acb5ac')
     p.cyl(0, 0.944, -0.193, 0.037, 0.209, steel)
     p.rod([0, 1.042, -0.191], [0, 1.042, 0.023], 0.028, steel)
+    p.box(0, 1.649, -0.406, 0.663, 0.895, 0.071, steel)
     p.box(0, 1.649, -0.366, 0.844, 0.999, 0.05, steel)
     p.box(0, 1.649, -0.331, 0.771, 0.914, 0.028, '#adbbbc')
   })
@@ -441,7 +452,12 @@ function wash(f, w, d) {
       p.box(0, 1.132, 0.816, 1.124, 1.796, 0.057, '#849891')
       p.box(0.345, 1.096, 0.855, 0.038, 0.204, 0.042, steel)
       for (const k of sides) p.box(0.579 * k, 1.085, 0, 0.034, 1.89, 1.677, '#758d87')
-      p.box(0, 0.381, -0.181, 0.412, 0.699, 0.684, paper)
+      p.soft(0, 0.186, -0.194, 0.328, 0.372, 0.491, paper)
+      p.soft(0, 0.541, -0.464, 0.405, 0.436, 0.171, paper)
+      p.cyl(0, 0.354, -0.113, 0.404, 0.103, paper, 0.539)
+      p.cyl(0, 0.419, -0.113, 0.412, 0.041, '#dddcd6', 0.543)
+      p.cyl(0, 0.441, -0.113, 0.281, 0.009, '#a7aeac', 0.347)
+      for (const k of sides) p.box(k * 0.576, 0.092, 0.753, 0.057, 0.184, 0.055, steel)
     }
     row.box(0, 2.031, 0.812, 3.571, 0.066, 0.082, steel)
     row.block(0, 0, 3.512, 1.784, 2.08)
@@ -452,6 +468,7 @@ function phones(f, w, d) {
   const b = d * 0.5
   for (const x of [-2.25, -0.75, 0.75, 2.25]) {
     const g = f.at(x, -b + 0.272)
+    g.box(0, 0.027, 0, 1.433, 0.054, 0.126, walnut)
     g.box(0, 1.141, 0, 1.433, 2.22, 0.118, walnut)
     g.box(0, 1.18, 0.076, 1.217, 1.94, 0.06, 'fabric #557365')
     g.box(0, 0.911, 0.277, 1.437, 0.063, 0.521, oakTrim)

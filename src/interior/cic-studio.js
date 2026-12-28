@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half } from './model.js'
 import { chair, ink, paper, maple, steel, book, cabinet, table, navy, teal } from './furniture.js'
 import { notes, pencils } from './teach-details.js'
@@ -183,10 +184,12 @@ export function photoStore(f, w, d) {
   }
   for (const s of [-1, 1]) cab.box(s * (w * 0.5 - 0.143), 1.467, -0.051, 0.039, 1.254, 0.299, black)
   // Folded light stands on hooks.
-  const rail = f.at(-w / 2 + 0.201, 0.019, half)
+  const rail = mounted(f.at(-w / 2 + 0.201, 0.019, half), 0.033)
   rail.box(0, 1.072, 0, 1.363, 0.133, 0.066, steel)
   for (const x of [-0.442, -0.157, 0.138, 0.433]) {
     const pole = rail.at(x, 0)
+    pole.box(0, 1.067, 0.065, 0.025, 0.024, 0.127, steel)
+    pole.box(0, 1.09, 0.122, 0.025, 0.062, 0.022, steel)
     for (const u of [-1, 0, 1]) pole.cyl(u * 0.033, 0.974, 0.075, 0.026, 1.239, black)
     for (const y of [0.411, 1.391]) pole.box(0, y, 0.079, 0.122, 0.054, 0.072, ink)
     pole.cyl(0, 1.668, 0.074, 0.039, 0.133, steel)

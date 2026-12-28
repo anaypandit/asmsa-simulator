@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { seed } from './model.js'
 
 // Original student-work stand-ins shared by the easels, hanging prints
@@ -103,6 +104,7 @@ function artwork(g, kind) {
 }
 
 export function canvasStudy(f, w, id, frame = false) {
+  if (frame) f = mounted(f, 0.0975)
   const h = w * 0.75
   if (frame) {
     f.box(0, 0, -0.058, w - 0.017, h - 0.014, 0.079, '#674f3c')
@@ -129,6 +131,7 @@ export function canvasStudy(f, w, id, frame = false) {
 }
 
 export function graphicsDisplay(f, w, id) {
+  f = mounted(f, 0.018)
   const h = w * 0.5625
   f.box(0, 0, 0, w + 0.028, h + 0.04, 0.036, '#1e2125')
   f.panel(

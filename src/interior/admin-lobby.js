@@ -78,10 +78,11 @@ export function lift(f, H) {
   for (const s of [-1, 1]) {
     const q = g.at(0, s * 0.148, s < 0 ? pi : 0)
     q.box(0, head + 0.055, 0, 2.594, 0.134, 0.069, steel)
+    q.box(0, head + 0.205, -0.015, 0.639, 0.242, 0.047, black)
     q.box(0, head + 0.302, 0, 0.715, 0.242, 0.081, black)
     q.label(0, head + 0.302, 0.042, 0.631, 0.231, '↕   ' + number, null, '#ffdf95', 0, true)
   }
-  g.box(0, H - 0.052, 1.132, 2.37, 0.064, 1.58, steel)
+  g.box(0, H - 0.042, 1.132, 2.37, 0.084, 1.58, steel)
   g.box(0, H - 0.088, 1.132, 2.21, 0.041, 1.405, 'glow #fff7e7')
   g.light(0, H - 0.205, 1.131, 2.74, 1.21)
   g.target(-0.419, 1.683, pi - 0.439, 0.15)

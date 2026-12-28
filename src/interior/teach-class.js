@@ -1,5 +1,6 @@
+import { mounted } from './mounts.js'
 import { boardStand } from './furniture.js'
-import { half, seed, sequence } from './model.js'
+import { frame, half, seed, sequence } from './model.js'
 import {
   book,
   cabinet,
@@ -34,14 +35,16 @@ function projector(f, H) {
   f.box(0.052, h - 0.208, 0.367, 0.199, 0.062, 0.017, 'glow #fff7d4', 0, 0.338)
   for (let i = 0; i < 9; i++) f.box(0.232, h - 0.171, 0.453 + i * 0.022, 0.004, 0.076, 0.011, '#747570')
   for (const s of [-1, 1]) {
-    const q = f.at(s * 2.194, 0.012)
+    const q = mounted(f.at(s * 2.194, 0.012), 0.0835)
     q.soft(0, 1.862, 0, 0.185, 0.384, 0.167, '#e4e0d5')
     q.box(0, 1.862, 0.086, 0.161, 0.349, 0.019, 'fabric #acaea9')
     q.cyl(0, 1.137, -0.034, 0.016, 1.186, steel)
+    q.box(0, 0.546, -0.059, 0.067, 0.085, 0.055, steel)
   }
 }
 
 function projection(f, H) {
+  f = mounted(f, 0.092)
   const w = 2.09,
     h = 1.176,
     stats = f.room.name.startsWith('Statistics')
@@ -323,6 +326,7 @@ function partition(f, d, H) {
     for (let i = 0; i < n; i++) {
       const z = back + pitch * (i + 0.5),
         a = (i % 2 ? 1 : -1) * Math.acos(pitch / 0.33)
+      f.cyl(0, H - 0.156, z, 0.022, 0.038, steel)
       f.box(0, h / 2 + 0.037, z, 0.041, h, 0.328, i % 2 ? 'fabric #bbb7ab' : 'fabric #dad4c7', a)
       f.cyl(i % 2 ? 0.148 : -0.148, h / 2 + 0.036, z + pitch * 0.47, 0.033, h, steel)
     }
@@ -400,7 +404,7 @@ function writing(f, w, d, H, rnd) {
     const g = f.at(s * (w / 2 - 0.206), -2.94, -s * half)
     g.box(0, H - 0.534, 0.188, 0.301, 0.584, 0.295, ink, 0, 0.284)
     g.box(0, H - 0.581, 0.337, 0.244, 0.517, 0.033, 'fabric #373e40', 0, 0.284)
-    g.beam([0, H - 0.312, -0.11], [0, H - 0.312, 0.176], 0.063, steel)
+    g.beam([0, H - 0.312, -0.14], [0, H - 0.312, 0.176], 0.063, steel)
   }
   stacks(f.at(-1.928, d / 2 - 0.327, Math.PI), 2.697, 1.183, 3)
   pinboard(f.at(w / 2 - 0.19, -0.487, -half), 2.615)
@@ -505,22 +509,16 @@ export function classroom(f, w, d, H) {
     }
     if (!side && id !== 'bay') {
       pinboard(q.at(-sign * (width * 0.5 - 0.179), -0.077, sign * half))
-      const gallery = q.at(sign * (width * 0.5 - 0.179), 0, -sign * half)
+      // The west side of 2402 steps back past the elevator. Register
+      // both frames on that stretch, beyond the corner of the core.
+      const recess = id === 'a4-classroom-7'
+      const gallery = recess
+        ? frame(f.model, f.room.x0 + 0.169, 5.6295, half, 0, f.room)
+        : q.at(sign * (width * 0.5 - 0.169), 0, -sign * half)
+      const offset = id === 'a4-classroom-0' ? -0.272 : id === 'a4-classroom-9' ? 0.224 : 0
       for (const s of [-1, 1])
         canvasStudy(
-          gallery.at(
-            s * 0.823 +
-              (id === 'a4-classroom-0'
-                ? -0.272
-                : id === 'a4-classroom-7'
-                  ? -1.271
-                  : id === 'a4-classroom-9'
-                    ? 0.224
-                    : 0),
-            0,
-            0,
-            1.638,
-          ),
+          gallery.at(s * 0.823 + offset, 0, 0, 1.638),
           1.223,
           s < 0 ? 2 : kind === 'language' ? 3 : 0,
           true,

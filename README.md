@@ -197,6 +197,8 @@ npm run test:browser -- webkit
 
 The Node tests cover terrain, the scan decoder, every retained coordinate, ruler picks, stairs, both inclined walks, foot placement on slopes, door thresholds, collision clearance, cameras, local sunlight, deep links and routing. They exercise all 156 start and destination combinations at 12, 30 and 60 frames per second, plus over 2,000 randomized starts with varying frame times. Indoor checks exercise every modeled level, entrances, return stairs, route planning, portal visibility, mirror projection, gym equipment and map selection. The browser checks include keyboard settings, a touch control guide, and in Chrome, local preference handling and restoration after simulated WebGL loss when supported. They emulate touch on desktop. Physical iOS and Android devices still need testing.
 
+Run `node tools/check-fixtures.js` to flag disconnected objects and check the space through internal doorways. The [fixture checks](docs/INTERIORS.md#fixture-checks) include the alternate event layouts. Try the display beside the supply room in the [Wellness Center design preview](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/crosshall).
+
 Run `node tools/check-aisles.js` to try manual turns near furniture and replay guided walks at four frame intervals. See the [indoor movement checks](docs/INTERIORS.md#walking-near-furniture).
 
 Run `node tools/check-grade.js` to look for abrupt jumps in the outdoor walking surface. The [survey guide](docs/SURVEY.md#walking-surfaces) describes the sampling interval and limits. The [CIC roof check](docs/SURVEY.md#cic-seams) estimates seam spacing from a local copy of the reference photo.

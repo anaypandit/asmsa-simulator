@@ -43,6 +43,7 @@ function mosaic(south) {
   }
 }
 function lavatory(f) {
+  f.box(0, 0.743, 0.012, 0.483, 0.105, 0.058, porcelain)
   f.soft(0, 0.73, 0.189, 0.216, 0.17, 0.215, porcelain)
   f.soft(0, 0.521, 0.145, 0.185, 0.342, 0.21, porcelain)
   f.soft(0, 0.754, 0.242, 0.595, 0.142, 0.452, porcelain)
@@ -74,9 +75,9 @@ function bay(g, d, south) {
     lavatory(a)
   }
   g.mirror(0, 1.507, 0.052, 1.582, 0.893, 2, 0.35)
-  g.soft(0, 1.139, 0.079, 0.101, 0.195, 0.117, paper)
+  g.soft(0, 1.139, 0.062, 0.101, 0.195, 0.117, paper)
   g.cyl(0, 1.034, 0.099, 0.031, 0.028, steel)
-  g.box(0, 2.508, 0.078, 1.889, 0.085, 0.111, ink)
+  g.box(0, 2.508, 0.068, 1.889, 0.085, 0.132, ink)
   g.box(0, 2.463, 0.077, 1.779, 0.015, 0.077, 'glow #fff9dd')
   g.light(0, 2.386, 0.213, 2.416, 0.636, '#fff6ed', true)
   for (const side of sides) {
@@ -118,8 +119,10 @@ function cubicles(q, north, d) {
     panel(-rear * (d / 4 + 0.14), 1.515, d / 2 - 0.281)
     next.box(-0.199, 1.028, 1.551, 0.119, 0.045, 0.027, steel)
   } else {
+    next.box(0, 0.674, 0.019, 0.311, 0.563, 0.098, porcelain)
     next.soft(0, 0.672, 0.116, 0.352, 0.655, 0.18, porcelain)
     next.soft(0, 0.482, 0.243, 0.382, 0.23, 0.313, porcelain)
+    next.cyl(0, 1.021, 0.102, 0.045, 0.136, steel)
     next.box(0, 1.118, 0.102, 0.091, 0.192, 0.113, steel)
     next.block(0, 0.215, 0.446, 0.42, 1.221)
   }
@@ -168,6 +171,7 @@ export function showerSuite(f, H) {
   lavatory(vanity)
   vanity.box(0, 1.474, 0.021, 0.577, 0.863, 0.035, stainless)
   vanity.mirror(0, 1.474, 0.047, 0.544, 0.821)
+  for (const x of [-0.482, 0.482]) vanity.rod([x, 2.474, -0.011], [x, 2.474, 0.146], 0.034, stainless)
   vanity.rod([-0.562, 2.474, 0.146], [0.562, 2.474, 0.146], 0.042, stainless)
   vanity.box(0, 2.443, 0.154, 1.116, 0.035, 0.033, 'glow #fff7ef')
   vanity.light(0, 2.364, 0.587, 2.686, 0.923)
@@ -176,9 +180,10 @@ export function showerSuite(f, H) {
   if (west) {
     const rail = at(70.39, 101.54, Math.PI)
     rail.rod([-0.516, 0.877, 0.065], [0.521, 0.877, 0.065], 0.035, steel)
-    for (const x of [-0.481, 0.481]) rail.rod([x, 0.877, 0.077], [x, 0.877, -0.076], 0.032, steel)
+    for (const x of [-0.481, 0.481]) rail.rod([x, 0.877, 0.077], [x, 0.877, -0.124], 0.032, steel)
     surface.rod([1.568, 0.87, 0.099], [0.359, 0.87, 0.099], 0.037, steel)
     for (const x of [0.442, 1.507]) surface.rod([x, 0.87, 0.011], [x, 0.87, 0.102], 0.032, steel)
+    for (const y of [1.029, 1.458]) surface.rod([0.442, y, 0.021], [0.442, y, 0.085], 0.034, steel)
     surface.rod([0.442, 1.009, 0.085], [0.442, 1.478, 0.085], 0.041, steel)
   }
   for (const [min, max] of [

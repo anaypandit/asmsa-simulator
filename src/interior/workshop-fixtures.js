@@ -153,8 +153,8 @@ export function trolley(f, packed = false, c = beam) {
 export function easel(f, m = maple) {
   for (const s of sides) {
     const x = s * 0.48
-    f.beam([x, 0.023, -0.295], [x, 0.764, -0.061], 0.072, m, 0.076)
-    f.beam([x, 0.023, 0.295], [x, 0.764, 0.061], 0.072, m, 0.076)
+    f.beam([x, 0.0114, -0.295], [x, 0.764, -0.061], 0.072, m, 0.076)
+    f.beam([x, 0.0114, 0.295], [x, 0.764, 0.061], 0.072, m, 0.076)
     f.box(x, 0.43, 0, 0.079, 0.069, 0.338, m)
     f.shade(x, 0, 0.082, 0.496, 0.44)
   }
@@ -233,7 +233,7 @@ export function benchSeat(f) {
   for (const s of sides) {
     const x = 0.665 * s
     f.box(x, 0.246, 0, 0.07, 0.435, 0.366, dark)
-    f.box(x, 0.042, 0, 0.128, 0.057, 0.566, dark)
+    f.box(x, 0.035, 0, 0.128, 0.07, 0.566, dark)
     f.box(x, 0.598, -0.248, 0.069, 0.587, 0.054, dark, 0, -0.14)
     f.shade(x, 0, 0.138, 0.59, 0.554)
   }

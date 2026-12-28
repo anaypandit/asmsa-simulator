@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half } from './model.js'
 import {
   doubleSink,
@@ -30,6 +31,7 @@ const oak = 'oak #a37e5f',
 const brushed = 'brushed #a9a9a7',
   stainless = 'brushed #bec1c0'
 function pinboard(g) {
+  g = mounted(g, 0.0345)
   g.box(0, 1.569, 0, 1.293, 0.888, 0.069, 'wood #856349')
   g.box(0, 1.569, 0.032, 1.238, 0.831, 0.013, 'carpet #b69a79')
   const patches = ['#ddd9ca', '#95b9b8', '#dfbb77', '#dad8cf', '#cc9883']
@@ -66,6 +68,7 @@ function range(g, H, compact = false) {
   }
   g.box(0, 0.444, 0.328, 0.687, 0.512, 0.028, 'metal #494747')
   g.box(0, 0.436, 0.351, 0.577, 0.37, 0.021, '#2b2b2b')
+  for (const x of [-0.308, 0.308]) g.box(x, 0.727, 0.35, 0.039, 0.047, 0.071, steel)
   g.box(0, 0.731, 0.384, 0.698, 0.037, 0.047, steel)
   for (const x of [-0.297, -0.214, 0.214, 0.297])
     g.cylinder(x, 0.822, 0.339, 0.063, 0.046, 0.063, steel, 0, half)
@@ -73,7 +76,7 @@ function range(g, H, compact = false) {
   g.label(0, 0.819, 0.352, 0.163, 0.058, '12:00', null, '#c7f9d4', 0, true)
   g.box(0, 1.816, -0.079, 0.927, 0.152, 0.543, brushed)
   g.box(0, 1.734, -0.038, 0.692, 0.014, 0.223, '#727271')
-  g.box(0, 1.719, 0.122, 0.636, 0.019, 0.046, 'glow #fff3d8')
+  g.box(0, 1.725, 0.122, 0.636, 0.032, 0.046, 'glow #fff3d8')
   g.box(0, (H + 1.886) / 2, -0.161, 0.391, H - 1.886, 0.341, stainless)
   g.light(0, 1.682, 0.118, 1.11, 0.458, '#fff3d8', true)
   g.block(0, 0, 0.818, 0.708, 0.959)
@@ -83,6 +86,7 @@ function refrigerator(g) {
   g.box(0, 0.322, 0.362, 0.903, 0.51, 0.073, stainless)
   g.box(0, 0.497, 0.438, 0.731, 0.029, 0.037, 'metal #949595')
   for (const s of [-1, 1]) {
+    g.box(s * 0.307, 0.497, 0.415, 0.022, 0.029, 0.061, brushed)
     g.box(s * 0.228, 1.265, 0.361, 0.451, 1.334, 0.073, stainless)
     g.cyl(s * 0.072, 1.211, 0.447, 0.032, 0.711, brushed)
     for (const h of [0.891, 1.533]) g.rod([s * 0.072, h, 0.391], [s * 0.072, h, 0.447], 0.026, brushed)
@@ -134,6 +138,7 @@ function island(q) {
   for (const x of [-0.831, 0.588]) chair(q.at(x, 0.701, Math.PI), navy, 'stool')
 }
 export function cupboards(q, width) {
+  q = mounted(q, 0.355)
   q.box(0, 1.906, -0.195, width, 0.771, 0.32, 'oak #796452')
   const n = Math.ceil(width / 0.563)
   for (let i = 0; i < n; i++) {
@@ -249,10 +254,11 @@ export function nook(f, w, d, H) {
       book(g.at(s * 0.543, 0.079, s * 0.113, 0.76), 0.236, s > 0 ? '#964b38' : navy)
     }
     pinboard(g.at(0, -0.439))
-    const wall = f.at(w / 2 - 0.119, 0.876, -half)
+    const wall = mounted(f.at(w / 2 - 0.119, 0.876, -half), 0)
     wall.box(0, 1.565, 0.012, 0.422, 0.166, 0.021, 'metal #46454a')
     wall.label(0, 1.568, 0.026, 0.353, 0.099, 'SELIG HALL', null, '#e2e6ed')
     for (const x of [-1.334, -0.643, 0.484]) {
+      for (const y of [0.583, 2.379]) wall.box(x, y, 0.009, 0.035, 0.021, 0.042, steel)
       wall.cyl(x, 1.493, 0.018, 0.024, 2.401, steel)
       wall.box(x, x < -1 ? 1.111 : 0.355, 0.036, 0.113, 0.141, 0.082, 'metal #dedde0')
     }
@@ -292,7 +298,7 @@ export function meeting(f, w, d) {
   board.box(0, 0.96, 0.062, 1.826, 0.019, 0.116, steel)
   for (const i of [-1, 0, 1])
     board.box(0.386 + i * 0.15, 0.983, 0.084, 0.123, 0.018, 0.019, [navy, moss, ink][i + 1])
-  const sign = f.at(w / 2 - 0.151, 3.28, -half)
+  const sign = mounted(f.at(w / 2 - 0.151, 3.28, -half), 0.028)
   sign.box(0, 1.65, 0, 1.625, 0.647, 0.056, '#334855')
   sign.label(0, 1.721, 0.031, 1.479, 0.262, 'Helen Selig Hall', null, paper)
   sign.label(0, 1.502, 0.031, 1.281, 0.136, 'ASMSA', null, '#e6c786')

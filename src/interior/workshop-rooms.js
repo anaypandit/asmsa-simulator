@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { electricRange, refrigerator, countertopOven } from './workshop-appliances.js'
 import { half, sequence, seed } from './model.js'
 import {
@@ -35,6 +36,7 @@ function taskLamp(f) {
   f.light(0.161, 0.425, 0, 0.68, 0.217)
 }
 function board(f, w = 1.245, h = 0.866) {
+  f = mounted(f, 0.018)
   const rnd = seed('planning')
   f.box(0, 0, 0, w + 0.043, h + 0.047, 0.036, steel)
   f.box(0, 0, 0.022, w, h, 0.017, 'fabric #b5936e')
@@ -51,7 +53,7 @@ function board(f, w = 1.245, h = 0.866) {
   })
 }
 function supplies(f) {
-  f.cyl(0, 0.054, 0, 0.088, 0.093, '#566c75')
+  f.cyl(0, 0.049, 0, 0.088, 0.104, '#566c75')
   f.cyl(0, 0.101, 0, 0.079, 0.005, '#283338')
   for (let t = 0; t < 6; t++) {
     const k = f.at(0, 0, t * 1.047)
@@ -83,8 +85,8 @@ function office(f, w, d) {
   desk(f.at(-a + 0.67, -0.017, half), main ? 1 : -1)
   const back = f.at(main ? 0.492 : 0.774, b - 0.468, Math.PI)
   cabinet(back, main ? 1.897 : 1.455, 0.474, 1.005, '#827e71')
-  tub(back.at(0.413, 0, 0.062, 1.038), 0.437, 0.316, 0.218, '#4e7378')
-  book(back.at(-0.542, 0.02, -0.042, 1.035), 0.225, navy)
+  tub(back.at(0.413, 0, 0.062, 1.005), 0.437, 0.316, 0.218, '#4e7378')
+  book(back.at(-0.542, 0.02, -0.042, 1.005), 0.225, navy)
   board(f.at(0.485, b - 0.141, Math.PI, 1.738), 1.583, 0.697)
   if (main) {
     planter(f.at(a - 0.515, -b + 0.506), 1.122)
@@ -172,6 +174,7 @@ function shortRoom(f, w, d, coats) {
     const g = f.at(0, b - 0.377, Math.PI)
     for (let i = -1; i < 2; i++) {
       const p = g.at(i * 0.678, 0)
+      p.box(0, 0.046, 0, 0.631, 0.092, 0.373, warm)
       p.box(0, 0.265, 0, 0.652, 0.379, 0.378, warm)
       p.box(0, 0.456, 0, 0.66, 0.071, 0.456, maple)
       p.box(0, 1.801, -0.025, 0.659, 0.411, 0.389, 'oak #9f7f5b')
@@ -194,6 +197,7 @@ function shortRoom(f, w, d, coats) {
     const sink = f.at(-0.137, -b + 0.435)
     sink.box(0, 0.743, 0, 0.664, 0.152, 0.548, milk)
     basin(sink.at(0, 0, 0, 0.811))
+    for (const x of [-0.269, 0.269]) sink.box(x, 1.467, -0.339, 0.043, 0.837, 0.062, alloy)
     sink.box(0, 1.467, -0.296, 0.734, 0.914, 0.044, alloy)
     sink.mirror(0, 1.467, -0.27, 0.685, 0.861)
     sink.block(0, 0, 0.673, 0.55, 0.883)
@@ -203,13 +207,14 @@ function shortRoom(f, w, d, coats) {
     bowl.soft(0, 0.527, -0.213, 0.414, 0.614, 0.241, milk)
     bowl.soft(0, 0.84, -0.216, 0.429, 0.043, 0.266, paper)
     bowl.box(0.131, 0.739, -0.085, 0.111, 0.021, 0.037, steel)
+    bowl.soft(0, 0.096, 0.062, 0.309, 0.192, 0.371, milk)
     bowl.ball(0, 0.257, 0.128, 0.415, 0.408, 0.553, milk)
     bowl.cyl(0, 0.412, 0.161, 0.409, 0.062, paper, 0.481)
     bowl.cyl(0, 0.447, 0.161, 0.298, 0.009, '#d1d7d7', 0.361)
     bowl.block(0, 0.068, 0.469, 0.739, 0.889)
     f.rod([a - 0.27, 0.864, b - 0.167], [a - 1.302, 0.864, b - 0.167], 0.031, steel)
-    for (const t of [0.27, 1.302]) f.rod([a - t, 0.864, b - 0.167], [a - t, 0.864, b - 0.094], 0.032, steel)
-    f.box(0.423, 1.171, -b + 0.183, 0.223, 0.24, 0.112, paper)
+    for (const t of [0.27, 1.302]) f.rod([a - t, 0.864, b - 0.167], [a - t, 0.864, b - 0.069], 0.032, steel)
+    f.box(0.423, 1.171, -b + 0.128, 0.223, 0.24, 0.112, paper)
   }
   f.target(
     -a + (coats ? 0.413 : 0.269),

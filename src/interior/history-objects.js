@@ -36,7 +36,7 @@ export function catalogue(f) {
 function trolley(f, w, d, h, finish) {
   for (const s of sides)
     for (const t of sides) {
-      const g = f.at(s * (w / 2 - 0.046), t * (d / 2 - 0.051))
+      const g = f.at(s * (w / 2 - 0.023), t * (d / 2 - 0.023))
       g.cylinder(0, 0.077, 0, 0.146, 0.064, 0.146, ink, half, half)
       g.cylinder(0, 0.077, 0, 0.071, 0.077, 0.071, steel, half, half)
       g.cyl(0, (h + 0.06) / 2, 0, 0.029, h - 0.053, finish)
@@ -90,6 +90,7 @@ export function linenCart(f) {
           'fabric ' + (s < 0 ? '#b5bfae' : '#dddbca'),
         )
     }
+  f.cyl(0.294, 0.917, 0.043, 0.198, 0.023, steel)
   f.cyl(0.294, 1.067, 0.043, 0.189, 0.281, paper)
   f.cyl(0.294, 1.211, 0.043, 0.202, 0.028, steel)
   book(f.at(-0.243, 0.045, 0.076, 0.909), 0.273, sage, 0.034, 0.364)
@@ -138,6 +139,7 @@ export function weights(f) {
     g.box(0, 0.048, 0, 0.132, 0.078, 0.654, ink)
   }
   for (const h of [0.37, 0.778]) {
+    for (const s of sides) f.box(s * 1.293, h, 0, 0.059, 0.051, 0.296, steel)
     for (const s of sides) f.box(0, h, s * 0.113, 2.71, 0.047, 0.062, steel)
     sequence(-1.078, 1.078, 8, (x, i) => {
       const size = (h > 0.5 ? 0.172 : 0.224) + 0.018 * Math.floor(i / 2)

@@ -37,7 +37,7 @@ export function inscription(pane) {
 export function lobbyDisplays(f) {
   for (let i = 0; i < 2; i++) {
     const mount = f.at(3.869 + i * 0.599, 5.548, Math.PI, 1.548)
-    mount.box(0, 0, 0.027, 0.265, 0.225, 0.058, ink)
+    mount.box(0, 0, 0.017, 0.265, 0.225, 0.078, ink)
     mount.box(0, 0, 0.083, 0.09, 0.067, 0.108, steel)
     const face = mount.at(0, 0.154, 0.028)
     face.box(0, 0, 0, 0.572, 0.421, 0.072, ink, 0, 0.078)

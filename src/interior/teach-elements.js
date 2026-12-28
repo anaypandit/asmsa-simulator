@@ -1,3 +1,4 @@
+import { wallGap } from './mounts.js'
 // Original classroom diagram. The source view shows the group labels,
 // element symbols and a pair of detached rows through the bottom edge.
 // Keep this readable at desk height, including all 118 atomic numbers.
@@ -104,6 +105,9 @@ function chart(g, w, h) {
 chart.pixels = 1860
 
 export function elements(f) {
+  const depth = wallGap(f)
+  if (depth > 0.009)
+    for (const x of [-1.216, 1.216]) f.box(x, 1.934, -depth / 2, 0.046, 1.423, depth, '#817e76')
   f.box(0, 1.934, 0, 3.093, 1.56, 0.017, '#b4b3a5')
   f.panel(0, 1.934, 0.011, 3.088, 1.557, 'chem-elements', chart)
 }

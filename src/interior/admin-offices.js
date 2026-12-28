@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { courtInset } from '../office-entry.js'
 import { half } from './model.js'
 import { cabinet, book, print, chair, planter, screen, stacks, navy, lineLight } from './furniture.js'
@@ -12,6 +13,7 @@ function officePrint(f, i) {
     print(f, 1.146, 0.839, i)
     return
   }
+  f = mounted(f, 0.0195)
   f.box(0, 0, 0, 1.151, 0.859, 0.039, black)
   f.box(0, 0, 0.023, 1.119, 0.827, 0.014, '#efeade')
   f.panel(0, 0, 0.031, 1.044, 0.759, 'cab-study-' + i, (g, W, H) => {

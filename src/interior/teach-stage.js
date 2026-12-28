@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { musicEnd, windRehearsal } from './cic-winds.js'
 import { scienceFair } from './cic-showcase.js'
 import { half, seed } from './model.js'
@@ -71,6 +72,7 @@ function welcome(g, w, h) {
   g.fillText('Community Center', 836, 243)
 }
 function projection(g, w) {
+  g = mounted(g, 0.0455)
   const h = (w * 9) / 16
   g.box(0, 0, 0.014, w + 0.105, h + 0.108, 0.09, ink)
   g.box(0, 0.5 * h + 0.096, 0.034, w + 0.304, 0.134, 0.159, 'metal #80817a')
@@ -222,7 +224,7 @@ function wallPanels(f, w, d, H) {
   const north = f.room.id === 'oaklawn-plaza'
   const wall = f.at(w * 0.5 - 0.13, (north ? -1 : 1) * (d * 0.5 - 1.208), -half)
   for (let i = 0; i < 5; i++) {
-    const a = wall.at((north ? 1 : -1) * i * 0.902, 0)
+    const a = mounted(wall.at((north ? 1 : -1) * i * 0.902, 0), 0.0065)
     a.box(0, H * 0.46, 0.027, 0.794, H * 0.596, 0.067, 'fabric #b5ab9d')
     a.block(0, 0.034, 0.794, 0.069, H * 0.755, 0, H * 0.16)
   }
@@ -531,6 +533,7 @@ function bassDrum(f) {
     f.rod([x, y, -0.266], [x, y, 0.266], 0.013, rim)
     for (const s of [-1, 1]) f.box(x, y, 0.219 * s, 0.034, 0.034, 0.076, rim)
   }
+  f.rod([0.467, height, 0.213], [0.477, 1.048, 0.315], 0.026, rim)
   f.rod([0.477, 1.048, 0.315], [0.214, 1.272, 0.372], 0.019, maple)
   f.ball(0.205, 1.277, 0.373, 0.096, 0.094, 0.091, 'fabric #f3e9d5')
   f.shade(0, 0, 1.088, 0.714, 0.28)

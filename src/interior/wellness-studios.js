@@ -66,7 +66,7 @@ function westWall(f, H) {
   const w = (78.785 - 60.3) * ft - 0.061
   for (let j = -4; j <= 4; j++) {
     const x = (j * w) / 9
-    a.box(x, H / 2, 0, w / 9 - 0.005, H - 0.03, 0.06, 'oak #644435')
+    a.box(x, H / 2, 0, w / 9 - 0.005, H, 0.06, 'oak #644435')
     a.box(x, 2.412, 0.029, w / 9, 0.009, 0.006, '#302219')
   }
   const h = 3.942

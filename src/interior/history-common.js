@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { frame, half, seed } from './model.js'
 import { returnStair } from './stairs.js'
 import { residential } from './history-life.js'
@@ -158,7 +159,7 @@ function galleryStair(f, w, d, H) {
     const next = f.room.up.label
     plaque(turn.at(0, 0, 0, rise / 2 + 0.877), 1.154, 'Floor ' + next, 0.239)
     for (const s of sides) {
-      const light = g.at(s * (span * 0.5 - 0.131), -3.512, -s * half, rise / 2 + 0.845)
+      const light = mounted(g.at(s * (span * 0.5 - 0.131), -3.512, -s * half, rise / 2 + 0.845), 0.0275)
       light.box(0, 0, 0, 0.187, 0.516, 0.055, bronze)
       light.cyl(0, 0.038, 0.074, 0.121, 0.304, 'glow #ffe6bb')
       for (const y of [-0.13, 0.209]) light.cyl(0, y, 0.074, 0.154, 0.039, brass)
@@ -169,7 +170,9 @@ function galleryStair(f, w, d, H) {
   pendant(home, H, 0.447, 0.224)
   if (pine) {
     plaque(g.at(0, 4.154, Math.PI, 1.803), 1.732, 'Floor ' + f.room.era, 0.286)
-    print(g.at(-1.582, 3.285, half, 1.503), 1.072, 0.733, 2)
+    // Keep the frame on the solid side of the landing, clear of
+    // the two openings into the wings.
+    print(g.at(1.582, 3.285, -half, 1.503), 1.072, 0.733, 2)
   }
   g.target(
     pine ? -0.065 : rise ? -0.448 : 0.384,

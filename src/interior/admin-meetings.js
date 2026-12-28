@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, sequence } from './model.js'
 import {
   chair,
@@ -64,6 +65,7 @@ export function board(f, w, d, H) {
   const rear = f.at(0, -d / 2 + 0.146)
   battens(rear, 5.677, H)
   screen(rear.at(0, 0.123, 0, 1.84), 2.899, 'Board room')
+  rear.box(0, 0.916, 0.032, 0.334, 0.046, 0.193, ink)
   rear.box(0, 0.916, 0.129, 0.885, 0.065, 0.076, ink)
   rear.cylinder(0, 0.913, 0.183, 0.049, 0.034, 0.049, '#628490', 0, half)
   cabinet(rear.at(0, 0.354), 3.094, 0.482, 0.642, linen)
@@ -121,7 +123,7 @@ export function gallery(f, H, low) {
   const stations = upper ? [-5.022, -1.151, 1.788] : [-5.022, -1.151]
   for (const x of stations) {
     worktop(plan(f, x, 2.057, pi), x === stations[1])
-    const wall = plan(f, x, 2.476, pi)
+    const wall = mounted(plan(f, x, 2.476, pi), 0.0235)
     wall.box(0, 1.26, 0, 1.56, 1.582, 0.047, 'fabric #728584')
     wall.box(0, 2.052, 0.026, 1.59, 0.041, 0.065, bronze)
     wall.box(0, 1.268, 0.028, 1.59, 0.033, 0.044, steel)
@@ -149,7 +151,7 @@ export function gallery(f, H, low) {
 export function courtGallery(f, H) {
   const g = plan(f, -9.546, -4.091)
   lineLight(g, 2.502, H, 0.234)
-  const sign = plan(f, -10.469, -3.384, pi)
+  const sign = mounted(plan(f, -10.469, -3.384, pi), 0.021)
   sign.box(0, 1.623, 0, 1.225, 0.371, 0.042, '#20435b')
   sign.label(
     0,

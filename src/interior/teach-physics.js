@@ -81,7 +81,7 @@ export function physics(f, w, d) {
     }
   const wall = f.at(-0.406, -d * 0.5 + 0.202)
   board(wall, 4.391)
-  const extra = f.at(side * (w * 0.5 - 0.193), -0.241, -side * half)
+  const extra = f.at(side * (w * 0.5 - 0.132), -0.241, -side * half)
   const width = d * 0.463
   extra.box(0, 1.582, 0, width, 1.352, 0.059, steel)
   extra.box(0, 1.582, 0.026, width - 0.051, 1.297, 0.021, chalk)
@@ -96,24 +96,24 @@ export function physics(f, w, d) {
   level(desk.at(-0.432, 0.177, 0.177, 0.761))
   // Follow the angled return at the storeroom. The tall shelving is
   // fastened to the short wall, clear of the east stair and outer glass.
-  const store = frame(f.model, 15.301, -10.007, half, 0, f.room)
+  const store = frame(f.model, f.room.x0 + 0.348, -10.007, half, 0, f.room)
   const span = 6.063
   cabinet(store, span * 0.619, 0.546, 0.905)
   const top = store.at(0, 0.035, 0, 0.905)
   track(top.at(-span * 0.153, 0), span * 0.253, '#14518d')
   level(top.at(span * 0.12, 0.038))
   pencils(top.at(span * 0.211, -0.035))
-  top.box(0, 0.795, -0.178, span * 0.566, 0.059, 0.195, oak)
-  top.block(0, -0.178, span * 0.566, 0.201, 0.825, 0, 0.76)
+  top.box(0, 0.795, -0.212, span * 0.566, 0.059, 0.195, oak)
+  top.block(0, -0.212, span * 0.566, 0.201, 0.825, 0, 0.76)
   for (const i of [-1, 1]) {
-    top.box(i * span * 0.208, 0.665, -0.225, 0.034, 0.243, 0.044, steel)
-    top.beam([i * span * 0.208, 0.543, -0.219], [i * span * 0.208, 0.769, -0.089], 0.027, steel)
+    top.box(i * span * 0.208, 0.665, -0.289, 0.034, 0.243, 0.044, steel)
+    top.beam([i * span * 0.208, 0.543, -0.279], [i * span * 0.208, 0.769, -0.145], 0.027, steel)
   }
   sequence(-span * 0.229, span * 0.229, 6, (x, i) => {
     const w = 0.279 + rnd() * 0.151,
       h = 0.148 + rnd() * 0.166
-    top.box(x, 0.825 + h / 2, -0.163, w, h, 0.221, i % 3 ? graphite : navy)
-    top.box(x, 0.825 + h / 2, -0.049, w * 0.476, 0.059, 0.01, paper)
+    top.box(x, 0.825 + h / 2, -0.186, w, h, 0.221, i % 3 ? graphite : navy)
+    top.box(x, 0.825 + h / 2, -0.072, w * 0.476, 0.059, 0.01, paper)
   })
   f.target(0.054, d * 0.5 - 0.798, Math.PI + 0.163 * side, 0.251)
 }
@@ -269,10 +269,12 @@ export function instruments(f, w, d) {
     track(ledge.at(-1.127 * k, 0.082), 2.305 * k, '#2149a5')
     cradle(ledge.at(0.849 * k, -0.044))
     scope(ledge.at(1.947 * k, 0.038), s < 0)
+    for (const t of [-1, 0, 1]) q.box(t * (span / 2 - 0.281), 1.6, -0.25, 0.044, 1.382, 0.041, steel)
     for (let i = 0; i < 3; i++) {
       const y = 1.428 + i * 0.421
       q.box(0, y, -0.067, span - 0.139, 0.038, 0.423, steel)
-      for (const t of [-1, 1]) q.box(t * (span / 2 - 0.281), y - 0.184, -0.172, 0.044, 0.366, 0.041, steel)
+      for (const t of [-1, 0, 1])
+        q.box(t * (span / 2 - 0.281), y - 0.032, -0.076, 0.036, 0.031, 0.35, steel)
       const count = s < 0 ? 4 : 2
       for (let j = -count; j <= count; j++) {
         const x = 0.538 * j

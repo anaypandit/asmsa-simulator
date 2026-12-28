@@ -325,7 +325,7 @@ function walls(g) {
     [0.813, 1.861],
     [2.71, 1.861],
   ]) {
-    g.box(x, 3.63, z, 1.212, 0.041, 0.606, 'brushed #9e9a91')
+    g.box(x, 3.637, z, 1.212, 0.055, 0.606, 'brushed #9e9a91')
     g.box(x, 3.603, z, 1.156, 0.026, 0.55, 'glow #fff4d5')
     g.light(x, 3.473, z, 3.329, 1.19, '#fff1cd', true)
   }
@@ -380,6 +380,8 @@ function bow(g, colors, size, tilt) {
       fold(b, B, D, d, k + 2)
     }
   }
+  // Return the folded centre of the bow to the painted wall.
+  g.box(0, 0, 0.016, 0.048 * size, 0.051 * size, 0.081, colors[0])
   g.soft(0, 0, 0.078 * size, 0.098 * size, 0.099 * size, 0.078 * size, colors[0], 0, 0.078, tilt)
 }
 function heart(g, w, color, tilt) {

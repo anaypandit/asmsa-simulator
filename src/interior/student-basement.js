@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 // Generic building-service furnishings for the partial lower level.
 // Only the broad footprint and uses come from the diagram. No layouts
 // of real equipment or operational systems are inferred here.
@@ -29,7 +30,8 @@ function passage(f, w, d, H) {
     lineLight(q.at(0.119, length * ((i + 0.5) / count - 0.5), half), 1.693, H, 0.209)
   if (long) {
     for (const s of [-1, 1]) {
-      const q = f.at(s * (w / 2 - 0.104), 0.122, -half * s)
+      // The west bumper starts beyond the housekeeping door jamb.
+      const q = mounted(f.at(s * (w / 2 - 0.104), s < 0 ? 0.879 : 0.122, -half * s), 0.012)
       q.box(0, 1.04, 0.006, 3.783, 0.155, 0.036, 'metal #686e65')
       for (const x of [-1.868, -0.934, 0, 0.934, 1.868]) q.box(x, 1.039, 0.032, 0.049, 0.167, 0.026, steel)
     }

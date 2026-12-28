@@ -41,7 +41,7 @@ function pad(f, w, d) {
   f.shade(0, 0, w + 0.334, d + 0.361, 0.72)
 }
 function louver(f, w, h, y, n) {
-  f.box(0, y, 0, w + 0.051, h + 0.042, 0.015, iron)
+  f.box(0, y, -0.008, w + 0.051, h + 0.042, 0.031, iron)
   for (let k = 0; k < n; k++)
     f.box(0, y - h / 2 + ((k + 0.5) * h) / n, 0.016, w, (h / n) * 0.56, 0.049, grey, 0, -0.225)
 }

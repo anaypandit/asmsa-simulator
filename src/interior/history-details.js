@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, seed, sequence, frame } from './model.js'
 import { ink, paper, book } from './furniture.js'
 
@@ -15,6 +16,7 @@ export const glaze = 'glass #bed0c1'
 export const faded = ['#586d68', '#77614c', '#913f32', '#496070', '#8c834d']
 
 export function plaque(f, w, text, h = 0.207) {
+  f = mounted(f, 0.0155, 0.395)
   f.box(0, 0, 0, w + 0.021, h + 0.023, 0.031, brass)
   f.box(0, 0, 0.018, w, h, 0.012, '#2b4646')
   f.label(0, 0, 0.026, w - 0.044, h - 0.019, text, null, '#ffefd1')
@@ -42,6 +44,7 @@ function behindGlass(f, w, h) {
   })
 }
 export function clock(f, d = 0.545, face = null) {
+  f = mounted(f, 0.031, 0.25)
   if (behindGlass(f, d, d)) return
   f.cylinder(0, 0, 0, d, 0.062, d, bronze, 0, half)
   f.cylinder(0, 0, 0.034, d * 0.928, 0.018, d * 0.928, paper, 0, half)
@@ -78,6 +81,7 @@ export function clock(f, d = 0.545, face = null) {
 // A small, original print of the central frontage or the hills above
 // Whittington. These are decorations, not borrowed historical photographs.
 export function print(f, w = 1.268, h = 0.833, k = 0) {
+  f = mounted(f, 0.02, 0.235)
   if (behindGlass(f, w, h)) return
   f.box(0, 0, 0, w, h, 0.04, walnut)
   f.box(0, 0, 0.022, w - 0.061, h - 0.061, 0.013, '#efe6d2')
@@ -221,7 +225,7 @@ export function oldScreen(f, lit = false) {
     f.box(-0.124, 0.353, 0.132, 0.011, 0.007, 0.002, 'glow #c8d7a4')
   }
   f.box(0.147, 0.206, 0.106, 0.021, 0.013, 0.008, lit ? 'glow #80b978' : key)
-  f.box(0.003, 0.033, 0.272, 0.433, 0.034, 0.144, '#c2b697', 0, 0.075)
+  f.box(0.003, 0.0215, 0.272, 0.433, 0.034, 0.144, '#c2b697', 0, 0.075)
   for (let j = 0; j < 5; j++)
     f.box(-0.013, 0.053 - j * 0.0021, 0.225 + j * 0.024, 0.372, 0.01, 0.017, shell)
   f.ball(0.296, 0.023, 0.267, 0.067, 0.047, 0.108, shell)

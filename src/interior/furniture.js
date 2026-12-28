@@ -1,3 +1,4 @@
+import { mounted, wallGap } from './mounts.js'
 import { sequence, seed } from './model.js'
 
 export const steel = 'metal #b3b6b4',
@@ -189,6 +190,15 @@ function display(g, w, h, name) {
 }
 export function screen(f, w = 1.54, name = 'ASMSA', on = true) {
   const h = w * 0.5625
+  // Leave the face of a large display at its authored location.
+  // A low-profile pair of brackets reaches the wall behind it.
+  if (w > 1) {
+    const gap = wallGap(f, 0.27)
+    if (gap > 0.031) {
+      for (const s of [-1, 1])
+        f.box(w * s * 0.208, 0, -(gap + 0.028) / 2, 0.058, h * 0.565, gap - 0.028, 'metal #393b3d')
+    }
+  }
   f.box(0, 0, 0, w + 0.04, h + 0.04, 0.063, ink)
   f.box(0, 0, 0.032, w, h, 0.005, '#171c24')
   f.box(w * 0.455, -h * 0.5 - 0.009, 0.033, 0.018, 0.005, 0.004, 'glow #95bdea')
@@ -303,6 +313,7 @@ export function stacks(f, width = 2.5, h = 1.38, rows = 4, double = false, n = M
   f.block(0, 0, width + 0.04, depth, h)
 }
 export function print(f, w = 1.24, h = 0.85, k = 1) {
+  f = mounted(f, 0.0205)
   f.box(0, 0, 0, w + 0.047, h + 0.045, 0.041, ink)
   f.box(0, 0, 0.023, w, h, 0.007, paper)
   f.panel(0, 0, 0.028, w * 0.91, h * 0.88, 'print' + k, (g, W, H) => {

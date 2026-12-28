@@ -67,6 +67,7 @@ export function electricRange(f, ceiling) {
 export function refrigerator(f) {
   const { w, h, d } = equipment.refrigerator
   const front = d / 2
+  f.box(0, 0.015, -0.071, w - 0.069, 0.03, d - 0.207, dark)
   f.box(0, h / 2, -0.069, w - 0.013, h - 0.048, d - 0.138, edge)
   f.box(0, 0.055, front - 0.132, w - 0.025, 0.087, 0.031, dark)
   for (let i = 0; i < 4; i++) f.box(0, 0.027 + i * 0.016, front - 0.114, w - 0.067, 0.006, 0.009, chrome)

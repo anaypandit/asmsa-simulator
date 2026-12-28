@@ -1,9 +1,10 @@
+import { mounted } from './mounts.js'
 import { machines } from './wellness-equipment.js'
 import { fieldTerrace, studioTrim } from './wellness-studios.js'
 import { lobby } from './wellness-lobby.js'
 import { hockey, foosball } from './game-tables.js'
 import { esports, stream } from './wellness-media.js'
-import { uprightLetters } from './wellness-signs.js'
+import { uprightLetters, notices } from './wellness-signs.js'
 import { wash, showerSuite } from './wellness-wash.js'
 import { frame, half, sequence } from './model.js'
 import { angle, diag, ft } from './wellness.js'
@@ -190,22 +191,10 @@ function service(f, w, d, H) {
     f.target(0.011, -0.124, -half + 0.185, 0.133)
   } else if (kind === 'wc-hall') {
     f.target(-w / 2 + 0.661, 0.034, half, 0.113)
-    const q = f.at(-0.011, d / 2 - 0.152, Math.PI)
-    q.box(0, 1.514, 0, 2.961, 1.424, 0.068, 'oak #a6814e')
-    for (let j = 0; j < 7; j++) {
-      q.box(
-        (j - 3) * 0.375,
-        1.52,
-        0.048,
-        0.319,
-        0.483,
-        0.021,
-        [navy, paper, honey][j % 3],
-        0,
-        0,
-        Math.sin(j) * 0.126,
-      )
-    }
+    // The supply door occupies the centre of the hall. Keep the
+    // illustrative corkboard within the 3.676 m solid span beside it.
+    const q = mounted(f.at(2.237, d / 2 - 0.152, Math.PI), 0.034)
+    notices(q)
   } else if (kind === 'wc-shower') {
     showerSuite(f, H)
   } else if (kind === 'wc-stream') {
@@ -217,13 +206,14 @@ function service(f, w, d, H) {
 // A10.03, views 9 and 10, put shallow shelves along the east and
 // south walls of 114. Contents and the other service rooms are illustrative.
 function wallShelves(f, w, n, balls = false) {
+  f = mounted(f, 0)
   const count = Math.max(2, Math.floor(w / 0.394))
   for (let j = 0; j < n; j++) {
     const y = (2 + (j * 4) / 3) * ft
     f.box(0, y, 0.203, w, 0.035, 0.401, 'oak #ccad80')
     for (const t of [-1, 0, 1]) {
       const x = t * (w / 2 - 0.29)
-      f.box(x, y - 0.155, 0.029, 0.037, 0.307, 0.042, steel)
+      f.box(x, y - 0.155, 0.025, 0.037, 0.307, 0.05, steel)
       f.rod([x, y - 0.279, 0.046], [x, y - 0.016, 0.345], 0.025, steel)
     }
     sequence(-w / 2 + 0.228, w / 2 - 0.228, count, (x, i) => {
@@ -235,7 +225,7 @@ function wallShelves(f, w, n, balls = false) {
         q.cyl(0, 0.165, 0, 0.328, 0.014, 'rubber #626665')
       } else if ((i + 2 * j) % 5 === 2) {
         for (let k = -1; k <= 1; k++) {
-          q.cylinder(k * 0.107, 0.061, 0, 0.107, 0.322, 0.107, 'fabric #b8bdb8', 0, half)
+          q.cylinder(k * 0.107, 0.049, 0, 0.107, 0.322, 0.107, 'fabric #b8bdb8', 0, half)
           q.cylinder(k * 0.107, 0.061, 0.161, 0.048, 0.004, 0.048, 'fabric #808b88', 0, half)
         }
       } else {
@@ -252,13 +242,18 @@ function wallShelves(f, w, n, balls = false) {
 function storage(f, w, d) {
   const kind = f.room.kind
   if (kind === 'wc-equipment') {
-    wallShelves(f.at(w / 2 - 0.108, -d / 2 + 1.391, -half), 2.37, 3, true)
+    wallShelves(f.at(w / 2 - 0.108, -d / 2 + 1.533, -half), 2.37, 3, true)
     wallShelves(f.at(0, d / 2 - 0.123, Math.PI), w - 0.301, 4, true)
     f.target(-0.282, -d / 2 + 0.619, 0.131, 0.171)
   } else if (kind === 'wc-support') {
-    const q = f.at(w / 2 - 0.14, 0, -half)
+    const q = mounted(f.at(w / 2 - 0.14, 0, -half), 0.009)
     cabinet(q.at(0, 0.176), d - 0.556, 0.37, 0.946, graphite)
     for (const y of [1.474, 1.863, 2.246]) {
+      for (const s of [-1, 1]) {
+        const x = s * (d / 2 - 0.42)
+        q.box(x, y - 0.111, 0.006, 0.028, 0.217, 0.039, steel)
+        q.rod([x, y - 0.201, 0.011], [x, y - 0.011, 0.286], 0.021, steel)
+      }
       q.box(0, y, 0.158, d - 0.541, 0.033, 0.321, 'oak #ae9474')
       for (let k = -2; k <= 2; k++) {
         if ((k + Math.round(y * 2)) % 6 === 0) continue
@@ -277,7 +272,7 @@ function storage(f, w, d) {
     const q = f.at(-0.847, d / 2 - 0.403, Math.PI)
     cabinet(q, 2.829, 0.461, 0.896, warm)
     for (let i = 0; i < 5; i++) {
-      const p = q.at(-0.941 + i * 0.467, 0)
+      const p = mounted(q.at(-0.941 + i * 0.467, 0), 0.2415)
       p.box(0, 1.83, -0.073, 0.452, 1.02, 0.337, 'oak #aa8661')
       p.box(0.123, 1.515, 0.113, 0.021, 0.162, 0.023, steel)
     }
@@ -288,6 +283,7 @@ function storage(f, w, d) {
     tap.box(0, 0.282, 0.669, 0.709, 0.156, 0.06, paper)
     tap.box(0, 0.282, 0.048, 0.709, 0.156, 0.06, paper)
     tap.cyl(0, 0.256, 0.364, 0.111, 0.022, steel)
+    tap.cylinder(0, 1.029, -0.039, 0.087, 0.178, 0.087, steel, 0, half)
     tap.rod([0, 1.029, 0.048], [0, 1.035, 0.323], 0.035, steel)
     tap.rod([0, 1.051, 0.32], [0, 0.961, 0.321], 0.035, steel)
     tap.block(0, 0.341, 0.814, 0.719, 0.38)

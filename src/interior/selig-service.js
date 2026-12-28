@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { frame, half } from './model.js'
 import { machine, towels, jug } from './student-laundry.js'
 import { lineLight, cabinet, ink, navy, paper, steel, table } from './furniture.js'
@@ -18,7 +19,7 @@ export function laundry(f, w, d) {
   counter.rod([-0.092, 0.436, -0.067], [-0.092, 0.436, -0.327], 0.058, steel)
   towels(counter.at(0.542, 0.043, 0.174, 0.92), 4)
   cupboards(counter.at(0, 0.044), w - 0.394)
-  const board = f.at(w / 2 - 0.115, -0.144, -half)
+  const board = mounted(f.at(w / 2 - 0.115, -0.144, -half), 0.013)
   board.box(0, 1.614, 0, 0.926, 0.587, 0.026, navy)
   board.label(0, 1.694, 0.017, 0.864, 0.164, 'Laundry', null, paper)
   board.label(0, 1.534, 0.017, 0.81, 0.084, 'Wash   ·   Dry   ·   Fold', null, '#d2decd')
@@ -44,7 +45,7 @@ export function utility(f, w, d) {
     cabinet(f.at(-w / 2 - 0.487, -1.118, half), 1.359, 0.357, 1.692, 'metal #a19f99')
   }
   for (const s of [-1, 1])
-    for (const t of [-1, 1]) rack.box(s * 0.943, 1.003, t * 0.192, 0.031, 1.965, 0.031, steel)
+    for (const t of [-1, 1]) rack.box(s * 0.943, 0.993, t * 0.192, 0.031, 1.986, 0.031, steel)
   for (let j = 0; j < 5; j++) {
     const shelf = rack.at(0, 0, 0, 0.127 + j * 0.451)
     shelf.box(0, 0, 0, 1.922, 0.044, 0.423, 'metal #979a96')

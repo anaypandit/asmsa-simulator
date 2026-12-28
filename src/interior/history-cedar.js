@@ -88,7 +88,7 @@ function mowerRoom(f, w, d) {
     b = d / 2
   cabinet(f.at(0, -b + 0.411), w - 0.619, 0.608, 0.931, 'metal #7c8d87')
   for (const s of sides) {
-    const p = f.at(s * 1.317, -b + 0.385, 0, 0.938)
+    const p = f.at(s * 1.317, -b + 0.385, 0, 0.924)
     p.box(0, 0.159, 0, 0.645, 0.307, 0.346, 'metal #7d493c')
     p.box(0, 0.32, 0, 0.67, 0.064, 0.384, 'metal #8a4a3a')
     p.rod([-0.114, 0.407, 0], [0.114, 0.407, 0], 0.041, tire)
@@ -224,8 +224,8 @@ function hospitalBed(f, tone) {
     for (const j of sides) {
       const z = j * 0.984,
         x = s * 0.427
-      f.cylinder(x, 0.083, z, 0.143, 0.056, 0.143, tire, half, half)
-      f.cylinder(x, 0.083, z, 0.076, 0.061, 0.076, steel, half, half)
+      f.cylinder(x, 0.0715, z, 0.143, 0.056, 0.143, tire, half, half)
+      f.cylinder(x, 0.0715, z, 0.076, 0.061, 0.076, steel, half, half)
       f.box(x, 0.173, z, 0.041, 0.112, 0.038, steel)
       f.cyl(x, j === 1 ? 0.578 : 0.651, z, 0.038, j === 1 ? 0.887 : 1.024, enamel)
     }

@@ -181,7 +181,7 @@ export function windowDesk(f, height) {
 // The rings, layered pages and two opened covers sit just above the
 // highest folds. None of the paper surfaces use scanned student work.
 export function readingMaterials(f, outer, hd) {
-  const g = f.at(outer + 0.058, -hd + 1.478, 0.489, 1.196)
+  const g = f.at(outer + 0.058, -hd + 1.478, 0.489, 1.187)
   g.box(0, 0.004, 0, 0.471, 0.008, 0.293, '#3e5072')
   g.box(0.012, 0.017, 0.003, 0.435, 0.019, 0.279, '#f2f0e6')
   g.box(-0.066, 0.032, 0.012, 0.298, 0.01, 0.288, '#e4b61e')

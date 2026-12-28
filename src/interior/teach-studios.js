@@ -389,7 +389,7 @@ export function ceramics(f, w, d) {
     wheel(q, i)
     const seat = q.at(0, 0.643, Math.PI)
     seat.seat(0.4885, 'wheel')
-    seat.cyl(0, 0.04, 0, 0.369, 0.057, graphite)
+    seat.cyl(0, 0.034, 0, 0.369, 0.068, graphite)
     seat.cyl(0, 0.239, 0, 0.077, 0.417, steel)
     seat.cyl(0, 0.46, 0, 0.373, 0.057, 'leather #454747')
     seat.block(0, 0, 0.369, 0.369, 0.519)

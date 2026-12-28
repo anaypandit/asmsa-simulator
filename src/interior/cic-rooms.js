@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { codingExercise } from './cic-coursework.js'
 import { studio, photoStore } from './cic-studio.js'
 import { half, sequence, seed } from './model.js'
@@ -126,6 +127,7 @@ function kitchenette(a, w) {
   }
   cup(a.at(0.094, -0.091, 0, 0.932), teal)
   cup(a.at(-0.048, 0.096, 0, 0.932), '#9f7552')
+  a = mounted(a, 0.3415)
   a.box(0, 2.046, -0.182, w, 0.608, 0.319, walnut)
   const n = Math.ceil(w / 0.491)
   for (let i = 0; i < n; i++) {
@@ -143,6 +145,7 @@ function fridge(a) {
     a.soft(s * 0.231, 1.346, 0.394, 0.454, 1.092, 0.076, steel)
     a.box(s * 0.069, 1.247, 0.463, 0.041, 0.678, 0.05, trim)
   }
+  for (const s of [-1, 1]) a.box(s * 0.313, 0.669, 0.444, 0.036, 0.035, 0.049, trim)
   a.box(0, 0.669, 0.463, 0.736, 0.035, 0.042, trim)
   a.block(0, 0.048, 0.939, 0.858, 1.911)
 }
@@ -182,7 +185,8 @@ function catering(f, w, d, H) {
 
 function wash(f, w) {
   const s = f.room.id.endsWith('1') ? 1 : -1
-  const vanity = f.at(s * (w / 2 - 0.452), -0.608, -s * half)
+  const vanity = mounted(f.at(s * (w / 2 - 0.452), -0.608, -s * half), 0.346)
+  for (const x of [-1.51, -0.518, 0.518, 1.51]) vanity.box(x, 0.685, -0.021, 0.039, 0.286, 0.654, steel)
   vanity.box(0, 0.847, 0, 3.282, 0.069, 0.664, surface)
   vanity.box(0, 0.687, 0.269, 3.221, 0.287, 0.069, walnut)
   vanity.block(0, 0, 3.292, 0.672, 0.884)
@@ -196,6 +200,7 @@ function wash(f, w) {
     a.rod([0, 1.052, -0.24], [0, 1.052, -0.106], 0.035, steel)
     a.box(0, 1.611, -0.311, 0.941, 1.116, 0.07, steel)
     a.box(0, 1.61, -0.267, 0.892, 1.072, 0.029, '#a4b5b7')
+    a.box(0, 2.221, -0.281, 0.835, 0.046, 0.134, steel)
     a.box(0, 2.221, -0.172, 0.912, 0.056, 0.169, glow)
   }
   const wall = f.at(-s * (w / 2 - 0.119), -0.469, s * half)
@@ -209,6 +214,7 @@ function wash(f, w) {
   for (let i = 0; i < 3; i++) {
     const width = bays[i + 1] - bays[i]
     const a = wall.at((bays[i] + bays[i + 1]) / 2, 0)
+    a.box(0, 0.557, 0.007, 0.379, 0.541, 0.118, paper)
     a.box(0, 0.612, 0.131, 0.453, 0.737, 0.208, paper)
     a.ball(0, 0.328, 0.498, 0.432, 0.337, 0.578, paper)
     a.cyl(0, 0.45, 0.509, 0.436, 0.047, paper, 0.58)
@@ -242,7 +248,7 @@ function practice(f, w, d) {
     k.block(0, 0, 1.405, 0.511, 0.817)
     chair(k.at(-0.021, 0.637, Math.PI), '#484944', 'dark')
     for (const x of [-0.692, -0.079, 0.534]) {
-      k.box(x, 1.846, -0.261, 0.524, 1.378, 0.108, 'fabric #b7ad94')
+      k.box(x, 1.846, -0.269, 0.524, 1.378, 0.124, 'fabric #b7ad94')
     }
   } else {
     stacks(f.at(0.022, -d / 2 + 0.39), w - 0.306, 1.904, 5)
@@ -277,7 +283,7 @@ function cases(f, w, d) {
   for (const s of [-1, 1]) q.box(s * (w / 2 - 0.141), 0.759, 0, 0.032, 1.518, 0.602, steel)
   q.block(0, 0, w - 0.257, 0.629, 1.799)
   if (long) {
-    const rail = f.at(w / 2 - 0.12, 0.203, -half)
+    const rail = mounted(f.at(w / 2 - 0.12, 0.203, -half), 0.0265)
     rail.box(0, 1.714, 0, 4.43, 0.121, 0.053, oak)
     for (let i = -3; i <= 3; i++) {
       const t = rail.at(i * 0.641, 0)
@@ -303,9 +309,10 @@ function equipment(f, w, d) {
     const q = f.at(-w / 2 + 0.727, z, half)
     if (north && i < 2) {
       for (let j = 0; j < i + 1; j++) {
-        const cart = q.at(0, 0, 0, j * 0.722)
+        const cart = q.at(0, 0, 0, j * 0.7045)
         cart.box(0, 0.369, 0, 1.025, 0.662, 0.701, '#33343a')
         for (const s of [-1, 1]) {
+          for (const end of [-1, 1]) cart.cyl(s * 0.419, 0.012, end * 0.288, 0.058, 0.026, ink)
           cart.box(s * 0.49, 0.371, 0, 0.033, 0.658, 0.717, steel)
           cart.box(0, 0.361 + s * 0.324, 0, 1.017, 0.037, 0.714, steel)
           cart.box(s * 0.226, 0.361, 0.367, 0.14, 0.079, 0.033, steel)
@@ -337,6 +344,7 @@ function equipment(f, w, d) {
 // Original student-project examples for the display cases. These are
 // illustrative exhibits rather than replicas of a particular class show.
 function bridge(a) {
+  for (const x of [-0.68, 0.68]) a.box(x, 0.008, 0, 0.064, 0.019, 0.284, walnut)
   for (const v of [-0.118, 0.118]) {
     for (let i = 0; i < 10; i++) {
       const x = i * 0.144 - 0.72
@@ -360,7 +368,8 @@ function exhibition(f, w, d) {
   bay.box(0, 1.714, 0.078, 2.305, 1.974, 0.078, 'fabric #e2dac7')
   cabinet(bay.at(0, 0.398), 2.291, 0.746, 0.847, walnut, false)
   bay.block(0, 0.387, 2.458, 0.727, 0.846)
-  bridge(bay.at(0, 0.471, 0, 0.854))
+  bridge(bay.at(0, 0.471, 0, 0.847))
+  bay.box(0, 1.957, 0.14, 0.342, 0.279, 0.059, steel)
   graphicsDisplay(bay.at(0, 0.182, 0, 1.957), 1.728, 0)
   bay.box(0, 0.702, 0.796, 0.644, 0.099, 0.022, navy)
   bay.label(0, 0.703, 0.81, 0.581, 0.085, 'Structures', null, paper)
@@ -452,7 +461,7 @@ function gallery(f, w, d, H) {
 }
 
 function recess(f, w, d, H) {
-  f.cyl(0, H - 0.032, 0, 0.224, 0.043, trim)
+  f.cyl(0, H - 0.027, 0, 0.224, 0.054, trim)
   f.cyl(0, H - 0.052, 0, 0.195, 0.012, glow)
   f.light(0, H - 0.111, 0, 2.433, 0.819)
   f.target(0, 0, 0.208, 0.141)
@@ -460,8 +469,9 @@ function recess(f, w, d, H) {
 
 function stock(f, w, d) {
   const rng = seed(f.room.id)
-  const face = f.at(0, -d / 2 + 0.391)
+  let face = f.at(0, -d / 2 + 0.391)
   if (f.room.id === 'cic-service') {
+    face = mounted(face, 0.157, 0.18)
     for (const s of [-1, 1]) {
       const q = face.at(s * 0.547, 0)
       q.box(0, 1.082, 0, 0.982, 1.793, 0.281, trim)
@@ -509,7 +519,7 @@ function workroom(f, w, d) {
   const paperPile = wall.at(-1.861, 0, 0, 0.891)
   for (let i = 0; i < 3; i++)
     book(paperPile.at(0, 0, 0.031 * i, i * 0.042), 0.262, i % 2 ? paper : teal, 0.041)
-  const files = wall.at(0.116, -0.218, 0, 1.788)
+  const files = mounted(wall.at(0.116, -0.218, 0, 1.788), 0.1355)
   files.box(0, 0, 0, w - 0.815, 0.877, 0.271, walnut)
   sequence(-2.153, 2.153, 8, (x, i) => {
     files.box(x, 0, 0.15, 0.607, 0.849, 0.063, maple)
@@ -519,7 +529,7 @@ function workroom(f, w, d) {
     tub(wall.at(-0.706 + 0.668 * i, 0, 0, 0.888), 0.548, 0.427, 0.291, i % 2 ? navy : teal)
   // Open paper sorter in the back of the workroom.
   const unit = f.at(w / 2 - 0.615, d / 2 - 0.568, Math.PI)
-  unit.box(0, 0.636, 0, 0.915, 1.251, 0.713, trim)
+  unit.box(0, 0.63, 0, 0.915, 1.261, 0.713, trim)
   unit.box(0, 1.258, 0, 0.938, 0.096, 0.711, paper)
   for (let i = 0; i < 5; i++) {
     unit.box(0, 0.19 + i * 0.181, 0.337, 0.876, 0.159, 0.08, steel)
@@ -539,6 +549,8 @@ function itStore(f, w, d) {
 }
 function closet(f, w, d) {
   const q = f.at(0, d / 2 - 0.569, Math.PI)
+  for (const x of [-0.369, 0.369])
+    for (const z of [-0.29, 0.29]) q.box(x, 0.897, z, 0.032, 1.794, 0.032, steel)
   for (let i = 0; i < 4; i++) {
     q.box(0, 0.362 + i * 0.463, 0, 0.772, 0.038, 0.618, maple)
     carton(q.at(0, 0, 0, 0.386 + i * 0.463), 0.556, 0.461, 0.296, i)

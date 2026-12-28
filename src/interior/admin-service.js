@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, seed } from './model.js'
 import { steel, ink, navy, cabinet, cup, table, lineLight, print, chair } from './furniture.js'
 import { pine, black, linen, led, pearl, downlight, cafe } from './admin-fixtures.js'
@@ -6,6 +7,7 @@ const pi = Math.PI
 const china = '#f6f5ef',
   enamel = 'metal #d2d0c8'
 function basin(f) {
+  f = mounted(f, 0.217)
   f.box(0, 0.731, 0.011, 0.597, 0.186, 0.411, china)
   f.soft(0, 0.819, 0.019, 0.644, 0.053, 0.472, china)
   f.soft(0, 0.846, 0.05, 0.443, 0.018, 0.299, '#c8cfcd')
@@ -37,13 +39,14 @@ export function wash(f, w, d, H) {
   toilet(rear.at(deep ? -0.333 : -0.689, 0.374))
   const side = deep ? f.at(w / 2 - 0.098, -0.028, -half) : rear.at(0.699, 0.023)
   basin(side.at(0, 0.264))
+  for (const x of [-0.291, 0.291]) side.box(x, 1.628, -0.017, 0.038, 1.078, 0.073, steel)
   side.box(0, 1.613, 0.04, 0.739, 0.972, 0.067, steel)
   side.box(0, 1.615, 0.077, 0.681, 0.909, 0.021, 'metal #c6d4d5')
   side.mirror(0, 1.615, 0.091, 0.681, 0.909)
   side.box(0, 2.151, 0.054, 0.693, 0.064, 0.086, led)
-  const rail = f.at(-w / 2 + 0.116, -d / 2 + 0.749, half)
+  const rail = mounted(f.at(-w / 2 + 0.116, -d / 2 + 0.749, half), 0.0115)
   rail.rod([-0.492, 0.799, 0.069], [0.415, 0.799, 0.069], 0.031, steel)
-  for (const x of [-0.488, 0.411]) rail.rod([x, 0.799, 0], [x, 0.799, 0.071], 0.029, steel)
+  for (const x of [-0.488, 0.411]) rail.rod([x, 0.799, -0.013], [x, 0.799, 0.071], 0.029, steel)
   rail.box(-0.127, 1.146, 0.029, 0.283, 0.216, 0.081, china)
   rail.cylinder(-0.127, 1.058, 0.082, 0.126, 0.204, 0.126, '#f0eee5', 0, 0, half)
   downlight(f, H)
@@ -87,15 +90,16 @@ export function copy(f, w, d, H) {
   const side = f.at(w / 2 - 0.349, 0.404, -half)
   cabinet(side, 1.648, 0.397, 0.879, linen)
   envelopes(side.at(0, 0, 0, 0.879), -0.346, 0)
-  side.box(0, 1.737, -0.054, 1.662, 0.604, 0.346, linen)
-  for (let i = -1; i <= 1; i++) side.box(i * 0.543, 1.737, 0.132, 0.536, 0.589, 0.041, enamel)
+  const upper = mounted(side, 0.227)
+  upper.box(0, 1.737, -0.054, 1.662, 0.604, 0.346, linen)
+  for (let i = -1; i <= 1; i++) upper.box(i * 0.543, 1.737, 0.132, 0.536, 0.589, 0.041, enamel)
   lineLight(f.at(0, 0, half), 1.967, H, 0.147)
   f.target(-w / 2 + 0.568, 0.757, pi - 0.496, 0.251)
 }
 
 function fridge(f) {
   f.soft(0, 1.017, 0, 0.703, 1.969, 0.631, enamel)
-  f.box(0, 0.066, 0, 0.628, 0.104, 0.548, black)
+  f.box(0, 0.059, 0, 0.628, 0.118, 0.548, black)
   for (const [y, h] of [
     [0.729, 1.346],
     [1.716, 0.578],
@@ -113,7 +117,7 @@ export function breakRoom(f, w, d, H) {
   cabinet(pantry, 0.697, 0.592, 2.025, linen)
   const side = f.at(-w / 2 + 0.431, -0.143, half)
   cabinet(side, 1.714, 0.586, 0.891, linen)
-  const high = side.at(0, -0.133)
+  const high = mounted(side.at(0, -0.133), 0.1665)
   high.box(0, 1.974, 0, 1.733, 0.718, 0.333, '#6f685a')
   for (const k of [-1, 0, 1]) {
     high.box(k * 0.564, 1.974, 0.177, 0.553, 0.71, 0.043, linen)
@@ -218,7 +222,7 @@ export function archive(f, w, d, H) {
   const files = f.at(-2.071, d / 2 - 0.438, pi)
   cabinet(files, 3.966, 0.496, 1.41, enamel)
   envelopes(files.at(0, 0, 0, 1.41), 0.713, 0)
-  const work = f.at(2.639, d / 2 - 0.551, pi)
+  const work = f.at(3.071, d / 2 - 0.551, pi)
   table(work, 1.773, 0.718, 0.806, pearl)
   envelopes(work.at(0, 0, 0, 0.806), 0.395, 0)
   for (const x of [-2.988, 0.292, 3.114]) lineLight(f.at(x, 0, half), 2.882, H, 0.203)

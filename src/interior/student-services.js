@@ -221,8 +221,9 @@ export function lifeWing(f, frontWindows, studyPanes) {
   join('way', 'front', 0, [counter, 6.41], 'open')
   join('way', 'front', 0, [counter, 9.84], 'open')
   // The photograph shows an aluminium jamb beside the counter.
-  // The exact opening into the adjacent glazed office is inferred.
-  const office = join('front', 'office', 1.276, [inside, 6.536], 'glass')
+  // Retain the estimated lobby end at z=5.898. At the other end
+  // seat the 58 mm frame against the photographed return at 7.075.
+  const office = join('front', 'office', 1.235, [inside, 6.5155], 'glass')
   office.plaque = false
   // Hinge by the lobby so the resting leaf misses the mail shelf.
   office.hinge = -1

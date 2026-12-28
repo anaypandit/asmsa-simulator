@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { cabAxis, local } from '../layout.js'
 import { frame, sequence, half, seed } from './model.js'
 import { ink, navy, steel, chair, book, cup, table, planter } from './furniture.js'
@@ -21,7 +22,7 @@ export function downlight(f, H, radius = 2.5) {
 // A small suspended timber baffle with flush strips of warm light.
 export function raft(f, w, d, H) {
   const n = Math.round(w / 0.125)
-  for (const s of [-1, 1]) f.box(0, H - 0.057, d * 0.323 * s, w, 0.073, 0.061, black)
+  for (const s of [-1, 1]) f.box(0, H - 0.047, d * 0.323 * s, w, 0.094, 0.061, black)
   for (let i = 0; i < n; i++) {
     const t = w * ((i + 0.5) / n - 0.5)
     f.box(t, H - 0.13, 0, (w / n) * 0.742, 0.116, d, i % 3 === 1 ? 'oak #b4865c' : timber)
@@ -152,7 +153,7 @@ export function conferenceTable(f, w, d, n, heads = true) {
   f.box(0, top - 0.103, 0, w - 0.297, 0.073, d - 0.218, 'oak #ad8256')
   for (const s of [-1, 1]) {
     const x = s * w * 0.312
-    f.box(x, 0.069, 0, 0.192, 0.094, d * 0.69, black)
+    f.box(x, 0.058, 0, 0.192, 0.116, d * 0.69, black)
     f.soft(x, 0.362, 0, 0.148, 0.603, d * 0.558, 'metal #837d71')
     f.soft(x * 0.867, top + 0.002, 0, 0.395, 0.008, 0.142, black)
     f.box(x * 0.867, top + 0.007, 0, 0.368, 0.005, 0.112, steel)
@@ -175,6 +176,7 @@ export function conferenceTable(f, w, d, n, heads = true) {
 // A new landscape study for the public areas. Each set of leaves,
 // ridgelines and brush marks is generated in the simulator.
 export function vista(f, w, h, evening = false) {
+  f = mounted(f, 0.0255)
   f.box(0, 0, 0, w, h, 0.051, 'oak #775338')
   f.box(0, 0, 0.024, w - 0.036, h - 0.036, 0.018, '#eee9da')
   f.panel(0, 0, 0.034, w - 0.177, h - 0.159, 'cab-landscape-' + evening, (g, W, H) => {

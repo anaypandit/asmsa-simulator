@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { residentialHall } from './selig-upper.js'
 import { frame, clamp, sequence, half } from './model.js'
 import { returnStair } from './stairs.js'
@@ -238,6 +239,7 @@ function fixture(f, H, width) {
   f.light(0, H - 0.124, 0, 2, 0.72)
 }
 function plaque(q) {
+  q = mounted(q, 0.008)
   const level = q.model.floor.label
   q.box(0, 1.449, 0, 0.228, 0.302, 0.016, 'metal #383737')
   q.label(0, 1.493, 0.011, 0.189, 0.173, level, null, '#e6e6de')

@@ -164,6 +164,7 @@ function cafeteria(f, w, d, H) {
     dishes(back.at(-span * 0.336, 0, 0, 0.937), 1.743)
     for (const t of sides) {
       const k = back.at(0.576 * t, 0, 0, 0.939)
+      k.cyl(0, 0.008, 0, 0.341, 0.026, ink)
       k.cyl(0, 0.332, 0, 0.365, 0.631, steel)
       k.cyl(0, 0.647, 0, 0.392, 0.043, ink)
       k.cyl(0, 0.69, 0, 0.111, 0.096, nickel)
@@ -184,7 +185,7 @@ function kitchen(f, w, d) {
     b = d / 2
   for (const s of sides) {
     const g = f.at(s * (a - 0.836), -0.323, -s * half)
-    g.box(0, 1.13, 0, 3.629, 2.222, 1.157, nickel)
+    g.box(0, 1.12, 0, 3.629, 2.24, 1.157, nickel)
     for (let i = -1; i <= 1; i++) {
       const p = g.at(i * 1.161, 0.585)
       p.box(0, 1.116, 0, 1.14, 1.991, 0.066, steel)

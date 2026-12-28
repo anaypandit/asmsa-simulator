@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { uprightPiano } from './teach-stage.js'
 import { plant } from './academic-plant.js'
@@ -89,7 +90,7 @@ function stairs(f, w, d, H) {
     landing: f.room.floor,
     panel: 'uprights',
   })
-  const base = g.at(0, pad - 0.132, Math.PI)
+  const base = mounted(g.at(0, pad - 0.132, Math.PI), 0.021)
   base.box(0, 1.524, 0, 0.626, 0.717, 0.042, '#36565a')
   base.label(0, 1.524, 0.023, 0.557, 0.571, label, null, paper)
   wallLight(base, H - 0.454)
@@ -119,7 +120,10 @@ function stairs(f, w, d, H) {
       }
     }
   }
-  if (label === 'B') base.label(0, 0.937, 0.024, 1.825, 0.185, 'Basement layout unverified', navy, paper)
+  if (label === 'B') {
+    base.box(0, 0.937, 0, 1.835, 0.193, 0.042, navy)
+    base.label(0, 0.937, 0.024, 1.825, 0.185, 'Basement layout unverified', navy, paper)
+  }
   f.target(sign * (w / 2 - 0.592), sign * (up ? 0.536 : -0.536), -sign * half, up ? -0.157 : 0.417)
 }
 
@@ -240,6 +244,7 @@ function fixture(g) {
   g.block(0, 0.011, 0.398, 0.499, 0.788)
 }
 function basin(g) {
+  g = mounted(g, 0.191)
   g.box(0, 0.778, 0, 0.49, 0.138, 0.368, paper)
   g.cyl(0, 0.838, 0.018, 0.414, 0.037, paper, 0.289)
   g.cyl(0, 0.857, 0.021, 0.361, 0.018, '#c4cccd', 0.231)
@@ -251,6 +256,7 @@ function basin(g) {
   g.box(0, 1.533, -0.176, 0.507, 0.812, 0.029, steel)
   g.box(0, 1.534, -0.154, 0.472, 0.774, 0.017, '#b7c3bf')
   g.mirror(0, 1.534, -0.135, 0.477, 0.774)
+  g.box(0, 2.023, -0.169, 0.355, 0.042, 0.052, steel)
   g.box(0, 2.023, -0.131, 0.512, 0.055, 0.093, 'glow #fffcec')
 }
 
@@ -280,6 +286,8 @@ function wash(f, w, d) {
   }
   if (layout === 'stall') {
     fixture(f.at(0.641, -d / 2 + 0.373))
+    for (const x of [-0.441, 0.89])
+      f.rod([x, 0.875, -d / 2 + 0.064], [x, 0.875, -d / 2 + 0.154], 0.032, steel)
     f.rod([-0.473, 0.875, -d / 2 + 0.154], [0.922, 0.875, -d / 2 + 0.154], 0.038, steel)
     f.target(-0.611, d / 2 - 0.463, 2.21, 0.469)
     return
@@ -325,6 +333,7 @@ function wash(f, w, d) {
   const q = f.at(-w / 2 + 0.39, z, half)
   cabinet(q, 0.844, 0.461, 0.865, '#aeaba3')
   sink(q.at(0, 0, 0, 0.88), 0.458)
+  for (const x of [-0.273, 0.273]) q.box(x, 1.587, -0.274, 0.035, 0.794, 0.112, steel)
   q.box(0, 1.587, -0.231, 0.722, 1.017, 0.04, steel)
   q.box(0, 1.588, -0.206, 0.682, 0.976, 0.023, '#bccbd0')
   q.mirror(0, 1.588, -0.191, 0.682, 0.976)
@@ -338,6 +347,10 @@ function utility(f, w, d) {
   if (stock && d < 1.27) {
     for (const s of [-1, 1]) {
       const q = f.at(s * (w / 2 - 0.216), 0, -s * half)
+      const top = s < 0 ? 1.727 : 1.027
+      for (const x of [-1, 1]) {
+        for (const z of [-0.102, 0.102]) q.box((x * (d - 0.283)) / 2, top / 2, z, 0.025, top, 0.023, steel)
+      }
       for (let i = 0; i < (s < 0 ? 5 : 3); i++) {
         const g = q.at(0, 0, 0, 0.287 + i * 0.354)
         g.box(0, 0, 0, d - 0.253, 0.033, 0.225, steel)
@@ -386,10 +399,11 @@ function utility(f, w, d) {
     // The fifth floor window has a deep ledge above the counter.
     const offsetFromSill = f.room.id === 'a5-kitchen' ? 0.071 : 0
     sink(rear.at(-size * 0.231, offsetFromSill, 0, 0.931), Math.min(0.66, size * 0.397))
+    for (const x of [-0.247, 0.247]) rear.box(size * 0.242 + x, 0.921, 0, 0.036, 0.014, 0.342, ink)
     rear.box(size * 0.242, 1.096, 0, 0.593, 0.339, 0.418, 'metal #8b8a86')
     rear.box(size * 0.242, 1.087, 0.212, 0.43, 0.233, 0.012, '#232528')
     if (d > 2.335) {
-      for (const s of [-1, 1]) cup(rear.at(size * 0.062, 0.147 * s, 0, 0.931), s > 0 ? teal : navy)
+      for (const s of [-1, 1]) cup(rear.at(size * 0.062, 0.147 * s, 0, 0.9145), s > 0 ? teal : navy)
       if (
         w > 2.32 &&
         !['ag-break', 'ag-south-break', 'ag-east-break', 'a4-kitchen', 'a5-kitchen'].includes(f.room.id)
@@ -399,17 +413,26 @@ function utility(f, w, d) {
       }
     }
   } else if (kind === 'ag-copy') {
-    for (let k = -1; k <= 1; k++)
-      rear.box(0, 1.067 + 0.279 * (k + 1), 0, 0.861, 0.261, 0.511, k > 0 ? '#c2c5c4' : '#53575b')
-    rear.box(0, 1.791, 0.297, 0.704, 0.056, 0.215, steel)
-    rear.box(0, 1.833, 0.297, 0.406, 0.009, 0.177, ink)
-    rear.box(0.302, 1.937, -0.075, 0.206, 0.243, 0.068, ink, 0, -0.331)
-    rear.box(0.302, 1.928, -0.036, 0.154, 0.181, 0.019, '#327480', 0, -0.331)
+    for (let k = 0; k < 3; k++) {
+      const y = 1.045 + 0.26 * k
+      rear.box(0, y, 0, 0.861, 0.261, 0.511, k === 2 ? '#c2c5c4' : '#53575b')
+      rear.box(0, y - 0.002, 0.257, 0.831, 0.244, 0.012, k === 2 ? '#aaaead' : '#777d7d')
+      rear.box(-0.089, y + 0.041, 0.266, 0.398, 0.069, 0.017, ink)
+    }
+    rear.box(-0.055, 1.719, -0.022, 0.719, 0.051, 0.395, steel)
+    rear.box(-0.139, 1.752, -0.078, 0.479, 0.026, 0.262, ink)
+    rear.box(0.302, 1.714, 0.136, 0.149, 0.08, 0.091, ink)
+    rear.box(0.302, 1.822, 0.168, 0.206, 0.243, 0.068, ink, 0, -0.331)
+    rear.box(0.302, 1.834, 0.205, 0.154, 0.181, 0.019, '#327480', 0, -0.331)
     if (size > 1.962)
-      for (const y of [1.012, 1.197, 1.404]) rear.box(-0.807, y, 0, 0.359, 0.151, 0.36, '#dadbd4')
+      for (const y of [0.99, 1.141, 1.292]) {
+        rear.box(-0.807, y, 0, 0.359, 0.151, 0.36, '#dadbd4')
+        rear.box(-0.807, y, 0, 0.084, 0.152, 0.363, '#45708a')
+      }
   } else {
     const casework = f.at(w / 2 - 0.339, 0.346, -half)
     const n = 6
+    casework.box(0, 0.036, 0, 2.311, 0.072, 0.421, 'oak #744a2a')
     casework.box(0, 1.093, 0, 2.374, 2.064, 0.442, 'oak #9f744e')
     for (let i = 0; i < n; i++)
       for (let j = 0; j < 9; j++) {
@@ -419,7 +442,7 @@ function utility(f, w, d) {
         if ((i * j + i + j) % 5 === 3) casework.box(x, y - 0.039, 0.245, 0.311, 0.067, 0.075, paper)
       }
     casework.block(0, 0, 2.371, 0.469, 2.152)
-    book(rear.at(0.132, 0.073, 0.177, 0.929), 0.231, teal)
+    book(rear.at(0.132, 0.073, 0.177, 0.916), 0.231, teal)
   }
   f.target(0.096, d / 2 - 0.536, Math.PI - 0.187, 0.294)
 }

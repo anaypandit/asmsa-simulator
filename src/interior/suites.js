@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { atlas } from './wall-atlas.js'
 import { studyShelf, windowDesk, readingMaterials } from './residence-study.js'
 import { half, seed } from './model.js'
@@ -529,7 +530,7 @@ export function sleeping(f, w, d) {
     tint(1),
     f.room.windowStudy ? 0.937 : 0.755,
   )
-  const longWall = f.at(side * (hw - 0.104), 0, -side * half)
+  const longWall = mounted(f.at(side * (hw - 0.104), 0, -side * half), 0.001)
   if (staff) {
     // Storage toward the hall and a single desk at the window.
     framedFern(longWall.at(side * (-hd + 1.294), 0, 0, 1.761))
@@ -578,7 +579,10 @@ export function sleeping(f, w, d) {
   }
   rug(f.at(centre + side * 0.034, -0.059), 1.584, 2.161, k)
 
-  const endWall = f.at(outer - side * (study ? 0.046 : 0.055), -hd + 0.104, 0, study ? 2.093 : 1.954)
+  const endWall = mounted(
+    f.at(outer - side * (study ? 0.046 : 0.055), -hd + 0.104, 0, study ? 2.093 : 1.954),
+    0.001,
+  )
   const hallBed = longWall.at(side * (hd - 1.391), 0, 0, 1.846)
   const windowBed = longWall.at(side * (-hd + (study ? 1.462 : 1.962)), 0, 0, study ? 1.903 : 1.867)
   if (study) {

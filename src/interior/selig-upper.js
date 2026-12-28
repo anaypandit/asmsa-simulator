@@ -193,7 +193,9 @@ export function residentialHall(f) {
   for (const x of [11.734, 8.321, 3.236, -3.004, -7.192, -11.017]) {
     for (const s of [-1, 1]) {
       if (x === 3.236 && s > 0) continue
-      pier(g, x - 0.1175, mid + s * 0.812, 0.235, 0.173)
+      // Move the estimated lawn-side pier clear of the storage jamb.
+      const center = x === -3.004 && s > 0 ? -2.851 : x - 0.1175
+      pier(g, center, mid + s * 0.812, 0.235, 0.173)
     }
   }
   cabinet(g, 10.593, 0.818, -0.776, 0)

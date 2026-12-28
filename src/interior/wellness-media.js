@@ -31,6 +31,7 @@ function workstation(f, i, active) {
   desk.cylinder(0.289, 0.114, -0.091, 0.028, 0.009, 0.028, steel, 0, half)
   desk.box(0.292, 0.033, -0.099, 0.012, 0.006, 0.016, 'glow #65bad1')
   const tower = f.at(-0.359, -0.055)
+  for (const z of [-0.179, 0.179]) tower.box(0, 0.023, z, 0.194, 0.046, 0.056, ink)
   tower.soft(0, 0.298, 0, 0.211, 0.509, 0.468, ink)
   tower.box(0, 0.308, 0.233, 0.163, 0.441, 0.017, gray)
   tower.box(0.008, 0.488, 0.246, 0.031, 0.006, 0.007, i % 2 ? 'glow #449fce' : 'glow #e5b655')

@@ -92,7 +92,12 @@ export function pong(f) {
   for (const s of [-1, 1]) {
     f.box(1.36 * s, 0.761, 0, 0.017, 0.003, 1.522, paper)
     f.box(0, 0.761, 0.75 * s, 2.732, 0.003, 0.018, paper)
+    // Net clamps bridge the overhang between the table and posts.
     f.box(0, 0.829, 0.804 * s, 0.024, 0.191, 0.024, slate)
+    f.box(0, 0.742, 0.773 * s, 0.031, 0.022, 0.085, slate)
+    f.box(0, 0.693, 0.765 * s, 0.031, 0.021, 0.075, slate)
+    f.box(0, 0.718, 0.794 * s, 0.032, 0.069, 0.017, slate)
+    f.cyl(0, 0.674, 0.745 * s, 0.014, 0.045, steel)
     f.box(0, 0.494, 0.574 * s, 1.93, 0.043, 0.037, slate)
     for (const t of [-1, 1]) {
       f.box(1.063 * s, 0.407, 0.574 * t, 0.049, 0.598, 0.044, slate)

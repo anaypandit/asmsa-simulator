@@ -71,7 +71,7 @@ export function kitchenette(q) {
   cup(top.at(-0.101, 0.086, Math.PI), '#e8deba')
   // Pale stack of drawers between the instrument and the refrigerator.
   const k = q.at(-0.463, -0.226)
-  k.soft(0, 0.303, 0, 0.334, 0.571, 0.384, 'fabric #a2abad')
+  k.soft(0, 0.294, 0, 0.334, 0.589, 0.384, 'fabric #a2abad')
   k.soft(0, 0.594, 0, 0.345, 0.033, 0.397, '#c9d1d5')
   for (const h of [0.116, 0.301, 0.486]) {
     k.soft(0, h, 0.193, 0.33, 0.178, 0.034, 'fabric #c5cbcc')

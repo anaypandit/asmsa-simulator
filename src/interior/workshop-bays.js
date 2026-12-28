@@ -343,7 +343,7 @@ function frameCart(f, idx) {
   f.shade(0, 0, w, 0.315, 0.472)
 }
 function wallMark(f, w, title, tone) {
-  for (const k of sides) f.box(w * 0.401 * k, 0, -0.158, 0.06, 0.122, 0.286, iron)
+  for (const k of sides) f.box(w * 0.401 * k, 0, -0.177, 0.06, 0.122, 0.324, iron)
   f.box(0, 0, 0, w, 0.489, 0.056, tone)
   f.label(0, 0, 0.032, w - 0.081, 0.45, title, null, paper)
 }
@@ -447,7 +447,7 @@ function exhibit(f, i) {
     book(f.at(0.666, 0.005, 0.34), 0.248, '#37707c', 0.022, 0.344)
   } else if (i === 1) {
     const x = f.at(0.326, 0, -0.098)
-    x.box(0, 0.112, 0, 0.524, 0.203, 0.302, 'oak #ba834c')
+    x.box(0, 0.101, 0, 0.524, 0.203, 0.302, 'oak #ba834c')
     x.box(0, 0.219, 0, 0.541, 0.055, 0.32, 'oak #d6b88b')
     x.box(0, 0.25, 0, 0.452, 0.014, 0.231, 'oak #9a6942')
     for (const k of sides)

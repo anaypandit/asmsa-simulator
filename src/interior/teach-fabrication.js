@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { blueprint, codingExercise } from './cic-coursework.js'
 import { robotics, partsBoard } from './robotics.js'
 import { half, sequence, seed, frame } from './model.js'
@@ -39,6 +40,7 @@ function printer(f, size, k) {
     col = spools[k]
   f.box(0, 0.061, 0, size, 0.122, size * 0.895, rail)
   f.box(0, 0.127, 0, size * 0.96, 0.017, size * 0.774, '#777a7c')
+  for (const s of [-1, 1]) f.box(0, 0.141, s * size * 0.223, size * 0.683, 0.02, 0.032, rail)
   f.box(0, 0.17, 0, size * 0.773, 0.041, size * 0.68, steel)
   f.box(0, 0.193, 0, size * 0.746, 0.01, size * 0.66, '#38383b')
   for (const sign of [-1, 1]) {
@@ -128,6 +130,7 @@ export function maker(f, w, d) {
 
 function truss(f, w) {
   const h = 0.273
+  for (const x of [-0.426, 0.426]) f.box(x * w, 0.002, 0, 0.082, 0.019, 0.338, oak)
   f.box(0, 0.024, 0, w, 0.032, 0.333, oak)
   for (const side of [-1, 1]) {
     const z = side * 0.157
@@ -179,6 +182,7 @@ function vise(f) {
 }
 
 function pegboard(f, w) {
+  f = mounted(f, 0.037)
   f.box(0, 1.663, 0, w + 0.078, 1.251, 0.074, graphite)
   f.panel(0, 1.663, 0.038, w, 1.19, 'lab-pegboard', (g, W, H) => {
     g.fillStyle = '#af9873'
@@ -194,7 +198,7 @@ function pegboard(f, w) {
   const rnd = seed(f.room.id)
   sequence(-w * 0.426, w * 0.426, 15, (x, i) => {
     const q = f.at(x, 0.064, 0, 1.918)
-    q.box(0, 0.058, 0.004, 0.021, 0.142, 0.03, steel)
+    q.box(0, 0.058, -0.003, 0.021, 0.142, 0.052, steel)
     if (i % 3 === 0) {
       q.box(0, -0.11, 0.022, 0.036, 0.378, 0.041, oak)
       q.box(0.012, 0.103, 0.019, 0.19, 0.059, 0.054, steel)

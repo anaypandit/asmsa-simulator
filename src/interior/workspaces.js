@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, seed, sequence } from './model.js'
 import {
   boardStand,
@@ -33,7 +34,7 @@ function palette(f) {
 }
 function journal(f) {
   book(f, 0.21, '#ac713a', 0.019, 0.258)
-  f.rod([-0.065, 0.039, -0.04], [0.077, 0.038, 0.067], 0.009, '#49423a')
+  f.rod([-0.065, 0.025, -0.04], [0.077, 0.025, 0.067], 0.009, '#49423a')
 }
 function pad(f, w, d) {
   const tint = ['#978875', '#758b84', '#858682', '#786e68'][Math.floor(seed(f.room.id)() * 4)]
@@ -45,6 +46,7 @@ function pad(f, w, d) {
 }
 
 export function topicBoard(f, w, name) {
+  f = mounted(f, 0.03)
   const h = Math.min(1.131, w * 0.65)
   f.box(0, 0, 0, w + 0.063, h + 0.067, 0.06, 'metal #7b7d7b')
   f.box(0, 0, 0.034, w, h, 0.018, '#f3f4ec')
@@ -93,7 +95,9 @@ export function discussion(f, length, depth = 1.203, color = maple, style = 'off
 }
 function backboard(f, w) {
   if (f.model.floor.id !== 'academic-5' && f.room.id !== 's2front') return f
-  return boardStand(f, w)
+  const end = boardStand(f, w)
+  end.box(0, 1.596, -0.036, 0.437, 0.252, 0.036, ink)
+  return end
 }
 
 function meeting(f, w, d, H) {

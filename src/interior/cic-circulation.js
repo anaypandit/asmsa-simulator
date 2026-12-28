@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { galleryFurniture } from '../gallery-seats.js'
 import { galleryBays, galleryFace, galleryReturn } from '../cic-glazing.js'
 import { returnStair } from './stairs.js'
@@ -81,7 +82,7 @@ function core(f, w, d, H) {
   if (f.room.up) {
     for (const x of [-10.324, -8.374, -6.424]) lineLight(g.at(x, -6.34), 1.788, H, 0.114)
     lineLight(g.at(-7.986, -3.429), 2.569, H, 0.109)
-    const wall = g.at(hallEdge - 0.16, -7.669, -half)
+    const wall = mounted(g.at(hallEdge - 0.16, -7.669, -half), 0.003)
     wall.label(0.547, 1.974, 0, 1.992, 0.258, 'DAN FREDINBURG', null, '#3c463c')
     wall.label(0.547, 1.743, 0, 1.839, 0.157, 'TECHNOLOGY CENTER', null, '#565348')
     bench(wall.at(0.54, 0.402), 1.939)
@@ -268,8 +269,9 @@ function arrival(f, w, d, H) {
   // and warm wood storage behind it.
   const end = g.at(13.302, -7.375, half)
   cabinet(end, 2.204, 0.721, 0.878, maple)
-  cabinet(end.at(0, -0.112, 0, 1.651), 2.204, 0.416, 0.734, maple)
-  end.box(0, 1.633, -0.071, 2.223, 0.042, 0.458, wash)
+  const top = mounted(end.at(0, -0.112), 0.208)
+  cabinet(top.at(0, 0, 0, 1.651), 2.204, 0.416, 0.734, maple)
+  top.box(0, 1.633, 0.041, 2.223, 0.042, 0.458, wash)
   for (let i = 0; i < 3; i++) book(end.at(0.571, 0.104, i * 0.149, 0.883 + i * 0.031), 0.208)
   const desk = g.at(15.494, -8.187)
   table(desk, 2.69, 0.761, 0.741, maple)
@@ -320,6 +322,7 @@ function passage(f, w, d) {
   g.target(-l / 2 + 0.976, -0.091, half - 0.068, 0.105)
 }
 function letters(f) {
+  f = mounted(f, 0.003)
   f.label(0, 3.094, 0, 3.201, 0.299, 'OAKLAWN FOUNDATION', null, '#4d4339')
   f.label(0, 2.809, 0, 2.672, 0.244, 'COMMUNITY CENTER', null, '#4d4339')
 }
@@ -372,6 +375,7 @@ function terrace(f, w, d, H) {
       for (const y of [0.155, 0.894]) q.box(x, y, 0, pitch - 0.134, 0.031, 0.038, rim)
       for (const side of [-1, 1]) q.box(x + side * (pitch / 2 - 0.07), 0.526, 0, 0.031, 0.755, 0.038, rim)
     }
+    for (const s of [-1, 1]) q.cyl(s * len * 0.272, H - 0.039, 0.913, 0.026, 0.081, dark)
     q.box(0, H - 0.116, 0.913, len * 0.679, 0.088, 0.148, dark)
     q.box(0, H - 0.166, 0.913, len * 0.667, 0.019, 0.102, wash)
     q.light(0, H - 0.198, 0.913, 2.633, 0.788)

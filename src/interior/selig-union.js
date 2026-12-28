@@ -1,3 +1,4 @@
+import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { playArea, hockey, foosball } from './game-tables.js'
 import { steel, ink, paper, navy, table, book, cup } from './furniture.js'
@@ -511,5 +512,6 @@ export function games(f, w, d, H) {
   f.target(1.319, d / 2 - 0.426, Math.PI + 0.568, 0.339)
 }
 function printPanel(q) {
+  q = mounted(q, 0.003)
   for (const i of [-1, 0, 1]) poster(q.at(i * 0.673, 0), i + 1)
 }

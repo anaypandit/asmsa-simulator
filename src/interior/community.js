@@ -81,7 +81,7 @@ function dressing(g, H) {
   for (const s of [-1, 1]) {
     const t = q.at(0.774 * s, 0.835)
     t.block(0, 0, 0.444, 0.444, 0.491)
-    t.cyl(0, 0.047, 0, 0.391, 0.049, steel)
+    t.cyl(0, 0.036, 0, 0.391, 0.072, steel)
     t.cyl(0, 0.252, 0, 0.064, 0.397, steel)
     t.cyl(0, 0.419, 0, 0.399, 0.036, steel)
     t.cyl(0, 0.468, 0, 0.414, 0.069, 'leather #4a4746')
@@ -109,6 +109,7 @@ function wash(g, H) {
   q.box(0, 1, -0.077, 0.05, 0.029, 0.164, steel)
   q.cyl(0, 0.635, -0.065, 0.059, 0.245, steel)
   q.rod([0, 0.529, -0.065], [0, 0.529, -0.342], 0.058, steel)
+  q.box(0, 1.591, -0.314, 0.525, 0.79, 0.05, steel)
   q.box(0, 1.591, -0.284, 0.621, 0.994, 0.041, steel)
   q.mirror(0, 1.591, -0.259, 0.578, 0.953)
   q.block(0, 0, 0.698, 0.489, 0.883)
@@ -146,7 +147,7 @@ function storage(g) {
   sequence(-0.398, 0.471, 7, (z) => {
     const t = q.at(0, z)
     if (west) {
-      t.cylinder(0, 0.638, 0, 0.867, 0.072, 0.867, 'oak #aa957c', 0, half)
+      t.cylinder(0, 0.611, 0, 0.867, 0.072, 0.867, 'oak #aa957c', 0, half)
       for (const s of [-1, 1]) t.box(0.171 * s, 0.642, 0.058, 0.031, 0.634, 0.028, steel)
       return
     }
