@@ -55,17 +55,19 @@ export function fixtures(art) {
       continue
     }
     if (kind === 'flare') {
-      const bronze = '#3d3832'
-      shape('cyl', x, y + 0.065, z, 0.344, 0.383, 0.344, '#98917c')
-      shape('cyl', x, y + 0.285, z, 0.234, 0.121, 0.234, bronze)
-      shape('cyl', x, y + 1.612, z, 0.112, 2.696, 0.112, bronze)
+      const bronze = '#3d3938'
+      shape('cyl', x, y + 0.065, z, 0.32, 0.357, 0.32, '#98917c')
+      shape('cyl', x, y + 0.285, z, 0.214, 0.113, 0.214, bronze)
+      shape('cyl', x, y + 1.612, z, 0.105, 2.696, 0.105, bronze)
+      shape('cyl', x, y + 0.349, z, 0.173, 0.027, 0.173, '#585350')
+      shape('cyl', x, y + 0.255, z, 0.243, 0.039, 0.243, bronze)
       // Revolve the flaring tops in short sections to keep their silhouette.
       const ring = [
-        [2.851, 0.056],
-        [3.04, 0.082],
-        [3.16, 0.129],
-        [3.29, 0.218],
-        [3.358, 0.293],
+        [2.908, 0.0525],
+        [3.075, 0.071],
+        [3.192, 0.109],
+        [3.281, 0.162],
+        [3.358, 0.242],
       ]
       for (let j = 0; j < 4; j++) {
         const [h, r] = ring[j],
@@ -81,9 +83,9 @@ export function fixtures(art) {
             j === 2 ? '#564e43' : bronze,
           )
       }
-      shape('cyl', x, y + 3.346, z, 0.628, 0.044, 0.628, '#e7dbbb', 0, light)
-      shape('cyl', x, y + 3.385, z, 0.642, 0.043, 0.642, bronze)
-      shape('cone', x, y + 3.425, z, 0.632, 0.047, 0.632, bronze)
+      shape('cyl', x, y + 3.346, z, 0.481, 0.027, 0.481, '#e7dbbb', 0, light)
+      shape('cyl', x, y + 3.385, z, 0.496, 0.054, 0.496, bronze)
+      shape('cone', x, y + 3.425, z, 0.489, 0.042, 0.489, bronze)
       continue
     }
     if (kind === 'disk') {

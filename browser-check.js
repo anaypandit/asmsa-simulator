@@ -488,11 +488,16 @@ try {
       assert.match(await page.textContent('#photoSource'), /^Original photo/)
       assert.equal(await page.getAttribute('#photoSource', 'aria-label'), null)
     }
-    if (shot.captured) {
-      const label = (shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured)).label
+    if (shot.captured || shot.lightStudy) {
+      const label =
+        (shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured ?? shot.lightStudy)).label
+      if (shot.lightStudy) {
+        assert.match(await page.textContent('#photoCredit'), /Uploaded Feb 2026/)
+        assert.match(await page.getAttribute('#photoLight', 'aria-label'), /Photo date uncertain/)
+      }
       assert.equal(await page.textContent('#photoLight'), label)
       assert.equal(await page.textContent('#photoTime'), label + ' CT')
-      if (shot.code === 'landing') {
+      if (shot.code === 'landing' || shot.lightStudy) {
         for (const light of ['Day', 'Sunset', 'Dusk', 'Night', 'Cloudy', label]) {
           await page.click('#photoLight')
           assert.equal(await page.textContent('#photoLight'), light)

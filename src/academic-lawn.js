@@ -1,5 +1,7 @@
 import { world, academicAxis, volume, segmentBox } from './layout.js'
-import { ground } from './elevation.js'
+import { ground, datum } from './elevation.js'
+import { academicBays } from './academic-bays.js'
+import { academicPosts } from './academic-corners.js'
 import { stoneFinish } from './pavement-finish.js'
 
 // The grade breaks around a shallow arc below the tree. The two
@@ -44,7 +46,32 @@ function pineBed(x, z, base, deck) {
   const y = soil + (lower - soil) * front
   return base + (y - base) * t * Math.max(front, back)
 }
+// The oblique faces and their square returns extend beyond the two
+// rectangular building blockers. Keep both the avatar and its camera
+// clear of the projecting brick. Post outlines run clockwise, so the
+// middle of each barrier is one half-width to the inside of its face.
+const postBarriers = academicPosts.flatMap((post) =>
+  post.slice(2, 5).map(([b, d], i) => {
+    const [a, c] = post[i + 1]
+    const u = b - a,
+      v = d - c,
+      offset = 0.145 / Math.hypot(u, v)
+    const inside = (t) => world(academicAxis, a + t * u - v * offset, c + t * v + u * offset)
+    // Mitre each short return at the angled barrier. Otherwise the
+    // route planner's rectangular padding covers the avenue approach.
+    const cut = Math.min(0.12, offset)
+    const from = inside(i === 0 ? 0 : cut),
+      to = inside(i === 2 ? 1 : 1 - cut)
+    return { ...segmentBox(from, to, 0.29, 21.41, 195.31 - datum), kind: 'wall' }
+  }),
+)
+
 export const lawnBarriers = [
+  ...postBarriers,
+  ...[
+    [24.88, 25.286, academicBays.eastEnd],
+    [-22.996, -22.59, academicBays.westEnd],
+  ].map(([a, b, pair]) => volume(academicAxis, 'wall', a, b, pair[0][1], pair[1][0], 195.31, 216.72)),
   volume(academicAxis, 'hedge', 25.715, 27.69, -13.86, 2.16, 194.9, 196.91),
   volume(academicAxis, 'hedge', 23.34, 26.8, -15.465, -13.41, 194.9, 196.91),
   ...Array.from({ length: 14 }, (_, i) => {
@@ -87,8 +114,8 @@ export function lawnGrade(x, z, base, deck) {
   const alpha = limit((0.8 - delta) / 0.66) * limit((delta + 0.7) / 0.41)
   return base + Math.min(0, lower - base) * t * alpha
 }
-export function academicLawn(art, bush, rnd, fan) {
-  const { poly, shape } = art
+export function academicLawn(art, shrub, rnd, fan) {
+  const { poly } = art
   const pos = (a, r, y) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]
   const wedge = (a, b, r, depth, top, base, tone, at = pos) => {
     const f = at(a, r, top),
@@ -97,10 +124,10 @@ export function academicLawn(art, bush, rnd, fan) {
       q = at(b, r - depth, top)
     const h = at(a, r, base),
       i = at(b, r, base)
-    poly([f, g, q, p], tone)
-    poly([f, h, i, g], tone)
-    poly([f, p, at(a, r - depth, base), h], tone)
-    poly([g, i, at(b, r - depth, base), q], tone)
+    poly([f, g, q, p], tone, stoneFinish)
+    poly([f, h, i, g], tone, stoneFinish)
+    poly([f, p, at(a, r - depth, base), h], tone, stoneFinish)
+    poly([g, i, at(b, r - depth, base), q], tone, stoneFinish)
   }
   const section = (end - start) / 16
   const tones = ['#a0896f', '#bbab90', '#a08566', '#957b5e', '#b19c80', '#a58f74']
@@ -119,7 +146,7 @@ export function academicLawn(art, bush, rnd, fan) {
       '#716351',
     )
     const r = radius - 0.199
-    poly([pos(a, 0, inner(0)), pos(a, r, inner(r)), pos(b, r, inner(r))], '#69503b')
+    poly([pos(a, 0, inner(0)), pos(a, r, inner(r)), pos(b, r, inner(r))], '#69503b', stoneFinish)
   }
   // Stagger the joints by half a block on alternate courses.
   for (let j = 0; j < 6; j++) {
@@ -160,17 +187,19 @@ export function academicLawn(art, bush, rnd, fan) {
     const y = ground(x, z),
       top = 196.76 + 0.2 * limit(Math.abs(v + 4) / 8) + rnd() * 0.114 - 206
     const h = top - y
-    shape('crown', x, y + h * 0.436, z, 1.925, h * 1.098, 1.975, '#2f4523', rnd() * 3.142)
-    bush(x, z, h * 0.98, 1.88 + rnd() * 0.17, false, y + 0.067)
+    // Reuse the small-leaved courtyard sprays across the face of the
+    // hedge. Two width samples retain the spacing of later plantings.
+    const spread = 1.887 + rnd() * 0.084 + rnd() * 0.097
+    shrub(x, z, h * 1.048, spread, y + 0.067)
     for (let k = 0; k < 6; k++) {
       const a = k * 1.047 + rnd() * 0.214
       const low = k % 3 === 0
       fan(
-        x + 0.706 * Math.cos(a),
-        y + (low ? 0.27 : 0.623) * h,
-        z + 0.706 * Math.sin(a),
-        0.96 + rnd() * 0.343,
-        h * (low ? 0.773 : 0.87),
+        x + 0.346 * Math.cos(a),
+        y + (low ? 0.316 : 0.641) * h,
+        z + 0.346 * Math.sin(a),
+        0.483 + rnd() * 0.147,
+        h * (low ? 0.428 : 0.482),
         a,
         ['#34482a', '#395128', '#4b672c', '#506b34'][Math.floor(rnd() * 4)],
         2,

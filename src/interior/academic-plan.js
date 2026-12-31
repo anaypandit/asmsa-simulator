@@ -1,5 +1,7 @@
+import { academicBays, academicBand } from '../academic-bays.js'
 import { academicAxis } from '../layout.js'
 import { exit, finish, level, link, room, cab } from './plan.js'
+import { cornerPosts } from './academic-posts.js'
 import { teachingFloor } from './academic-upper.js'
 import { half } from './model.js'
 
@@ -13,38 +15,34 @@ const subjects = [
   'Mathematics',
 ]
 
+// Select the actual elevation before projecting the slots onto the
+// floor polygon. The openings on opposite faces are staggered, and
+// the two ends have different numbers of lights than the long walls.
 function academicPanes(L) {
   return (edge, start, end) => {
-    const w = end - start,
-      specs = []
-    // Project the exterior's paired strips and continuous top-storey
-    // clerestories onto this section of wall, including the two offsets.
-    const near = Math.abs(edge.dx) > 0.5
-    const groups = near
-      ? [
-          [-21.317, -14.711],
-          [-14.039, -7.106],
-          [-6.332, 0.194],
-          [2.456, 8.429],
-          [9.237, 16.365],
-          [17.142, 23.523],
-        ]
-      : edge.x > 20
-        ? [
-            [-10.977, -3.934],
-            [-0.711, 6.358],
-          ]
+    const w = end - start
+    if (Math.abs(edge.dx * edge.dz) > 0.001 || w < 0.79) return []
+    const side = Math.abs(edge.dx) < 0.5
+    const east = edge.x + edge.dx * ((start + end) * 0.5) > 1.15
+    const name = side
+      ? edge.x > 20
+        ? 'eastEnd'
         : edge.x < -20
-          ? [
-              [-5.971, 1.022],
-              [4.236, 11.221],
-            ]
-          : []
-    const coord = (t) => (near ? (t - edge.x) / edge.dx - start : (t - edge.z) / edge.dz - start)
-    for (const [a, b] of groups) {
+          ? 'westEnd'
+          : ''
+      : (east ? 'east' : 'west') + (edge.dx > 0 ? 'North' : 'South')
+    const groups = academicBays[name] || []
+    const specs = []
+    const coord = (t) => (side ? (t - edge.z) / edge.dz : (t - edge.x) / edge.dx) - start
+    const inset = side ? 0.3565 : 0.355
+    for (const [index, pair] of groups.entries()) {
+      const [a, b] = pair
       if (L === 5) {
-        const lo = Math.max(0.137, Math.min(coord(a), coord(b))),
-          hi = Math.min(w - 0.137, Math.max(coord(a), coord(b)))
+        // The two 2021 classroom angles constrain the inside edge
+        // behind the high glass. The wide pier has a deep reveal.
+        const [u, v] = academicBand(groups, index)
+        const lo = Math.max(0.137, Math.min(coord(u), coord(v)))
+        const hi = Math.min(w - 0.137, Math.max(coord(u), coord(v)))
         if (hi - lo > 0.46)
           specs.push({
             mid: (lo + hi) / 2,
@@ -55,20 +53,38 @@ function academicPanes(L) {
             style: 'black',
             rails: [],
           })
-      } else
-        for (const t of [a + 0.3, b - 0.3]) {
-          const mid = coord(t)
-          if (mid > 0.259 && mid < w - 0.259)
-            specs.push({ mid, width: 0.546, base: 0.168, head: 3.043, style: 'black', rails: [1.617] })
-        }
+        continue
+      }
+      if (index === 2 && name === 'westSouth' && L < 3) continue
+      for (const t of [a + inset, b - inset]) {
+        if (index === 2 && name === 'westNorth' && L === 1 && t > b - 1) continue
+        const mid = coord(t)
+        // At the second-floor projection the west return covers one
+        // jamb. Keep the part of the opening that remains visible.
+        if (mid < 0 || mid > w) continue
+        // A001 shows a 710–713 mm masonry opening, with a 610 mm
+        // frame, and glazing around 175 mm behind the outside face.
+        const lo = Math.max(0.005, mid - inset + 0.05),
+          hi = Math.min(w - 0.005, mid + inset - 0.05)
+        specs.push({
+          mid: (lo + hi) * 0.5,
+          width: hi - lo,
+          frame: 0.026,
+          reveal: 0.175,
+          base: 0.168,
+          head: 3.043,
+          style: 'black',
+          rails: [1.617],
+        })
+      }
     }
     return specs
   }
 }
 // ASMSA-FB-25-005 sheets A001/A100/A101. Register the two 65 ft deep
 // wings and the long dimension of 156 ft against the modeled shell.
-// Coordinates are partition centrelines in local metres. Close offsets,
-// small closets and chamfers are resolved in larger usable spaces.
+// Coordinates are partition axes in local metres. The five corner
+// posts project from the original outer wall dimensions.
 const record = 195.52
 const rise = [-4.2672, 0, 4.572, 8.636, 12.7, 16.764]
 const vinyl = 'vinyl #aaa496',
@@ -544,6 +560,7 @@ function teachingLevel(L) {
   if (L === 1) groundFloor(f, entranceLevel(f))
   else teachingFloor(f, L, academicPanes(L), stair)
   lifts(f, 'crossing' + L)
+  cornerPosts(f)
   identifyClassrooms(f)
   return f
 }

@@ -550,7 +550,7 @@ function advanced(q, H, rnd) {
 
 function chemistry(q, H, rnd) {
   if (q.room.id === 'a2-chemistry-6') {
-    storage(q.at(17.946, -9.774, half), 3.685, H, rnd, true)
+    storage(q.at(17.238, -9.774, half), 3.685, H, rnd, true)
     hood(q.at(24.391, -8.138, -half))
     board(q.at(20.563, -12.016), 4.293)
     for (const [i, x] of [19.887, 22.61].entries())
@@ -592,12 +592,12 @@ function cart(q, rnd) {
 function supplies(q, H, rnd) {
   if (q.room.id === 'a2-prep') {
     storage(q.at(12.317, -9.947, half), 3.883, H, rnd, true)
-    const west = q.at(16.971, -9.898, -half)
+    const west = q.at(16.263, -9.898, -half)
     counter(west, 3.874, 0.669, 0.914)
     balance(west.at(-0.884, 0.005, 0, 0.915))
     microscope(west.at(0.275, 0.013, -0.113, 0.915))
     rack(west.at(1.381, 0, 0, 0.915))
-    cart(q.at(15.547, -10.689, 0.017), rnd)
+    cart(q.at(14.839, -10.689, 0.017), rnd)
     q.target(13.711, -8.49, 2.668, 0.277)
   } else {
     storage(q.at(-22.093, -2.598, half), 5.138, H, rnd, false)

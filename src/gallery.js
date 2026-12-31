@@ -73,16 +73,21 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     state.photoLight = value
     const photo = value === 'Photo'
     const label = photo
-      ? (shot.room && shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured)).label
+      ? (shot.room && shot.estimated ? '≈ ' : '') +
+        localTime(new Date(shot.captured ?? shot.lightStudy)).label
       : value
-    const description = photo ? 'Estimated light at photo time, ' + label : 'Lighting is ' + label
+    const description = !photo
+      ? 'Lighting is ' + label
+      : shot.lightStudy
+        ? 'Illustrative light at ' + label + '. Photo date uncertain'
+        : 'Estimated light at photo time, ' + label
     $('photoLight').innerHTML = icon(photo ? 'Local' : value) + '<span>' + label + '</span>'
     $('photoLight').setAttribute('aria-label', description + '. Change photo view lighting.')
     $('photoLight').title = description + ' · Cycle lighting'
     // A narrow toolbar only has room for the clock icon. Keep the time
     // visible beside the interior label, even when the icon is compact.
     const time = $('photoTime')
-    time.hidden = prefs.flat || !shot.room || !shot.captured
+    time.hidden = prefs.flat || !shot.room || shot.light !== 'Photo'
     time.textContent = time.hidden ? '' : label + (photo ? ' CT' : '')
     $('photoMode').textContent = shot.history
       ? prefs.flat
@@ -230,7 +235,11 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
   $('photoPrev').onclick = () => step(-1)
   $('photoNext').onclick = () => step(1)
   $('photoLight').onclick = () =>
-    exposure(shot.captured && state.photoLight === 'Cloudy' ? 'Photo' : nextLight(state.photoLight, false))
+    exposure(
+      shot.light === 'Photo' && state.photoLight === 'Cloudy'
+        ? 'Photo'
+        : nextLight(state.photoLight, false),
+    )
   $('photoWalk').onclick = () => {
     if (shot.room) {
       inside.enter(state.photoRoom.building, shot.room, null, photoPoint(shot, crop))

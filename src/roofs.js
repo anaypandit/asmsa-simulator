@@ -1,3 +1,4 @@
+import { academicRoof } from './academic-corners.js'
 import { hallEave } from './cic-lobby.js'
 import {
   world,
@@ -262,8 +263,8 @@ roof(
 )
 
 const academics = 'Academic Building'
-roof(academics, academicAxis, rect(-23.35, 1.69, -7.82, 13.1), 216.724, 'flat', 0.19)
-roof(academics, academicAxis, rect(0.69, 25.46, -12.72, 8.25), 216.715, 'flat', 0.19)
+roof(academics, academicAxis, academicRoof(false), 216.724, 'flat', 0.19)
+roof(academics, academicAxis, academicRoof(true), 216.715, 'flat', 0.19)
 roof(
   'Academic penthouse',
   academicAxis,
@@ -473,9 +474,21 @@ function rim(group, axis, a, b, c, d, y, depth, width = 0.42, finish = 'cap', ed
     if (edges.includes(side)) roof(group, axis, outline, y, finish, depth)
   }
 }
-rim(academics, academicAxis, -23.37, 1.69, -7.89, 13.11, 217.21, 0.56, 0.46, 'cap', 'nsw')
-rim(academics, academicAxis, 0.69, 25.45, -12.73, 8.27, 217.21, 0.57, 0.45, 'cap', 'nse')
-roof(academics, academicAxis, rect(0.62, 1.17, -12.46, -7.76), 217.37, 'cap', 0.81)
+for (const east of [false, true]) {
+  const edge = academicRoof(east),
+    inset = academicRoof(east, east ? 0.45 : 0.46)
+  // The last edge of each outline is shared with the other wing.
+  for (let i = 1; i < edge.length; i++)
+    roof(
+      academics,
+      academicAxis,
+      [edge[i - 1], edge[i], inset[i], inset[i - 1]],
+      217.21,
+      'cap',
+      east ? 0.57 : 0.56,
+    )
+}
+roof(academics, academicAxis, rect(0.62, 1.17, -11.401, -7.76), 217.37, 'cap', 0.81)
 roof(academics, academicAxis, rect(1.14, 1.68, 8.17, 12.93), 217.39, 'cap', 0.82)
 rim('Academic penthouse', academicAxis, -4.51, 1.56, -4.2, 2.11, 220.47, 0.58, 0.44, 'cap', 'nsw')
 rim('Academic penthouse', academicAxis, 2.96, 9.04, -4.2, 2.11, 220.51, 0.42, 0.74, 'cap', 'nse')

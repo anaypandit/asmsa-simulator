@@ -215,18 +215,19 @@ export function garden(art, low) {
   const tuft = plants.blades
 
   // The terrace under these plants shares the ground material with the lawn.
-  // Dense low hedge and a line of separated shrubs beside the east wall.
+  // Low planting below the Academic Building letters. Preserve the
+  // random sequence for the shrubs in the rest of the garden.
   for (let i = 0; i < 14; i++) {
     const [x, z] = world(academicAxis, 18.57 + i * 0.401, 10.75 + rnd() * 0.58)
-    bush(x, z, 0.71 + rnd() * 0.48, 1.18)
+    courtBush(x, z, 0.676 + rnd() * 0.409, 1.28)
   }
   for (let i = 0; i < 7; i++) {
     const [x, z] = world(academicAxis, 25.78, 7.59 - i * 0.946)
-    bush(x, z, 0.39 + rnd() * 0.44, 0.64 + rnd() * 0.29)
+    courtBush(x, z, 0.091 + rnd() * 0.125, 0.815 + rnd() * 0.384)
   }
   for (let i = 0; i < 8; i++) {
     const [x, z] = world(academicAxis, 19.7 + i * 0.439, 12.44 + rnd() * 0.26)
-    bush(x, z, 0.46 + rnd() * 0.29, 0.924)
+    courtBush(x, z, 0.345 + rnd() * 0.28, 1.044)
   }
   // Small foundation beds visible from the lower plaza.
   for (let k = 0; k < 28; k++) {
@@ -362,7 +363,7 @@ export function garden(art, low) {
     ]) {
       const a = bayCuts[i] + (bayCuts[i + 1] - bayCuts[i]) * v
       const [x, z] = plazaPoint(curveIn + (curveOut(a) - 0.197 - curveIn) * u, a)
-      bush(x, z, 0.325 + 0.167 * rnd(), 0.428 + 0.255 * rnd(), false, -12.076 - 1.086 * u)
+      plants.courtShrub(x, z, 0.352 + 0.165 * rnd(), 0.612 + 0.274 * rnd(), -12.076 - 1.086 * u)
     }
   }
   for (const [inner, back, front, start, end] of plazaPlanters) {
@@ -372,7 +373,7 @@ export function garden(art, low) {
       const [x, z] = stairPoint(start + (end - start) * f, v)
       const y = -12.126,
         d = 0.28 + 0.31 * f
-      bush(x, z, 0.35, d, false, y)
+      plants.courtShrub(x, z, 0.35, d, y)
       for (let k = 0; k < 5; k++) {
         const angle = rnd() * TAU,
           r = d * 0.39 * rnd()
@@ -384,7 +385,7 @@ export function garden(art, low) {
       }
     }
   }
-  academicLawn(art, bush, rnd, fan)
+  academicLawn(art, plants.courtShrub, rnd, fan)
   // The dusk photo resolves a line of shrubs beneath the office lights.
   // Individual crowns and spacing in the shade of the canopy are estimates.
   for (const [u, h] of [

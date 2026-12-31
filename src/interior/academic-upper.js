@@ -4,7 +4,8 @@ import { half } from './model.js'
 // The 2024 diagrams are schematic. Register each one independently to
 // the A001 wing offsets, stair cores and elevator shafts. Keep the two
 // 1.96 m main corridors at the built stair openings even where the hand
-// drawn walls drift. Room functions follow the diagrams, without names.
+// drawn walls drift. The outer room dividers land on the brick piers
+// between window slots. Room functions follow the diagrams, without names.
 const grey = 'carpet #8c877f',
   bath = 'tile #dbd8cc',
   wet = { floor: 'tile #c2b898', wall: 'plaster #92aba6' },
@@ -83,8 +84,8 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
       [-16.946, 3.589],
       [-13.98, 3.589],
       [-13.98, 8.704],
-      [-14.98, 8.704],
-      [-14.98, 12.55],
+      [-14.479, 8.704],
+      [-14.479, 12.55],
       [-22.59, 12.55],
     ],
     0,
@@ -140,7 +141,7 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
   stock('a2-materials', 'Class materials', [-6.538, 4.12, -3.914, 6.58], half)
   door(front, 'prep2')
   door(front, 'a2-materials')
-  office('a2-office-3', 'Biology office', [-14.98, 8.704, -9.114, 12.55], Math.PI)
+  office('a2-office-3', 'Biology office', [-14.479, 8.704, -9.114, 12.55], Math.PI)
   door('a2-south', 'a2-office-3', [-10.942, 8.704])
   wc('a2-office-wash', [-9.114, 10.526, -6.666, 12.55], -half, 'compact')
   door('a2-office-3', 'a2-office-wash')
@@ -200,7 +201,7 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
   door(east, 'east-wash2')
   stock('a2-east-store', 'Chemistry supplies', [7.647, -5.732, 9.121, -3.259])
   door(east, 'a2-east-store')
-  hall('a2-cross', 'Lab passage', [6.61, -7.539, 17.47, -5.732])
+  hall('a2-cross', 'Lab passage', [6.61, -7.539, 16.762, -5.732])
   open('a2-lounge-9', 'a2-cross')
   recess('east-turn2', 'East passage', [14.852, -5.732, 17.47, -3.259], {
     arrival: [15.684, -5.139, 0.419],
@@ -209,10 +210,10 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
   open('east-turn2', 'a2-cross')
   office('east-office2', 'Chemistry office', [6.61, -12.22, 11.84, -7.539])
   door('a2-cross', 'east-office2', [10.477, -7.539])
-  add('a2-prep', 'Biology and chemistry storage', 'ag-supplies', [11.84, -12.22, 17.47, -7.539], wet)
+  add('a2-prep', 'Biology and chemistry storage', 'ag-supplies', [11.84, -12.22, 16.762, -7.539], wet)
   door('a2-cross', 'a2-prep', [13.507, -7.539])
-  teach('a2-chemistry-6', 'General chemistry', 'chemistry', [17.47, -12.22, 24.88, -5.732], 0, wet)
-  door('a2-cross', 'a2-chemistry-6', [17.47, -6.635], 1.223)
+  teach('a2-chemistry-6', 'General chemistry', 'chemistry', [16.762, -12.22, 24.88, -5.732], 0, wet)
+  door('a2-cross', 'a2-chemistry-6', [16.762, -6.635], 1.223)
   teach(
     'a2-class',
     'Chemistry classroom',
@@ -333,8 +334,8 @@ function humanities(kit, windows) {
       [-14.463, -7.25],
       [-14.463, -0.845],
       [-16.751, -0.845],
-      [-16.751, 0.934],
-      [-22.59, 0.934],
+      [-16.751, 1.163],
+      [-22.59, 1.163],
     ],
     0,
     { fit: [-22.59, -7.25, -14.463, -0.845] },
@@ -343,8 +344,8 @@ function humanities(kit, windows) {
   teach('a3-classroom-3', 'English classroom', 'classroom', [-14.463, -7.25, -6.639, -0.845])
   door('west-recess3', 'a3-classroom-3')
   open('a3-classroom-1', 'a3-classroom-3')
-  stock('prep3', 'Language supplies', [-22.59, 0.934, -20.442, 3.589])
-  stock('a3-supplies', 'Teaching materials', [-20.442, 0.934, -16.751, 3.589])
+  stock('prep3', 'Language supplies', [-22.59, 1.163, -20.442, 3.589])
+  stock('a3-supplies', 'Teaching materials', [-20.442, 1.163, -16.751, 3.589])
   teach('a3-japanese', 'Japanese classroom', 'language', [-22.59, 3.589, -6.639, 12.55], Math.PI)
   door('a3-japanese', 'prep3')
   door('a3-japanese', 'a3-supplies')
@@ -515,7 +516,11 @@ function science(kit, windows) {
     [
       [14.852, -12.22],
       [24.88, -12.22],
-      [24.88, -4.012],
+      [24.88, -3.699],
+      // A short return leaves the outer window on the science side
+      // and the clear corner by the 2405 cart on the lab side.
+      [24.349, -3.699],
+      [24.349, -4.012],
       [19.344, -4.012],
       [19.344, -3.259],
       [16.732, -3.259],
@@ -528,7 +533,7 @@ function science(kit, windows) {
       wall: 'plaster #ede5d2',
       floorOrigin: [21.419, -2.525],
       height: 3.082,
-      ceilingOrigin: [23.627, -12.073],
+      ceilingOrigin: [23.54, -11.872],
       lamps: false,
       windows: (edge, start, end) =>
         windows(edge, start, end).map((p) => ({
@@ -574,7 +579,7 @@ function science(kit, windows) {
   wc('a4-east-wash', [15.874, 0.349, 17.644, 1.996], half)
   door('a4-out', 'east-wash4')
   door('a4-out', 'a4-east-wash')
-  office('a4-office-8', 'Physics office', [11.942, 3.589, 17.644, 7.67], Math.PI)
+  office('a4-office-8', 'Physics office', [11.942, 3.589, 16.763, 7.67], Math.PI)
   door('a4-inner', 'a4-office-8', [13.508, 3.589])
   teach(
     'a4-physics-6',
@@ -582,10 +587,12 @@ function science(kit, windows) {
     'physics',
     [
       [19.344, -4.012],
-      [24.88, -4.012],
+      [24.349, -4.012],
+      [24.349, -3.699],
+      [24.88, -3.699],
       [24.88, 7.67],
-      [17.644, 7.67],
-      [17.644, 3.589],
+      [16.763, 7.67],
+      [16.763, 3.589],
       [19.344, 3.589],
     ],
     0,

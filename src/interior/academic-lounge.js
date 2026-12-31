@@ -280,7 +280,7 @@ function windows(f, w) {
   for (const win of f.model.windows) {
     if (win.room !== f.room.id) continue
     const u = f.x - win.x
-    const q = f.at(u, 0)
+    const q = f.at(u, f.z - win.z)
     const n = u < w / 2 ? 63 : 36
     const top = 2.95,
       step = 0.0254,

@@ -163,6 +163,51 @@ const letters = {
       [17, -2, 1, 13],
     ],
   ],
+  B: [
+    81,
+    [
+      [0, 0],
+      [0, 100],
+      [42, 100],
+      [78, 100, 78, 74],
+      [78, 57, 64, 53],
+      [81, 48, 81, 29],
+      [81, 0, 45, 0],
+    ],
+    [
+      [20, 18],
+      [44, 18],
+      [60, 18, 60, 31],
+      [60, 44, 43, 44],
+      [20, 44],
+    ],
+    [
+      [20, 61],
+      [41, 61],
+      [57, 61, 57, 72],
+      [57, 82, 41, 82],
+      [20, 82],
+    ],
+  ],
+  G: [
+    91,
+    [
+      [90, 13],
+      [75, -2, 49, -2],
+      [1, -2, 1, 50],
+      [1, 102, 50, 102],
+      [74, 102, 89, 87],
+      [76, 72],
+      [65, 83, 51, 83],
+      [22, 83, 22, 50],
+      [22, 17, 51, 17],
+      [63, 17, 70, 23],
+      [70, 39],
+      [48, 39],
+      [48, 56],
+      [90, 56],
+    ],
+  ],
   C: [
     89,
     [
@@ -342,11 +387,10 @@ function outline(shapes, x, y, w, h, data) {
   shapes.push(shape)
 }
 
-// Both lines of the lobby sign are shallow cut letters. A single
-// extrusion for each line leaves the counters open to the wall.
-export function mountedLetters(text) {
+// Each line of raised lettering forms one mesh. A slightly larger
+// inset gives the Academic Building its slimmer metal strokes.
+export function mountedLetters(text, tracking = 10, inset = 4.1) {
   const glyphs = [...text].map((c) => letters[c])
-  const tracking = 10
   const width = glyphs.reduce((n, [w]) => n + w + tracking, -tracking)
   const shapes = []
   let x = 0
@@ -360,7 +404,7 @@ export function mountedLetters(text) {
     bevelSize: 1,
     bevelThickness: 1,
     bevelSegments: 1,
-    bevelOffset: -4.1,
+    bevelOffset: -inset,
   })
   return mesh.translate(-width * 0.5, -50, -6).scale(1 / width, 0.01, 1 / 14)
 }

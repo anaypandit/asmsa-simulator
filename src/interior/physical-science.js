@@ -125,8 +125,8 @@ function folder(f) {
 // The photographs end at the back corner. Use the adjoining lab's
 // cabinet finish and power drops as a guide for the unseen prep area.
 function preparation(f) {
-  pinboard(f.at(20.88, -4.205, Math.PI), 2.438)
-  const rear = f.at(23.544, -4.456, Math.PI)
+  pinboard(f.at(20.654, -4.205, Math.PI), 2.076)
+  const rear = f.at(23.055, -4.456, Math.PI)
   const worktop = cabinetBank(rear, 2.227)
   const light = 'oak #e8dec6'
   const upper = mounted(rear, 0.313, 0.19, 2.2)
@@ -192,13 +192,13 @@ export function physicalScience(f, { track, cradle, level }) {
   labTiles(f, true)
   board(f.at(20.253, -12.042), 4.196)
   const rows = [
-    [21.986, -5.9455, 0, 1],
-    [19.361, -5.9455, 0, -1],
+    [21.899, -5.7445, 0, 1],
+    [19.361, -5.7445, 0, -1],
     [20.962, -9.1315, 0, 1],
     [19.109, -9.1315, 0, -1],
     [17.037, -9.944, 0, -1],
-    [23.681, -11.549, half, -1],
-    [24.251, -10.233, 0, -1],
+    [22.701, -11.549, half, -1],
+    [24.251, -10.016, 0, -1],
     [24.389, -7.329, 0, -1],
   ]
   for (const [i, [x, z, a, side]] of rows.entries()) {
@@ -224,6 +224,6 @@ export function physicalScience(f, { track, cradle, level }) {
     for (const s of [-1, 1]) slats(b.at(side * (0.641 + 0.016 * s), s * 0.432, -side * half + 0.07 * s))
   }
   preparation(f)
-  f.at(22.049, -7.207, -0.066).seat(0, 'bench')
+  f.at(21.962, -7.006, -0.066).seat(0, 'bench')
   f.target(20.833, -5.486, 2.099, 0.55)
 }

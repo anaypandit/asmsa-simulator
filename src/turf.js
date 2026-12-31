@@ -30,6 +30,19 @@ const rim = [
   [16.22, 12.34, 14.26],
   [18.96, 12.03, 12.04],
 ]
+// The lower bank facing Whittington dries unevenly under the tree.
+// Keep some green down the slope and feather out before the hedge.
+// This is a seasonal impression from August, not a vegetation survey.
+const bank = [
+  [126.6, 45.4, 45.4],
+  [128.1, 38.2, 50.1],
+  [130.2, 35.7, 51.8],
+  [133.5, 32.4, 52.4],
+  [137.4, 32.7, 52.2],
+  [140.1, 32.6, 54.2],
+  [143.2, 36.6, 52.3],
+  [145.1, 45.1, 45.1],
+]
 const smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v))
 const mix = (a, b, t) => a + (b - a) * t
 // Noise in metres keeps clumps fixed when the detail window moves.
@@ -94,6 +107,12 @@ function stamp(g, cross, x0, z0, w, d, strength) {
           pixels[k + 1] = 142 + 25 * dry + 10 * grain
           pixels[k + 2] = 74 + 29 * dry + 6 * grain
           pixels[k + 3] = 255 * strength * alpha
+        } else if (cross === bank) {
+          const wear = smooth(0.553 + 0.249 * grain + 0.413 * soil + 0.227 * drift)
+          pixels[k] = 150 + 22 * grain + 18 * wear
+          pixels[k + 1] = 134 + 15 * grain
+          pixels[k + 2] = 89 + 14 * grain
+          pixels[k + 3] = 255 * strength * alpha * (0.467 + 0.53 * wear)
         } else {
           pixels[k] = 148 + 19 * grain
           pixels[k + 1] = 142 + 14 * grain
@@ -108,6 +127,7 @@ function stamp(g, cross, x0, z0, w, d, strength) {
 }
 
 export function tintGrass(g, near) {
+  if (near(136, 44, 16)) stamp(g, bank, 124, 30, 24, 27, 0.91)
   if (near(-62, 1.6, 14)) stamp(g, upper, -74, -6, 24, 15, 1.013)
   if (near(22, 10, 20)) stamp(g, lower, 7, -1, 34, 21, 0.203)
   if (near(11, 16, 13)) stamp(g, rim, 1, 10, 20, 14, 0.237)

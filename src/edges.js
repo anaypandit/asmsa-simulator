@@ -13,11 +13,12 @@ import { wallFaces } from './pine-walls.js'
 import { roughStone, pineMasonry } from './stone.js'
 import { ground, roads, surface, widths } from './campus.js'
 import { rampRail } from './ramp-rail.js'
-import { stations, slab, coping } from './plaza-walk.js'
+import { stations, slab } from './plaza-walk.js'
+import { retainingWall } from './plaza-coping.js'
 import { wallsByStreet, terraceCurb, warningPads, lotBoundary, medianIslands } from './grounds.js'
 
 export function streetEdges(art) {
-  const { beam, poly, masonry } = art
+  const { beam, poly } = art
   const stone = roughStone(),
     pineFacing = pineMasonry()
   connector(art, stone)
@@ -25,37 +26,6 @@ export function streetEdges(art) {
   upperFixtures(art)
   pineTerrace(art)
   cedarParking(art, stone)
-  function retaining(line, color, cap, style) {
-    const v = (x, z, y) => [x, y, z]
-    for (let i = 1; i < line.length; i++) {
-      const [x, z, a] = line[i - 1],
-        [u, w, b] = line[i]
-      const h0 = ground(x, z) - 2.5,
-        h1 = ground(u, w) - 2.5
-      const step = style === 'step' && i >= 7 ? coping[i - 7] : null
-      const A = v(x, z, step ?? a),
-        B = v(u, w, step ?? b)
-      // A shallow solid return keeps soil inside the wall at its
-      // ends and at the three changes in coping height.
-      const radial = 0.092 / Math.hypot(u - x, w - z)
-      const offset = ([s, h, t], m) => [s + (z - w) * radial * m, h, t + (u - x) * radial * m]
-      const C = v(u, w, h1),
-        D = v(x, z, h0)
-      for (const side of [1, -1])
-        poly(
-          [A, B, C, D].map((p) => offset(p, side)),
-          color,
-          masonry,
-        )
-      for (const [top, btm] of [
-        [A, D],
-        [B, C],
-      ])
-        poly([offset(top, 1), offset(top, -1), offset(btm, -1), offset(btm, 1)], color, masonry)
-      beam(A, B, 0.232, cap)
-      if (i >= 8 && step !== null) beam(A, v(x, z, coping[i - 8]), 0.158, cap)
-    }
-  }
   // The distinct cuts visible from Pine Street. Both surfaces, their
   // collision boxes and the painted verge use the same surveyed breaks.
   for (const [k, line] of wallFaces.entries()) {
@@ -100,8 +70,8 @@ export function streetEdges(art) {
   // CIC planting pockets and the sloping return to the Whittington sidewalk.
   for (const [i, line] of wallsByStreet.entries())
     if (i === 1) rampRail(art)
-    else retaining(line, i === 2 ? '#c4a981' : '#b89572', '#decfb9', i === 2 ? 'step' : '')
-  for (const { vertices } of slab) poly(vertices, '#d2cbbb')
+    else retainingWall(art, line, i === 2)
+  for (const { vertices } of slab) poly(vertices, '#b4ab9e', treadFinish)
   const lower = ([x, h, z]) => [x, h - 0.43, z]
   const fascia = (a, b) => poly([a, b, lower(b), lower(a)], '#b8a389')
   for (let i = 0; i < stations.length; i++) {

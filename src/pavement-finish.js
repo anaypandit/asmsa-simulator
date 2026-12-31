@@ -144,8 +144,11 @@ export function pavementFinish(low, joints) {
       // loses its fibers. Retain their relief right through the center.
       vec2 wornArea=abs(vSite.xz-vec2(-62.,1.5));
       float stubble=0.;
-      if(wornArea.x<12. && wornArea.y<7.5 && vSeam.x>.05){
-        stubble=(1.-turf)*smoothstep(.088,.175,albedo.g-albedo.b);
+      vec2 bank=abs(vSite.xz-vec2(136.,43.5));
+      bool avenue=bank.x<12. && bank.y<13.5;
+      if(((wornArea.x<12. && wornArea.y<7.5) || avenue) && vSeam.x>.05){
+        stubble=(1.-turf)*(avenue?smoothstep(.048,.115,albedo.g-albedo.b):
+                          smoothstep(.088,.175,albedo.g-albedo.b));
         turf+=stubble;
       }
       // Normalize by brightness so the beds still read as mulch in shade.

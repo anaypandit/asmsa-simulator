@@ -236,7 +236,10 @@ function lectureDesks(f, w, d, subject, rnd, side) {
   })
   if (!digital)
     instructor(
-      f.at(-w * 0.5 + 0.913, -d * 0.5 + (side ? 1.367 : f.room.id === 'a4-classroom-9' ? 1.351 : 1.228)),
+      f.at(
+        -w * 0.5 + (f.room.id === 'a4-classroom-0' ? 1.431 : 0.913),
+        -d * 0.5 + (side ? 1.367 : f.room.id === 'a4-classroom-9' ? 1.351 : 1.228),
+      ),
     )
 }
 
@@ -340,7 +343,7 @@ function pairedClasses(f, w, d, H, rnd) {
     for (const col of [-1, 1]) {
       for (const z of [-0.756, 1.106]) row(f.at(col * 1.875 - 0.184, z), 2.341, 'classroom', rnd, z < 0)
     }
-    instructor(f.at(-w / 2 + 1.047, -d / 2 + 1.287))
+    instructor(f.at(-w / 2 + 1.283, -d / 2 + 1.287))
     stacks(f.at(-1.188, d / 2 - 0.318, Math.PI), 2.971, 1.253, 3)
     pinboard(f.at(-w / 2 + 0.19, 0.524, half), 2.288)
     f.target(2.969, 2.199, -2.496, 0.224)
@@ -350,7 +353,7 @@ function pairedClasses(f, w, d, H, rnd) {
 function languages(f, w, d, rnd) {
   if (f.room.id === 'a3-japanese') return japanese(f, w, d)
   const spanish = f.room.id === 'a3-language-0'
-  board(f.at(spanish ? 0.011 : -0.228, -d / 2 + 0.205), 4.284)
+  board(f.at(spanish ? 0.445 : -0.228, -d / 2 + 0.205), 4.284)
   const side = spanish ? 1 : -1
   pinboard(f.at(side * (w / 2 - 0.191), -0.126, -side * half), 2.777)
   if (spanish) seminar(f, w, d)
@@ -411,8 +414,9 @@ function upperMath(f, w, d, H, rnd) {
   const entrance = fisher ? -4.479 : -3.23
   const width = d,
     depth = w
-  const wall = q.at(id === 'a5-math-5' ? 1.186 : -0.066, -depth / 2 + 0.208)
-  mathWall(wall, Math.min(6.964, width), H)
+  const corner = id === 'a5-math-5'
+  const wall = q.at(corner ? 0.493 : -0.066, -depth / 2 + 0.208)
+  mathWall(wall, Math.min(corner ? 5.578 : 6.964, width), H)
   const narrow = width < 7.2
   const rows = fisher ? 4 : 3
   const spacing = narrow ? 1.446 : 1.971

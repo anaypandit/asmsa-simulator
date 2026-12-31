@@ -10,7 +10,7 @@ test('Both art studios have clear return windows and a usable approach to the sh
   assert.equal(a.room.classCode, '2104')
   for (const id of ['a1-ceramics-0', 'a1-meeting-3']) {
     const r = a.floor.rooms.find((q) => q.id === id)
-    const edge = a.model.windows.find((w) => w.room === id && Math.abs(w.x - r.x0) < 0.01)
+    const edge = a.model.windows.find((w) => w.room === id && Math.abs(w.x - r.x0 - 0.175) < 0.001)
     const rack = a.model.obstacles.find(
       (o) => o.room === id && o.kind === 'furniture' && o.x < r.x0 + 0.6 && o.w > 3,
     )

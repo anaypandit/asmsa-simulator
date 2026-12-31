@@ -68,7 +68,7 @@ test('Selig Auditorium keeps the same light field at the balcony and on the main
   }
 })
 
-test('Seventeen indoor views retain their camera times, exposure and source uncertainty', () => {
+test('Indoor views distinguish uncertain lighting studies from capture dates', () => {
   const expected = new Map([
     ['union', ['2:45 AM', 6.966]],
     ['suite', ['3:13 PM', 9.937]],
@@ -91,13 +91,18 @@ test('Seventeen indoor views retain their camera times, exposure and source unce
   for (const shot of indoorViews) {
     const record = expected.get(shot.code)
     assert.equal(shot.light === 'Photo', !!record)
-    assert.equal(Boolean(shot.captured), !!record)
+    assert.equal(Boolean(shot.captured ?? shot.lightStudy), !!record)
+    assert.equal(Boolean(shot.lightStudy), shot.code === 'motion')
+    if (shot.lightStudy) {
+      assert.equal(shot.captured, undefined)
+      assert.equal(shot.date, 'Uploaded Feb 2026')
+    }
     assert.equal(
       Boolean(shot.flash),
       ['life', 'suite', 'robotics', 'exhibits', 'reslife', 'folds'].includes(shot.code),
     )
     if (!record) continue
-    const date = new Date(shot.captured)
+    const date = new Date(shot.captured ?? shot.lightStudy)
     assert.equal(localTime(date).label, record[0])
     assert.equal(solarPosition(date).elevation > 0, shot.code !== 'union')
     assert.equal(Boolean(shot.estimated), shot.code !== 'landing')

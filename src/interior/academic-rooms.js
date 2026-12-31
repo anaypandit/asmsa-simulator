@@ -193,7 +193,20 @@ function office(f, w, d) {
   const k = seed(f.room.id)()
   const wood = k > 0.52 ? dark : 'oak #975d41'
   const corner = f.room.id === 'ag-north-c'
-  const x = corner ? -0.036 : w > 6 ? -w * 0.231 : w > 3 ? (w < 3.84 ? -0.036 : -0.305) : 0
+  const aligned = ['ag-north-d', 'a5-sw'].includes(f.room.id)
+  const x = aligned
+    ? -0.382
+    : f.room.id === 'ag-records'
+      ? 0.335
+      : corner
+        ? -0.036
+        : w > 6
+          ? -w * 0.231
+          : w > 3
+            ? w < 3.84
+              ? -0.036
+              : -0.305
+            : 0
   const main = f.at(x, -d / 2 + 0.619)
   const length = Math.min(w - 0.586, corner ? 1.347 : w < 3.84 && w > 3 ? 1.571 : 1.809)
   table(main, length, 0.817, 0.746, wood)
@@ -208,8 +221,9 @@ function office(f, w, d) {
   } else if (corner) {
     cabinet(f.at(w / 2 - 0.393, 1.081, -half), 1.723, 0.445, 0.911, wood)
   } else if (w > 3.151 && d > 3.169 && f.room.id !== 'ag-records') {
-    const q = f.at(w / 2 - 0.394, w < 3.84 ? -d / 2 + 1.31 : -0.064, -half)
-    cabinet(q, Math.min(d - 1.064, 2.211), 0.483, 0.876, wood)
+    const endPost = ['ag-north-d', 'a5-office-0', 'a5-sw'].includes(f.room.id)
+    const q = f.at(w / 2 - 0.394, endPost ? -d / 2 + 2.206 : w < 3.84 ? -d / 2 + 1.31 : -0.064, -half)
+    cabinet(q, endPost ? 1.671 : Math.min(d - 1.064, 2.211), 0.483, 0.876, wood)
     q.box(0.284, 1.072, 0.017, 0.301, 0.376, 0.307, '#253c4c')
     q.box(0.284, 1.076, 0.175, 0.213, 0.147, 0.019, '#eae7da')
     if (d > 3.9 && w < 6) {
@@ -224,7 +238,12 @@ function office(f, w, d) {
     table(bench, 1.426, 1.132, 0.744, dark)
     for (const s of [-1, 1])
       for (const t of [-1, 1]) chair(bench.at(0.386 * s, t * 0.823, t > 0 ? Math.PI : 0), ink, 'soft')
-    sofa(f.at(-w / 2 + 0.615, 0.031, half), 1.991, neutral)
+    const returnWall = f.room.id === 'ag-office-d'
+    sofa(
+      f.at(-w / 2 + (returnWall ? 0.71 : 0.615), returnWall ? 0.397 : 0.031, half),
+      returnWall ? 1.824 : 1.991,
+      neutral,
+    )
   }
   if (w <= 3 && d > 4.44) stacks(f.at(w / 2 - 0.343, 0.212, -half), 1.531, 1.726, 5)
   if (f.room.id === 'ag-office-a') f.target(-1.467, d / 2 - 1.068, Math.PI - 0.948, 0.322)
@@ -477,16 +496,16 @@ export function academicRoom(f, w, d, H) {
       // The lab floor's lounge opens to the passage behind the stair.
       // Keep the south edge clear of the through route.
       {
-        const side = f.at(-w / 2 + 0.708, -0.963, half)
-        sofa(side, 2.613, 'fabric #51616c')
+        const side = f.at(-w / 2 + 0.708, -0.177, half)
+        sofa(side, 2.21, 'fabric #51616c')
         table(side.at(0, 1.226), 1.471, 0.687, 0.444, oak)
         book(side.at(0.313, 1.226, 0.238, 0.446), 0.263, '#516a58')
         cup(side.at(-0.447, 1.228, 0, 0.446))
-        for (const i of [-1, 0, 1]) print(side.at(i * 0.95, -0.558, 0, 1.72), 0.797, 0.889, i + 6)
+        for (const i of [-1, 0, 1]) print(side.at(i * 0.865, -0.558, 0, 1.72), 0.797, 0.889, i + 6)
         for (const s of [-1, 1]) chair(side.at(0.856 * s, 2.522, -s * 0.191 + Math.PI), '#436267', 'soft')
         planter(f.at(w / 2 - 0.695, -d / 2 + 0.697), 1.387)
         stacks(f.at(w / 2 - 0.361, -0.058, -half), 2.38, 1.173, 3)
-        cabinet(f.at(-w / 2 + 0.403, 1.983, half), 1.761, 0.491, 0.911, maple)
+        cabinet(f.at(-w / 2 + 0.403, 2.113, half), 1.638, 0.491, 0.911, maple)
         f.target(-0.191, 2.537, -2.897, 0.239)
       }
       break

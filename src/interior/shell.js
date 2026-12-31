@@ -6,15 +6,36 @@ const dark = 'metal #363c40'
 const glass = 'glass #bcd2d7'
 const cream = 'plaster #ebe7de'
 
-function sill(f, w, bottom, top, depth, paint, other) {
+function sill(f, w, bottom, top, depth, paint, other, left = 0, right = 0) {
   if (top - bottom <= 0.0001 || w <= 0.0001) return
   const y = (bottom + top) / 2
-  f.box(0, y, 0, w, top - bottom, depth, paint)
+  // A convex post needs its plaster and both skirting profiles to
+  // meet at their own depth. Inside turns already overlap out of sight.
+  const shift = (right - left) / 2,
+    extra = right + left,
+    face = depth / 2
+  f.box(shift * face, y, 0, w + extra * face, top - bottom, depth, paint)
   if (other && other !== paint) f.box(0, y, -depth / 2 - 0.002, w, top - bottom, 0.005, other)
   if (bottom === 0) {
     for (const s of other ? [-1, 1] : [1]) {
-      f.box(0, 0.066, s * (depth / 2 + 0.007), w, 0.132, 0.015, '#645e55')
-      f.box(0, 0.014, s * (depth / 2 + 0.017), w, 0.028, 0.012, '#56534e')
+      f.box(
+        shift * (face + 0.0145),
+        0.066,
+        s * (depth / 2 + 0.007),
+        w + extra * (face + 0.0145),
+        0.132,
+        0.015,
+        '#645e55',
+      )
+      f.box(
+        shift * (face + 0.023),
+        0.014,
+        s * (depth / 2 + 0.017),
+        w + extra * (face + 0.023),
+        0.028,
+        0.012,
+        '#56534e',
+      )
     }
   }
 }
@@ -283,7 +304,17 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
   let left = 0
   const solid = (lo, hi) => {
     if (hi <= lo) return
-    sill(at.at(start + (lo + hi) / 2, 0), hi - lo, 0, H, thickness, paint, reverse)
+    let l = 0,
+      r = 0
+    if (!other && room.miters) {
+      const [x, z] = edge.point(start + lo)
+      const [u, v] = edge.point(start + hi)
+      for (const p of room.miters) {
+        if (Math.hypot(p.x - x, p.z - z) < 0.001) l = p.run
+        if (Math.hypot(p.x - u, p.z - v) < 0.001) r = p.run
+      }
+    }
+    sill(at.at(start + (lo + hi) / 2, 0), hi - lo, 0, H, thickness, paint, reverse, l, r)
     // Collision walls include the glass and window frames. Only a
     // floor-to-ceiling piece of solid wall can hide a reflection.
     if (partition && !/^(glass|view|mesh) /.test(paint)) {
@@ -307,12 +338,35 @@ function span(model, edge, at, start, end, thickness, paint, reverse) {
       hi = Math.min(w, mid + width / 2)
     if (hi - lo < 0.185 || head <= base) continue
     solid(left, lo)
-    const g = at.at(start + (lo + hi) / 2, 0),
-      upper = Math.min(H, head)
-    sill(g, hi - lo, 0, base, thickness, paint, reverse)
-    sill(g, hi - lo, upper, H, thickness, paint, reverse)
+    const wallFrame = at.at(start + (lo + hi) / 2, 0)
+    const upper = Math.min(H, head)
+    sill(wallFrame, hi - lo, 0, base, thickness, paint, reverse)
+    sill(wallFrame, hi - lo, upper, H, thickness, paint, reverse)
+    // Recessed exterior windows keep their own jambs. Lights,
+    // reflections and shades must all refer to the glass plane.
+    const g = spec.reveal ? wallFrame.at(0, spec.reveal) : wallFrame
+    if (spec.reveal) {
+      const y = (upper + base) / 2
+      const d = spec.reveal + 0.067
+      for (const sign of [-1, 1])
+        wallFrame.box(sign * (hi - lo + 0.096) * 0.5, y, d * 0.5, 0.097, upper - base + 0.096, d, paint)
+      for (const h of [base - 0.021, upper + 0.021])
+        wallFrame.box(0, h, d * 0.5, hi - lo + 0.003, 0.044, d, paint)
+    }
     if (spec.install) spec.install(g, hi - lo, base, upper)
-    else panes(g, hi - lo, base, upper, style, thickness, columns, rails, !other && !spec.interior, spec)
+    else
+      panes(
+        g,
+        hi - lo,
+        base,
+        upper,
+        style,
+        spec.reveal ? 0.093 : thickness,
+        columns,
+        rails,
+        !other && !spec.interior,
+        spec,
+      )
     if (other)
       model.internalPanes.push({ x: g.x, z: g.z, a: g.a, w: hi - lo, room: room.id, other: other.id })
     // A roofed terrace is another navigable room. Its common wall

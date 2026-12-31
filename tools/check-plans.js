@@ -113,7 +113,14 @@ const end = room('ag-office-d')
 const joint = room('entry').x1
 const extent =
   (joint - west.x0) * (room('vestibule').z1 - west.z0) + (end.x1 - joint) * (end.z1 - room('ag-north-a').z0)
-assert.ok(Math.abs(extent - sum - lift - recess) < 0.00001, 'Academic ground plate has a gap or overlap')
+// Cross-sectional areas behind the five post profiles in the two
+// otherwise rectangular wings. See the independent end-wall traces in
+// academic-upper.test.js. This is a check on clipping and adjacency.
+const posts = 1.2453915 + 3.1748385
+assert.ok(
+  Math.abs(extent - sum - lift - recess - posts) < 0.00001,
+  'Academic ground plate has a gap or overlap',
+)
 console.log(
   'Academic first floor',
   feet(sum),
@@ -121,6 +128,8 @@ console.log(
   feet(lift),
   'recess',
   feet(recess),
-  'full outline',
+  'corner posts',
+  feet(posts),
+  'two bounding rectangles',
   feet(extent),
 )

@@ -157,6 +157,8 @@ export function blinds(q) {
     if (w.room !== q.room.id || w.x > -12) continue
     const at = q.at(w.x, w.z + 0.15, w.a)
     const end = w.x < -14 ? 1.566 : 0.979
+    for (const s of [-1, 1])
+      at.box(s * (w.w * 0.5 - 0.026), w.head - 0.029, -0.066, 0.042, 0.046, 0.103, steel)
     at.box(0, w.head - 0.032, 0, w.w + 0.01, 0.058, 0.047, ink)
     const rows = Math.round((w.head - end) / 0.041)
     sequence(end, w.head - 0.073, rows, (y) =>

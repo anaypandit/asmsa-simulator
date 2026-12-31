@@ -47,7 +47,7 @@ export function motionMarks({ select, at, trace }) {
       p.mat === 'resin #282830' && Math.abs(p.x - plate.x) < 0.18 && p.z > plate.z && p.z < plate.z + 1,
   )
   const inset = select((p) => p.mat === '#242626' && p.x > 23)
-  const blind = select((p) => p.mat === 'metal #68767e' && p.x > 21 && p.z < -12)
+  const blind = select((p) => p.mat === 'metal #68767e' && p.x > 21 && p.z < -11.8)
   const edge = (s, f) => local(s, (f * s.w) / 2, s.h / 2, -s.d / 2)
   at('Table, left', edge(slab, -1), 2, 766)
   at('Table, right', edge(slab, 1), 653, 751)

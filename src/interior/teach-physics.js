@@ -147,7 +147,7 @@ function scope(g, which) {
 
 export function circuits(f, w, d) {
   const rnd = seed('physics-bench')
-  board(f.at(0, -d / 2 + 0.219), 4.037)
+  board(f.at(0.445, -d / 2 + 0.219), 4.037)
   const cabinetWall = f.at(w / 2 - 0.49, -0.054, -half)
   cabinet(cabinetWall, 5.683, 0.667, 0.895, 'oak #a28b66')
   const top = cabinetWall.at(0, 0, 0, 0.898)
@@ -210,6 +210,8 @@ export function optics(f, w, d, H) {
   }
   for (const window of f.model.windows.filter((q) => q.room === f.room.id)) {
     const shade = frame(f.model, window.x, window.z, window.a, 0, f.room)
+    for (const s of [-1, 1])
+      shade.box(s * (window.w * 0.5 - 0.029), H - 0.177, 0.082, 0.036, 0.07, 0.103, steel)
     shade.box(0, H - 0.159, 0.163, window.w + 0.035, 0.098, 0.103, steel)
     shade.box(0, H / 2 + 0.469, 0.164, window.w - 0.019, H - 1.274, 0.029, 'fabric #647078')
     shade.box(0, 1.091, 0.166, window.w + 0.01, 0.033, 0.044, graphite)

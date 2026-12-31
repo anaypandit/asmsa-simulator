@@ -23,16 +23,17 @@ export function runningBond() {
       skew: (rnd() - 0.5) * 0.71,
     }
   })
-  const field = (step) => {
-    const width = size / step
-    const noise = Float32Array.from({ length: width * width }, () => rnd() - 0.5)
+  const field = (step, height = step, sample = rnd) => {
+    const width = size / step,
+      rows = size / height
+    const noise = Float32Array.from({ length: width * rows }, () => sample() - 0.5)
     return (i, j) => {
       const x = Math.floor(i / step),
-        y = Math.floor(j / step)
+        y = Math.floor(j / height)
       const u = i / step - x,
-        v = j / step - y
+        v = j / height - y
       const a = y * width,
-        b = ((y + 1) % width) * width,
+        b = ((y + 1) % rows) * width,
         c = (x + 1) % width
       return (
         (1 - v) * ((1 - u) * noise[a + x] + u * noise[a + c]) +
@@ -43,11 +44,19 @@ export function runningBond() {
   const pores = field(3),
     salt = field(12),
     kiln = field(32)
-  const gray = (data, k, n, g, b) => {
+  // All brickwork is opaque. Pack a second, much larger field into
+  // alpha for airborne dust, rain tracks and variations across lifts.
+  // Independent seeds preserve the original bond, pits and relief.
+  const dirt = random(73142),
+    bloom = field(96, 128, dirt),
+    run = field(8, 128, dirt),
+    fleck = field(24, 32, dirt),
+    streak = field(3, 48, dirt)
+  const gray = (data, k, n, g, b, weather) => {
     data[k] = Math.min(255, n)
     data[k + 1] = Math.min(255, n - g)
     data[k + 2] = Math.min(255, n - b)
-    data[k + 3] = 255
+    data[k + 3] = weather
   }
   for (let j = 0; j < size; j++) {
     const band = Math.floor(j / rows)
@@ -71,8 +80,9 @@ export function runningBond() {
       const mortar = 204 + grain * 27 + pits * 22
       const shade = (1 - face) * mortar + face * (noise + t.light) - shadow
       const blend = (1 - face) * (mortar + 2) + face * (noise * 1.26 + t.tan) - shadow
-      gray(regular, k * 4, shade, 2 + t.warm * 4, 4 + t.warm * 6)
-      gray(buff, k * 4, blend, 1 + t.warm * 6, 2 + t.warm * 10)
+      const weather = 128 + 82 * bloom(i, j) + 47 * run(i, j) + 53 * fleck(i, j) + 54 * streak(i, j)
+      gray(regular, k * 4, shade, 2 + t.warm * 4, 4 + t.warm * 6, weather)
+      gray(buff, k * 4, blend, 1 + t.warm * 6, 2 + t.warm * 10, weather)
       relief[k] = Math.min(255, Math.max(3, 52 + (t.height - 52) * face + noise * 1.423))
     }
   }
@@ -129,7 +139,13 @@ export function projectMasonry(s) {
       seed+=dot(seed,seed.yzx+33.33);
       float change=fract((seed.x+seed.y)*seed.z)-.5;
       float coverage=1.-smoothstep(.085,.55,max(fwidth(surface.x),fwidth(surface.y)));
-      diffuseColor.rgb*=1.+change*.211*coverage;
+      // One extra sample, no extra texture or sampler. These slower
+      // variations stay visible after the mortar joints fall below
+      // a pixel. The alpha channel is linear on an sRGB texture.
+      vec2 mask=vMapUv*vec2(.1843,.1539);
+      float stain=texture2D(map,mask).a-.5;
+      diffuseColor.rgb*=vec3(1.+change*.189*coverage)+stain*vec3(.51,.552,.612);
+      diffuseColor.a=opacity;
     #endif
   `,
   )

@@ -34,8 +34,8 @@ The checks in [check-survey.py](../tools/check-survey.py) compare the [roof plan
 
 | Diagnostic | Compared | Median absolute difference | 90th percentile | Within 25 cm |
 | --- | ---: | ---: | ---: | ---: |
-| [Roof elevations](roof-fit.csv) | 44,035 cells | 1.6 cm | 9.3 cm | 95.5% |
-| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,562 of 1,654 stations | 8.8 cm | 22.9 cm | 92.1% |
+| [Roof elevations](roof-fit.csv) | 43,986 cells | 1.6 cm | 9.3 cm | 95.6% |
+| [Outline to outermost plausible roof echo](roof-edges.csv) | 1,555 of 1,647 stations | 8.5 cm | 22.8 cm | 92.5% |
 
 ![Roof height differences over a shaded relief of laser returns. Larger differences cluster at the former hospital and along narrow edges.](roof-fit.png)
 
@@ -44,6 +44,12 @@ Each colored square covers half a metre on a side. **Teal** is within 10 cm, **g
 - **Height.** Keep the highest valid first return in each 0.5 m cell, skipping withheld and noise classes 7 and 18. At its actual horizontal position, project through all modeled roof facets and retain the highest intersection. The signed difference is model minus return. Keep large discrepancies, including rooftop equipment, vegetation and parapets. Cells without an intersection are outside this diagnostic. Missing or extra roof area is not measured by this statistic.
 - **Outline.** Merge roof polygons including holes, simplify at 2 cm and sample exposed edges roughly every metre. Skip segments shorter than 1.2 m and avoid corners. At each station evaluate the roof 12 cm inward. Reject a conflicting roof 1.2 m opposite. Search 55 cm along either side and 2 m inward and outward for first returns within 78 cm of the reference height. Require three or more returns with the outermost pair no more than 55 cm apart along the normal. The signed result is the outermost compatible echo relative to the outline, positive outward. The median is −5.1 cm. Gaps between laser strikes tend to put the last return inside an edge. Trees and trim can put it outside. These are filtered, correlated samples of roof outlines, not measurements of foundations.
 - **Limits.** Aerial lidar sees roofs much better than vertical faces or spaces under trees. The former hospital has the largest concentration of height discrepancies. Some stations on the academic canopy and auditorium entrance have large outline differences. Roof details, windows, doors, utilities, railings, individual risers, curbs and plantings are interpreted. The metrics do not rate the whole simulator.
+
+### Academic Building
+
+The [clipped roof and post outlines](../src/academic-corners.js) follow the two staggered wings on [Harris sheet A001](INTERIORS.md#checking-the-academic-building-drawings). The sloping sills, coping offsets and upper recesses are estimates. For the main roof, 123 of 125 edge stations passed the filter. Their median absolute difference is 7.0 cm. The median absolute height difference across 3,770 cells is 2.6 cm. These are fits to the same scan that informed the model. The [canopy](roof-edges.csv) is a separate, weaker fit with a 1.95 m difference at the 90th percentile.
+
+On Whittington Avenue the ramp and both retaining walls use the [same stations](../src/plaza-walk.js) as the walking surface. The [cap joints](../src/plaza-coping.js) follow the bends in plan, and the last four tops step down toward the street. A [geometry check](../test/plaza-coping.test.js) verifies that each joint meets both adjacent faces and the level block courses finish under the sloped coping. Stone sizes, rail profiles and the amount of dry ground beneath the tree are visual estimates.
 
 ### Greenhouse and clearing
 

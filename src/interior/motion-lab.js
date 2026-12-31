@@ -17,7 +17,7 @@ function ceiling(f, H) {
   // Two long rows and two fixtures over the wider end of the room.
   for (const x of [-3, 0, 4])
     for (const [i, z] of [-5.5, -1.5, 2.5, 6.5, 10.5].entries()) {
-      if (x < 0 && i < 3) continue
+      if ((x < 0 && i < 3) || (x === 4 && i === 4)) continue
       const u = x0 + x * cell,
         v = z0 + z * cell
       f.box(u, H - 0.013, v, 1.219, 0.024, 0.609, trim)
@@ -58,9 +58,11 @@ function bar(f, x, y, z, r = 0) {
 function cabinets(q) {
   const front = 'plaster #ebe7d6',
     body = '#c3baa6'
-  const left = 0.712,
+  // Keep the sink below the first strip, leaving the lined corner
+  // of the post clear. Preserve the approach to the end of the run.
+  const left = 1.269,
     n = 7,
-    cell = 0.848,
+    cell = (6.648 - left) / n,
     w = cell * n
   const f = q.at(left, 0)
   f.box(w * 0.5, 0.067, 0.414, w - 0.023, 0.134, 0.486, '#777367')
@@ -84,7 +86,7 @@ function cabinets(q) {
   f.block(w * 0.5, 0.454, w, 0.646, 0.921)
   f.block((w + cell * 2) * 0.5, 0.282, cell * 5, 0.359, 2.436, 0, 1.514)
   f.shade(w * 0.5, 0.759, w, 0.38, 0.52)
-  sink(f.at(0.431, 0.493, 0, 0.92), 0.491)
+  sink(f.at(cell / 2, 0.531, 0, 0.92), 0.491)
   // Spare tracks rest in pairs along the wall, one on rubber spacers.
   for (const y of [0.936, 0.994]) {
     for (const x of [3.239, 4.205]) f.box(x, y, 0.529, 0.062, 0.032, 0.192, mat)
@@ -182,7 +184,7 @@ export function motionLab(q, H) {
     [0.176, 2.412, 1.439],
     [0.176, 4.766, 1.451],
     [0.176, 7.116, 1.462],
-    [7.099, 1.73, 1.395],
+    [7.98, 1.73, 1.395],
     [5.409, 4.695, 1.463],
     [5.409, 8.954, 1.294],
   ]

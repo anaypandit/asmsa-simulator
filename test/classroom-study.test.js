@@ -39,11 +39,11 @@ test('The 2307 board and 2403 worktop remain aligned with the close views', () =
     assert.ok(median < 2 && maximum < limit, code + ' ' + median + ' ' + maximum)
   }
 })
-test('Wall reflections use the four window slots and each actual blind height', () => {
+test('Wall reflections use the five window slots and each actual blind height', () => {
   const { model, room } = place('motion')
   const { benchPanes: panes, benchExtents: frames, benchWall: wall } = benchWindows(model, { Vector4 })
   assert.deepEqual(wall.value.toArray(), [room.x0, room.z0, room.x1, room.z1])
-  assert.equal(panes.value.length, 4)
+  assert.equal(panes.value.length, 5)
   const slats = model.pieces.filter((p) => p.room === room.id && p.mat === 'metal #68767e')
   for (const [i, pane] of panes.value.entries()) {
     const [x, z, r, edge] = pane.toArray()

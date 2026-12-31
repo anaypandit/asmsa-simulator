@@ -1,3 +1,4 @@
+import { academicFront } from './academic-front.js'
 import { deckSurface } from './gallery-floor.js'
 import { galleryFurniture } from './gallery-seats.js'
 import { wallLetters } from './cic-lettering.js'
@@ -43,146 +44,16 @@ import {
   signRim,
   signHead,
 } from './landings.js'
-import { academicAxis, cicAxis, blocks, local, world, driveEnclosure } from './layout.js'
+import { academicAxis, cicAxis, world, driveEnclosure } from './layout.js'
 import { frame, hydrant, colors as C, range, span } from './construction.js'
 
 export function academic(art) {
-  const { wall, box, part } = frame(art, academicAxis)
-  const { glass, masonry, flush } = art
-  const tan = '#dac099',
-    trim = '#51473e',
-    dark = '#24212a'
-  // The upper wall steps out in two bands. In the plaza photograph, a
-  // splayed brick sill leads back to the horizontal window. The narrow
-  // lower strips run continuously down the two sides of each panel.
-  function bays(direction, at, intervals, east = false) {
-    const side = wall(direction, at)
-    const underside = 211.612,
-      sill = 213.228,
-      head = 215.039
-    const [first] = intervals[0],
-      last = intervals.at(-1)[1]
-    const stripWidth = 0.614
-    for (let i = 0; i < intervals.length; i++) {
-      const [a, b] = intervals[i],
-        mid = (a + b) / 2,
-        w = b - a
-      const below = direction === 'z+' && !east && i === 2 ? 203.75 : 194.963
-      side.panel(mid, w, below, underside, 0.053, '#483e31')
-      side.panel(mid, w - 2 * stripWidth, below, underside, 0.104, tan, masonry)
-      for (const dir of [-1, 1]) {
-        const center = mid + (dir * (w - stripWidth)) / 2
-        side.panel(center, stripWidth, below, underside, 0.061, dark)
-        side.panel(center, stripWidth - 0.048, below + 0.033, underside - 0.023, 0.071, '#1b1825', glass)
-        for (let j = 0; j < 8; j++) {
-          const y = 196.777 + j * 1.94
-          if (y < below) continue
-          side.panel(center, stripWidth - 0.003, y, y + (j % 2 ? 0.043 : 0.028), 0.079, trim)
-        }
-        if (direction === 'x+' && below < 198) {
-          // Dark grilles on the short face, visible in the 2020 image.
-          side.panel(center, 0.541, 198.24, 199.221, 0.088, '#45443e')
-          span(198.26, 199.19, 9, (y) => side.panel(center, 0.525, y, y + 0.034, 0.121, '#8d8274'))
-        }
-      }
-      const edge = i === 0 ? a - 0.28 : 0.5 * (a + intervals[i - 1][1]) + 0.052
-      const right = i === intervals.length - 1 ? b + 0.28 : 0.5 * (b + intervals[i + 1][0]) - 0.052
-      const upper = (edge + right) / 2,
-        width = right - edge
-      side.panel(upper, width, underside, 212.862, 0.493, tan, masonry)
-      side.panel(upper, width, underside - 0.014, underside + 0.087, 0.551, '#dfc7a4')
-      side.panel(upper, width, head, 216.719, 0.481, tan, masonry)
-      side.panel(upper, width, head - 0.032, head + 0.081, 0.525, '#beaa8b')
-      side.pane(mid, w - 0.151, sill - 0.107, head + 0.024, {
-        columns: direction === 'x-' ? 4 : 5,
-        tint: '#241f24',
-        trim: '#4d453b',
-        offset: 0.058,
-        frame: 0.042,
-        reveal: 0.04,
-        sill: false,
-      })
-      const corner = (t, d, y) => [...side.uv(t, d), y]
-      const { face } = frame(art, academicAxis)
-      face(
-        [
-          corner(a, 0.46, 212.838),
-          corner(b, 0.46, 212.838),
-          corner(b, 0.063, sill),
-          corner(a, 0.063, sill),
-        ],
-        '#c6ad88',
-        masonry,
-      )
-      for (const [j, k] of [
-        [edge, a + 0.072],
-        [b - 0.072, right],
-      ])
-        side.panel((j + k) * 0.5, k - j, 212.823, head, 0.464, tan, masonry)
-      if (i === 0) continue
-      const prev = intervals[i - 1][1]
-      const spread = a - prev
-      if (spread > 1.79) {
-        side.panel((a + prev) * 0.5, spread, 192.8, 216.72, 0.419, tan, masonry)
-      } else {
-        side.panel((a + prev) * 0.5, spread, 193.51, underside, 0.117, tan, masonry)
-        side.panel((a + prev) * 0.5, 0.1, underside, 216.74, 0.337, '#ac9676', masonry)
-      }
-    }
-    for (const [t, d] of [
-      [first, -1],
-      [last, 1],
-    ])
-      side.panel(t + d * 0.332, 0.665, 192.7, 216.696, 0.441, tan, masonry)
-  }
-  // The end-to-end section differs on the short elevations. Their
-  // projecting central pier is a little over three metres wide.
-  for (const block of [blocks.academicWest, blocks.academicEast]) {
-    const [u, v] = local(academicAxis, block.x, block.z)
-    const a = u - block.w * 0.5,
-      b = u + block.w * 0.5,
-      c = v - block.d * 0.5,
-      d = v + block.d * 0.5
-    box(a, b, c, d, 192.53, 216.66, tan, masonry)
-    for (const x of [a, b])
-      for (const z of [c, d]) {
-        part(x, z, 204.868, 1.161, 1.152, 23.668, tan, masonry)
-      }
-    const east = block === blocks.academicEast
-    const pattern = east
-      ? [
-          [2.456, 8.429],
-          [9.237, 16.365],
-          [17.142, 23.523],
-        ]
-      : [
-          [-21.317, -14.711],
-          [-14.039, -7.106],
-          [-6.332, 0.194],
-        ]
-    bays('z-', c, pattern, east)
-    bays('z+', d, pattern, east)
-    if (east) {
-      // Light metal letters, just below the lower ventilation grille,
-      // on the Whittington side of the southeastern corner.
-      const address = wall('x+', b)
-      address.letters(3.266, 4.732, 198.126, 0.464, 'ACADEMIC BUILDING', '#806e56', 0.113)
-      address.letters(3.291, 4.732, 198.153, 0.464, 'ACADEMIC BUILDING', '#d2cfc7', 0.138)
-      bays(
-        'x+',
-        b,
-        [
-          [-10.977, -3.934],
-          [-0.711, 6.358],
-        ],
-        true,
-      )
-    } else
-      bays('x-', a, [
-        [-5.971, 1.022],
-        [4.236, 11.221],
-      ])
-  }
+  const drawing = frame(art, academicAxis)
+  const { wall, box, part } = drawing
+  const { masonry, flush } = art
+  const tan = '#c4b098',
+    trim = '#51473e'
+  academicFront(art, drawing, tan)
   // Rooftop plant enclosure and two offsets at the drop-off. The
   // connector and its piers are drawn with the street edges.
   box(-4.38, 1.48, -4.1, 2.03, 216.58, 219.917, '#aa9d8c', masonry)
@@ -205,16 +76,48 @@ export function academic(art) {
   const front = wall('z+', 23.79)
   front.pane(-2.76, 6.84, 200.86, 202.93, { columns: 5, tint: '#2b3639', trim })
   front.panel(-2.71, 8.74, 198.96, 199.36, 0.17, '#b4a693')
-  const portico = wall('z+', 12.55)
-  portico.pane(-2.78, 7.56, 195.46, 198.94, {
-    columns: 6,
-    rails: [197.83],
-    offset: 0.4,
-    trim: '#96887b',
-    tint: '#27383d',
-  })
-  portico.door(-2.76, 2.24, 195.52, 2.91, 0.562, trim)
-  for (const z of [14.79, 18.4, 21.95]) part(-2.73, z, 199.018, 1.1, 0.29, 0.036, '#ffebbc', art.light)
+  // The A001 lobby has two glazed setbacks flanking a shallow
+  // vestibule. Its front and the playable exit share the same line.
+  // Follow the existing shallow crossfall of the pedestrian apron.
+  // With a level plate the uphill pavement cuts through the threshold.
+  part(-2.7445, 11.807, 195.397, 7.789, 1.51, 0.256, '#bcb6ad', treadFinish, 0, 'box', 0, -0.01045)
+  box(1.15, 1.46, 12.22, 12.55, 195.26, 199.03, tan, masonry)
+  box(-6.639, 1.15, 11.05, 12.55, 198.992, 199.23, '#b7aa94')
+  const lobby = wall('z+', 11.122),
+    portico = wall('z+', 12.55)
+  const pane = (side, a, b, columns) => {
+    side.panel((a + b) / 2, b - a, 195.431, 195.559, 0.064, '#716858', undefined, -0.045)
+    side.pane((a + b) / 2, b - a - 0.052, 195.566, 198.974, {
+      columns,
+      rails: [197.68],
+      frame: 0.052,
+      offset: -0.038,
+      trim: '#82786a',
+      tint: '#263237',
+      sill: false,
+    })
+  }
+  pane(lobby, -6.639, -4.45, 2)
+  pane(lobby, -1.08, 1.15, 2)
+  pane(wall('x-', -4.45), 11.122, 12.55, 1)
+  pane(wall('x+', -1.08), 11.122, 12.55, 1)
+  pane(portico, -4.45, -3.906, 1)
+  pane(portico, -1.614, -1.08, 1)
+  portico.door(-2.76, 2.24, 195.52, 3.441, -0.061, trim)
+  for (const side of [-1, 1]) {
+    for (const y of [196.377, 196.873])
+      portico.panel(-2.76 + side * 0.123, 0.038, y, y + 0.034, 0.112, '#bdb5a8', undefined, -0.02)
+    portico.panel(-2.76 + side * 0.573, 1.052, 195.524, 195.54, 0.158, '#b3a798', undefined, -0.053)
+  }
+  portico.panel(-2.765, 3.423, 198.982, 199.063, 0.103, '#776a59', undefined, -0.056)
+
+  // Flush covers and a soffit hide the underside of the masonry
+  // volume. Finish, lamp positions and frame profiles are estimates.
+  box(-7.11, 1.59, 12.528, 23.794, 199.012, 199.053, '#c8c1b4')
+  for (const z of [14.79, 18.4, 21.95]) {
+    part(-2.73, z, 198.997, 1.201, 0.384, 0.041, '#796f63')
+    part(-2.73, z, 198.969, 1.099, 0.292, 0.018, '#fff2d3', art.light)
+  }
   flush(null, 'academic-building')
 }
 
