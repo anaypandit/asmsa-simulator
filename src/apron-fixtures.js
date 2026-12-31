@@ -3,7 +3,10 @@ import { PI } from './campus.js'
 // The planter light and the square receptacle appear in two ASMSA
 // photographs of the courtyard. Coordinates and heights are estimated.
 // The ribbed jacket, curved cover and clips are visual approximations.
-export const lampLens = 2.49,
+// The planter sits higher than the adjoining sloped walk. The
+// median of the five nearest returns is 206.46 m NAVD88.
+export const lampBase = 0.46,
+  lampLens = 2.49,
   binLid = 0.968
 export function planterLight({ shape, beam, poly, light, simple }, x, y, z) {
   const steel = '#96958c',

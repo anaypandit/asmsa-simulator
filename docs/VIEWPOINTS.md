@@ -46,11 +46,11 @@ For these five dated views, [camera settings](../src/viewpoints.js) guide relati
 
 | View | Aperture | Shutter | ISO | Focal length | Estimated focus distance |
 | --- | --- | --- | --- | --- | --- |
-| Upper campus | f/14 | 1/125 s | 100 | 17 mm | 29.0 m |
-| Above the lawn | f/6.3 | 1/160 s | 100 | 70 mm | 60.3 m |
+| Upper campus | f/14 | 1/125 s | 100 | 17 mm | 29.1 m |
+| Above the lawn | f/6.3 | 1/160 s | 100 | 70 mm | 65.5 m |
 | Clock tower | f/5 | 1/13 s | 1600 | 28 mm | 37.7 m |
-| Pine Street | f/6.3 | 1/20 s | 6400 | 32 mm | 48.5 m |
-| Over the rooftops | f/6.3 | 1/640 s | 200 | 70 mm | 100.1 m |
+| Pine Street | f/6.3 | 1/20 s | 6400 | 32 mm | 44.8 m |
+| Over the rooftops | f/6.3 | 1/640 s | 200 | 70 mm | 98.6 m |
 
 Focal length comes from the photograph metadata. The files do not give subject distance. The simulator uses the median depth of each view’s [architectural reference points](view-control.csv), measured along its optical axis. At the original lighting setting the [lens shader](../src/lens.js) estimates a [thin-lens circle of confusion](https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-28-practical-post-process-depth-field) at each visible depth. This softens the nearest leaves while keeping distant buildings in focus. The effect uses the display resolution and zoom. It is limited to a 12-pixel radius, with less blur at occlusion edges. Low-power rendering may omit it.
 
@@ -303,7 +303,11 @@ On narrow displays, **Site**, **Rooms** and **Plans** open the Outside, Inside a
 
 ## How close is the outdoor framing?
 
-The [control table](view-control.csv) pairs 355 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.358% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.440%**. The 90th percentile is **0.990%** and the largest miss is **2.248%**.
+The [control table](view-control.csv) pairs 355 identifiable points on the photographs with estimated positions of the corresponding building corners, roof breaks, windows, landings and similar features. The median image-plane difference for the twelve fitted cameras is **0.330% of frame width**. Repeating the camera fit with one point withheld each time raises the median for the omitted points to **0.399%**. The 90th percentile is **0.864%** and the largest miss is **2.017%**.
+
+The six views that include the Administration clock use the same four modeled dial centers. Revised [eaves, stair points and planter corners](SURVEY.md#campus-administration) refer to the visible outer faces. The November view above the lawn uses a slightly cooler estimate for the light reaching the brick in shadow. The capture time and solar direction are unchanged.
+
+For the [full-size panorama](https://www.asmsa.org/wp-content/uploads/2024/12/Upper-ASMSA-Campus-Panorama.jpg), two eave corners are read near (2134.5, 297.3) and (1109.5, 263.5) in the 3742 × 1500 original. The second corrects a mark along the receding roof. The [east elevation crop](SURVEY.md#what-the-survey-resolves-at-ground-level) contributes 84 additional horizontal or vertical coordinates on 18 windows, at half a reference pixel per crop pixel. As with the lawn edges, these constraints stay in the camera fit while individual landmarks are withheld. They are excluded from the count of 355.
 
 The clock-tower view uses four bright lamp centers with higher weight and a separate set of 27 marks on the paths across the lawn. The camera fit compares the height of a projected edge at each marked image column. It keeps the edges when withholding individual points. The marks help constrain the camera height, pitch and crop. They do not independently verify the width of the walks. The [pavement test](../test/office-screen.test.js) follows all three edges on the walkable surface, including the foreground strip that was previously out of frame. The ten vents, downspouts and stepped caps are on the modeled face of the screen in front of the building.
 
@@ -319,18 +323,18 @@ The table uses pixels at a reduced reference size. A 5 px miss on a 1,000 px wid
 
 | View | Reference width | Points | Median error | 90th percentile | Largest error | Median with point held out |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Student Center | 930 | 20 | 3.56 | 8.67 | 10.18 | 4.37 |
-| Clock tower | 980 | 29 | 4.09 | 7.86 | 13.78 | 5.25 |
-| Above the lawn | 930 | 25 | 4.86 | 9.73 | 16.38 | 5.72 |
-| Pine Street | 980 | 29 | 4.75 | 9.04 | 13.83 | 5.85 |
+| Student Center | 930 | 20 | 3.58 | 8.01 | 9.41 | 4.85 |
+| Clock tower | 980 | 29 | 3.84 | 6.17 | 12.02 | 4.75 |
+| Above the lawn | 930 | 25 | 3.15 | 6.50 | 7.81 | 3.57 |
+| Pine Street | 980 | 29 | 4.01 | 6.19 | 8.47 | 5.38 |
 | Whittington Avenue | 800 | 20 | 2.49 | 5.26 | 6.67 | 3.22 |
 | The CIC plaza | 910 | 27 | 2.77 | 4.63 | 11.58 | 3.91 |
-| Upper campus | 1024 | 45 | 3.99 | 9.68 | 16.22 | 4.59 |
+| Upper campus | 1024 | 45 | 3.58 | 5.99 | 10.31 | 3.70 |
 | Residence court | 881 | 32 | 3.27 | 5.51 | 16.33 | 3.89 |
 | Café patio | 1500 | 38 | 2.61 | 6.49 | 25.09 | 2.88 |
 | Under the sunshades | 867.5 | 29 | 3.40 | 9.29 | 13.90 | 3.90 |
 | Street entrance | 1024 | 30 | 4.20 | 7.83 | 9.34 | 5.09 |
-| Over the rooftops | 1500 | 31 | 3.78 | 13.52 | 23.62 | 4.76 |
+| Over the rooftops | 1500 | 31 | 3.08 | 8.44 | 20.28 | 3.54 |
 
 **Limits.** These tests measure camera alignment at the annotated points. The same photographs helped shape the model, and neighboring points on a facade are correlated. The annotations are estimates saved during modeling. They do not follow changes to individual vertices automatically. Holding out a point tests its projection using the other points in that photograph. It does not independently validate the site geometry. Depth, occlusion, lens distortion, seasons, night exposure and unknown postprocessing can all affect a comparison. A small pixel error cannot be converted to inch-level accuracy.
 

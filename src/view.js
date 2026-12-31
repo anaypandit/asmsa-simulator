@@ -194,12 +194,19 @@ export function createView(canvas, opts, prepare = null) {
     afternoonLight = false,
     overcastLight = false,
     exposureSettings
-  function lighting(now = new Date(), setting = opts.light, afternoon = false, overcast = false, exposure) {
+  function lighting(
+    now = new Date(),
+    setting = opts.light,
+    afternoon = false,
+    overcast = false,
+    exposure,
+    balance,
+  ) {
     profile = setting
     afternoonLight = afternoon
     overcastLight = overcast
     exposureSettings = exposure
-    const env = daylight(setting, now, afternoon, overcast, exposure)
+    const env = daylight(setting, now, afternoon, overcast, exposure, balance)
     environment = env
     art.coated.light(env)
     art.galleryFloor.light(env)
@@ -241,7 +248,7 @@ export function createView(canvas, opts, prepare = null) {
     return prepare({ renderer, scene, sun, sky })
   }
   const lens = outdoorLens(renderer, low)
-  const throughGlass = windowRooms(renderer, scene, art.glass, low)
+  const throughGlass = windowRooms(renderer, scene, art.glass, low, art.masonry, () => environment)
   const [entryX, entryZ] = world(academicAxis, academicEntrance.x, academicEntrance.z)
   let entranceDrive, compare, interior, selectedShell, apronHidden
   const envelopes = scene.children.filter((m) => m.userData.shell)
@@ -295,7 +302,8 @@ export function createView(canvas, opts, prepare = null) {
       exposure !== exposureSettings
     if (clockMinute !== minute || changed) {
       const now = new Date(instant)
-      if (changed || light === 'Local' || photoTime) lighting(now, light, afternoon, overcast, exposure)
+      if (changed || light === 'Local' || photoTime)
+        lighting(now, light, afternoon, overcast, exposure, photoTime && shot.balance)
       else tickClock(now)
       clockMinute = minute
     }

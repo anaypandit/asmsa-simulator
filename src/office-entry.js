@@ -237,13 +237,6 @@ export function officeEntry(art) {
   lobby.panel(panelMid, 5.147, 209.729, 209.771, 0.088, '#706d66', simple, 0.071)
   lobby.panel(panelMid, 5.153, 209.771, 210.008, 0.059, '#a5a29c', simple, 0.086)
   lobby.panel(panelMid, 5.142, 210.006, 210.073, 0.097, '#8b8b89', simple, 0.063)
-  for (const [x, z] of [
-    [0.144, 29.622],
-    [5.845, 29.56],
-  ]) {
-    G.box(x - 0.089, x + 0.082, z - 0.176, z, 205.41, 213.789, '#625d55')
-    G.bar([x, z - 0.056, 213.738], [x, z - 0.838, 214.317], 0.165, '#8f8980')
-  }
   span(0.42, 5.48, 10, (x) =>
     G.bar(
       [x, 29.622, lawnPorch(x, 29.622) - 0.196],

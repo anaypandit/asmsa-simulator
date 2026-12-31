@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lampBase, lampLens } from './apron-fixtures.js'
 import { shadeVolume, ambientShader } from './occlusion.js'
 import { surface as ground, lamps } from './campus.js'
 import { world, cabAxis, cicAxis, officeLights } from './layout.js'
@@ -41,7 +42,7 @@ function nightMap() {
   }
   for (const [x, z, , , kind] of lamps) {
     if (kind === 'lot') fixture(x + 0.83, z - 0.1, ground(x, z) + 3.81, 12.65, 2.01)
-    else if (kind === 'planter') fixture(x, z, ground(x, z) + 1.79, 5.16, 1.087)
+    else if (kind === 'planter') fixture(x, z, lampBase + 1.79, 5.16, 1.087)
     else fixture(x, z, ground(x, z) + (kind ? 2.22 : 2.72), kind ? 6.84 : 9.8, kind ? 1.25 : 1.63)
   }
   fixture(150.68, 12.083, -10.62, 16.34, 1.695)
@@ -232,7 +233,7 @@ export function evening(scene, compact, actor) {
   for (const [x, z, , , compact] of lamps) {
     const flare = new T.Sprite(luminous)
     if (compact === 'lot') flare.position.set(x + 0.83, ground(x, z) + 6.091, z - 0.1)
-    else if (compact === 'planter') flare.position.set(x, ground(x, z) + 2.49, z)
+    else if (compact === 'planter') flare.position.set(x, lampBase + lampLens, z)
     else
       flare.position.set(
         x,

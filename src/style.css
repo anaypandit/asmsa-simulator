@@ -401,6 +401,7 @@ kbd {
 #notice {
   position: fixed;
   bottom: 14%;
+  height: fit-content;
   pointer-events: none;
   z-index: 4;
 }
@@ -1295,21 +1296,27 @@ body[data-mode='aerial'] #notice {
   top: auto;
   bottom: min(48dvh, max(186px, 25%));
 }
-@media (min-aspect-ratio: 86/100) {
-  body[data-mode='play']:not(.flatMode):has(#notice.arrival:not([hidden])) #area {
-    visibility: hidden;
-  }
+/* Use the location badge's space for arrivals, including portrait phones. */
+body[data-mode='play']:not(.flatMode):has(#notice.arrival:not([hidden])) #area {
+  visibility: hidden;
+}
+body[data-mode='play']:not(.flatMode) #notice.arrival {
+  top: calc(var(--edge) + var(--radar) + 9px);
+  left: var(--edge);
+  bottom: auto;
+  transform: none;
+  border-radius: 17px;
+  max-width: min(305px, 37vw);
+  font-size: 13px;
+  line-height: 1.33;
+  padding: 8px 13px;
+  text-align: left;
+}
+@media (max-aspect-ratio: 86/100) {
   body[data-mode='play']:not(.flatMode) #notice.arrival {
-    top: calc(var(--edge) + var(--radar) + 9px);
-    left: var(--edge);
-    bottom: auto;
-    transform: none;
-    border-radius: 17px;
-    max-width: min(305px, 37vw);
-    font-size: 13px;
-    line-height: 1.33;
-    padding: 8px 13px;
-    text-align: left;
+    max-width: min(360px, 100vw - 2 * var(--edge));
+    padding: 7px 12px;
+    font-size: 12px;
   }
 }
 @media (max-height: 490px) and (min-aspect-ratio: 86/100) {

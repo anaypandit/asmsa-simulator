@@ -4,6 +4,7 @@ import { surface, inside, trees, lamps, buildings, cars, props } from './campus.
 // that don't obstruct the player's feet, notably the elevated connector.
 import { blocks, projections } from './layout.js'
 import { westCamera } from './selig-stair.js'
+import { rearWall, visibleTree } from './district-returns.js'
 import { contextRoofs } from './neighbors.js'
 const solids = [...buildings, ...contextRoofs, ...cars, ...props]
   .filter((b) => b !== blocks.seligStair)
@@ -12,7 +13,9 @@ const solids = [...buildings, ...contextRoofs, ...cars, ...props]
     top: (b.y ?? surface(b.x, b.z)) + b.h + 0.5,
     radius: Math.hypot(b.w, b.d) / 2 + 0.3,
   }))
-const foliage = trees.map(([x, z, h, r, crown]) => ({ x, z, h, r, y: surface(x, z), crown }))
+const foliage = trees
+  .filter(visibleTree)
+  .map(([x, z, h, r, crown]) => ({ x, z, h, r, y: surface(x, z), crown }))
 function inTree(t, x, y, z) {
   if (Math.abs(t.x - x) >= t.h || Math.abs(t.z - z) >= t.h || y >= t.y + t.h * 1.2) return false
   const d2 = (t.x - x) ** 2 + (t.z - z) ** 2
@@ -55,6 +58,7 @@ export function cameraDistance(target, delta, distance) {
     if (
       y < surface(x, z) + 0.28 ||
       westCamera(x, y, z) ||
+      rearWall(x, y, z) ||
       projections.some((b) => y > b.y - 0.17 && y < b.y + b.h + 0.18 && inside(b, x, z, 0.18)) ||
       solids.some(
         (b) =>

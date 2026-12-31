@@ -3,8 +3,9 @@ import { offsets } from './plaza-coping.js'
 import { stoneFinish, treadFinish } from './pavement-finish.js'
 import { datum } from './elevation.js'
 
-export function perforated(simple, rail = false) {
+export function perforated(simple, rail = false, stair = false) {
   const screen = simple.clone()
+  if (stair) screen.defines = { OFFICE_SCREEN: 1 }
   if (rail) screen.defines = { RAMP_SCREEN: 1 }
   screen.transparent = true
   screen.forceSinglePass = true
@@ -31,7 +32,13 @@ export function perforated(simple, rail = false) {
    vec2 cell=abs(fract(meshGrid)-.5);
    float shade=${rail ? 'length(cell)*1.12' : 'max(cell.x,cell.y)'};
    float fade=smoothstep(.165,.45,max(fwidth(meshGrid.x),fwidth(meshGrid.y)));
+   #ifdef OFFICE_SCREEN
+   // Finer expanded metal on the two stair flights. Solid edges are
+   // separate steel strips. Filter to open area as the holes get small.
+   diffuseColor.a=mix(smoothstep(.233,.313,shade),.702,fade);
+   #else
    diffuseColor.a=mix(smoothstep(.354,.424,shade),${rail ? '.62' : '.39'},fade);
+   #endif
   `,
       )
   }

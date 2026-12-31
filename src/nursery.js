@@ -155,8 +155,8 @@ function blossom(low) {
     }
   })
 }
-function boulder(seed, low) {
-  const geo = new T.IcosahedronGeometry(0.5, low ? 1 : 2)
+export function boulder(seed, low, detail = low ? 1 : 2) {
+  const geo = new T.IcosahedronGeometry(0.5, detail)
   const a = geo.getAttribute('position')
   const p = new T.Vector3()
   // Apply the same displacement to coincident vertices to leave no gaps.

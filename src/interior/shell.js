@@ -80,7 +80,7 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
   // wall divides a bay, keep only the part on this side of the wall.
   const cut = Math.max(-w / 2, Math.min(w / 2, spec.split || 0))
   const partial = spec.split && h < 1.79
-  const seal = (x, y, width) => f.box(x, y, 0.009, width, 0.04, depth - 0.018, trim)
+  const seal = (x, y, width) => f.box(x, y, 0.009, width, 0.04, spec.railDepth ?? depth - 0.018, trim)
   for (const t of rails) {
     if (t <= base + 0.105 || t >= head - 0.105) continue
     if (partial) {

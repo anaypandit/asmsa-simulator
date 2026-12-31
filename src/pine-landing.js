@@ -2,14 +2,15 @@ import { segmentBox } from './layout.js'
 
 // The pale coping in the city aerial turns diagonally at the side
 // flight. The darker middle has a dense cluster of March 2025 returns
-// around 201.61 m, below the rim. Heights here are NAVD88 metres.
+// around 201.61 m, below the rim. The uninterrupted bright coping
+// runs parallel to the street-side steps. Heights here are NAVD88 metres.
 export const bedRim = 201.668
 export const streetBed = [
   [5.051, 48.964],
   [7.603, 48.964],
   [9.372, 50.342],
-  [9.372, 51.374],
-  [5.051, 51.042],
+  [9.372, 51.217],
+  [5.051, 51.217],
 ]
 const joint = streetBed[1],
   tip = streetBed[2]
@@ -36,8 +37,8 @@ const ring = inset(0.075)
 // three treads. Use an inner block and five strips along the perimeter.
 export const bedWalls = [
   ...ring.map((a, i) => segmentBox(a, ring[(i + 1) % ring.length], 0.15, bedRim - 200.245, 200.245 - 206)),
-  { x: 6.35, z: 50.002, w: 2.526, d: 2.012, a: 0, y: 200.245 - 206, h: bedRim - 200.245 },
-  { x: 8.434, z: 50.78, w: 1.734, d: 0.852, a: 0, y: 200.245 - 206, h: bedRim - 200.245 },
+  { x: 6.35, z: 50.002, w: 2.526, d: 2.088, a: 0, y: 200.245 - 206, h: bedRim - 200.245 },
+  { x: 8.434, z: 50.754, w: 1.734, d: 0.793, a: 0, y: 200.245 - 206, h: bedRim - 200.245 },
   { x: 8.022, z: 50.071, w: 0.887, d: 0.757, a: 0, y: 200.245 - 206, h: bedRim - 200.245 },
 ]
 
@@ -71,7 +72,7 @@ export function drawStreetBed({ face }, finish, bark, rand) {
   for (let i = 0; i < 107; i++) {
     const x = 5.375 + 3.658 * rand(),
       lo = stairReturn(x) + 0.412,
-      hi = 50.702 + 0.075 * (x - 5.051)
+      hi = 50.92
     const z = lo + rand() * (hi - lo),
       dir = Math.PI * rand(),
       a = Math.cos(dir),

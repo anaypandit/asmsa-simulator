@@ -84,76 +84,29 @@ test('East elevation projects to the 18 visible lights in the November 2024 pano
     const p = new Vector3(-9.48, y - datum, z).project(lens)
     return [(((p.x + 1) * 1871 - 1280) * 973) / 1154, (((1 - p.y) * 750 - 197) * 973) / 1154]
   }
-  const markers = [
-    [
-      3,
-      1,
-      [
-        [50, 74, 114, 142],
-        [55, 79, 174, 204, 184],
-        [62, 83, 255, 285, 266],
-      ],
-    ],
-    [
-      2,
-      1,
-      [
-        [116, 139, 114, 141],
-        [121, 144, 172, 200, 182],
-        [127, 148, 251, 279, 261],
-      ],
-    ],
-    [
-      1,
-      1,
-      [
-        [177, 198, 115, 141],
-        [181, 202, 171, 198, 180],
-        [186, 205, 247, 274, 257],
-      ],
-    ],
-    [
-      0,
-      1,
-      [
-        [233, 254, 114, 140],
-        [236, 257, 169, 195, 179],
-        [241, 259, 242, 269, 252],
-      ],
-    ],
-    [
-      2,
-      -1,
-      [
-        [585, 597, 116, 136],
-        [585, 596, 158, 179, 166],
-        [584, 594, 216, 237, 225],
-      ],
-    ],
-    [
-      3,
-      -1,
-      [
-        [618, 630, 116, 136],
-        [618, 629, 157, 178, 164],
-        [617, 627, 213, 234, 222],
-      ],
-    ],
-  ]
+  const markers = readFileSync(new URL('../docs/east-control.csv', import.meta.url), 'utf8')
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((row) => row.split(','))
+  assert.equal(markers.length, 18)
   const control = []
-  for (const [index, sign, rows] of markers) {
+  for (const row of markers) {
+    const [index, sign, level, measuredZ, span, head, sill, rail, left, right, top, base, cross] =
+      row.map(Number)
     const z = entryBays[index] * sign
-    for (const [i, [left, right, top, base, cross]] of rows.entries()) {
-      const { width, high, low, rails } = entryWindow(3 - i)
-      const [u0, u1] = [z - width / 2, z + width / 2]
-        .map((val) => pixel(val, (high + low) / 2)[0])
-        .sort((a, b) => a - b)
-      const err = [u0 - left, u1 - right, pixel(z, high)[1] - top, pixel(z, low)[1] - base]
-      if (cross) err.push(pixel(z, rails[0])[1] - cross)
-      control.push(...err)
-    }
+    const { width, high, low, rails } = entryWindow(level)
+    close(measuredZ, z)
+    close(width, span)
+    close(head, high)
+    close(sill, low)
+    if (cross) close(rail, rails[0])
+    const [u0, u1] = [z - width / 2, z + width / 2]
+      .map((val) => pixel(val, (high + low) / 2)[0])
+      .sort((a, b) => a - b)
+    control.push(u0 - left, u1 - right, pixel(z, high)[1] - top, pixel(z, low)[1] - base)
+    if (cross) control.push(pixel(z, rails[0])[1] - cross)
   }
-
   assert.equal(control.length, 84)
   assert.ok(Math.max(...control.map(Math.abs)) < 3.81)
   assert.ok(Math.sqrt(control.reduce((a, x) => a + x * x, 0) / control.length) < 1.59)

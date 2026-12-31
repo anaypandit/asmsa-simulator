@@ -1,7 +1,8 @@
 """Refit pinhole cameras from annotated exterior views and check held-out points.
 
 Run with the optional packages listed in tools/requirements.txt. The controls
-live in docs/view-control.csv. Source images and network access are not needed.
+live in docs/view-control.csv and docs/east-control.csv. Neither source images
+nor network access are required.
 Output is diagnostic. No code, artwork or survey data is overwritten.
 """
 
@@ -149,6 +150,39 @@ def clock_ground(p):
     return np.array(errors)
 
 
+# Marked jambs and horizontal members on the east elevation.
+# Model coordinates and crop sizes are also checked in the JS test.
+def east_windows():
+    xyz, axes, target = [], [], []
+
+    def add(z, y, axis, pixel):
+        xyz.append([-9.48, y-206, z])
+        axes.append(axis)
+        target.append(float(pixel))
+
+    path = Path(__file__).resolve().parents[1] / 'docs' / 'east-control.csv'
+    with path.open() as f:
+        for row in csv.DictReader(f):
+            z, width, top, base = (float(row[key+'_m']) for key in ('z', 'width', 'head', 'sill'))
+            mid = (base+top)/2
+            add(z+width/2, mid, 0, row['left_px'])
+            add(z-width/2, mid, 0, row['right_px'])
+            for part in ('head', 'sill', 'rail'):
+                if row[part+'_px']:
+                    add(z, float(row[part+'_m']), 1, row[part+'_px'])
+    return np.array(xyz), np.array(axes), np.array(target)
+
+
+EAST = east_windows()
+
+
+def panorama_windows(p):
+    xyz, axes, target = EAST
+    full = project(p, xyz)*[3742/1024, 1500/410.4]
+    crop = (full-[1280, 197])*(973/1154)
+    return crop[np.arange(len(target)), axes] - target
+
+
 def fit(name, points, omitted=None):
     initial, scale, weight = SETTINGS[name]
     start = initial
@@ -166,6 +200,11 @@ def fit(name, points, omitted=None):
         error = delta.ravel()
         if name == "clock":
             error = np.r_[(delta * gains[:, None]).ravel(), 0.8 * clock_ground(p)]
+        if name == "panorama":
+            # The jamb and rail lines are better resolved in the original
+            # than roof corners hidden by trees. Use half a reference
+            # pixel per crop pixel, including in the leave-one-out runs.
+            error = np.r_[error, 0.5 * panorama_windows(p)]
         return np.r_[error, weight * (p - initial) / scale]
 
     result = least_squares(residual, start, loss="soft_l1", f_scale=3, max_nfev=2500)
@@ -188,6 +227,10 @@ def run():
         points = np.array(values)
         solution = fit(name, points)
         print(name, "pose and intrinsics", solution.round(5).tolist())
+        if name == "panorama":
+            windows = panorama_windows(solution.round(5))
+            print("  East crop, RMS / max px",
+                  np.round([np.sqrt(np.mean(windows**2)), np.max(abs(windows))], 3))
         missing = []
         for i, row in enumerate(points):
             other = np.delete(points, i, axis=0)

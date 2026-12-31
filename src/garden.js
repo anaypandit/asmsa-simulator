@@ -29,7 +29,7 @@ import { academicAxis, cicAxis, cabAxis, legacyAxis, pineAxis } from './layout.j
 import { fixtures } from './fixtures.js'
 import { streetEdges } from './edges.js'
 import { officeStones } from './grounds.js'
-import { stoneFinish } from './pavement-finish.js'
+import { boulderFinish } from './pavement-finish.js'
 
 // The photographs identify the garden types and their general locations.
 // The individual rocks, plants and seasonal flowers here are illustrations.
@@ -86,10 +86,35 @@ export function garden(art, low) {
   }
   // The boulder next to the stair has broad, irregular planes. Sink
   // the base of each stone below the mulch, with a worn, flatter top.
-  const rng = random(948)
+  const rng = random(948),
+    chip = random(709)
   for (const [i, b] of officeStones.entries()) {
     const y = ground(b.x, b.z)
-    const color = i ? stone[i % stone.length] : '#868079'
+    const color = i === 0 ? '#686565' : i === 1 ? '#817975' : stone[i % stone.length]
+    // Split shared edges only once. Keep the broad fracture planes,
+    // with smaller, uneven chips around the shoulders of the larger stones.
+    const flakes = new Map()
+    function edge(a, c) {
+      if (flakes.get(a)?.has(c)) return flakes.get(a).get(c)
+      if (flakes.get(c)?.has(a)) return flakes.get(c).get(a)
+      if (!flakes.has(a)) flakes.set(a, new Map())
+      const t = 0.26 + 0.47 * chip(),
+        d = Math.min(0.034, 0.106 * Math.hypot(...c.map((v, k) => v - a[k])))
+      const m = c.map((v, k) => a[k] + t * (v - a[k]) + d * (2 * chip() - 1))
+      flakes.get(a).set(c, m)
+      return m
+    }
+    function face(a, c, d, depth = i || low ? 1 : 2) {
+      if (!depth) return art.poly([a, c, d], color, boulderFinish)
+      const p = edge(a, c),
+        q = edge(c, d),
+        r = edge(d, a)
+      face(a, p, r, depth - 1)
+      face(p, c, q, depth - 1)
+      face(r, q, d, depth - 1)
+      face(p, q, r, depth - 1)
+    }
+
     const outline = Array.from({ length: 14 }, (_, j) => {
       const theta = ((j + 0.46 * rng()) * TAU) / 14
       const u = Math.cos(theta),
@@ -114,14 +139,14 @@ export function garden(art, low) {
       if (below) {
         for (const [j, point] of below.entries()) {
           const k = (j + 1) % ring.length
-          art.poly([point, ring[j], ring[k], below[k]], color, stoneFinish)
+          face(point, ring[j], ring[k])
+          face(point, ring[k], below[k])
         }
       }
       below = ring
     }
     const top = [b.x, y + b.h * 0.93, b.z]
-    for (const [j, point] of below.entries())
-      art.poly([point, top, below[(j + 1) % below.length]], color, stoneFinish)
+    for (const [j, point] of below.entries()) face(point, top, below[(j + 1) % below.length])
   }
   for (const [u, v, r] of [
     [11.86, -6.47, 0.21],

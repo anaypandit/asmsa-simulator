@@ -262,7 +262,8 @@ function administrationLevel(L) {
       ['director', 'Director’s office', 9.068, 12.46],
     ]) {
       add(id, name, 'upper', [x0, -4.92, x1, 1.059], 0, { floor: carpet })
-      join(east, id)
+      // The two doors flank the party wall in the revised upper plan.
+      join(east, id, 0.921, [id === 'director' ? x0 + 0.61 : x1 - 0.61, 1.059])
     }
   }
   return f

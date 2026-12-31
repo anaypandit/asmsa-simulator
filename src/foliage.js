@@ -1,5 +1,7 @@
 import { meadowClearance, buildingClearing } from './upland.js'
 import { groveBranches } from './understory.js'
+import { visibleTree } from './district-returns.js'
+import { cedarBed } from './district-yard.js'
 import { hillsideBrush } from './brush.js'
 import { lawnTrees, isLawnTree, meshData, wood } from './court-trees.js'
 import { barkFinish } from './bark.js'
@@ -415,6 +417,7 @@ export function foliage(art, low) {
   lawnTrees(art, trees, low)
   art.flush()
   const rows = new Map()
+  const regionAt = (x, z) => Math.floor(x / 88) + Math.floor(z / 66) * 16
   for (let i = 0; i < trees.length; i++) {
     const [x, z] = trees[i]
     const region = lotClearing(x, z)
@@ -423,14 +426,14 @@ export function foliage(art, low) {
         ? 'wellness'
         : x >= -201 && x <= -163 && z >= 17 && z <= 36
           ? 'woodshop'
-          : Math.floor(x / 88) + Math.floor(z / 66) * 16
+          : regionAt(x, z)
     if (!rows.has(region)) rows.set(region, [])
     rows.get(region).push(i)
   }
   for (const [region, indices] of rows) {
     stand = meshData()
     for (const i of indices) {
-      if (isLawnTree(trees[i])) continue
+      if (isLawnTree(trees[i]) || !visibleTree(trees[i])) continue
       const [x, z] = trees[i]
       const near =
         (x < -199 && meadowClearance(x, z) > -5.5) ||
@@ -439,6 +442,7 @@ export function foliage(art, low) {
       const level = i < 14 ? 2 : near ? 1 : 0
       tree(trees[i], level)
     }
+    if (region === regionAt(-78, -105)) cedarBed(art, fineLeaves, low)
     if (stand.offset()) {
       art.register('standWood', stand.finish())
       shape('standWood', 0, 0, 0, 1, 1, 1, '#fff', 0, timber)

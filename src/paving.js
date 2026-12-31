@@ -52,6 +52,7 @@ import { apronCover } from './pine-landing.js'
 import { officeApron, rockBand, servicePave, driveCover } from './office-drive.js'
 import { bankGrass, verge, gutter } from './pine-walls.js'
 import { district, border } from './valley.js'
+import { cedarYard } from './district-yard.js'
 import * as T from 'three'
 import {
   TAU,
@@ -1085,6 +1086,7 @@ function detailMap(low, draw, edge) {
     draw(g, near)
     if (cx + span / 2 > 155 || cx - span / 2 < -181 || cz - span / 2 < -93 || cz + span / 2 > 115)
       g.drawImage(edge, hillLeft, -halfDepth, halfWidth - hillLeft, halfDepth * 2)
+    if (near(-73, -104, 15)) cedarYard(g)
     g.restore()
     tex.value.needsUpdate = true
   }
@@ -1135,6 +1137,7 @@ export function terrain(scene, low) {
     g.translate(halfWidth, halfDepth)
     paintArea(g)
     edge = border(g, city)
+    cedarYard(g)
   })
   // Keep the core campus texel density unchanged. The companion material
   // uses the same world-space detail window across the -208 m seam.

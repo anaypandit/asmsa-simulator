@@ -83,7 +83,14 @@ export function windows(level, datum) {
       }
       for (const { v, small, large } of pineGlazing) {
         if (e.dx > -0.99 || !near(e.z, v)) continue
-        if (large) wide(a[0] - large[0], large[1], large[2])
+        if (large) {
+          const before = windows.length
+          wide(a[0] - large[0], large[1], large[2])
+          // The external stair looks obliquely through this curtain wall.
+          // Its narrow frames leave broad strips of the return visible.
+          if (windows.length > before && v === pineGlazing.at(-1).v)
+            Object.assign(windows.at(-1), { frame: 0.054, jamb: 0.077, railDepth: 0.081 })
+        }
         for (const x of small) {
           const lo = upper ? 211.09 : 206.811,
             top = lo + (upper ? 1.961 : 1.811)

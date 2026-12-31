@@ -1,6 +1,7 @@
 import * as T from 'three'
+import { officeReturn, wash } from './office-return.js'
 import { academicEntrance } from '../automatic-door.js'
-import { academicAxis, world } from '../layout.js'
+import { academicAxis, cabAxis, world } from '../layout.js'
 import { texture } from './finishes.js'
 import { entrancePreview } from './doors.js'
 import { datum } from '../elevation.js'
@@ -28,6 +29,7 @@ const glazingGroups = [
 ]
 
 const windowZone = (index) => (index + 1) / 8
+const officeZone = windowZone(glazingGroups.findIndex((names) => names[0] === 'administration'))
 const cicZone = windowZone(glazingGroups.findIndex((names) => names[0] === 'cic'))
 const academicZone = windowZone(glazingGroups.findIndex((names) => names[0] === 'academic-building'))
 const innerZ = (academicEntrance.z - academicEntrance.depth).toFixed(3)
@@ -71,7 +73,7 @@ void main(){
   #else
     albedo=color;
   #endif
-  bulb=mod(roomDetail.z,2.);
+  bulb=roomDetail.z<0.?-1.:mod(roomDetail.z,2.);
   vec2 wall=roomDetail.xy;
   #ifdef ENTRANCE_ROOM
     // A moving leaf carries its travel vector instead of a culling normal.
@@ -91,6 +93,14 @@ void main(){
   }
   point=p.xyz;
   gl_Position=projectionMatrix*viewMatrix*world;
+  #ifdef CROSS_GLASS
+    if(bulb<0. && gl_Position.z>-gl_Position.w){
+      // The opening on the far side of a room is a background.
+      // Keep even the real wall across the outside notch in front.
+      albedo=vec3(.5-.5*inwards.xz,length(world.xyz-cameraPosition)/164.);
+      gl_Position.z=.999997*gl_Position.w;
+    }
+  #endif
 }`
 const fragment = `
 uniform highp sampler3D lightVolume;
@@ -144,6 +154,12 @@ varying float bulb;
   }
 #endif
 void main(){
+  #ifdef CROSS_GLASS
+    if(bulb<0.){
+      gl_FragColor=vec4(albedo,zone+.0625);
+      return;
+    }
+  #endif
   vec3 n=normalize(face);
   vec3 uv=(point+n*.258-volumeOrigin)*volumeScale;
   vec4 bounced=texture(lightVolume,uv.xzy);
@@ -175,6 +191,12 @@ uniform sampler2D roomsBehindGlass;
 uniform float windowZone;
 uniform vec2 paneSize;
 `
+// Render thin chair legs, frame supports and shelf brackets when
+// the same room occupies more pixels through a long lens. Bound the
+// extra distance to keep very large displays from pulling in every floor.
+export function lensReach(projectionY, height) {
+  return T.MathUtils.clamp((0.5 * projectionY * height) / 694, 1, 2.63)
+}
 // Alpha identifies the building. A ray grazing one building can miss
 // its room geometry entirely. Never borrow a room across the street.
 const inside = `
@@ -216,6 +238,49 @@ const inside = `
   // angle shallows, the reflection of the sky covers the room.
   float specular=clamp(.32+.14*sky+.55*fresnel-.218*atNight,.07,.956);
   vec3 furnished=mix(through+.087*daylight,outside,specular)+.0047;
+  if(windowZone==${officeZone}) {
+    // Clear panes have two sources of light. At eye level the brighter
+    // scene is inside the offices. Above the lawn the next bay also
+    // reflects the sunlit side of the Student Center into the upper row.
+    float h=exteriorPoint.y;
+    vec2 cab=exteriorPoint.xz-vec2(${cabAxis.x.toFixed(2)},${cabAxis.z.toFixed(2)});
+    vec2 slope=vec2(${Math.cos(cabAxis.a)},${Math.sin(cabAxis.a)});
+    float endWall=step(12.44,dot(cab,slope*vec2(1.,-1.)));
+    float along=dot(cab,slope.yx);
+    float side=endWall*step(2.,along)*step(3.98,h);
+    float corner=endWall*step(along,-2.12);
+    float parapet=step(3.97,h);
+    float transom=step(27.8,exteriorPoint.z)*step(exteriorPoint.z,30.1)*
+      step(exteriorPoint.x,6.)*smoothstep(5.316,5.394,h);
+    float reflected=clamp(.18+.42*fresnel+.172*sky+.526*transom-.115*side,.047,.95);
+    vec3 insideLight=through*vec3(2.41,2.612,2.93)*(1.-.076*side);
+    insideLight*=mix(vec3(1.),vec3(1.75,1.92,2.37),corner);
+    vec3 front=outside*mix(vec3(.86,.897,.879),vec3(1.122,1.088,1.093),transom);
+    vec3 sunroom=mix(insideLight+.034*daylight,front,reflected)+vec3(.005,.007,.011);
+    sunroom*=mix(vec3(1.),vec3(.841,1.,.716),side);
+    sunroom+=vec3(.011,.012,.017)*corner;
+    sunroom*=1.-.884*corner*(1.-parapet);
+    furnished=mix(sunroom,furnished,atNight);
+    // A ray that misses the furniture may actually leave the room.
+    // In that case the second pane looks out into the same simulated
+    // landscape used by the near pane's reflection. A marked pixel
+    // stores the outward normal and eye distance to that far window.
+    float exitPane=1.-smoothstep(.002,.024,abs(room.a-windowZone-.0625));
+    if(exitPane>0.){
+      vec3 landscape=reflection;
+      #ifdef HAS_GALLERY
+        vec3 farNormal=vec3(room.r*2.-1.,0.,room.g*2.-1.);
+        vec3 farPoint=cameraPosition+sight*(room.b*164.);
+        if(textureSize(gallery,0).x>1 && dot(farNormal,farNormal)>.2)
+          landscape=environment(farPoint,farNormal,sight);
+      #endif
+      vec3 filtered=landscape*mix(vec3(.43,.571,.524),vec3(.033,.039,.061),atNight);
+      vec3 clear=mix(filtered,outside,clamp(.134+.427*fresnel,.13,.65));
+      clear+=mix(vec3(.018,.022,.027),vec3(.046,.036,.034),atNight);
+      furnished=mix(furnished,clear,exitPane);
+      aligned=max(aligned,exitPane);
+    }
+  }
   if(avenue){
     float litRoom=1.-smoothstep(143.,144.,exteriorPoint.x+.117*(88.-exteriorPoint.z));
     furnished*=mix(vec3(1.),vec3(.895,.759,.481),litRoom*atNight);
@@ -266,6 +331,12 @@ const inside = `
   baseGlass=mix(baseGlass,furnished,aligned*distanceFade*(avenue ? 1. : 1.-.83*closedShade));
 `
 
+// The wall normal culls the near side in the vertex shader. Only
+// clear exterior panes can expose the scene beyond a second opening.
+export function clearOpening(p) {
+  return p.shell === true && p.envelope != null && /^view #[a-f0-9]+$/i.test(p.mat)
+}
+
 function partColor(tint, desc) {
   const [type, hex] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
   tint.set(hex)
@@ -281,6 +352,9 @@ function floorMeshes(token, compact, entranceLight) {
   const root = new T.Group()
   root.position.set(building.axis.x, floor.base - datum, building.axis.z)
   root.rotation.y = building.axis.a
+  if (floor.rooms.some((r) => r.id === 'office-end3'))
+    root.add(officeReturn(floor, zone, entranceLight.masonry, entranceLight.illumination))
+  const seeThrough = zone === officeZone
   const isStudent = building.id === 'student-center'
   // An upper landing can share its geometry with the level below,
   // as in the auditorium. Empty batches have no instance color data.
@@ -292,9 +366,11 @@ function floorMeshes(token, compact, entranceLight) {
     ...footprints(model, compact),
   }
   const defines = {}
+  if (seeThrough) defines.CROSS_GLASS = 1
   if (entrance) {
     defines.ENTRANCE_ROOM = 1
-    Object.assign(uniforms, entranceLight)
+    uniforms.slideAmount = entranceLight.slideAmount
+    uniforms.twilight = entranceLight.twilight
     uniforms.detail = { value: 0 }
     for (const name of entranceMaps) uniforms[name] = { value: null }
   }
@@ -324,7 +400,7 @@ function floorMeshes(token, compact, entranceLight) {
     if (
       p.kind === 'reflector' ||
       p.mat.startsWith('glass ') ||
-      p.mat.startsWith('view ') ||
+      (p.mat.startsWith('view ') && !(seeThrough && clearOpening(p))) ||
       p.mat.startsWith('mesh ')
     )
       continue
@@ -369,7 +445,7 @@ function floorMeshes(token, compact, entranceLight) {
         frame.scale.set(p.w, p.h, p.d)
         frame.updateMatrix()
         mesh.setMatrixAt(i, frame.matrix)
-        const lamp = partColor(tint, p.mat)
+        const lamp = clearOpening(p) ? -1 : partColor(tint, p.mat)
         mesh.setColorAt(i, tint)
         const a = p.envelope
         const chamfer = round && p.kind === 'soft' ? (p.d < p.h ? 4 : 2) : 0
@@ -394,7 +470,7 @@ function floorMeshes(token, compact, entranceLight) {
     batch(square, false, wing)
     batch(shaped, true, wing)
   }
-  token.range = (eye, frustum) => {
+  token.range = (eye, frustum, reach) => {
     if (entrance) {
       // Distant windows shouldn't generate the room textures or fetch
       // the floor finish on the hosted version.
@@ -406,7 +482,7 @@ function floorMeshes(token, compact, entranceLight) {
     for (const { mesh, box, wing, counts } of batches) {
       const d = box.distanceToPoint(eye)
       mesh.visible = (!wing || wing !== token.hiddenPart.value) && frustum.intersectsBox(box)
-      mesh.count = counts[d < 29 ? 2 : d < 57 ? 1 : 0]
+      mesh.count = counts[d < 29 * reach ? 2 : d < 57 * reach ? 1 : 0]
     }
   }
   const points = [],
@@ -465,7 +541,8 @@ function groupTokens(glass, scene, target, paneSize, slideAmount) {
           s.uniforms.windowZone = { value: zone }
           s.uniforms.slideAmount = slideAmount
           s.uniforms.paneSize = { value: paneSize }
-          s.fragmentShader = shader + s.fragmentShader.replace('// Light from rooms', inside)
+          const env = s.uniforms.gallery ? '#define HAS_GALLERY 1\n' : ''
+          s.fragmentShader = env + shader + s.fragmentShader.replace('// Light from rooms', inside)
         }
         variants.set(mat, variant)
       }
@@ -489,14 +566,16 @@ function groupTokens(glass, scene, target, paneSize, slideAmount) {
   }
   return floors
 }
-export function windowRooms(renderer, scene, glass, compact) {
+export function windowRooms(renderer, scene, glass, compact, masonry, environment) {
   const size = new T.Vector2(),
     paneSize = new T.Vector2()
   const target = new T.WebGLRenderTarget(1, 1, { stencilBuffer: false })
   const world = new T.Scene()
   const slideAmount = { value: 0 },
     twilight = { value: 0 }
-  const entranceLight = { slideAmount, twilight }
+  const illumination = new T.Color()
+  const entranceLight = { slideAmount, twilight, masonry, illumination }
+  let prior
   const all = groupTokens(glass, scene, target, paneSize, slideAmount)
   const matrix = new T.Matrix4(),
     last = new T.Matrix4()
@@ -517,7 +596,9 @@ export function windowRooms(renderer, scene, glass, compact) {
     // the backing texture allocation stable as these cameras alternate.
     paneSize.set(1 / (output?.width ?? w), 1 / (output?.height ?? h))
     const dusk = T.MathUtils.smoothstep(glass.emissive.r * glass.emissiveIntensity, 0.022, 0.79)
+    const env = environment()
     if (
+      env === prior &&
       !loading &&
       matrix.equals(last) &&
       W === target.width &&
@@ -527,12 +608,15 @@ export function windowRooms(renderer, scene, glass, compact) {
       twilight.value === dusk
     )
       return
+    if (env !== prior) wash(illumination, env)
+    prior = env
     last.copy(matrix)
     lastHidden = hidden
     slideAmount.value = stroke
     twilight.value = dusk
     target.setSize(W, H)
     frustum.setFromProjectionMatrix(matrix)
+    const reach = lensReach(camera.projectionMatrix.elements[5], H)
     const missing = []
     let any = false
     for (const t of all) {
@@ -543,7 +627,7 @@ export function windowRooms(renderer, scene, glass, compact) {
       const visible = inView && d < 112 && frustum.intersectsBox(t.bounds)
       if (t.root) {
         t.root.visible = visible
-        if (visible) t.range?.(camera.position, frustum)
+        if (visible) t.range?.(camera.position, frustum, reach)
       } else if (visible) {
         t.d = d
         missing.push(t)
@@ -559,7 +643,7 @@ export function windowRooms(renderer, scene, glass, compact) {
         break
       }
       t.root = floorMeshes(t, compact, entranceLight)
-      t.range?.(camera.position, frustum)
+      t.range?.(camera.position, frustum, reach)
       world.add(t.root)
     }
     const dirty = renderer.shadowMap.needsUpdate

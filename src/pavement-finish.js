@@ -8,6 +8,7 @@ import { jointField } from './joints.js'
 // Project in metres rather than UVs so narrow risers do not stretch it.
 export let treadFinish
 export let stoneFinish
+export let boulderFinish
 
 // Reuse the aggregate and ground tiles as masks for the variegated
 // stones. Project in three planes so the grain wraps over their tops.
@@ -47,6 +48,12 @@ function stoneMaterial({ roadMap, lawnMap, finishesReady }) {
         float grit=clamp(1.+.97*(speck-1.)+.7*(patches-1.),.19,2.36);
         vec3 flecks=mix(vec3(1.),vec3(.92,.94,.82),smoothstep(.61,1.43,patches));
         diffuseColor.rgb*=grit*flecks;
+        #ifdef WEATHERED_ROCK
+          vec2 seam=vec2(p.z-.6*p.x,.55*p.y+.13*p.x+.26*p.z);
+          float patina=texture2D(lawnMap,seam*3.6+speck*.009).g/.119;
+          vec3 minerals=mix(vec3(.52,.52,.49),vec3(1.75,1.65,1.59),smoothstep(.69,1.38,patina));
+          diffuseColor.rgb*=minerals;
+        #endif
       }
     `,
       )
@@ -116,6 +123,8 @@ export function pavementFinish(low, joints) {
   }
   treadFinish = stairMaterial(maps)
   stoneFinish = stoneMaterial(maps)
+  boulderFinish = stoneMaterial(maps)
+  boulderFinish.defines = { WEATHERED_ROCK: 1 }
   return function apply(shader) {
     Object.assign(shader.uniforms, maps)
     shader.vertexShader =

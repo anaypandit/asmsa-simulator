@@ -48,7 +48,7 @@ function foldedRib() {
         float cosine=abs(dot(normalize(cameraPosition-p.xyz),roofUp));
         float distanceW=max(.01,(projectionMatrix*viewMatrix*p).w);
         float pixels=.034*projectionMatrix[1][1]*halfHeight/distanceW;
-        transformed.xz*=smoothstep(.85,2.38,pixels)*smoothstep(.092,.48,cosine);
+        transformed.xz*=smoothstep(.85,2.38,pixels)*smoothstep(.149,.48,cosine);
       #endif
     `,
       )
@@ -126,7 +126,11 @@ export function standingSeam() {
       // The 9-inch hips have much softer folds than the steeper
       // auditorium roof in the same photograph.
       float relief=mix(.036,1.,smoothstep(.235,.306,spacing));
-      float thin=relief*(1.-smoothstep(.33,.43,spacing));
+      float thin=relief*(1.-smoothstep(.33,.38,spacing));
+      // The shallower Administration pans read mainly as a dark hairline
+      // in the two rows of exposed ends. Suppress hard undersampled marks.
+      float satin=smoothstep(.339,.378,spacing)*(1.-smoothstep(.432,.452,spacing));
+      thin+=.344*satin;
       // Once the physical fold is too small, retain its fundamental
       // across the pixel, fading just before the Nyquist limit.
       vec2 freq=abs(vec2(du.x,dv.x));

@@ -5,14 +5,13 @@ import { PerspectiveCamera, Vector3 } from 'three'
 import { strict as assert } from 'node:assert'
 import { bins, lamps, surface } from '../src/campus.js'
 import { setViewpoint, viewpoints } from '../src/viewpoints.js'
-import { lampLens, binLid } from '../src/apron-fixtures.js'
+import { lampLens, binLid, lampBase } from '../src/apron-fixtures.js'
 const [lampX, lampZ] = lamps.find((q) => q[4] === 'planter')
 const [binX, binZ] = bins.find((q) => q[2] === 'court')
-const lightBase = surface(lampX, lampZ),
-  binBase = surface(binX, binZ)
+const binBase = surface(binX, binZ)
 const readings = [
-  ['Lamp base', lampX, lightBase, lampZ, [1649.4, 708.5], [909.8, 744.8]],
-  ['Lamp lens', lampX, lightBase + lampLens, lampZ, [1649.8, 654.6], [909.4, 683]],
+  ['Lamp base', lampX, lampBase, lampZ, [1649.4, 708.5], [909.8, 744.8]],
+  ['Lamp lens', lampX, lampBase + lampLens, lampZ, [1649.8, 654.6], [909.4, 683]],
   ['Bin base', binX, binBase, binZ, [1775, 709.3], [928.7, 751.6]],
   ['Bin cover', binX, binBase + binLid, binZ, [1775, 688.4], [928.7, 723.6]],
 ]

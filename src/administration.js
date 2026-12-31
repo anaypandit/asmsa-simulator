@@ -1,3 +1,4 @@
+import { officeDrainage } from './office-roof.js'
 import { drawFlagWall } from './flag-walk.js'
 import { drawCourtStair } from './path-stairs.js'
 import { drawReturn, drawStreetBed, drawCheek, sideFlight, shortFlight } from './pine-landing.js'
@@ -73,17 +74,31 @@ function clockFace() {
       tint.addColorStop(0.9, '#f8f9fa')
       tint.addColorStop(1, '#e1e2e4')
       circle(g, 0, 0, 243, tint)
-      g.font = '68px Georgia,serif'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillStyle = '#272d34'
+      // Thin, evenly spaced strokes on the four cardinal marks.
+      // Draw the narrow capitals rather than relying on an installed font.
+      g.strokeStyle = '#292633'
+      g.lineWidth = 5.9
+      g.lineCap = 'butt'
+      const stroke = (x, u = x, h = 31) => {
+        g.beginPath()
+        g.moveTo(x, -185 - h)
+        g.lineTo(u, -185 + h)
+        g.stroke()
+      }
       for (let i = 0; i < 12; i++) {
-        if (i % 3 === 0) {
-          g.save()
-          g.scale(0.61, 1.074)
-          g.fillText(['XII', 'III', 'VI', 'IX'][i / 3], 0, -169)
-          g.restore()
-        } else g.fillRect(-5.6, -215, 11.2, 57)
+        if (i === 0 || i === 9) {
+          const mid = i === 0 ? -11 : 6
+          stroke(mid - 11, mid + 11)
+          stroke(mid + 11, mid - 11)
+          stroke(i === 0 ? 9 : -14)
+          if (i === 0) stroke(21)
+        } else if (i === 3) {
+          for (const x of [-12, 0, 12]) stroke(x)
+        } else if (i === 6) {
+          stroke(-17, -6)
+          stroke(5, -6)
+          stroke(15)
+        } else stroke(0, 0, 29)
         g.rotate(TAU / 12)
       }
     }),
@@ -99,10 +114,27 @@ function clockHands(dial) {
   const shaded = new T.Color('#4e6382'),
     backlit = new T.Color('#fff9e9')
   let last
-  map.anisotropy = 4
+  map.anisotropy = 8
+  // A stroke is under one pixel wide from the upper lawn. A bright
+  // white dial can swamp the ink in the mip average before tone mapping.
+  // Recover the fractional ink coverage for these small footprints,
+  // retaining a continuous white backlight without a binary alpha test.
+  dial.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float radius=max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*512.;
+      float distant=smoothstep(2.,10.,radius);
+      float ink=clamp((.92-sampledDiffuseColor.g)*1.11,0.,1.);
+      float coverage=ink*(1.-smoothstep(.52,1.,ink));
+      outgoingLight*=1.-distant*min(.86,coverage*1.927);
+      #include <opaque_fragment>
+    `,
+    )
+  }
   return (now, glow) => {
     if (glow != null) {
-      dial.color.setScalar(0.935 - 0.78 * glow)
+      dial.color.setScalar(1.073 - 0.918 * glow)
       dial.emissive
         .copy(shaded)
         .lerp(backlit, glow)
@@ -117,8 +149,8 @@ function clockHands(dial) {
     ctx.translate(256, 256)
     ctx.lineCap = 'round'
     for (const [angle, len, w] of [
-      [((hour + minute / 60) * TAU) / 12, 148, 18],
-      [(minute * TAU) / 60, 205, 13],
+      [((hour + minute / 60) * TAU) / 12, 151, 19],
+      [(minute * TAU) / 60, 206, 15],
     ]) {
       ctx.save()
       ctx.rotate(angle)
@@ -128,8 +160,8 @@ function clockHands(dial) {
       ctx.moveTo(0, -len)
       ctx.lineTo(w * 0.41, -len * 0.81)
       ctx.lineTo(w * 0.55, -len * 0.42)
-      ctx.lineTo(w * 0.45, 38)
-      ctx.lineTo(-w * 0.45, 38)
+      ctx.lineTo(w * 0.45, 53)
+      ctx.lineTo(-w * 0.45, 53)
       ctx.lineTo(-w * 0.55, -len * 0.42)
       ctx.lineTo(-w * 0.41, -len * 0.81)
       ctx.closePath()
@@ -141,6 +173,71 @@ function clockHands(dial) {
     ctx.restore()
     map.needsUpdate = true
   }
+}
+
+// The small lower stair window and the bands above the clear lights
+// are diffuse. Keep the frames sharp, scatter the light at the seal
+// and let the lit room show through the film at dusk.
+function officeFilm(art) {
+  const mat = art.simple.clone()
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.officeGlow = { value: art.glass.emissive }
+    shader.vertexShader =
+      'varying vec2 officeFilmUv;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+        #include <begin_vertex>
+        officeFilmUv=position.xy;
+      `,
+      )
+    shader.fragmentShader =
+      'varying vec2 officeFilmUv; uniform vec3 officeGlow;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+        float inset=.5-max(abs(officeFilmUv.x),abs(officeFilmUv.y));
+        float edge=smoothstep(.005,.129,inset);
+        float light=smoothstep(.025,.91,officeGlow.r);
+        vec3 milky=vec3(.924,.869,.647)*(.786+.209*edge);
+        milky*=.987+.063*officeFilmUv.y;
+        vec3 compressed=outgoingLight/(1.+.356*max(outgoingLight.g-.27,0.));
+        outgoingLight=mix(compressed*(.847+.188*edge),milky,light);
+        #include <opaque_fragment>
+      `,
+      )
+  }
+  return mat
+}
+
+function endCap(F, wall, simple) {
+  const lip = (_, v) => 214.183 + 0.08586 * v
+  // The brick ends at a level flashing. The metal infill above it
+  // follows the raking soffit and turns onto the Pine Street side.
+  F.shed(12.455, 12.501, -4.924, 4.038, 213.061, lip, '#bfab90', simple)
+  wall.panel(-0.443, 8.969, 213.041, 213.066, 0.063, '#716452')
+  for (let j = 0; j <= 7; j++) {
+    const v = -4.913 + 1.276 * j
+    wall.panel(v, 0.018, 213.064, lip(0, v) - 0.016, 0.048, '#857764')
+  }
+  // Two rows of paired short trays. The flat plates and centre
+  // outriggers replace the tie rods on the generic slatted canopy.
+  for (const h of [211.524, 212.961]) {
+    for (const side of [-1, 1]) {
+      const v = -3.492 + side * 0.586
+      wall.panel(v, 1.163, h - 0.067, h - 0.024, 0.707, '#abb1b6')
+      wall.panel(v, 1.159, h - 0.115, h - 0.036, 0.064, '#e2e0d7', simple, 0.693)
+      wall.panel(v, 1.153, h - 0.124, h - 0.115, 0.047, '#777a7d', simple, 0.696)
+    }
+    for (const v of [-4.659, -3.492, -2.325]) {
+      wall.panel(v, 0.038, h - 0.108, h + 0.019, 0.725, '#acb1b4')
+      wall.panel(v, 0.048, h - 0.018, h + 0.064, 0.239, '#68727b')
+    }
+  }
+  for (const v of [-4.677, -2.301]) wall.panel(v, 0.043, 205.684, 213.066, 0.065, '#7d888d', simple, 0.131)
+  wall.panel(-3.49, 2.39, 205.666, 205.72, 0.197, '#b4afaa')
+  wall.panel(-3.49, 2.369, 209.161, 209.223, 0.193, '#b6c2c3')
+  wall.panel(-3.49, 2.369, 209.978, 210.042, 0.188, '#919b9d')
 }
 
 export function administration(art) {
@@ -156,14 +253,14 @@ export function administration(art) {
   const brick = (u1, u2, v1, v2) => {
     shed(u1, u2, v1, v2, 200.47, (u, v) => 214.23 + v * 0.08586, block)
     box(u1 - 0.009, u2 + 0.009, v1 - 0.008, v2 + 0.011, 200.42, 205.89, tan, art.buffBrick)
-    box(u1 - 0.024, u2 + 0.024, v1 - 0.018, v2 + 0.016, 209.8, 209.98, '#cfb691', masonry)
+    box(u1 - 0.024, u2 + 0.024, v1 - 0.018, v2 + 0.016, 209.8, 209.98, '#c6a993', masonry)
   }
   brick(-11.406, -3.356, -4.87, 8.65)
   brick(-3.376, 5.748, -4.92, 6.43)
   brick(5.728, 12.46, -4.92, 4.032)
   const court = wall('z-', -4.92)
   const green = '#5b725c'
-  court.panel(0.52, 23.868, 210.64, 213.053, 0.061, '#6c6b71', art.wave)
+  court.panel(0.52, 23.868, 210.824, 213.053, 0.061, '#6c6b71', art.wave)
   court.panel(0.52, 23.868, 213.053, 213.8, 0.068, band)
   // Two long glazed bays bookend narrow vertical stacks and downspouts.
   court.panel(9.97, 5.09, 205.7, 213.36, 0.139, '#b5ada3')
@@ -210,14 +307,12 @@ export function administration(art) {
   })
   court.panel(door, width, base, base + 0.16, 0.095, aluminum, simple, 0.053)
   court.panel(door + 0.36, 0.029, base + 0.864, base + 1.248, 0.06, reveal, simple, 0.131)
-  for (const u of [-10.09, -7.716, -3.493, 1.611, 7.29, 12.39]) {
-    court.panel(u, 0.146, 205.74, 213.27, 0.183, reveal)
-    bar([u, -5.01, 213.18], [u, -6.17, 213.64], 0.141, reveal)
-    court.panel(u, 0.32, 205.64, 206.16, 0.28, '#a69276')
-  }
+  officeDrainage(F, G)
   const upper = wall('x+', 12.46)
   // Split the corner glazing into the clear, screened and opaque
   // bands visible in the school's photograph looking along the stair.
+  const film = officeFilm(art)
+  endCap(F, upper, simple)
   const sideTrim = '#a4abb5'
   upper.panel(-3.551, 2.733, 205.628, 213.241, 0.098, sideTrim)
   for (const [lo, hi, pale, rail] of [
@@ -236,23 +331,28 @@ export function administration(art) {
     })
     if (pale)
       for (const side of [-1, 1]) {
-        upper.panel(-3.492 + side * 0.574, 1.047, lo + 0.047, rail - 0.05, 0.018, '#afc9c8', simple, 0.172)
-        upper.panel(-3.492 + side * 0.574, 1.047, rail + 0.053, hi - 0.048, 0.018, '#96aba9', simple, 0.172)
+        upper.panel(-3.492 + side * 0.574, 1.047, lo + 0.047, rail - 0.05, 0.018, '#a2c2ba', film, 0.172)
+        upper.panel(-3.492 + side * 0.574, 1.047, rail + 0.053, hi - 0.048, 0.018, '#849f9a', film, 0.172)
       }
   }
-  upper.panel(-3.487, 2.384, 209.215, 210.038, 0.084, '#c0c4cb', simple, 0.126)
-  for (const y of [211.414, 212.742]) upper.shade(-3.493, 2.427, y, 0.748, '#a8b3ba')
+  upper.panel(-3.487, 2.384, 209.215, 210.038, 0.084, '#9ea5a8', simple, 0.126)
   upper.pane(2.908, 1.774, 205.734, 208.659, {
     columns: 2,
     tint: '#688295',
     rails: [207.873],
-    trim: reveal,
+    trim: '#8b9094',
   })
+  // A narrow casing and light sill around the two blue lower lights.
+  upper.panel(2.908, 1.924, 205.645, 205.746, 0.146, '#a69f90')
+  upper.panel(2.908, 1.935, 208.682, 208.741, 0.088, '#8f8980')
+  upper.panel(2.908, 1.866, 208.656, 208.688, 0.085, '#605950')
   for (const v of [2.462, 3.352]) {
-    upper.panel(v, 0.811, 205.781, 207.828, 0.018, '#6b8999', simple, 0.047)
-    upper.panel(v, 0.811, 207.926, 208.622, 0.018, '#6e8996', simple, 0.047)
+    upper.panel(v, 0.811, 205.781, 207.828, 0.018, '#9cdfe0', film, 0.047)
+    upper.panel(v, 0.811, 207.926, 208.622, 0.018, '#a2dddf', film, 0.047)
   }
-  upper.panel(2.979, 1.275, 210.005, 212.229, 0.069, '#686768')
+  upper.panel(2.979, 1.156, 210.005, 212.184, 0.065, '#847f78')
+  upper.panel(2.979, 1.182, 212.18, 212.292, 0.112, '#b3aaa2')
+  upper.panel(2.979, 1.176, 212.164, 212.181, 0.106, '#736e65')
   upper.pane(landingDoor.v, landingDoor.width, landingDoor.sill, landingDoor.head, {
     tint: '#263b45',
     trim: '#45474e',
@@ -334,9 +434,28 @@ export function administration(art) {
   }
   drawFlagWall(G)
   drawCourtStair(G)
-  for (const [axis, side, plane, t, y] of officeFixtures) {
+  for (const [axis, side, plane, t, y, reach] of officeFixtures) {
     const face = (axis === cabAxis ? F : G).wall(side, plane)
     const low = 206 + y
+    if (reach) {
+      const under = side === 'x+'
+      const c = under ? '#adadb1' : '#504f54'
+      const width = under ? 0.124 : 0.228
+      face.panel(t, width - 0.024, low - 0.057, low + 0.113, 0.054, c)
+      face.panel(t, width, low + 0.005, low + 0.091, reach + 0.012, c, simple, 0.031)
+      face.panel(
+        t,
+        width + 0.009,
+        low - 0.011,
+        low + 0.023,
+        reach - 0.013,
+        under ? '#cac6b9' : '#66686e',
+        simple,
+        0.058,
+      )
+      face.panel(t, width - 0.024, low - 0.019, low - 0.01, 0.081, '#f7f5e9', art.light, reach - 0.04)
+      continue
+    }
     face.panel(t, 0.281, low - 0.182, low + 0.213, 0.156, '#474741', simple, -0.024)
     face.panel(t, 0.183, low - 0.016, low + 0.134, 0.274, '#504f4c', simple, 0.046)
     face.panel(t, 0.314, low, low + 0.157, 0.273, '#646662', simple, 0.141)
@@ -372,7 +491,7 @@ export function administration(art) {
   }
 
   // Clock tower and recessed vertical strips. Hands follow Hot Springs time.
-  shed(-14.14, -11.08, 1.68, 4.62, 213.78, (u, v) => 220.05 - 0.00484 * u + 0.09646 * v, '#cdb898', simple)
+  shed(-14.14, -11.08, 1.68, 4.62, 213.78, (u, v) => 220.05 - 0.00484 * u + 0.09646 * v, '#d4b8a0', simple)
   const clock = clockFace()
   for (const [side, k, t] of [
     ['x+', -11.08, 3.15],
@@ -386,15 +505,15 @@ export function administration(art) {
     // suggest about 1.86 m across the lit area and the
     // November front view gives a little over 2 m over the trim.
     const diameter = 1.96
-    cl.panel(t, 0.213, 214.33, mid - 0.927, 0.029, '#a68e67')
-    for (const s of [-1, 1]) cl.panel(t + s * 0.092, 0.019, 214.33, mid - 0.974, 0.042, '#9a815d')
+    cl.panel(t, 0.213, 214.33, mid - 0.927, 0.029, '#a28c76')
+    for (const s of [-1, 1]) cl.panel(t + s * 0.092, 0.019, 214.33, mid - 0.974, 0.042, '#796355')
     cl.panel(
       t,
       diameter + 0.092,
       mid - diameter / 2 - 0.046,
       mid + diameter / 2 + 0.046,
       0.074,
-      '#c0c4c0',
+      '#9ea2aa',
       simple,
       0.04,
       'disk',

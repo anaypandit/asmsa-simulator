@@ -1,5 +1,6 @@
 import { courtLobby, landing, lift, stair, street } from './admin-lobby.js'
 import { board, gallery, courtGallery, admissions } from './admin-meetings.js'
+import { upperOffice } from './upper-offices.js'
 import { office, suite, upperLounge, interview, recess } from './admin-offices.js'
 import { wash, archive, storage, copy, breakRoom } from './admin-service.js'
 
@@ -55,10 +56,10 @@ export function adminRoom(f, w, d, H) {
       interview(f, w, d, H)
       break
     case 'suite':
-      suite(f, w, d, H, false)
+      suite(f, w, d, H)
       break
     case 'upper':
-      suite(f, w, d, H, true)
+      upperOffice(f, H)
       break
     case 'wash':
       wash(f, w, d, H)

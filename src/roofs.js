@@ -1,3 +1,4 @@
+import { officeEave, lobbyEave } from './office-roof.js'
 import { academicRoof } from './academic-corners.js'
 import { hallEave } from './cic-lobby.js'
 import {
@@ -118,15 +119,23 @@ for (let i = 1; i < loungeProfile.length; i++) {
 }
 
 const office = 'Campus Administration'
-const officeRoof = (u, v) => 214.405 + 0.0017 * u + 0.08586 * v
-roof(office, cabAxis, rect(-12.82, 13.65, -6.24, 5.1), officeRoof)
-roof(office, cabAxis, rect(-12.389, 6.93, 5.1, 7.88), officeRoof)
-roof(office, cabAxis, rect(-12.389, -2.11, 7.88, 10.15), officeRoof)
-roof(office, origin, rect(-1.28, 9.14, 28.8, 47.24), (_, z) => 212.109 + 0.08349 * z)
+const { start: left, end: right, line: lip, height: officeRoof } = officeEave
+// Use the break in return strength on the bright metal roofs. Weak
+// returns continue beyond the edge in both passes. See tools/check-office-roof.py.
+roof(office, cabAxis, rect(left, right, lip, 4.81), officeRoof, 'officeMetal')
+roof(office, cabAxis, rect(left, 6.385, 4.81, 7.67), officeRoof, 'officeMetal')
+roof(office, cabAxis, rect(left, -2.662, 7.67, 9.91), officeRoof, 'officeMetal')
+roof(
+  office,
+  origin,
+  rect(lobbyEave.start, lobbyEave.end, lobbyEave.line, 46.941),
+  lobbyEave.height,
+  'lobbyMetal',
+)
 roof(
   'Clock tower',
   cabAxis,
-  rect(-14.77, -10.41, 1.17, 5.01),
+  rect(-14.507, -10.713, 1.412, 4.712),
   (u, v) => 220.158 - 0.00484 * u + 0.09646 * v,
   'metal',
   0.19,

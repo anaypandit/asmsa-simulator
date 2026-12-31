@@ -107,7 +107,8 @@ test('Administration fixtures project from their supporting walls', () => {
     const [a, b] = local(axis, x, z)
     const [across, along] = side.startsWith('x') ? [a, b] : [b, a]
     assert.ok(Math.abs(along - t) < 1e-6)
-    assert.ok(Math.abs((across - plane) * (side.endsWith('+') ? 1 : -1) - 0.329) < 1e-6)
+    const lens = i === 3 ? 0.148 : i === 9 ? 0.164 : 0.329
+    assert.ok(Math.abs((across - plane) * (side.endsWith('+') ? 1 : -1) - lens) < 1e-6)
     assert.equal(h, y)
     const [mx, mz] = side.startsWith('x') ? world(axis, plane, t) : world(axis, t, plane)
     assert.ok(

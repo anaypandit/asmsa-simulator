@@ -111,7 +111,7 @@ export function nextLight(value, local = true) {
 export function exposureValue([aperture, seconds, iso]) {
   return Math.log2((aperture ** 2 * 100) / (seconds * iso))
 }
-export function daylight(setting, instant, afternoon = false, overcast = false, exposure) {
+export function daylight(setting, instant, afternoon = false, overcast = false, exposure, balance) {
   // An estimate for the cloud layer over Whittington Avenue in the
   // school's dusk photograph. No reliable capture time is embedded.
   if (setting === 'Dusk' && overcast)
@@ -228,8 +228,9 @@ export function daylight(setting, instant, afternoon = false, overcast = false, 
       env.colors[0].set('#1f73c4')
       env.colors[1].set('#85b8e2')
       env.colors[2].set('#fff3e8')
-      env.colors[3].set('#e1e9ff')
-      env.colors[4].set('#ede0d0')
+      env.power *= balance?.key ?? 1
+      env.colors[3].set(balance?.sky ?? '#e1e9ff')
+      env.colors[4].set(balance?.bounce ?? '#ede0d0')
     } else if (env.name === 'Night') {
       env.colors[0].set('#100f12')
       env.colors[1].set('#261e24')

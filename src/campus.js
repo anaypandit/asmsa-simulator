@@ -347,7 +347,7 @@ export const lamps = [
   ].map(([x, z]) => [x, z, 0, 0, 'tube']),
   // Heads and heights are approximate. One low fixture is visible
   // above the planter in the upper campus panorama.
-  [-2.65, 9.454, 0, 0, 'planter'],
+  [-2.591, 9.472, 0, 0, 'planter'],
   [-2.434, -28.885, 0, 0, 'disk'],
   ...[-7.304, 17.14].map((v) => [...world(cicAxis, -41.488, v), cicAxis.a, 0, 'lot']),
   [112.19, 69.93, 0, 0, 'flare'],
@@ -361,7 +361,7 @@ export const lamps = [
   [...world(cicAxis, -61.36, -23.94), cicAxis.a, 1, 'lot'],
 ]
 export const bins = [
-  [0.393, 4.87, 'court'],
+  [0.366, 4.991, 'court'],
   [3.719, 28.021, 'square'],
   [27.87, -15.95],
   [106.42, 66.76],

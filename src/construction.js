@@ -2,6 +2,7 @@ import { ground, datum } from './elevation.js'
 import { roofCuts } from './roof-edges.js'
 import { coordinates } from './standing-seam.js'
 import { world, origin } from './layout.js'
+import { officeSpacing } from './office-roof.js'
 import { facets } from './roofs.js'
 
 export const colors = {
@@ -172,6 +173,10 @@ export function frame(art, axis = origin) {
 }
 
 const finishes = {
+  // Separately estimated on the two exposed eaves in the November view.
+  // Use one pan origin across the three stepped sections on the long wing.
+  officeMetal: ['#9b8d80', '#807d82', '#bbae9d', officeSpacing],
+  lobbyMetal: ['#a59a8e', '#87848a', '#bbae9d', officeSpacing],
   metal: ['#85878f', '#828489', '#d1c4ad', 0.64],
   charcoal: ['#494e51', '#383d3f', '#7d7a67', 0.63],
   butterfly: ['#555955', '#423e39', '#a86943', 0.48],
@@ -240,7 +245,7 @@ export function roofs(art) {
         const fascia = group === 'Clock tower' || (group === 'Campus Administration' && a[1] > 5)
         const depth = fascia ? 0.38 : thickness
         const lower = ([x, y, z]) => [x, y - depth, z]
-        art.poly([a, lower(a), lower(b), b], fascia ? '#a2a4a9' : trim)
+        art.poly([a, lower(a), lower(b), b], fascia ? '#8e898b' : trim)
         if (fascia)
           for (const offset of [0.152, 0.267, 0.368]) {
             const edge = ([x, y, z]) => [x, y - offset, z]

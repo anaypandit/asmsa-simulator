@@ -1010,10 +1010,8 @@
   }
 }
 
-@media (min-aspect-ratio: 86/100) {
-  body[data-mode='play']:not(.flatMode) #game ~ #notice.arrival {
-    bottom: auto !important;
-  }
+body[data-mode='play']:not(.flatMode) #game ~ #notice.arrival {
+  bottom: auto !important;
 }
 @media (max-height: 530px) and (max-width: 570px) {
   #floorGrid {
@@ -1039,9 +1037,11 @@
   }
 }
 @media (max-aspect-ratio: 86/100) {
+  body[data-mode='play'] #game ~ #notice {
+    bottom: auto !important;
+  }
   .indoors:not(.flatMode) #notice {
     top: calc(var(--radar) + var(--edge) + 64px);
-    bottom: auto !important;
   }
 }
 

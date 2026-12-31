@@ -1278,7 +1278,19 @@ try {
   assert.equal(await mobile.textContent('#visitName'), sites[0].name)
   await mobile.tap('#endTour')
   assert.ok(await mobile.isHidden('#visit'))
-  console.log('Touch, orientation changes and direct tour passed')
+  // Arrival and entry prompts share portrait space on a landing.
+  // A fixed notice with top and bottom set used to cover half the screen.
+  await mobile.setViewportSize({ width: 390, height: 844 })
+  await mobile.goto(url + '#pin/31.05/24.91')
+  await mobile.waitForSelector('#interact', { timeout: 55000 })
+  const notice = await mobile.locator('#notice.arrival').boundingBox()
+  const prompt = await mobile.locator('#interact').boundingBox()
+  assert.ok(
+    notice && prompt && notice.height <= 80 && notice.y + notice.height < prompt.y,
+    'Keep the landing visible on portrait phones',
+  )
+  assert.match(await mobile.textContent('#notice'), /Administration landing/)
+  console.log('Touch, portrait arrivals, orientation changes and direct tour passed')
 } finally {
   await browser.close()
 }

@@ -46,8 +46,6 @@ function cornerDesk(f, w, z, alt) {
   const s = alt ? -1 : 1
   const desk = f.at(-s * (w / 2 - 0.554), z, s * half)
   worktop(desk, alt)
-  // Leave the glazed corner clear of wall-mounted shelves.
-  if (f.room.id === 'director') return
   const rail = desk.at(0, -0.314)
   rail.box(0, 1.817, 0, 1.801, 0.092, 0.216, linen)
   rail.box(0, 1.763, 0.084, 1.534, 0.021, 0.046, led)
@@ -121,12 +119,12 @@ export function interview(f, w, d, H) {
   f.target(0.623, 1.336, pi + 0.477, 0.248)
 }
 
-export function suite(f, w, d, H, upper) {
+export function suite(f, w, d, H) {
   const i = f.room.variation || 4
-  const alt = upper ? f.room.id === 'director' : i % 2 === 1
+  const alt = i % 2 === 1
   const s = alt ? -1 : 1
-  const deskZ = upper ? -1.062 : 0.491
-  const cafeZ = upper ? 1.285 : -1.536
+  const deskZ = 0.491
+  const cafeZ = -1.536
   cornerDesk(f, w, deskZ, alt)
   const back = f.at(s * (w / 2 - 0.406), deskZ, -s * half)
   cabinet(back, 1.868, 0.476, 0.841, linen)
@@ -134,25 +132,19 @@ export function suite(f, w, d, H, upper) {
   for (let j = 0; j < 2; j++)
     book(back.at(-0.632, 0, 0.117 * j, 0.841 + 0.044 * j), 0.164, j ? navy : '#a3754c', 0.044)
   print(back.at(0, -0.293, 0, 1.783), 1.296, 0.891, i + 2)
-  if (upper) {
-    cafe(f.at(0.266, cafeZ), { chairs: 2, offset: half + 0.127, diameter: 0.738, color: navy })
-    const chairX = s * (w / 2 - 0.641)
-    chair(f.at(chairX, -d / 2 + 0.668, -s * 0.453), '#45616c', 'soft')
-  } else {
-    cafe(f.at(0.592, cafeZ), {
-      chairs: 2,
-      offset: half + 0.094,
-      diameter: 0.876,
-      color: '#2f5060',
-      plant: alt,
-    })
-    chair(f.at(-w / 2 + 0.655, -d / 2 + 0.669, 0.574), '#435963', 'soft')
-    const low = f.at(-w / 2 + 0.273, 1.968, half)
-    stacks(low, 0.997, 1.499, 4)
-  }
+  cafe(f.at(0.592, cafeZ), {
+    chairs: 2,
+    offset: half + 0.094,
+    diameter: 0.876,
+    color: '#2f5060',
+    plant: alt,
+  })
+  chair(f.at(-w / 2 + 0.655, -d / 2 + 0.669, 0.574), '#435963', 'soft')
+  const low = f.at(-w / 2 + 0.273, 1.968, half)
+  stacks(low, 0.997, 1.499, 4)
   lineLight(f.at(0, deskZ), 1.914, H, 0.283)
   downlight(f.at(0.139, cafeZ), H)
-  f.target(upper ? -0.663 : 0.639, d / 2 - 0.598, pi + (upper ? -0.361 : 0.293), 0.203)
+  f.target(0.639, d / 2 - 0.598, pi + 0.293, 0.203)
 }
 
 export function upperLounge(f, H) {

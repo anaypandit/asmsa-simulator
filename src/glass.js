@@ -230,8 +230,8 @@ export function glazing(env, closed = false) {
         vec3 sheenColor=reflection*mix(vec3(.92,.986,1.08),vec3(.371,.543,.813),atNight);
         baseGlass=mix(well+.17*daylight,sheenColor,min(.94,sheen))+.004;
       }
-      // Light from rooms
       baseGlass*=mix(vec3(1.),vec3(.291,.462,.391),office*(1.-atNight));
+      // Light from rooms
       baseGlass*=mix(vec3(1.),vec3(.527,.725,.696),tower*(1.-atNight));
       ${studentGlass}
       // The Academic Building's tall, narrow lites appear nearly
