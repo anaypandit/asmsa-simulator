@@ -480,7 +480,11 @@ try {
   for (const shot of indoorViews) {
     assert.equal(await page.textContent('#photoName'), shot.title)
     assert.equal(await page.textContent('#photoMode'), 'Approximate interior')
-    if (shot.film) {
+    if (shot.sheet) {
+      assert.match(await page.textContent('#photoSource'), /^Bid PDF · 24 MB/)
+      assert.match(await page.getAttribute('#photoSource', 'aria-label'), /Follow B\.1.+A100/)
+      assert.equal(await page.getAttribute('#photoSource', 'target'), '_blank')
+    } else if (shot.film) {
       assert.match(await page.textContent('#photoSource'), /^Watch film/)
       assert.match(await page.getAttribute('#photoSource', 'aria-label'), /1 minute 33 seconds/)
       assert.equal(await page.getAttribute('#photoSource', 'target'), '_blank')
@@ -657,6 +661,23 @@ try {
   await page.waitForSelector('#photoDesign[aria-pressed=true]')
   await page.click('#photoInside')
   assert.equal(await page.getAttribute('#photoInside', 'aria-pressed'), 'true')
+  // The dated photo has a separate furnishing plan. Verify that
+  // walking, the map and the second visit all agree on the layout.
+  await page.goto(url + '#view/reception')
+  await page.waitForFunction(() => document.querySelector('#photoName').textContent === 'Academic entrance')
+  assert.match(await page.textContent('#photoSource'), /24 MB/)
+  await page.click('#photoWalk')
+  await page.click('#floorBtn')
+  await page.waitForSelector('#room-entry[aria-pressed=true]')
+  assert.match(await page.textContent('#roomLevel'), /Earlier desk/)
+  assert.match(await page.textContent('#changeLayout'), /Open lobby/)
+  await page.click('#changeLayout')
+  await page.click('#floorBtn')
+  await page.waitForSelector('#room-entry[aria-pressed=true]')
+  assert.doesNotMatch(await page.textContent('#roomLevel'), /Earlier desk/)
+  assert.match(await page.textContent('#changeLayout'), /Earlier desk/)
+  await page.click('#roomPhoto')
+  assert.equal(await page.textContent('#photoName'), 'Academic entrance')
   // Two pictures share a room. Both the shortcut and the plan should
   // return to the closer camera, even if it is second in the gallery.
   await page.goto(url + '#view/chemistry')

@@ -118,7 +118,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 32)
+  assert.equal(indoorViews.length, 33)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -154,6 +154,13 @@ test('Each indoor view starts in the named space with a walkable path back to it
     else if (shot.film) {
       assert.equal(shot.code, 'commons')
       assert.equal(src.href, 'https://www.youtube.com/watch?v=RAeD1ZfKx4Y&t=93s')
+    } else if (shot.sheet) {
+      assert.equal(shot.code, 'reception')
+      assert.equal(shot.sheet, 'A100')
+      assert.equal(
+        shot.url,
+        'https://ualr.edu/procurement/wp-content/uploads/sites/238/2025/06/ASMSA-FB-25-005-LittlePine_QuestionsAnswers-06.06.2025.pdf#page=1',
+      )
     } else if (!shot.history)
       assert.ok(['www.asmsa.org', 'eastharding.com', 'www.polkstanleywilcox.com'].includes(src.host))
     const bytes = Buffer.from(previews[shot.code], 'base64')

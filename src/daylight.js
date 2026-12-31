@@ -185,7 +185,14 @@ export function daylight(setting, instant, afternoon = false, overcast = false, 
     // The gallery has no reliable time for P0685. Match the diagonal
     // projection from the court window onto the charcoal wall. Preserve
     // detail on the lawn while exposing the room for the shaft of sun.
-    if (afternoon === 'lounge') {
+    if (afternoon === 'reception') {
+      // Project the patches on the tile back to the glazed doorway
+      // in A100. This estimates direction only. No clock was supplied.
+      env.direction.set(-0.086, 0.448, 1).setLength(66)
+      env.roomSun = 8.84
+      env.power *= 1.132
+      env.fill *= 1.352
+    } else if (afternoon === 'lounge') {
       env.direction.set(-1, 0.637, 0.972).setLength(66)
       env.power *= 0.862
       env.fill *= 1.093

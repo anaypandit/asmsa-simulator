@@ -224,7 +224,9 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
   }
   function mirror(u, h, v, w, height, count = 1, gap = 0.011, round = false) {
     const [cx, cz] = point(u, v)
-    model.mirrors.push({ x: cx, y: y + h, z: cz, w, h: height, a, room: room.id, count, gap, round })
+    const pane = { x: cx, y: y + h, z: cz, w, h: height, a, room: room.id, count, gap, round }
+    model.mirrors.push(pane)
+    return pane
   }
   function seat(height, style, watch) {
     const seat = { x, z, a, y: y + height, room: room.id, style }
@@ -265,6 +267,7 @@ export function frame(model, x = 0, z = 0, a = 0, y = 0, room = null) {
     rounded: primitive('rounded'),
     pillow: primitive('pillow'),
     armrest: primitive('armrest'),
+    tubShell: primitive('tubShell'),
     welt: primitive('welt'),
     shadeCone: primitive('shadeCone'),
     soundBox: primitive('soundBox'),

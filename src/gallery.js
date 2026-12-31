@@ -162,14 +162,23 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     $('photoDescription').textContent = shot.text
     $('photoCredit').textContent = shot.credit + ' · ' + shot.date
     const source = $('photoSource')
-    source.firstChild.textContent = shot.history
-      ? 'PDF · 29 MB'
-      : shot.design
-        ? 'PDF · 194 MB'
-        : shot.film
-          ? 'Watch film'
-          : 'Original photo'
-    if (shot.film) {
+    source.firstChild.textContent = shot.sheet
+      ? 'Bid PDF · 24 MB'
+      : shot.history
+        ? 'PDF · 29 MB'
+        : shot.design
+          ? 'PDF · 194 MB'
+          : shot.film
+            ? 'Watch film'
+            : 'Original photo'
+    if (shot.sheet) {
+      const label =
+        'Open the public bid response. Follow B.1 to the drawing set and select ' +
+        shot.sheet +
+        ' (PDF · 24 MB, new tab)'
+      source.setAttribute('aria-label', label)
+      source.title = label
+    } else if (shot.film) {
       const label = 'Watch Residential Living at ASMSA from 1 minute 33 seconds on YouTube (new tab)'
       source.setAttribute('aria-label', label)
       source.title = label

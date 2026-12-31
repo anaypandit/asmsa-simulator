@@ -3,6 +3,14 @@
 export const roomLayouts = [
   {
     site: 'academic-building',
+    id: 'reception',
+    label: 'Earlier desk',
+    normal: 'Open lobby',
+    floor: 'academic-1',
+    rooms: ['entry', 'vestibule'],
+  },
+  {
+    site: 'academic-building',
     id: 'paper',
     label: 'September 2021',
     normal: 'Regular class',

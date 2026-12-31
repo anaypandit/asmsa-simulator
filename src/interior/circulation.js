@@ -82,6 +82,19 @@ function hallway(f, w, d, H) {
             wall.box(0, 1.456, 0.077, 0.194, 0.247, 0.02, tone)
             wall.label(0, 1.456, 0.089, 0.171, 0.198, r.id[0].toUpperCase() + r.id[1], null, paper)
           }
+        } else if (r.galleryWall === neighbor.id) {
+          // A100 photo 4 continues the display around the west turn.
+          const n = Math.floor(length / 0.985)
+          for (const u of [-2.92, 0.128, 3.176]) {
+            const q = wall.at(u, 0.978, 0, H)
+            q.box(0, -0.019, 0, 1.203, 0.037, 0.609, 'metal #afa99c')
+            q.box(0, -0.043, 0, 1.158, 0.014, 0.562, 'glow #f1eee7')
+            q.light(0, -0.068, 0.019, 3.25, 0.536, '#f6e4d0')
+          }
+          sequence((0.985 - length) / 2, (length - 0.985) / 2, n, (x, i) => {
+            print(wall.at(x, 0.091, 0, 1.581), 0.634, 0.853, i + 4)
+            wall.box(x + 0.21, 1.047, 0.083, 0.204, 0.096, 0.025, '#574b43')
+          })
         } else if (length > 1.655 && f.model.floor.id !== 'academic-basement') {
           const n = Math.max(1, Math.floor(length / 2.51))
           const at = (length - length / n) / 2

@@ -4,6 +4,7 @@
 // build the rooms, not independent measurements. No photos are required.
 import { germainMarks, secondClass } from './germain-landmarks.js'
 import { hilbertMarks } from './hilbert-landmarks.js'
+import { entryMarks } from './entry-landmarks.js'
 import { benchMarks } from './chemistry-landmarks.js'
 import { japaneseMarks, motionMarks } from './classroom-landmarks.js'
 import { roomProjection } from './room-projection.js'
@@ -54,6 +55,7 @@ observe('suite', 590, vanityMarks, vanityView)
 observe('life', 2048, lifeMarks)
 observe('elements', 2048, chemistryMarks)
 observe('chemistry', 1024, benchMarks)
+observe('reception', 1000, entryMarks)
 observe('landing', 2048, landingMarks)
 observe('robotics', 917, roboticsMarks)
 observe('reslife', 1024, deskMarks)

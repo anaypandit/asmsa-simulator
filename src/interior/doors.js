@@ -54,7 +54,7 @@ export function doorLayouts(model, nav) {
       to.kind.startsWith('hist-')
     // Avoid opening across the fixture line in the shallow shared
     // baths. The door can usually tuck into the bedroom recess.
-    const preferred = common.has(to.kind) || to.kind === 'bath' ? d.side : -d.side
+    const preferred = d.swingOut || common.has(to.kind) || to.kind === 'bath' ? d.side : -d.side
     const pivot = (side) => side * (d.w * 0.5 - 0.069)
     // A sweep in an empty alcove can still leave its panel lying
     // across another doorway. Keep those thresholds clear as well.
@@ -112,7 +112,7 @@ export function doorLayouts(model, nav) {
       (to.kind === 'bath' && from.recess)
     for (let i = 0; i < 2; i++) {
       for (let j = 0; j < 2; j++) {
-        const quarterTurn = d.ajar || d.residenceTrim ? 0 : 1
+        const quarterTurn = d.ajar || d.residenceTrim || d.storefront ? 0 : 1
         const angle = (keepSide ? j : i) === quarterTurn ? Math.PI / 2 : Math.PI
         const dir = (keepSide ? i : j) ? -preferred : preferred
         const sides = [-1, 1].filter((h) => clear(h, dir, angle))
@@ -203,6 +203,17 @@ function leaf(door, side, box) {
     rect((l + r) / 2, (bottom + top) / 2 + 0.016, 0, r - l, top - bottom, 0.009, glass)
     for (const x of [l, r]) rect(x, (bottom + top) / 2 + 0.016, 0, 0.022, top - bottom, 0.053, trim)
     for (const y of [bottom, top]) rect((l + r) / 2, y + 0.016, 0, r - l, 0.023, 0.053, trim)
+  }
+  if (door.d.storefront) {
+    // The deep push bar joins the two stiles and moves with the leaf.
+    const z = door.d.side
+    rect(w / 2, 1.101, 0, w, 0.181, 0.068, wood)
+    rect(w / 2, 1.114, z * 0.061, w - 0.092, 0.071, 0.054, 'metal #514b43')
+    rect(w / 2, 1.109, z * 0.089, w - 0.103, 0.042, 0.006, 'metal #776b60')
+    for (const y of [0.87, 1.337]) rect(w - 0.109, y, -z * 0.067, 0.028, 0.025, 0.088, wood)
+    rect(w - 0.109, 1.104, -z * 0.112, 0.03, 0.496, 0.03, 'metal #85786a')
+    rect(0.172, h - 0.046, z * 0.04, 0.286, 0.061, 0.057, trim)
+    return
   }
   for (const y of [0.191, h / 2, h - 0.153]) rect(0, y, 0, 0.025, 0.114, 0.057, metal)
   for (const sign of [-1, 1]) {
@@ -299,6 +310,7 @@ export function liveDoors(scene, materials, model, nav) {
       // The servery photograph looks through a partly open leaf.
       // Proximity still takes priority as the player walks through.
       if (d.ajar) wanted += d.ajar * (1 - wanted)
+      if (d.ajarOn && d.ajarOn === model.setup) wanted = 1
       const closed = door.amount > wanted
       const factor = 1 - Math.exp(-dt * 8)
       let amount =

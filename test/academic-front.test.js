@@ -57,6 +57,16 @@ test('The vestibule stays at the exit, between two recessed lobby windows', () =
   const returns = windows.filter((p) => Math.abs(p.v - 11.122) < 0.02)
   assert.equal(returns.length, 2)
   assert.ok(returns.some((p) => p.u < -4.45) && returns.some((p) => p.u > -1.08))
+  const east = windows.find((p) => Math.abs(p.u - 1.15) < 0.05 && Math.abs(p.v - 9.396) < 0.02)
+  assert.ok(east && east.width > 3.18 && east.height > 3)
+  const building = buildingById('academic-building')
+  const { floor } = building.rooms.get('entry')
+  const inside = populate(floor).windows.find((p) => p.room === 'entry' && Math.abs(p.x - 1.15) < 0.01)
+  assert.ok(inside && Math.abs(inside.w - east.width) < 0.015 && Math.abs(inside.z - east.v) < 0.01)
+  // Both sides of the short projecting airlock are hatched on A001.
+  assert.ok(
+    !windows.some((p) => p.v > 11.26 && p.v < 12.38 && [1.08, 4.45].some((x) => Math.abs(p.u + x) < 0.11)),
+  )
   assert.equal(blocked(...world(academicAxis, -2.76, 13.24)), false)
 })
 

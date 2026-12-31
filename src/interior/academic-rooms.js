@@ -1,3 +1,4 @@
+import { groundLobby, glassVestibule } from './academic-entry.js'
 import { sittingRoom } from './academic-lounge.js'
 import { sanitary } from './bath-fixtures.js'
 import { wallSink } from './lavatories.js'
@@ -133,8 +134,7 @@ function stairs(f, w, d, H) {
 function entrance(f, w, d, H) {
   const label = f.model.floor.label,
     low = label === '1'
-  const west = f.at(-w / 2 + 0.203, low ? -0.174 : 1.217, half)
-  const east = f.at(w / 2 - 0.206, 1.46, -half)
+  if (low) return groundLobby(f, H)
   for (const x of [-2.346, 0.099, 2.545])
     for (const z of [-2.726, -0.314, 2.108]) {
       panel(f.at(x, z), H)
@@ -144,36 +144,12 @@ function entrance(f, w, d, H) {
     q.cyl(0, H - 0.046, 0, 0.159, 0.102, paper)
     q.ball(0, H - 0.102, 0, 0.123, 0.126, 0.123, 'metal #44433c')
   }
-  if (low) {
-    // Photo 4, A100. The wall of prints is on the right as one enters.
-    // A101 marks the semicircular reception desk for removal.
-    for (let j = 0; j < 2; j++)
-      for (let i = -2; i <= 2; i++) {
-        const x = i * 0.848
-        print(east.at(x, 0, 0, 1.366 + j * 0.67), 0.641, 0.453, (j + 3) * (i + 4))
-      }
-    const group = east.at(-0.186, 0.574)
-    sofa(group, 2.209, 'fabric #49676c')
-    table(group.at(0, 1.118), 1.283, 0.592, 0.436, dark)
-    book(group.at(0.163, 1.206, 0.185, 0.438), 0.252, '#596e52')
-    planter(east.at(-1.827, 0.517), 1.738)
-    for (const x of [-1.07, 0.07]) sofa(west.at(x, 0.557), 0.987, 'fabric #516675')
-    table(west.at(-0.526, 1.738), 0.872, 0.547, 0.433, dark)
-    // A100 photo 4 shows the two warm piers at the dark metal storefront.
-    for (const s of [-1, 1]) {
-      const pier = f.at(s * 1.685, 3.328)
-      pier.box(0, H / 2, 0, 0.364, H, 0.292, 'brick #c29a71')
-      pier.box(0, 0.061, 0, 0.373, 0.122, 0.303, '#61564e')
-      pier.block(0, 0, 0.365, 0.294, H)
-      planter(f.at(s * 3.234, 4.065), 1.473)
-    }
-    f.target(-0.029, 2.924, Math.PI + 0.236, 0.147)
-  } else sittingRoom(f.at(w / 2, d / 2, Math.PI), w)
+  sittingRoom(f.at(w / 2, d / 2, Math.PI), w)
   // Solid side of the elevator core, with the level in large type.
   const band = f.at(0.026, -d / 2 + 0.138)
   band.box(0, H / 2, 0, 2.187, H, 0.117, 'plaster #5c716e')
   band.label(0, 1.896, 0.064, 1.064, 0.771, label, null, paper)
-  band.label(0, 1.343, 0.064, 1.944, 0.212, low ? 'Academic Building' : f.model.floor.name, null, paper)
+  band.label(0, 1.343, 0.064, 1.944, 0.212, f.model.floor.name, null, paper)
   band.box(0, 1.521, 0.064, 0.942, 0.017, 0.008, 'metal #dfc285')
 }
 function liftBank(f, w, d, H) {
@@ -522,7 +498,7 @@ export function academicRoom(f, w, d, H) {
       liftBank(f, w, d, H)
       break
     case 'ag-entry':
-      f.target(0, d / 2 - 0.644, Math.PI, 0.115)
+      glassVestibule(f, H)
       break
     case 'ag-niche':
       niche(f, w, d, H)

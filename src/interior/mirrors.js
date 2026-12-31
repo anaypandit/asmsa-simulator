@@ -4,8 +4,8 @@ import { screened } from './sight.js'
 
 // Reflect the eye across a vertical plane. An asymmetric frustum whose
 // near plane is the actual glass clips away everything behind the mirror.
-// Its four edges project exactly to the edges of the reflection texture.
-// The result is independent of FOV and works from oblique angles.
+// Its four edges project exactly to the edges of a flat reflection.
+// The convex glass in the academic lobby has its own wider projection.
 export function reflectedCamera(camera, e, plane, far = 184) {
   const { x, y, z, a, w, h } = plane
   const c = Math.cos(a),
@@ -13,21 +13,50 @@ export function reflectedCamera(camera, e, plane, far = 184) {
   const along = (e.x - x) * c - (e.z - z) * s
   const dist = (e.x - x) * s + (e.z - z) * c
   if (dist < 0.021) return false
-  camera.position.set(e.x - 2 * s * dist, e.y, e.z - 2 * c * dist)
+  // For a small convex mirror, match the reflected ray at the rim.
+  // A virtual eye just behind the glass gives the wider field without
+  // adding a second render pass. This approximates off-axis aberration.
+  const scale = plane.curvature
+    ? 1 / (1 + (2 * dist * Math.tan(2 * Math.asin((0.5 * w) / plane.curvature))) / w)
+    : 1
+  camera.position.set(
+    x + (e.x - x - 2 * s * dist) * scale,
+    y + (e.y - y) * scale,
+    z + (e.z - z - 2 * c * dist) * scale,
+  )
   camera.rotation.set(0, a + Math.PI, 0, 'YXZ')
-  camera.near = dist
+  camera.near = dist * scale
   camera.far = far
   camera.projectionMatrix.makePerspective(
-    along - w * 0.5,
-    along + w * 0.5,
-    y - e.y + h * 0.5,
-    y - e.y - h * 0.5,
-    dist,
+    along * scale - w * 0.5,
+    along * scale + w * 0.5,
+    (y - e.y) * scale + h * 0.5,
+    (y - e.y) * scale - h * 0.5,
+    camera.near,
     far,
   )
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
   return true
+}
+
+function convexGlass(radius, R) {
+  const geo = new T.RingGeometry(0, radius, 48, 12)
+  const pos = geo.attributes.position,
+    uv = geo.attributes.uv
+  const base = Math.sqrt(R * R - radius * radius)
+  const extent = Math.tan(2 * Math.asin(radius / R))
+  for (let k = 0; k < pos.count; k++) {
+    const x = pos.getX(k),
+      y = pos.getY(k),
+      r = Math.hypot(x, y)
+    pos.setZ(k, Math.sqrt(R * R - r * r) - base)
+    // A reflected ray turns through twice the local surface angle.
+    const scale = r ? (0.5 * Math.tan(2 * Math.asin(r / R))) / (extent * r) : 0
+    uv.setXY(k, 0.5 + scale * x, 0.5 + scale * y)
+  }
+  geo.computeVertexNormals()
+  return geo
 }
 
 function panels(scene, plane, fallback) {
@@ -40,7 +69,11 @@ function panels(scene, plane, fallback) {
   for (let i = 0; i < count; i++) {
     // The small dresser mirror keeps the same bounding rectangle for
     // the camera. Only the visible glass is circular.
-    const geo = plane.round ? new T.CircleGeometry(width / 2, 40) : new T.PlaneGeometry(width, h)
+    const geo = plane.curvature
+      ? convexGlass(width / 2, plane.curvature)
+      : plane.round
+        ? new T.CircleGeometry(width / 2, 40)
+        : new T.PlaneGeometry(width, h)
     const uv = geo.getAttribute('uv')
     for (let k = 0; k < uv.count; k++) uv.setX(k, 1 - (i * (width + gap) + uv.getX(k) * width) / w)
     const panel = new T.Mesh(geo, fallback)
@@ -84,7 +117,7 @@ export function mirrors(scene, model, compact, outdoor) {
       if (!wall.visible) continue
       const distance = (e.x - p.x) * Math.sin(p.a) + (e.z - p.z) * Math.cos(p.a)
       const length = wall.bounds.distanceToPoint(e) + 0.183
-      if (distance <= 0.023 || length > Math.min(29, p.w * 11)) continue
+      if (distance <= 0.023 || length > Math.min(29, p.w * (p.curvature ? 19 : 11))) continue
       if (screened(model.partitions, e, p)) continue
       wall.score = (p.w * p.h * distance) / length ** 3
       selected.push(wall)

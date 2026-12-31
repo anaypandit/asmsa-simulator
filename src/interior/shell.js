@@ -549,7 +549,10 @@ function tiledLights(f, r) {
 function shell(model, r) {
   const H = r.height
   const f = frame(model, r.x, r.z, 0, 0, r)
-  const mat = r.floor || model.floor.finish || 'stone #c7c0b6'
+  const mat =
+    r.earlierFloor && r.earlierFloor.setup === model.setup
+      ? r.earlierFloor.material
+      : r.floor || model.floor.finish || 'stone #c7c0b6'
   const ceiling = r.ceiling || 'tile #f1efe7'
   // Horizontal slabs meet at a precise common edge even where the
   // footprint is oblique (the tapered dining room, for example).

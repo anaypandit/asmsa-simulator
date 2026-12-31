@@ -1,7 +1,7 @@
 import { writingLeaf, foldedBird } from './paper-shapes.js'
 import { bentShell, sled } from './bent-shell.js'
 import { cushionShape, paddedSurface } from './cushions.js'
-import { chairSide } from './armchair.js'
+import { chairSide, tubShell } from './armchair.js'
 import { moveLab } from './cart-motion.js'
 import { benchShape } from './bench-shapes.js'
 import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
@@ -207,6 +207,7 @@ function buildMeshes(scene, model, materials, compact) {
     if ((kind === 'deskRail' || kind === 'chairRail') && !shapes[kind]) shapes[kind] = sled(kind, compact)
     if (kind === 'gear' && !shapes.gear) shapes.gear = gearBlank(compact)
     if (kind === 'channel' && !shapes.channel) shapes.channel = railWeb(compact)
+    if (kind === 'tubShell' && !shapes.tubShell) shapes.tubShell = tubShell(compact)
     if ((kind === 'armrest' || kind === 'welt') && !shapes[kind])
       shapes[kind] = chairSide(kind === 'welt', compact)
     if (kind === 'pillow' && !shapes.pillow) shapes.pillow = textileGeometry(kind)

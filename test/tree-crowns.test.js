@@ -165,11 +165,12 @@ test('The low branch survey behind parking has no new stems on passable ground',
   }
 })
 
-test('Low trees beside Alumni Lane and the CIC drive keep their measured crown centers and elevations', () => {
+test('Trees above retaining walls and parking edges keep their measured crown centers and elevations', () => {
   const banks = trees.map((t) => [t, bankCrown(t)]).filter(([, b]) => b)
-  assert.equal(banks.length, 8)
-  assert.equal(banks.filter(([, b]) => b.lane).length, 5)
-  assert.equal(banks.filter(([[x, z], b]) => Math.hypot(x - b.x, z - b.z) > 0.01).length, 7)
+  assert.equal(banks.length, 18)
+  assert.equal(banks.filter(([[, , h]]) => h < 11).length, 8)
+  assert.equal(banks.filter(([, b]) => b.lane).length, 11)
+  assert.equal(banks.filter(([[x, z], b]) => Math.hypot(x - b.x, z - b.z) > 0.01).length, 14)
   for (const [[x, z, h, r], b] of banks) {
     const top = surface(x, z) + h
     const peaks = canopy.filter(

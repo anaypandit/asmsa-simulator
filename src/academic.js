@@ -97,12 +97,28 @@ export function academic(art) {
       sill: false,
     })
   }
-  pane(lobby, -6.639, -4.45, 2)
-  pane(lobby, -1.08, 1.15, 2)
-  pane(wall('x-', -4.45), 11.122, 12.55, 1)
-  pane(wall('x+', -1.08), 11.122, 12.55, 1)
-  pane(portico, -4.45, -3.906, 1)
-  pane(portico, -1.614, -1.08, 1)
+  // Sheet A001 hatches both side walls of the airlock and shows a
+  // three-light return at the east side of the lobby. The front glass
+  // faces Whittington beside each of the two masonry blades.
+  pane(lobby, -6.639, -4.608, 2)
+  pane(lobby, -0.922, 1.15, 2)
+  const eastLobby = wall('x+', 1.188)
+  eastLobby.pane(9.3945, 3.196, 195.604, 198.665, {
+    columns: 3,
+    rails: [197.804],
+    trim: '#554a3f',
+    frame: 0.056,
+    offset: -0.029,
+    tint: '#263237',
+    sill: false,
+  })
+  eastLobby.panel(9.3945, 3.199, 195.555, 195.626, 0.269, '#a3937e', undefined, -0.018)
+  for (const x of [-4.45, -1.08]) {
+    box(x - 0.159, x + 0.159, 11.05, 12.685, 195.504, 199.027, tan, masonry)
+    box(x - 0.163, x + 0.163, 11.071, 12.692, 195.508, 195.629, '#766353')
+  }
+  pane(portico, -4.291, -3.906, 1)
+  pane(portico, -1.614, -1.239, 1)
   portico.door(-2.76, 2.24, 195.52, 3.441, -0.061, trim)
   for (const side of [-1, 1]) {
     for (const y of [196.377, 196.873])

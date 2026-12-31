@@ -105,12 +105,18 @@ const oak = [
 export function bankCrown([x, z, h, r]) {
   const lane = x >= -90.29 && x < -15.68 && z > -69.1 && z < -60.481
   const drive = x > 52 && x < 68 && z > 52 && z < 93
-  if (h >= 11 || (!lane && !drive)) return null
+  // At the two parking strips, only the overhangs have shifted roots.
+  const strip =
+    (x > -195 && x < -182 && z >= 30 && z < 35.5) || (x > -55.1 && x < -9.47 && z > 41.23 && z < 47.91)
+  if (!lane && !drive && !strip) return null
   const foot = surface(x, z),
     peak = foot + h
   const sample = canopy.find(
     ([u, v, up, radius]) =>
-      radius === r && Math.hypot(u - x, v - z) < 3 && Math.abs(ground(u, v) + up - peak) < 0.01,
+      radius === r &&
+      (!strip || u !== x || v !== z) &&
+      Math.hypot(u - x, v - z) < 3 &&
+      Math.abs(ground(u, v) + up - peak) < 0.01,
   )
   if (!sample) return null
 
@@ -190,17 +196,18 @@ export function foliage(art, low) {
     if (crown?.name.startsWith('stand') || crown?.name.startsWith('overlook'))
       return longBoughs(art, data, brush, timber, rng, low)
     if (crown) return broad(data)
-    const bank = level ? null : bankCrown(data)
+    const bank = bankCrown(data)
     const base = bank?.base ?? root,
       h = bank?.h ?? height
     const cx = bank?.x ?? x,
       cz = bank?.z ?? z
-    const depth = bank?.lane ? 0.67 : 1
+    const tall = bank && height >= 11
+    const depth = bank?.lane ? (tall ? 0.855 : 0.67) : 1
     if (bank) level = 1
     const trunk = pick(bark)
     const phase = rng() * TAU
     const girth = clamp((0.031 + 0.004 * Math.cos(phase)) * height, 0.15, 0.57)
-    const fork = base + h * (0.269 + 0.17 * rng())
+    const fork = base + h * (tall ? 0.229 + 0.106 * rng() : 0.269 + 0.17 * rng())
     const mid = [x + (rng() - 0.5) * girth * 2.43, fork, z + (rng() - 0.5) * girth * 2.43]
     const head = [cx + r * 0.244 * Math.sin(phase), base + h * 0.86, cz + r * 0.188 * Math.cos(phase)]
     const start = [x, root - 0.39, z]
@@ -307,20 +314,35 @@ export function foliage(art, low) {
         const start = join(mid, head, t * 0.454)
         if (curve) {
           const from = curve.getPoint(0.75 + t * 0.454 * 0.25)
-          joint[0] = x + (X - x) * (0.603 + 0.072 * Math.cos(2 * a)) + dz * 0.156 * Math.sin(a * 1.895)
-          joint[1] = Math.max(joint[1], from.y - 0.074)
-          joint[2] = z + (Z - z) * (0.587 + 0.067 * Math.sin(2 * a)) - dx * 0.132 * Math.cos(a * 0.919)
           const reach = girth * (0.184 - 0.102 * t)
           const tip = vec([X, Y + l * 0.189, Z])
-          wood(
+          // A long, offset limb bends gradually toward the crown. A
+          // low horizontal fork would make a hard elbow above the path.
+          if (tall) {
+            const span = tip.distanceTo(from)
+            const turn = from.clone().lerp(tip, 0.486 + 0.11 * Math.sin(a * 3))
+            turn.x += span * 0.103 * Math.cos(2.42 * a)
+            turn.z += span * 0.106 * Math.sin(1.313 * a)
+            turn.y -= span * (0.018 + 0.071 * Math.cos(5.11 * a))
+            turn.toArray(joint)
+          } else {
+            joint[0] = x + (X - x) * (0.603 + 0.072 * Math.cos(2 * a)) + dz * 0.156 * Math.sin(a * 1.895)
+            joint[1] = Math.max(joint[1], from.y - 0.074)
+            joint[2] = z + (Z - z) * (0.587 + 0.067 * Math.sin(2 * a)) - dx * 0.132 * Math.cos(a * 0.919)
+          }
+          const branch = wood(
             stand,
             [from, vec(joint), tip],
             [reach, reach * 0.677, 0.005],
             low ? 4 : 5,
-            low ? 2 : 4,
+            (low ? 2 : 4) * (tall ? 2 : 1),
             paint,
             a,
           )
+          if (tall) {
+            const at = branch.getPoint(0.822 + 0.046 * Math.sin(a * 7.41))
+            fan(at.x, at.y, at.z, w * 1.124, l * 1.121, a + 0.77, c[t > 0.56 ? 2 : 1], 1, shoots)
+          }
           anchors.push(tip, vec(joint))
         } else {
           beam(start, joint, girth * (0.46 - t * 0.25), trunk, 'trunk')
@@ -340,12 +362,12 @@ export function foliage(art, low) {
               a + side * 0.51,
               pick([color, color, c[1], c[2]]),
               low ? 1 : 2,
-              h < 11 ? shoots : null,
+              h < 11 || bank ? shoots : null,
             )
           }
         }
       }
-      if (!level || h > 10) {
+      if (!level || (!bank && h > 10)) {
         const tilt = (rng() - 0.5) * 0.53,
           roll = (rng() - 0.5) * 0.51
         shape(

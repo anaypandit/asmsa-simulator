@@ -19,7 +19,15 @@ export function academicFront(art, drawing, tan) {
   // Pull the solid cores back behind the plane of the glass. Leave a
   // recess on each side of the ground-floor vestibule and one at the
   // junction of the two wings by the overhead walk.
-  box(-22.59 + backing, 1.46, -7.25 + backing, 11.05, base, parapet, tan, masonry)
+  // At ground level the east lobby window returns behind the outer
+  // corner. A001 leaves a small masonry jamb at each end of the glass.
+  box(-22.59 + backing, 1.01, -7.25 + backing, 11.05, base, parapet, tan, masonry)
+  box(1.01, 1.46, -7.25 + backing, 7.792, base, parapet, tan, masonry)
+  box(1.01, 1.46, 7.792, 11.05, 198.993, parapet, tan, masonry)
+  box(1.01, 1.46, 7.792, 11.05, base, 195.58, tan, masonry)
+  box(1.01, 1.46, 10.997, 11.05, 195.58, 198.993, tan, masonry)
+  box(1.01, 1.46, 7.792, 10.997, 198.692, 198.993, '#746454')
+  box(1.01, 1.16, 7.792, 10.997, 195.58, 198.692, '#263237')
   box(-22.59 + backing, -6.639, 11.05, 12.55 - backing, base, parapet, tan, masonry)
   box(-6.639, 1.15, 11.05, 12.55 - backing, 199.03, parapet, tan, masonry)
   box(1.15, 1.46, 11.05, 12.55 - backing, base, parapet, tan, masonry)

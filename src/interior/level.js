@@ -58,11 +58,11 @@ export function populate(floor, rooms, setup) {
 // Keep only lightweight wayfinding data for floors viewed on the map.
 // The stair crossing closures retain scene references, so omit them here.
 const regularPlans = new WeakMap()
-const eventPlans = new WeakMap()
+// Alternate footprints get independent diagram caches. A walk on a
+// different floor may still carry the earlier layout's share link.
+const eventPlans = new Map(['luncheon', 'ensemble', 'reception'].map((k) => [k, new WeakMap()]))
 export function wayfinding(floor, known, setup = known?.setup) {
-  // Each building has at most one alternate layout. Keep those guides
-  // out of the default cache, including the upper floor of the CIC.
-  const guides = setup === 'luncheon' || setup === 'ensemble' ? eventPlans : regularPlans
+  const guides = eventPlans.get(setup) ?? regularPlans
   if (guides.has(floor)) return guides.get(floor)
   const model = known || populate(floor, undefined, setup)
   const stairs = model.stairs.map(

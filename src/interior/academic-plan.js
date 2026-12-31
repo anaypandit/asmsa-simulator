@@ -195,6 +195,25 @@ function entranceLevel(f) {
     east = 'east1'
   const cross = { windows: false, lamps: false }
   const wing = { windows: academicPanes(1) }
+  // A100, photo 4. The glazing returns around the east corner. A bay
+  // on each side of the projecting airlock has a deep transom bar.
+  const storefront = (e, start, end) => {
+    const w = end - start,
+      side = Math.abs(e.dx) < 0.1
+    const inset = side ? 0.123 : 0.057
+    return [
+      {
+        mid: w / 2,
+        width: w - 2 * inset,
+        base: 0.057,
+        head: 3.172,
+        style: 'black',
+        frame: 0.056,
+        columns: side ? 3 : 2,
+        rails: [2.284],
+      },
+    ]
+  }
   // The main lobby sits south of the lift bank. There are two parallel
   // corridors, at different offsets in their respective wings.
   room(
@@ -213,23 +232,56 @@ function entranceLevel(f) {
       [-6.639, 11.122],
     ],
     {
-      windows: (e) => (e.dx < -0.99 ? 'curtain' : false),
+      windows: storefront,
       lamps: false,
       floor: vinyl,
+      earlierFloor: { setup: 'reception', material: 'vct #beb3a2' },
+      ceilingOrigin: [0.2426, 5.0645],
+      wall: 'plaster #d4c4ae',
+      keywords: '2108 Dolphin Echoes alumni reception Whittington',
     },
   )
   room(f, 'vestibule', 'Glass vestibule', 'ag-entry', [-4.45, 9.96, -1.08, 12.55], {
-    windows: 'curtain',
-    floor: 'rubber #464941',
+    windows: (e, start, end) =>
+      Math.abs(e.dx) < 0.1
+        ? false
+        : [
+            {
+              mid: (end - start) * 0.5,
+              width: end - start - 0.038,
+              base: 0.061,
+              head: 3.166,
+              style: 'black',
+              columns: 1,
+              rails: [2.284],
+            },
+          ],
+    lamps: false,
+    ceilingOrigin: [0.2426, 5.0645],
+    wall: 'brick #c39c72',
+    floor: 'vct #ccc5b8',
   })
-  exit(f, 'vestibule', -2.76, 12.55, 2.24)
-  link(f, front, 'vestibule', 1.826, [-2.76, 9.96], 'glass')
+  const transom = { head: 3.17, style: 'black', columns: 2, rails: [] }
+  exit(f, 'vestibule', -2.76, 12.55, 2.24, { clear: 2.195, transom, plaque: false })
+  Object.assign(link(f, front, 'vestibule', 1.846, [-2.765, 9.96], 'glass'), {
+    plaque: false,
+    clear: 2.146,
+    transom: { ...transom, columns: 1 },
+    storefront: true,
+    finish: 'metal #282221',
+  })
   room(f, mid, 'Elevator hall', 'ag-elevator', [-1.555, -7.25, 1.15, 1.628], {
     ...cross,
     windows: wing.windows,
   })
   link(f, front, mid, 0, null, 'open')
-  room(f, west, 'West hall', 'corridor', [-16.72, 1.628, -6.639, 3.589], wing)
+  room(f, west, 'West hall', 'corridor', [-16.72, 1.628, -6.639, 3.589], {
+    ...wing,
+    galleryWall: 'a1-writing',
+    wall: 'plaster #b5a594',
+    ceiling: 'tile #d1c9ba',
+    lamps: false,
+  })
   link(f, front, west, 0, null, 'open')
   room(f, 'west-recess1', 'Gallery alcove', 'ag-niche', [-8.58, -0.845, -6.639, 1.628], cross)
   link(f, west, 'west-recess1', 0, null, 'open')
@@ -315,7 +367,15 @@ function groundFloor(f, keys) {
     floor: vinyl,
   })
   door('a1-meeting-3', 'a1-writing', [-14.475, 5.994], 1.043)
-  door(front, 'a1-writing', [-6.639, 9.285], 1.058)
+  Object.assign(door(front, 'a1-writing', [-6.639, 9.192], 1.025), {
+    residenceTrim: true,
+    hinge: 1,
+    swingOut: true,
+    ajarOn: 'reception',
+    finish: 'plaster #c5ae93',
+    clear: 2.152,
+    plaque: false,
+  })
   // The back of the east stair meets a second, narrow office hall.
   // A001 has chamfered entrances at both ends of the inner return.
   office('ag-records', 'Workroom', [1.15, -12.22, 5.14, -8.815], 'ag-copy', 0, [5.14, -10.944])
