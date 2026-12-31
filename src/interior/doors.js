@@ -1,10 +1,12 @@
 import { sliders, sliderLeaf, sliderOpening, sliderPosition } from './sliders.js'
 import * as T from 'three'
-import { clamp } from './model.js'
+import { clamp, frame } from './model.js'
 
 const metal = 'metal #b5afa5',
   trim = 'metal #4b4d4b',
   glass = 'glass #c1d3d4'
+const movingWidth = (d, twin) => (d.w - 0.156) / (twin ? 2 : 1)
+const pivotAt = (d, side) => side * (d.w * 0.5 - 0.069)
 const privacy = new Set([
   'bedroom',
   'double',
@@ -45,7 +47,7 @@ export function doorLayouts(model, nav) {
     const c = Math.cos(d.a),
       s = Math.sin(d.a)
     const twin = d.w > 1.39
-    const width = (d.w - 0.156) / (twin ? 2 : 1)
+    const width = movingWidth(d, twin)
     const discreet =
       privacy.has(from.kind) ||
       privacy.has(to.kind) ||
@@ -55,7 +57,6 @@ export function doorLayouts(model, nav) {
     // Avoid opening across the fixture line in the shallow shared
     // baths. The door can usually tuck into the bedroom recess.
     const preferred = d.swingOut || common.has(to.kind) || to.kind === 'bath' ? d.side : -d.side
-    const pivot = (side) => side * (d.w * 0.5 - 0.069)
     // A sweep in an empty alcove can still leave its panel lying
     // across another doorway. Keep those thresholds clear as well.
     const adjacent = model.openings.filter(
@@ -67,7 +68,7 @@ export function doorLayouts(model, nav) {
         const t = step / 10,
           a = angle * t
         for (let test = 1; test <= 4; test++) {
-          const u = pivot(side) - side * width * test * 0.25 * Math.cos(a)
+          const u = pivotAt(d, side) - side * width * test * 0.25 * Math.cos(a)
           const v = dir * (Math.sin(a) * width * test * 0.25 + Math.min(1, t * 2) * 0.142)
           const x = d.x + c * u + s * v,
             z = d.z - s * u + c * v
@@ -112,7 +113,7 @@ export function doorLayouts(model, nav) {
       (to.kind === 'bath' && from.recess)
     for (let i = 0; i < 2; i++) {
       for (let j = 0; j < 2; j++) {
-        const quarterTurn = d.ajar || d.residenceTrim || d.storefront ? 0 : 1
+        const quarterTurn = d.quarterTurn || d.ajar || d.residenceTrim || d.storefront ? 0 : 1
         const angle = (keepSide ? j : i) === quarterTurn ? Math.PI / 2 : Math.PI
         const dir = (keepSide ? i : j) ? -preferred : preferred
         const sides = [-1, 1].filter((h) => clear(h, dir, angle))
@@ -142,7 +143,7 @@ export function doorLayouts(model, nav) {
 // Position is the moving hinge. The slight offset keeps the panel
 // clear of its jamb when it folds flush to the wall.
 export function hingeAt({ d, dir, angle, c, s }, side, amount, out) {
-  const u = side * (d.w * 0.5 - 0.069)
+  const u = pivotAt(d, side)
   const v = dir * 0.142 * Math.min(amount * 2, 1)
   out.a = d.a + side * dir * angle * amount
   out.x = d.x + c * u + s * v
@@ -235,6 +236,31 @@ function leaf(door, side, box) {
   }
 }
 
+// Exterior window previews normally omit moving parts. The storefront's inner
+// pair stays shut until the walker is inside the airlock. Project those
+// same stiles, push bars and handles through the outer glass.
+export function entrancePreview(model) {
+  const first = model.pieces.length
+  for (const d of model.openings) {
+    if (!d.storefront && !d.automatic) continue
+    const base = frame(model, d.x, d.z, d.a, 0.003, { id: d.from })
+    for (const side of [-1, 1]) {
+      if (d.storefront) {
+        const pivot = base.at(pivotAt(d, side), 0)
+        leaf({ d, width: movingWidth(d, true) }, side, pivot.box)
+      } else {
+        const dx = Math.cos(d.a) * side * d.automatic.travel
+        const dz = -Math.sin(d.a) * side * d.automatic.travel
+        sliderLeaf({ d }, side, (...args) => {
+          base.box(...args)
+          model.pieces.at(-1).slide = { dx, dz }
+        })
+      }
+    }
+  }
+  for (let i = first; i < model.pieces.length; i++) model.pieces[i].entrance = true
+}
+
 // In the residence corridor, walking parallel to the walls should
 // not open a row of doors. A turn towards a threshold starts the
 // swing sooner, while backing or strafing into it still works. On
@@ -246,6 +272,7 @@ export function doorApproach({ d, c, s }, p, eye) {
     const across = Math.abs(dx * c - dz * s)
     const depth = dx * s + dz * c
     const dist = Math.hypot(Math.max(0, across - d.w * 0.5), depth)
+    if (d.storefront && depth * d.side <= 0) return clamp((2.11 - dist) / 0.913, 0, 1)
     if (!d.residenceTrim) return clamp((2.447 - dist) / 1.044, 0, 1)
     if (depth * d.side <= 0) return clamp((1.862 - dist) / 0.716, 0, 1)
     if (!walker) return clamp((0.421 - dist) / 0.273, 0, 1)
@@ -301,9 +328,9 @@ export function liveDoors(scene, materials, model, nav) {
   function update(p, eye, dt, reduced, ride) {
     for (const door of doors) {
       const { d } = door
-      const t = doorApproach(door, p, eye.position)
+      const t = door.sliding ? 0 : doorApproach(door, p, eye.position)
       let wanted = door.sliding
-        ? sliderOpening(door, p, ride, reduced)
+        ? sliderOpening(door, p, ride, reduced, dt)
         : reduced
           ? Number(t > 0.12)
           : t * t * (3 - 2 * t)
@@ -314,12 +341,13 @@ export function liveDoors(scene, materials, model, nav) {
       const closed = door.amount > wanted
       const factor = 1 - Math.exp(-dt * 8)
       let amount =
-        closed && !reduced && !(door.sliding && ride)
+        closed && !reduced && !(door.sliding && (ride || d.automatic))
           ? door.amount + (wanted - door.amount) * factor
           : wanted
       if (Math.abs(amount - wanted) < 0.002) amount = wanted
       if (door.amount === amount) continue
       door.amount = amount
+      if (d.automatic && materials.aperture) materials.aperture.value.w = d.automatic.travel * amount
       for (const { side, parts } of door.parts) {
         if (door.sliding) sliderPosition(door, side, amount, hinge)
         else hingeAt(door, side, amount, hinge)

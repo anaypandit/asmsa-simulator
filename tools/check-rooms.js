@@ -56,6 +56,31 @@ observe('life', 2048, lifeMarks)
 observe('elements', 2048, chemistryMarks)
 observe('chemistry', 1024, benchMarks)
 observe('reception', 1000, entryMarks)
+observe('westflight', 772, ({ pieces, at }) => {
+  // A100 photo 8, rotated upright. Pairs of visible tread ends
+  // from the edge of the turn down towards the open door.
+  const marks = [
+    [309, 642, 476, 647],
+    [304, 666, 485, 671],
+    [300, 695, 496, 701],
+    [293, 728, 507, 735],
+    [285, 768, 523, 773],
+    [281, 821, 543, 825],
+    [274, 889, 565, 890],
+    [258, 975, 602, 973],
+    [244, 1097, 646, 1080],
+    [222, 1269, 706, 1237],
+  ]
+  const lips = pieces
+    .filter((p) => p.kind === 'cylinder' && p.mat === 'enamel #af6447' && p.z < 0 && p.y < 2.11)
+    .sort((a, b) => b.y - a.y)
+  assert.equal(lips.length, 12)
+  for (const [i, [l, v, r, t]] of marks.entries()) {
+    const { x, y, z, h } = lips[i]
+    at('Left ' + (12 - i), { x, y, z: z + h / 2 }, l, v)
+    at('Right ' + (12 - i), { x, y, z: z - h / 2 }, r, t)
+  }
+})
 observe('landing', 2048, landingMarks)
 observe('robotics', 917, roboticsMarks)
 observe('reslife', 1024, deskMarks)

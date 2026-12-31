@@ -79,10 +79,14 @@ function rectangle(g) {
     z = points.map((p) => p[1])
   return [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)]
 }
-export function frameOpening(g, extraFloor, extraCeiling, w, reach) {
+export function frameOpening(g, extraFloor, extraCeiling, w, reach, lined = false) {
   const { up, down, height, floor, ceiling } = g.room
   const plate = [rectangle(g)]
-  const cut = [-w / 2 - 0.045, -reach - 0.046, w / 2 + 0.045, 0.005]
+  // In a lined stairwell the opening extends to the finish face.
+  // A strip of dropped ceiling would otherwise divide each wall.
+  const cut = lined
+    ? [-w / 2 - 0.082, -reach - 0.092, w / 2 + 0.082, 0.005]
+    : [-w / 2 - 0.045, -reach - 0.046, w / 2 + 0.045, 0.005]
   if (down)
     cutSlab(g, plate, [cut, ...extraFloor], 0, floor || g.model.floor.finish || 'stone #cac4b8', 0.084)
   if (up) {
@@ -246,6 +250,7 @@ function run(
   deepStringer,
   enclosed,
   returnLength,
+  lastOnLanding,
 ) {
   const rise = h / (steps + backSteps),
     span = w * 0.5 - (panel?.cap ? 0.132 : 0.092)
@@ -258,31 +263,38 @@ function run(
       to = lower ? -travel : returnLength - travel
     const start = lower ? 0 : turn,
       n = lower ? steps : backSteps,
-      step = Math.abs(to - from) / n
+      onTurn = lastOnLanding && lower,
+      step = Math.abs(to - from) / (onTurn ? n - 1 : n)
     for (let i = 0; i < n; i++) {
       const level = start + (i + 1) * rise,
-        z = from + side * (i + 0.5) * step
+        depth = onTurn && i === n - 1 ? 0.045 : step,
+        z = from + side * (i * step + 0.5 * depth)
+      if (panel?.pan) {
+        panel.pan(g, x, level, z, span, depth, rise, side, metal, tread)
+        continue
+      }
       const pale = panel?.riser && (lower || i < n - 1)
       // On the last step the landing nosing covers the side channel.
       const width = panel?.riser && !pale ? span + 0.107 : span
       if (pale) g.box(x, level - 0.068, z + side * 0.023, span, 0.082, step - 0.046, metal)
-      else g.box(x, level - 0.068, z, span, 0.082, step + 0.012, metal)
-      g.box(x, level - 0.021, z, width, 0.042, step + 0.006, tread)
+      else g.box(x, level - 0.068, z, span, 0.082, depth + 0.012, metal)
+      g.box(x, level - 0.021, z, width, 0.042, depth + 0.006, tread)
       if (closed) {
         g.box(
           x,
           level - rise / 2,
-          z - side * (step * 0.5 - 0.019),
+          z - side * (depth * 0.5 - 0.019),
           span,
           panel?.riser ? rise + 0.002 : rise - 0.016,
           0.031,
           pale ? panel.riser : metal,
         )
-        g.box(x, level - 0.009, z - side * (step * 0.5 - 0.009), width, 0.023, 0.045, tread)
+        g.box(x, level - 0.009, z - side * (depth * 0.5 - 0.009), width, 0.023, 0.045, tread)
         for (const off of [0.014, 0.026, 0.038])
-          g.box(x, level + 0.001, z - side * (step * 0.5 - off), span, 0.002, 0.004, '#635048')
-      } else g.box(x, level - 0.007, z - side * (step * 0.5 - 0.009), span, 0.016, 0.034, 'metal #c1bdaf')
+          g.box(x, level + 0.001, z - side * (depth * 0.5 - off), span, 0.002, 0.004, '#635048')
+      } else g.box(x, level - 0.007, z - side * (depth * 0.5 - 0.009), span, 0.016, 0.034, 'metal #c1bdaf')
     }
+    if (panel?.underside) panel.underside(g, x, span, from, to, start, start + (onTurn ? n - 1 : n) * rise)
     if (deepStringer) {
       // Thin closed soffit below the steps, flush with the lower
       // flanges. The light face is visible past the stone bed.
@@ -304,6 +316,20 @@ function run(
         flange(-0.007, 0.095, 0.286, 'metal #4b4d50')
         flange(0.156, 0.121, 0.026, 'metal #696a68')
         flange(-0.169, 0.121, 0.028, 'metal #373c3c')
+      } else if (panel?.pan) {
+        const u = x + s * (span * 0.5 + 0.015)
+        const cap = (h, width, depth, finish) =>
+          g.beam(
+            [u, start + h, from],
+            [u, start + rise * (onTurn ? n - 1 : n) + h, to],
+            width,
+            finish,
+            depth,
+          )
+        cap(0.012, 0.056, 0.292, metal)
+        cap(0.166, 0.062, 0.016, 'enamel #777f73')
+        cap(-0.142, 0.058, 0.013, metal)
+        if (onTurn) g.box(u, turn - 0.166, to - 0.004, 0.06, 0.324, 0.069, metal)
       } else if (panel?.riser) {
         // Set the steel cheeks alongside the treads. A channel through
         // the concrete used to leave exposed wedges at every corner.
@@ -355,15 +381,16 @@ function run(
           g.cyl(u, y - height + 0.028, end, 0.068, 0.019, metal)
         }
       } else {
-        const lift = panel?.cap ? 0 : 0.082
+        const lift = panel?.pan ? 0.023 : panel?.cap ? 0 : 0.082
         rail(g, v, from, to, start + lift, start + rise * n + lift, metal, panel, false, -s)
       }
     }
   }
   const reach = land + travel
   const bridge = g.at(0, -travel - land * 0.5)
-  bridge.box(0, turn - 0.101, 0, w, 0.152, land, metal)
-  bridge.box(0, turn - 0.02, 0, w, 0.04, land, landing)
+  const edge = lastOnLanding ? 0.09 : 0
+  bridge.box(0, turn - 0.101, -edge / 2, w + edge * 1.82, 0.152, land + edge, metal)
+  bridge.box(0, turn - 0.02, -edge / 2, w + edge * 1.82, 0.04, land + edge, landing)
   if (deepStringer) {
     const side = 'metal #464744'
     for (const s of [-1, 1]) {
@@ -392,29 +419,27 @@ function run(
 // The first Academic storey is taller than the repeating bays above.
 // The return flight finishes below the second floor. A short third
 // flight rises in the first lane again, then runs level to the door.
-function shortTop(g, w, travel, top, up, tread, metal, panel, landing) {
+function shortTop(g, w, travel, top, up, tread, metal, panel, landing, hand) {
   const span = w * 0.5 - 0.092,
-    side = -w * 0.25
+    side = -hand * w * 0.25
   const h = up.rise * (1 - top.count / top.total)
   const base = g.at(0, 0, 0, h)
   const land = top.otherLand
-  base.box(0, -0.096, land / 2, w, 0.144, land, metal)
-  base.box(0, -0.021, land / 2, w, 0.042, land, landing)
+  base.box(0, -0.096, (land + 0.09) / 2, w + 0.161, 0.144, land + 0.09, metal)
+  base.box(0, -0.021, (land + 0.09) / 2, w + 0.161, 0.042, land + 0.09, landing)
   const step = top.length / top.count,
     rise = (up.rise - h) / top.count
   const bay = base.at(side, 0)
   for (let i = 0; i < top.count; i++) {
     const y = (i + 1) * rise
-    bay.box(0, y - rise / 2, -step * i - 0.021, span, rise, 0.04, metal)
-    bay.box(0, y - 0.054, -step * (i + 0.5), span, 0.103, step + 0.005, metal)
-    bay.box(0, y - 0.015, -step * (i + 0.5), span, 0.03, step + 0.009, tread)
-    bay.box(0, y - 0.009, -step * i - 0.004, span, 0.024, 0.044, tread)
+    panel.pan(bay, 0, y, -step * (i + 0.5), span, step, rise, -1, metal, tread)
   }
+  panel.underside(bay, 0, span, 0, -top.length, 0, up.rise - h)
   const rest = travel - top.length
   bay.box(0, up.rise - h - 0.081, -travel + rest / 2, span, 0.136, rest, metal)
   bay.box(0, up.rise - h - 0.017, -travel + rest / 2, span, 0.034, rest, landing)
   {
-    const x = span / 2 - 0.015
+    const x = hand * (span / 2 - 0.015)
     rail(bay, x, 0, -top.length, 0.082, up.rise - h + 0.082, metal, panel)
     rail(bay, x, -top.length, -travel, up.rise - h + 0.082, up.rise - h + 0.082, metal, panel, true)
   }
@@ -515,6 +540,8 @@ export function returnStair(
     longFlight = null,
     enclosed = false,
     straightBelow = false,
+    terminal = null,
+    lastOnLanding = false,
   },
 ) {
   const hand = mirrored ? -1 : 1
@@ -524,8 +551,8 @@ export function returnStair(
     endShort = shortFlight?.sign === -1
   const runHeight = startShort ? up.rise * (1 - shortFlight.count / shortFlight.total) : up?.rise
   if (startShort) {
-    shortTop(g, w, travel, shortFlight, up, tread, metal, panel, landing)
-    extraCeiling = [...extraCeiling, [-w / 2 - 0.045, -0.02, w / 2 + 0.045, shortFlight.otherLand + 0.046]]
+    shortTop(g, w, travel, shortFlight, up, tread, metal, panel, landing, hand)
+    extraCeiling = [...extraCeiling, [-w / 2 - 0.082, -0.02, w / 2 + 0.082, shortFlight.otherLand + 0.092]]
   }
   // On an extended first run the shorter returning lane finishes
   // partway along it. Fill the rest of that lane to the upper slab.
@@ -538,7 +565,13 @@ export function returnStair(
     top.box(0, -0.02, 0, w * 0.5 - 0.092, 0.04, rest, landing)
     rail(top, -w * 0.25 + 0.058, -rest / 2, rest / 2, 0.082, 0.082, metal, panel, true)
   }
-  frameOpening(g, extraFloor, extraCeiling, w, reach)
+  frameOpening(g, extraFloor, extraCeiling, w, reach, lastOnLanding)
+  if (lastOnLanding && down) {
+    // Painted underside of the landing immediately inside the door.
+    const [, , , end] = rectangle(g)
+    g.box(0, -0.125, end * 0.5, w + 0.15, 0.088, end + 0.008, metal)
+    g.box(0, -0.161, 0.031, w + 0.15, 0.056, 0.086, metal)
+  }
   if (up)
     run(
       g,
@@ -558,6 +591,7 @@ export function returnStair(
       deepStringer,
       enclosed,
       returnLength,
+      lastOnLanding,
     )
   if (!down && rocks) riverRocks(g, w, travel, hand)
   // The rail on a split landing separates opposite directions. The
@@ -567,7 +601,11 @@ export function returnStair(
   for (const s of [-1, 1]) wall(s * (w / 2 - 0.055), -reach / 2, 0.087, reach + 0.067)
   wall(0, -reach + 0.052, w, 0.101)
   wall(0, -travel / 2, 0.135, travel + 0.044)
-  if (!up || !down) {
+  if (terminal) {
+    // The upper platform has its own walk surface. Keep searches on
+    // the normal floor off the steps beyond the first few treads.
+    wall(-w * 0.25, -travel / 2 - 0.47, w / 2 - 0.067, travel - 0.94)
+  } else if (!up || !down) {
     const side = up ? hand : -hand
     wall(side * w * 0.25, -travel / 2, w / 2 - 0.067, travel)
     if (!up) {
@@ -634,6 +672,7 @@ export function returnStair(
       const single = straightBelow || ((!up || !down) && !shortFlight && !longFlight)
       const upper = single && t >= travel ? !!up : outgoing(x)
       const h = upper ? runHeight : down?.rise
+      if (terminal && upper) return terminal.height(t)
       if (!upper && endShort) {
         const i = Math.floor(shortFlight.count * (1 + (t - travel) / shortFlight.length))
         return (-clamp(i, 0, shortFlight.count) * h) / shortFlight.total
@@ -647,7 +686,7 @@ export function returnStair(
       if (t >= travel) return ((upper ? 1 : -1) * h * n) / (steps + backSteps)
       // Start with a riser going up and end at the same elevation as
       // the floor when walking down the last tread.
-      const i = upper ? Math.ceil((t * n) / travel) : Math.floor((t * n) / travel)
+      const i = upper ? Math.ceil((t * (lastOnLanding ? n - 1 : n)) / travel) : Math.floor((t * n) / travel)
       return ((clamp(i, 0, n) * h) / (steps + backSteps)) * (upper ? 1 : -1)
     },
   })
@@ -668,6 +707,8 @@ export function returnStair(
     g.model.stairs.push({
       ...entry,
       room: g.room.id,
+      terminal,
+      lastOnLanding: sign === 1 && lastOnLanding,
       sign,
       to: dest.id,
       label: dest.label,
@@ -685,7 +726,7 @@ export function returnStair(
       far: pt(lane, at),
       ...(middle
         ? {
-            middleRun: { ...middle, rise: dest.rise },
+            middleRun: { ...middle, hand, rise: dest.rise },
             via: [pt(lane, middle.otherLand / 2), pt(-lane, middle.otherLand / 2)],
             leave: pt(-lane, -travel - 0.685),
           }

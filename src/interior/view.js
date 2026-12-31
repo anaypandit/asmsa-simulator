@@ -1,3 +1,4 @@
+import { alignThreshold, thresholdView } from '../automatic-door.js'
 import { setViewpoint, indoorEyeHeight } from '../viewpoints.js'
 import { visitors } from './visitors.js'
 import { peopleLight } from './people-light.js'
@@ -68,6 +69,7 @@ export function indoorView(renderer, compact, prefs) {
   let exterior = true,
     photograph = false
   let stage,
+    entrance,
     current,
     previousRoute,
     zoom = 3,
@@ -110,6 +112,7 @@ export function indoorView(renderer, compact, prefs) {
     if (changedRoom) {
       dropLevel()
       current = model
+      entrance = model.openings.find((d) => d.automatic)
       pass ??= optics(renderer, compact)
       stage = assembly(model, compact, env, pass.outdoor, nav)
       light.use(stage.uniforms)
@@ -122,6 +125,11 @@ export function indoorView(renderer, compact, prefs) {
     smooth +=
       prefs.reduced || Math.abs(y - smooth) > 0.32 ? y - smooth : (y - smooth) * (1 - Math.exp(-dt * 17))
     const rot = p.pitch
+    const approach =
+      entrance &&
+      !shot &&
+      !frame &&
+      thresholdView(p.x - entrance.x, p.z - entrance.z, p.yaw, place.zoom, true)
     if (!shot && eye.view?.enabled) eye.clearViewOffset()
     eye.aspect = aspect
     eye.fov = eyeMode
@@ -162,7 +170,7 @@ export function indoorView(renderer, compact, prefs) {
       const pivot = 1.092 + 0.209 * (1 - T.MathUtils.smoothstep(rot, -0.235, 0.21))
       target.set(p.x, smooth + pivot + p.jump * 0.68, p.z)
       cameraRay(p.yaw, clamp(rot, -0.235, 0.87), dir)
-      let length = nav.cameraLength(target, dir, place.zoom)
+      let length = nav.cameraLength(target, dir, approach?.boom ?? place.zoom)
       // A moving cab is temporarily an enclosed room. Keep a trailing
       // camera on the passenger side even when facing the rear mirror.
       if (place.ride && place.room.elevator) {
@@ -194,6 +202,8 @@ export function indoorView(renderer, compact, prefs) {
       eye.position.y += (indoorEyeHeight - pivot + 0.32 * p.jump) * (1 - amount)
       eye.rotation.set(-rot + 0.064 + 0.031 * (1 - amount), p.yaw + Math.PI, 0, 'YXZ')
     }
+    if (approach)
+      alignThreshold(eye, approach, 0, rot, smooth + indoorEyeHeight + p.jump, eyeMode ? place.lensZoom : 1)
     // Rebuild the trail only after turning a corner. Drop markers that
     // have passed the walker along the current segment.
     if (!trail?.length) {

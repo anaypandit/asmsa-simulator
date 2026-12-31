@@ -8,11 +8,12 @@ import { vertex, indirect, resolveLight } from './post.js'
 // Sample the campus ONLY on exterior glass. In particular, a person
 // looking through the café windows sees the brick sides of the wings
 // across the lawn instead of the back of another room's plaster wall.
-export function windowMaterial(outdoor, diffuse = false, textured = false) {
+export function windowMaterial(outdoor, diffuse = false, textured = false, aperture = null) {
   return new T.ShaderMaterial({
     defines: textured ? { DIFFUSING_PANE: 1, FIGURED_GLASS: 1 } : diffuse ? { DIFFUSING_PANE: 1 } : {},
     uniforms: {
       ...outdoor.glazing,
+      ...(aperture && { aperture }),
       campus: outdoor.sample,
       size: { value: outdoor.size },
       light: { value: outdoor.day },
@@ -49,6 +50,7 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
     `,
     fragmentShader: `
       ${outdoor.glazing ? 'uniform vec4 wall,frame; uniform sampler2D pane;' : ''}
+      ${aperture ? 'uniform vec4 aperture;' : ''}
       uniform sampler2D campus;
       uniform vec2 size;
       uniform vec2 light;
@@ -80,6 +82,7 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
         vec3 color=through*vec3(.992,.997,.983)*(1.061+light.x*(1.438+.719*light.y));
         vec3 excess=max(vec3(0.),color-.71);
         color=min(color,vec3(.71))+excess/(1.+excess*3.06);
+        ${aperture ? 'vec3 unobstructed=color;' : ''}
         vec3 coat=mix(vec3(.138,.139,.133),vec3(.58,.686,.727),light.x);
         color=mix(color,coat,.052+sheen*.281);
         #ifdef DIFFUSING_PANE
@@ -133,6 +136,26 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
             color=mix(color,room,strength*wall.w);
           }
         }
+        `
+            : ''
+        }
+        ${
+          aperture
+            ? `
+        // A window reflection belongs on the two glass leaves and
+        // sidelights, never on the empty space between the stiles.
+        if(aperture.w>.001 && worldGlass.y<aperture.z) {
+          vec3 sight=worldGlass-cameraPosition;
+          float t=clamp((worldGlass.z-aperture.y)/max(.001,sight.z),0.,1.);
+          vec2 leaf=worldGlass.xy-sight.xy*t;
+          float edge=max(abs(leaf.x-aperture.x),abs(worldGlass.x-aperture.x));
+          if(leaf.y<aperture.z)
+            color=mix(unobstructed,color,smoothstep(aperture.w-.002,aperture.w+.002,edge));
+        }
+        // At the open sill the eye is already outside the darkened
+        // interior. Ease off window exposure and reflected room light
+        // as a function of perpendicular distance, even at an angle.
+        color=mix(through*1.132,color,smoothstep(.218,2.437,abs(dot(pos,n))));
         `
             : ''
         }

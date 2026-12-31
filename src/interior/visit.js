@@ -2,7 +2,7 @@ import { advanceStride, newStride } from '../stride.js'
 import { turn, follow, headroom } from '../walk.js'
 import { dist } from '../campus.js'
 import { roomAt, clamp } from './model.js'
-import { onMiddleRun } from './middle-walk.js'
+import { onMiddleRun, onTopRun } from './middle-walk.js'
 import { buildLevel } from './level.js'
 import { insideThreshold } from './portals.js'
 
@@ -204,6 +204,10 @@ export function stepInside(a, dt, held, stick, sprinting, prefs, note, notice) {
         break
       }
     } else {
+      if (flight.terminal?.entered(p)) {
+        a.nav = onTopRun(a, flight)
+        break
+      }
       if (!flight.crossed(p, { x, z })) continue
       if (flight.middleRun) {
         a.nav = onMiddleRun(a, flight)

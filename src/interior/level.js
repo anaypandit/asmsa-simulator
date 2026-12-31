@@ -66,14 +66,42 @@ export function wayfinding(floor, known, setup = known?.setup) {
   if (guides.has(floor)) return guides.get(floor)
   const model = known || populate(floor, undefined, setup)
   const stairs = model.stairs.map(
-    ({ room, sign, w, steps, straight, travel, treads, foot, turn, base, start, heading, middle }) => ({
+    ({
+      room,
+      sign,
+      w,
+      steps,
+      straight,
+      lastOnLanding,
+      terminal,
+      travel,
+      treads,
+      foot,
+      turn,
+      base,
+      start,
+      heading,
+      middle,
+    }) => ({
       room,
       sign,
       w,
       // A straight flight includes the two floor edges among its risers.
-      steps: straight ? steps - 1 : steps,
+      steps: straight || lastOnLanding ? steps - 1 : steps,
       travel,
       treads,
+      ...(terminal
+        ? {
+            additional: {
+              w,
+              heading,
+              steps: terminal.steps - 1,
+              treads: terminal.run,
+              start: terminal.start,
+              localOnly: true,
+            },
+          }
+        : {}),
       foot,
       turn,
       base,

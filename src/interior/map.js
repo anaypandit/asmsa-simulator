@@ -324,6 +324,8 @@ function stairDrawing(g, point, scale, stairs, symbols) {
   // just its own lane and runs from the floor to the return landing.
   const marked = new Set()
   for (const s of stairs) {
+    // Draw the last flight in S-1 without offering another floor.
+    if (s.additional) stairDrawing(g, point, scale, [s.additional], symbols)
     const { x, z } = s.start
     const w = s.w * 0.435 * scale,
       h = (s.treads ?? s.travel) * scale
@@ -346,7 +348,7 @@ function stairDrawing(g, point, scale, stairs, symbols) {
       g.stroke()
       g.restore()
     }
-    if (!marked.has(s.room)) {
+    if (!s.localOnly && !marked.has(s.room)) {
       marked.add(s.room)
       const dual = stairs.some((q) => q.room === s.room && q.sign !== s.sign)
       symbols.push({

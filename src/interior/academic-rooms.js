@@ -6,6 +6,8 @@ import { mounted } from './mounts.js'
 import { half, sequence, seed } from './model.js'
 import { uprightPiano } from './teach-stage.js'
 import { plant } from './academic-plant.js'
+import { bracket, stringer, grip, tread, stairPanel } from './academic-steel.js'
+import { upperLanding } from './academic-landing.js'
 import { returnStair } from './stairs.js'
 import {
   maple,
@@ -37,19 +39,58 @@ function panel(f, H, w = 0.607, d = 1.218) {
   for (let i = -1; i <= 1; i++) f.box(i * 0.169, H - 0.063, 0, 0.009, 0.015, d - 0.042, steel)
   f.light(0, H - 0.096, 0, 3.426, 0.947)
 }
-function wallLight(f, y) {
-  f.box(0, y, 0, 1.229, 0.148, 0.114, 'metal #f4f3e9')
-  f.soft(0, y, 0.061, 1.137, 0.113, 0.088, 'glow #fffbe9')
-  for (const x of [-0.587, 0.587]) f.box(x, y, 0.064, 0.051, 0.131, 0.094, paper)
-  f.light(0, y, 0.508, 2.648, 1.09)
+// A200, S1/S2. Vertical centres read from the plotted elevations
+// (18 points per foot). The plan names both lengths but the scope
+// and the 22-light count specify the 4' stair unit. Use the CVL4
+// envelope, with estimated projection along each wall and output.
+const sectionY = [1621.1, 1369.1, 1099.1, 859.1, 619.1, 379.1]
+const eastLights = [1512.4, 1262.9, 995.7, 756.2, 520.7, 268.8]
+const westLights = [null, 1221.4, 982.6, 742.6, 502.6, 267.1]
+function wallLight(wall, y) {
+  const f = mounted(wall, 0.013, 0.16, 1.22)
+  const paint = 'metal #e9e9e6'
+  // ILP Cavern 48 3/8 x 7 3/8 x 3 7/8 in. Wraparound lens
+  // above a folded skirt with a small test button and indicator.
+  f.box(0, y, 0.017, 1.228725, 0.187325, 0.035, paint)
+  f.cylinder(0, y + 0.019, 0.034, 0.149, 1.188, 0.12885, 'glow #fffdf4', 0, 0, half)
+  f.box(0, y - 0.065, 0.042, 1.21, 0.056, 0.038, paint)
+  f.box(0, y - 0.04, 0.062, 1.207, 0.004, 0.006, 'metal #afaead')
+  for (const x of [-0.604, 0.604])
+    f.cylinder(x, y + 0.019, 0.034, 0.149, 0.0205, 0.12885, paint, 0, 0, half)
+  f.cylinder(0.487, y - 0.068, 0.063, 0.011, 0.006, 0.011, trim, 0, half)
+  f.cylinder(0.508, y - 0.068, 0.063, 0.005, 0.005, 0.005, 'glow #8dc57c', 0, half)
+  f.light(0, y, 0.386, 2.64, 0.91, '#fffbf6')
+  f.model.lights.at(-1).sconce = {
+    stack: f.room.stack,
+    axis: Math.round(Math.sin(f.a) + 2 * Math.cos(f.a)),
+  }
 }
-function stairs(f, w, d, H) {
+function flightLighting(f, g, sign, pad, w, d) {
+  const { east, up } = f.room
+  const i = Number(f.model.floor.label) || 0
+  const y = (v) => ((sectionY[i] - v) * 0.3048) / 18
+  const side = f.at(sign * (w / 2 - 0.803), -d / 2 + 0.126)
+  wallLight(side, y((east ? eastLights : westLights)[i]))
+  const back = g.at(0, -(w - pad) + 0.128)
+  if (up) {
+    const heights = east ? [1325.9, 1159.3, 890.5, 650.5, 410.5] : [null, 1139.1, 890.5, 650.5, 410.5]
+    wallLight(back, y(heights[i]))
+  }
+  // The extra fixture above each short return lies just above
+  // the second-floor datum. Register it on that level's end wall.
+  if (i === 2) wallLight(back, y(east ? 1038.1 : 1041.2))
+}
+function stairs(f, w, d) {
   const { east, up } = f.room
   const label = f.model.floor.label
   // A200 shows two normal runs plus a short turn to the second floor.
   // Its entry is at the opposite end of the core on all higher levels.
   const reverse = Number(label) >= 2
   const sign = (east ? -1 : 1) * (reverse ? -1 : 1)
+  // A100 photo 8 looks west from the 2155 door. Both first
+  // flights run beside the north wall, on different sides of an
+  // approaching visitor. Keep the turn and the short return together.
+  const hand = east ? 1 : -1
   const bottom = label === 'B'
   // S-1 descends in two unequal runs at the east end of the basement.
   const longFlight =
@@ -62,7 +103,9 @@ function stairs(f, w, d, H) {
           back: 1.778,
         }
       : null
-  const travel = bottom ? 2.906 + longFlight.lead : east ? 2.906 : 2.722
+  // A001 counts the turn itself as the twelfth riser. Eleven
+  // intervening 10 inch treads lead to it. The basement adds five.
+  const travel = 11 * 0.254 + (bottom ? longFlight.lead : 0)
   const near = east ? 1.494 : 1.434,
     far = w - near - travel
   const pad = reverse ? far : near
@@ -84,43 +127,60 @@ function stairs(f, w, d, H) {
     shortFlight,
     longFlight,
     enclosed: true,
+    lastOnLanding: true,
+    mirrored: !east,
+    terminal:
+      east && label === '5' ? upperLanding(g, 2.173, travel + land, stringer, tread, f.room.floor) : null,
     travel,
     land,
     steps: bottom ? 17 : 12,
     backSteps: bottom ? 7 : 11,
     closed: true,
-    metal: 'metal #44423e',
-    tread: 'rubber #a75f40',
+    metal: stringer,
+    tread,
     landing: f.room.floor,
-    panel: 'uprights',
+    panel: stairPanel,
   })
-  const base = mounted(g.at(0, pad - 0.132, Math.PI), 0.021)
+  // Continuous inner face behind the rising flight, through the
+  // suspended ceiling zone to the level above. The L-shaped recess
+  // at 2155 breaks the adjacent end wall short of the south jamb.
+  const height = up?.rise || f.room.height
+  const inner = 'stairPaint #cbc9c9'
+  f.box(0, height / 2, -d / 2 + 0.078, w - 0.151, height, 0.014, inner)
+  for (const side of [-1, 1]) {
+    const notch = !east && label === '1' && side === 1
+    const span = d - 0.151 - (notch ? 1.22 : 0)
+    f.box(side * (w / 2 - 0.078), height / 2, notch ? -0.61 : 0, 0.014, height, span, inner)
+  }
+  const base = mounted(g.at(!east && label === '1' ? 0.587 : 0, pad - 0.132, Math.PI), 0.034)
   base.box(0, 1.524, 0, 0.626, 0.717, 0.042, '#36565a')
   base.label(0, 1.524, 0.023, 0.557, 0.571, label, null, paper)
-  wallLight(base, H - 0.454)
+  flightLighting(f, g, sign, pad, w, d)
   if (up) {
     const rise = up.rise * (label === '1' ? 23 / 26 : 1)
-    const back = g.at(0, -(w - pad) + 0.128)
     const turn = rise * (bottom ? 17 / 24 : 12 / 23)
-    wallLight(back, turn + 2.095)
     for (const s of [-1, 1]) {
       const y = s < 0 ? 0 : turn
-      const x = s * (d / 2 - 0.194)
+      const x = hand * s * (d / 2 - 0.194)
       const p = [x, y + 0.936, s < 0 ? 0 : -travel],
         q = [x, 0.936 + (s < 0 ? turn : rise), s < 0 ? -travel : bottom ? longFlight.back - travel : 0]
-      const handrail = 'metal #53706b'
+      const handrail = grip
       g.rod(p, q, 0.045, handrail)
+      for (const [u, h, v] of [p, q]) {
+        g.ball(u, h, v, 0.045, 0.045, 0.045, handrail)
+        g.rod([u, h, v], [u + hand * s * 0.113, h, v], 0.044, handrail)
+      }
       if (s < 0 && label === '1') {
         const end = up.rise + 0.936
         g.rod([x, rise + 0.936, 0], [x, end, -shortFlight.length], 0.045, handrail)
         g.rod([x, end, -shortFlight.length], [x, end, -travel], 0.045, handrail)
         for (const t of [0.38, 0.82])
-          g.rod([x, end, -travel * t], [x - 0.102, end - 0.079, -travel * t], 0.026, trim)
+          g.rod([x, end, -travel * t], [x - hand * 0.102, end - 0.079, -travel * t], 0.026, trim)
       }
-      for (const t of [0.13, 0.5, 0.87]) {
+      for (const t of [0.021, 0.5, 0.979]) {
         const h = p[1] + t * (q[1] - p[1]),
           z = p[2] + t * (q[2] - p[2])
-        g.rod([x, h, z], [x + s * 0.097, h - 0.061, z], 0.026, trim)
+        bracket(g, x, h, z, hand * s, 0.108)
       }
     }
   }
@@ -128,7 +188,7 @@ function stairs(f, w, d, H) {
     base.box(0, 0.937, 0, 1.835, 0.193, 0.042, navy)
     base.label(0, 0.937, 0.024, 1.825, 0.185, 'Basement layout unverified', navy, paper)
   }
-  f.target(sign * (w / 2 - 0.592), sign * (up ? 0.536 : -0.536), -sign * half, up ? -0.157 : 0.417)
+  f.target(sign * (w / 2 - 0.592), sign * hand * (up ? 0.536 : -0.536), -sign * half, up ? -0.157 : 0.417)
 }
 
 function entrance(f, w, d, H) {
@@ -489,7 +549,7 @@ export function academicRoom(f, w, d, H) {
       plant(f, w, d, H)
       break
     case 'landing':
-      stairs(f, w, d, H)
+      stairs(f, w, d)
       break
     case 'academicLobby':
       entrance(f, w, d, H)

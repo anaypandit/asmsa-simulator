@@ -1,3 +1,4 @@
+import { academicEntrance } from '../automatic-door.js'
 import { academicBays, academicBand } from '../academic-bays.js'
 import { academicAxis } from '../layout.js'
 import { exit, finish, level, link, room, cab } from './plan.js'
@@ -98,16 +99,29 @@ function stair(f, L, east) {
     id,
     east ? 'East stair' : 'West stair',
     'landing',
-    east ? [L === 0 ? 7.851 : 9.121, -5.732, 14.852, -3.259] : [-13.98, -0.845, -8.58, 1.628],
+    east
+      ? [L === 0 ? 7.851 : 9.121, -5.732, 14.852, -3.259]
+      : L === 1
+        ? [
+            [-13.98, -0.845],
+            [-8.58, -0.845],
+            [-8.58, 0.408],
+            [-9.898, 0.408],
+            [-9.898, 1.628],
+            [-13.98, 1.628],
+          ]
+        : [-13.98, -0.845, -8.58, 1.628],
     {
       windows: false,
       stair: true,
       east,
       stack: east ? 'academic-east' : 'academic-west',
+      // A200 shows the underside of the roof 14 feet above level 5.
+      height: L === 5 ? 14 * 0.3048 : f.height,
       lamps: false,
       floor: vinyl,
-      wall: 'plaster #ede8dc',
-      ceiling: 'plaster #eae5d9',
+      wall: 'stairPaint #cbc9c9',
+      ceiling: 'stairPaint #cccac9',
     },
   )
   return id
@@ -241,19 +255,21 @@ function entranceLevel(f) {
       keywords: '2108 Dolphin Echoes alumni reception Whittington',
     },
   )
+  const { x, z, width, clear, head, frame: span } = academicEntrance
+  const sidelight = (span - width) / 2
   room(f, 'vestibule', 'Glass vestibule', 'ag-entry', [-4.45, 9.96, -1.08, 12.55], {
     windows: (e, start, end) =>
       Math.abs(e.dx) < 0.1
         ? false
         : [
             {
-              mid: (end - start) * 0.5,
-              width: end - start - 0.038,
+              mid: start === 0 ? end - sidelight / 2 : sidelight / 2,
+              width: sidelight,
               base: 0.061,
-              head: 3.166,
-              style: 'black',
-              columns: 1,
-              rails: [2.284],
+              head,
+              // The fixed side glass shares the automatic door's framing.
+              install: (g, w, low, high) =>
+                g.box(0, (high + low) / 2, 0, w, high - low, 0.012, 'view #fff opening'),
             },
           ],
     lamps: false,
@@ -261,8 +277,8 @@ function entranceLevel(f) {
     wall: 'brick #c39c72',
     floor: 'vct #ccc5b8',
   })
-  const transom = { head: 3.17, style: 'black', columns: 2, rails: [] }
-  exit(f, 'vestibule', -2.76, 12.55, 2.24, { clear: 2.195, transom, plaque: false })
+  const transom = { head, style: 'black', columns: 2, rails: [] }
+  exit(f, 'vestibule', x, z, width, { clear, transom, plaque: false, automatic: academicEntrance })
   Object.assign(link(f, front, 'vestibule', 1.846, [-2.765, 9.96], 'glass'), {
     plaque: false,
     clear: 2.146,
@@ -275,13 +291,32 @@ function entranceLevel(f) {
     windows: wing.windows,
   })
   link(f, front, mid, 0, null, 'open')
-  room(f, west, 'West hall', 'corridor', [-16.72, 1.628, -6.639, 3.589], {
-    ...wing,
-    galleryWall: 'a1-writing',
-    wall: 'plaster #b5a594',
-    ceiling: 'tile #d1c9ba',
-    lamps: false,
-  })
+  // The 2155 door sits back from the cross hall. Its alcove shares
+  // the hall floor and stops at the partition between the flights.
+  room(
+    f,
+    west,
+    'West hall',
+    'corridor',
+    [
+      [-16.72, 1.628],
+      [-9.898, 1.628],
+      [-9.898, 0.408],
+      [-8.58, 0.408],
+      [-8.58, 1.628],
+      [-6.639, 1.628],
+      [-6.639, 3.589],
+      [-16.72, 3.589],
+    ],
+    {
+      ...wing,
+      fit: [-16.72, 1.628, -6.639, 3.589],
+      galleryWall: 'a1-writing',
+      wall: 'plaster #b5a594',
+      ceiling: 'tile #d1c9ba',
+      lamps: false,
+    },
+  )
   link(f, front, west, 0, null, 'open')
   room(f, 'west-recess1', 'Gallery alcove', 'ag-niche', [-8.58, -0.845, -6.639, 1.628], cross)
   link(f, west, 'west-recess1', 0, null, 'open')
@@ -293,7 +328,17 @@ function entranceLevel(f) {
   link(f, front, 'landing-bay1', 0, null, 'open')
   room(f, east, 'East hall', 'corridor', [1.15, -3.259, 16.778, -1.298], wing)
   link(f, mid, east, 0, null, 'open')
-  link(f, west, stair(f, 1, false), 1.044, [-9.286, 1.628], 'frame')
+  Object.assign(link(f, west, stair(f, 1, false), 1.013, [-9.275, 0.408], 'door'), {
+    frame: 'enamel #7b9e96',
+    finish: 'enamel #668c80',
+    clear: 2.13,
+    hinge: 1,
+    swingOut: true,
+    quarterTurn: true,
+    ajarOn: 'reception',
+    solid: true,
+    plaque: false,
+  })
   link(f, east, stair(f, 1, true), 1.044, [9.908, -3.259], 'frame')
   return { front, mid, west, east }
 }

@@ -1,3 +1,4 @@
+import { academicEntrance, automaticFrame } from './automatic-door.js'
 import { academicFront } from './academic-front.js'
 import { deckSurface } from './gallery-floor.js'
 import { galleryFurniture } from './gallery-seats.js'
@@ -83,8 +84,7 @@ export function academic(art) {
   part(-2.7445, 11.807, 195.397, 7.789, 1.51, 0.256, '#bcb6ad', treadFinish, 0, 'box', 0, -0.01045)
   box(1.15, 1.46, 12.22, 12.55, 195.26, 199.03, tan, masonry)
   box(-6.639, 1.15, 11.05, 12.55, 198.992, 199.23, '#b7aa94')
-  const lobby = wall('z+', 11.122),
-    portico = wall('z+', 12.55)
+  const lobby = wall('z+', 11.122)
   const pane = (side, a, b, columns) => {
     side.panel((a + b) / 2, b - a, 195.431, 195.559, 0.064, '#716858', undefined, -0.045)
     side.pane((a + b) / 2, b - a - 0.052, 195.566, 198.974, {
@@ -117,15 +117,31 @@ export function academic(art) {
     box(x - 0.159, x + 0.159, 11.05, 12.685, 195.504, 199.027, tan, masonry)
     box(x - 0.163, x + 0.163, 11.071, 12.692, 195.508, 195.629, '#766353')
   }
-  pane(portico, -4.291, -3.906, 1)
-  pane(portico, -1.614, -1.239, 1)
-  portico.door(-2.76, 2.24, 195.52, 3.441, -0.061, trim)
+  // A001 shows the leaves sliding behind the fixed glass. Reuse the
+  // room's sections, including the side lights and shallow floor track.
+  const { x, z, base, width, head, frame: span } = academicEntrance
+  const portico = wall('z+', z)
+  automaticFrame(academicEntrance, (u, y, v, w, h, d, finish) => {
+    const glass = finish.startsWith('view ')
+    part(
+      x - u,
+      z - v,
+      base + y,
+      w,
+      d,
+      h,
+      glass ? '#263237' : finish.slice(6),
+      glass ? art.glass : art.simple,
+    )
+  })
+  const fixed = (span - width) / 2
   for (const side of [-1, 1]) {
-    for (const y of [196.377, 196.873])
-      portico.panel(-2.76 + side * 0.123, 0.038, y, y + 0.034, 0.112, '#bdb5a8', undefined, -0.02)
-    portico.panel(-2.76 + side * 0.573, 1.052, 195.524, 195.54, 0.158, '#b3a798', undefined, -0.053)
+    const center = x + (side * (width + fixed)) / 2
+    part(center, z, base + head / 2, fixed, 0.012, head, '#263237', art.glass)
   }
+  portico.panel(x, span, base + head, 198.993, 0.16, '#a49784', undefined, -0.08)
   portico.panel(-2.765, 3.423, 198.982, 199.063, 0.103, '#776a59', undefined, -0.056)
+  flush(null, 'academic-building')
 
   // Flush covers and a soffit hide the underside of the masonry
   // volume. Finish, lamp positions and frame profiles are estimates.
@@ -134,7 +150,9 @@ export function academic(art) {
     part(-2.73, z, 198.997, 1.201, 0.384, 0.041, '#796f63')
     part(-2.73, z, 198.969, 1.099, 0.292, 0.018, '#fff2d3', art.light)
   }
-  flush(null, 'academic-building')
+  // The soffit and downlights project beyond the wall. Retain their
+  // coverage of the apron in the exterior view from the vestibule.
+  flush(null, 'academic-soffit')
 }
 
 export function creativity(art) {

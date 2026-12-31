@@ -1,4 +1,5 @@
 import { bindingsAtlas } from './printed-media.js'
+import { flightSurface, flightLight, sconces } from './sconce-light.js'
 import { lightVolume } from './irradiance.js'
 import { windowMaterial } from './optics.js'
 import * as T from 'three'
@@ -32,8 +33,11 @@ const specs = {
   stone: [2, '#896d57', 0.35],
   stoneCast: [0.936, '#b7b7b7', 0.806],
   plaster: [1, '#8e877a', 0.93],
+  stairPaint: [0.39, '#8e877a', 0.742],
+  riserPaint: [4.02, '#8e877a', 0.286],
   leather: [0.3, '#969380', 0.57],
   rubber: [2, '#202125', 0.74],
+  studs: [0.4064, '#b87455', 0.387],
   quartz: [0.824, '#bcb9b3', 0.274],
   ceramic: [1.197, '#a29f9a', 0.509],
   tile: [2.438, '#deddd8', 0.92],
@@ -117,6 +121,45 @@ function porcelain(g, W, H, rnd) {
     }
   }
 }
+// Low circular bosses on the walking surface of the Academic stairs.
+// Build the albedo and the tangent normal from the same radial profile.
+// 16 rows per sheet, one-inch spacing estimated from A100 photo 8.
+function rubberSheet(g, w, h, normal, rnd) {
+  const data = g.createImageData(w, h)
+  const colors = data.data
+  const grain = Array.from({ length: 256 }, () => rnd() * 7 - 3.5)
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const x = (i % 32) - 15.5,
+        y = (j % 32) - 15.5
+      const r = Math.hypot(x, y)
+      const t = Math.min(1, Math.max(0, (r - 6) / 4))
+      const edge = 4 * t * (1 - t)
+      const k = (j * w + i) * 4
+      if (normal) {
+        const m = (0.81 * edge) / r
+        const dx = m * x + (rnd() - 0.5) * 0.077,
+          dy = -m * y + (rnd() - 0.5) * 0.077
+        const scale = 127 / Math.hypot(1, dx, dy)
+        colors[k] = 128 + scale * dx
+        colors[k + 1] = 128 + scale * dy
+        colors[k + 2] = 128 + scale
+      } else {
+        const delta =
+          (1 - t) * 16 -
+          19 * edge +
+          (rnd() - 0.5) * 9 +
+          grain[(j >> 5) * 16 + (i >> 5)] +
+          2 * Math.sin(i * 0.293 + j * 0.101) -
+          2.18
+        colors[k] = 184 + delta
+        colors[k + 1] = 116 + delta
+        colors[k + 2] = 85 + delta
+      }
+      colors[k + 3] = 255
+    }
+  g.putImageData(data, 0, 0)
+}
 function finishPattern(type) {
   const rnd = seed(type)
   if (type === 'books') return paint(1024, 1024, (g, w, h) => bindingsAtlas(g, w, h, rnd))
@@ -125,6 +168,7 @@ function finishPattern(type) {
       g.fillStyle = color
       g.fillRect(x, y, w, h)
     }
+    if (type === 'studs' || type === 'studsNormal') return rubberSheet(g, W, H, type === 'studsNormal', rnd)
     if (type === 'walnut') {
       // Aged gallery wood. Directional pores, changes in stain and
       // narrow bands of darker heartwood follow one continuous grain.
@@ -506,10 +550,10 @@ export async function warmFinishes() {
   }
   return (await Promise.all(decoding)).every(Boolean)
 }
-function texture(type, normal = false) {
+export function texture(type, normal = false) {
   const key = type + (normal ? 'Normal' : '')
   if (textures.has(key)) return textures.get(key)
-  const t = files[key] ? imageTexture(type, normal, files[key]) : finishPattern(type)
+  const t = files[key] ? imageTexture(type, normal, files[key]) : finishPattern(key)
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.colorSpace = normal ? T.NoColorSpace : T.SRGBColorSpace
   t.anisotropy = 4
@@ -682,6 +726,8 @@ export function irradiance(scene, compact) {
   // reflections. This also works without the screen reflection pass.
   const cove = model.lights.filter((l) => l.specular === 'cove')
   if (cove.length) uniforms.cove = { value: cove.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
+  const tubes = sconces(model, T)
+  if (tubes) uniforms.stairLamps = tubes
   const washes = model.lights.filter((l) => l.specular === 'wash').slice(0, 6)
   if (washes.length) uniforms.washes = { value: washes.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   return { uniforms, map }
@@ -703,6 +749,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   const dishes = counters && uniforms.dishRows?.value.length
   const satin = type === 'satin' && uniforms.sash
   const spots = type === 'brushed' || type === 'glaze' || satin ? uniforms.spots?.value.length : 0
+  const tubes = flightSurface(type) && uniforms.stairLamps
   const washes = type === 'plaster' ? uniforms.washes?.value.length : 0
   const panels = type === 'sealed' ? uniforms.panels?.value.length : 0
   const vary = 'varying vec3 hallPosition;\nuniform float lightOffset;\n'
@@ -768,6 +815,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
     ${satin ? 'uniform vec3 sash; uniform vec2 sashExtent;' : ''}
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
+    ${tubes ? 'uniform vec4 stairLamps[' + tubes.value.length + '];' : ''}
     ${washes ? 'uniform vec4 washes[' + washes + '];' : ''}
     ${lamps ? 'uniform sampler2D labImage; uniform vec4 labFrame; uniform float labHeight;' : ''}
     ${daylight ? 'uniform vec4 benchWall; uniform vec4 benchPanes[' + daylight + ']; uniform vec4 benchExtents[' + daylight + '];' : ''}
@@ -828,6 +876,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     float lightPool=smoothstep(.495,.861,close.r)*smoothstep(.56,.91,-temperature);
     vec3 nearLamp=vec3(.568,.435,.26)*lightPool*(.66+.34*max(0.,n.y));
     outgoingLight=contact*(outgoingLamp*(roomLight+nearLamp)+direct*.872);
+    ${tubes ? flightLight(type, tubes) : ''}
     ${
       washes
         ? `
@@ -1077,6 +1126,8 @@ function shade(shader, uniforms, repeat, normal, type) {
 }
 export function finishes(model, compact, environment, outdoor) {
   const { uniforms, map } = irradiance(model, compact)
+  const entry = model.openings.find((d) => d.automatic)?.automatic
+  const aperture = entry && { value: new T.Vector4(entry.x, entry.z - entry.track, entry.clear, 0) }
   const table = new Map(),
     values = new Map()
   function find(desc) {
@@ -1084,6 +1135,7 @@ export function finishes(model, compact, environment, outdoor) {
     if (values.has(desc)) return values.get(desc)
     const [type, tint, coating] = desc.includes(' ') ? desc.split(' ') : ['plain', desc]
     const textured = type === 'view' && coating === 'figured'
+    const entrance = type === 'view' && coating === 'opening'
     const diffusePane = type === 'view' && (coating === 'diffuse' || textured)
     const guard = type === 'glass' && coating === 'counter'
     const reading = type === 'glass' && coating === 'bay'
@@ -1096,7 +1148,7 @@ export function finishes(model, compact, environment, outdoor) {
         ? 'glass rail'
         : door
           ? 'glass cabinet'
-          : diffusePane
+          : diffusePane || entrance
             ? 'view ' + coating
             : guard
               ? 'glass counter'
@@ -1108,7 +1160,8 @@ export function finishes(model, compact, environment, outdoor) {
     if (!table.has(key)) {
       let mat
       if (type === 'glow') mat = new T.MeshBasicMaterial({ toneMapped: false })
-      else if (type === 'view' && outdoor) mat = windowMaterial(outdoor, diffusePane, textured)
+      else if (type === 'view' && outdoor)
+        mat = windowMaterial(outdoor, diffusePane, textured, entrance && aperture)
       else if (type === 'glass' || type === 'view') {
         mat = new T.MeshPhongMaterial({
           opacity: clear ? 0.029 : 0.118,
@@ -1186,22 +1239,32 @@ export function finishes(model, compact, environment, outdoor) {
       } else {
         const metal = type === 'metal' || type === 'brushed' || type === 'satin' || type === 'perforated'
         const opts = {
-          roughness: spec ? spec[2] : type === 'glaze' ? 0.142 : metal ? 0.31 : 0.65,
+          roughness: spec
+            ? spec[2]
+            : type === 'glaze'
+              ? 0.142
+              : type === 'enamel'
+                ? 0.268
+                : metal
+                  ? 0.31
+                  : 0.65,
           metalness: type === 'brushed' ? 0.875 : metal ? 0.69 : 0.025,
           envMap: environment?.texture || null,
-          envMapIntensity: type === 'glaze' ? 0.586 : metal ? 0.91 : 0.196,
+          envMapIntensity: type === 'glaze' ? 0.586 : type === 'enamel' ? 0.501 : metal ? 0.91 : 0.196,
         }
         const family =
-          type === 'vinyl'
-            ? 'wood'
-            : type === 'weave'
-              ? 'carpet'
-              : type === 'slats'
-                ? 'deck'
-                : type === 'sealed'
-                  ? 'stone'
-                  : type
-        const normal = !!files[family + 'Normal']
+          type === 'stairPaint' || type === 'riserPaint'
+            ? 'plaster'
+            : type === 'vinyl'
+              ? 'wood'
+              : type === 'weave'
+                ? 'carpet'
+                : type === 'slats'
+                  ? 'deck'
+                  : type === 'sealed'
+                    ? 'stone'
+                    : type
+        const normal = family === 'studs' || !!files[family + 'Normal']
         if (spec) opts.map = texture(family)
         if (type === 'mesh' || type === 'perforated') {
           // At distance each mip texel covers several perforations.
@@ -1215,17 +1278,19 @@ export function finishes(model, compact, environment, outdoor) {
         if (normal) {
           opts.normalMap = texture(family, true)
           opts.normalScale = new T.Vector2().setScalar(
-            type === 'weave'
-              ? 0.158
-              : type === 'plaster'
-                ? 0.23
-                : type === 'vinyl'
-                  ? 0.105
-                  : type === 'sealed'
+            type === 'riserPaint'
+              ? 1.133
+              : type === 'weave'
+                ? 0.158
+                : type === 'plaster' || type === 'stairPaint'
+                  ? 0.23
+                  : type === 'vinyl'
                     ? 0.105
-                    : type === 'slats'
-                      ? 0.32
-                      : 0.53,
+                    : type === 'sealed'
+                      ? 0.105
+                      : type === 'slats'
+                        ? 0.32
+                        : 0.53,
           )
         }
         mat = new T.MeshStandardMaterial(opts)
@@ -1246,7 +1311,7 @@ export function finishes(model, compact, environment, outdoor) {
               '#include <map_fragment>',
               'diffuseColor.rgb *= mix(vec3(.4793,.2462,.1221),texture2D(map,vMapUv).rgb,.167);',
             )
-          if (type === 'plaster')
+          if (type === 'plaster' || type === 'stairPaint' || type === 'riserPaint')
             shader.fragmentShader = shader.fragmentShader.replace(
               '#include <map_fragment>',
               'diffuseColor.rgb *= mix(vec3(.2705,.2423,.1946),texture2D(map,vMapUv).rgb,.103);',
@@ -1257,6 +1322,14 @@ export function finishes(model, compact, environment, outdoor) {
           type +
           '-' +
           normal +
+          (flightSurface(type) && uniforms.stairLamps
+            ? '-tubes-' +
+              uniforms.stairLamps.value.length +
+              '-' +
+              uniforms.stairLamps.left +
+              '-' +
+              uniforms.stairLamps.split
+            : '') +
           (type === 'resin' && uniforms.benchPanes
             ? '-panes-' + uniforms.benchPanes.value.length + '-'
             : '') +
@@ -1299,5 +1372,5 @@ export function finishes(model, compact, environment, outdoor) {
     mat.onBeforeCompile = (shader) => shade(shader, uniforms, 0, false, 'print')
     mat.customProgramCacheKey = () => 'hall-ink'
   }
-  return { find, uniforms, dispose, surface }
+  return { find, uniforms, dispose, surface, aperture }
 }

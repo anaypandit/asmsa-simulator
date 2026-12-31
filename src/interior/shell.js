@@ -1,3 +1,4 @@
+import { automaticFrame } from '../automatic-door.js'
 import { roomEdges } from './setups.js'
 import { frame, clamp, contains, sequence, half } from './model.js'
 
@@ -18,6 +19,9 @@ function sill(f, w, bottom, top, depth, paint, other, left = 0, right = 0) {
   if (other && other !== paint) f.box(0, y, -depth / 2 - 0.002, w, top - bottom, 0.005, other)
   if (bottom === 0) {
     for (const s of other ? [-1, 1] : [1]) {
+      // There is no floor edge across an open stair shaft. The
+      // ordinary skirting would float halfway up its facing wall.
+      if ((s === 1 ? paint : other)?.startsWith('stairPaint ')) continue
       f.box(
         shift * (face + 0.0145),
         0.066,
@@ -118,10 +122,11 @@ function panes(f, w, base, head, style, depth, columns, rails, exterior, spec = 
     f.cyl(w * 0.5 - 0.062, head - 0.563, 0.167, 0.006, 1.12, '#e8e3dc')
   }
 }
-function door(f, w, h, external, style, name, inside, reverse, link, solid, thickness, pad = 0) {
+function door(f, w, h, external, style, name, inside, reverse, link, solid, thickness, pad = 0, frame) {
   const steel = external || style === 'glass'
   const trim =
-    style === 'residence'
+    frame ||
+    (style === 'residence'
       ? 'plaster #e8e8e7'
       : style === 'aluminium'
         ? bright
@@ -129,13 +134,37 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid, thic
           ? 'oak #5c3d29'
           : steel
             ? 'metal #515c60'
-            : 'metal #575656'
+            : 'metal #575656')
   const sides = external ? [1] : [-1, 1]
-  for (const k of [-1, 1]) {
-    f.box(k * (w / 2 - 0.029), h / 2, 0, 0.058, h, 0.203, trim)
-    f.box(k * (w / 2 - 0.061), h / 2, 0.029, 0.014, h, 0.112, bright)
+  if (frame) {
+    const x = -(w / 2 - 0.061)
+    f.box(x, 1.028, 0, 0.017, 0.166, 0.092, 'metal #ae9c8b')
+    f.box(x + 0.008, 1.031, 0.004, 0.008, 0.061, 0.034, '#3c3530')
+    for (const y of [0.966, 1.09])
+      f.cylinder(x + 0.009, y, 0, 0.01, 0.009, 0.01, 'metal #625e59', 0, 0, Math.PI / 2)
+    f.box(0.286, h - 0.104, 0.039, 0.351, 0.073, 0.093, 'metal #8d7e73')
+    f.rod([0.121, h - 0.041, 0], [0.241, h - 0.041, -0.117], 0.017, bright)
+    // A small toggle is visible just past the green stop in photo 8.
+    const j = w / 2 + 0.054
+    f.box(j + 0.019, h / 2, 0.074, 0.14, h, 0.004, 'plaster #edece5')
+    f.box(j, 1.227, 0.078, 0.069, 0.113, 0.007, 'metal #9c8377')
+    f.box(j, 1.227, 0.082, 0.021, 0.025, 0.012, '#504139')
+    f.box(j, 1.227, 0.089, 0.009, 0.015, 0.009, '#74604d', 0, 0.287)
+    for (const y of [1.193, 1.261]) f.cyl(j, y, 0.08, 0.004, 0.006, bright)
   }
-  f.box(0, h - 0.032, 0, w, 0.066, 0.206, trim)
+  for (const k of [-1, 1]) {
+    f.box(k * (w / 2 - 0.029), h / 2, 0, 0.058, h, frame ? 0.148 : 0.203, trim)
+    f.box(
+      k * (w / 2 - 0.061),
+      h / 2,
+      frame ? 0.019 : 0.029,
+      0.014,
+      h,
+      frame ? 0.085 : 0.112,
+      frame || bright,
+    )
+  }
+  f.box(0, h - 0.032, 0, w, 0.066, frame ? 0.148 : 0.206, trim)
   f.box(0, 0.008, 0, w, 0.016, 0.21, style === 'residence' ? 'metal #8f8e88' : bright)
   if (external) {
     const n = w >= 1.5 || link === 'auditorium/nave' ? 2 : 1
@@ -191,6 +220,7 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid, thic
     }
   }
   for (const s of sides) {
+    if (frame) continue
     const g = f.at(0, s * 0.093, s < 0 ? Math.PI : 0)
     if (style === 'residence') {
       for (const t of [-1, 1]) g.box(t * (w / 2 - 0.028), 1.05, 0.012, 0.056, 2.1, 0.006, trim)
@@ -222,7 +252,7 @@ function door(f, w, h, external, style, name, inside, reverse, link, solid, thic
 }
 function windowsFor(room, edge, start, end) {
   const w = end - start
-  if (room.windows === false || w < 0.78) return []
+  if (room.windows === false || (w < 0.78 && !edge.doors[0]?.automatic)) return []
   const style = typeof room.windows === 'function' ? room.windows(edge, start, end) : room.windows
   if (!style && style !== undefined) return []
   if (Array.isArray(style)) return style
@@ -457,10 +487,22 @@ function wall(model, edge) {
     if (lift > 0) sill(at.at(d.t, 0), d.w, 0, lift, thickness, paint, reverse)
     if (d.transom) {
       const head = d.transom.head ?? H - lift - 0.14
-      panes(g, d.w, high, head, d.transom.style, thickness, d.transom.columns, d.transom.rails, d.external)
+      if (!d.automatic)
+        panes(
+          g,
+          d.w,
+          high,
+          head,
+          d.transom.style,
+          thickness,
+          d.transom.columns,
+          d.transom.rails,
+          d.external,
+        )
       sill(g, d.w, head, H - lift, thickness, paint, reverse)
     } else if (high + lift < H) sill(g, d.w, high, H - lift, thickness, paint, reverse)
-    if (!arch) {
+    if (d.automatic) automaticFrame(d.automatic, g.box)
+    else if (!arch) {
       const caption = d.plaque !== false
       door(
         g,
@@ -475,6 +517,7 @@ function wall(model, edge) {
         d.solid,
         thickness,
         d.plaquePad,
+        d.frame,
       )
     }
     model.openings.push({ ...d, a: edge.a, h: high })
@@ -510,9 +553,12 @@ function wall(model, edge) {
           room: room.id,
         })
       if (d.w > 1.15 && !d.route && !lift && d.style !== 'aluminium' && d.seligLevel == null) {
+        const first = model.pieces.length
         g.box(0, 0.009, 0.872, Math.min(d.w + 0.14, 2.36), 0.018, 1.27, 'rubber #373935')
         for (let i = 0; i < 17; i++)
           g.box(0, 0.0195, 0.32 + i * 0.068, d.w - 0.087, 0.003, 0.008, '#565653')
+        // The mat sits inside the room. Keep it in the exterior preview.
+        if (d.automatic) for (let i = first; i < model.pieces.length; i++) model.pieces[i].entrance = true
       }
     }
     start = d.t + d.w / 2
@@ -580,6 +626,8 @@ export function structure(model, subset) {
     }
     // From outdoors the near facade is already drawn by the exterior
     // model. Keep the far wall and its window reveals visible behind it.
-    if (!e.other) for (let i = first; i < model.pieces.length; i++) model.pieces[i].envelope = e.a
+    if (!e.other)
+      for (let i = first; i < model.pieces.length; i++)
+        if (!model.pieces[i].entrance) model.pieces[i].envelope = e.a
   }
 }

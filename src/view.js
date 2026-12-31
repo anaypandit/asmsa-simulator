@@ -1,10 +1,13 @@
+import { datum } from './elevation.js'
+import { academicEntrance, automaticOpening, alignThreshold, thresholdView } from './automatic-door.js'
+import { academicAxis, local, world } from './layout.js'
 import { outdoorLens, sceneScale } from './lens.js'
 import { windowRooms } from './interior/window-rooms.js'
 import { indoorView, outsideEye } from './interior/view.js'
 import { showBuilding } from './interior/visibility.js'
 import { destinationMarker } from './trail.js'
 import { onFootRay } from './orbit.js'
-import { setViewpoint } from './viewpoints.js'
+import { setViewpoint, indoorEyeHeight } from './viewpoints.js'
 import { createComparison } from './scan.js'
 import { daylight } from './daylight.js'
 import { dormantGrass } from './turf.js'
@@ -239,12 +242,18 @@ export function createView(canvas, opts, prepare = null) {
   }
   const lens = outdoorLens(renderer, low)
   const throughGlass = windowRooms(renderer, scene, art.glass, low)
-  let compare, interior, selectedShell
+  const [entryX, entryZ] = world(academicAxis, academicEntrance.x, academicEntrance.z)
+  let entranceDrive, compare, interior, selectedShell, apronHidden
   const envelopes = scene.children.filter((m) => m.userData.shell)
-  function switchShell(name) {
-    if (selectedShell === name) return
-    for (const mesh of envelopes) mesh.visible = showBuilding(mesh.userData.shell, name)
+  function switchShell(name, floor) {
+    const hideApron = name === 'academic-building' && floor.base !== academicEntrance.base
+    if (selectedShell === name && apronHidden === hideApron) return
+    for (const mesh of envelopes) {
+      const { shell } = mesh.userData
+      mesh.visible = shell === 'academic-soffit' ? !hideApron : showBuilding(shell, name)
+    }
     selectedShell = name
+    apronHidden = hideApron
     if (!name) interior?.release()
     lastX = Infinity
   }
@@ -309,6 +318,20 @@ export function createView(canvas, opts, prepare = null) {
     const aspect = camera.aspect,
       small = aspect < 0.86
     const firstPerson = playing && opts.eye
+    let approach,
+      panels = 0
+    if (
+      playing &&
+      !indoors &&
+      (entranceDrive?.stroke || (Math.abs(p.x - entryX) < 6.4 && Math.abs(p.z - entryZ) < 6.4))
+    ) {
+      const [u, v] = local(academicAxis, p.x, p.z)
+      const across = u - academicEntrance.x,
+        depth = v - academicEntrance.z
+      approach = thresholdView(across, depth, p.yaw - academicAxis.a, state.zoom, false)
+      entranceDrive ??= {}
+      panels = automaticOpening(entranceDrive, across, -depth, dt, opts.reduced)
+    } else entranceDrive = null
     player.root.visible = !!((playing && !firstPerson && !indoors) || editing)
     const { x, z } = p,
       y = footing(p)
@@ -385,7 +408,7 @@ export function createView(canvas, opts, prepare = null) {
         photoTime || ((shot?.film || shot?.sheet) && light === 'Day') ? shot : null,
         minute,
       )
-      switchShell(outsideEye(camera, inner, indoors))
+      switchShell(outsideEye(camera, inner, indoors), indoors.floor)
     } else if (playing) {
       const yaw = p.yaw,
         angle = p.pitch
@@ -402,7 +425,7 @@ export function createView(canvas, opts, prepare = null) {
         // taller facades can be viewed without driving the camera underground.
         const boom = Math.max(-0.65 / state.zoom, angle)
         const delta = cameraRay(yaw, boom, aim)
-        const length = cameraDistance(target, delta, state.zoom)
+        const length = cameraDistance(target, delta, approach?.boom ?? state.zoom)
         // Once a rail or soffit has brought the camera in, hold the
         // eye position through the next turns. A momentary sight line
         // between posts shouldn't send the camera out and back again.
@@ -421,6 +444,15 @@ export function createView(canvas, opts, prepare = null) {
         camera.position.y += (0.35 + p.jump * 0.32) * (1 - clearance)
         camera.rotation.set(-angle + 0.119 + Math.min(0.05, Math.max(0, -angle - 0.13)), yaw + PI, 0, 'YXZ')
       }
+      if (approach)
+        alignThreshold(
+          camera,
+          approach,
+          academicAxis.a,
+          angle,
+          academicEntrance.base - datum + indoorEyeHeight + p.jump,
+          firstPerson ? state.lensZoom : 1,
+        )
     } else if (editing) {
       const base = ground(15, 0)
       player.root.position.set(15, base, 0)
@@ -523,7 +555,7 @@ export function createView(canvas, opts, prepare = null) {
       }
     }
     if (!indoors || interior.visibleOutside()) {
-      throughGlass(camera, selectedShell)
+      throughGlass(camera, selectedShell, panels)
       if (indoors || !lens) renderer.render(scene, camera)
       else lens.draw(camera, environment, scene, studio ?? (photoTime ? shot : null))
     }
