@@ -1,6 +1,7 @@
 import { meadowClearance, buildingClearing } from './upland.js'
 import { groveBranches } from './understory.js'
 import { hillsideBrush } from './brush.js'
+import { lawnTrees, isLawnTree } from './court-trees.js'
 import { branches } from './branches.js'
 import { longBoughs, overlookShrubs } from './long-boughs.js'
 import { crownBrush, crownGeometry } from './crowns.js'
@@ -120,16 +121,12 @@ export function foliage(art, low) {
         rng() * PI,
       )
   }
-  function tree(data, level, index) {
+  function tree(data, level) {
     const [x, z, h, r, crown] = data
     const base = ground(x, z)
     rng = random((Math.round(x * 100) * 16807) ^ (Math.round(z * 100) * 48271))
-    const lawn = crown?.name.startsWith('court')
-    leaves = lawn || crown?.name === 'flagBank' ? fineLeaves : fullLeaves
+    leaves = crown?.name === 'flagBank' ? fineLeaves : fullLeaves
     let c = pick(oak)
-    if (index === 1) c = ['#654334', '#8c4335', '#ad5946', '#cb855d']
-    if (index === 2) c = ['#583d22', '#725630', '#998233', '#c39b3a']
-    if (index === 4) c = ['#4d5522', '#59672f', '#78833c', '#adad50']
     if (crown?.name === 'flagBank') c = ['#41502c', '#526734', '#7a893c', '#a6b356']
     if (crown?.name === 'planter') c = ['#29401f', '#445d28', '#618438', '#88a745']
     if (crown?.name === 'island') c = ['#1c311b', '#284121', '#41592f', '#607d3e']
@@ -259,6 +256,8 @@ export function foliage(art, low) {
   }
   // More branches around paths and vistas. Keep distant stands in regional
   // batches so they're culled together on mobile.
+  lawnTrees(art, trees, low)
+  art.flush()
   const rows = new Map()
   for (let i = 0; i < trees.length; i++) {
     const [x, z] = trees[i]
@@ -274,13 +273,14 @@ export function foliage(art, low) {
   }
   for (const [region, indices] of rows) {
     for (const i of indices) {
+      if (isLawnTree(trees[i])) continue
       const [x, z] = trees[i]
       const near =
         (x < -199 && meadowClearance(x, z) > -5.5) ||
         (x > -100 && x < 148 && Math.abs(z) < 48) ||
         (x > -10 && x < 60 && z < 85 && z > 50)
       const level = i < 14 ? 2 : near ? 1 : 0
-      tree(trees[i], level, i)
+      tree(trees[i], level)
     }
     art.flush(typeof region === 'string' ? region : null)
   }

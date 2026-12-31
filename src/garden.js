@@ -50,17 +50,20 @@ export function garden(art, low) {
   function flowers(x, z, w, n = 9, c = pick(blooms)) {
     plants.wild(x, z, w, w * 0.933, c, n, false, ground(x, z), 0.084)
   }
+  function courtBush(x, z, h, d = h * 1.25, tall = false) {
+    plants.courtShrub(x, z, h, d, ground(x, z), tall)
+  }
   // The low stone border returns behind the stair and continues up the
   // slope. Taller evergreens flank the Student Center on the CAB side.
   for (const s of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
       const z = s * (9.26 + i * 2.08)
-      bush(-3.99, z, s > 0 ? 1.91 + i * 0.19 : 0.97 + rnd() * 0.47, 1.2 + rnd() * 0.35, s > 0)
+      courtBush(-3.99, z, s > 0 ? 1.91 + i * 0.19 : 0.97 + rnd() * 0.47, 1.2 + rnd() * 0.35, s > 0)
     }
     for (let i = 0; i < 22; i++) {
       const z = s * (8.32 + i * 0.553)
       for (let j = 0; j < 2; j++) rock(-3.25 - rnd() * 0.36, z + rnd() * 0.42, 0.24 + rnd() * 0.3)
-      if (i % 2 === 0) bush(-3.56, z, 0.32 + rnd() * 0.39)
+      if (i % 2 === 0) courtBush(-3.56, z, 0.32 + rnd() * 0.39)
       if (i % 3 === 1) flowers(-3.34, z, 0.37, 5)
     }
   }
@@ -78,7 +81,7 @@ export function garden(art, low) {
       [0, 0, 1],
     ]) {
       const [x, z] = world(cabAxis, u + du, v + dv)
-      bush(x, z, height * h, 0.35 + 0.188 * rnd())
+      courtBush(x, z, height * h, 0.35 + 0.188 * rnd())
     }
   }
   // The boulder next to the stair has broad, irregular planes. Sink
@@ -130,14 +133,14 @@ export function garden(art, low) {
     const [x, z] = world(cabAxis, u, v)
     fan(x, ground(x, z) + r * 0.17, z, r * 1.42, r, rng() * PI, '#708c35', 5)
   }
-  for (let j = 0; j < 13; j++) bush(29.72 + rnd() * 1.58, -23.51 + 0.66 * j, 0.47 + rnd() * 0.49)
+  for (let j = 0; j < 13; j++) courtBush(29.72 + rnd() * 1.58, -23.51 + 0.66 * j, 0.47 + rnd() * 0.49)
   for (let j = 0; j < 14; j++) {
     const x = 30.91 + j * 1.19
     // Use the wider bed beside the return. The strip between the
     // entrance wall and the front paving is too narrow for shrubs.
     if (Math.abs(x - 38.9) > 2.34)
       // Keep the short side approach to the covered landing clear.
-      bush(
+      courtBush(
         j < 5 ? 27.014 + 0.507 * j : 29.32 + (j % 2) * 0.327,
         j < 5 ? -16.578 + 0.25 * j : -14.35 + 0.443 * j,
         0.38 + rnd() * 0.21,
@@ -147,7 +150,7 @@ export function garden(art, low) {
   for (let i = 0; i < 26; i++) {
     const x = -3.74 - rnd() * 5.12,
       z = 22.12 + rnd() * 6.69
-    bush(x, z, 0.53 + rnd() * 1.04)
+    courtBush(x, z, 0.53 + rnd() * 1.04)
     if (i % 3 === 1) flowers(x + 0.42, z, 0.41)
   }
   // Mixed planting on the exposed bank behind the flag wall.
@@ -182,7 +185,7 @@ export function garden(art, low) {
     [-3.665, 31.911, 0.504],
     [-3.691, 33.186, 0.47],
   ]) {
-    bush(x, z, h, 1.26 * h)
+    courtBush(x, z, h, 1.26 * h)
     for (let j = 0; j < 3; j++) {
       const u = x + 0.154 + bed() * 0.076,
         v = z + 0.458 * (bed() - 0.5)

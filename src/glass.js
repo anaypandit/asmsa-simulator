@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { studentGlass } from './court-glass.js'
 import { diningFront } from './layout.js'
 import { reflectedScene } from './reflections.js'
 
@@ -232,6 +233,7 @@ export function glazing(env, closed = false) {
       // Light from rooms
       baseGlass*=mix(vec3(1.),vec3(.291,.462,.391),office*(1.-atNight));
       baseGlass*=mix(vec3(1.),vec3(.527,.725,.696),tower*(1.-atNight));
+      ${studentGlass}
       // The Academic Building's tall, narrow lites appear nearly
       // black in the daytime plaza view. Keep subtle interior light.
       float slot=step(7.,height)*(1.-step(.64,width));

@@ -13,7 +13,7 @@ function outside(title, index, from, to, fov, lift, drop) {
   return { title, site: sites[index], from, to, fov, lift, drop, source }
 }
 export const tours = [
-  outside('Student Center', 0, [43, 13.5, -2.5], [-5, 8, 1], 50, 2.5, 0.105),
+  outside('Student Center', 0, [24.03, 2.02, -22.22], [-0.6, 10.45, -0.1], 60, 0.06, 0.145),
   indoors('library', 78, 0.17, 0.32),
   outside('Clock tower', 1, [20.8, 5.2, -1], [11, 6.5, 30], 44, 1, 0.16),
   indoors('union', 60, 0.14, 0.19),

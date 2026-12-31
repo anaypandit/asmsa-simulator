@@ -167,6 +167,7 @@ export function makeArt(scene, baking = false) {
         shadowBothSides(material)
         // Sloping glass panels use a double-sided mesh. Share the
         // changing sky and light settings with the rectangular glazing.
+        if (mat === light) material.color = light.color
         if (mat === glass || mat === darkGlass) {
           material.emissive = mat.emissive
           Object.defineProperty(material, 'emissiveIntensity', { get: () => mat.emissiveIntensity })

@@ -14,20 +14,21 @@ import {
   wingWindows,
 } from './wing-bays.js'
 import { diningPavilion } from './dining-pavilion.js'
+import { towerWalls } from './tower-walls.js'
 import { switchbacks } from './terraces.js'
 import { frame, colors as C } from './construction.js'
 import { blocks, wingFootprint } from './layout.js'
 import { random } from './campus.js'
 
-const pale = '#ebdfc6',
-  base = '#d9b983',
-  band = '#996e49',
+const pale = '#e8dcc0',
+  base = '#e3bf8b',
+  band = '#aa8359',
   trim = '#c7c6b7'
 const metal = '#687372',
   blue = '#536e79',
   olive = '#889574'
 export function residences(art) {
-  const { wall, box, bar, face, part, shed, grade } = frame(art)
+  const { wall, box, bar, part, shed } = frame(art)
   const { simple, buffBrick, flush } = art
   drawNorthStair(frame(art, northAxis))
   const rnd = random(220)
@@ -194,84 +195,28 @@ export function residences(art) {
   // Folded retaining walls frame the two inclined exterior runs. Heights
   // come from transverse point-cloud sections at the ends and the turn.
   for (const s of [-1, 1]) {
-    for (const [x, z0, level, stop] of [
-      [-7.21, 8.16 * s, 214.31, 211.24],
-      [-5.05, 7.79 * s, 208.16, 211.19],
-    ]) {
-      const z1 = 17.61 * s,
-        z2 = 20.83 * s
-      if (x < -6) {
-        box(
-          x - 0.175,
-          x + 0.175,
-          Math.min(5.43 * s, z0),
-          Math.max(5.43 * s, z0),
-          205.37,
-          214.31,
-          base,
-          buffBrick,
-        )
-        bar([x, 5.43 * s, 214.31], [x, z0, 214.31], 0.36, C.trim)
-      } else {
-        box(x - 0.175, -2.94, 7.86 * s - 0.142, 7.86 * s + 0.142, 205.34, 207.21, base, buffBrick)
-        box(x - 0.175, -2.93, 7.86 * s - 0.152, 7.86 * s + 0.152, 207.21, 207.32, C.trim)
-      }
-      for (const delta of [-0.175, 0.175]) {
-        const k = x + delta
-        face(
-          [
-            [k, z0, 205.47],
-            [k, z1, 205.47],
-            [k, z1, stop],
-            [k, z0, level],
-          ],
-          base,
-          buffBrick,
-        )
-      }
-      if (x > -6)
-        box(x - 0.175, x + 0.175, Math.min(z1, z2), Math.max(z1, z2), 205.37, stop, base, buffBrick)
-      for (const off of [-0.149, 0, 0.149])
-        bar([x + off, z0, level], [x + off, z1, stop], 0.152, C.limestone)
-      if (x > -6) bar([x, z1, stop], [x, z2, stop], 0.36, C.trim)
-      else
-        face(
-          [
-            [x - 0.175, z1, 209.98],
-            [x + 0.175, z1, 209.98],
-            [x + 0.175, z1, stop],
-            [x - 0.175, z1, stop],
-          ],
-          base,
-          buffBrick,
-        )
-    }
-    if (s < 0) {
-      // Through the Shrub Slope the horizontal guard is visible above a
-      // dark steel band at the end of the 210.13 m turning platform.
-      const iron = '#4c504f'
-      box(-9.58, -4.88, -20.91, -20.812, 209.819, 210.13, iron)
-      for (let i = 0; i <= 5; i++) {
-        const x = -9.52 + 0.89 * i
-        box(x - 0.034, x + 0.034, -20.883, -20.802, 210.08, 211.19, iron)
-      }
-      for (let i = 0; i <= 8; i++) {
-        const h = 210.216 + i * 0.122
-        box(-9.56, -5.04, -20.882, -20.846, h, h + (i === 8 ? 0.049 : 0.023), iron)
-      }
-    } else {
-      box(-9.58, -4.88, 20.85 * s - 0.15, 20.85 * s + 0.15, 205.5, 211.27, base, buffBrick)
-      box(-9.62, -4.74, 20.85 * s - 0.23, 20.85 * s + 0.23, 211.23, 211.36, C.trim)
-    }
-    // Low coping just inside the planted border.
-    const a = Math.min(7.82 * s, 20.82 * s),
-      b = Math.max(7.82 * s, 20.82 * s)
-    for (let z = a; z < b - 0.25; z += 0.59) {
-      const y = grade(-2.96, z)
-      // Keep the top on the planted bank and carry the face down to
-      // the paved return. The two grades separate at the stair head.
-      part(-2.96, z + 0.295, y - 0.522, 0.36, 0.59, 1.2, '#bea98c', treadFinish)
-      part(-2.96, z + 0.295, y + 0.118, 0.386, 0.584, 0.08, '#cfbfaa', treadFinish)
+    towerWalls(frame(art), s, buffBrick, base, band)
+    // A level cap beside a descending path. The bare-earth grid blurs
+    // shrub returns into the stair wall and leaves the top too high.
+    // There is no raised edging at the entrance-side lamp pocket.
+    const first = s > 0 ? 10.26 : 7.934,
+      length = 20.84 - first
+    const count = Math.round(length / 0.594),
+      step = length / count
+    const level = s > 0 ? 206.451 : 206.486
+    part(-2.89, s * (first + length / 2), level - 0.665, 0.364, length, 1.209, '#b3a794', treadFinish)
+    for (let j = 0; j < count; j++) {
+      const z = s * (first + (j + 0.5) * step)
+      part(
+        -2.89,
+        z,
+        level - 0.041,
+        0.39,
+        step - 0.006,
+        0.082,
+        ['#d0c1a6', '#cfbda1', '#d7c7aa', '#cebea5'][j % 4],
+        treadFinish,
+      )
     }
   }
   flush()

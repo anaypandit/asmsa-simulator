@@ -705,7 +705,6 @@ export function interiors({
     document.body.classList.toggle('indoors', inside)
     $('insideControls').hidden = !inside
     $('indoorHint').hidden = inside
-    $('aerialHint').hidden = inside
     $('mini').setAttribute('aria-label', inside ? 'Open floor guide (M)' : 'Open campus map (M)')
     $('mapBtn').setAttribute('aria-label', inside ? 'Floor guide' : 'Campus map')
     $('flat').setAttribute(

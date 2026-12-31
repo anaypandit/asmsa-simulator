@@ -11,7 +11,7 @@ import { dormantGrass } from './turf.js'
 import { evening } from './illumination.js'
 import * as T from 'three'
 import { surface as ground, PI, TAU, random, dist, footing } from './campus.js'
-import { cameraDistance, cameraRay } from './camera.js'
+import { cameraDistance, cameraRay, walkFov } from './camera.js'
 import { paint, makeArt, terrain } from './art.js'
 import { architecture } from './buildings.js'
 import { courtFlags } from './flags.js'
@@ -81,12 +81,12 @@ export function createView(canvas, opts, prepare = null) {
    float thread=texture2D(cloudMap,turn*21.4+fine*.12).r;
    float n=large*.53+mid*.286+fine*.132+thread*.052;
    float horizon=smoothstep(.022,.167,p.y);
-   float density=smoothstep(.545-.215*deck,.742-.172*deck,n)*horizon;
+   float density=smoothstep(.545-.159*deck,.742-.188*deck,n)*horizon;
    float sheen=smoothstep(.28,.93,s);
-   float high=smoothstep(.47,.807,mid*.54+fine*.3+thread*.16);
-   col=mix(col,cloudTint,(.112+.241*deck)*high*horizon);
+   float high=smoothstep(.47,.807,mid*.39+fine*.36+thread*.25);
+   col=mix(col,cloudTint,(.099+.113*deck)*high*horizon);
    vec3 shade=cloudTint*(.979-.203*deck-(.209+.126*deck)*smoothstep(.54,.827,n)
-                      +.103*(fine-.47)+.049*thread+.128*sheen);
+                      +(.103+.198*deck)*(fine-.47)+(.049+.097*deck)*thread+.128*sheen);
    col=mix(col,shade,density*.925);
    vec3 sunlight=vec3(1.,.81,.56)*(.46*pow(s,9.)+2.*pow(s,370.)+smoothstep(.99945,.9996,s));
    vec3 moonlight=vec3(.79,.88,1.)*(.05*pow(s,28.)+.19*pow(s,530.)+.84*smoothstep(.99971,.9998,s));
@@ -258,6 +258,7 @@ export function createView(canvas, opts, prepare = null) {
     frames = 0,
     cost = 0,
     cameraY = 0
+  const up = new T.Vector3(0, 1, 0)
   const target = new T.Vector3(),
     aim = new T.Vector3()
   function render(state, dt, time) {
@@ -334,15 +335,15 @@ export function createView(canvas, opts, prepare = null) {
     camera.fov = air
       ? state.lens.fov
       : firstPerson
-        ? T.MathUtils.radToDeg(
-            2 * Math.atan(Math.tan(T.MathUtils.degToRad(small ? 40 : 36)) / state.lensZoom),
-          )
+        ? walkFov(aspect, state.lensZoom)
         : playing
           ? (small ? 73 : 68) + (opts.reduced ? 0 : Math.max(0, p.speed - 4) * 0.92)
           : editing
             ? 39
             : small
-              ? 65
+              ? tour === 0
+                ? 75
+                : 65
               : (tours[tour]?.fov ?? 49)
     let studio
     if (editing) player.coverage.value = 1
@@ -429,11 +430,18 @@ export function createView(canvas, opts, prepare = null) {
       const phase = opts.reduced ? 0 : Math.sin(time * 0.123)
       camera.position.set(...from)
       target.set(...to)
-      camera.position.z += phase * 2.15
-      camera.position.y += phase * 0.58
+      const opening = tour === 0
+      const sway = opening ? 0.326 : 1
+      camera.position.z += phase * 2.15 * sway
+      camera.position.y += phase * 0.58 * sway
       if (small) camera.position.y += lift
       camera.lookAt(target)
-      camera.rotateY(small ? 0 : Math.min(0.31, 0.157 * aspect))
+      const turn = small ? 0 : Math.min(0.31, 0.157 * aspect)
+      if (opening) {
+        // A world-up turn preserves a level horizon on the first lawn
+        // view. Rotating a tilted lens about its own Y would roll the tower.
+        camera.rotateOnWorldAxis(up, turn)
+      } else camera.rotateY(turn)
       // Frame the building above the bottom-aligned controls on phones.
       if (small) camera.rotateX(-drop)
     }

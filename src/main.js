@@ -10,6 +10,7 @@ import { warmFinishes } from './interior/finishes.js'
 import { drawPlan } from './interior/map.js'
 import { sceneTaps, walkSpot, roomForPin } from './taps.js'
 import { preferences, travelSpeed } from './options.js'
+import { walkControls } from './walk-controls.js'
 import { setupSettings } from './settings.js'
 import { mouseLook } from './mouse.js'
 import { shortName, targetAt } from './overhead.js'
@@ -24,7 +25,7 @@ import { nextLight } from './daylight.js'
 import { localTime } from './sun.js'
 import { createAerial } from './aerial.js'
 import { stairHeading } from './office-stair.js'
-import { arrivalHeading } from './camera.js'
+import { arrivalHeading, courtyardPitch } from './camera.js'
 import { siteAt } from './orbit.js'
 import { home, sites, move, clamp, dist, PI } from './campus.js'
 import { navigatorTo } from './route.js'
@@ -41,8 +42,17 @@ const $ = (id) => document.getElementById(id)
 const click = (id, fn) => ($(id).onclick = fn)
 const { prefs, save } = preferences(choices, matchMedia('(prefers-reduced-motion: reduce)').matches)
 const settings = setupSettings($, prefs, save)
-const p = { ...home, gait: newStride(), face: home.yaw, pitch: 0.095, jump: 0, vy: 0, speed: 0 }
+const p = {
+  ...home,
+  gait: newStride(),
+  face: home.yaw,
+  pitch: prefs.eye ? courtyardPitch : 0.095,
+  jump: 0,
+  vy: 0,
+  speed: 0,
+}
 const state = { mode: 'title', tour: 0, p, zoom: 6, lensZoom: 1, rotation: 0 }
+const controls = walkControls($, state, prefs)
 let view,
   selected = sites[0],
   previewLine = [],
@@ -183,6 +193,7 @@ function refresh() {
         : '3D campus. Use WASD to move, drag to look, M for map, I for interiors, V for aerial view, Escape for settings.',
   )
   $('game').hidden = state.mode !== 'play'
+  controls.enable(state.mode === 'play' && !prefs.flat && visitIndex < 0)
   $('creator').hidden = $('creatorTools').hidden = state.mode !== 'avatar'
   $('keys').hidden = !prefs.hints
   $('flat').hidden = !prefs.flat
@@ -214,6 +225,7 @@ function refresh() {
   $('resume').textContent = state.mode === 'play' ? 'Resume' : 'Done'
 }
 function mode(name) {
+  controls.reset()
   if (prefs.flat && (name === 'aerial' || name === 'avatar')) name = 'title'
   $('notice').hidden = true
   resetInputs()
@@ -240,7 +252,7 @@ function setOutdoorPosition(s) {
     z: s.z,
     face: s.yaw,
     yaw: s.yaw,
-    pitch: s.pitch ?? 0.095,
+    pitch: s.pitch ?? (s === home && prefs.eye ? courtyardPitch : 0.095),
     jump: 0,
     vy: 0,
     speed: 0,
@@ -264,6 +276,7 @@ function arrive(s) {
 }
 click('play', () => mode('play'))
 function dialog(id) {
+  controls.show()
   $('notice').hidden = true
   resetInputs()
   if ($(id).open) {
@@ -347,6 +360,7 @@ $('overhead').onchange = (e) => {
 }
 $('hints').onchange = (e) => {
   prefs.hints = e.target.checked
+  controls.reset()
   settings.persist()
   refresh()
 }
@@ -617,6 +631,7 @@ click('inspect', () => aerial.enter(selected))
 const gallery = createGallery({ state, prefs, mode, arrive, notice, resize, inside })
 function finishTour() {
   visitIndex = -1
+  controls.enable(state.mode === 'play' && !prefs.flat)
   $('visit').hidden = true
   $('stop').textContent = 'End route'
 }
@@ -815,6 +830,12 @@ addEventListener('keydown', (e) => {
       $('interiors').close()
     return
   }
+  if (state.mode === 'play' && controls.key(k, e.repeat)) {
+    e.preventDefault()
+    clearTimeout(tapHint)
+    taps.reset()
+    return
+  }
   if (state.mode === 'avatar') {
     if (k === 'Escape') mode(previous)
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
@@ -978,7 +999,9 @@ for (const c of [$('world'), $('flat')]) {
     if (state.mode === 'aerial' && press && !press.moved && !e.button) aerial.hit(e.clientX, e.clientY)
     if (!prefs.flat && state.mode === 'play' && visitIndex < 0 && !mouse.active()) {
       clearTimeout(tapHint)
-      if (taps.release(e, press)) {
+      if (controls.tap(e, press)) {
+        taps.reset()
+      } else if (taps.release(e, press)) {
         explainedTap = true
         walkToTap(c, e)
       } else if (!explainedTap && press && !press.moved && !e.button && e.timeStamp - press.down < 350) {
@@ -1113,7 +1136,9 @@ function tick(dt) {
         here.ride.onward = null
       return stepRide(here, dt, prefs, note, notice)
     }
+    const { x, z } = here.p
     stepInside(here, dt, held, stick, sprinting, prefs, note, notice)
+    controls.progress(Math.hypot(here.p.x - x, here.p.z - z))
     if (here !== state.indoor || here.ride) return
     inside.through(held('KeyW') - held('KeyS') + stick.y, held('KeyD') - held('KeyA') + stick.x)
     return
@@ -1175,6 +1200,7 @@ function tick(dt) {
   gravity(p, dt, fromX, fromZ)
   if (!goal && visitIndex < 0 && inside.through(f, r)) return
   const travel = Math.hypot(p.x - fromX, p.z - fromZ)
+  controls.progress(travel)
   if (advanceStride(p.gait, dt, travel, p.jump > 0.001)) {
     note(107, 0.105, 0.027, 42)
   }
@@ -1229,7 +1255,7 @@ function frame(now) {
       if (time - prevMap > 0.048) {
         inside.hud(!!goal || visitIndex >= 0)
         if (!state.indoor) {
-          if (!prefs.flat) maps($('radar'), p, line, 'mini')
+          if (!prefs.flat && controls.visible()) maps($('radar'), p, line, 'mini')
           const name = p.seligLevel == null ? areaAt(p.x, p.z) : westLocation(p),
             label = innerWidth <= 790 || innerHeight <= 560 ? shortName(name) : name
           const area = $('area')

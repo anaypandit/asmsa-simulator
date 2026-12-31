@@ -232,7 +232,7 @@ export function evening(scene, compact, actor) {
   for (const [x, z, , , compact] of lamps) {
     const flare = new T.Sprite(luminous)
     if (compact === 'lot') flare.position.set(x + 0.83, ground(x, z) + 6.091, z - 0.1)
-    else if (compact === 'planter') flare.position.set(x, ground(x, z) + 2.261, z)
+    else if (compact === 'planter') flare.position.set(x, ground(x, z) + 2.49, z)
     else
       flare.position.set(
         x,

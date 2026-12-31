@@ -67,6 +67,12 @@ Indoors, [figures sample the room’s light](../src/interior/people-light.js) af
 
 For close classroom views the [forearms and hands](../src/interior/desk-hands.js) share the turn at the wrist. The fingers keep their contact points on the desk. A separate [grip](../src/interior/book-grip.js) follows the edges of the notebook in Paper skies. Visitors and their clothing are fictional.
 
+### Student Center courtyard
+
+The [entrance paving](../src/pavers.js) uses a repeating tile drawn in code with irregular stone colors, mineral streaks, light joints and small variations in height. The edge follows the three existing curved treads. The [stair walls](SURVEY.md#student-center-entrance) and hardware are new geometry. The [five lawn trees](../src/court-trees.js) use tapered branches with the bark credited above, and the [evergreens and rounded shrubs](../src/court-shrubs.js) use original leaf clusters. The public photographs guide scale, silhouette and color. No photograph is embedded in those surfaces.
+
+The [tower glazing](../src/court-glass.js) combines the simulator’s own reflected surroundings with an estimate of light passing through the projecting bay. A ray meets the landing, the opposite glass, the floor or the soffit. The floor changes use the same heights as the interior. Shade positions and light transmission are illustrative. The cloudy preset is balanced for the light in the [September 2025 courtyard photograph](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-B.jpg).
+
 ### Daylight and glass
 
 Selig Auditorium’s [round glass](../src/rose-glass.js) is drawn in code. The green rim, dark center, three panels and gold details follow the [dedication photographs](VIEWPOINTS.md#checking-indoor-landmarks). The emblems, inscription and patterns in the glass are interpretations. A single drawing supplies both sides. Daylight brightens the indoor face. The exterior reflects the simulated campus, and after dark the warm hall lighting shows through the glass. The lighting is illustrative.

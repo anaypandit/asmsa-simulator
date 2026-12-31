@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { courtyardBeds } from './court-shrubs.js'
 import { fronds } from './screen-detail.js'
 import { random, TAU, surface } from './campus.js'
 import { stoneFinish } from './pavement-finish.js'
@@ -196,21 +197,19 @@ export function nursery(art, low) {
   for (let k = 0; k < 3; k++) register('stone' + k, boulder(k * 73 + 9, low))
   const green = ['#638235', '#5c8238', '#758c39', '#4d732f', '#628340', '#486c31', '#597638']
   const choose = (list) => list[Math.floor(rng() * list.length)]
-  function shrub(x, z, h, d, y, tall = false, c = choose(green), a = rng() * TAU) {
-    shape(
-      tall ? 'cedar' : 'bramble',
-      x,
-      y - 0.044 * h,
-      z,
-      d,
-      h,
-      d * (0.807 + rng() * 0.191),
-      c,
-      a,
-      leaf,
-      0,
-      (rng() - 0.5) * 0.136,
-    )
+  let beds
+  // Both models consume the same palette, rotation and scale samples so a
+  // change in foreground detail leaves every other planting in place.
+  const shrub = (...args) => placeShrub(false, ...args)
+  const courtShrub = (...args) => placeShrub(true, ...args)
+  function placeShrub(close, x, z, h, d, y, tall = false, c = choose(green), a = rng() * TAU) {
+    const depth = d * (0.807 + rng() * 0.191)
+    const roll = (rng() - 0.5) * 0.136
+    if (close) {
+      beds ??= courtyardBeds(art, low)
+      return beds(x, y - 0.044 * h, z, d, h, depth, c, a, roll, tall)
+    }
+    shape(tall ? 'cedar' : 'bramble', x, y - 0.044 * h, z, d, h, depth, c, a, leaf, 0, roll)
   }
   function stone(x, z, w, h, d, c, a = 0, y = surface(x, z), raised = 0.273) {
     shape(
@@ -247,5 +246,5 @@ export function nursery(art, low) {
       bloom(X, Y, Z, d * (0.7 + rng() * 0.57), color)
     }
   }
-  return { shrub, stone, blades, bloom, wild }
+  return { shrub, courtShrub, stone, blades, bloom, wild }
 }

@@ -5,8 +5,8 @@ import { colors as C, frame, range } from './construction.js'
 // roof overhang are visible in the September 2025 courtyard photograph.
 // The survey resolves the bands and projected bay more reliably than
 // the individual bars. All trim sizes are visual estimates in metres.
-const metal = '#a9b1b2',
-  dark = '#495257',
+const metal = '#c4cdce',
+  dark = '#596469',
   plate = '#c6c6bf',
   inset = '#242c2d'
 const levels = [207.84, 208.91, 209.98, 211.05, 212.12]
@@ -43,6 +43,17 @@ export function studentTower(art, { pale, base, band }) {
     panel(s * 3.46, 3.91, 221.39, 221.47, 0.03, '#beaa8c')
     panel(s * 3.46, 3.96, 225.35, 225.49, 0.064, '#dfd4b9')
     panel(s * 5.395, 0.123, 213.25, 225.46, 0.048, '#dac9a5', masonry)
+  }
+  // Two small grilles and the return of the pale plinth follow the
+  // short flight in the 2024 panorama. The recess depth is estimated.
+  for (const s of [-1, 1]) {
+    const side = wall(s > 0 ? 'z+' : 'z-', s * (s > 0 ? 5.46 : 5.44))
+    for (const u of [-1.75, -3.51]) {
+      side.panel(u, 0.302, 207.551, 207.787, 0.041, '#514d46')
+      side.panel(u, 0.258, 207.576, 207.761, 0.043, '#262828')
+      for (let j = 0; j < 5; j++)
+        side.panel(u, 0.255, 207.582 + j * 0.037, 207.596 + j * 0.037, 0.058, '#928879')
+    }
   }
   // Narrow side lights continue the transom down both stone reveals.
   // The handles stand proud of the meeting stiles at hand height.

@@ -135,15 +135,15 @@ export function daylight(setting, instant, afternoon = false, overcast = false, 
   if (setting === 'Cloudy')
     return {
       name: 'Cloudy',
-      direction: new Vector3(21, 48, -29).setLength(66),
-      power: 0.57,
-      fill: 1.518,
+      direction: new Vector3(33, 48, -16).setLength(66),
+      power: 1.06,
+      fill: 2.114,
       fog: 0.00133,
       glow: 0,
       intensity: 0.438,
       stars: 0,
       sun: 0,
-      colors: ['#5084cc', '#acc7e5', '#fff7ed', '#e4eeff', '#e2dacf', '#cfddfb', '#bbc2c5', '#1c2c3d'].map(
+      colors: ['#406eb2', '#9bb6d8', '#fff7ed', '#f1f3ff', '#e8e1db', '#ccdbfb', '#bbc2c5', '#1c2c3d'].map(
         (v) => new Color(v),
       ),
     }

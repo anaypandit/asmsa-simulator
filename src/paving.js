@@ -996,8 +996,15 @@ export function paving(g, diagram = false, near = () => true) {
       plot(g, ...pad, '#e9b955')
     }
   }
+  // Carry the radius around the steps only. The planting pocket
+  // behind the lamp runs right up to the return wall.
+  g.save()
+  g.beginPath()
+  g.rect(-2.368, -10, 12.4, 20)
+  g.clip()
   circle(g, 0, 0, 9.91, concrete)
   circle(g, 0, 0, 9.65, stone)
+  g.restore()
   g.save()
   g.lineCap = 'butt'
   for (const l of rings) stroke(g, l, diagram ? '#ded1ba' : '#cec3b2', 1.416)

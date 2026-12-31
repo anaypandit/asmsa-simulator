@@ -240,7 +240,15 @@ export function pavementFinish(low, joints) {
           normal=normalize(normal+relief*nearField);
         }
         albedo*=1.-.16*street;
-        albedo*=mix(vec3(1.),vec3(.828,.852,.894),slab);
+        // A second aggregate scale adds slight variation across each pour.
+        float outdoor=slab*nearField;
+        if (outdoor>.02&&finishesReady) {
+          mat2 second=mat2(.823,-.568,.568,.823)/6.647;
+          vec3 bloom=textureGrad(walkMap,second*tileCoord,second*ax,second*az).rgb;
+          vec3 wash=bloom/vec3(.156,.136,.102);
+          albedo*=mix(vec3(1.),clamp(wash,vec3(.62),vec3(1.35)),.413*outdoor);
+        }
+        albedo*=mix(vec3(1.),vec3(.598,.606,.626),slab);
         albedo*=mix(vec3(1.),vec3(.886,.964,1.027),turf-stubble);
         // A shallow tool mark and light-catching bevel on the slab,
         // fading to a narrow contact shadow on the outside.

@@ -133,6 +133,21 @@ A separate [two-flight stair](../src/garden-stair.js) climbs beside the retainin
 
 At the north residence wing the model uses eight risers for a fall of about 1.27 m. The scan constrains the change in height. The type of connection, count, alignment and materials at this location remain uncertain.
 
+### Student Center entrance
+
+The [2024 panorama at its original 3,742-pixel width](https://www.asmsa.org/wp-content/uploads/2024/12/Upper-ASMSA-Campus-Panorama.jpg) shows a handrail along the high flight beside the building. At the top, a horizontal guard spans the gap in front of the landing. The brick cap turns down at the bottom of the short flight by the door. The [2025 courtyard photograph](https://www.asmsa.org/wp-content/uploads/2025/10/Campus-Administration-Building-B.jpg) shows the same return from below. Compare the [tower](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) with the [view above the lawn](https://anaypandit.github.io/asmsa-simulator/#view/panorama).
+
+The [profiles](../src/terraces.js) use both sides of the approach. For the sloping runs, let `v = |z|` in campus metres. The table gives cap elevations in metres NAVD88. Each line is evaluated only within the interval shown. The adjacent landings are level.
+
+| Cap | Interval along the wall | Elevation |
+| --- | --- | --- |
+| Between the two flights | 8.164–17.769 | `214.543 − 0.337 × (v − 8)` |
+| At the planting bed | 8.504–17.571 | `208.221 + 0.316 × (v − 8)` |
+
+For each line I pooled the March 2025 returns from the two stairs between 8.02 and 17.50 m, within 36 cm of the earlier wall centerlines at x = −7.21 and −5.05. I kept returns within 29 cm of the earlier sloped caps and fitted a line with a soft L1 loss at 6.5 cm. Fifty-six points contributed to the first fit and 34 to the second. The short return toward the lawn follows the clearer side of the scan. Returns around the bend [by the first flight](https://anaypandit.github.io/asmsa-simulator/#pin/-4.9/-6.42) are near 208.38 m. They fall to 208.06 m by x = −3.50. The model mirrors this detail across the entrance. The [stone overhangs, rails, brackets, end returns and planting edge](../src/tower-walls.js) are estimates.
+
+Run `node tools/check-courtyard.js` to project the lamp base, light, bin base and lid into both photographs. The largest differences at these four marks are 2.51 px in the full panorama and 2.97 px in the 1,500-pixel photograph. These marks helped place the objects. The differences measure registration in those images and cannot establish physical accuracy at that scale.
+
 ### Flagpole steps
 
 The [Pine Street stair](https://anaypandit.github.io/asmsa-simulator/#pin/-1.12/40.11) climbs alongside the [lobby exhibits](INTERIORS.md#pine-street-stair-and-exhibits). The [2024 drawing, page 16](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=16) shows parallel stairs on either side of the wall. The outside flight in the later scan appears longer than the drawn one. A median of pairwise gradients between returns more than a metre apart gives 0.500 m of rise per metre of horizontal travel along the incline. There is no clear break for a landing in the middle.

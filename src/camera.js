@@ -111,3 +111,14 @@ export function arrivalHeading(x, z, preferred, framed = false) {
   }
   return chosen
 }
+
+// The first eye-level view should include the top of the Student Center.
+// These are camera choices, independent of the measured reference lenses.
+// Ease across aspect ratios so a small resize won't change the framing abruptly.
+export function walkFov(aspect, magnification = 1) {
+  const mix = Math.max(0, Math.min(1, (aspect - 0.63) / 1.1))
+  const degrees = 78 - 18 * mix * mix * (3 - 2 * mix)
+  return (360 / Math.PI) * Math.atan(Math.tan((degrees * Math.PI) / 360) / magnification)
+}
+
+export const courtyardPitch = -0.042

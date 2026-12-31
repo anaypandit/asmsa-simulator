@@ -67,7 +67,7 @@ The [interior research guide](docs/INTERIORS.md) covers **14 entries, 46 modeled
 
 ## Explore the grounds
 
-Choose **Explore campus** to walk, **Take tour** for a guided walk with six stops, **Character** to change your outfit or **Campus map** to choose from twelve destinations. Press **C** to stand at eye level. The light button cycles through day, sunset, dusk, night, Hot Springs time and cloudy skies. **Hot Springs time** estimates the sun’s position using the date, time and campus location. The clock tower shows Central Time as you walk.
+Choose **Explore campus** to walk, **Take tour** for a guided walk with six stops, **Character** to change your outfit or **Campus map** to choose from twelve destinations. You start at eye level, 1.62 m above the walk. Press **C** to see your character and **C** again to return to first person. The light button cycles through day, sunset, dusk, night, Hot Springs time and cloudy skies. **Hot Springs time** estimates the sun’s position using the date, time and campus location. The clock tower shows Central Time as you walk.
 
 Follow the diagonal walk past the Selig Hall tables to the [west stair](https://anaypandit.github.io/asmsa-simulator/#pin/-3.955/-42.476). Open **Interiors** → **Helen Selig Hall** → **Floor 3** and select the first single room. **Preview route** shows the four flights in profile. **Walk here** takes you upstairs. Turn on **Prefer elevators** in Settings for the route through the lawn entrance.
 
@@ -133,6 +133,8 @@ The choices carry over between indoor and outdoor walking. To keep them between 
 | Sprint | Hold Shift | Toggle the running icon |
 | Jump | Space | Up arrow |
 | Change camera | C | Settings → First-person camera |
+| Hide controls during a free walk | H | Settings → Hide controls |
+| Show controls again | H, Esc or click | Tap the scene |
 | Interiors | I | Door icon |
 | Enter or interact | E at a prompt | Tap the prompt |
 | Map or floor guide | M or click the minimap | Tap the map icon |
@@ -151,7 +153,9 @@ The choices carry over between indoor and outdoor walking. To keep them between 
 | Settings or exit aerial view | Escape | Gear or Back |
 | Return to courtyard | R | Settings → Back to courtyard |
 
-The default jog travels at about 3.85 metres per second. Press **Z** or set **Pace** to **Walk** for a slower look at the campus at 1.45 metres per second. This also changes auto-walk and the tour. Sprint overrides either pace. Adjust **Look sensitivity** for mouse or swipe control. On supported desktops, **F** captures the mouse until you press **F** or **Esc**, switch away, or open the map.
+The shortcut strip fades after three metres of walking. Dragging, zooming, keyboard movement and the camera still work with the controls hidden. The **Controls** tab in Settings lists the shortcuts.
+
+Walking speed starts at 1.45 metres per second. Press **Z** or set **Pace** to **Jog** to cross the grounds at about 3.85 metres per second. This also changes auto-walk and the tour. Sprint overrides either pace. Adjust **Look sensitivity** for mouse or swipe control. On supported desktops, **F** captures the mouse until you press **F** or **Esc**, switch away, or open the map.
 
 ### Find your way
 
@@ -223,6 +227,8 @@ The Node tests cover terrain, the scan decoder, every retained coordinate, ruler
 Run `node tools/check-fixtures.js` to flag disconnected objects, check clearance through internal doorways and catch signs, artwork or mirrors embedded in a wall. The [fixture checks](docs/INTERIORS.md#fixture-checks) include the alternate event layouts. Try the display beside the supply room in the [Wellness Center design preview](https://anaypandit.github.io/asmsa-simulator/#inside/wellness/crosshall).
 
 Run `node tools/check-aisles.js` to try manual turns near furniture and replay guided walks at four frame intervals. See the [indoor movement checks](docs/INTERIORS.md#walking-near-furniture).
+
+Run `node tools/check-courtyard.js` to check the [Student Center entrance against two campus photographs](docs/SURVEY.md#student-center-entrance).
 
 Run `node tools/check-grade.js` to look for abrupt jumps in the outdoor walking surface. The [survey guide](docs/SURVEY.md#walking-surfaces) describes the sampling interval and limits. The [CIC roof check](docs/SURVEY.md#cic-seams) estimates seam spacing from a local copy of the reference photo.
 

@@ -108,3 +108,21 @@ export function switchbacks(F, finish) {
     wall(s > 0 ? 'z+' : 'z-', s * 5.445).door(-8.38, 1.41, upper + 206, 2.53, 0.051, '#7d827c')
   }
 }
+
+// Coping on the Student Center stairs, in NAVD88 metres. The upper and
+// lower caps are separate planes. The cap turns toward the lawn on the
+// last short flight. Survey fit and the scope of the estimates are in
+// docs/SURVEY.md. The tread and collision coordinates remain independent.
+export const stairCaps = [
+  { x: -7.253, half: 0.244, width: 0.638, start: 8.164, stop: 17.769, height: 214.543, slope: -0.337 },
+  { x: -4.95, half: 0.209, width: 0.537, start: 8.504, stop: 17.571, height: 208.221, slope: 0.316 },
+]
+
+export function capHeight(index, z) {
+  const { start, stop, height, slope } = stairCaps[index]
+  return height + slope * (Math.max(start, Math.min(stop, Math.abs(z))) - 8)
+}
+
+export function firstCap(x) {
+  return 208.38 - 0.326 * Math.max(0, x + 4.54)
+}

@@ -129,7 +129,7 @@
   <button id="endTour" class="glass circle" data-icon="close" aria-label="End tour"></button>
  </section>
  <button id="fly" class="circle glass" data-icon="aerial" title="Aerial view (V)" aria-label="Open aerial view (V)"></button>
- <div id="keys" class="glass"><span><kbd>WASD</kbd> <b id="paceHint">Move</b></span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> <b id="mouseHint">Drag to look</b></span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span id="aerialHint" class="dragHint"><kbd>V</kbd> Aerial</span><span id="indoorHint"><kbd>I</kbd> Interiors</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
+ <div id="keys" class="glass"><span><kbd>WASD</kbd> <b id="paceHint">Move</b></span><span id="planHint"><i data-icon="walk"></i> Click to walk</span><span class="dragHint"><i data-icon="mouse"></i> <b id="mouseHint">Drag to look</b></span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>M</kbd> Map</span><span id="clearHint" class="dragHint"><kbd>H</kbd> Hide controls</span><span id="indoorHint"><kbd>I</kbd> Interiors</span><span id="cameraHint" class="dragHint"><kbd>C</kbd> Camera</span></div>
  <button id="mapBtn" class="glass" data-icon="map" aria-label="Campus map"></button>
  <div id="touch"><div id="stick"><div></div></div><button class="glass circle" id="run" data-icon="run" aria-label="Sprint" aria-pressed="false"></button><button class="glass circle" id="jump" data-icon="up" aria-label="Jump"></button></div>
 </section>
@@ -353,6 +353,7 @@
    <label>Overhead 2D view<input type="checkbox" id="overhead"></label>
    <label>Control hints<input type="checkbox" id="hints"></label>
    <label>Prefer elevators<input type="checkbox" id="elevators"></label>
+   <button id="hideControls" type="button" class="soft" aria-keyshortcuts="H" hidden>Hide controls <kbd>H</kbd></button>
   </div>
   <div class="remember">
    <label for="remember">Remember on this device</label><input type="checkbox" id="remember" aria-describedby="rememberDetail">
@@ -383,6 +384,7 @@
     <dt>Sprint</dt><dd>Hold <kbd>Shift</kbd> or tap the runner</dd>
     <dt>Jump</dt><dd><kbd>Space</kbd> or tap the up arrow</dd>
     <dt>Zoom</dt><dd>Scroll, pinch or <kbd>+</kbd> <kbd>−</kbd></dd>
+    <dt>Hide controls</dt><dd><kbd>H</kbd> or Settings → Hide controls. Tap or press <kbd>H</kbd> or <kbd>Esc</kbd> to bring them back.</dd>
     <dt>Change camera</dt><dd><kbd>C</kbd> or First-person camera</dd>
     <dt id="captureLabel">Mouse look</dt><dd id="captureKey"><kbd>F</kbd> to capture the mouse. <kbd>Esc</kbd> to release it.</dd>
     <dt>Courtyard</dt><dd><kbd>R</kbd> in walk mode</dd>
@@ -434,6 +436,7 @@
  <div class="prefEnd"><button id="menu" class="soft">Title screen</button><button id="resume" class="gold">Done</button></div>
 </dialog>
 <div id="notice" role="status" hidden></div>
+<div id="showControls" class="glass" role="status" hidden>Tap or press H to show controls</div>
 <noscript><style>body{overflow:auto;padding:2em}body > :not(noscript){display:none!important}noscript a{color:#ffe2a4}</style>This simulator needs JavaScript.  <a href="https://www.asmsa.org/campus-map-and-directions/">Open the school’s public campus map</a>.</noscript>
 <script>/*script*/</script>
 <script>ASMSALoader.launch(/*media*/);ASMSALoader=undefined</script>

@@ -17,7 +17,7 @@
   letter-spacing: -0.012em;
   --ink: #16191d;
   --edge: clamp(18px, 3.2vw, 54px);
-  --radar: clamp(122px, 13vw, 182px);
+  --radar: clamp(116px, 10vw, 154px);
 }
 body {
   margin: 0;
@@ -187,7 +187,7 @@ body.opening :is(header, #entryActions, #perspectives, #foot) {
     linear-gradient(0deg, rgba(4, 7, 9, 0.58), transparent 28%, transparent 82%, rgba(5, 7, 11, 0.16));
 }
 body[data-mode='play'] #shade {
-  background: linear-gradient(0deg, #0b183437, transparent 14%, transparent 72%, #0b203758);
+  background: none;
 }
 body[data-mode='avatar'] #shade {
   background: linear-gradient(270deg, #0a2136b5, transparent 67%);
@@ -327,8 +327,8 @@ header {
 }
 #keys {
   bottom: var(--edge);
-  gap: 21px;
-  padding: 12px 22px;
+  gap: 18px;
+  padding: 10px 17px;
   font-weight: 500;
   border-radius: 37px;
   font-size: 14px;
@@ -594,16 +594,23 @@ body[data-mode='avatar'] header {
   height: 114px;
   bottom: 32px;
   left: 27px;
-  background: #12294255;
-  border: 2px solid #ffffffad;
+  background: #0c101438;
+  border: 1.5px solid #ffffff9c;
+  box-shadow:
+    inset 0 0 16px #0001,
+    0 1px 6px #0001;
   display: grid;
   place-items: center;
 }
 #stick div {
-  width: 49px;
-  height: 49px;
-  background: #ffffffe0;
-  box-shadow: 0 3px 6px #14253877;
+  width: 43px;
+  height: 43px;
+  background: #ffffffaf;
+  border: 1px solid #ffffffab;
+  box-shadow: 0 2px 8px #0003;
+}
+#stick:active div {
+  background: #fffffff0;
 }
 #jump,
 #run {
@@ -1965,10 +1972,65 @@ body[data-mode='aerial'] #notice {
     gap: 14px;
   }
 }
-body.firstPerson #cameraHint kbd {
-  background: var(--gold);
-  color: var(--ink);
+/* Clear view stays fully interactive for mouse, keyboard and touch.
+   Hide whole control groups so browser focus never lands on a covered button. */
+body.clearView :is(#game, header, #shade, #notice) {
+  display: none !important;
 }
+#showControls {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  border-radius: 20px;
+  font-weight: 500;
+  padding: 9px 15px;
+  font-size: 14px;
+  pointer-events: none;
+}
+#hideControls {
+  align-self: center;
+  justify-self: end;
+  min-height: 36px;
+  font-size: 14px;
+  gap: 10px;
+  padding: 7px 14px;
+}
+#hideControls kbd {
+  border: 1px solid #0003;
+  background: #fff;
+}
+#keys.learned {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (min-width: 761px) and (max-width: 930px) {
+  #keys #clearHint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduceMotion) #keys.learned {
+    transition:
+      opacity 0.52s ease-out,
+      visibility 0s 0.52s;
+  }
+  body:not(.reduceMotion) #showControls {
+    animation: explainClear 2.4s both;
+  }
+  @keyframes explainClear {
+    0%,
+    72% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
 #preferences a {
   text-underline-offset: 0.18em;
 }
@@ -4196,6 +4258,7 @@ footer {
   letter-spacing: 0.015em;
 }
 #mini {
+  border-width: 2px;
   border-color: #ffffffe0;
   box-shadow:
     0 2px 6px #0002,

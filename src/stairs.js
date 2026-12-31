@@ -69,7 +69,19 @@ export function stairways(art) {
   const y = courtHeights[2]
   const rim = Array.from({ length: 109 }, (_, i) => point(round, 7.84, half - (PI * i) / 108, y))
   poly(rim, '#ffffff', pavers)
-  art.shape('box', -0.405, y - 0.241, 0, 0.81, 0.482, 15.48, '#c6bfae', 0, treadFinish)
+  // The fan meets the tower at a straight joint. Keep the same paving
+  // grid all the way under the door and bin.
+  poly(
+    [
+      [-0.81, y, -7.74],
+      [-0.81, y, 7.74],
+      [0, y, 7.74],
+      [0, y, -7.74],
+    ],
+    '#ffffff',
+    pavers,
+  )
+  art.shape('box', -0.405, y - 0.248, 0, 0.81, 0.482, 15.48, '#c6bfae', 0, treadFinish)
   for (const s of [-1, 1]) {
     const straight = (r, w) => [-w, s * r]
     for (const [i, r] of courtRadii.entries()) {

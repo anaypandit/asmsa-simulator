@@ -27,29 +27,40 @@ export function stemGeometry() {
   return g
 }
 
-export function barkFinish() {
-  const mat = new T.MeshLambertMaterial()
-  const ready = { value: false }
-  const map = new T.TextureLoader().load(oakBark, () => {
-    ready.value = true
-  })
-  map.anisotropy = 3
-  map.wrapS = map.wrapT = T.RepeatWrapping
+// The curved lawn branches and the instanced woodland use the same image.
+let map
+const ready = { value: false }
+export function barkFinish(curved = false) {
+  const mat = new T.MeshLambertMaterial({ vertexColors: curved })
+  if (!map) {
+    map = new T.TextureLoader().load(oakBark, () => {
+      ready.value = true
+    })
+    map.anisotropy = 3
+    map.wrapS = map.wrapT = T.RepeatWrapping
+  }
+  if (curved) mat.defines = { CURVED_WOOD: 1 }
   mat.onBeforeCompile = (s) => {
     s.uniforms.wood = { value: map }
     s.uniforms.woodReady = ready
     const vars = 'varying vec2 trunkUv; varying vec3 lengthwise;\n'
     s.vertexShader =
       vars +
+      '#ifdef CURVED_WOOD\nattribute vec3 tangentAxis;\n#endif\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
+      #ifdef CURVED_WOOD
+      trunkUv=uv;
+      lengthwise=mat3(modelViewMatrix)*tangentAxis;
+      #else
       float girth=length(instanceMatrix[0].xyz);
       float span=length(instanceMatrix[1].xyz);
       float shift=dot(instanceMatrix[3].xz,vec2(.117,.619));
       trunkUv=uv*vec2(max(1.,floor(3.4*girth+.5)),span*.533)+vec2(shift,instanceMatrix[3].y*.47);
       lengthwise=normalize(mat3(modelViewMatrix)*instanceMatrix[1].xyz);
+      #endif
    `,
       )
     s.fragmentShader =
@@ -64,6 +75,11 @@ export function barkFinish() {
         float tint=clamp(grain.g*3.65-.167,.196,2.495);
         vec3 lichen=mix(vec3(1.,1.015,1.024),vec3(.834,1.15,1.164),smoothstep(.34,.631,grain.g));
         diffuseColor.rgb*=tint*lichen;
+        #if defined(CURVED_WOOD) && NUM_DIR_LIGHTS > 0
+          // At dusk the visible faces of the trunks are backlit.
+          float direct=dot(directionalLights[0].color,vec3(.25,.65,.10));
+          diffuseColor.rgb*=mix(.451,1.,smoothstep(.096,.512,direct));
+        #endif
         vec2 slope=(grain.rb-grain.gg)*2.1;
         normal=normalize(normal+lengthwise*slope.y+cross(lengthwise,normal)*slope.x);
       }

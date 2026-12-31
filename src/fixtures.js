@@ -1,3 +1,4 @@
+import { courtyardBin, planterLight } from './apron-fixtures.js'
 import { shopDesign } from './woodshop.js'
 import { local } from './layout.js'
 import { vehicles } from './vehicles.js'
@@ -50,13 +51,7 @@ export function fixtures(art) {
   for (const [x, z, a, s, kind] of lamps) {
     const y = ground(x, z)
     if (kind === 'planter') {
-      const iron = '#423f37'
-      shape('cyl', x, y + 0.224, z, 0.169, 0.573, 0.169, iron)
-      shape('cyl', x, y + 1.311, z, 0.094, 1.904, 0.094, iron)
-      shape('cyl', x, y + 2.166, z, 0.166, 0.143, 0.166, iron)
-      shape('cyl', x, y + 2.261, z, 0.324, 0.121, 0.324, '#fff0c8', 0, light)
-      shape('cyl', x, y + 2.34, z, 0.45, 0.088, 0.45, iron)
-      shape('cone', x, y + 2.442, z, 0.451, 0.139, 0.451, iron)
+      planterLight(art, x, y, z)
       continue
     }
     if (kind === 'flare') {
@@ -210,6 +205,10 @@ export function fixtures(art) {
   }
   for (const [x, z, kind] of bins) {
     const y = ground(x, z)
+    if (kind === 'court') {
+      courtyardBin(art, x, y, z)
+      continue
+    }
     if (kind === 'square') {
       const body = '#616568'
       shape('box', x, y + 0.029, z, 0.61, 0.091, 0.604, '#2b2c2d')
