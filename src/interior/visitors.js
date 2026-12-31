@@ -8,6 +8,7 @@ import { clamp, seed } from './model.js'
 import { sightLines, viewCone } from './sight.js'
 import { roomLayout } from './setups.js'
 import { lunchSeats } from './luncheon.js'
+import { shields } from './lab-glasses.js'
 import { seatedActor } from './visitors-pose.js'
 
 // Only these shared spaces have illustrative seating groups. The numbers
@@ -286,6 +287,7 @@ function batch(compact, band, light) {
   const fabric = tailor(true)
   const limit = compact ? 2 : 3
   const actors = Array.from({ length: compact ? 6 : 12 }, (_, i) => seatedActor(fabric, i, band, compact))
+  const lenses = band ? shields(actors, light) : undefined
   const slots = deskSlots(fabric, actors, limit, compact)
   const book = actors.reduce((mask, actor) => (actor.book ? mask | (1 << actor.index) : mask), 0)
   const { mesh } = fabric.finish(clothing())
@@ -318,6 +320,7 @@ function batch(compact, band, light) {
     gloved = 0,
   ) {
     mesh.visible = mask !== 0
+    lenses?.show(mask & (gloved | Number(wearing)))
     // A person may put down a bow or pick up a notebook without
     // leaving the frame. Track both actions per person.
     const selection = mask | (instruments << 12) | (props << 24)
@@ -368,7 +371,7 @@ function batch(compact, band, light) {
     geometry.setDrawRange(0, count)
     indices.needsUpdate = true
   }
-  return { mesh, actors, show }
+  return { mesh, actors, show, lenses }
 }
 
 export function visitors(compact, light) {
@@ -464,6 +467,7 @@ export function visitors(compact, light) {
   function dispose() {
     for (const pool of [...pools, bows]) {
       if (!pool) continue
+      pool.lenses?.dispose()
       const { mesh } = pool
       mesh.removeFromParent()
       mesh.geometry.dispose()

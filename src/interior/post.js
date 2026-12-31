@@ -149,11 +149,15 @@ export function resolveLight(compact, landscape) {
       float z=depthAt(uv);
       vec2 gradient=clamp(vec2(dFdx(z),dFdy(z)),vec2(-.008*z),vec2(.008*z));
       float tolerance=.0095+.0043*z;
-      vec4 total=texture2D(lighting,uv)*2.;
-      float norm=2.;
-      vec2 dir=vec2(1.,0.);
+      // The four-tap filter picks up a grid on curved surfaces when
+      // the sample directions line up with the pixel axes. Diagonals at
+      // 2/3 pixel give each texel of a 3x3 patch weight 4/9. Double the
+      // centre to retain contact shadows across depth discontinuities.
+      float norm=${compact ? '4./9.' : '2.'};
+      vec4 total=texture2D(lighting,uv)*norm;
+      vec2 dir=${compact ? 'vec2(2./3.)' : 'vec2(1.,0.)'};
       for(int i=0;i<count;i++){
-        vec2 stepPx=dir*(i<4?1.44:2.84);
+        vec2 stepPx=${compact ? 'dir' : 'dir*(i<4?1.44:2.84)'};
         vec2 sampleAt=uv+stepPx*px;
         float dz=abs(depthAt(sampleAt)-z-dot(gradient,stepPx));
         float w=(1.-smoothstep(.27,1.8,dz/tolerance))*(i<4?1.:.57);

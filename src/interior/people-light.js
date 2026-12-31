@@ -58,6 +58,9 @@ export function peopleLight() {
   }
   return {
     attach,
+    get floor() {
+      return floor
+    },
     use: (uniforms) => {
       floor = uniforms
     },

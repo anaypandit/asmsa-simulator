@@ -61,7 +61,9 @@ function append(geo, rig, start, first, ranges) {
   const attrs = geo.attributes
   const remap = boneList(rig).map((bone) => bone.slot)
   const yarn = new T.Color(jacket)
-  const tones = [null, new T.Color(skin), new T.Color(hair), null, yarn, yarn, yarn, yarn]
+  const fibre = new T.Color(hair)
+  // Fixed trim, skin, brows, corneas, four cloth finishes and three haircuts.
+  const tones = [null, new T.Color(skin), fibre, null, yarn, yarn, yarn, yarn, fibre, fibre, fibre]
   const n = src.attributes.position.count
   for (const [name, a] of Object.entries(src.attributes)) {
     attrs[name].array.set(a.array, start * a.itemSize)
@@ -94,7 +96,7 @@ function append(geo, rig, start, first, ranges) {
     const dye = tones[attrs.finish.array[i]]
     if (!dye) continue
     // A plain shirt uses the same pattern, with the low bit set on both cuts.
-    if (attrs.finish.array[i] >= 4 && !rig.portrait.stripe) attrs.finish.array[i] |= 1
+    if (dye === yarn && !rig.portrait.stripe) attrs.finish.array[i] |= 1
     color[3 * i] *= dye.r
     color[3 * i + 1] *= dye.g
     color[3 * i + 2] *= dye.b

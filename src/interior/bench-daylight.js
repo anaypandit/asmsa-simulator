@@ -14,16 +14,16 @@ export function benchWindows(model, T) {
   }
 }
 
-export function benchHighlights(count) {
+export function benchHighlights(count, lens = false) {
   return `
- if(n.y>.94 && viewpoint.y>hallPosition.y && interiorDay>.002 &&
+ if(${lens ? '' : 'n.y>.94 && viewpoint.y>hallPosition.y && '}interiorDay>.002 &&
    all(greaterThan(hallPosition.xz,benchWall.xy)) &&
    all(lessThan(hallPosition.xz,benchWall.zw))) {
    vec3 r=normalize(hallPosition-viewpoint);
    // Only broad surface waviness survives the roughness of the finish.
-   r=reflect(r,normalize(mix(vec3(0.,1.,0.),n,.24)));
-   float mu=clamp(r.y,0.,1.);
-   float grazing=.043+.811*pow(1.-mu,5.);
+   r=reflect(r,${lens ? 'n' : 'normalize(mix(vec3(0.,1.,0.),n,.24))'});
+   ${lens ? '' : 'float mu=clamp(r.y,0.,1.);'}
+   float grazing=${lens ? '1.' : ' .043+.811*pow(1.-mu,5.)'};
    for(int i=0;i<${count};i++) {
     vec4 aperture=benchPanes[i];
     vec4 frame=benchExtents[i];

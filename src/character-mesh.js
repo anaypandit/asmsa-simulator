@@ -8,6 +8,7 @@ export function tailor(compact = false) {
   const bones = [],
     roots = [],
     surfaces = [],
+    joins = [],
     position = [],
     skinIndices = [],
     weights = [],
@@ -53,13 +54,13 @@ export function tailor(compact = false) {
     }
     rgb.push(color.r * shade, color.g * shade, color.b * shade)
   }
-  function patch(rows, segments, emit) {
+  function patch(rows, segments, emit, opening, openTop = false) {
     const start = position.length / 3
     for (let i = 0; i < rows; i++) {
       const ring = start + i * segments
       for (let j = 0; j < segments; j++) {
-        emit(i, (circle * j) / segments)
-        if (i === 0) continue
+        emit(i, (circle * j) / segments, j)
+        if (i === 0 || opening?.(i, j)) continue
         const a = ring + j,
           b = ring + ((j + 1) % segments)
         faces.push(a - segments, b - segments, a, a, b - segments, b)
@@ -68,24 +69,36 @@ export function tailor(compact = false) {
     // End rings are small. A triangle fan is sufficient to close each end.
     const end = start + (rows - 1) * segments
     for (let j = 1; j < segments - 1; j++) {
-      faces.push(start, start + j + 1, start + j, end, end + j, end + j + 1)
+      faces.push(start, start + j + 1, start + j)
+      if (!openTop) faces.push(end, end + j, end + j + 1)
     }
   }
   const round = (v, p) => Math.sign(v) * Math.abs(v) ** p
   // Levels are ordered bottom to top. Each gives height, half-width,
   // rear, front and optional lateral centre and light multiplier.
-  function loft(bind, tint, levels, { n = compact ? 8 : 18, power = 1, bend } = {}) {
-    patch(levels.length, n, (i, a) => {
-      const [y, w, back, front, center = 0, shade = 1] = levels[i]
-      const v = {
-        x: center + w * round(Math.sin(a), power),
-        y,
-        z: back + ((front - back) * (1 + round(Math.cos(a), power))) / 2,
-        shade,
-      }
-      bend?.(v, a, i)
-      point(bind, tint, v.x, v.y, v.z, v.shade)
-    })
+  function loft(bind, tint, levels, { n = compact ? 8 : 18, power = 1, bend, opening, openTop } = {}) {
+    patch(
+      levels.length,
+      n,
+      (i, a, j) => {
+        const [y, w, back, front, center = 0, shade = 1] = levels[i]
+        const v = {
+          x: center + w * round(Math.sin(a), power),
+          y,
+          z: back + ((front - back) * (1 + round(Math.cos(a), power))) / 2,
+          shade,
+        }
+        bend?.(v, a, i, j)
+        if (v.stitch) {
+          const index = position.length / 3
+          if (v.stitch.index == null) v.stitch.index = index
+          else joins.push(v.stitch.index, index)
+        }
+        point(v.bind ?? bind, tint, v.x, v.y, v.z, v.shade)
+      },
+      opening,
+      openTop,
+    )
   }
   function oval(bind, tint, x, y, z, u, v, w, shade = 1, n = compact ? 6 : 12) {
     const rows = Math.round(n / 2) + 1
@@ -174,6 +187,21 @@ export function tailor(compact = false) {
     geo.setAttribute('color', colors)
     geo.setIndex(faces)
     geo.computeVertexNormals()
+    if (joins.length) {
+      // Separate textile coordinates meet on one continuous fold. Share
+      // the lighting direction at the join without interpolating finish IDs.
+      const { normal } = geo.attributes
+      const a = new T.Vector3(),
+        b = new T.Vector3()
+      for (let j = 0; j < joins.length; j += 2) {
+        const left = joins[j],
+          right = joins[j + 1]
+        a.fromBufferAttribute(normal, left).add(b.fromBufferAttribute(normal, right)).normalize()
+        normal.setXYZ(left, a.x, a.y, a.z)
+        normal.setXYZ(right, a.x, a.y, a.z)
+      }
+      joins.length = 0
+    }
     geo.setAttribute('finish', new T.Uint8BufferAttribute(surfaces, 1))
     // The pupil displacement is in sixteenths of a millimetre. Zero
     // centres the eyes on characters without a specific visual target.

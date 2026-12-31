@@ -11,7 +11,7 @@ export const line = [
 ]
 export function benchHands({ loft, pipe }, actor, compact, gloves = false) {
   const { rig } = actor
-  const skin = gloves ? { color: '#3166ca', finish: 0 } : actor.skin
+  const skin = gloves ? { color: '#3567bb', finish: 11 } : actor.skin
   const nail = { color: new Color(skin.color).lerp(new Color('#f3ddd0'), 0.33), finish: 1 }
   const cord = compact ? 0.00122 : 0.00098
   if (!gloves) pipe(rig.origin, '#f1ce33', line, cord, cord, 1, 5)
@@ -30,16 +30,16 @@ export function benchHands({ loft, pipe }, actor, compact, gloves = false) {
         [0.809, 0.023, -0.044, 0.034, x],
         [0.831, 0.022, -0.041, 0.029, x - 0.001 * s],
         [0.849, 0.022, -0.039, 0.023, x],
-        [0.864, 0.024, -0.042, 0.022, x],
+        gloves ? [0.864, 0.026, -0.044, 0.023, x] : [0.864, 0.024, -0.042, 0.022, x],
         ...(gloves
           ? [
-              [0.879, 0.032, -0.052, 0.025, x, 0.93],
-              [0.888, 0.033, -0.055, 0.026, x],
-              [0.89, 0.034, -0.055, 0.026, x, 0.883],
-              [0.912, 0.038, -0.059, 0.027, x, 0.918],
-              [0.918, 0.038, -0.06, 0.027, x, 0.857],
-              [0.922, 0.039, -0.059, 0.027, x],
-              [0.924, 0.031, -0.051, 0.023, x, 0.754],
+              [0.879, 0.028, -0.049, 0.024, x, 0.94],
+              [0.888, 0.03, -0.052, 0.025, x],
+              [0.89, 0.0295, -0.051, 0.024, x, 0.887],
+              [0.91, 0.032, -0.054, 0.025, x, 0.977],
+              [0.918, 0.032, -0.055, 0.025, x, 0.742],
+              [0.921, 0.0345, -0.056, 0.027, x, 1.098],
+              [0.924, 0.031, -0.052, 0.023, x, 0.768],
             ]
           : [[0.898, 0.0254, -0.0464, 0.0194, x]]),
       ],
@@ -47,7 +47,12 @@ export function benchHands({ loft, pipe }, actor, compact, gloves = false) {
         // Match the section and bone weighting of the bare forearm.
         n: 12,
         power: 0.949,
-        bend(v) {
+        bend(v, a) {
+          if (gloves && v.y > 0.857) {
+            const p = Math.min(1, (v.y - 0.857) * 26)
+            v.y += p * (0.0047 * Math.cos(2 * a + s) + 0.0028 * Math.sin(a))
+            v.shade *= 1 + p * 0.044 * Math.sin(4 * a + s * 5)
+          }
           if (v.y < 0.842) v.shade *= 1 + 0.034 * Math.cos(v.z * 309)
         },
       },

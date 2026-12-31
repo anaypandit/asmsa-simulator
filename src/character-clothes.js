@@ -1,6 +1,6 @@
 import { MathUtils } from 'three'
 import { hipWidth, pelvis, thigh, sole } from './stride.js'
-import { seatedSleeve } from './character-sleeve.js'
+import { seatedSleeve, armholes } from './character-sleeve.js'
 import { hinge } from './character-rig.js'
 
 const trim = '#293440',
@@ -370,7 +370,7 @@ function jeans(fabric, hips, side, { Pants }) {
     )
 }
 
-function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, short }) {
+function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, short, shoulders }) {
   const zip = hinge(chest, hips, 0.944, 0.074)
   const levels = [
     [0.918, 0.175, -0.137, 0.118, 0, 0.65],
@@ -423,9 +423,10 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
       )
   }
   loft(zip, Jacket, compact ? levels.filter((v, i) => simple.includes(i)) : levels, {
-    n: compact ? 12 : visitor ? 26 : 32,
+    n: compact ? 12 : visitor ? 24 : 32,
     power: 0.8,
-    bend(v, a, i) {
+    opening: shoulders?.opening,
+    bend(v, a, i, j) {
       if (short && v.y > 1.405) {
         const t = MathUtils.smoothstep(v.y, 1.405, 1.495)
         v.y -= 0.027 * t * Math.max(0, Math.cos(a)) ** 2
@@ -462,6 +463,7 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
         v.shade += 0.095 * Math.cos(5 * a + i * 0.5)
       }
       if (visitor) {
+        if (shoulders?.shape(v, i, j)) return
         const underArm = MathUtils.smoothstep(Math.abs(v.x), 0.124, 0.177)
         const back = MathUtils.smoothstep(-v.z, 0.066, 0.091) * 0.42
         v.shade *= 1 - (1 - MathUtils.smoothstep(v.y, 1.34, 1.432)) * 0.226 * Math.max(underArm, back)
@@ -672,8 +674,9 @@ export function shirt(fabric, rig, colors) {
   // Keep seam coordinates on the corresponding panels. The numbered
   // finishes also distinguish striped pieces in the single shared mesh.
   const style = yarn.finish === 4 ? 4 : 5
-  top(fabric, rig, { ...colors, Jacket: { ...yarn, finish: style } })
+  const shoulders = fabric.visitor ? armholes(rig, colors.short) : undefined
+  top(fabric, rig, { ...colors, shoulders, Jacket: { ...yarn, finish: style } })
   const cut = fabric.visitor ? seatedSleeve : sleeve
   for (const side of rig.sides)
-    cut(fabric, rig.chest, side, { ...colors, Jacket: { ...yarn, finish: style + 2 } })
+    cut(fabric, rig.chest, side, { ...colors, shoulders, Jacket: { ...yarn, finish: style + 2 } })
 }
