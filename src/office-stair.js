@@ -47,6 +47,19 @@ export const stairBed = [
   [12.475, 4.317],
 ]
 export const bedEdge = stairBed.map((p) => world(cabAxis, ...p))
+// Align a pin on the approach with the open tread line. Keep pins
+// at the upper door facing out over the courtyard.
+export function officeApproach(x, z) {
+  if (x < 21 || x > 29 || z < 11 || z > 20) return false
+  const [u, v] = local(cabAxis, x, z)
+  return Math.abs(u - middle) < 1.074 && v >= -9.45 && v < stairLandings[0][0]
+}
+export function officeClimb(x, z) {
+  const [, v] = local(cabAxis, x, z)
+  const [tx, tz] = world(cabAxis, middle, v + 5.36)
+  return { tx, tz, pitch: v < -4.3 ? -0.18 : -0.31, heading: Math.atan2(tx - x, tz - z) }
+}
+
 export function nextToStair(x, z) {
   if (x < 24.71 || x > 33.73 || z < 15.24 || z > 27.4) return false
   const [u, v] = local(cabAxis, x, z)

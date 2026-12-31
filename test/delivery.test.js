@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pagesAssets } from '../tools/pages.js'
-import { oakBark, pineStone } from '../src/pavement-data.js'
+import { oakBark, pineStone, woodChips } from '../src/pavement-data.js'
 import { reflections } from '../src/reflections-data.js'
 import { labData, counterData } from '../src/interior/counter-data.js'
 import { finishes, interiors, views, installMedia, previewImage, webp } from '../src/media.js'
@@ -11,7 +11,7 @@ import { cancelSurvey, waitForSurvey } from '../src/survey-loader.js'
 
 const read = (file) => readFileSync(new URL('../src/' + file, import.meta.url))
 const raw = { scan: read('scan.bin'), hill: read('hill.bin') }
-const embedded = [oakBark, pineStone, reflections, labData, counterData]
+const embedded = [oakBark, pineStone, woodChips, reflections, labData, counterData]
 const { files, media, bundle } = pagesAssets(embedded.join('\n'), { finishes, interiors, views }, raw)
 const asset = (url) => files.get(url.split('?')[0].slice(2))
 

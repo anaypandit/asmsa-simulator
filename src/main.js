@@ -597,7 +597,7 @@ function pinAt(x, z) {
     name: 'Dropped pin',
     area: area.area,
     info: 'Follow the gold trail or teleport to this point. Distances and terrain are approximate.',
-    yaw: arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z), !!area.framed),
+    yaw: area.heading ?? arrivalHeading(x, z, Math.atan2(area.tx - x, area.tz - z), !!area.framed),
   }
   return routeFor(pin)(p).length ? pin : null
 }

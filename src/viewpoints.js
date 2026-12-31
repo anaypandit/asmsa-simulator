@@ -14,6 +14,8 @@ const office = (letter) => school + '2025/10/Campus-Administration-Building-' + 
 export const viewpoints = [
   {
     code: 'courtyard',
+    // Fabric hangs close to the poles in B and C, unlike the November view.
+    drapedFlags: true,
     shadows: [0.3, 15.6, 48],
     title: 'Student Center',
     site: 0,
@@ -28,6 +30,7 @@ export const viewpoints = [
   },
   {
     code: 'clock',
+    drapedFlags: true,
     shadows: [14.3, 24.7, 36],
     optics: [28, 37.7],
     title: 'Clock tower',

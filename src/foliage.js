@@ -8,6 +8,7 @@ import { barkFinish } from './bark.js'
 import { sprigFinish } from './lawn-sprigs.js'
 import { broadleaf, broadleafGeometry } from './broadleaf.js'
 import { longBoughs, overlookShrubs } from './long-boughs.js'
+import { pineFinish, pineGeometry } from './pine-canopy.js'
 import { crownBrush, crownGeometry } from './crowns.js'
 import * as T from 'three'
 import { PI, TAU, trees, ground, surface, blocked, random, clamp } from './campus.js'
@@ -92,6 +93,15 @@ function spray(airy = false) {
 }
 
 const bark = ['#534234', '#50453b', '#5f4c3b', '#493b31', '#624e3b']
+// Mixed hardwoods beyond the two Pine Street cuts. The open crowns
+// show the darker leaf litter through their lower branches.
+const hardwood = [
+  ['#304329', '#546535', '#80904c', '#a8ad59'],
+  ['#38402c', '#4b592f', '#737d3d', '#a19b57'],
+  ['#293927', '#485a38', '#6d8249', '#959d4a'],
+  ['#32412a', '#52693e', '#818c42', '#a2a750'],
+  ['#37412e', '#505f39', '#77804a', '#aba058'],
+]
 const oak = [
   ['#324829', '#526b2e', '#879643', '#b2b84b'],
   ['#1e402d', '#365737', '#6f9040', '#9dac50'],
@@ -142,10 +152,12 @@ export function foliage(art, low) {
   let leaves = fineLeaves
   const timber = barkFinish(true),
     brush = sprigFinish(art, low)
+  const needles = pineFinish(brush)
   const broad = broadleaf(art, low, timber)
-  art.register('needles', broadleafGeometry(low, 'needles'))
+  art.register('needles', pineGeometry(low))
   art.register('bankTips', broadleafGeometry(low, 'bank'))
   const poles = []
+  const bankSupports = new Map()
   const clusters = crownBrush(fineLeaves.map)
   art.register('leafMass', crownGeometry(low))
   let rng = random(8351),
@@ -194,9 +206,10 @@ export function foliage(art, low) {
     const [x, z, height, r, crown] = data
     const root = ground(x, z)
     rng = random((Math.round(x * 100) * 16807) ^ (Math.round(z * 100) * 48271))
-    const c = pick(oak)
+    const wooded = (x >= -106 && x < 48 && z > 59) || (x > -66 && x < -6 && z > 25 && z < 49)
+    const c = pick(wooded ? hardwood : oak)
     if (crown?.name.startsWith('stand') || crown?.name.startsWith('overlook'))
-      return longBoughs(art, data, brush, timber, rng, low)
+      return longBoughs(art, data, crown.name.startsWith('stand') ? needles : brush, timber, rng, low)
     if (crown) return broad(data)
     const bank = bankCrown(data)
     const base = bank?.base ?? root,
@@ -227,7 +240,7 @@ export function foliage(art, low) {
       bend.y -= span * 0.082
       wood(stand, [from, bend, to], [girth * 0.042, girth * 0.027, 0.004], 3, 2, paint, a)
     }
-    const paint = close ? new T.Color(trunk).multiplyScalar(1.518) : null
+    const paint = close ? new T.Color(trunk).multiplyScalar(wooded ? 1.181 : 1.518) : null
     const vec = (p) => new T.Vector3(...p)
     let curve
     if (close) {
@@ -255,6 +268,20 @@ export function foliage(art, low) {
     } else {
       beam(start, mid, girth, trunk, level ? 'stem' : 'trunk')
       beam(mid, head, girth * 0.681, trunk, 'trunk')
+    }
+    // Keep the new lower sprays on the existing stem or one of its
+    // boughs. The trunk path can lean away from the measured peak.
+    const branches = wooded ? [] : null
+    if (wooded) {
+      bankSupports.set(data, branches)
+      for (let i = 1; i <= 8; i++)
+        branches.push(
+          curve
+            ? curve.getPoint(0.46 + i * 0.0675).toArray()
+            : i < 4
+              ? join(start, mid, i / 4)
+              : join(mid, head, (i - 4) / 4),
+        )
     }
     if (level && !close) {
       for (let i = 0; i < 5; i++) {
@@ -311,6 +338,7 @@ export function foliage(art, low) {
       const w = r * (0.82 + rng() * 0.38),
         l = h * (0.205 + rng() * 0.127)
       const color = c[t > 0.78 ? 3 : t > 0.29 ? 2 : 1]
+      if (branches) branches.push([X, Y + (level ? l * (curve ? 0.189 : 0.23) : 0), Z])
       if (level) {
         const joint = [x + dx * 0.66, Y - l * 0.47, z + dz * 0.53]
         const start = join(mid, head, t * 0.454)
@@ -450,7 +478,7 @@ export function foliage(art, low) {
     art.flush(typeof region === 'string' ? region : null)
   }
   groveBranches(art, clusters, low)
-  hillsideBrush(art, fineLeaves, low, poles, timber)
+  hillsideBrush(art, fineLeaves, low, poles, timber, bankSupports)
   overlookShrubs(art, fan, brush, low)
   leaves = fullLeaves
   return fan

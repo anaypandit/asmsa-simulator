@@ -64,6 +64,26 @@ function cloth(index) {
       g.fillStyle = '#fbe8b3'
       g.fillText('ASMSA', w / 2, h / 2)
     }
+    // A white hoist tape, reinforced fly and two narrow rows of stitching.
+    g.fillStyle = '#ece8d7'
+    g.fillRect(0, 0, 15, h)
+    g.fillStyle = '#191c253f'
+    g.fillRect(15, 0, 2, h)
+    g.lineWidth = 1
+    for (const inset of [4.5, 10.5]) {
+      g.strokeStyle = '#1d263647'
+      g.strokeRect(4.5, inset, w - inset - 4.5, h - 2 * inset)
+      g.setLineDash([4, 3])
+      g.strokeStyle = '#fffdee6f'
+      g.strokeRect(5.5, inset + 1, w - inset - 6.5, h - 2 * inset - 2)
+      g.setLineDash([])
+    }
+    // Fine crossing yarns disappear naturally at distant mip levels.
+    for (let i = 0; i < w; i += 3) {
+      g.fillStyle = i % 2 ? '#0709150d' : '#ffffff10'
+      g.fillRect(i, 0, 1, h)
+      if (i < h) g.fillRect(0, i, w, 1)
+    }
   })
 }
 
@@ -73,28 +93,51 @@ function cloth(index) {
 export function courtFlags(scene, art) {
   const across = 22,
     down = 7
+  art.register('mast', new T.CylinderGeometry(0.301, 0.5, 1, 16))
   const sheets = flagpoles.map(([x, z, alt], i) => {
     const y = surface(x, z),
       top = alt - 206,
       l = top - y
-    art.shape('cyl', x, y + l / 2 - 0.066, z, 0.103, l + 0.13, 0.103, '#d7dcdd')
-    art.shape('cyl', x, y + 0.064, z, 0.276, 0.196, 0.276, '#b2bdbe')
-    art.shape('ball', x, top + 0.071, z, 0.157, 0.157, 0.157, '#d0b479')
-    art.shape('cyl', x - 0.077, y + l / 2 + 0.07, z, 0.013, l - 0.32, 0.013, '#efe7c9')
+    const post = (type, dx, dy, dz, width, height, color, depth = width) => {
+      art.shape(type, x + dx, y + dy, z + dz, width, height, depth, color)
+    }
+    post('mast', 0, l * 0.5 - 0.039, 0, 0.139, l + 0.078, '#c9cdcb')
+    post('cyl', 0, -0.092, 0, 0.327, 0.35, '#98978f')
+    post('cyl', 0, 0.086, 0, 0.333, 0.018, '#a9aba5')
+    post('mast', 0, 0.125, 0, 0.293, 0.061, '#cbcdcb')
+    post('cyl', 0, 0.166, 0, 0.177, 0.034, '#9e9f9b')
+    post('cyl', 0, l - 0.02, 0, 0.108, 0.068, '#9a9d9a')
+    post('ball', 0, l + 0.073, 0, 0.146, 0.146, '#ceb478')
+    // Model the slack return line, cleat and the two clips on the
+    // hoist separately. Keep the line clear of the taper at the base.
+    const P = (dx, dy, dz = 0) => [x + dx, y + dy, z + dz]
+    const line = (a, b, w = 0.008, color = '#e3dfc7') => art.beam(a, b, w, color, 'cyl')
+    line(P(-0.049, l - 0.025), P(-0.105, l - 0.065), 0.025, '#767976')
+    line(P(-0.105, l - 0.065), P(-0.105, 1.35))
+    line(P(-0.097, 1.347, 0.021), P(-0.129, 2.32, 0.018))
+    line(P(-0.129, 2.32, 0.018), P(-0.102, l - 0.073, 0.011))
+    post('box', -0.074, 1.36, 0, 0.052, 0.084, '#969898', 0.035)
+    line(P(-0.098, 1.28), P(-0.098, 1.438), 0.021, '#868882')
+    for (let j = 0; j < 4; j++)
+      line(P(-0.093, 1.308 + 0.025 * j, -0.026), P(-0.095, 1.317 + 0.025 * j, 0.027), 0.012)
+    for (const dy of [l - 0.118, l - 0.097 - (i === 1 ? 0.98 : 0.94)])
+      line(P(-0.105, dy), P(-0.139, dy), 0.022, '#968466')
     const mesh = new T.Mesh(
       new T.PlaneGeometry(1, 1, across, down),
       new T.MeshLambertMaterial({ map: cloth(i), side: T.DoubleSide }),
     )
-    mesh.position.set(x - 0.072, top - 0.105, z)
+    mesh.position.set(x - 0.136, top - 0.105, z)
     mesh.geometry.boundingSphere = new T.Sphere(new T.Vector3(-0.72, -0.75, 0), 2.12)
     mesh.receiveShadow = true
     mesh.geometry.attributes.position.setUsage(T.DynamicDrawUsage)
     scene.add(mesh)
     return mesh.geometry
   })
-  let last = -1
-  function tick(t) {
-    if (t >= last && t - last < 0.029) return
+  let last = -1,
+    previous
+  function tick(t, still = false) {
+    if (previous === still && t >= last && t - last < 0.029) return
+    previous = still
     last = t
     const wind = 0.505 + 0.183 * Math.sin(t * 1.78) + 0.124 * Math.sin(t * 2.51)
     sheets.forEach((geo, i) => {
@@ -109,9 +152,11 @@ export function courtFlags(scene, art) {
           pos.setXYZ(r * (across + 1) + c, x, y, z)
           const s = c / across
           const wave = 7.73 * s - 4.3 * t + 0.81 * v + i * 0.94
-          const heading = 0.49 + 0.48 * Math.sin(wave) + 0.17 * Math.sin(2.19 * wave + v)
-          const dip =
-            1.05 - wind + 0.11 * s + 0.126 * Math.cos(wave) + 0.057 * Math.sin(t * 4.6 + v + s * 3.4)
+          const heading =
+            (still ? -0.184 : -0.806) + 0.491 * Math.sin(wave) + 0.163 * Math.sin(2.19 * wave + v)
+          const dip = still
+            ? 1.326 + 0.157 * Math.sin(wave + 0.44) + 0.097 * Math.cos(1.89 * wave)
+            : 1.05 - wind + 0.11 * s + 0.126 * Math.cos(wave) + 0.057 * Math.sin(t * 4.6 + v + s * 3.4)
           const edge = length / across
           x -= edge * Math.cos(dip) * Math.cos(heading)
           z += edge * Math.cos(dip) * Math.sin(heading)

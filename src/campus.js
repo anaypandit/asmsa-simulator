@@ -330,9 +330,9 @@ export const tables = [
 // The three upright clusters beside the CAB have unequal top elevations.
 // Pole heights include an allowance for the finials above the fabric.
 export const flagpoles = [
-  [-2.51, 31.38, 212.26],
-  [-2.55, 33.25, 213.81],
-  [-2.57, 35.12, 212.22],
+  [-2.546, 31.028, 212.358],
+  [-2.546, 32.963, 213.918],
+  [-2.546, 34.898, 212.293],
 ]
 // [x, z, angle, banner, fixture type]. Only one residence court lamp
 // has a likely return. The other spacings follow the upper lawn photo.

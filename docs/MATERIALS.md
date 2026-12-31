@@ -9,6 +9,7 @@ The following maps are [Poly Haven assets](https://polyhaven.com/license) under 
 | Original asset | Creator credits | In the simulator |
 | --- | --- | --- |
 | [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni | Trunks and roots on campus and the uphill paths |
+| [Wood Chips](https://polyhaven.com/a/wood_chips) | eye-candy.xyz | Planting beds around the lawn and flagpoles |
 | [Stone Wall](https://polyhaven.com/a/stone_wall) | Dario Barresi, Charlotte Baglioni | Weathered facing along Pine Street |
 | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | Mottling on lawn and planting beds |
 | [Clean Asphalt](https://polyhaven.com/a/clean_asphalt) | Dimitrios Savva | Streets, drives and parking |
@@ -22,6 +23,10 @@ The following maps are [Poly Haven assets](https://polyhaven.com/license) under 
 | [Leather White](https://polyhaven.com/a/leather_white) | Rob Tuytel | Upholstery and padded equipment |
 
 [Grass 005](https://ambientcg.com/view?id=Grass005) from ambientCG is also [CC0](https://docs.ambientcg.com/license/). Its color, ambient occlusion and OpenGL normal maps are combined into a single three-channel image. The [ground shader](../src/pavement-finish.js) combines this detail with the broader grass texture, varying direction and scale across the hill.
+
+The [Pine Street bank](../src/wooded-bank.js) combines Grass Ground, Grass 005 and Clean Asphalt for the exposed patches of earth, grit and litter. Runners, needles, twigs and hedge shoots use original shapes and drawings. The canopy above them provides approximate shade.
+
+The [flag drawings](../src/flags.js) follow the [federal flag specification](https://www.archives.gov/federal-register/codification/executive-order/10834.html) and the [Arkansas Secretary of State’s description](https://www.sos.arkansas.gov/uploads/education/2026_Activity_Book.pdf#page=3). The text on the third, darker flag is difficult to read in the reference photos. The model uses simple ASMSA lettering as an approximation.
 
 ## Original work and software
 
@@ -105,7 +110,7 @@ From inside, the campus is rendered from the viewer’s eye and composited throu
 
 ## Rebuilding the textures
 
-The standard build uses the checked-in [outdoor](../src/pavement-data.js) and [indoor](../src/interior/finish-data.js) WebP modules. For an optional rebuild, put the Poly Haven **1K JPG** diffuse and OpenGL normal files in one folder. Keep their original names, such as `granular_concrete_diff_1k.jpg` and `granular_concrete_nor_gl_1k.jpg`. Grass Ground only needs the diffuse map. Add the Color, AmbientOcclusion and NormalGL JPEGs from ambientCG’s **Grass005 1K-JPG** archive.
+The standard build uses the checked-in [outdoor](../src/pavement-data.js) and [indoor](../src/interior/finish-data.js) WebP modules. For an optional rebuild, put the Poly Haven **1K JPG** diffuse and OpenGL normal files in one folder. Keep their original names, such as `granular_concrete_diff_1k.jpg` and `granular_concrete_nor_gl_1k.jpg`. Include `wood_chips_diff_1k.jpg` and `wood_chips_nor_gl_1k.jpg`. Grass Ground only needs the diffuse map. Add the Color, AmbientOcclusion and NormalGL JPEGs from ambientCG’s **Grass005 1K-JPG** archive.
 
 With [sharp](https://github.com/lovell/sharp) (Apache-2.0) available locally to Node, run the following from the repository root. The reference encodings used sharp 0.35.6 with libwebp 1.6.0. A different encoder build can produce different bytes.
 
@@ -113,7 +118,7 @@ With [sharp](https://github.com/lovell/sharp) (Apache-2.0) available locally to 
 node tools/prepare-materials.js /path/to/materials --check
 ```
 
-Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. For Stone Wall the tool combines surface brightness and two normal components in one 704 px tile. The [shader](../src/stone.js) estimates tint and weathering, with a repeat of about 2.85 m horizontally and 2.04 m vertically. The same packing reduces the two 1,024 × 2,048 px oak bark maps to one 384 × 768 px tile. [Bark shading](../src/bark.js) varies the color and relief by trunk. The texture suggests rough deciduous bark and does not identify the tree species. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
+Omit `--check` to regenerate the two source modules. Color maps are reduced to 768 pixels, normal maps to 512 and the packed lawn texture to 736. For Stone Wall the tool combines surface brightness and two normal components in one 704 px tile. The [shader](../src/stone.js) estimates tint and weathering, with a repeat of about 2.85 m horizontally and 2.04 m vertically. The same packing reduces the two 1,024 × 2,048 px oak bark maps to one 384 × 768 px tile. [Bark shading](../src/bark.js) varies the color and relief by trunk. The texture suggests rough deciduous bark and does not identify the tree species. Wood Chips uses a 512 × 512 px tile for luminance and relief. On Pages the extra texture loads separately. Until it arrives, the planting beds use their base colors and geometry. The tool reads local files only. Use `npm run build` afterward to replace both HTML bundles.
 
 ## Café reflections
 

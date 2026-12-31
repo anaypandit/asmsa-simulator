@@ -1,7 +1,8 @@
 import { westApproach, westView } from './selig-stair.js'
 import { gardenAt } from './pollinators.js'
 import { courtStair, northSteps, northAxis, stepAxis } from './path-stairs.js'
-import { officeDeck } from './office-stair.js'
+import { besideBuilding } from './landmark.js'
+import { officeDeck, officeClimb, officeApproach } from './office-stair.js'
 import { sites, home } from './campus.js'
 import { avenueView } from './junction.js'
 import { stairAxis, stairPoint, middle, head, toe } from './cic-plaza.js'
@@ -12,18 +13,21 @@ import { roadDistance } from './grounds.js'
 // parking area than to a landmark. Use the actual painted bends here too.
 const streets = ['Pine Street', 'Cedar Street', 'Whittington Ave', 'Alumni Lane', 'Pine Terrace']
 const distance = (x, z, s) => Math.min(Math.hypot(x - s.x, z - s.z), Math.hypot(x - s.tx, z - s.tz))
-function closest(x, z) {
+function closest(x, z, facade = besideBuilding(x, z)) {
   if (x > -11 && x < 1 && Math.abs(z) < 21.2) return sites[0]
   // The radial approach and stairs belong to the tower. The two nearby
   // lawn viewpoints face different buildings from across the courtyard.
   if (x >= 1 && x < 24 && Math.abs(z) < 6.9 - 0.13 * x) return sites[0]
   if (x >= -83 && x < -11 && Math.abs(z) < 14.5) return sites[9]
-  return sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
+  const stop = sites.reduce((a, b) => (distance(x, z, a) < distance(x, z, b) ? a : b))
+  if (Math.hypot(stop.x - x, stop.z - z) < 1.56) return stop
+  return facade ?? stop
 }
 function areaAt(x, z) {
   if (westApproach(x, z)) return 'Selig west stair'
   if (courtStair(x, z) !== null) return 'Flagpole steps'
   if (x > -86 && x < -81 && z > -28 && z < -22 && northSteps(x, z) !== null) return 'North residence steps'
+  if (officeApproach(x, z)) return 'Administration stair'
   const deck = officeDeck(x, z)
   if (deck !== null) return deck > 4 ? 'Administration landing' : 'Administration stair'
   if (x > -73 && x < -9 && z >= 42.1 && z < 52 && roadDistance(x, z, 0) > 0.2) return 'Pine Street parking'
@@ -39,7 +43,8 @@ function areaAt(x, z) {
   if (Math.abs(z + 30) < 2 && Math.hypot(x - sites[8].x, z - sites[8].z) < 0.79) return sites[8].name
   const bed = gardenAt(x, z)
   if (bed && Math.hypot(x - bed.x, z - bed.z) < 1.68) return bed.name
-  const q = closest(x, z),
+  const facade = besideBuilding(x, z)
+  const q = closest(x, z, facade),
     d = distance(x, z, q)
   if (d < 5.8) return q.name
   if (z <= -82 && roadDistance(x, z, 1) < 2.7) return streets[1]
@@ -47,7 +52,7 @@ function areaAt(x, z) {
   if (x < 40 && z < 1 && roadDistance(x, z, 3) < 1.9) return streets[3]
   if (z > 51 && roadDistance(x, z, 4) < 1.6) return streets[4]
   if (x > 121.4 && z > 25.2 && z < 51.38 && x < 142.35 + 0.115 * z) return sites[4].name
-  if (d < 18) return q.name
+  if (d < 18 || facade === q) return q.name
   if (x < 29 && x >= -95 && z < -65) return 'Cedar Street parking'
   if (z > 34 && x > 78) return 'Academic campus'
   if (x < 0 && z < 28 && z > -30) return 'Student Center'
@@ -58,7 +63,8 @@ export { areaAt }
 export function pinView(x, z) {
   if (westApproach(x, z)) return westView()
   const garden = gardenAt(x, z)
-  if (garden) return { ...garden, area: garden.name }
+  if (garden && (areaAt(x, z) === garden.name || !besideBuilding(x, z, 2.2)))
+    return { ...garden, area: garden.name }
   const street = avenueView(x, z)
   if (street) return { ...street, framed: true }
   // Along the public approach, face the opening between the planters.
@@ -81,6 +87,7 @@ export function pinView(x, z) {
     const [tx, tz] = world(northAxis, up ? -5 : 5, 0)
     return { area, tx, tz, pitch: up ? -0.07 : 0.43, framed: true }
   }
+  if (area === 'Administration stair') return { ...officeClimb(x, z), area }
   if (officeDeck(x, z) !== null) return { area, tx: 36.34, tz: -9.374, pitch: 0.231, framed: true }
   if (area === 'Pine Street parking') return { area, tx: -63.238, tz: 42.75, pitch: 0.071, framed: true }
   if (area === 'Pine Street' && x < 38 && x > -73 && z > 48)

@@ -146,7 +146,7 @@ export function dormantGrass(setting, instant) {
 // Lower-lawn wear follows the sloping band in the ground photograph.
 // Vary the cover on the ground and on the tips of individual clumps.
 export const winterShader = `
-  uniform float dormancy;
+  uniform float dormancy,lawnDay;
   vec3 turfTint(vec2 site,float edgeOffset,float grain) {
     float bareBand=abs(site.y-(.521*site.x-2.43));
     float reach=smoothstep(9.58,13.2,site.x)*(1.-smoothstep(19.35,22.047,site.x)
@@ -156,6 +156,18 @@ export const winterShader = `
     float amber=1.-smoothstep(.30,1.16,dot(toe,toe)+.133*edgeOffset);
     vec3 cold=mix(vec3(1.103,1.,.694),vec3(1.955,1.192,3.972),wear);
     cold=mix(cold,vec3(2.199,1.107,1.152),amber);
+    // November panorama. The straw-colored strip passes below the
+    // southern tree, bends toward the arcing walk and fades before the
+    // next trunk. Feather this into the thinner summer wear layer.
+    vec2 hill = site-vec2(22.76,10.702);
+    vec2 uv=vec2(hill.x-.385*hill.y,.319*hill.x+hill.y);
+    float surround=smoothstep(5.12,8.03,site.y+edgeOffset*.583)*(1.-smoothstep(15.37,20.13,site.y))
+                 *smoothstep(6.,10.1,site.x)*(1.-smoothstep(25.5,28.33,site.x+.394*edgeOffset));
+    vec2 ring=uv*vec2(.357,.249);
+    float thin=1.-smoothstep(.207,1.957,dot(ring,ring)+.448*edgeOffset);
+    vec3 stem=mix(vec3(4.551,2.753,2.153),vec3(5.662,3.233,4.33),thin);
+    // The amber façade lights make dry blades look greener than sunlit straw.
+    cold=mix(cold,mix(vec3(.866,1.048,.633),stem,lawnDay),surround);
     return mix(vec3(1.),cold*(1.+grain),dormancy);
   }
 `

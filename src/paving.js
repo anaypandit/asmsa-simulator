@@ -60,6 +60,7 @@ import {
   trees,
   cars,
   curbCars,
+  flagpoles,
   tables,
   roads,
   widths,
@@ -1027,16 +1028,30 @@ export function paving(g, diagram = false, near = () => true) {
     plot(g, 0, 0, 0, 0.064, 0.645, '#928877')
     g.restore()
     joints(g, ringJoints, near)
+    for (const [x, z] of flagpoles) {
+      if (!near(x, z, 0.59)) continue
+      blur(g, x, z, 0.505, '#251e1c98')
+      blur(g, x, z, 0.244, '#171417e7')
+    }
     for (const { x, z, w } of officeStones) if (near(x, z, w)) blur(g, x, z, w * 0.72, '#281e17e0')
     for (const [x, z, h, r, crown] of trees) {
       const cx = crown?.cx ?? x,
         cz = crown?.cz ?? z
-      if (near(cx, cz, r * 1.29)) blur(g, cx, cz, r * 1.29, '#142619a6')
+      // The five court trees already cast moving directional shadows.
+      // Only a little ambient light is lost under their open crowns.
+      if (near(cx, cz, r * 1.29))
+        blur(g, cx, cz, r * 1.29, crown?.name.startsWith('court') ? '#20271236' : '#142619a6')
       if (!near(x, z, 0.928) || lotClearing(x, z)) continue
       // The isolated ornamental trees have mulch rings. The woodland
       // floor is continuous across the roots on the steep banks.
-      if (crown) circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
-      blur(g, x, z, 0.92, '#362827de')
+      if (crown?.name.startsWith('court')) {
+        // The irregular, raised ring has its own wood chips and edge
+        // growth. Under it only darken the turf close to the roots.
+        blur(g, x, z, 0.85, '#433021cc')
+      } else {
+        if (crown) circle(g, x, z, h > 8 ? 0.71 : 0.67, '#6a503c')
+        blur(g, x, z, 0.92, '#362827de')
+      }
     }
     for (const { x, z, w, d, a } of buildings) {
       if (!near(x, z, Math.hypot(w + 5, d + 5) / 2)) continue

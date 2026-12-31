@@ -1,7 +1,7 @@
 // Generate the hosted references from the exact bytes used by the
 // standalone simulator. Relative paths also work under a Pages subpath.
 import { createHash } from 'node:crypto'
-import { oakBark, pineStone } from '../src/pavement-data.js'
+import { oakBark, pineStone, woodChips } from '../src/pavement-data.js'
 import { reflections } from '../src/reflections-data.js'
 import { counterData, labData } from '../src/interior/counter-data.js'
 
@@ -21,7 +21,14 @@ export function pagesAssets(bundle, { finishes, interiors, views }, scan) {
   }
   // Keep the six maps shared by the paths, lawns and stairs in the
   // first frame. Give the other large textures their own cache entries.
-  for (const [key, source] of Object.entries({ oakBark, pineStone, reflections, counterData, labData })) {
+  for (const [key, source] of Object.entries({
+    oakBark,
+    pineStone,
+    woodChips,
+    reflections,
+    counterData,
+    labData,
+  })) {
     if (!source || !bundle.includes(source)) throw Error('Expected embedded texture ' + key)
     const url = image(key, source)
     bundle = bundle.replaceAll(source, () => url)

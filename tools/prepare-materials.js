@@ -63,7 +63,7 @@ async function grass() {
 // Store diffuse luminance and the two tangent components in one
 // sample. All three channels carry the brightness so WebP's lower
 // chroma resolution softens only the fine variation in the normal.
-async function packedSurface(id, key, height, width) {
+async function packedSurface(id, key, height, width, quality = 80) {
   const read = async (kind, suffix) => {
     const original = join(root, id + '_' + suffix + '_1k.jpg')
     const file = existsSync(original) ? original : join(root, id + '-' + kind + '.jpg')
@@ -82,7 +82,7 @@ async function packedSurface(id, key, height, width) {
   }
   const result = await sharp(data, { raw: { width: 1024, height, channels: 3 } })
     .resize(width)
-    .webp({ quality: 80, effort: 6 })
+    .webp({ quality, effort: 6 })
     .toBuffer()
   return embedded(key, result)
 }
@@ -90,6 +90,7 @@ async function packedSurface(id, key, height, width) {
 const pavement =
   (await images({ grass: 'grass_ground', asphalt: 'clean_asphalt', concrete: 'granular_concrete' })) +
   (await grass()) +
+  (await packedSurface('wood_chips', 'woodChips', 1024, 512, 75)) +
   (await packedSurface('stone_wall', 'pineStone', 1024, 704)) +
   (await packedSurface('jolcham_oak_bark_01', 'oakBark', 2048, 384))
 const interior = await images({

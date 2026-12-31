@@ -1,4 +1,4 @@
-import { flagGrade } from './path-stairs.js'
+import { flagGrade, flagReturn } from './path-stairs.js'
 import { segmentBox } from './layout.js'
 import { treadFinish } from './pavement-finish.js'
 
@@ -9,7 +9,7 @@ import { treadFinish } from './pavement-finish.js'
 const center = -2.024,
   half = 0.169,
   first = 20.865,
-  last = 33.642
+  last = flagReturn
 const lip = (z) => 0.316 - 0.014 * (z - first)
 const line = [
   [-2.974, first],
@@ -24,7 +24,7 @@ const ease = (t) => (t >= 1 ? 1 : t <= 0 ? 0 : t * t * (3 - 2 * t))
 
 export function flagWalk(x, z, base, raw) {
   const weight = ease(
-    Math.min((x + 5.56) / 1.4, (0.695 - x) / 0.943, (z - 18.56) / 1.96, (35.11 - z) / 0.88),
+    Math.min((x + 5.56) / 1.4, (0.695 - x) / 0.943, (z - 18.56) / 1.96, (last + 1.03 - z) / 0.802),
   )
   if (weight === 0) return base
   // Keep the entire change of level inside the width of the wall.
@@ -32,8 +32,8 @@ export function flagWalk(x, z, base, raw) {
   const dx = center - x
   const left = Math.min(dx, Math.max(-2.96 - x, z - first), Math.max(-3.036 - x, last - z))
   const walk = flagGrade(z) - 0.003 * (x + 1.148)
-  const bank = lip(z) - 0.093 + Math.max(0, dx - 0.174) * 0.416
-  const hillside = bank + (raw - bank) * ease((dx - 0.43) / 1.18)
+  const bank = lip(z) - 0.064 + Math.max(0, dx - 0.174) * 0.517
+  const hillside = bank + (raw - bank) * ease((dx - 0.62) / 1.15)
   const y = walk + (hillside - walk) * ease((left + 0.102) / 0.214)
   return base + (y - base) * weight
 }
@@ -64,7 +64,7 @@ export function drawFlagWall(G) {
       if (i) G.box(x1, x1 + 0.002, a - 0.005, a + 0.004, 205.696, 206 + lip(a) - 0.06, '#9e917c')
     }
   }
-  piece(center - half, center + half, end0, end1, 16)
+  piece(center - half, center + half, end0, end1, 18)
   piece(-2.98, center - half, end0, first + half, 1)
   piece(-3.077, center - half, last - half, end1, 1)
 }

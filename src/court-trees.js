@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { TAU, random, ground } from './campus.js'
+import { mulchFinish } from './pavement-finish.js'
 import { barkFinish } from './bark.js'
 import { sprigFinish, sprigMargin, sprigHeight } from './lawn-sprigs.js'
 
@@ -179,26 +180,46 @@ export function divide(points) {
   return [left, right]
 }
 
+// Extra height over the existing half-metre terrain, in metres.
+// Fitted near individual stems. The edge and the loose chips are inferred.
+export const treeBeds = { court0: 0.006, court1: 0.06, court2: 0.055, court3: 0.068, court4: 0.084 }
+
+export function bedHeight(name, d) {
+  const t = Math.max(0, (d - 0.105) / 0.571)
+  return treeBeds[name] * (1 - t ** 1.42) - 0.017 * Math.max(0, Math.min(1, (d - 0.603) / 0.073))
+}
+
 // The winter view shows the ground rising a little at each base.
 // Draw the loose mulch inside the painted circle, stopping below
 // the turf at an uneven margin. Its relief is illustrative only.
-function mulch(geo, x, z, low, seed) {
+function mulch(geo, x, z, low, seed, name) {
   const rng = random(seed)
   const count = low ? 13 : 25
-  const soil = new T.Color(0x584435)
+  const soil = new T.Color(0x88674e)
   const up = new V(0, 1, 0),
     across = new V(0.7, 0, 0.714).normalize()
-  const height = (u, v) => ground(x + u, z + v) + 0.075 - 0.151 * Math.hypot(u, v) ** 1.58
+  const edge = (a) =>
+    1 +
+    0.068 * Math.sin(5 * a + seed) +
+    0.056 * Math.cos(3 * a + 1.231 * seed) +
+    0.047 * Math.sin(11 * a - 0.0451 * seed)
+  const height = (u, v) => ground(x + u, z + v) + bedHeight(name, Math.hypot(u, v) / edge(Math.atan2(u, v)))
   for (let i = 0; i <= 4; i++) {
     for (let j = 0; j < count; j++) {
       const a = ((j + 0.449 * (i % 2)) * TAU) / count
-      const radius = (0.069 + i * 0.153) * (0.918 + 0.177 * rng())
+      const radius = (0.069 + i * 0.159) * (0.942 + 0.131 * rng()) * edge(a)
       const u = Math.sin(a) * radius,
         v = Math.cos(a) * radius
       const p = new V(x + u, height(u, v) + 0.012 * (rng() - 0.55), z + v)
       const id = geo.offset()
-      const light = (0.525 + 0.524 * rng()) * (0.549 + i * 0.106)
-      geo.add(p, up, u * 1.6, v * 1.6, soil, light, across)
+      const light =
+        (0.662 + 0.525 * rng()) * (i === 4 ? 0.49 : i === 3 ? 0.845 : i === 2 ? 1.068 : 0.618 + i * 0.297)
+      const normal = new V(
+        height(u - 0.04, v) - height(u + 0.04, v),
+        0.08,
+        height(u, v - 0.04) - height(u, v + 0.04),
+      ).normalize()
+      geo.add(p, normal, u * 1.6, v * 1.6, soil, light, across)
       if (i) {
         const k = j + 1 === count ? id - j : id + 1
         geo.index.push(id - count, id, k, id - count, k, k - count)
@@ -208,7 +229,7 @@ function mulch(geo, x, z, low, seed) {
   const chip = new T.Color()
   for (let i = 0; i < (low ? 78 : 212); i++) {
     const a = rng() * TAU
-    const r = 0.136 + 0.505 * Math.sqrt(rng())
+    const r = (0.136 + 0.493 * Math.sqrt(rng())) * edge(a)
     const u = r * Math.sin(a),
       v = r * Math.cos(a)
     const y = height(u, v) + 0.002
@@ -217,7 +238,7 @@ function mulch(geo, x, z, low, seed) {
       s = Math.sin(b),
       c = Math.cos(b)
     const id = geo.offset()
-    chip.set(i % 4 ? 0x865d3b : 0xa4824f)
+    chip.set(i % 4 ? 0x946943 : 0xb48d5a)
     const emit = (du, dv, h, k) =>
       geo.add(new V(x + u + du * w, y + h, z + v + dv * w), up, u, v, chip, k, across)
     emit(-s, -c, -0.007, 0.318)
@@ -232,7 +253,7 @@ function mulch(geo, x, z, low, seed) {
   const grass = new T.Color(0x677530)
   for (let i = 0; i < (low ? 73 : 143); i++) {
     const a = rng() * TAU
-    const r = 0.665 + 0.031 * Math.sin(5 * a) + 0.065 * (rng() - 0.5)
+    const r = 0.641 * edge(a) + 0.108 * (rng() - 0.5)
     const u = r * Math.sin(a),
       v = r * Math.cos(a)
     const y = ground(x + u, z + v)
@@ -450,7 +471,6 @@ function grow(tree, low, trunks, leaves) {
       }
     }
   }
-  mulch(trunks, x, z, low, Math.round(x * 700 + z * 311))
   for (let k = 0; k < (low ? 4 : 7); k++) {
     const a = k * 2.4 + phase
     const length = d * (1.075 + rnd() * 0.713)
@@ -465,13 +485,21 @@ function grow(tree, low, trunks, leaves) {
 }
 export function lawnGeometry(trees, low) {
   const trunks = meshData(),
-    leaves = meshData()
-  for (const tree of trees) if (isLawnTree(tree)) grow(tree, low, trunks, leaves)
-  return { trunks: trunks.finish(), leaves: leaves.finish() }
+    leaves = meshData(),
+    beds = meshData()
+  for (const tree of trees)
+    if (isLawnTree(tree)) {
+      const [x, z, , , crown] = tree
+      grow(tree, low, trunks, leaves)
+      mulch(beds, x, z, low, Math.round(x * 700 + z * 311), crown.name)
+    }
+  return { trunks: trunks.finish(), leaves: leaves.finish(), beds: beds.finish() }
 }
 
 export function lawnTrees(art, trees, low) {
-  const { trunks, leaves } = lawnGeometry(trees, low)
+  const { trunks, leaves, beds } = lawnGeometry(trees, low)
+  art.register('lawnMulch', beds)
+  art.shape('lawnMulch', 0, 0, 0, 1, 1, 1, '#fff', 0, mulchFinish)
   art.register('lawnBranches', trunks)
   art.register('lawnLeaves', leaves)
   art.shape('lawnBranches', 0, 0, 0, 1, 1, 1, '#fff', 0, barkFinish(true))

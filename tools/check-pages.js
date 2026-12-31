@@ -48,7 +48,10 @@ for (const group of [interiors, views]) {
 let restored = page
   .replace(encoded, () => JSON.stringify({ finishes, interiors, views }))
   .replace(pattern, (path) => {
-    const isSurface = path.startsWith('./assets/oakBark.') || path.startsWith('./assets/pineStone.')
+    const isSurface =
+      path.startsWith('./assets/oakBark.') ||
+      path.startsWith('./assets/pineStone.') ||
+      path.startsWith('./assets/woodChips.')
     return (isSurface ? webp : '') + asset(path).toString('base64')
   })
 for (const { url, size, sha256 } of survey) {

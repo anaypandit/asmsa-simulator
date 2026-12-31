@@ -358,10 +358,8 @@ export function createView(canvas, opts, prepare = null) {
         playing ? level : undefined,
       )
     }
-    if (!opts.reduced) {
-      flags(time)
-      skyMat.uniforms.clock.value = time
-    }
+    flags(opts.reduced ? 0 : time, shot?.drapedFlags)
+    if (!opts.reduced) skyMat.uniforms.clock.value = time
     // Change focal length in first person without displacing the eye point.
     camera.fov = air
       ? state.lens.fov

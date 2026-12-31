@@ -15,7 +15,8 @@ const pending = [],
   requests = []
 let failSurvey = 0,
   failPreviews = 1,
-  delaySurvey = false
+  delaySurvey = false,
+  holdChips = !noGL
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0].slice('/asmsa-simulator/'.length)
   if (
@@ -45,7 +46,8 @@ const server = createServer((req, res) => {
     }
     res.writeHead(200, headers).end(data)
   }
-  if (delaySurvey && path.endsWith('.bin')) pending.push(send)
+  if ((delaySurvey && path.endsWith('.bin')) || (holdChips && path === 'assets/woodChips.webp'))
+    pending.push(send)
   else send()
 })
 await new Promise((r) => server.listen(0, '127.0.0.1', r))
@@ -67,6 +69,10 @@ try {
   })
   page.setDefaultTimeout(24000)
   const errors = []
+  page.on('console', (m) => {
+    if (/THREE.WebGLProgram: Shader Error|INVALID_OPERATION|too many texture image units/i.test(m.text()))
+      errors.push(m.text().slice(0, 210))
+  })
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 210)))
   page.on('request', (r) => {
     if (!/^(file|blob|data):/.test(r.url()) && !r.url().startsWith(base)) errors.push(r.url().slice(0, 100))
@@ -74,7 +80,7 @@ try {
   const click = (sel) => (mobile ? page.tap(sel) : page.click(sel))
   const visible = (sel) => page.waitForSelector(sel)
   const jump = async (hash) => {
-    await page.goto(url + hash)
+    await page.goto(url + hash, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector('#splash[hidden]', { state: 'attached' })
   }
   const allThumbs = () =>
@@ -87,8 +93,18 @@ try {
     assert.equal(await page.isVisible('#flat'), noGL)
     assert(!requests.some((p) => /\.bin|\.json/.test(p)), 'survey and thumbnails deferred')
     console.log('Start', requests.length)
+    if (holdChips) {
+      // This optional sample must not delay first movement or the directory.
+      await visible('#openInside')
+      assert.ok(requests.includes('assets/woodChips.webp') && pending.length === 1)
+    }
     await click('#openInside')
     await visible('#directory')
+    if (holdChips) {
+      holdChips = false
+      flush()
+      console.log('Opened the directory while the planting texture was pending')
+    }
     await page.waitForFunction(() => document.querySelector('#directory img')?.naturalWidth > 0)
     await click('#interiors .close')
     await click('#photoViews')

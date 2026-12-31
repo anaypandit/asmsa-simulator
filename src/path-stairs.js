@@ -16,6 +16,9 @@ export const flagSteps = {
   high: -0.338,
 }
 const { left, right, toe, crest, low, high, count } = flagSteps
+// The return sits beyond the three flagpoles. The shelf is still
+// above 206 m at z=35.06, but at z=35.59 it meets the lower walk.
+export const flagReturn = 35.263
 export const stepAxis = (left + right) / 2
 const rise = (high - low) / count
 const pitch = (toe - crest) / (count - 1)
@@ -36,7 +39,11 @@ export function flagGrade(z) {
 }
 export function stairBank(x, z, base, deck) {
   const gap = Math.max(left - x, x - right)
-  const mix = Math.max(0, Math.min(1, (1.155 - gap) / 0.955, (z - 33.31) / 1.57, (46.95 - z) / 1.24))
+  // The west slope rises behind the wall right up to the return.
+  // Keep the transition under the coping, clear of the level landing.
+  const apron = Math.max(0, Math.min(1, Math.max((x + 2.156) / 0.139, (z - flagReturn + 0.138) / 0.261)))
+  const mix =
+    apron * Math.max(0, Math.min(1, (1.155 - gap) / 0.955, (z - 33.31) / 1.57, (46.95 - z) / 1.24))
   if (!mix) return base
   // Follow the mean grade through successive nosings. Cut a shallow
   // bed to keep the terrain mesh below the concrete, even in low detail.
@@ -47,7 +54,14 @@ export function stairBank(x, z, base, deck) {
   const recess = deck
     ? 0
     : 0.164 * Math.max(0, Math.min(1, (z - 35.85) / 0.482, (45.052 - z) / 0.476, (0.592 - gap) / 0.364))
-  return base + (level - recess - base) * mix
+  // The first terrain cell crosses both the cap and the landing.
+  // Recess its hidden corner so the slope cannot poke through the slab.
+  let lip = 0
+  if (!deck && x >= -2.04 && x < left) {
+    if (z >= flagSteps.top && z < crest) lip = 0.054
+    if (z > toe && z <= flagSteps.bottom) lip = 0.034
+  }
+  return base + (level - recess - lip - base) * mix
 }
 
 const rails = [left + 0.093, right - 0.093]

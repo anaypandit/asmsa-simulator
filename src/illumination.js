@@ -207,6 +207,7 @@ export function evening(scene, compact, actor) {
   const strength = { value: 0 },
     spotPower = { value: 0 },
     dormancy = { value: 0 },
+    lawnDay = { value: 1 },
     field = { value: null }
   const lights = new T.Group()
   scene.add(lights)
@@ -421,6 +422,8 @@ export function evening(scene, compact, actor) {
   const seen = new Set()
   scene.traverse((o) => {
     const m = o.material
+    // Cutout leaves on the bank use the seasonal blend without the lamp pass.
+    if (m?.userData?.bankSeason) m.userData.bankSeason = dormancy
     if (
       !m?.isMeshLambertMaterial ||
       m.transparent ||
@@ -459,7 +462,10 @@ export function evening(scene, compact, actor) {
       shader.uniforms.massMap = mass
       shader.uniforms.poolPower = strength
       shader.uniforms.spotPower = spotPower
-      if (m.userData.paving || m.userData.blades) shader.uniforms.dormancy = dormancy
+      if (m.userData.paving || m.userData.blades || m.userData.treeBed) {
+        shader.uniforms.dormancy = dormancy
+        shader.uniforms.lawnDay = lawnDay
+      }
       shader.uniforms.poolMap = field
       const pos = 'varying vec3 footPoint;\n'
       shader.vertexShader =
@@ -537,6 +543,7 @@ export function evening(scene, compact, actor) {
   })
   return (value, overcast = false, dryGrass = 0) => {
     dormancy.value = dryGrass
+    lawnDay.value = 1 - T.MathUtils.smoothstep(value, 0.038, 0.86)
     if (value > 0.001 && !field.value) field.value = nightMap()
     strength.value = overcast ? value * 0.282 : value
     spotPower.value = value

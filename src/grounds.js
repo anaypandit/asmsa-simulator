@@ -1,3 +1,4 @@
+import { flagReturn } from './path-stairs.js'
 import { serviceSlab, serviceSoil } from './service-walk.js'
 import { pad as bayPad, pullOff } from './cic-curb.js'
 import { arcStation, southStation, westPads } from './residence-court.js'
@@ -1252,8 +1253,10 @@ export const mulchBeds = [
     [-4.96, 20.91],
   ],
   [
-    [-2.084, 33.641],
-    [-3.155, 33.641],
+    [-2.084, flagReturn],
+    [-3.155, flagReturn],
+    [-3.6, 35.488],
+    [-4.54, 35.281],
     [-5.26, 34.81],
     [-6.73, 32.44],
     [-9.48, 22.32],

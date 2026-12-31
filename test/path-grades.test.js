@@ -121,7 +121,7 @@ test('The rendered paths meet the landing and stay below the treads on both terr
       [northTreads, (s, t) => world(northAxis, s, t)],
     ]) {
       for (const [a, b, h] of steps)
-        for (const offset of [-0.62, 0, 0.62])
+        for (const offset of steps === courtApproach ? [-0.79, -0.62, 0, 0.62, 0.79] : [-0.62, 0, 0.62])
           for (const fraction of [0.08, 0.5, 0.92]) {
             assert.ok(height(...at(a + (b - a) * fraction, offset)) < h - 0.02)
           }

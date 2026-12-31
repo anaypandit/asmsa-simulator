@@ -1,6 +1,14 @@
 import * as T from 'three'
 import { winterShader } from './turf.js'
-import { grass, cutLawn, asphalt, asphaltNormal, concrete, concreteNormal } from './pavement-data.js'
+import {
+  grass,
+  cutLawn,
+  woodChips,
+  asphalt,
+  asphaltNormal,
+  concrete,
+  concreteNormal,
+} from './pavement-data.js'
 import { jointField } from './joints.js'
 
 // The architecture pass follows terrain(). A shared material gives all
@@ -9,6 +17,48 @@ import { jointField } from './joints.js'
 export let treadFinish
 export let stoneFinish
 export let boulderFinish
+export let mulchFinish
+
+// Keep the relief visible on the thin beds around the five court trees.
+// Reuse the paving map and its load state. Sparse shoots and chip faces
+// are drawn in the same batch, with the hue inherited from the vertices.
+function treeMulch({ chipMap, chipsReady }) {
+  const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  mat.userData.treeBed = true
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { chipMap, chipsReady })
+    const extra = 'varying vec3 vSoil;\n'
+    shader.vertexShader =
+      extra +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+    #include <begin_vertex>
+    vSoil=position;
+   `,
+      )
+    shader.fragmentShader =
+      extra +
+      'uniform bool chipsReady; uniform sampler2D chipMap; uniform float dormancy,lawnDay;\n' +
+      shader.fragmentShader.replace(
+        '#include <normal_fragment_begin>',
+        `
+     #include <normal_fragment_begin>
+     float wood=smoothstep(-.002,.045,diffuseColor.r-diffuseColor.g);
+     vec3 shade=mix(vec3(.31,.29,.25),vec3(.72,.759,.83),lawnDay);
+     vec3 straw=mix(vec3(.36,.326,.284),vec3(1.72,2.156,2.37),lawnDay);
+     diffuseColor.rgb*=mix(vec3(1.),mix(shade,straw,dormancy),wood);
+     if(chipsReady){
+       vec3 c=texture2D(chipMap,vec2(vSoil.x,-vSoil.z)*.5).rgb;
+       diffuseColor.rgb*=mix(1.,clamp(1.+(c.g-.239)*6.03,.29,2.33),wood);
+       vec2 rough=(c.rb-c.gg+vec2(.008,.015))*wood;
+       normal=normalize(normal+mat3(viewMatrix)*vec3(rough.x,0.,-rough.y)*2.71);
+     }
+   `,
+      )
+  }
+  return mat
+}
 
 // Reuse the aggregate and ground tiles as masks for the variegated
 // stones. Project in three planes so the grain wraps over their tops.
@@ -101,10 +151,12 @@ function stairMaterial({ walkMap, finishesReady }) {
 export function pavementFinish(low, joints) {
   const loader = new T.TextureLoader()
   const ready = { value: false }
+  const chipsReady = { value: false }
   let decoded = 0
-  function tile(url, normal = false) {
+  function tile(url, normal = false, optional = null) {
     const t = loader.load(url, () => {
-      if (++decoded === 6) ready.value = true
+      if (optional) optional.value = true
+      else if (++decoded === 6) ready.value = true
     })
     t.colorSpace = normal ? T.NoColorSpace : T.SRGBColorSpace
     t.wrapS = t.wrapT = T.RepeatWrapping
@@ -116,6 +168,9 @@ export function pavementFinish(low, joints) {
     finishesReady: ready,
     lawnMap: tile(grass),
     lawnBump: tile(cutLawn, true),
+    // The paths and lawns never wait on an optional Pages download.
+    chipsReady,
+    chipMap: tile(woodChips, true, chipsReady),
     roadMap: tile(asphalt),
     roadBump: tile(asphaltNormal, true),
     walkMap: tile(concrete),
@@ -123,6 +178,7 @@ export function pavementFinish(low, joints) {
   }
   treadFinish = stairMaterial(maps)
   stoneFinish = stoneMaterial(maps)
+  mulchFinish = treeMulch(maps)
   boulderFinish = stoneMaterial(maps)
   boulderFinish.defines = { WEATHERED_ROCK: 1 }
   return function apply(shader) {
@@ -137,7 +193,8 @@ export function pavementFinish(low, joints) {
       `
       uniform bool finishesReady;
       ${winterShader}
-      uniform sampler2D lawnMap,lawnBump,roadMap,roadBump,walkMap,walkBump,sawCuts;
+      uniform bool chipsReady;
+      uniform sampler2D lawnMap,lawnBump,chipMap,roadMap,roadBump,walkMap,walkBump,sawCuts;
       centroid varying vec2 vSeam;
       varying vec3 vSite;
     ` +
@@ -225,18 +282,24 @@ export function pavementFinish(low, joints) {
             vec2 bladesXY=(blades.rb-blades.gg)*3.39;
             vec2 clumpXY=(mottled.rb-mottled.gg)*2.1;
             bump=(bladesXY*tk*3.4+clumpXY*patchScale*12.28)*turf;
+          }else if(mulch>.05 && chipsReady){
+            // A two-metre scan of loose wood chips. The secondary sample
+            // carries coarser clumps at a different angle without moving
+            // as the detail window follows a walker.
+            mat2 cut=mat2(.819,.574,-.574,.819)/2.0;
+            mat2 loose=mat2(-.574,.819,-.819,-.574)/3.519;
+            vec3 chip=textureGrad(chipMap,cut*tileCoord,cut*ax*.783,cut*az*.783).rgb;
+            vec3 bark=textureGrad(chipMap,loose*tileCoord,loose*ax,loose*az).rgb;
+            float flake=(chip.g-.239)*5.454+(bark.g-.239)*3.483;
+            float grain=clamp(1.+flake,.223,2.336);
+            vec3 ageing=mix(vec3(.495,.525,.656),vec3(.708,.68,.783),smoothstep(-.424,.856,flake));
+            albedo*=mix(vec3(1.),grain*ageing,mulch*nearField);
+            vec2 raised=(chip.rb-chip.gg+vec2(.008,.015))*2.95;
+            vec2 coarse=(bark.rb-bark.gg+vec2(.008,.015))*1.664;
+            bump=mulch*(raised*cut*2.+coarse*loose*3.519);
           }else if(mulch>.05){
-            // Broken fibers at two different scales give the dark beds
-            // beneath the hedge a coarser depth than the adjacent grass.
-            mat2 cut=mat2(.6,.8,-.8,.6)/.91;
-            vec2 p=cut*tileCoord;
-            vec3 fibers=textureGrad(lawnMap,p,cut*ax,cut*az).rgb;
-            vec3 soil=textureGrad(lawnMap,tileCoord/2.12,ax/2.12,az/2.12).rgb;
-            float grain=dot(.84*fibers+.16*soil,vec3(.31,.56,.13))/.123;
-            albedo*=mix(vec3(1.),clamp(1.84*grain-.84,.19,2.4)*vec3(.76,.71,.81),mulch*nearField);
-            vec3 chips=textureGrad(lawnBump,p,cut*ax,cut*az).rgb;
-            vec2 raised=(chips.rb-chips.gg)*4.15*mulch;
-            bump=raised*mat2(.6,.8,-.8,.6);
+            float patina=textureGrad(lawnMap,tileCoord,ax,az).g/.119;
+            albedo*=mix(vec3(1.),vec3(.618,.597,.67)*clamp(patina,.4,1.6),mulch*nearField);
           }else if(street>.035){
             vec2 p=tileCoord/2.1;
             vec3 gritColor=textureGrad(roadMap,p,ax/2.1,az/2.1).rgb;
@@ -249,6 +312,41 @@ export function pavementFinish(low, joints) {
             bump=(textureGrad(walkBump,p,ax/2.4,az/2.4).rg-.5)*1.66*slab;
           }
           vec3 relief=mat3(viewMatrix)*vec3(bump.x,0.,-bump.y);
+          // Project the leaf litter and gravel on the steep wooded side of
+          // Pine Street. The four straight spans approximate the measured
+          // curb to 0.22 m. Leave a margin outside the 1.81 m sidewalk.
+          if(vSite.x>-52. && vSite.x<36. && vSite.z>58. && vSite.z<71. && vSeam.x>.05){
+            float x=vSite.x;
+            float curb=60.3375+.09537*x+.0781*max(0.,-34.-x)
+                         +.0778*max(0.,x-8.)-.30209*max(0.,x-26.5);
+            float depth=vSite.z-curb;
+            vec3 face=normal*mat3(viewMatrix);
+            float soil=smoothstep(2.132,2.483,depth)*(1.-smoothstep(4.41,5.72,depth));
+            soil*=mix(.619,1.,smoothstep(.041,.338,-face.z))*smoothstep(0.,1.46,min(x+52.,36.-x));
+            if(soil>.001){
+              // The second axis follows the grade. Keep the derivatives
+              // from the full ground pass, even at the edge of the bank.
+              vec2 p=vec2(x,.866*vSite.y+.5*vSite.z);
+              vec2 du=vec2(px.x,.866*hx+.5*px.y);
+              vec2 dv=vec2(py.x,.866*hz+.5*py.y);
+              mat2 turn=mat2(.8,.6,-.6,.8)/2.693;
+              vec3 litter=textureGrad(lawnMap,turn*p,turn*du,turn*dv).rgb;
+              vec3 gravel=textureGrad(roadMap,p/3.964,du/3.964,dv/3.964).rgb;
+              vec3 stems=textureGrad(lawnBump,turn*p,turn*du,turn*dv).rgb;
+              vec2 reliefXY=(textureGrad(roadBump,p/3.964,du/3.964,dv/3.964).rg-.5)*5.216;
+              vec3 smear=textureGrad(lawnMap,p/7.58,du/7.58,dv/7.58).rgb;
+              float fiber=dot(.822*litter+.178*smear,vec3(.31,.56,.13))/.123;
+              float grain=(gravel.g-.062)*23.6+(stems.g-.492)*1.59;
+              vec3 fleck=vec3(1.032+grain*.84)+vec3(1.535,1.414,.96)*(fiber-1.);
+              vec3 earth=mix(diffuseColor.rgb,vec3(.211,.124,.065),.327);
+              albedo=mix(albedo,earth*clamp(fleck,.18,2.793),soil*nearField);
+              vec3 axis=abs(face.x)<.9?vec3(1.,0.,0.):vec3(0.,0.,1.);
+              vec3 side=normalize(axis-face*dot(axis,face));
+              vec3 along=cross(side,face);
+              vec2 ridge=reliefXY+(stems.rb-stems.gg)*turn*8.14;
+              relief=mix(relief,mat3(viewMatrix)*(ridge.x*side+ridge.y*along),soil);
+            }
+          }
           normal=normalize(normal+relief*nearField);
         }
         albedo*=1.-.16*street;

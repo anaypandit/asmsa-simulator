@@ -1290,6 +1290,26 @@ try {
     'Keep the landing visible on portrait phones',
   )
   assert.match(await mobile.textContent('#notice'), /Administration landing/)
+  await mobile.goto(url + '#pin/25.845/15.866')
+  await mobile.waitForFunction(() => /stair/i.test(document.querySelector('#area')?.textContent))
+  await mobile.goto(url + '#inside/administration/director')
+  await mobile.waitForSelector('#floorBtn')
+  await mobile.waitForSelector('#notice.arrival')
+  assert.match(await mobile.textContent('#area'), /Director/)
+  const [roomLabel, levelButton, arrival] = await Promise.all(
+    ['#area', '#floorBtn', '#notice.arrival'].map((sel) => mobile.locator(sel).boundingBox()),
+  )
+  assert.ok(roomLabel && levelButton && arrival)
+  assert.ok(
+    roomLabel.y + roomLabel.height < arrival.y && levelButton.y + levelButton.height < arrival.y,
+    'Show room, floor and arrival without overlap',
+  )
+  assert.ok(
+    roomLabel.x + roomLabel.width <= levelButton.x ||
+      roomLabel.y >= levelButton.y + levelButton.height ||
+      levelButton.x + levelButton.width <= roomLabel.x,
+    'Keep the room name clear of the floor button',
+  )
   console.log('Touch, portrait arrivals, orientation changes and direct tour passed')
 } finally {
   await browser.close()

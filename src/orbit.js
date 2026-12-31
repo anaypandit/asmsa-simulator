@@ -1,6 +1,7 @@
 import { contextRoofs } from './neighbors.js'
 import { valley, gridNorth } from './elevation.js'
-import { bounds, clamp, surface, PI, sites, obstacles } from './campus.js'
+import { siteOf } from './landmark.js'
+import { bounds, clamp, surface, PI, obstacles } from './campus.js'
 import { blocks, buildings, inside, local, projections } from './layout.js'
 import { westContact } from './selig-stair.js'
 
@@ -12,27 +13,6 @@ const boxes = [...buildings, ...projections, ...contextRoofs]
 // An overhead click should choose the same roof as a downward ray.
 // The projecting Pine connector overlaps the low annex behind the hospital.
 const overhead = [...boxes].sort((a, b) => b.y + b.h - (a.y + a.h))
-const nearField = {
-  center: 0,
-  tower: 0,
-  'glazed bay': 0,
-  wing: 9,
-  lounge: 9,
-  cabEnd: 1,
-  cab: 1,
-  clock: 1,
-  selig: 2,
-  chapel: 3,
-  link: 3,
-  academic: 4,
-  cic: 5,
-  bridge: 6,
-  greenhouse: 11,
-}
-function siteOf(b) {
-  if (!b || b.kind === 'context') return null
-  return sites[b.landmark ?? nearField[b.kind]]
-}
 export function siteAt(x, z) {
   return siteOf(overhead.find((b) => inside(b, x, z)))
 }

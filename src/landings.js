@@ -373,7 +373,7 @@ function approach(x, z, base, deck = true) {
   }
   // Ease the side approach into the lowest step. The scanned apron
   // continues around the glazed corner slightly above this landing.
-  if (x > -5.56 && x < 0.695 && z > 18.56 && z < 35.11) base = flagWalk(x, z, base, raw)
+  if (x > -5.56 && x < 0.695 && z > 18.56 && z < 36.32) base = flagWalk(x, z, base, raw)
   if (x > -4.2 && x < 0.5 && z > 33 && z < 46.96) base = stairBank(x, z, base, deck)
   // The glazed façade is set back from the first return of the
   // sunshade. Carry the outside apron up to both doors in one plane.

@@ -1040,8 +1040,17 @@ body[data-mode='play']:not(.flatMode) #game ~ #notice.arrival {
   body[data-mode='play'] #game ~ #notice {
     bottom: auto !important;
   }
-  .indoors:not(.flatMode) #notice {
+  /* On a narrow screen the floor selector already occupies the other
+     half of the location row. Give the room name and floor their own row. */
+  body.indoors[data-mode='play']:not(.flatMode):has(#notice.arrival:not([hidden])) #area {
+    visibility: visible;
+  }
+  body.indoors[data-mode='play']:not(.flatMode) #notice {
     top: calc(var(--radar) + var(--edge) + 64px);
+    left: 50%;
+    max-width: calc(100vw - 2 * var(--edge));
+    transform: translateX(-50%);
+    text-align: center;
   }
 }
 
