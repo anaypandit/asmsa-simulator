@@ -1,19 +1,7 @@
+import { physicalScience } from './physical-science.js'
 import { motionLab } from './motion-lab.js'
 import { half, frame, seed, sequence } from './model.js'
-import {
-  book,
-  cabinet,
-  chair,
-  chalk,
-  graphite,
-  ink,
-  navy,
-  oak,
-  paper,
-  steel,
-  table,
-  teal,
-} from './furniture.js'
+import { cabinet, chair, graphite, ink, navy, oak, paper, steel, table, teal } from './furniture.js'
 import { board, notes, pencils } from './teach-details.js'
 import { laptop } from './class-tools.js'
 
@@ -60,41 +48,11 @@ function level(f) {
   }
 }
 
-export function physics(f, w, d) {
-  if (f.room.id === 'a4-physics-6') return motionLab(frame(f.model, 0, 0, 0, 0, f.room), f.room.height)
-  const rnd = seed(f.room.id),
-    side = f.room.name === 'Physical science' ? 1 : -1
-  const l = (d - 3.44) * 0.49
-  for (const s of [-1, 1])
-    for (const j of [-1, 1]) {
-      const bench = f.at(s * (1.117 + (w - 7.1) * 0.374), j * (l / 2 + 0.525), s * half)
-      table(bench, l, 0.914, 0.858, '#aaa9a6')
-      const top = bench.at(0, 0, 0, 0.858)
-      if (s === -j * side) {
-        track(top.at(0, -0.066), l - 0.247, '#1f4cbd')
-        level(top.at(-l * 0.157, 0.249, 0.093))
-      } else {
-        cradle(top.at(0.248, -0.155, 0.086))
-        if (l > 1.9) book(top.at(-0.657, -0.139, 0.073), 0.262, navy)
-        notes(top.at(-0.313, 0.143, 0.075))
-      }
-      for (const k of [-1, 1]) chair(bench.at(k * l * 0.221, 0.655, Math.PI + rnd() * 0.132), navy, 'stool')
-    }
-  const wall = f.at(-0.406, -d * 0.5 + 0.202)
-  board(wall, 4.391)
-  const extra = f.at(side * (w * 0.5 - 0.132), -0.241, -side * half)
-  const width = d * 0.463
-  extra.box(0, 1.582, 0, width, 1.352, 0.059, steel)
-  extra.box(0, 1.582, 0.026, width - 0.051, 1.297, 0.021, chalk)
-  extra.box(0, 0.894, 0.047, width, 0.026, 0.113, steel)
-  extra.box(-width * 0.27, 0.923, 0.064, 0.132, 0.041, 0.063, graphite)
-  extra.block(0, 0.03, width, 0.143, 2.263, 0, 0.876)
-  const desk = f.at(side * (w * 0.5 - 0.585), d * 0.5 - 1.385, -side * half)
-  table(desk, 1.827, 0.793, 0.761)
-  chair(desk.at(side === 1 ? -0.214 : 0.336, 0.613, Math.PI + 0.17), navy)
-  book(desk.at(0.247, 0.086, -0.15, 0.761))
-  pencils(desk.at(-0.173, -0.073, 0, 0.761))
-  level(desk.at(-0.432, 0.177, 0.177, 0.761))
+export function physics(f) {
+  const q = frame(f.model, 0, 0, 0, 0, f.room)
+  if (f.room.id === 'a4-physics-6') return motionLab(q, f.room.height)
+  physicalScience(q, { track, cradle, level })
+  const rnd = seed(f.room.id)
   // Follow the angled return at the storeroom. The tall shelving is
   // fastened to the short wall, clear of the east stair and outer glass.
   const store = frame(f.model, f.room.x0 + 0.348, -10.007, half, 0, f.room)
@@ -116,7 +74,6 @@ export function physics(f, w, d) {
     top.box(x, 0.825 + h / 2, -0.186, w, h, 0.221, i % 3 ? graphite : navy)
     top.box(x, 0.825 + h / 2, -0.072, w * 0.476, 0.059, 0.01, paper)
   })
-  f.target(0.054, d * 0.5 - 0.798, Math.PI + 0.163 * side, 0.251)
 }
 
 // A white plug-in board, green jump leads and a laptop appear in

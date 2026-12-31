@@ -523,7 +523,24 @@ function science(kit, windows) {
       [14.852, -7.802],
     ],
     0,
-    { ...studio, fit: [16.732, -12.22, 24.88, -4.012], arrival: [18.469, -4.501, 2.678, 0.232] },
+    {
+      floor: 'vct #e5e1d9',
+      wall: 'plaster #ede5d2',
+      floorOrigin: [21.419, -2.525],
+      height: 3.082,
+      ceilingOrigin: [23.627, -12.073],
+      lamps: false,
+      windows: (edge, start, end) =>
+        windows(edge, start, end).map((p) => ({
+          ...p,
+          base: 1.072,
+          frame: 0.032,
+          width: 0.614,
+          rails: [],
+        })),
+      fit: [16.732, -12.22, 24.88, -4.012],
+      arrival: [18.469, -4.501, 2.421, 0.245],
+    },
   )
   door(east, 'a4-physics-5', [18.013, -3.259], 1.283)
   teach(

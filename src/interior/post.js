@@ -182,10 +182,10 @@ export function resolveLight(compact, landscape) {
           ? landscape.tone
           : `
       color=throughLens(uv,color,z);
-      // A fixed photographic exposure with flash. Estimate the ambient
+      // A fixed photographic exposure, optionally with flash. Estimate the ambient
       // color under the camera's white balance, then add the reflected
       // light of a source close to the lens. Never pulse or animate it.
-      if(cameraFill.w>0.){
+      if(cameraFill.w>0.||cameraFill.r>0.){
         vec3 q=point(uv);
         float falloff=cameraFill.w/(1.53+dot(q,q));
         vec3 light=cameraFill.rgb+falloff*vec3(1.,.973,.934);

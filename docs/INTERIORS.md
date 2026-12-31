@@ -32,11 +32,11 @@ The [stair clearance test](../test/stair-headroom.test.js) follows both halves o
 
 ## People in shared rooms
 
-The figures are fictional. The [character editor](../README.md#customize-your-character) and the nearby visitors use the same procedurally shaped face, including curved eyelids, ears and individual locks of hair. The colors, clothing and seating assignments are illustrative. No student likenesses, schedules or personal work were used to make the figures.
+The figures are fictional. The [character editor](../README.md#customize-your-character) and the nearby visitors use procedurally shaped faces with varied cheeks and jawlines, curved eyelids, ears and individual locks of hair. The colors, clothing and seating assignments are illustrative. No student likenesses, schedules or personal work were used to make the figures.
 
 - The [lounge](https://anaypandit.github.io/asmsa-simulator/#view/study) visitors look at points on the laptop, phone and book. The [studio](https://anaypandit.github.io/asmsa-simulator/#view/painting) figures watch the tips of their tools. A small offset within each moving eyelid follows the target as the head turns.
-- The [detail selector](../src/character-detail.js) estimates each head’s on-screen size after camera zoom and cropping. It draws up to three nearby people per group in more detail, or two on compact graphics. Both versions use the same joints. Switching to a simpler face at a slightly smaller size keeps the detail level stable as someone breathes.
-- [Tests](../test/character-detail.test.js) follow the pupils, check the hair against the hood and compare the visible parts of the model at different zoom settings. Turn off **Walkers** or turn on reduced motion to see the rooms empty.
+- The [detail selector](../src/character-detail.js) estimates each head’s on-screen size after camera zoom and cropping. It draws up to three nearby people per group in more detail, or two on compact graphics. The selector favors faces turned toward the camera. Both versions use the same joints. Switching to a simpler face at a slightly smaller size keeps the detail level stable as someone breathes.
+- [Tests](../test/character-detail.test.js) follow the pupils, check the hair against the hood and compare the visible parts of the model at different zoom settings. [Instructor tests](../test/character-presence.test.js) check eyelids and the speaking pose when the clock is paused. Turn off **People on campus** or turn on reduced motion to see the rooms empty.
 
 ## Elevators
 
@@ -126,9 +126,11 @@ The [fall 2026 master schedule, pages 2–4](https://www.asmsa.org/wp-content/up
 | 111 | [Humanities seminar](https://anaypandit.github.io/asmsa-simulator/#inside/cic/projects) | Composition, Greek literature and creative writing |
 | 112 | [English and humanities](https://anaypandit.github.io/asmsa-simulator/#inside/cic/computing) | Sophomore English and humanities |
 | 113 | [Programming and robotics](https://anaypandit.github.io/asmsa-simulator/#inside/cic/coding) | Programming and [Robotics](#robotics-in-cic-113-and-the-makerspace) |
-| 132 | [Digital arts](https://anaypandit.github.io/asmsa-simulator/#inside/cic/digital) | Photography, graphic design and film |
+| 132 | [Digital arts](https://anaypandit.github.io/asmsa-simulator/#inside/cic/digital) | Digital photography, animation production, graphic design and film production |
 | 209 | [Morris Studio](https://anaypandit.github.io/asmsa-simulator/#inside/cic/rehearsal) | Music |
 | 210C | [Oaklawn](https://anaypandit.github.io/asmsa-simulator/#inside/cic/oaklawn) | Wind ensemble in the Measel Room |
+
+For **Modern Design**, the fall 2026 schedule names the Maintenance Shop. The directory shows the [shop models](https://anaypandit.github.io/asmsa-simulator/#inside) together because the schedule does not identify which building was in use.
 
 The [fall 2023 schedule](https://www.asmsa.org/wp-content/uploads/2023/08/MasterScheduleF23-2.pdf#page=3) lists Measel as 201C. The [spring 2026 schedule](https://www.asmsa.org/wp-content/uploads/2026/01/MasterScheduleS26.pdf#page=4) also uses 201C. [Fall 2026](https://www.asmsa.org/wp-content/uploads/2026/08/MasterScheduleF26.pdf#page=4) uses 210C. [Meeting records](https://www.asmsa.org/wp-content/uploads/2026/11/General-Assembly-Minutes-10_24_25.pdf#page=1) and a [school notice](https://www.asmsa.org/asmsa-covid-19-updates/) also name Hugo and Rainey. The directory takes all three names and both Measel numbers to the shared hall because the order of the sections is unverified.
 
@@ -289,6 +291,18 @@ ASMSA Public Relations published several angles taken within four minutes on Mar
 - [ASMSA-0524](https://www.flickr.com/photos/armathsciarts/55092264296/) and [ASMSA-0533](https://www.flickr.com/photos/armathsciarts/55092536059/) show seating facing the other way, a display cabinet and framed documents. The simulation uses original abstract objects and prints in their place. The extent of shelving outside the frame is an estimate.
 
 The [seat shapes](../src/interior/armchair.js) use curved side profiles and raised piping. The [room model](../src/interior/academic-lounge.js) draws the textile pattern and builds the furniture, case and drinkware. [Walking tests](../test/academic-lounge.test.js) check access to the studios and stairs. [Pose tests](../test/visitors.test.js) check the hands against the moving phone and the shoes against the seating.
+
+### Japanese II
+
+[Open the Japanese lesson](https://anaypandit.github.io/asmsa-simulator/#view/japanese) or search **Japanese II**, **日本語** or **AB 2307**. Compare the center joint in the whiteboard, the blue 東 (east), the marker tray and the paired gray desktops with [ASMSA’s September 30, 2025 photograph](https://www.flickr.com/photos/armathsciarts/55092263231/). Choose **Walk here** to read the direction cards from the aisle.
+
+The [daily timetable](https://www.asmsa.org/wp-content/uploads/2025/08/Daily-Schedule.pdf#page=1) and [fall 2025 draft schedule, page 3](https://www.asmsa.org/wp-content/uploads/2025/08/ASMSA-Master-Schedule-Fall-2025.pdf#page=3) place Japanese II in 2307 at both plausible local times. The [2026 schedule, page 3](https://www.asmsa.org/wp-content/uploads/2026/08/MasterScheduleF26.pdf#page=3) still associates the room with Japanese. No room number appears in the photo. The modeled walls use the earlier third-floor diagram. We estimated the number and spacing of desks and the reading area outside the frame. The katakana exercises, cards and screen are original practice materials.
+
+### Physical science
+
+[View the workbench](https://anaypandit.github.io/asmsa-simulator/#view/motion) or enter [room 2403](https://anaypandit.github.io/asmsa-simulator/#inside/academic-building/a4-physics-5). The [October 2026 portrait](https://www.flickr.com/photos/armathsciarts/55092631155/) and [lower angle](https://www.flickr.com/photos/armathsciarts/55092263136/) show a thick black worktop, square golden wood legs, an apron below the slab, dark slatted chairs, silver blinds and a demonstration with eye protection. The model shows a steel ball at rest so the tabletop makes sense through a whole walk. The instrument, cord, stationery and case are hand-built estimates.
+
+The [fall 2026 schedule](https://www.asmsa.org/wp-content/uploads/2026/08/MasterScheduleF26.pdf#page=1) lists AA2403 for physics during the relevant periods. The [fourth-floor diagram](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=20) also shows a lab in 2405. Neither photo includes a room sign. The choice of 2403, the furniture arrangement, back cabinets, workstations and fixture locations are provisional. The window centers still follow the modeled exterior. The side window is visible in the simulation and hard to distinguish in the portrait. The [adjacent 2405 cart lesson](https://anaypandit.github.io/asmsa-simulator/#view/physics) remains separately explorable.
 
 ### Motion lab
 

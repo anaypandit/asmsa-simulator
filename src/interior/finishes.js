@@ -4,6 +4,7 @@ import { windowMaterial } from './optics.js'
 import * as T from 'three'
 import { paint } from '../paint.js'
 import { seed } from './model.js'
+import { benchWindows, benchHighlights } from './bench-daylight.js'
 import { atlasCoordinates } from '../reflection-faces.js'
 import { counterProbes, counterShader } from './counter-probes.js'
 import { labProbes, labShader, cabinet, chartUniforms, polishSteel, polishResin } from './lab-probes.js'
@@ -624,6 +625,7 @@ export function irradiance(scene, compact) {
   map.flipY = false
   const uniforms = {
     ...lightVolume(model, compact),
+    ...benchWindows(model, T),
     ...(!compact && panelImage(model)),
     lightOffset: { value: scene.floor.base - model.floor.base },
     interiorField: { value: map },
@@ -687,6 +689,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     { sealed: cove ? 0.673 : 1, vct: 0.619, stone: 0.536, ceramic: 0.281, wood: 0.634, vinyl: 0.842 }[
       type
     ] || 0
+  const daylight = type === 'resin' && uniforms.benchPanes?.value.length
   const lab = (type === 'brushed' || type === 'resin') && uniforms.labMap
   const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
   const dishes = counters && uniforms.dishRows?.value.length
@@ -759,6 +762,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
     ${washes ? 'uniform vec4 washes[' + washes + '];' : ''}
     ${lamps ? 'uniform sampler2D labImage; uniform vec4 labFrame; uniform float labHeight;' : ''}
+    ${daylight ? 'uniform vec4 benchWall; uniform vec4 benchPanes[' + daylight + ']; uniform vec4 benchExtents[' + daylight + '];' : ''}
     ${lab || counters ? atlasCoordinates : ''}
     ${counters ? counterShader : ''}
     ${lab ? labShader : ''}
@@ -984,6 +988,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     `
         : ''
     }
+    ${daylight ? benchHighlights(daylight) : ''}
     ${
       lab
         ? `
@@ -1240,6 +1245,9 @@ export function finishes(model, compact, environment, outdoor) {
           type +
           '-' +
           normal +
+          (type === 'resin' && uniforms.benchPanes
+            ? '-panes-' + uniforms.benchPanes.value.length + '-'
+            : '') +
           (uniforms.labMap && (type === 'brushed' || type === 'resin') ? '-lab-' : '-') +
           ((type === 'brushed' || type === 'glaze') && uniforms.counterMap
             ? 'counter-' + (uniforms.dishRows?.value.length || 0) + '-'

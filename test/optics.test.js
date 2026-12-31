@@ -70,3 +70,20 @@ test('Large desktops and tablets retain the full outdoor lighting pass', () => {
     }
   }
 })
+
+test('Only small gallery frames draw extra samples for thin classroom details', () => {
+  for (const [w, h] of [
+    [151, 227],
+    [223, 335],
+    [362, 243],
+    [511, 340],
+  ]) {
+    const ratio = sceneScale(w, h, 1, 1.22, true, true)
+    assert.ok(ratio > 1.4 && ratio <= 3)
+    assert.ok(Math.floor(w * ratio) * Math.floor(h * ratio) <= 438000)
+    assert.ok(sceneScale(w, h, 1, 0.8, true, true) < ratio)
+    assert.equal(sceneScale(w, h, 1, 1.22, true), 1)
+  }
+  assert.equal(sceneScale(1440, 900, 1, 1.68, false, true), 1)
+  assert.equal(sceneScale(1440, 900, 2, 1.68, false, true), sceneScale(1440, 900, 2, 1.68, false))
+})

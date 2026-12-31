@@ -1217,7 +1217,7 @@ function tick(dt) {
 function resize() {
   start.cadence.wake()
   measureCreator()
-  view?.resize()
+  view?.resize(state.mode === 'photo')
   aerial.resize()
   const w = $('flat').clientWidth || innerWidth,
     h = $('flat').clientHeight || innerHeight

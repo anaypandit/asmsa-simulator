@@ -1,6 +1,7 @@
 import { laptop } from './class-tools.js'
 import { germain } from './germain.js'
 import { hilbert } from './hilbert.js'
+import { japanese } from './japanese.js'
 import { mounted } from './mounts.js'
 import { boardStand } from './furniture.js'
 import { frame, half, seed, sequence } from './model.js'
@@ -347,32 +348,7 @@ function pairedClasses(f, w, d, H, rnd) {
 }
 
 function languages(f, w, d, rnd) {
-  const japanese = f.room.id === 'a3-japanese'
-  if (japanese) {
-    // A long classroom between two banks of windows. Front desks for
-    // instruction, with a round-table conversation area at the opposite end.
-    const study = f.at(3.817, 0)
-    board(study.at(-0.121, -d / 2 + 0.217), 4.542)
-    instructor(study.at(-2.794, -d / 2 + 1.516))
-    for (const s of [-1, 1])
-      for (let k = 0; k < 3; k++)
-        row(study.at(s * 1.956, -1.789 + k * 1.915), 2.518, 'language', rnd, k === 0)
-    for (const z of [-1.626, 1.626]) {
-      const t = f.at(-3.859, z)
-      table(t, 1.66, 1.66, 0.745, deskTop, true)
-      for (let i = 0; i < 4; i++) {
-        const q = t.at(0, 0, i * half + 0.529)
-        chair(q.at(0, 1.069, Math.PI + 0.003 * i), i % 2 ? '#415968' : '#475451', 'dark')
-        if (i === 1) book(q.at(0, 0.566, 0.106, 0.746), 0.192, navy)
-        else notes(q.at(-0.071, 0.512, -0.067 * i, 0.746))
-      }
-      canvasStudy(f.at(-w / 2 + 0.176, z, half, 1.646), 1.37, z > 0 ? 1 : 2, true)
-    }
-    stacks(f.at(-w / 2 + 0.338, -0.426, half), 3.624, 1.168, 3)
-    pinboard(f.at(2.148, d / 2 - 0.189, Math.PI), 1.795)
-    f.target(-0.946, d / 2 - 0.692, 2.716, 0.202)
-    return
-  }
+  if (f.room.id === 'a3-japanese') return japanese(f, w, d)
   const spanish = f.room.id === 'a3-language-0'
   board(f.at(spanish ? 0.011 : -0.228, -d / 2 + 0.205), 4.284)
   const side = spanish ? 1 : -1

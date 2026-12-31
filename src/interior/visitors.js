@@ -82,7 +82,9 @@ const groups = {
     ['lift3', 'sofa', 'type', [3]],
     ['lift3', 'sofa', 'page', [2]],
     ['lift3', 'sofa', 'listen', [], [1]],
-    ['a3-japanese', 'dark', 'study', [1, 5, 7], [0, 10, 15]],
+    ['a3-japanese', 'dark', 'study', [1], [6, 12, 5]],
+    ['a3-japanese', 'instructor', 'explain', [0]],
+    ['a3-japanese', 'dark', 'study', [7, 15], [13]],
     ['a3-classroom-3', 'dark', 'study', [2, 3, 9], [8, 13]],
     ['a3-art', 'art', 'canvas', [1, 2, 5], [0, 3], 1],
     ['a3-drawing', 'art', 'sketch', [0, 4, 1], [5, 3], 1],
@@ -92,6 +94,8 @@ const groups = {
     // The cart station is visible from the hall. Leave the near seat
     // at that desk open so the experiment can be viewed from the aisle.
     ['a4-physics-6', 'lab', 'graph', [4, 8, 0, 10, 2], [5, 3, 7, 9]],
+    ['a4-physics-5', 'bench', 'explain', [0], [], 1],
+    ['a4-physics-5', 'demonstration', 'study', [2, 4, 9], [1, 6], 1],
   ],
   'academic-building/academic-5': [
     ['a5-math-1', 'instructor', 'explain', [0]],
@@ -160,8 +164,16 @@ function arrange({ building, floor, model, nav }, compact) {
         // Reserve the fourth slot in the extra batch for the student
         // carrying a book. On ordinary days that slot stays empty.
         if (room === 'a5-math-7') actor = activity === 'pose' ? 3 : [1, 4, 5, 0, 2, 6, 8, 10][local]
+        if (room === 'a4-physics-5') actor = local
         if (room === 'union') actor = (local + 4) % capacity
-        if (id === 'academic-3' && !band) actor = (local + 3) % capacity
+        if (id === 'academic-3' && !band) {
+          // The smaller class still has the same instructor. Swap the
+          // corresponding seat without moving the laptop or sketchbook.
+          actor = (local + 3) % capacity
+          const instructor = compact ? 1 : 11
+          if (actor === instructor) actor = 0
+          else if (!actor) actor = instructor
+        }
         if (room === 'oaklawn-music') {
           // Leave slot 1 in the first batch for the standing conductor.
           actor = local + (!band && local > 0 ? 1 : 0)
@@ -280,12 +292,21 @@ function batch(compact, band, light) {
     nearby = 0,
     visible = 0,
     held = 0
-  function show(mask, instruments = 0, props = 0, homework = 0, bowed = 0, eye, desks = 0) {
+  function show(
+    mask,
+    instruments = 0,
+    props = 0,
+    homework = 0,
+    bowed = 0,
+    eye,
+    desks = 0,
+    wearing = false,
+  ) {
     mesh.visible = mask !== 0
     // A person may put down a bow or pick up a notebook without
     // leaving the frame. Track both actions per person.
     const selection = mask | (instruments << 12) | (props << 24)
-    const objects = homework | (bowed << 12)
+    const objects = homework | (bowed << 12) | (Number(wearing) << 24)
     const carrying = props & book
     const detail = details(mask, eye, desks | carrying)
     const close = desks & detail
@@ -304,7 +325,7 @@ function batch(compact, band, light) {
       // retains its usual skinning and can rest on the desk or lap.
       const gripping = writing && homework & bit
       let end = instruments & bit ? withInstrument : last
-      if ((close | carrying | bowed) & bit) end = hands
+      if ((close | carrying | bowed) & bit || (wearing && actor.withGoggles)) end = hands
       if (gripping) end = writing > 0 ? second : hands
       count = copyFigure(indices.array, original, count, actor, end, detail & bit)
       if (close & bit) count = append(slot++, actor, count)
@@ -319,6 +340,10 @@ function batch(compact, band, light) {
       if (homework & bit && withStudy > withProp) {
         indices.array.set(original.subarray(withProp, withStudy), count)
         count += withStudy - withProp
+      }
+      if (wearing && actor.withGoggles) {
+        indices.array.set(original.subarray(withStudy, actor.withGoggles), count)
+        count += actor.withGoggles - withStudy
       }
     }
     geometry.setDrawRange(0, count)
@@ -351,6 +376,7 @@ export function visitors(compact, light) {
         props = 0,
         homework = 0,
         playing = 0,
+        wearing = false,
         mask = 0,
         instruments = 0
       for (const spot of plan.bands[i] || []) {
@@ -373,6 +399,12 @@ export function visitors(compact, light) {
           playing |= 1 << actor.index
         }
         actor.pose(spot, time, instrument)
+        actor.rig.speechTime =
+          spot.activity === 'explain' && spot.seat.style === 'instructor' ? time : undefined
+        if (spot.seat.style === 'bench') {
+          wearing = true
+          relaxWrist(actor.rig)
+        }
         if (spot.activity === 'study' || spot.activity === 'graph') {
           desks |= 1 << actor.index
           if (actor.short) relaxWrist(actor.rig)
@@ -401,7 +433,7 @@ export function visitors(compact, light) {
         )
           instruments |= 1 << actor.index
       }
-      pool?.show(mask, instruments, props, homework, playing, eye, desks)
+      pool?.show(mask, instruments, props, homework, playing, eye, desks, wearing)
     }
     bows?.show(scene, bowed)
   }

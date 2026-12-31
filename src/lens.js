@@ -61,8 +61,16 @@ const pixelLimit = (compact) => (compact ? 1560000 : 3024000)
 // Keep the drawing buffer within the same ceiling as the compositing
 // targets. A high-density display should retain the shadows and bloom
 // instead of silently disabling them just past the render target limit.
-export function sceneScale(width, height, density, quality, compact) {
-  return Math.min(density, quality, Math.sqrt(pixelLimit(compact) / (width * height)))
+export function sceneScale(width, height, density, quality, compact, photo = false) {
+  const pixels = Math.max(1, width * height)
+  const normal = Math.min(density, quality)
+  // Small gallery frames otherwise miss subpixel details like lab cords
+  // and Venetian blinds. Use some of the unused pixel budget there.
+  // Keep the normal scale in full-screen play and respect adaptive quality.
+  const sample = photo
+    ? Math.min(3, 2 * density, Math.sqrt(438000 / pixels)) * Math.min(1, quality / (compact ? 1.22 : 1.68))
+    : 0
+  return Math.min(Math.max(normal, sample), Math.sqrt(pixelLimit(compact) / pixels))
 }
 export function outdoorLens(renderer, compact) {
   const gl = renderer.getContext()

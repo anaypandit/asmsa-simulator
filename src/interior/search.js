@@ -79,8 +79,13 @@ const normal = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[’']/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
+// A course is assigned to the Maintenance Shop but its exact building is
+// not established. Show the related areas together with the evidence.
+export function shopCourse(query) {
+  return /^(modern design( maintenance shop)?|maintenance shop modern design)$/.test(normal(query))
+}
 let index
 function indexed() {
   if (index) return index

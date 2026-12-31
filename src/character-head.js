@@ -4,13 +4,13 @@ import { hinge } from './character-rig.js'
 // gives height, half-width, rear and front. The hair follows a second
 // curved surface with a lower hairline at the nape than at the temples.
 const face = [
-  [1.533, 0.012, 0.052, 0.079],
-  [1.537, 0.025, 0.032, 0.092],
-  [1.543, 0.036, 0.009, 0.098],
-  [1.553, 0.047, -0.024, 0.0992],
-  [1.563, 0.055, -0.042, 0.099],
-  [1.577, 0.06, -0.055, 0.1005],
-  [1.591, 0.065, -0.066, 0.1015],
+  [1.526, 0.011, 0.041, 0.074],
+  [1.53, 0.024, 0.018, 0.09],
+  [1.539, 0.036, -0.007, 0.099],
+  [1.55, 0.05, -0.034, 0.1],
+  [1.563, 0.059, -0.046, 0.098],
+  [1.577, 0.064, -0.061, 0.1005],
+  [1.591, 0.067, -0.069, 0.1015],
   [1.607, 0.071, -0.079, 0.1015],
   [1.618, 0.073, -0.085, 0.101],
   [1.63, 0.074, -0.09, 0.102],
@@ -48,12 +48,12 @@ const nose = [
   [1.585, 0, 0.009],
   [1.588, 0.0025, 0.008],
   [1.59, 0.007, 0.0075],
-  [1.592, 0.013, 0.009],
-  [1.595, 0.0197, 0.0096],
-  [1.598, 0.022, 0.0092],
-  [1.602, 0.0207, 0.0088],
-  [1.61, 0.015, 0.0083],
-  [1.623, 0.0086, 0.008],
+  [1.592, 0.0124, 0.0086],
+  [1.595, 0.0169, 0.0092],
+  [1.598, 0.0191, 0.0097],
+  [1.602, 0.0187, 0.0093],
+  [1.61, 0.0149, 0.0088],
+  [1.623, 0.0091, 0.0087],
   [1.634, 0.003, 0.0093],
   [1.645, 0.0008, 0.011],
   [1.653, 0, 0.012],
@@ -65,26 +65,49 @@ const bell = (x) => Math.exp(-x * x)
 // also keeps the shading continuous when the visitor turns in profile.
 function relief(x, y) {
   const u = Math.abs(x)
-  const cheek = 0.0077 * bell((u - 0.041) / 0.027) * bell((y - 1.607) / 0.024)
-  const socket = -0.0042 * bell((u - 0.033) / 0.025) * bell((y - 1.63) / 0.009)
-  const chin = 0.0028 * bell(u / 0.022) * bell((y - 1.549) / 0.009)
+  const cheek = 0.01 * bell((u - 0.041) / 0.026) * bell((y - 1.607) / 0.023)
+  const socket = -0.0056 * bell((u - 0.033) / 0.025) * bell((y - 1.63) / 0.009)
+  const chin = 0.0033 * bell(u / 0.025) * bell((y - 1.546) / 0.01)
   const hollow = -0.0019 * bell(u / 0.017) * bell((y - 1.56) / 0.004)
-  const muzzle = 0.0031 * bell(u / 0.026) * bell((y - 1.576) / 0.014)
+  const muzzle = 0.0028 * bell(u / 0.029) * bell((y - 1.576) / 0.014)
   const fold = -0.0014 * bell((u - 0.012 - (1.592 - y) * 0.54) / 0.0039) * bell((y - 1.589) / 0.011)
-  const lip = y - 1.574 - 0.0032 * (u / 0.023) ** 2
+  const lip = y - 1.574 - 0.0023 * (u / 0.023) ** 2 - 0.00056 * (x / 0.023)
   const breadth = bell((u / 0.021) ** 2)
   const mouth =
     breadth *
-    (0.0037 * bell((lip + 0.003) / 0.0029) +
-      0.0041 * bell((lip - 0.0025) / 0.0028) -
-      0.0017 * bell(lip / 0.0011))
-  const ridge = 0.00086 * bell((u - 0.0048) / 0.0028) * bell((y - 1.583) / 0.005)
+    (0.0031 * bell((lip + 0.003) / 0.0032) +
+      0.0029 * bell((lip - 0.0025) / 0.0035) -
+      0.0012 * bell(lip / 0.0011))
+  const ridge = 0.00068 * bell((u - 0.0048) / 0.0028) * bell((y - 1.583) / 0.005)
   const corner = -0.0016 * bell((u - 0.023) / 0.0038) * bell((y - 1.577) / 0.004)
   const [, rise, width] = section(nose, y)
-  const bridge = rise * bell((u / width) ** 1.16)
-  const wing = 0.0103 * bell((u - 0.011) / 0.0055) * bell((y - 1.596) / 0.0056)
-  const brow = 0.003 * bell((u - 0.031) / 0.023) * bell((y - 1.641) / 0.008)
-  return cheek + bridge + wing + brow + socket + chin + mouth + corner + hollow + muzzle + fold + ridge
+  const bridge = rise * bell((u / (width * 1.023)) ** 1.1)
+  const lowerLid = 0.0024 * bell((y - 1.623 - (0.0008 * x) / 0.032) / 0.0029) * bell((u - 0.032) / 0.0155)
+  const canthus = -0.0017 * bell((u - 0.019) / 0.0045) * bell((y - 1.628) / 0.006)
+  const jaw = 0.0026 * bell((u - 0.046) / 0.02) * bell((y - 1.564) / 0.016)
+  const cheekHollow = -0.0019 * bell((u - 0.049) / 0.018) * bell((y - 1.582) / 0.012)
+  const temple = -0.0021 * bell((u - 0.063) / 0.012) * bell((y - 1.626) / 0.015)
+  const wing = 0.0089 * bell((u - 0.0122) / 0.006) * bell((y - 1.596) / 0.0056)
+  const brow = 0.0038 * bell((u - 0.031) / 0.023) * bell((y - 1.641) / 0.008)
+  return (
+    cheek +
+    bridge +
+    wing +
+    brow +
+    socket +
+    chin +
+    mouth +
+    corner +
+    hollow +
+    muzzle +
+    fold +
+    ridge +
+    lowerLid +
+    canthus +
+    jaw +
+    cheekHollow +
+    temple
+  )
 }
 
 function contour(x, y) {
@@ -109,39 +132,45 @@ function ear({ loft, visitor }, head, skin, s) {
   ]
   for (const row of section) row[4] *= s
   loft(head, skin, section, {
-    n: visitor ? 14 : 24,
+    n: visitor ? 15 : 29,
     bend(v, a) {
-      // Bend the outer edge of the helix back towards the temple.
-      const line = Math.sin(a) * s
-      const centre = Math.max(0, line)
-      v.x -= s * 0.0025 * bell((v.y - 1.598) / 0.018)
-      const rim = bell((line - 0.681) / 0.14)
-      const bowl = bell((v.y - 1.608) / 0.011) * bell((v.z - 0.005) / 0.0087)
-      const inner = bell((v.y - 1.621) / 0.019) * bell((v.z + 0.002) / 0.011)
-      const fold = bell((v.y - 1.619) / 0.014) * bell((v.z - 0.001 - (v.y - 1.623) * 0.24) / 0.003)
-      v.x += s * (rim * 0.0032 + centre * (-0.0046 * inner - 0.004 * bowl + 0.0036 * fold))
-      v.shade *= 0.99 + rim * 0.075 - centre * (0.47 * bowl + 0.21 * inner - 0.17 * fold)
-      v.z += (1.61 - v.y) * 0.135 + 0.0046
+      // Roll the helix over the concha in one continuous surface.
+      // Distances are in the plane of the un-tilted ear. The antihelix
+      // sweeps forward as it divides above the canal.
+      const d = v.y - 1.611
+      const r = Math.sqrt((d / 0.027) ** 2 + ((v.z - 0.001) / 0.0158) ** 2)
+      const helix = bell((r - 0.838) / 0.172)
+      const anti = bell((v.z + 0.0042 + 0.36 * d) / 0.003) * bell((d + 0.001) / 0.015)
+      const tragus = bell((v.z - 0.0091) / 0.0031) * bell((d + 0.004) / 0.0064)
+      const channel = bell((v.z - 0.004) / 0.0058) * bell((d + 0.003) / 0.0096)
+      const side = Math.min(1, Math.max(0, Math.sin(a) * s * 2))
+      const ridges = helix * 0.0033 + anti * 0.0041 + tragus * 0.0044
+      v.x += s * (side * (ridges - 0.0061 * channel - 0.0018) + 0.082 * d)
+      v.shade *=
+        1 + side * (0.125 * helix + 0.204 * anti - 0.532 * channel - 0.163 * bell((r - 0.542) / 0.174))
+      v.z += 0.0044 - d * 0.227
     },
   })
 }
 
 const cornea = { finish: 3, color: '#fff9f6' }
 
-function features(fabric, head, eyes, skin, hair) {
+function features(fabric, head, eyes, skin, hair, profile) {
   const { loft, pipe } = fabric
   for (const s of [-1, 1]) {
     ear(fabric, head, skin, s)
     // The visible surface tapers toward both corners. The curved lids
     // and lashes share the blink joint so they meet at the same seam.
-    const n = fabric.visitor ? 14 : 22
+    const n = fabric.visitor ? 12 : 22
+    const tilt = 0.00106 + 0.00089 * Math.sin(2.21 * profile + 0.97)
+    const width = 0.01465 + 0.00087 * Math.cos(2.532 * profile)
     const rim = Array.from({ length: n + 1 }, (_, i) => {
       const t = (i / n - 0.5) * 2
-      const x = s * 0.032 + 0.0156 * t
+      const x = s * 0.032 + width * t
       const shape = Math.pow(Math.max(0, 1 - t * t), 0.737)
       return {
         x,
-        y: 1.629 + 0.00085 * t * s + 0.00051 * shape,
+        y: 1.629 + tilt * t * s + 0.00032 * shape - 0.00015 * s,
         width: shape,
         depth: 0.00038 + 0.00185 * shape,
       }
@@ -154,14 +183,14 @@ function features(fabric, head, eyes, skin, hair) {
           u = -Math.sin(a),
           d = Math.cos(a)
         v.x = p.x
-        v.y = p.y + p.width * u * (u > 0 ? 0.00519 : 0.00402)
+        v.y = p.y + p.width * u * (u > 0 ? 0.00436 : 0.0035)
         v.z = contour(v.x, v.y) + p.depth + d * (0.0003 + 0.00173 * p.width)
         v.shade = 1 - 0.22 * (1 - p.width)
       },
     })
     for (const side of [1, -1]) {
       const path = rim.map(({ x, y, width, depth }) => {
-        const v = y + width * (side > 0 ? 0.00519 : -0.00402)
+        const v = y + width * (side > 0 ? 0.00436 : -0.0035)
         return [x, v, contour(x, v) + depth + 0.00029, 0.18 + 0.82 * width]
       })
       pipe(
@@ -179,14 +208,38 @@ function features(fabric, head, eyes, skin, hair) {
       }
     }
     const curve = []
-    for (let i = 0; i < 18; i++) {
-      const t = i / 17
-      const x = 0.0137 + t * 0.0432
-      const y = 1.643 + 0.0049 * Math.sin(t * 2.66) - 0.001 * t - 0.0035 * Math.max(0, t - 0.67) * 2
-      const k = (0.14 + 0.95 * (1 - t) ** 0.6) * (0.44 + 0.56 * Math.min(1, t * 12))
-      curve.push([x * s, y, contour(x, y) + 0.00037, k])
+    const segments = fabric.visitor ? 13 : 19
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments
+      const x = 0.013 + t * 0.0445
+      const y =
+        1.642 + 0.00065 * s + 0.0059 * Math.sin(t * 2.69) - 0.001 * t - 0.0035 * Math.max(0, t - 0.67) * 2
+      const k =
+        (0.11 + (0.75 + 0.187 * Math.sin(profile * 4.862)) * (1 - t) ** 0.55) *
+        (0.38 + 0.62 * Math.min(1, t * 7))
+      const dy =
+        0.00031 * Math.sin(33 * t + s) +
+        0.0013 * Math.sin(5 * t + s) +
+        0.0021 * Math.cos(profile * 1.792 + 2 * t)
+      curve.push([x * s, y + dy, contour(x, y + dy) + 0.00037, k])
     }
-    pipe(head, hair, curve, 0.0024, 0.0017, 0.69, 7)
+    pipe(head, hair, curve, 0.0027, 0.0013, 0.88, fabric.visitor ? 5 : 7)
+    pipe(
+      head,
+      hair,
+      curve
+        .filter((_, i) => i % 2 === 0)
+        .map(([x, y, z, w], i) => [
+          x,
+          y + 0.0021 * w,
+          z + 0.00016,
+          0.28 + 0.38 * w + 0.14 * Math.cos(7 * i),
+        ]),
+      0.0012,
+      0.00094,
+      1.44,
+      3,
+    )
   }
 }
 
@@ -204,14 +257,16 @@ function hairline(a, style) {
     style === 1
       ? 0.0019 * Math.cos(a * 8) - 0.002 * bell(a / 0.17)
       : style === 2
-        ? -0.011 * front * (1 + 0.7 * Math.sin(12 * a + 1.6))
-        : front * (0.009 * Math.sin(4 * a + 0.47) - 0.004)
+        ? -0.012 *
+          front *
+          (1 + 0.38 * Math.sin(12 * a + 1.6) + 0.29 * Math.sin(a * 17) + 0.41 * Math.sin(a * 4.9))
+        : front * (0.013 * Math.sin(3.3 * a + 0.74) - 0.001 + 0.003 * Math.sin(8.5 * a))
   return (
     h +
     fringe +
     0.004 * bell(c / 0.19) -
-    0.0195 * sideburn +
-    0.0014 * Math.sin(a * 27 + 1) +
+    0.0145 * sideburn +
+    0.0017 * Math.sin(a * 27 + 1) +
     0.0019 * Math.sin(13 * a)
   )
 }
@@ -228,14 +283,15 @@ function hairPoint(a, t, style, compact = false) {
   const curl =
     Math.sin(a * 11 + 4 * t) + 0.53 * Math.cos(a * 17 - 4.5 * t) + 0.26 * Math.sin(a * 27 + t * 11)
   const temple = bell((root - 1.621) / 0.022) * bell((c - 0.01) / 0.21)
-  const wave = style === 2 ? 0.0046 : 0.0014
+  const wave = style === 2 ? 0.0056 : style === 1 ? 0.0016 : 0.0028
   const fringe = Math.max(0, c)
-  const volume = style === 1 ? 0.006 : style === 2 ? 0.015 : 0.009
-  const lift = style === 1 ? 0.009 : style === 2 ? 0.023 : 0.015
+  const volume = style === 1 ? 0.006 : style === 2 ? 0.014 : 0.008
+  const lift = style === 1 ? 0.009 : style === 2 ? 0.017 : 0.013
   const cap = 1 - t ** 27
   const side = (1 - 0.69 * temple) * (volume * (1 - 0.52 * fringe) + wave * curl)
   const edge = (compact ? 0.0046 : 0.00086) * (1 - 0.62 * temple)
-  const offset = (edge + swell * side) * cap
+  const liftSide = style === 1 ? 0 : 0.0048 * Math.sin(2.5 * a + t * 4) * swell
+  const offset = (edge + swell * side + liftSide) * cap
   const forward = (edge + swell * (volume + 0.003 + wave * curl)) * cap
   const flourish = u * Math.max(0, 1 - u) * 4
   const x =
@@ -248,16 +304,16 @@ function hairPoint(a, t, style, compact = false) {
 }
 
 function locks({ pipe, visitor }, head, hair, style) {
-  const count = visitor ? 27 : style === 2 ? 78 : 65
+  const count = visitor ? 23 : style === 2 ? 71 : 62
   for (let i = 0; i < count; i++) {
     const base = ((i + 0.34 * Math.sin(8.31 * i)) * Math.PI * 2) / count
     const paths = []
     const flow = style === 1 ? 0.18 * Math.sin(base) - 0.09 : 0.41 + 0.182 * Math.cos(base * 3 - 0.41)
     const front = Math.max(0, Math.cos(base))
     const slope = style === 2 ? 0.131 : 0.043
-    const amplitude = style === 1 ? 0.001 : 0.0022
+    const amplitude = style === 1 ? 0.0011 : 0.0038
     const strand = 0.42 + 0.55 * Math.abs(Math.sin(i * 164.4))
-    const steps = visitor ? 6 : 10
+    const steps = visitor ? 5 : 10
     for (let k = 0; k <= steps; k++) {
       const v = k / steps
       const t = (0.64 + 0.16 * Math.sin(i * 27.5)) * v
@@ -265,12 +321,34 @@ function locks({ pipe, visitor }, head, hair, style) {
       const [x, y, z] = hairPoint(a, t, style)
       const width = 0.021 + Math.sin(Math.PI * v) ** 0.78
       const flyaway = (1 - v) ** 6
-      const drop =
-        flyaway * (front * (style === 2 ? 0.008 : style === 1 ? 0.0021 : 0.004) + 0.0016) * strand
-      const lift = amplitude * width * (0.29 + 0.44 * Math.sin(v * 9 + i)) + 0.00076
+      const drop = flyaway * (front * (style === 2 ? 0.015 : style === 1 ? 0.0041 : 0.01) + 0.0026) * strand
+      const lift = amplitude * width * (0.24 + 0.51 * Math.sin(v * 9 + i)) + 0.0006
       paths.push([x + Math.sin(a) * lift, y - drop + lift * v, z + Math.cos(a) * lift, width * strand])
     }
     pipe(head, hair, paths, 0.0022, 0.0015, 0.98 + 0.17 * Math.cos(i * 4.116), 4)
+  }
+  // Tapered fringe between the larger locks. Draw only the outer edge
+  // of each crossing tuft. Its root disappears into the swept crown.
+  const strands = visitor ? 15 : 30
+  for (let i = 0; i < strands; i++) {
+    const start = -1.32 + (2.64 * (i + 0.25 * Math.sin(14 * i))) / strands
+    const len = 0.017 + 0.012 * Math.sin(i * 8.51)
+    const r = style === 1 ? 0.26 : style === 2 ? 0.84 : 1
+    const points = []
+    for (let j = 0; j < 4; j++) {
+      const t = j / 3
+      const a = start + (0.035 + 0.068 * r) * t + 0.025 * Math.sin(i + t * 4)
+      const [x, y, z] = hairPoint(a, t * 0.158, style)
+      const tip = (1 - t) ** 2
+      const push = 0.00021 + (0.00087 + 0.0007 * Math.sin(13 * i)) * Math.sin(t * Math.PI)
+      points.push([
+        x - 0.0063 * tip * r + Math.sin(a) * push,
+        y - (0.0012 + len * 0.349) * tip * r,
+        z + Math.cos(a) * (push + 0.006 * tip * r),
+        [0.062, 0.727, 0.94, 0.206][j],
+      ])
+    }
+    pipe(head, hair, points, 0.00205, 0.0015, 0.96 + 0.28 * Math.cos(i * 10.9), visitor ? 3 : 5)
   }
 }
 
@@ -359,22 +437,40 @@ export function settleHair({ head, chest, tie, portrait }, time = 0, motion = 0)
   )
 }
 
-export function portrait(fabric, rig, { Skin, Hair }, variant) {
+export function portrait(fabric, rig, { Skin, Hair, short }, variant) {
   const { chest, head, eyes } = rig
   const { loft, oval, compact, pipe } = fabric
-  loft(hinge(head, chest, 1.536, 0.06), Skin, [
-    [1.391, 0.118, -0.088, 0.088, 0, 0.36],
-    [1.47, 0.059, -0.061, 0.061, 0, 0.59],
-    [1.52, 0.045, -0.052, 0.055, 0, 0.64],
-    [1.561, 0.044, -0.047, 0.052, 0, 0.56],
-    [1.61, 0.044, -0.04, 0.046],
-  ])
+  loft(
+    hinge(head, chest, 1.541, 0.065),
+    Skin,
+    [
+      [1.391, 0.117, -0.088, 0.084, 0, 0.34],
+      [1.45, 0.072, -0.073, 0.061, 0, 0.75],
+      [1.484, 0.06, -0.064, 0.05, 0, 0.87],
+      [1.516, 0.051, -0.06, 0.046, 0, 0.83],
+      [1.541, 0.05, -0.057, 0.047, 0, 0.713],
+      [1.561, 0.051, -0.051, 0.048, 0, 0.59],
+      [1.61, 0.044, -0.04, 0.046],
+    ].filter((_, index) => !compact || index === 0 || index === 2 || index === 4 || index === 6),
+    {
+      n: compact ? 8 : fabric.visitor ? 17 : 22,
+      bend(v, a) {
+        // Slight hollows behind the paired tendons. The neck merges into
+        // the shoulder slope and the base of the jaw rather than a cylinder.
+        const t = (v.y - 1.486) / 0.068
+        const tendon = bell((Math.cos(a) - 0.84 + 0.7 * t) / 0.24) * bell(t)
+        v.z += 0.0027 * tendon
+        v.x += 0.0022 * tendon * Math.sin(a)
+        v.shade *= 1 + 0.092 * tendon - 0.105 * bell((v.y - 1.537) / 0.021) * Math.max(0, Math.cos(a))
+      },
+    },
+  )
   const featuresY = compact
-    ? [1.534, 1.549, 1.574, 1.59, 1.598, 1.614, 1.628, 1.641, 1.67, 1.706, 1.73]
+    ? [1.529, 1.549, 1.574, 1.59, 1.598, 1.614, 1.628, 1.641, 1.67, 1.706, 1.73]
     : [
-        1.533,
-        1.537,
-        1.541,
+        1.526,
+        1.53,
+        1.536,
         1.545,
         1.55,
         1.555,
@@ -397,6 +493,14 @@ export function portrait(fabric, rig, { Skin, Hair }, variant) {
   const samples = fabric.visitor
     ? featuresY.filter((y, i) => i % 2 === 0 || (y > 1.57 && y < 1.58))
     : featuresY
+  // Give the existing cached models different facial proportions.
+  // Both levels of detail share the jaw line, bridge and cheek width.
+  // Keep the eye centres and the plane of the glasses fixed.
+  const profile = variant + (short ? 3 : 0)
+  const jawWidth = 0.052 + 0.112 * Math.sin(2.379 * profile + 0.7)
+  const chinHeight = 0.00377 * Math.sin(1.37 * profile - 0.37)
+  const bridge = 0.00292 * Math.sin(4.027 * profile - 0.47)
+  const cheeks = 0.041 * Math.cos(2.363 * profile - 0.167)
   const levels = samples.map((y) => section(face, y))
   loft(head, Skin, levels, {
     n: compact ? 15 : fabric.visitor ? 52 : 84,
@@ -411,7 +515,12 @@ export function portrait(fabric, rig, { Skin, Hair }, variant) {
         const socket = ((Math.abs(v.x) - 0.032) / 0.026) ** 2 + ((v.y - 1.631) / 0.012) ** 2
         v.shade -= 0.181 * Math.exp(-socket)
       }
-      v.shade *= 1 - 0.23 * bell((v.y - 1.537) / 0.014) - 0.125 * bell((v.y - 1.681) / 0.016)
+      v.shade *= 1 - 0.201 * bell((v.y - 1.534) / 0.014) - 0.125 * bell((v.y - 1.681) / 0.016)
+      const jaw = jawWidth * bell((v.y - 1.555) / 0.032)
+      const cheek = cheeks * bell((v.y - 1.597) / 0.015)
+      v.x *= 1 + (jaw + cheek) * (1 - bell((v.x / 0.039) ** 2))
+      if (v.z > 0.086) v.z += bridge * bell(v.x / 0.012) * bell((v.y - 1.603) / 0.013)
+      v.y += chinHeight * bell((v.y - 1.526) / 0.02)
     },
   })
   for (const s of [-1, 1]) {
@@ -466,7 +575,7 @@ export function portrait(fabric, rig, { Skin, Hair }, variant) {
       0.00139,
       0.26,
     )
-  } else features(fabric, head, eyes, Skin, Hair)
+  } else features(fabric, head, eyes, Skin, Hair, profile)
   if (!fabric.wardrobe) hairStyle(fabric, rig, Hair, variant)
 }
 

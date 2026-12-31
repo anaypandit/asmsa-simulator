@@ -1,3 +1,5 @@
+import { benchHands } from './bench-hands.js'
+import { goggles } from './lab-glasses.js'
 import { bookGrip, holdBook } from './book-grip.js'
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 import { playStrings } from './bowed-strings.js'
@@ -510,6 +512,49 @@ function stand(actor, spot, time, dip) {
   rig.eyes.scale.y = 0.08 + 0.92 * MathUtils.smoothstep(Math.abs((time % 4.8) - 1.921), 0.013, 0.082)
 }
 
+// A visitor leans over the table to read the scale. The apparatus is
+// shown at rest. The forward hand tracks its upper edge as weight shifts.
+function inspectBench(actor, seat, t, arms, fixation) {
+  const { rig, height } = actor
+  const turn = Math.sin(t * 0.914),
+    look = MathUtils.smoothstep(Math.sin(t * 0.719 - 0.8), -0.32, 0.93)
+  const lift = 0.009 * Math.cos(t * 1.23)
+  stand(actor, seat, t, 0.167 + 0.026 * turn)
+  const h = height * 0.941
+  rig.origin.scale.set(0.916, h, 0.923)
+  rig.chest.rotation.set(0.177 + lift, -0.087 * turn, 0.011 * turn)
+  rig.head.rotation.set(0.288 + 0.19 * look, 0.046 + 0.16 * turn, -0.051 * turn)
+  rig.fixation = fixation.set(0.081, (0.914 + 0.113 * look) / h, 0.445)
+  arms[0](rig, true, 0.204166, 1.038201 / h, 0.351759, -1.58226, 0.48598, false, 0.66202, 0.7418)
+  arms[1](rig, true, 0.079109, 0.941883 / h, 0.298467, -1.17092, 0.37124, false, 1.30845, 0.10749)
+}
+
+function describe(actor, seat, t, arms, fixation) {
+  const { rig, height } = actor
+  const beat = Math.sin(t * 1.87)
+  const raise = MathUtils.smoothstep(Math.cos(t * 0.77), -0.872, 0.676)
+  const turn = Math.sin(t * 1.047)
+  stand(actor, seat, t, 0.082 + 0.011 * beat)
+  rig.chest.rotation.set(0.021 + 0.012 * beat, turn * 0.151, -0.012 * turn)
+  rig.head.rotation.set(0.088 - 0.042 * raise, turn * 0.146, 0.027 * beat)
+  rig.fixation = fixation.set(1.237 * turn, 1.181 / height, 3.376)
+  for (const [i, move] of arms.entries()) {
+    const tilt = i ? -beat : beat
+    move(
+      rig,
+      true,
+      0.154 + (0.142 + (i ? 0.04 : -0.018) + 0.026 * tilt) * raise,
+      (1.034 + raise * (0.347 + 0.024 * tilt)) / height,
+      0.26 + (i ? 0.001 : 0.123) * raise,
+      -1.761 - (i ? 1.207 : 0.936) * raise,
+      -0.127 + 0.153 * tilt,
+      false,
+      i ? 1.42 : 0.403,
+      i ? -0.23 : -0.025,
+    )
+  }
+}
+
 // Alternate between the class and the two similar triangles. The
 // teaching mat is 11 mm high and the screen stands proud of the wall.
 function explain(actor, seat, t, arms, fixation) {
@@ -875,6 +920,11 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
   if (!band && index >= 3 && index <= 5) homework(fabric, actor)
   if (band && index < 10) actor.art = easelTool(fabric, actor)
   actor.withStudy = fabric.count()
+  if (band && index === 0) {
+    goggles(fabric, rig)
+    benchHands(fabric, actor, touch)
+    actor.withGoggles = fabric.count()
+  }
   const arms = rig.sides.map(reach)
   const fixation = new Vector3()
   let current
@@ -894,6 +944,11 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
       atShelf(actor, seat, time, arms, activity === 'browse')
       return
     }
+    if (seat.style === 'bench') {
+      current = null
+      inspectBench(actor, seat, time, arms, fixation)
+      return
+    }
     if (activity === 'pose') {
       current = null
       stand(actor, seat, time, 0.067)
@@ -906,7 +961,8 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
     }
     if (activity === 'explain') {
       current = null
-      explain(actor, seat, time, arms, fixation)
+      if (seat.room === 'a3-japanese') describe(actor, seat, time, arms, fixation)
+      else explain(actor, seat, time, arms, fixation)
       return
     }
     if (activity === 'conduct') {

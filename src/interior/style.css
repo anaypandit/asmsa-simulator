@@ -335,6 +335,18 @@
   height: 17px;
   color: #67717c;
 }
+.courseNote {
+  margin: 0 0 18px;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.52;
+}
+.courseNote a {
+  color: inherit;
+  font-weight: 610;
+  text-underline-offset: 0.18em;
+}
 .noResults {
   color: var(--muted);
   margin: 46px auto;

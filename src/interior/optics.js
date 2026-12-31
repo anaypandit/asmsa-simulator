@@ -150,7 +150,7 @@ export function windowMaterial(outdoor, diffuse = false, textured = false) {
 export function optics(renderer, compact) {
   const size = new T.Vector2()
   renderer.getDrawingBufferSize(size)
-  const canMSAA = renderer.capabilities.maxSamples >= 4 && !compact
+  const canMSAA = renderer.capabilities.maxSamples >= 4
   function target(depth, multisample) {
     const t = new T.WebGLRenderTarget(size.x, size.y, {
       samples: multisample ? 4 : 0,
@@ -163,7 +163,7 @@ export function optics(renderer, compact) {
     return t
   }
   const backdrop = target(false, false)
-  const indoor = target(true, canMSAA)
+  const indoor = target(true, canMSAA && !compact)
   const lightPass = new T.WebGLRenderTarget(size.x, size.y, {
     depthBuffer: false,
     stencilBuffer: false,
@@ -215,6 +215,7 @@ export function optics(renderer, compact) {
     }
     const fill = composite.uniforms.cameraFill.value
     if (flash) fill.fromArray(flash)
+    else if (shot?.balance) fill.set(...shot.balance, 0)
     else fill.set(0, 0, 0, 0)
     renderer.getDrawingBufferSize(size)
     const focus = composite.uniforms.focus.value
@@ -222,6 +223,13 @@ export function optics(renderer, compact) {
     // disabled show the whole room in focus, including the far wall.
     if (shot?.optics && (!shot.portrait || occupied)) focus.fromArray(focusParameters(shot, eye, size.y))
     else focus.set(0, 0)
+    // On phones, reserve multisampling for small still views. At this
+    // size the entire lab cord can be narrower than a single sample.
+    const samples = canMSAA && (!compact || (photograph && size.x * size.y <= 460000)) ? 4 : 0
+    if (indoor.samples !== samples) {
+      indoor.dispose()
+      indoor.samples = samples
+    }
     if (indoor.width !== size.x || indoor.height !== size.y) {
       backdrop.setSize(size.x, size.y)
       indoor.setSize(size.x, size.y)

@@ -4,6 +4,7 @@
 // build the rooms, not independent measurements. No photos are required.
 import { germainMarks, secondClass } from './germain-landmarks.js'
 import { hilbertMarks } from './hilbert-landmarks.js'
+import { japaneseMarks, motionMarks } from './classroom-landmarks.js'
 import { roomProjection } from './room-projection.js'
 import assert from 'node:assert/strict'
 import { cornerPrints } from '../src/interior/selig-suites.js'
@@ -41,6 +42,8 @@ function observe(code, width, mark, alternate) {
   )
 }
 
+observe('japanese', 1024, japaneseMarks)
+observe('motion', 683, motionMarks)
 observe('trig', 1080, hilbertMarks)
 observe('folds', 1080, germainMarks())
 observe('folds', 1080, germainMarks(true), secondClass)

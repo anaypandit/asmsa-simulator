@@ -172,11 +172,11 @@ export function createView(canvas, opts, prepare = null) {
     beads.instanceMatrix.needsUpdate = true
   }
   let quality = low ? 1.22 : 1.68
-  function resize() {
+  function resize(photo = false) {
     const w = canvas.clientWidth || innerWidth,
       h = canvas.clientHeight || innerHeight
     camera.aspect = w / h
-    renderer.setPixelRatio(sceneScale(w, h, devicePixelRatio, quality, low))
+    renderer.setPixelRatio(sceneScale(w, h, devicePixelRatio, quality, low, photo))
     renderer.setSize(w, h, false)
   }
   resize()
@@ -562,7 +562,7 @@ export function createView(canvas, opts, prepare = null) {
       if (frames === 90) {
         if (cost > 3.3 && quality > 0.82) {
           quality = Math.max(0.8, quality * 0.78)
-          resize()
+          resize(!!shot)
         }
         frames = cost = 0
       }

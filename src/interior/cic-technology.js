@@ -382,7 +382,7 @@ function classes(f) {
     ],
     computing: ['112', 'english sophomore humanities through the arts classroom computer science II 2'],
     coding: ['113', 'python programming computing computer science I 1 robotics robots game programming'],
-    digital: ['132', 'graphic design photography digital arts film'],
+    digital: ['132', 'graphic design digital photography digital arts film animation production'],
   }
   for (const r of f.rooms) {
     const row = schedule[r.id]

@@ -17,7 +17,15 @@ function sleeve(
 ) {
   const skin = (x, y) => {
     if (short && y < 0.912) return [elbow, wrist, MathUtils.smoothstep(0.912 - y, 0, 0.058)]
-    if (y > 1.31) return [arm, chest, MathUtils.smoothstep(0.213 - s * x, 0, 0.1)]
+    if (y > 1.31)
+      return [
+        arm,
+        chest,
+        Math.min(
+          1,
+          MathUtils.smoothstep(0.248 - s * x, 0, 0.126) + 0.63 * MathUtils.smoothstep(y, 1.377, 1.457),
+        ),
+      ]
     return [arm, elbow, MathUtils.smoothstep(1.122 - y, -0.064, 0.064)]
   }
   const levels = [
@@ -31,22 +39,26 @@ function sleeve(
     [1.122, 0.067, -0.096, 0.038, s * 0.222],
     [1.164, 0.062, -0.09, 0.044, s * 0.22, 0.87],
     [1.185, 0.068, -0.089, 0.05, s * 0.22],
-    [1.318, 0.075, -0.089, 0.07, s * 0.212],
-    [1.382, 0.076, -0.087, 0.076, s * 0.207],
-    [1.434, 0.065, -0.076, 0.068, s * 0.196],
-    [1.455, 0.047, -0.054, 0.045, s * 0.18],
-    [1.465, 0.018, -0.032, 0.02, s * 0.17],
+    [1.318, 0.068, -0.082, 0.064, s * 0.211],
+    [1.382, 0.068, -0.077, 0.068, s * 0.203],
+    [1.428, 0.057, -0.071, 0.057, s * 0.188],
+    [1.451, 0.044, -0.054, 0.045, s * 0.167],
+    [1.46, 0.018, -0.032, 0.02, s * 0.153],
   ]
   const light = short ? [10, 11, 12, 14] : [0, 2, 5, 7, 10, 12, 14]
   if (short) {
     const armSkin = [
       [0.854, 0.023, -0.041, 0.019, 0.23 * s, 0.92],
       [1.036, 0.049, -0.081, 0.024, 0.225 * s],
-      [1.119, 0.046, -0.08, 0.021, 0.222 * s],
+      [1.122, 0.045, -0.094, 0.012, 0.222 * s],
       [1.173, 0.052, -0.081, 0.031, 0.221 * s],
       [1.292, 0.059, -0.084, 0.046, 0.217 * s, 0.8],
       [1.355, 0.056, -0.076, 0.048, 0.21 * s, 0.65],
     ]
+    if (compact && handQueue) {
+      armSkin.splice(2, 0, [1.092, 0.046, -0.09, 0.021, 0.223 * s])
+      armSkin.splice(4, 0, [1.148, 0.045, -0.086, 0.018, 0.221 * s])
+    }
     if (!compact) {
       armSkin.splice(
         1,
@@ -76,7 +88,6 @@ function sleeve(
       )
     }
     loft(skin, Skin, armSkin)
-    if (compact && handQueue) oval(elbow, Skin, 0.222 * s, 1.122, -0.026, 0.046, 0.048, 0.046, 0.93)
     levels[10] = [1.249, 0.068, -0.091, 0.068, 0.217 * s, 0.86]
   }
   loft(
@@ -373,26 +384,42 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
     [1.239, 0.174, -0.126, 0.119],
     [1.298, 0.182, -0.133, 0.125],
     [1.364, 0.19, -0.127, 0.119],
-    [1.411, 0.209, -0.11, 0.101],
-    [1.442, 0.193, -0.093, 0.087, 0, 0.9],
-    [1.457, 0.16, -0.083, 0.08, 0, 0.64],
+    [1.411, 0.194, -0.114, 0.103],
+    [1.442, 0.184, -0.1, 0.088, 0, 0.95],
+    [1.462, 0.146, -0.089, 0.081, 0, 0.91],
     [1.481, 0.097, -0.079, 0.073, 0, 0.54],
     [1.485, 0.051, -0.058, 0.063, 0, 0.36],
   ]
   const simple = [0, 3, 7, 10, 12, 14, 15]
   if (compact) levels[0] = [0.918, 0.186, -0.142, 0.127, 0, 0.73]
   if (short) {
-    levels[14] = [1.466, 0.088, -0.074, 0.078, 0, 0.89]
-    levels[15] = [1.471, 0.06, -0.058, 0.06, 0, 0.65]
+    // Light cotton follows the collarbone. The broad base of the neck
+    // meets a raised knit collar. Most of the drape hangs off the chest.
+    levels[0] = [0.913, 0.177, -0.129, 0.113, 0, 0.87]
+    levels[1] = [0.919, 0.179, -0.13, 0.115, 0, 1.018]
+    levels[2] = [0.923, 0.177, -0.129, 0.114, 0, 0.88]
+    levels[3] = [0.94, 0.178, -0.132, 0.116]
+    levels[4] = [0.982, 0.178, -0.133, 0.118]
+    levels[5] = [1.03, 0.17, -0.13, 0.118, 0, 0.91]
+    levels[6] = [1.087, 0.165, -0.121, 0.11]
+    levels[7] = [1.15, 0.163, -0.119, 0.11]
+    levels[8] = [1.236, 0.171, -0.119, 0.115]
+    levels[9] = [1.298, 0.18, -0.124, 0.123]
+    levels[10] = [1.365, 0.192, -0.122, 0.121]
+    levels[11] = [1.412, 0.192, -0.11, 0.102]
+    levels[12] = [1.442, 0.179, -0.1, 0.089]
+    levels[13] = [1.46, 0.146, -0.092, 0.083]
+    levels[14] = [1.484, 0.092, -0.086, 0.078, 0, 0.94]
+    levels[15] = [1.493, 0.062, -0.064, 0.065, 0, 0.65]
     if (!compact)
       levels.splice(
         15,
         0,
-        [1.468, 0.079, -0.072, 0.076, 0, 0.96],
-        [1.4685, 0.076, -0.069, 0.075, 0, 0.65],
-        [1.47, 0.075, -0.069, 0.075, 0, 0.92],
-        [1.473, 0.063, -0.06, 0.067, 0, 0.94],
-        [1.47, 0.06, -0.058, 0.063, 0, 0.64],
+        [1.488, 0.082, -0.081, 0.077, 0, 0.97],
+        [1.489, 0.079, -0.078, 0.076, 0, 0.58],
+        [1.493, 0.079, -0.079, 0.076, 0, 0.82],
+        [1.498, 0.063, -0.072, 0.066, 0, 1.04],
+        [1.497, 0.061, -0.069, 0.065, 0, 0.62],
       )
   }
   loft(zip, Jacket, compact ? levels.filter((v, i) => simple.includes(i)) : levels, {
@@ -400,11 +427,34 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
     power: 0.8,
     bend(v, a, i) {
       if (short && v.y > 1.405) {
-        const t = MathUtils.smoothstep(v.y, 1.405, 1.465)
-        v.y -= 0.021 * t * Math.max(0, Math.cos(a)) ** 2
+        const t = MathUtils.smoothstep(v.y, 1.405, 1.495)
+        v.y -= 0.027 * t * Math.max(0, Math.cos(a)) ** 2
+        v.y += 0.006 * t * Math.max(0, -Math.cos(a)) ** 2
         v.z += 0.009 * t * Math.max(0, Math.cos(a)) ** 4
       }
-      if (!compact && i >= 3 && i < 12) {
+      if (short) {
+        const side = Math.abs(Math.sin(a))
+        const drape = 1 - MathUtils.smoothstep(v.y, 1.31, 1.476)
+        // Tension under each arm draws a diagonal tuck down toward
+        // the centre. Keep the double seam at the hem continuous.
+        const tuck = (v.y - 1.061 - 0.209 * side + 0.034 * Math.sin(a)) / 0.038
+        const ridge = Math.exp(-tuck * tuck) - 0.68 * Math.exp(-((tuck + 1.17) ** 2))
+        const gather =
+          (0.59 * Math.sin(7 * a + 3 * v.y) +
+            0.47 * Math.sin(9 * a - 4 * v.y) +
+            0.46 * Math.sin(4 * a + 5 * v.y)) *
+          drape
+        const crease = 0.0098 * gather + 0.017 * ridge
+        v.x += Math.sin(a) * crease
+        v.z += Math.cos(a) * crease
+        v.y +=
+          drape * (0.009 * Math.sin(2 * a) + 0.005 * Math.sin(6 * a + v.y * 4)) -
+          0.018 *
+            MathUtils.smoothstep(Math.abs(v.x), 0.132, 0.205) *
+            MathUtils.smoothstep(v.y, 1.375, 1.447)
+        v.shade *= 1 + 0.107 * gather + 0.193 * ridge
+      }
+      if (!compact && i >= 3 && i < 12 && !short) {
         const ripple = 0.006 * Math.sin(7 * a + i * 0.48)
         v.z += ripple + 0.003 * Math.sin(4 * a + i)
         v.x += 0.003 * Math.sin(6 * a + i * 0.7)
@@ -413,21 +463,56 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
       }
       if (visitor) {
         const underArm = MathUtils.smoothstep(Math.abs(v.x), 0.124, 0.177)
-        const back = MathUtils.smoothstep(-v.z, 0.066, 0.091)
-        v.shade *= 1 - 0.241 * Math.max(underArm, back)
+        const back = MathUtils.smoothstep(-v.z, 0.066, 0.091) * 0.42
+        v.shade *= 1 - (1 - MathUtils.smoothstep(v.y, 1.34, 1.432)) * 0.226 * Math.max(underArm, back)
       } else if (v.z < -0.079 || Math.abs(v.x) > 0.137) v.shade *= 0.68
     },
   })
   if (short) return
   // A folded fleece hood rolls from the collar over the top of the pack.
   const collar = []
+  // Inside, a loose hood hangs down between the shoulder blades. The
+  // day pack supports the same collar higher on the outdoor character.
+  if (visitor) {
+    loft(
+      chest,
+      Jacket,
+      [
+        [1.238, 0.021, -0.139, -0.128, -0.006, 0.76],
+        [1.264, 0.063, -0.152, -0.122, -0.005, 0.94],
+        [1.306, 0.093, -0.165, -0.11, 0.002, 0.93],
+        [1.336, 0.108, -0.173, -0.103, 0.003, 0.91],
+        [1.367, 0.116, -0.181, -0.112, 0.005, 0.92],
+        [1.395, 0.121, -0.166, -0.097, 0.004, 0.69],
+        [1.431, 0.126, -0.164, -0.069, 0.002, 0.86],
+        [1.463, 0.114, -0.154, -0.051, 0, 0.75],
+        [1.488, 0.079, -0.132, -0.071, 0, 0.75],
+      ],
+      {
+        n: 18,
+        power: 0.88,
+        bend(v, a, i) {
+          const peak = Math.cos(a * 3 + i * 0.62) + 0.74 * Math.sin(a * 5 - i * 0.24)
+          const weight = MathUtils.smoothstep(-v.z, 0.105, 0.16)
+          v.z += peak * 0.009 * weight
+          v.y += 0.018 * Math.sin(a) * Math.sin(a) + 0.006 * Math.sin(4 * a - i * 0.47)
+          v.shade *= 1 - 0.12 * peak * weight
+        },
+      },
+    )
+  }
   for (let i = 0; i <= 18; i++) {
     const a = 0.26 + (i / 18) * (Math.PI * 2 - 0.52)
+    const rear = visitor ? Math.max(0, -Math.cos(a)) : 0
     collar.push([
-      0.117 * Math.sin(a),
-      1.447 - 0.041 * Math.cos(a) + 0.025 * Math.sin(a) ** 2,
-      -0.028 + 0.124 * Math.cos(a),
-      0.67 + 0.38 * Math.sin(a) ** 2,
+      (0.117 - 0.011 * rear) * Math.sin(a),
+      1.447 -
+        0.041 * Math.cos(a) +
+        0.025 * Math.sin(a) ** 2 -
+        0.044 * rear ** 3.2 +
+        0.009 * rear * Math.cos(4 * a),
+      -0.028 + 0.124 * Math.cos(a) + 0.009 * rear,
+      0.67 + 0.38 * Math.sin(a) ** 2 - 0.128 * rear,
     ])
   }
   pipe(chest, Jacket, collar, 0.043, 0.048, 0.89, compact ? 5 : visitor ? 9 : 12)
@@ -582,7 +667,13 @@ export function clothes(fabric, rig, colors) {
 }
 
 export function shirt(fabric, rig, colors) {
-  top(fabric, rig, colors)
+  const tint = colors.Jacket
+  const yarn = typeof tint === 'string' ? { color: tint } : tint
+  // Keep seam coordinates on the corresponding panels. The numbered
+  // finishes also distinguish striped pieces in the single shared mesh.
+  const style = yarn.finish === 4 ? 4 : 5
+  top(fabric, rig, { ...colors, Jacket: { ...yarn, finish: style } })
   const cut = fabric.visitor ? seatedSleeve : sleeve
-  for (const side of rig.sides) cut(fabric, rig.chest, side, colors)
+  for (const side of rig.sides)
+    cut(fabric, rig.chest, side, { ...colors, Jacket: { ...yarn, finish: style + 2 } })
 }

@@ -60,26 +60,41 @@ function append(geo, rig, start, first, ranges) {
   const src = pattern(rig.portrait)
   const attrs = geo.attributes
   const remap = boneList(rig).map((bone) => bone.slot)
-  const tones = [null, new T.Color(skin), new T.Color(hair), null, new T.Color(jacket)]
+  const yarn = new T.Color(jacket)
+  const tones = [null, new T.Color(skin), new T.Color(hair), null, yarn, yarn, yarn, yarn]
   const n = src.attributes.position.count
   for (const [name, a] of Object.entries(src.attributes)) {
     attrs[name].array.set(a.array, start * a.itemSize)
   }
   const slots = attrs.skinIndex.array
   const color = attrs.color.array
-  let eyeStart = -1
+  const lids = joints.indexOf('eyes'),
+    head = joints.indexOf('head')
+  let active
   for (let i = start; i < start + n; i++) {
-    if (attrs.finish.array[i] === 3) {
-      if (eyeStart < 0) eyeStart = i
-    } else if (eyeStart >= 0) {
-      ranges.push({ rig, first: eyeStart, end: i })
-      eyeStart = -1
-    }
+    // The cornea and both lids share the blinking joint and follow
+    // vertical gaze together. The templates use the joint order above.
+    // Restrict jaw movement to the lower face. The neck uses a blend
+    // of spine and head weights and must stay connected to the collar.
+    const slot = slots[i * 4]
+    const jaw =
+      slot === head &&
+      attrs.finish.getX(i) === 1 &&
+      attrs.skinWeight.getX(i) === 1 &&
+      attrs.position.getY(i) < 1.582
+    if (slot === lids || jaw) {
+      if (!active || active.jaw !== jaw) {
+        active = { rig, first: i, jaw, x: 0, y: 0 }
+        ranges.push(active)
+      }
+      active.end = i + 1
+    } else active = undefined
     slots[i * 4] = remap[slots[i * 4]]
     slots[i * 4 + 1] = remap[slots[i * 4 + 1]]
     const dye = tones[attrs.finish.array[i]]
     if (!dye) continue
-    if (attrs.finish.array[i] === 4 && !rig.portrait.stripe) attrs.finish.array[i] = 0
+    // A plain shirt uses the same pattern, with the low bit set on both cuts.
+    if (attrs.finish.array[i] >= 4 && !rig.portrait.stripe) attrs.finish.array[i] |= 1
     color[3 * i] *= dye.r
     color[3 * i + 1] *= dye.g
     color[3 * i + 2] *= dye.b
@@ -118,12 +133,26 @@ export function gazeOffset(rig, out) {
   return out.set(target.x * 11, target.y * 11).clampLength(0, 5.15)
 }
 
+// A few uneven syllables, then a pause. Drive the jaw from the same
+// simulation clock as the hands so a still scene never keeps talking.
+// The lower face reuses the two offset bytes in 1/16 millimetre units.
+function speech(time) {
+  if (!Number.isFinite(time)) return 0
+  const phrase = T.MathUtils.smoothstep(Math.sin(2.05 * time + 0.32), -0.84, -0.16)
+  const beat =
+    Math.sin(18.31 * time + 0.31) +
+    0.425 * Math.sin(24.57 * time + 1.69) +
+    0.247 * Math.sin(7.83 * time - 0.45)
+  return 6.86 * phrase * T.MathUtils.smoothstep(beat, -0.944, 1.37)
+}
+
 const offset = new T.Vector2()
 function follow(geometry, ranges, reset = false) {
   const a = geometry.attributes.eyeOffset
   if (!reset) a.clearUpdateRanges()
   for (const range of ranges) {
-    gazeOffset(range.rig, offset)
+    if (range.jaw) offset.set(speech(range.rig.speechTime), 0)
+    else gazeOffset(range.rig, offset)
     const x = Math.round(16 * offset.x),
       y = Math.round(16 * offset.y)
     if (x === range.x && y === range.y) continue
@@ -140,6 +169,8 @@ function follow(geometry, ranges, reset = false) {
 // foreground. Hysteresis keeps small movements from swapping the mesh.
 export function closeFaces(parent, actors, limit) {
   const point = new T.Vector3()
+  const forward = new T.Vector3()
+  const towardEye = new T.Vector3()
   let visible = 0
   const scores = new Float32Array(actors.length),
     ranges = []
@@ -151,8 +182,15 @@ export function closeFaces(parent, actors, limit) {
     let selected = 0
     for (let i = 0; i < actors.length; i++) {
       if (!(mask & (1 << i))) continue
-      actors[i].rig.head.getWorldPosition(point)
+      const { head } = actors[i].rig
+      head.getWorldPosition(point)
       point.y += 0.097
+      // A telephoto classroom view often contains several nearer heads
+      // facing away. Reserve detail for visible eyes before the nearest
+      // backs of heads, preserving the distance threshold and hysteresis.
+      forward.setFromMatrixColumn(head.matrixWorld, 2).normalize()
+      towardEye.setFromMatrixPosition(eye.matrixWorld).sub(point).normalize()
+      const facing = T.MathUtils.smoothstep(forward.dot(towardEye), -0.25, 0.69)
       point.applyMatrix4(eye.matrixWorldInverse)
       if (point.z > -0.06) continue
       const size = (0.224 * focal) / -point.z
@@ -176,7 +214,7 @@ export function closeFaces(parent, actors, limit) {
         }
         if (!seen) continue
       }
-      scores[i] = score
+      scores[i] = score * (1 + 1.33 * facing)
       selected |= 1 << i
     }
     let picked = 0

@@ -8,7 +8,7 @@ import { drawPlan, mapPoint } from './map.js'
 import { itinerary } from './itinerary.js'
 import { planControls } from './plan-control.js'
 import { frameForRoom } from './viewpoints.js'
-import { findRooms } from './search.js'
+import { findRooms, shopCourse } from './search.js'
 import { interiors as previews, previewImage } from '../media.js'
 import { icon } from '../icons.js'
 import { interiorLink } from '../links.js'
@@ -462,6 +462,25 @@ export function interiors({
         grid.append(...list.map(card))
         content.append(make('h3', title), grid)
       }
+      return
+    }
+    if (shopCourse(input)) {
+      const message = make(
+        'p',
+        'The fall 2026 timetable lists Modern Design in the Maintenance Shop. It does not say which building. The models below show the two earlier sheds and the newer shop design.',
+        'courseNote',
+      )
+      message.setAttribute('role', 'status')
+      const docs = make('a', 'View the schedule')
+      docs.href = 'https://www.asmsa.org/wp-content/uploads/2026/08/MasterScheduleF26.pdf#page=3'
+      docs.target = '_blank'
+      docs.rel = 'noopener noreferrer'
+      message.append(' ', docs)
+      const grid = make('div', null, 'buildingGrid')
+      grid.append(
+        ...directory.filter((b) => ['shop-east', 'shop-west', 'woodshop'].includes(b.id)).map(card),
+      )
+      content.append(make('h3', 'Modern Design'), message, grid)
       return
     }
     const result = findRooms(input)
