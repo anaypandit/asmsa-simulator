@@ -4,6 +4,8 @@
 // build the rooms, not independent measurements. No photos are required.
 import { germainMarks, secondClass } from './germain-landmarks.js'
 import { hilbertMarks } from './hilbert-landmarks.js'
+import { studioMarks } from './studio-landmarks.js'
+import { digitalMarks } from './digital-landmarks.js'
 import { entryMarks } from './entry-landmarks.js'
 import { benchMarks } from './chemistry-landmarks.js'
 import { japaneseMarks, motionMarks } from './classroom-landmarks.js'
@@ -82,6 +84,8 @@ observe('westflight', 772, ({ pieces, at }) => {
   }
 })
 observe('landing', 2048, landingMarks)
+observe('digital', 1023, digitalMarks)
+observe('studio', 1023, studioMarks)
 observe('robotics', 917, roboticsMarks)
 observe('reslife', 1024, deskMarks)
 observe('commons', 980, commonsMarks)

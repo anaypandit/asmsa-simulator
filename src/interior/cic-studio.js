@@ -1,13 +1,8 @@
 import { mounted } from './mounts.js'
-import { half } from './model.js'
-import { chair, ink, paper, maple, steel, book, cabinet, table, navy, teal } from './furniture.js'
-import { notes, pencils } from './teach-details.js'
-import { graphicsDisplay } from './teach-gallery.js'
-import { interiors, views as campus, webp } from '../media.js'
+import { stillLife } from './still-life.js'
+import { frame, half } from './model.js'
+import { ink, paper, maple, steel, book, cabinet } from './furniture.js'
 
-// A temporary project inspired by ASMSA’s digital photography and graphic
-// design courses. The campus photographs on the tables and pin-up rail
-// are views rendered locally by prepare-views and prepare-interiors.
 const black = 'metal #383b3d',
   matte = 'rubber #222427'
 function tripod(q, height, span) {
@@ -25,30 +20,53 @@ function tripod(q, height, span) {
   q.block(0, 0, span * 1.43, span * 1.53, height)
   q.shade(0, 0, span * 1.34, span * 1.32, 0.408)
 }
-function lamp(q) {
-  tripod(q, 1.908, 0.409)
-  q.soft(0, 1.91, -0.057, 0.209, 0.169, 0.371, black, 0, 0.336)
-  q.rod([0, 1.86, -0.169], [0, 1.868, -0.314], 0.063, ink)
-  const p = q.at(0, 0.092, 0, 1.846)
-  const edge = (i, r, d) => {
-    const x = Math.cos(((i + 0.5) * Math.PI) / 4) * r,
-      y = Math.sin(((i + 0.5) * Math.PI) / 4) * r
-    return [x, y * 0.939 - d * 0.342, y * 0.342 + d * 0.939]
+// Both diffusers are rectangular. Roll the front and rear hoops before
+// tilting the whole unit so its stays meet the four corners cleanly.
+function softbox(world, x, z, yaw, y, tilt, roll, w, h, depth) {
+  const base = world.at(x, z, yaw)
+  // Slim telescoping lighting stands spread only at floor level.
+  base.cyl(0, 0.582, 0, 0.026, 1.164, black)
+  base.cyl(0, (y + 1.027) / 2, 0, 0.018, y - 1.026, black)
+  for (const h of [0.284, 0.479, 1.104, y - 0.137]) {
+    base.cyl(0, h, 0, 0.037, 0.033, matte)
+    base.rod([0, h, 0], [0.032, h + 0.023, 0.017], 0.01, black)
   }
-  for (let i = 0; i < 8; i++) {
-    const a = edge(i, 0.457, 0.378),
-      b = edge(i + 1, 0.457, 0.378)
-    const c = edge(i + 1, 0.129, 0),
-      d = edge(i, 0.129, 0)
-    p.poly([a, b, c, d], 'fabric #2d3033')
-    p.rod(a, d, 0.009, ink)
-    p.rod(a, b, 0.014, matte)
+  for (let i = 0; i < 3; i++) {
+    const q = base.at(0, 0, (i * Math.PI * 2) / 3)
+    q.rod([0, 0.477, 0], [0, 0.021, 0.296], 0.021, black)
+    q.rod([0, 0.281, 0], [0, 0.155, 0.213], 0.012, black)
+    q.soft(0, 0.016, 0.296, 0.037, 0.032, 0.052, matte)
   }
-  p.poly(
-    Array.from({ length: 8 }, (_, i) => edge(i, 0.453, 0.371)),
-    'glow #fffdf1',
-  )
-  p.light(0, -0.183, 0.683, 2.635, 1.671, '#fffbf4')
+  base.block(0, 0, 0.434, 0.429, y)
+  base.shade(0, 0, 0.501, 0.487, 0.348)
+  const f = base.at(0, 0, 0, y)
+  f.soft(0, 0.005, -0.008, 0.127, 0.141, 0.104, black, 0, tilt)
+  f.cylinder(0, 0.015, -0.063, 0.101, 0.017, 0.101, matte, 0, half + tilt)
+  f.cylinder(0, -0.063, 0.011, 0.043, 0.174, 0.043, black, 0, 0, half)
+  f.cylinder(0.099, -0.063, 0.011, 0.047, 0.035, 0.047, matte, 0, 0, half)
+  const vector = (x, h, d) => {
+    const u = x * Math.cos(roll) - h * Math.sin(roll)
+    const v = h * Math.cos(roll) + x * Math.sin(roll)
+    return [u, v * Math.cos(tilt) - d * Math.sin(tilt), v * Math.sin(tilt) + d * Math.cos(tilt)]
+  }
+  const rectangle = (w, h, d) => [
+    vector(w / 2, h / 2, d),
+    vector(-w / 2, h / 2, d),
+    vector(-w / 2, -h / 2, d),
+    vector(w / 2, -h / 2, d),
+  ]
+  const front = rectangle(w, h, depth)
+  const collar = rectangle(0.111, 0.112, 0.015)
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4
+    f.poly([collar[i], collar[j], front[j], front[i]], 'fabric #1e2026')
+    f.rod(collar[i], front[i], 0.008, black)
+    f.rod(front[i], front[j], 0.014, matte)
+  }
+  f.poly(front, 'glow #fafcff')
+  f.light(...vector(0, 0, depth + 0.08), 2.288, 1.293, '#e8efff', true)
+  f.block(0, depth * 0.33, w * 0.61, depth * 0.621, h * 0.669, 0, -h * 0.419)
+  f.block(0, depth * 0.81, w * 0.984, depth * 0.419, h * 1.02, 0, -h * 0.613)
 }
 function lens(q, l = 0.109) {
   q.cyl(0, l / 2, 0, 0.081, l, ink)
@@ -57,114 +75,218 @@ function lens(q, l = 0.109) {
   q.cyl(0, l, 0, 0.066, 0.006, 'metal #194054')
   q.cyl(0, l + 0.004, 0, 0.054, 0.003, '#19232e')
 }
-function camera(q) {
-  q.soft(0, 0.062, 0, 0.183, 0.121, 0.077, matte)
-  q.soft(0.067, 0.068, 0.029, 0.055, 0.124, 0.097, ink)
-  q.soft(0.001, 0.119, -0.01, 0.079, 0.071, 0.084, black)
-  q.box(0, 0.065, -0.041, 0.123, 0.083, 0.009, black)
-  q.box(0, 0.066, -0.048, 0.114, 0.071, 0.005, '#132432')
-  q.box(0, 0.132, -0.061, 0.052, 0.026, 0.024, matte)
-  for (const s of [-1, 1]) q.cyl(s * 0.065, 0.128, 0.001, 0.032, 0.024, black)
-  q.cyl(0.073, 0.119, 0.054, 0.018, 0.034, steel)
-  for (const [z, d, w, c] of [
-    [0.04, 0.106, 0.016, steel],
-    [0.088, 0.095, 0.092, ink],
-    [0.072, 0.098, 0.026, matte],
-    [0.13, 0.1, 0.018, matte],
-    [0.136, 0.104, 0.003, '#c98847'],
-    [0.155, 0.108, 0.036, ink],
-    [0.172, 0.094, 0.006, '#19425c'],
-    [0.175, 0.077, 0.005, '#192435'],
-  ]) {
-    q.cylinder(0, 0.065, z, d, w, d, c, 0, half)
+// A wire shelf is visible behind the camera. Its equipment, cans and
+// bags are generic examples. The grid and rear extent are inferred.
+function rack(world) {
+  const f = world.at(-4.317, -1.082)
+  for (const x of [-0.475, 0.475])
+    for (const z of [-0.228, 0.228]) {
+      f.cyl(x, 1.045, z, 0.026, 2.09, black)
+      f.cyl(x, 0.032, z, 0.04, 0.064, matte)
+      for (const y of [0.101, 0.525, 1.116, 1.718]) f.cyl(x, y, z, 0.04, 0.066, matte)
+    }
+  for (const y of [0.101, 0.525, 1.116, 1.718]) {
+    const s = f.at(0, 0, 0, y)
+    for (const z of [-0.232, 0.232]) s.box(0, 0, z, 0.966, 0.051, 0.021, black)
+    for (const x of [-0.478, 0.478]) s.box(x, 0, 0, 0.015, 0.043, 0.46, black)
+    for (let i = -13; i <= 13; i++)
+      s.rod([i * 0.035, 0.021, -0.238], [i * 0.035, 0.021, 0.238], 0.006, black)
   }
-}
-function sweep(f) {
-  const warm = 'plaster #e8dfcf',
-    width = 2.175
-  for (const s of [-1, 1]) {
-    const x = s * 1.218
-    f.cyl(x, 1.324, 0, 0.047, 2.648, black)
-    f.box(x, 0.038, 0.15, 0.132, 0.076, 0.548, ink)
-    f.block(x, 0.129, 0.132, 0.568, 2.66)
+  caseBox(f.at(-0.131, -0.018, 0.023, 1.743), 1)
+  f.soft(0.26, 1.778, 0.02, 0.211, 0.071, 0.278, ink)
+  // Clamps, folded stands, a roll of paper, a small storage carton.
+  const clamp = f.at(0.265, 0.025, -0.484, 1.814)
+  clamp.soft(0, 0.03, 0, 0.155, 0.054, 0.064, black)
+  clamp.rod([-0.04, 0.014, 0], [-0.088, 0.153, 0.011], 0.019, black)
+  clamp.rod([0.023, 0.014, 0], [0.036, 0.151, 0.006], 0.015, black)
+  clamp.soft(0.029, 0.149, 0.006, 0.062, 0.027, 0.026, matte)
+  const mid = f.at(0, 0, 0, 1.141)
+  for (let i = 0; i < 3; i++)
+    book(
+      mid.at(-0.274, 0.012, 0.36 - 0.121 * i, 0.003 + 0.035 * i),
+      0.216,
+      ['#344c66', '#7e7c6b', '#935a45'][i],
+      0.031,
+      0.242,
+    )
+  for (const [i, c] of ['#324282', '#efeee3', '#787c6d'].entries()) {
+    const q = mid.at(-0.063 + 0.106 * i, 0.082 - 0.078 * (i % 2))
+    q.bottle(0, 0.105, 0, 0.073, 0.21, 0.073, 'glaze ' + c)
+    q.cyl(0, 0.212, 0, 0.04, 0.017, paper)
+    q.sleeve(0, 0.081, 0, 0.074, 0.036, 0.074, '#d8d3c9')
   }
-  f.rod([-1.251, 2.627, 0], [1.251, 2.627, 0], 0.034, steel)
-  f.cylinder(0, 2.627, 0, 0.139, width + 0.017, 0.139, warm, 0, 0, half)
-  table(f.at(0, 0.74), width, 1.245, 0.846, maple)
-  f.box(0, 1.994, 0.056, width, 1.275, 0.012, warm)
-  for (let i = 0; i < 12; i++) {
-    const theta = (i * Math.PI) / 24
-    const a = (t) => [0, 1.358 - 0.505 * Math.sin(t), 0.561 - 0.505 * Math.cos(t)]
-    f.beam(a(theta), a(theta + Math.PI / 24), width, warm, 0.011)
-  }
-  f.box(0, 0.851, 0.956, width, 0.009, 0.801, warm)
-  const q = f.at(0, 0.92, 0.159, 0.859)
-  q.box(-0.157, 0.087, 0.046, 0.324, 0.174, 0.326, '#b17853')
-  q.box(0.113, 0.163, -0.099, 0.251, 0.326, 0.207, '#47776f')
-  q.ball(-0.111, 0.298, 0.012, 0.246, 0.246, 0.246, '#ebc574')
-  q.cyl(0.178, 0.081, 0.139, 0.172, 0.162, '#ded9bf')
-  q.cyl(0.178, 0.164, 0.139, 0.154, 0.009, '#998b75')
-  q.cyl(0.178, 0.169, 0.139, 0.119, 0.009, '#483a26')
-  for (const s of [-1, 1]) lamp(f.at(0.908 * s, 2.014, -s * 2.253))
-  const still = f.at(0, 3.372, Math.PI)
-  tripod(still, 1.227, 0.491)
-  still.soft(0, 1.23, 0, 0.116, 0.084, 0.107, ink)
-  still.rod([0.045, 1.24, 0], [0.165, 1.16, -0.281], 0.021, black)
-  still.rod([0.162, 1.16, -0.281], [0.206, 1.129, -0.362], 0.033, matte)
-  camera(still.at(0, 0, 0, 1.271))
-}
-function exhibit(f, id) {
-  f.box(0, 0, 0, 1.446, 0.832, 0.039, ink)
-  f.box(0, 0, 0.021, 1.396, 0.784, 0.007, paper)
-  f.panel(0, 0.017, 0.026, 1.24, 0.62, 'framed-' + id, interiors[id])
-}
-export function artDesk(f, j) {
-  table(f, 2.511, 1.064, 0.769, maple)
-  const work = f.at(0, 0, 0, 0.773)
-  for (const s of [-1, 1]) chair(f.at(0.72 * s, 0.837, Math.PI + 0.113 * s), s * j > 0 ? teal : '#454c4e')
-  const cut = work.at(-0.579, -0.035, 0.058)
-  cut.box(0, 0.004, 0, 0.853, 0.612 * 0.01, 0.595, '#356158')
-  for (let i = 0; i < 22; i++) cut.box(i * 0.038 - 0.401, 0.008, 0, 0.001, 0.001, 0.573, '#c4ca96')
-  for (let i = 0; i < 16; i++) cut.box(0, 0.008, i * 0.037 - 0.278, 0.83, 0.0012, 0.001, '#c4ca96')
-  cut.box(-0.161, 0.011, 0.077, 0.035, 0.006, 0.375, steel, 0.123)
-  for (let i = 0; i < 3; i++) {
-    const q = cut.at(-0.258 + i * 0.226, ((i % 2) - 0.5) * 0.129, i * 0.207 - 0.29, 0.019 + i * 0.004)
-    const id = (j > 0 ? ['clock', 'panorama', 'plaza'] : ['courtyard', 'stairs', 'cic'])[i]
-    q.box(0, 0.001, 0, 0.228, 0.003, 0.161, paper)
-    q.panel(0, 0.003, 0, 0.204, 0.135, 'proof-' + id, webp(campus[id]), 0, -half)
-  }
-  notes(work.at(0.29, 0.064, 0.163))
-  pencils(work.at(-1.054, -0.323))
-  if (j === 1) {
-    camera(work.at(0.823, 0.044, -0.732))
-    for (let i = 0; i < 3; i++) lens(work.at(0.682 + 0.166 * i, -0.231), 0.09 + 0.027 * i)
-  } else {
-    book(work.at(0.798, 0.269, 0.143), 0.214, navy, 0.04)
-    const monitor = work.at(0.791, -0.269)
-    monitor.box(0, 0.016, 0, 0.25, 0.028, 0.173, steel)
-    monitor.box(0, 0.134, 0, 0.097, 0.265, 0.056, steel)
-    graphicsDisplay(monitor.at(0, 0.043, 0, 0.379), 0.617, 1)
-    monitor.soft(0, 0.012, 0.291, 0.413, 0.023, 0.154, ink)
-  }
+  mid.cylinder(0.304, 0.056, 0, 0.114, 0.273, 0.114, '#e8dfcd', 0, half)
+  mid.cylinder(0.304, 0.056, 0.139, 0.066, 0.004, 0.066, '#78685a', 0, half)
+  const lower = f.at(0, 0, 0, 0.551)
+  caseBox(lower.at(0.184, -0.01), 0)
+  lower.soft(-0.251, 0.081, 0.013, 0.31, 0.155, 0.212, ink)
+  f.soft(-0.106, 0.309, 0.012, 0.437, 0.366, 0.287, 'fabric #c3a37d')
+  f.soft(0.26, 0.26, 0.047, 0.205, 0.268, 0.25, 'fabric #494344')
+  for (const s of [-1, 1]) f.soft(-0.107 + s * 0.15, 0.31, 0.014, 0.029, 0.369, 0.29, 'fabric #873f39')
+  f.block(0, 0, 0.981, 0.48, 2.094)
+  f.shade(0, 0, 1.12, 0.597, 0.434)
 }
 
-export function studio(f, w, d, H) {
-  const a = w / 2,
-    b = d / 2
-  sweep(f.at(0, -b + 0.399))
-  for (const s of [-1, 1]) {
-    const wall = f.at(s * (a - 0.166), s < 0 ? -1.137 : -0.381, -s * half)
-    exhibit(wall.at(0, 0, 0, 1.635), s > 0 ? 'cic' : 'auditorium')
-    wall.box(0, H - 0.392, 0.019, 4.335, 0.073, 0.055, black)
-    for (const x of [-2.074, 2.074]) wall.cyl(x, H - 0.204, 0.019, 0.022, 0.389, black)
+function reflector(world) {
+  const q = world.at(-2.273, 0.746, -1.296)
+  q.cylinder(0, 0.387, 0, 0.786, 0.018, 0.786, matte, 0, half + 0.193)
+  q.cylinder(0, 0.389, 0.011, 0.754, 0.009, 0.754, 'metal #c59848', 0, half + 0.193)
+  q.cylinder(0, 0.383, -0.012, 0.754, 0.009, 0.754, 'fabric #b5ada0', 0, half + 0.193)
+  q.block(0, 0, 0.784, 0.176, 0.771)
+  const stand = world.at(-2.385, 0.932)
+  stand.cyl(0, 0.382, 0, 0.033, 0.759, black)
+  stand.cyl(0, 0.843, 0, 0.019, 0.228, black)
+  for (const h of [0.677, 0.749, 0.958]) stand.cyl(0, h, 0, 0.045, 0.038, matte)
+  stand.rod([-0.06, 0.943, 0], [0.028, 0.966, 0.003], 0.013, black)
+  for (let i = 0; i < 3; i++) {
+    stand.at(0, 0, 0.367 + (2 * Math.PI * i) / 3).rod([0, 0.275, 0], [0, 0.011, 0.167], 0.013, black)
   }
-  // The editing tables stand in the main lab. Leave a clear aisle on
-  // either side of the tripod in this narrower photographic space.
-  const far = f.at(0.051, b - 0.392, Math.PI)
-  cabinet(far, 2.385, 0.481, 0.817, 'oak #916a4c')
-  const cases = far.at(0, 0, 0, 0.819)
-  for (let j = -1; j <= 1; j++) caseBox(cases.at(j * 0.653, 0.019), j)
-  f.target(-0.152, b - 1.465, Math.PI - 0.061, 0.19)
+  stand.block(0, 0, 0.257, 0.261, 0.988)
+  const plate = mounted(world.at(-2.195, 0.346, -half), 0.008)
+  plate.soft(0, 1.176, 0, 0.084, 0.131, 0.017, '#dfdacc')
+  plate.soft(0, 1.176, 0.014, 0.036, 0.061, 0.013, paper)
+}
+
+function lcd(g, w, h) {
+  // An illustrative live-view study, composed without photographic assets.
+  g.scale(w / 360, h / 212)
+  g.fillStyle = '#252930'
+  g.fillRect(0, 0, 360, 212)
+  g.fillStyle = '#4a4c52'
+  g.fillRect(42, 15, 276, 181)
+  g.fillStyle = '#363538'
+  g.fillRect(42, 151, 276, 45)
+  g.fillStyle = '#d5bd9f'
+  g.fillRect(128, 95, 18, 70)
+  for (let j = 0; j < 3; j++) {
+    g.fillStyle = ['#af3325', '#92211a', '#d44223'][j]
+    g.beginPath()
+    g.arc(112 + j * 23, 67 + 12 * Math.cos(3.1 * j), 19, 0, 2 * Math.PI)
+    g.fill()
+  }
+  g.fillStyle = '#981d17'
+  g.fillRect(197, 118, 43, 47)
+  g.fillRect(177, 164, 84, 9)
+  g.font = '11px Arial, sans-serif'
+  g.fillStyle = '#f6f2e8'
+  g.fillText('M', 9, 19)
+  g.fillText('1/100        F6.3         ISO 3200', 62, 207)
+  g.lineWidth = 1
+  g.strokeStyle = '#66dfb1'
+  g.strokeRect(199, 130, 31, 24)
+  g.strokeStyle = '#efede9'
+  g.strokeRect(330, 17, 16, 9)
+}
+lcd.pixels = 288
+
+function shootingCamera(world) {
+  const base = world.at(-2.9124, 0.7947, -0.18)
+  // Both positions face the same fixed camera. Keep them outside
+  // the spread of the stand and the door's swept arc.
+  const eyeDistance = 0.565
+  base.at(0, -eyeDistance).seat(0, 'operator').tripod = eyeDistance
+  world.at(-3.574, 1.14, 0.509).seat(0, 'observer')
+  tripod(base, 1.205, 0.374)
+  base.soft(0, 1.225, 0, 0.119, 0.076, 0.119, ink)
+  base.rod([0.037, 1.221, 0.013], [0.16, 1.041, -0.264], 0.021, black)
+  base.rod([0.157, 1.045, -0.26], [0.208, 0.97, -0.372], 0.033, matte)
+  base.soft(0, 1.276, 0, 0.097, 0.027, 0.093, black, 0, 0.208)
+  const f = base.at(0, 0, 0, 1.348)
+  const tilt = 0.208
+  const p = (x, h, z) => [
+    x,
+    h * Math.cos(tilt) - z * Math.sin(tilt),
+    h * Math.sin(tilt) + z * Math.cos(tilt),
+  ]
+  f.soft(0, 0, 0, 0.164, 0.125, 0.09, matte, 0, tilt)
+  f.soft(...p(-0.071, 0, 0.022), 0.048, 0.132, 0.128, ink, 0, tilt)
+  f.soft(...p(0, 0.059, -0.009), 0.062, 0.051, 0.082, black, 0, tilt)
+  f.soft(...p(0, 0.061, -0.054), 0.048, 0.034, 0.021, matte, 0, tilt)
+  f.box(...p(0.006, -0.008, -0.047), 0.121, 0.078, 0.008, black, 0, tilt)
+  f.panel(...p(0.006, -0.008, -0.052), 0.111, 0.066, 'studio-camera-lcd', lcd, Math.PI, -tilt, true)
+  for (let i = 0; i < 3; i++)
+    f.cylinder(...p(-0.068, -0.038 + i * 0.024, -0.049), 0.012, 0.006, 0.012, black, 0, half + tilt)
+  for (const s of [-1, 1]) {
+    f.cylinder(...p(s * 0.055, 0.066, 0.006), 0.032, 0.019, 0.032, black, 0, tilt)
+    f.cylinder(...p(s * 0.055, 0.078, 0.006), 0.019, 0.006, 0.019, steel, 0, tilt)
+    f.soft(...p(s * 0.081, 0.038, -0.008), 0.012, 0.019, 0.023, steel, 0, tilt)
+    const strap = [
+      [s * 0.081, 0.029, -0.006],
+      [s * 0.095, -0.083, -0.019],
+      [s * 0.114, -0.27, -0.069],
+      [s * 0.125, -0.438, -0.129],
+      [s * 0.079, -0.623, -0.156],
+      [0, -0.665, -0.174],
+    ]
+    for (let i = 1; i < strap.length; i++) {
+      f.beam(strap[i - 1], strap[i], 0.022, 'fabric #242427', 0.005)
+      const edge = ([x, y, z]) => [x + s * 0.011, y, z + 0.003]
+      f.rod(edge(strap[i - 1]), edge(strap[i]), 0.002, '#943e33')
+    }
+  }
+  for (const [z, d, width, c] of [
+    [0.047, 0.095, 0.017, steel],
+    [0.095, 0.097, 0.095, ink],
+    [0.087, 0.102, 0.028, matte],
+    [0.138, 0.109, 0.021, matte],
+    [0.145, 0.111, 0.004, '#c98847'],
+    [0.163, 0.122, 0.041, ink],
+    [0.183, 0.116, 0.006, matte],
+    [0.186, 0.098, 0.005, 'metal #775744'],
+    [0.189, 0.088, 0.003, 'glaze #192a38'],
+    [0.191, 0.051, 0.0017, '#121820'],
+  ])
+    f.cylinder(...p(0, 0, z), d, width, d, c, 0, half + tilt)
+  f.cylinder(...p(0, 0, 0.193), 0.04, 0.002, 0.04, 'glaze #0f1316', 0, half + tilt)
+  // Grooves on the focus ring, an alignment mark and a knurled dial.
+  const radial = (r, a, z) => p(r * Math.sin(a), r * Math.cos(a), z)
+  for (let i = 0; i < 54; i++) {
+    const a = (Math.PI * 2 * i) / 54
+    f.rod(radial(0.06096, a, 0.147), radial(0.06096, a, 0.18), 0.00271, i % 2 ? matte : '#41403e')
+    if (i % 3 === 0) {
+      const x = -0.054 + 0.0147 * Math.cos(a),
+        z = 0.006 + 0.0147 * Math.sin(a)
+      f.rod(p(x, 0.057, z), p(x, 0.073, z), 0.00227, ink)
+    }
+    if (i % 9 === 0) f.rod(radial(0.0445, a, 0.189), radial(0.0477, a, 0.189), 0.0011, '#beb597')
+  }
+  f.ball(...p(0.044, 0.038, 0.14), 0.005, 0.005, 0.005, '#ce6533')
+  f.soft(...p(0.051, 0.047, 0.047), 0.034, 0.011, 0.002, ink, 0, tilt)
+  for (const s of [-1, 1]) f.rod(p(s * 0.029, 0.059, 0.039), p(s * 0.02, 0.078, 0.031), 0.005, '#5f6365')
+  f.block(0, 0.041, 0.217, 0.302, 0.102, 0, -0.092)
+}
+
+function studioCeiling(world, H) {
+  // Ceiling lamps are off for the light study. The light comes from
+  // the two large diffusers, the low LED and the open classroom door.
+  const q = world.at(-3.635, -0.603, 0, H)
+  q.box(0, -0.012, 0, 0.602, 0.024, 0.603, '#998f83')
+  for (let i = 0; i < 6; i++) {
+    const w = 0.513 - 0.071 * i
+    q.box(0, -0.029 - 0.009 * i, 0, w, 0.014, w, i % 2 ? '#b2aba1' : '#706d6b')
+  }
+  for (const i of [-2, 4]) {
+    const a = q.at(0.30475, i * 0.6095)
+    a.box(0, -0.012, 0, 1.216, 0.024, 0.609, '#8b8580')
+    a.box(0, -0.024, 0, 1.161, 0.013, 0.563, '#d6d1cc')
+    for (const j of [-1, 1]) a.box(0, -0.034, j * 0.172, 1.167, 0.009, 0.012, '#b5b3af')
+  }
+  world.light(-2.138, 1.538, -0.402, 2.386, 1.742, '#ffd4a5')
+  world.light(-2.395, 1.763, 2.273, 2.057, 1.217, '#fffaf1')
+}
+
+export function studio(f, _w, _d, H) {
+  const world = frame(f.model, 0, 0, 0, 0, f.room)
+  // ASMSA DSC1-0870, October 2022. One lens, two bright rectangular
+  // softboxes and a dark sweep provide a lesson in still-life lighting.
+  softbox(world, -2.371, 1.747, -1.4663, 1.858, 0.21586, 0.06577, 0.503, 0.752, 0.40076)
+  softbox(world, -4.3477, 1.0031, 0.33735, 1.9156, 0.02, -0.11942, 0.84488, 0.59826, 0.64688)
+  shootingCamera(world)
+  rack(world)
+  reflector(world)
+  stillLife(world)
+  studioCeiling(world, H)
+  f.target(-0.035, 1.36, Math.PI + 0.113, 0.218)
 }
 function caseBox(q, i) {
   q.soft(0, 0.106, 0, 0.478, 0.203, 0.353, ink)

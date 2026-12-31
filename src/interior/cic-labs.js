@@ -2,7 +2,7 @@ import { classroom, groups } from './seminar.js'
 import { programmingBench } from './maker-lab.js'
 import { writingExercise, codingExercise, blueprint } from './cic-coursework.js'
 import { half, seed } from './model.js'
-import { artDesk } from './cic-studio.js'
+import { digitalLab } from './digital-arts.js'
 import {
   book,
   cabinet,
@@ -255,34 +255,4 @@ function venture(f, w, d) {
   pencils(q.at(0.037, 0.011, 0, 0.771))
   screen(f.at(w / 2 - 0.142, 0, -half, 1.661), 1.859, 'Entrepreneurship')
   f.target(-1.496, 1.122, 2.239, 0.237)
-}
-
-function digitalLab(f, w, d) {
-  // Two cutting tables with proof prints back on to the computer
-  // benches. Keep the glazed wall and the attached studio doors clear.
-  const a = w / 2,
-    b = d / 2
-  const wall = f.at(0, b - 0.145, Math.PI)
-  graphicsDisplay(wall.at(0, 0, 0, 1.637), 3.308, 3)
-  for (const s of [-1, 1]) {
-    const work = f.at(s * 1.867, 1.938, Math.PI)
-    artDesk(work, s)
-    const pc = f.at(s * 1.945, -1.498, Math.PI)
-    table(pc, 2.696, 0.831, 0.762, maple)
-    for (let j = -1; j <= 1; j++) {
-      const q = pc.at(j * 0.866, -0.113)
-      const p = q.at(0, 0, 0, 0.767)
-      p.box(0, 0.024, 0, 0.287, 0.038, 0.191, steel)
-      p.box(0, 0.153, -0.038, 0.069, 0.267, 0.046, steel)
-      graphicsDisplay(p.at(0, 0, 0, 0.394), 0.682, (j + s + 5) % 5)
-      p.box(-0.041, 0.013, 0.281, 0.414, 0.022, 0.185, ink)
-      p.soft(0.274, 0.019, 0.247, 0.078, 0.033, 0.105, graphite)
-      chair(q.at(0, 0.946, Math.PI + 0.068 * j), '#48565f', 'office')
-    }
-  }
-  const proof = f.at(-a + 0.187, -0.133, half, 1.594)
-  for (const s of [-1, 1]) canvasStudy(proof.at(s * 0.683, 0), 1.118, s > 0 ? 3 : 0, true)
-  const end = f.at(a - 0.162, -2.751, -half)
-  pinboard(end, 1.641, true)
-  f.target(3.007, -3.217, -0.546, 0.227)
 }

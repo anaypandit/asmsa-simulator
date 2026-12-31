@@ -495,7 +495,10 @@ try {
     if (shot.captured || shot.lightStudy) {
       const label =
         (shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured ?? shot.lightStudy)).label
-      if (shot.lightStudy) {
+      if (shot.sourceClock) {
+        assert.match(await page.textContent('#photoCredit'), /Oct 10, 2022/)
+        assert.match(await page.getAttribute('#photoLight', 'aria-label'), /Camera time uncertain/)
+      } else if (shot.lightStudy) {
         assert.match(await page.textContent('#photoCredit'), /Uploaded Feb 2026/)
         assert.match(await page.getAttribute('#photoLight', 'aria-label'), /Photo date uncertain/)
       }

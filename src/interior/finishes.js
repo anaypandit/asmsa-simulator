@@ -1,3 +1,4 @@
+import { studioLights, panels as studioPanels, clearVase, studioFinish } from './studio-light.js'
 import { bindingsAtlas } from './printed-media.js'
 import { flightSurface, flightLight, sconces } from './sconce-light.js'
 import { lightVolume } from './irradiance.js'
@@ -675,8 +676,11 @@ export function irradiance(scene, compact) {
     pool(l.x, l.z, 0, l.radius * 1.7, l.radius * 1.7, '0,255,0', Math.min(1, l.power * 0.82))
   const map = new T.CanvasTexture(canvas)
   map.flipY = false
+  const studioRect = studioLights(model, T)
   const uniforms = {
     ...lightVolume(model, compact),
+    ...(studioRect ? { studioRect } : {}),
+    studio: { value: Number(!!studioRect) },
     ...benchWindows(model, T),
     ...(!compact && panelImage(model)),
     lightOffset: { value: scene.floor.base - model.floor.base },
@@ -811,6 +815,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   shader.fragmentShader =
     vary +
     `
+    ${uniforms.studioRect && type === 'glaze' ? studioPanels : ''}
     ${cove ? 'uniform vec4 cove[' + cove + '];' : ''}
     ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
     ${satin ? 'uniform vec3 sash; uniform vec2 sashExtent;' : ''}
@@ -1110,6 +1115,7 @@ function shade(shader, uniforms, repeat, normal, type) {
     `
         : ''
     }
+    ${uniforms.studioRect ? studioFinish(type) : ''}
     #include <opaque_fragment>
     ${type === 'resin' ? 'gl_FragColor.a=1.-.557*smoothstep(.941,.988,n.y);' : type === 'brushed' ? 'gl_FragColor.a=17./255.;' : polish ? `gl_FragColor.a=1.-${polish.toFixed(4)}*smoothstep(.932,.99,n.y)*(1.-smoothstep(.016,.049,abs(hallPosition.y)));` : ''}
   `,
@@ -1198,6 +1204,7 @@ export function finishes(model, compact, environment, outdoor) {
           }
           mat.customProgramCacheKey = () => 'library-glass'
         }
+        if (vessel && uniforms.studioRect) clearVase(mat, uniforms)
         if ((door || vessel) && uniforms.labMap) {
           mat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, uniforms)
@@ -1333,6 +1340,7 @@ export function finishes(model, compact, environment, outdoor) {
           (type === 'resin' && uniforms.benchPanes
             ? '-panes-' + uniforms.benchPanes.value.length + '-'
             : '') +
+          (uniforms.studioRect && studioFinish(type) ? '-studio-' : '') +
           (uniforms.labMap && (type === 'brushed' || type === 'resin') ? '-lab-' : '-') +
           ((type === 'brushed' || type === 'glaze') && uniforms.counterMap
             ? 'counter-' + (uniforms.dishRows?.value.length || 0) + '-'

@@ -206,7 +206,7 @@ function reach({ s, arm, elbow, wrist, grip }) {
     p = new Quaternion(),
     turn = new Euler(),
     up = new Vector3(0, 1, 0)
-  return (rig, lap, x, y, z, pitch, yaw, sketch = false, twist = 1.29, spread = 0.26) => {
+  return (rig, lap, x, y, z, pitch, yaw, sketch = false, twist = 1.29, spread = 0.26, elbowHeight = 0) => {
     const { chest, hips } = rig
     start.copy(arm.position).applyQuaternion(chest.quaternion).add(hips.position)
     axis.set(s * x, y, z).sub(start)
@@ -218,10 +218,28 @@ function reach({ s, arm, elbow, wrist, grip }) {
     if (sketch) pole.set(s * 1.54, -0.721, -0.54)
     else pole.set(s * (lap ? spread : 0.255), -1, lap ? -0.736 : -0.94)
     pole.addScaledVector(axis, -pole.dot(axis)).normalize()
-    bend
-      .copy(axis)
-      .multiplyScalar(along)
-      .addScaledVector(pole, Math.sqrt(Math.max(0, a * a - along * along)))
+    const radius = Math.sqrt(Math.max(0, a * a - along * along))
+    if (elbowHeight) {
+      // The possible elbows form a circle perpendicular to the
+      // shoulder-wrist line. Intersect it with a horizontal plane.
+      // Keep the outward solution so that the forearm can rest
+      // on the worktop while the wrist stays over its actual keys.
+      const horizontal = Math.hypot(axis.x, axis.z)
+      if (horizontal > 0.001 && radius > 0.0001) {
+        const vertical = MathUtils.clamp(
+          (elbowHeight - start.y - axis.y * along) / (radius * horizontal),
+          -1,
+          1,
+        )
+        const side = s * Math.sqrt(Math.max(0, 1 - vertical ** 2))
+        pole.set(
+          (side * axis.z - vertical * axis.x * axis.y) / horizontal,
+          vertical * horizontal,
+          (-side * axis.x - vertical * axis.z * axis.y) / horizontal,
+        )
+      }
+    }
+    bend.copy(axis).multiplyScalar(along).addScaledVector(pole, radius)
     axis.multiplyScalar(d).sub(bend)
     q.setFromUnitVectors(upper, bend.normalize())
     p.setFromUnitVectors(forearm, axis.normalize())
@@ -989,6 +1007,123 @@ function atSofa(actor, activity, t, arms) {
   }
 }
 
+// At the camera the viewfinder and the grip stay fixed as the
+// photographer breathes. The observer rests one arm on the other.
+function photograph(actor, seat, time, arms, fixation) {
+  const { rig } = actor
+  const d = seat.tripod
+  const t = time * (d ? 1.27 : 0.92) + actor.index
+  const breath = Math.sin(t)
+  stand(actor, seat, t, d ? 0.076 : 0.045)
+  // A taller student peers over the rear screen. Keep the feet on
+  // the floor and the wrists on the camera as the shoulders rise.
+  if (d) rig.origin.scale.set(1.028, 1.042, 1.001)
+  const { x: sx, y: height, z: sz } = rig.origin.scale
+  if (d) {
+    const down = 0.5 - 0.5 * Math.cos(0.688 * t)
+    rig.chest.rotation.set(0.281 + 0.047 * down + 0.006 * breath, 0.082, 0.025)
+    rig.head.rotation.set(0.224 + 0.093 * down, 0.059 * Math.sin(0.68 * t) - 0.089, -0.071)
+    rig.fixation = fixation.set(0.003, 1.346 / height, (d - 0.054) / sz)
+    arms[0](rig, false, 0.136 / sx, 1.329 / height, (d - 0.082) / sz, -1.822, 0.105, false, 0.008)
+    arms[1](rig, false, 0.115 / sx, 1.24 / height, (d + 0.062) / sz, -1.487, 0.875, false, -1.271)
+  } else {
+    const turn = Math.sin(0.76 * t)
+    rig.chest.rotation.set(0.025 + 0.008 * breath, 0.052, -0.032)
+    rig.head.rotation.set(0.214 + 0.033 * breath, -0.201 + 0.105 * turn, 0.028)
+    rig.fixation = fixation.set(-0.632, 1.09 / height, 1.847)
+    arms[0](rig, true, -0.039, 1.281, 0.253, -1.802, 1.784, false, 0.18, 0.488, 1.196)
+    arms[1](rig, true, -0.041, 1.176, 0.229, -1.856, 1.85, false, -0.294, 0.483, 1.199)
+  }
+}
+
+// Keep each workstation pose tied to its own chair, keyboard, display
+// and mouse. A slight change of focus leads the breathing motion.
+function atDisplay(
+  { rig, height, short, index },
+  { id, mouse, keys, screen },
+  arms,
+  t,
+  breath,
+  glance,
+  fixation,
+) {
+  const { chest, head, origin } = rig
+  const actorElbow = short ? (id === 0 ? 0.812 : 0.818) : 0.849
+  const rest = id === 3
+  const lookDown = 0.5 - 0.5 * Math.cos(0.8 * t)
+  const onMouse = id === 0 || id === 2 || id === 3 || id === 7
+  const lean = (rest ? 0.413 : id === 0 ? -0.047 : id === 2 ? 0.155 : id === 7 ? -0.071 : 0.215) + breath
+  const angle = Math.atan2(screen[0], screen[1])
+  chest.rotation.set(lean, angle * 0.382 + 0.019 * glance, rest ? -0.071 : Math.sin(t * 0.34) * 0.026)
+  head.rotation.set(
+    0.105 - lean + (id === 4 ? 0.14 * lookDown : 0.031 * glance),
+    angle * 0.618 + 0.042 * glance,
+    rest ? -0.107 : 0.026 * Math.cos(t * 0.58),
+  )
+  const { x: sx, z: sz } = origin.scale
+  const readKeys = id === 4 && lookDown > 0.886
+  const target = readKeys ? keys : screen
+  rig.fixation = fixation.set(
+    (target[0] + 0.067 * glance) / sx,
+    (readKeys ? 0.761 : 1.051 + 0.021 * Math.cos(t * 0.77)) / height,
+    target[1] / sz,
+  )
+  for (let i = 0; i < 2; i++) {
+    const s = i ? 1 : -1
+    if (i && rest) {
+      // Left palm supports the cheek, with the elbow over the desk.
+      arms[i](
+        rig,
+        false,
+        0.13 / sx,
+        1.016 / height,
+        0.28 / sz,
+        -3.117,
+        0.064,
+        false,
+        0.153,
+        0.26,
+        0.783 / height,
+      )
+    } else if (!i && onMouse) {
+      const q = 0.004 * Math.sin(t * 1.576)
+      // The long fingers on the larger rig need 5 mm more room over the mouse shell.
+      const palm = index === 1 ? 0.811 : 0.8063
+      arms[i](
+        rig,
+        false,
+        (-mouse[0] + 0.007 + q) / sx,
+        (palm + breath * 0.087) / height,
+        (mouse[1] - 0.084) / sz,
+        -1.471,
+        0.019,
+        false,
+        1.29,
+        0.26,
+        (actorElbow + 0.003) / height,
+      )
+    } else if (i && id === 7) {
+      arms[i](rig, true, 0.134, 0.619 / height, 0.168, -1.476, 0.365)
+    } else {
+      const d = 0.003 * (1 + Math.cos(11.16 * t + 2.719 * i))
+      const reach = keys[1] - 0.132 + 0.006 * Math.sin(t * 2.07 + 1.293 * i)
+      arms[i](
+        rig,
+        false,
+        (0.087 + s * keys[0] + 0.01 * Math.sin(t + i)) / sx,
+        (0.81 + (short ? -0.0015 : 0) + d) / height,
+        reach / sz,
+        -1.43,
+        0.234,
+        false,
+        1.29,
+        0.26,
+        actorElbow / height,
+      )
+    }
+  }
+}
+
 export function seatedActor(fabric, index, band = 0, touch = false) {
   const first = fabric.count()
   const actor = { ...dress(fabric, index + 12 * band), index, first, last: fabric.count() }
@@ -1046,6 +1181,11 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
     if (seat.style === 'bench') {
       current = null
       inspectBench(actor, seat, time, arms, fixation)
+      return
+    }
+    if (activity === 'photograph') {
+      current = null
+      photograph(actor, seat, time, arms, fixation)
       return
     }
     if (activity === 'pose') {
@@ -1111,6 +1251,7 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
     )
     const blink = Math.abs((t % 4.71) - 2.33)
     rig.eyes.scale.y = 0.09 + 0.91 * MathUtils.smoothstep(blink, 0.018, 0.094)
+    if (seat.workstation) return atDisplay(actor, seat.workstation, arms, t, breath, glance, fixation)
     if (seat.worksheet) {
       // The right hand rests on a 10 mm pad. Leave the strip to the
       // left clear, with the calculator just outboard of the other hand.

@@ -118,7 +118,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 34)
+  assert.equal(indoorViews.length, 36)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -134,6 +134,8 @@ test('Each indoor view starts in the named space with a walkable path back to it
   }
   const flickr = {
     strings: '55091386842',
+    digital: '53369542823',
+    studio: '53369348951',
     writing: '55092632005',
     painting: '54334880325',
     drawing: '55092264546',
@@ -181,7 +183,14 @@ test('Each indoor view starts in the named space with a walkable path back to it
     assert.equal(a.p.z, z)
     assert.ok(a.nav.open(x, z), shot.code)
     const cameraHeight = y - a.nav.upright(x, z)
-    const heights = { landing: 2.211, writing: 1.231, motion: 0.965, chemistry: 1.078, japanese: 1.14 }
+    const heights = {
+      landing: 2.211,
+      writing: 1.231,
+      motion: 0.965,
+      chemistry: 1.078,
+      japanese: 1.14,
+      studio: 0.8989634,
+    }
     if (Object.hasOwn(heights, shot.code)) {
       assert.equal(shot.cameraHeight, heights[shot.code])
       assert.ok(Math.abs(cameraHeight - shot.cameraHeight) < 0.001)

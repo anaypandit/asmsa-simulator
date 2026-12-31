@@ -92,6 +92,10 @@ function studios({ add, open, door, office }) {
   add('fabrication', 'Photography studio', 'art', [-4.97, -2.281, -2.029, 4.29], {
     floor: 'stone #a29d95',
     cicUse: 'studio',
+    wall: 'plaster #a6a3a0',
+    ceiling: 'tile #aaa6a1',
+    lamps: false,
+    ceilingOrigin: [-3.33025, -0.29825],
     angle: Math.PI,
   })
   add('cic-camera', 'Equipment closet', 'cic-store', [-4.97, 4.29, -2.029, 5.548], {
@@ -101,7 +105,10 @@ function studios({ add, open, door, office }) {
   })
   add('digital', 'Digital arts lab', 'digital', [-2.029, -2.281, 6.951, 5.548], {
     cicUse: 'digitalLab',
-    floor: carpet,
+    floor: 'wood #af7956',
+    wall: 'plaster #f1e4cf',
+    lamps: false,
+    ceilingOrigin: [2.461, 1.32875],
     interiorWindows(e, a, b) {
       if (e.other?.id !== 'hall' || e.dx < 0.99) return []
       const start = Math.max(a + 0.236, 0.753),
@@ -122,8 +129,12 @@ function studios({ add, open, door, office }) {
     },
   })
   door('hall', 'digital', [5.661, -2.281], 1.232, 'glass')
-  door('digital', 'fabrication', [-2.029, -0.385])
-  door('digital', 'cic-camera', [-2.029, 5.061], 0.909)
+  Object.assign(door('digital', 'fabrication', [-2.029, -0.385]), {
+    finish: 'oak #dab17d',
+    ajar: 0.977,
+    hinge: 1,
+  })
+  door('digital', 'cic-camera', [-2.029, 5.061], 0.909).finish = 'oak #ecbc7b'
   office('team', 'Team workroom', [6.951, -2.281, 10.124, 1.626], 'compact', -half)
   office('venture', 'Entrepreneurship lab', [6.951, 1.626, 10.124, 5.548], 'venture', -half)
   door('digital', 'team', [6.951, 0.752])

@@ -79,7 +79,9 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     const description = !photo
       ? 'Lighting is ' + label
       : shot.lightStudy
-        ? 'Illustrative light at ' + label + '. Photo date uncertain'
+        ? 'Illustrative light at ' +
+          label +
+          (shot.sourceClock ? '. Camera time uncertain' : '. Photo date uncertain')
         : 'Estimated light at photo time, ' + label
     $('photoLight').innerHTML = icon(photo ? 'Local' : value) + '<span>' + label + '</span>'
     $('photoLight').setAttribute('aria-label', description + '. Change photo view lighting.')

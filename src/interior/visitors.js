@@ -56,6 +56,9 @@ const groups = {
     ['strings', 'office', 'viola', [0]],
     ['computing', 'sled', 'study', [8, 13, 12, 7], [11, 3, 0, 9]],
     ['projects', 'sled', 'study', [1, 7], [4, 10]],
+    ['digital', 'office', 'study', [0, 2, 4, 3], [5, 7]],
+    ['fabrication', 'operator', 'photograph', [0]],
+    ['fabrication', 'observer', 'photograph', [0]],
   ],
   'auditorium/luncheon': lunchSeats.map(([base, extra], band) => [
     'nave',
@@ -146,7 +149,11 @@ function arrange({ building, floor, model, nav }, compact) {
     const previous = bands.map((batch) => batch.length)
     for (const [room, style, activity, base, extra = [], band = 0] of rows) {
       const standing =
-        activity === 'read' || activity === 'browse' || activity === 'explain' || activity === 'pose'
+        activity === 'read' ||
+        activity === 'browse' ||
+        activity === 'explain' ||
+        activity === 'pose' ||
+        activity === 'photograph'
       const chairs = seats.filter(
         (s) =>
           s.room === room &&
@@ -186,6 +193,8 @@ function arrange({ building, floor, model, nav }, compact) {
         // The second batch alternates brushes and sticks of charcoal.
         if (activity === 'canvas' || activity === 'sketch')
           actor = order.indexOf(i) * 2 + Number(activity === 'sketch')
+        if (room === 'digital') actor = (compact ? [0, 1, 2, 4] : [0, 7, 8, 10, 11, 1])[order.indexOf(i)]
+        if (activity === 'photograph') actor = style === 'operator' ? (compact ? 5 : 4) : compact ? 3 : 5
         if (activity === 'violin') actor = 4
         if (activity === 'viola') actor = 5
         // The lobby and dining room share a sight line. Slots 0–2
@@ -291,7 +300,7 @@ function batch(compact, band, light) {
   const slots = deskSlots(fabric, actors, limit, compact)
   const book = actors.reduce((mask, actor) => (actor.book ? mask | (1 << actor.index) : mask), 0)
   const { mesh } = fabric.finish(clothing())
-  light?.attach(mesh.material)
+  light?.attach(mesh.material, true)
   for (const actor of actors) if (actor.cap) actor.rig.crown.scale.setScalar(0.78)
   const { geometry } = mesh
   const shade = garmentShade(geometry)
@@ -432,7 +441,7 @@ export function visitors(compact, light) {
           wearing = true
           relaxWrist(actor.rig)
         }
-        if (spot.activity === 'study' || spot.activity === 'graph') {
+        if (spot.activity === 'study' || spot.activity === 'graph' || spot.activity === 'photograph') {
           desks |= 1 << actor.index
           if (actor.short) relaxWrist(actor.rig)
         }

@@ -75,6 +75,8 @@ test('Indoor views distinguish uncertain lighting studies from capture dates', (
     ['life', ['1:55 PM', 7.421]],
     ['elements', ['1:17 PM', 5.925]],
     ['landing', ['3:07 PM', 7.433]],
+    ['digital', ['1:45 PM', 9.293]],
+    ['studio', ['1:52 PM', 6.955]],
     ['robotics', ['3:50 PM', 7.585]],
     ['exhibits', ['3:31 PM', 6.907]],
     ['reslife', ['3:34 PM', 5.726]],
@@ -93,14 +95,17 @@ test('Indoor views distinguish uncertain lighting studies from capture dates', (
     const record = expected.get(shot.code)
     assert.equal(shot.light === 'Photo', !!record)
     assert.equal(Boolean(shot.captured ?? shot.lightStudy), !!record)
-    assert.equal(Boolean(shot.lightStudy), ['motion', 'chemistry'].includes(shot.code))
+    assert.equal(Boolean(shot.lightStudy), ['motion', 'chemistry', 'digital', 'studio'].includes(shot.code))
     if (shot.lightStudy) {
       assert.equal(shot.captured, undefined)
-      assert.equal(shot.date, 'Uploaded Feb 2026')
+      if (['digital', 'studio'].includes(shot.code)) {
+        assert.equal(shot.date, 'Oct 10, 2022')
+        assert.equal(Date.parse(shot.lightStudy) - Date.parse(shot.sourceClock), 12 * 60 * 60 * 1000)
+      } else assert.equal(shot.date, 'Uploaded Feb 2026')
     }
     assert.equal(
       Boolean(shot.flash),
-      ['life', 'suite', 'robotics', 'exhibits', 'reslife', 'folds'].includes(shot.code),
+      ['life', 'suite', 'robotics', 'exhibits', 'reslife', 'folds', 'digital'].includes(shot.code),
     )
     if (!record) continue
     const date = new Date(shot.captured ?? shot.lightStudy)

@@ -93,6 +93,8 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), May 7, 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
 | [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), Dec 5, 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
 | [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. Across the aisle the kitchen door and clock are to the right of the hood. The equipment layout is approximate. |
+| [Digital arts](https://anaypandit.github.io/asmsa-simulator/#view/digital) | [ASMSA Public Relations](https://www.flickr.com/photos/armathsciarts/53369542823/), Oct 10, 2022 | Compare the two banks of color-backed displays, worktop seams and keyboards. The [course assignments](INTERIORS.md#digital-arts-and-photography-in-cic-132) support the lab use. |
+| [Still life](https://anaypandit.github.io/asmsa-simulator/#view/studio) | [ASMSA Public Relations](https://www.flickr.com/photos/armathsciarts/53369348951/), Oct 10, 2022 | The lens is about 90 cm above the floor. Look past the vase and red cup toward the tripod. The exercise and side room placement are illustrative. |
 | [Robotics bench](https://anaypandit.github.io/asmsa-simulator/#view/robotics) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0699.jpg), Feb 4, 2025 | Look for the yellow parts bins and blue chairs. The [MakerSpace setting](INTERIORS.md#robotics-in-cic-113-and-the-makerspace) is approximate. The school lists Robotics in nearby CIC 113. |
 | [Residential Life desk](https://anaypandit.github.io/asmsa-simulator/#view/reslife) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0676.jpg), Feb 4, 2025 | From the Student Center lobby, compare the green wall, calendar, mail organizer, trim and bows. The [visit report](https://www.asmsa.org/news/new-ua-system-president-visits-campus/) provides context. The layout and placement are approximate. |
 | [Lobby seating](https://anaypandit.github.io/asmsa-simulator/#view/commons) | [Residential Living at ASMSA, 1:33](https://www.youtube.com/watch?v=RAeD1ZfKx4Y&t=93s), published Sep 2023 | Look from the edge of the café across the olive floor inlay toward the two counters. Compare the glazed corner, chair backs and short wooden feet. |
@@ -124,6 +126,8 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Residential Life desk | Green wall, lettering, glass jamb, planner, file pockets, bows, monitor, door and woodwork | 35 | 1,024 px | 1.24 px | 5.91 px |
 | Student exhibits | Sills, jambs, baseboard, treads, posts and steel stringer | 46 | 1,024 px | 2.70 px | 10.26 px |
 | Student exhibits, second angle | Same fixtures seen seven seconds later | 33 | 1,024 px | 1.88 px | 4.86 px |
+| Digital arts | Laminate seam, worktop corners, displays, keyboards and stands | 27 | 1,023 px | 2.10 px | 5.78 px |
+| Still life | Softboxes, shelf, camera, cup, saucer, glass and panel | 34 | 1,023 px | 0.91 px | 2.71 px |
 | Robotics bench | Door and window edges, switch, supplies, chair shells, bin rims, gears, workstation and wheels | 43 | 917 px | 2.44 px | 9.34 px |
 | Oaklawn landing | Steps, glass return, rails, canopy, lights, vent, sign and passage | 49 | 1,041 px | 2.83 px | 10.75 px |
 | Selig Auditorium | Vault ribs, trim, lights, vents, screen, speakers, wood rail and luncheon decorations | 102 | 960 px | 1.54 px | 8.14 px |
@@ -159,6 +163,8 @@ We held the bay spacing and gallery rise fixed while fitting the three cameras a
 [The school dates the event](https://www.asmsa.org/news/selig-hall-dedicated-during-annual-directors-circle-luncheon/) to October 7, 2022. The exact time is unknown. Daylight is an artistic estimate, and the pictures show different moments in the luncheon. The furniture arrangement combines the covered easel and two balloon columns with the lectern in the school’s photograph.
 
 The [exhibit marks](../tools/exhibit-landmarks.js) use two views of the same geometry, each scaled to half the original 2,048-pixel width. The [second photograph](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0674.jpg) resolves the left jamb of the second recess, hidden in the [first photograph](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0669.jpg). The camera poses use the stair and woodwork. These distances describe how closely the model fits those visible edges. They cannot determine the building or the true size of the case.
+
+The [digital arts](../tools/digital-landmarks.js) and [studio](../tools/studio-landmarks.js) checks use the two 1,023 × 681 photographs. The first uses a 35 mm lens across the desks. The second uses a 17 mm lens just above the work surface. Each control is part of the fit. The residuals only describe agreement with that frame. They cannot show that the two cameras are correctly separated in the building, that the studio is still furnished this way or that the modeled distances are precise.
 
 The [robotics marks](../tools/robotics-landmarks.js) use a 917-pixel-wide version of the 2,048 × 1,463 image. The door frame, pane and tabletop guide perspective. The molded chair openings and visible tool-case corners constrain the equipment positions. The estimated worktop height is 75 cm. The marks helped fit the camera, so a close match in this view leaves uncertainty in depth, scale and the [room assignment](INTERIORS.md#robotics-in-cic-113-and-the-makerspace).
 
@@ -222,7 +228,7 @@ For the depth of field, the [shared lens model](../src/focus.js) uses the record
 
 ### Reading the indoor clock
 
-The light control cycles through five presets and returns to the reference lighting for the seventeen views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower, classroom clock and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
+The light control cycles through five presets and returns to the reference lighting for the twenty views below. The clock uses Hot Springs time. **≈** marks an inferred or uncertain local time. The timestamp sets the sun, clock tower, classroom clock and café clock for this view. The simulator estimates light entering each window and mixes it with the room lights. It does not reconstruct the weather, the camera’s processing or measured brightness.
 
 | View | Central time used | Recorded settings | Interpretation |
 | --- | --- | --- | --- |
@@ -233,6 +239,8 @@ The light control cycles through five presets and returns to the reference light
 | Advanced chemistry | May 7, 2024, 1:17 pm | Nikon D5200, 30 mm, f/4.5, 1/30 s, ISO 1000 | Camera clock assumed local at UTC−05. |
 | Residential Life desk | Feb 4, 2025, 3:34 pm | Nikon D5200, 26 mm, f/4.2, 1/60 s, ISO 2000 | Camera clock assumed local at UTC−06. Flash recorded. The strength and range of the fill light are estimates. |
 | Student exhibits | Feb 4, 2025, 3:31 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 800 | Camera time assumed local at UTC−06. The second exposure used ISO 640. Both report flash. |
+| Digital arts | Oct 10, 2022, 1:45 pm, illustrative | 35 mm, f/2.8, 1/160 s, ISO 200 | The [camera](https://www.flickr.com/photos/armathsciarts/53369542823/meta/) says 1:45 am, UTC−05. Flash fired with no return detected. The afternoon light and flash strength are estimates. |
+| Still life | Oct 10, 2022, 1:52 pm, illustrative | Nikon Z 6II, 17 mm, f/6.3, 1/100 s, ISO 3200 | The [camera](https://www.flickr.com/photos/armathsciarts/53369348951/meta/) says 1:52 am, UTC−05, flash off. This uses the same twelve-hour adjustment as the classroom. |
 | Robotics bench | Feb 4, 2025, 3:50 pm | Nikon D5200, 24 mm, f/4, 1/60 s, ISO 500 | Camera clock assumed local at UTC−06. The metadata records flash. Its strength and the contribution from ceiling lights are estimated. |
 | Painting studio | Oct 8, 2024, 10:04 am | 31 mm, f/4, 1/125 s, ISO 3200 | Local clock reading assumed at UTC−05. Movable easels are fitted relative to the entry. |
 | Drawing board | Mar 5, 2025, 10:27 am | 67 mm, f/4, 1/125 s, ISO 1000 | Local clock reading assumed at UTC−06. This interpretation uses the lens and clock of ASMSA-0428. |

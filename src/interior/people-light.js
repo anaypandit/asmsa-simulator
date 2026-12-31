@@ -1,3 +1,5 @@
+import { studioBounce } from './studio-light.js'
+
 // Figures are reused across levels. Bind to the same local light volume
 // as the architecture without retaining a released floor or recompiling
 // when a stair switches the active level.
@@ -11,6 +13,7 @@ export function peopleLight() {
     'volumeScale',
     'interiorDay',
     'windowTint',
+    'studio',
   ]
   const values = Object.fromEntries(
     names.map((k) => [
@@ -22,9 +25,9 @@ export function peopleLight() {
       },
     ]),
   )
-  function attach(mat) {
+  function attach(mat, figure = false) {
     const compile = mat.onBeforeCompile
-    const key = mat.customProgramCacheKey() + '-indoor-figures'
+    const key = mat.customProgramCacheKey() + (figure ? '-indoor-skin' : '-indoor-figures')
     mat.customProgramCacheKey = () => key
     mat.onBeforeCompile = function (shader, renderer) {
       compile.call(this, shader, renderer)
@@ -51,6 +54,21 @@ export function peopleLight() {
         // lit side of a head or sleeve to the background.
         float edge=1.-abs(dot(normal,normalize(vViewPosition)));
         outgoingLight+=.061*edge*edge*lamp*sqrt(max(vec3(0.),outgoingLight));
+        ${
+          figure
+            ? `
+        ${studioBounce}
+        // A horizontal hand sees much more of the ceiling than a
+        // face. Compress bright skin highlights before the room's
+        // low-dynamic-range buffer can clip the channels separately.
+        if(isSkin){
+          float peak=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+          float over=max(peak-.263,0.);
+          float compressed=.263+over/(1.+over*2.11);
+          outgoingLight*=min(1.,compressed/max(.001,peak));
+        }`
+            : ''
+        }
         #include <opaque_fragment>
       `,
         )
@@ -72,7 +90,7 @@ varying vec3 roomPoint;
 uniform highp sampler3D lightVolume;
 uniform sampler2D diffuseReturn;
 uniform vec3 volumeOrigin,volumeScale,windowTint;
-uniform float interiorDay;
+uniform float interiorDay,studio;
 
 vec3 figureIrradiance(vec3 p,vec3 n) {
   vec3 cell=(p-volumeOrigin)*volumeScale;
