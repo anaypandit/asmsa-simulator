@@ -380,7 +380,8 @@ export function createView(canvas, opts, prepare = null) {
         shot,
         state.photoCrop,
         mode === 'title' ? tours[tour].frame : null,
-        photoTime ? shot : null,
+        // A film frame has a fitted exposure but no reliable capture clock.
+        photoTime || (shot?.film && light === 'Day') ? shot : null,
         minute,
       )
       switchShell(outsideEye(camera, inner, indoors))

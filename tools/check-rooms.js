@@ -12,6 +12,7 @@ import { lessonMarks, secondLesson } from './lesson-landmarks.js'
 import { exhibitMarks, secondExhibitView } from './exhibit-landmarks.js'
 import { vanityMarks, vanityView } from './vanity-landmarks.js'
 import { twinMarks } from './twin-landmarks.js'
+import { commonsMarks } from './commons-landmarks.js'
 import { deskMarks } from './desk-landmarks.js'
 import { roboticsMarks } from './robotics-landmarks.js'
 import { landingMarks } from './landing-landmarks.js'
@@ -51,6 +52,7 @@ observe('elements', 2048, chemistryMarks)
 observe('landing', 2048, landingMarks)
 observe('robotics', 917, roboticsMarks)
 observe('reslife', 1024, deskMarks)
+observe('commons', 980, commonsMarks)
 observe('exhibits', 1024, exhibitMarks())
 observe('exhibits', 1024, exhibitMarks(true), secondExhibitView)
 observe('chapel', 1920, auditoriumMarks(0))

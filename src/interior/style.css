@@ -1898,6 +1898,45 @@
   }
 }
 
+/* Keep the alternate room arrangement in the same row as up to
+   six levels. Allow the date or label to wrap before hiding any text. */
+@media (max-width: 480px) {
+  #levelButtons:has(#changeLayout:not([hidden])) {
+    gap: 4px;
+  }
+  #levelButtons:has(#changeLayout:not([hidden])) #floorTitle {
+    display: none;
+  }
+  #levelButtons:has(#changeLayout:not([hidden])) button[aria-pressed] {
+    flex: 1 1 36px;
+    min-width: 28px;
+    max-width: 39px;
+    padding-inline: 2px;
+  }
+  #levelButtons #changeLayout {
+    min-width: 0;
+    flex: 0 1 auto;
+    padding: 0 7px;
+    line-height: 1.13;
+    white-space: normal;
+  }
+}
+@media (max-width: 409px) {
+  #levelButtons #changeLayout {
+    flex: 0 0 min(88px, 30%);
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  #changeLayout svg {
+    display: none;
+  }
+}
+@media (max-width: 339px) {
+  #levelButtons:has(#changeLayout:not([hidden])) {
+    gap: 3px;
+  }
+}
+
 /* Instrument inspection keeps the live laboratory behind the controls. */
 body.inspectingCart :is(#game, header, #shade, #touch, #notice) {
   visibility: hidden;

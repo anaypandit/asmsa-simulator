@@ -1,5 +1,6 @@
 import { writingLeaf, foldedBird } from './paper-shapes.js'
 import { bentShell, sled } from './bent-shell.js'
+import { cushionShape, paddedSurface } from './cushions.js'
 import { chairSide } from './armchair.js'
 import { moveLab } from './cart-motion.js'
 import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
@@ -176,7 +177,9 @@ function buildMeshes(scene, model, materials, compact) {
     // Keep the much more numerous rails, legs and fittings inexpensive.
     const large = Math.max(p.w, p.d) > 0.69
     const wallDial = Math.abs(p.pitch) === Math.PI / 2 && p.w > 0.322 && p.h < 0.082
-    const kind = p.kind === 'cylinder' && (large || wallDial) ? 'disk' : p.kind
+    const form = p.kind === 'soft' && cushionShape(p)
+    const kind = form || (p.kind === 'cylinder' && (large || wallDial) ? 'disk' : p.kind)
+    if (form && !shapes[form]) shapes[form] = paddedSurface(form, compact)
     if (kind === 'disk' && !shapes.disk) shapes.disk = new T.CylinderGeometry(0.5, 0.5, 1, 64)
     if (kind === 'dispenser' && !shapes.dispenser) shapes.dispenser = coverGeometry()
     if (kind === 'cutout' && !shapes.cutout) shapes.cutout = cutoutGeometry()

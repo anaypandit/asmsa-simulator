@@ -248,7 +248,10 @@ export function readingStack(f, index, s, width = 1.927) {
   for (let i = 0; i <= 3; i++)
     f.box(width * (i / 3 - 0.5), h / 2, 0, 0.035, h, 0.59, i === 0 || i === 3 ? oak : paper)
   f.box(0, h, 0, width + 0.07, 0.044, 0.616, oak)
-  for (let j = 0; j <= 4; j++) f.box(0, 0.083 + j * pitch, 0, width - 0.035, 0.025, 0.588, paper)
+  for (let j = 0; j < 4; j++) f.box(0, 0.083 + j * pitch, 0, width - 0.035, 0.025, 0.588, paper)
+  // Recessed dark strip directly underneath each wooden cap.
+  const strip = 0.0305
+  f.box(0, h - 0.022 - strip / 2, 0, width - 0.035, strip, 0.598, 'metal #4a4641')
   shelfContents(f, index, s, width, pitch)
   // Side aisles leave the centre unobstructed. The reading points
   // share the same orientation and height as their respective books.
@@ -270,6 +273,7 @@ export function readingStack(f, index, s, width = 1.927) {
     )
     displayCopy(f.at(s * 0.383, -0.023, s < 0 ? Math.PI + 0.021 : -0.121, h + 0.022), index % 6)
   }
+  if (index === 3 && s < 0) displayCopy(f.at(0.38, 0.02, 0.142, h + 0.022), 5)
   const end = f.at(-s * (width / 2 + 0.0175), 0, -s * half)
   if (index === 1 || index === 3) end.panel(0, 0.66, 0.001, 0.576, 1.228, 'blue endpaper', endpaper)
   end.box(0, 1.187, 0.0035, 0.237, 0.104, 0.007, paper)

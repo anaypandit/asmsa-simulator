@@ -1,3 +1,4 @@
+import { hallBench } from './office-shelves.js'
 import { frame, half, seed, sequence } from './model.js'
 import { steel, paper, print, planter, sofa } from './furniture.js'
 
@@ -50,7 +51,8 @@ function hallway(f, w, d, H) {
     print(sofaWall.at(0, 0.091, 0, 1.641), 1.825, 0.749, side > 0 ? 5 : 2)
   }
   const rng = seed(r.id)
-  if (!r.central && !r.wing) trim(f, w, d, r.selig)
+  if (r.id === 's1way') hallBench(f.at(-21.68 - f.x, 8.54 - f.z, half))
+  else if (!r.central && !r.wing) trim(f, w, d, r.selig)
   // Decorate only the solid area between openings. Each inward wall
   // normal also works on the staggered sides of the residential wings.
   for (const e of f.model.floor.parts) {

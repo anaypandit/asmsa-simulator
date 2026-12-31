@@ -2,7 +2,7 @@
 
 [Open Photo views](https://anaypandit.github.io/asmsa-simulator/#view/courtyard) · [Roof and terrain measurements](SURVEY.md) · [Building sources](SOURCES.md)
 
-Press **P** from the title or while exploring. The **Outside** and **Inside** tabs place the simulator’s camera close to the viewpoint of a public photograph. The **Design** tab uses the architect’s renderings of the proposed Wellness Center. **Original photo** opens the reference on the publisher’s site. The live views and thumbnails are rendered from the same 3D scene you can walk through.
+Press **P** from the title or while exploring. The **Outside** and **Inside** tabs place the simulator’s camera near the viewpoint of a published photograph or a frame of the school’s film. The **Design** tab uses the architect’s renderings of the proposed Wellness Center. **Original photo** opens the reference on the publisher’s site. **Watch film** opens the school’s residence tour at the lobby sequence. The live views and thumbnails are rendered from the same 3D scene you can walk through.
 
 [![Student Center and clock tower as seen from across the lawn](viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
@@ -88,6 +88,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. Across the aisle the kitchen door and clock are to the right of the hood. The equipment layout is approximate. |
 | [Robotics bench](https://anaypandit.github.io/asmsa-simulator/#view/robotics) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0699.jpg), Feb 4, 2025 | Look for the yellow parts bins and blue chairs. The [MakerSpace setting](INTERIORS.md#robotics-in-cic-113-and-the-makerspace) is approximate. The school lists Robotics in nearby CIC 113. |
 | [Residential Life desk](https://anaypandit.github.io/asmsa-simulator/#view/reslife) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0676.jpg), Feb 4, 2025 | From the Student Center lobby, compare the green wall, calendar, mail organizer, trim and bows. The [visit report](https://www.asmsa.org/news/new-ua-system-president-visits-campus/) provides context. The layout and placement are approximate. |
+| [Lobby seating](https://anaypandit.github.io/asmsa-simulator/#view/commons) | [Residential Living at ASMSA, 1:33](https://www.youtube.com/watch?v=RAeD1ZfKx4Y&t=93s), published Sep 2023 | Look from the edge of the café across the olive floor inlay toward the two counters. Compare the glazed corner, chair backs and short wooden feet. |
 | [Student exhibits](https://anaypandit.github.io/asmsa-simulator/#view/exhibits) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2025/02/DSC_0669.jpg), Feb 4, 2025 | Four inset shelves rise with the silver stair. The [lobby setting](INTERIORS.md#pine-street-stair-and-exhibits) is inferred. |
 | [Ceramics studio](https://anaypandit.github.io/asmsa-simulator/#view/ceramics) | [ASMSA ceramics class](https://www.asmsa.org/wp-content/uploads/2025/04/ASMSA-0365.jpg), spring 2025 | Compare the brush, white mug and glaze containers. The [worktable study](INTERIORS.md#ceramics-and-3d-art) illustrates the class in 2104. The room and camera station in the reference are unknown. |
 
@@ -97,7 +98,7 @@ The exterior alignment statistics below apply only to the twelve outdoor viewpoi
 
 ### Checking indoor landmarks
 
-Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/check-rooms.js) takes points directly from the modeled rooms, projects them with the in-game camera and compares them with marks in the linked photographs. It prints the horizontal and vertical offsets, then their straight-line distance in pixels. The marks for Morris were taken at 796 pixels wide and scaled to the 880-pixel camera frame.
+Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/check-rooms.js) takes points directly from the modeled rooms, projects them with the in-game camera and compares them with marks in the linked photographs and film. It prints the horizontal and vertical offsets, then their straight-line distance in pixels. The marks for Morris were taken at 796 pixels wide and scaled to the 880-pixel camera frame.
 
 | View | Details marked | Marks | Width | Median difference | Largest difference |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -121,6 +122,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | Dolphin Bay Café | Eight posts, four pendant lights and the line of the ceiling over the passage | 18 | 990 px | 3.05 px | 6.35 px |
 | Above the dining tables | Nine window uprights, two steel flanges, two pendant lights and wood doors behind the glass | 26 | 960 px | 2.37 px | 12.94 px |
 | Student Center lobby | Stair fasteners, landing, handrail bend, stone coping, glass and window jambs | 21 | 1,040 px | 1.48 px | 8.47 px |
+| Lobby seating | Both service counters, window frames, cart, lettering, seat backs, feet and the curved floor join | 35 | 980 px | 1.67 px | 4.51 px |
 | Sugg Library | Aisle uprights, pendant lights, high windows and wood doors | 25 | 1,040 px | 1.61 px | 5.45 px |
 | Residence lounge | Window rails, return pane, track lights, TV and table corners | 24 | 600 px | 2.89 px | 11.33 px |
 | Student Union | Two screens, suspended lights, wall return, column base, sofa feet and armchairs | 27 | 840 px | 2.20 px | 5.78 px |
@@ -149,6 +151,8 @@ The [exhibit marks](../tools/exhibit-landmarks.js) use two views of the same geo
 The [robotics marks](../tools/robotics-landmarks.js) use a 917-pixel-wide version of the 2,048 × 1,463 image. The door frame, pane and tabletop guide perspective. The molded chair openings and visible tool-case corners constrain the equipment positions. The estimated worktop height is 75 cm. The marks helped fit the camera, so a close match in this view leaves uncertainty in depth, scale and the [room assignment](INTERIORS.md#robotics-in-cic-113-and-the-makerspace).
 
 At the [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing), the [49 marks](../tools/landing-landmarks.js) use the [school’s 2,048-pixel photograph](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg). A point such as a window corner has a corresponding point in the model. For a rail partly hidden by the group, the check measures the shortest distance to the projected rail centerline. The same method follows the two rims of the circular ceiling feature. The largest difference occurs along its upper edge. The overall fit depends on the estimated focal length, principal point and camera position. It cannot establish construction dimensions.
+
+For [Lobby seating](https://anaypandit.github.io/asmsa-simulator/#view/commons), pause the [film](https://www.youtube.com/watch?v=RAeD1ZfKx4Y&t=93s) at roughly 90% playback. The [35 marks](../tools/commons-landmarks.js) use a 980 × 551 player, excluding any borders. For edges that run behind other furniture, the check measures to the nearest visible line. The simulated lens, camera height of about 1.48 m, seat positions, glass framing and inlay were fitted with the help of this view. Exposure is an estimate in daylight. There is no capture timestamp. These errors describe agreement with a single image after fitting. They cannot establish construction dimensions, current colors or the position of objects out of frame.
 
 The [Residential Life view](https://anaypandit.github.io/asmsa-simulator/#view/reslife) uses [35 marks](../tools/desk-landmarks.js) on the background and exposed ends of the counter. The group in the source photo hides most of the front. We used the [floor drawing](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=27) to continue the ledge across the hidden part. The image does not establish the camera distance or the depth of the desk independently. The [room notes](INTERIORS.md) explain the interpretation of the plan and seasonal details.
 

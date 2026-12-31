@@ -193,7 +193,7 @@ export function resolveLight(compact, landscape) {
       }
       vec3 halo=texture2D(bloom,uv).rgb;
       color=pow(max(color,vec3(.0)),vec3(1.103))*1.038;
-      color+=halo*(.083-.058*min(vec3(1.),color));
+      color+=halo*(.205-.147*min(vec3(1.),color));
       vec2 p=uv-.5;
       color*=1.023-.241*dot(p,p);`
       }

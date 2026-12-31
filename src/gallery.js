@@ -160,8 +160,14 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
       ? 'PDF · 29 MB'
       : shot.design
         ? 'PDF · 194 MB'
-        : 'Original photo'
-    if (shot.design || shot.history) {
+        : shot.film
+          ? 'Watch film'
+          : 'Original photo'
+    if (shot.film) {
+      const label = 'Watch Residential Living at ASMSA from 1 minute 33 seconds on YouTube (new tab)'
+      source.setAttribute('aria-label', label)
+      source.title = label
+    } else if (shot.design || shot.history) {
       const label = shot.history
         ? 'Open historical report at page ' + shot.page + ' (PDF · 29 MB, new tab)'
         : 'Open design sheet ' +

@@ -5,6 +5,7 @@ import { cabinet, print } from './furniture.js'
 import { carton, rack } from './workshop-fixtures.js'
 import { issues } from './printed-media.js'
 import { displayCopy, readingStack } from './library-display.js'
+import { mediaShelves } from './library-media.js'
 
 // The ASMSA Library album shows the service counter from both sides.
 // Approximate its angled returns, two work heights and book cart. The
@@ -250,7 +251,7 @@ export function studyArea(f, w, d) {
   for (const s of [-1, 1])
     chair(round.at(0, 0.755 * s, s > 0 ? Math.PI : 0), s > 0 ? '#89a236' : '#515154', 'office')
   book(round.at(-0.12, 0.068, 0.086, 0.75), 0.212, '#856246')
-  stacks(f.at(0.677, -edge + 0.313), 4.007, 2.154, 6)
+  mediaShelves(f.at(0.677, -edge + 0.313))
   stacks(f.at(w * 0.5 - 0.296, -edge + 1.782, -half), 2.267, 2.154, 6)
   f.target(2.168, edge - 0.808, -Math.PI + 0.488, 0.227)
 }

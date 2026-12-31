@@ -292,7 +292,9 @@ export function interiors({
       ? 'Historical view'
       : frame?.design
         ? 'Compare design'
-        : 'Compare photo'
+        : frame?.film
+          ? 'Compare film'
+          : 'Compare photo'
     $('roomPhoto').onclick = frame
       ? () =>
           showPhoto(frame, () => {

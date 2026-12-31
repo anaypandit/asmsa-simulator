@@ -44,10 +44,18 @@ test('The desk is visible from the camera and passage, with real clearance aroun
   assert.ok(seen(-22.56, 8.085, Math.PI / 2, 0.104).rooms.has('s1front'))
   assert.deepEqual(nav.missing, [])
   for (let u = -21; u < -17.91; u += 0.155) {
-    assert.ok(nav.canWalk({ x: u, z: 5.171 }, { x: u, z: 6.841 }))
+    // The mobile stand sits against the last bay of the counter.
+    // Reach both the full ledge and the narrower clearance in front
+    // of the cart, then check the doorway on its left.
+    assert.ok(nav.canWalk({ x: u, z: 5.171 }, { x: u, z: 6.516 }))
+    if (u < -18.885) assert.ok(nav.canWalk({ x: u, z: 6.516 }, { x: u, z: 6.841 }))
     assert.ok(!nav.open(u, 7.34))
     assert.ok(!nav.open(u, 7.999))
   }
+  assert.ok(!nav.open(-18.17, 6.96))
+  const a = { x: -17.03, z: 6.5155 },
+    b = { x: -18.88, z: 6.5155 }
+  assert.ok(nav.canWalk(a, b) && nav.canWalk(b, a))
   assert.ok(!nav.open(-21.09, 8.393))
   assert.ok(!nav.open(-20.463, 8.666))
   const behind = { x: -20.286, z: 9.792 }

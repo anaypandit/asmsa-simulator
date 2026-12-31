@@ -1,3 +1,4 @@
+import { bookGrip, holdBook } from './book-grip.js'
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 import { playStrings } from './bowed-strings.js'
 import { studioTool, atStudio, easelTool, atEasel } from './pottery.js'
@@ -114,9 +115,6 @@ function dress(fabric, index) {
       )
     }
   }
-  if (short)
-    for (const { elbow } of rig.sides)
-      fabric.oval(elbow, colors.Skin, elbow.station.x, 1.122, -0.026, 0.046, 0.048, 0.046, 0.93)
   const hands = fabric.count()
   let second
   for (const [i, { s, wrist, grip }] of rig.sides.entries()) {
@@ -859,14 +857,18 @@ function atSofa(actor, activity, t, arms) {
   }
 }
 
-export function seatedActor(fabric, index, band = 0) {
+export function seatedActor(fabric, index, band = 0, touch = false) {
   const first = fabric.count()
   const actor = { ...dress(fabric, index + 12 * band), index, first, last: fabric.count() }
   const { rig, height } = actor
   woodwind(fabric, rig.origin, index, band)
   actor.withInstrument = fabric.count()
   if (!band && index === 1) baton(fabric, rig)
-  if (band && index === 3) homework(fabric, actor, true)
+  if (band && index === 3) {
+    homework(fabric, actor, true)
+    bookGrip(fabric, actor, touch)
+    actor.book = true
+  }
   if (band && index < 3) counterProp(fabric, rig, index)
   if (!band && index < 6) actor.tool = studioTool(fabric, actor)
   actor.withProp = fabric.count()
@@ -899,8 +901,7 @@ export function seatedActor(fabric, index, band = 0) {
       rig.chest.rotation.set(0.033 + 0.006 * breath, -0.092, 0.009)
       rig.head.rotation.set(0.037 + 0.013 * breath, 0.041 + 0.023 * Math.sin(time * 0.98), -0.034)
       rig.fixation = fixation.set(0, 1.496 / height, 2.61)
-      for (const [i, hand] of arms.entries())
-        hand(rig, true, 0.134, (1.012 + 0.085 * i) / height, 0.256, -1.558, 1.645, false, 0.107, 0.384)
+      holdBook(actor, arms)
       return
     }
     if (activity === 'explain') {

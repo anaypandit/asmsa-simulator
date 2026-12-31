@@ -1,3 +1,4 @@
+import { officeGlass } from './lobby-commons.js'
 import { studentLevels, libraryClerestory, entryWindow, entryBays } from '../wing-bays.js'
 import { diningFront, origin } from '../layout.js'
 import { exit, finish, level, link, room } from './plan.js'
@@ -98,8 +99,8 @@ function upper(L) {
   if (L === 1) {
     room(f, 'atrium', 'Student Center lobby', 'atrium', [-23.65, -5.64, -9.56, 5.64], {
       windows: false,
-      // P0496 catches the lighted room through the frames on the far
-      // side of the steps. Continue the spacing behind the hidden part.
+      // The lobby film reveals glass below the rail that is hidden
+      // by chairs and the staircase in P0496.
       interiorWindows(edge, start, end) {
         if (edge.other?.id !== 's1office') return []
         const w = end - start
@@ -107,18 +108,16 @@ function upper(L) {
           {
             mid: w / 2,
             width: w - 0.332,
-            base: 0.844,
-            head: 2.276,
-            columns: 6,
-            rails: [],
-            style: 'regular',
+            base: 0,
+            head: 2.596,
+            install: officeGlass,
           },
         ]
       },
       lamps: false,
       stack: 'library',
       stair: true,
-      floor: 'sealed #544f47',
+      floor: 'sealed #817465',
       ceiling: 'plaster #e8dfc8',
     })
     room(

@@ -2,10 +2,11 @@
 // the office glass, +z toward the green return wall. The drawing
 // locates both work surfaces. Heights, colours and the open leaf are
 // visual estimates from ASMSA's February 2025 visit photograph.
+import { paperCart } from './office-shelves.js'
 import { half } from './model.js'
 import { book, chair, computer, cup, ink, paper } from './furniture.js'
 
-const wood = 'oak #ba7845',
+const wood = 'oak #b17a47',
   dark = 'metal #44494f',
   aluminium = 'brushed #a09e95',
   top = 'stone #e0d7be'
@@ -74,6 +75,14 @@ function counter(g) {
       ],
       dark,
     )
+  }
+  // The film reveals the slender ribs facing the café. They run
+  // from the recess at floor level to the lip of the stone top.
+  for (const x of [0.222, 1.253, 2.231, 3.28]) {
+    g.box(x, 0.557, 0.08, 0.052, 0.937, 0.036, 'metal #3c3732')
+    g.box(x, 0.887, 0.096, 0.054, 0.272, 0.069, dark)
+    g.box(x, 0.985, 0.05, 0.061, 0.081, 0.064, dark)
+    g.box(x - 0.034, 0.436, 0.087, 0.019, 0.651, 0.005, 'oak #7f4f31')
   }
   g.block(1.695, 0.194, 3.682, 0.372, 1.091)
   g.block(0.132, 0.835, 0.556, 0.918, 1.091)
@@ -310,7 +319,7 @@ export function mailTray(q) {
 }
 
 function walls(g) {
-  g.box(1.81, 1.862, 3.293, 3.475, 3.572, 0.032, 'plaster #62775f')
+  g.box(1.81, 1.862, 3.293, 3.475, 3.572, 0.032, 'plaster #768767')
   g.box(3.53, 1.85, 1.642, 0.023, 3.599, 3.271, 'plaster #d7c29c')
   g.box(1.793, 0.06, 3.257, 3.512, 0.12, 0.039, dark)
   g.box(3.506, 0.06, 1.632, 0.028, 0.12, 3.249, dark)
@@ -321,13 +330,19 @@ function walls(g) {
   post.box(0, 1.364, 0, 0.125, 2.728, 0.178, aluminium)
   post.box(-0.065, 1.364, -0.062, 0.008, 2.728, 0.033, dark)
   post.block(0, 0, 0.125, 0.177, 2.728)
+  // The tour shows a lower white ceiling over this work area,
+  // with an illuminated strip across the green return.
+  g.box(1.797, 3.308, 0.839, 3.588, 0.689, 4.729, 'plaster #ebebdf')
+  g.block(1.797, 0.839, 3.588, 4.729, 3.653, 0, 2.962, 'soffit')
+  g.box(1.797, 2.949, 0.81, 3.588, 0.031, 4.628, 'plaster #f9f7f2')
+  g.box(1.793, 2.927, 2.769, 3.572, 0.024, 0.046, aluminium)
   for (const [x, z] of [
     [0.813, 1.861],
     [2.71, 1.861],
   ]) {
-    g.box(x, 3.637, z, 1.212, 0.055, 0.606, 'brushed #9e9a91')
-    g.box(x, 3.603, z, 1.156, 0.026, 0.55, 'glow #fff4d5')
-    g.light(x, 3.473, z, 3.329, 1.19, '#fff1cd', true)
+    g.box(x, 2.928, z, 1.212, 0.055, 0.606, 'brushed #9e9a91')
+    g.box(x, 2.894, z, 1.156, 0.026, 0.55, 'glow #fff4d5')
+    g.light(x, 2.801, z, 4.222, 1.854, '#fffcf4', true)
   }
 }
 
@@ -411,7 +426,7 @@ function february(g) {
 
   // A string of paper hearts droops in two spans above eye level.
   const cord = 'metal #ce9a65'
-  for (const x of [0.365, 1.656, 2.947]) g.rod([x, 2.377, 0.071], [x, 3.659, 0.071], 0.003, cord)
+  for (const x of [0.365, 1.656, 2.947]) g.rod([x, 2.377, 0.071], [x, 2.939, 0.071], 0.003, cord)
   for (let k = 0; k < 2; k++) {
     const pt = (u) => [0.365 + 1.291 * (u + k), 2.383 - (k ? 0.313 : 0.685) * u * (1 - u), 0.071]
     for (let i = 0; i < 12; i++) {
@@ -461,6 +476,27 @@ export function reception(f, w, d) {
   counter(g)
   door(g)
   workstation(g)
+  paperCart(g.at(3.018, -0.213, pi))
+  // Leave the visiting photographer's view of the desk clear.
+  if (g.model.setup !== 'february') {
+    const papers = g.at(3.166, 0.126, pi, 1.091)
+    book(papers, 0.206, '#8d8978', 0.022, 0.171)
+    book(papers.at(0.009, 0.007, -0.118, 0.023), 0.193, paper, 0.017, 0.145)
+    const cup = g.at(0.732, 0.164, 0, 1.091)
+    cup.cyl(0, 0.076, 0, 0.086, 0.149, '#d3c7ad')
+    cup.cyl(0, 0.148, 0, 0.09, 0.009, '#e7dece')
+    cup.cyl(0, 0.153, 0, 0.074, 0.005, ink)
+    for (let i = -1; i <= 1; i++)
+      cup.rod(
+        [-0.009 * i, 0.136, 0.007 * i],
+        [-0.04 * i, 0.229 + 0.012 * i, 0.027 * i],
+        0.011,
+        i === 1 ? '#353a4b' : '#aa7856',
+      )
+    const form = g.at(0.423, 0.204, 0.181, 1.091)
+    form.box(0, 0.006, 0, 0.183, 0.012, 0.194, paper)
+    form.box(0, 0.016, 0.068, 0.049, 0.012, 0.079, '#375069')
+  }
   if (g.model.setup === 'february') february(g)
   g.target(1.416, -1.201, 0.128, 0.201)
 }

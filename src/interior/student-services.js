@@ -156,20 +156,32 @@ export function lifeWing(f, frontWindows, studyPanes) {
     {
       fit: [west, 5.64, passage, junction],
       windows: studyPanes,
-      floor: hall,
+      floor: 'sealed #817465',
       basis: undefined,
     },
   )
   add('front', 'Residential Life desk', 'office', [counter, 5.64, inside, corner], 'reception', {
     counterEdge: 's1way',
-    aliases: ['Residential Life', 'Residence Life', 'Res Life', 'ResLife', 'RLO'],
+    aliases: [
+      'Residential Life',
+      'Residence Life',
+      'Res Life',
+      'ResLife',
+      'RLO',
+      'Lost and found',
+      'Lost & found',
+      'Lost property',
+    ],
     keywords: 'student life front desk reception mail',
     basis: 'Counter position estimated',
     lamps: false,
-    floor: 'sealed #544f47',
+    floor: 'sealed #817465',
   })
   add('office', 'Residential Life office', 'office', [inside, 5.64, returnWall, corner], 'office', {
-    keywords: 'student life assistant dean',
+    keywords: 'student life assistant dean recreation games equipment',
+    ceiling: 'plaster #edece7',
+    wall: 'plaster #f9f3e6',
+    lamps: false,
   })
   add('supply', 'Office supplies', 'ag-stock', [returnWall, 5.64, east, pier], 'supply', {
     angle: -half,
@@ -230,7 +242,7 @@ export function lifeWing(f, frontWindows, studyPanes) {
   office.finish = 'metal #b1aca0'
   office.clear = 2.728
   office.aluminiumTrim = true
-  join('office', 'supply', 1.083, [returnWall, 7.215])
+  join('office', 'supply', 1.083, [returnWall, 7.215]).plaque = false
   join('way', 'waiting', 1.194, [passage, 12.218], 'glass')
   join('waiting', 'health', 1.126, [split, 12.419])
   join('way', 'post', 2.694, [passage, 18.307], 'arch')

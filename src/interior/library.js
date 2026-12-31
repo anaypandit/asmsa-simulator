@@ -5,7 +5,8 @@ import { libraryOverhang } from './reading-bay.js'
 import { referenceDesk, studyArea } from './library-service.js'
 import { half, seed, sequence } from './model.js'
 import { riverBed } from './stairs.js'
-import { clubSeat, endTable, loungeCorner, lobbyDisplays, inscription } from './lobby-seating.js'
+import { lobbyCommons } from './lobby-commons.js'
+import { loungeCorner, lobbyDisplays, inscription } from './lobby-seating.js'
 import {
   east,
   west,
@@ -17,7 +18,7 @@ import {
   hubStair,
   insideWell,
 } from './library-well.js'
-import { table, planter, book, pendants, lineLight, paper, navy, print, steel, ink } from './furniture.js'
+import { planter, pendants, lineLight, print, steel, ink } from './furniture.js'
 
 const bay = west - libraryOverhang
 const metal = 'metal #44484c'
@@ -28,7 +29,7 @@ const coveCenter = turnX - 0.046
 function spot(f, x, z, H, power = 0.66) {
   f.cyl(x, H - 0.016, z, 0.186, 0.045, 'metal #98988f')
   f.cyl(x, H - 0.044, z, 0.139, 0.023, warm)
-  f.light(x, H - 0.073, z, 2.287, power)
+  f.light(x, H - 0.073, z, 3.207, power * 1.45, '#f7f7fc')
 }
 // Projecting the rim in P0496 onto a horizontal plane places the lip
 // near 2.74 m. The west end is close to a half ellipse. The short
@@ -63,7 +64,7 @@ function cove(f, H) {
     const [a, b] = p(i),
       [c, d] = p(i + 1)
     rim(a, b, c, d, true)
-    if (i % 6 === 2) f.light(a, diffuser + 0.054, b, 2.151, 0.771, '#ffe6aa')
+    if (i % 6 === 2) f.light(a, diffuser + 0.054, b, 3.697, 1.09, '#fff4dc')
     f.poly([panel(a, b), panel(c, d), panel(west, d), panel(west, b)], pale)
     f.block((a + c + 2 * west) / 4, (b + d) / 2, (a + c) / 2 - west, b - d, H, 0, lip, 'soffit')
   }
@@ -120,7 +121,7 @@ function cove(f, H) {
     f.light(-1.22, inner - 0.067, s * 2.131, 2.896, 0.691, '#fff2c4')
   }
   // Light from the upper glazing washes down the stair opening.
-  for (const s of [-1, 1]) f.light(0.93, 3.798, s * 1.271, 4.995, 1.13, '#e4f4ff')
+  for (const s of [-1, 1]) f.light(0.93, 3.798, s * 1.271, 5.829, 1.926, '#e4f4ff')
   // Terminate the return just beyond the last step.
   outer(nose, -end, 7.045, end)
 }
@@ -129,12 +130,12 @@ function lobbyFinishes(f, H) {
   // A broad olive inset returns around the seating and the stone bed.
   // The photograph shows the curved join, not its full plan dimensions.
   const ring = (y, inset) =>
-    Array.from({ length: 72 }, (_, i) => {
-      const a = (i * Math.PI) / 36
-      return [coveCenter - 0.087 + (5.89 - inset) * Math.cos(a), y, (3.744 - inset) * Math.sin(a)]
+    Array.from({ length: 144 }, (_, i) => {
+      const a = (i * Math.PI) / 72
+      return [coveCenter - 0.087 + (5.451 - inset) * Math.cos(a), y, (3.631 - inset) * Math.sin(a)]
     })
-  f.poly(ring(0.002, 0), '#8e8263')
-  f.poly(ring(0.004, 0.018), 'sealed #817b5a')
+  f.poly(ring(0.002, 0), '#98937c')
+  f.poly(ring(0.004, 0.018), 'sealed #a5a084')
 
   // Low returns beyond the dining beam face each other across the
   // passage. Set the light into the vertical lip, clear of the header.
@@ -145,12 +146,13 @@ function lobbyFinishes(f, H) {
     const bottom = 2.511
     q.box(0, (H + bottom) / 2, 0, span, H - bottom, 0.508, pale)
     q.box(0, bottom + 0.035, -s * 0.086, span + 0.012, 0.07, 0.687, 'plaster #eee9d9')
-    q.box(0, bottom + 0.132, -s * 0.257, span - 0.136, 0.109, 0.027, 'glow #fff2cb')
-    q.box(0, bottom + 0.151, -s * 0.41, span - 0.061, 0.127, 0.041, 'glow #fff9d7')
-    q.box(0, bottom + 0.217, -s * 0.428, span, 0.022, 0.055, metal)
+    q.box(0, bottom + 0.132, -s * 0.257, span - 0.136, 0.109, 0.027, 'glow #fff9ec')
+    q.box(0, bottom + 0.151, -s * 0.41, span - 0.061, 0.127, 0.041, 'glow #fffdee')
+    q.box(0, bottom + 0.217, -s * 0.428, span, 0.022, 0.055, 'plaster #dedacb')
+    q.box(0, bottom + 0.212, -s * 0.439, span - 0.062, 0.041, 0.05, 'glow #fffced')
     q.block(0, -s * 0.086, span, 0.687, H, 0, bottom, 'soffit')
     for (let j = -1; j <= 1; j++) {
-      q.light(j * span * 0.341, bottom + 0.177, -s * 0.448, 3.098, 1.068, '#fff2c7', true)
+      q.light(j * span * 0.341, bottom + 0.177, -s * 0.448, 4.79, 2.23, '#fdf8ed', 'cove')
       spot(q, j * span * 0.341, -s * 0.021, bottom, 0.493)
     }
   }
@@ -222,28 +224,16 @@ export function atrium(f, w, d, H) {
     const q = f.at(2.132, 1.436 * s)
     q.box(0, 0.928, 0, 0.052, 1.855, 0.05, 'metal #818589')
     q.box(0, 0.043, 0, 0.092, 0.086, 0.086, pier)
-    // The west end opens into Residential Life. A matching pier
-    // there would stand between the camera and the service counter.
-    {
-      const surround = f.at(5.154, s * (d / 2 - 0.311))
-      const height = H - 0.259
-      surround.box(0, height / 2, 0, 0.649, height, 0.448, 'brick #dbb577')
-      surround.box(0, 0.061, 0, 0.67, 0.122, 0.472, 'stone #726e61')
-      surround.block(0, 0, 0.657, 0.465, height)
-    }
-    // Keep the approach from the north passage clear. The long
-    // group of patterned seats looks back toward the café.
-    if (s > 0) {
-      const lounge = f.at(3.007, 2.067)
-      for (const i of [-1, 1]) {
-        clubSeat(lounge.at(i * 1.23, 0), 1.75)
-        table(lounge.at(i * 1.23, 0.969), 1.123, 0.461, 0.406, 'oak #82543a')
-        book(lounge.at(i * 1.23, 1.019, 0.067, 0.407), 0.192, i === 1 ? navy : paper)
-      }
-      endTable(lounge.at(0, -0.003), 0.644, 0.77)
-    }
-    planter(f.at(s < 0 ? 3.901 : 5.166, s * 4.728), 1.392, 3 + s)
   }
+  // A built-in ledge, rather than a matching pier, fills the
+  // corner on the Residential Life side of the landing.
+  const surround = f.at(5.154, -d / 2 + 0.311)
+  const height = H - 0.259
+  surround.box(0, height / 2, 0, 0.649, height, 0.448, 'brick #dbb577')
+  surround.box(0, 0.061, 0, 0.67, 0.122, 0.472, 'stone #726e61')
+  surround.block(0, 0, 0.657, 0.465, height)
+  planter(f.at(3.901, -4.728), 1.392, 2)
+  lobbyCommons(f.at(-f.x, -f.z))
   f.target(5.286, -3.118, -1.097, -0.104)
 }
 // Tiles run through both reading bays and stop at the stair cutout.

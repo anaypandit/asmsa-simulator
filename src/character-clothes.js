@@ -1,5 +1,6 @@
 import { MathUtils } from 'three'
 import { hipWidth, pelvis, thigh, sole } from './stride.js'
+import { seatedSleeve } from './character-sleeve.js'
 import { hinge } from './character-rig.js'
 
 const trim = '#293440',
@@ -75,6 +76,7 @@ function sleeve(
       )
     }
     loft(skin, Skin, armSkin)
+    if (compact && handQueue) oval(elbow, Skin, 0.222 * s, 1.122, -0.026, 0.046, 0.048, 0.046, 0.93)
     levels[10] = [1.249, 0.068, -0.091, 0.068, 0.217 * s, 0.86]
   }
   loft(
@@ -394,7 +396,7 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
       )
   }
   loft(zip, Jacket, compact ? levels.filter((v, i) => simple.includes(i)) : levels, {
-    n: compact ? 12 : 32,
+    n: compact ? 12 : visitor ? 26 : 32,
     power: 0.8,
     bend(v, a, i) {
       if (short && v.y > 1.405) {
@@ -409,7 +411,11 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
         v.y += 0.008 * Math.sin(3 * a + i) + 0.009 * Math.sin(a * 2)
         v.shade += 0.095 * Math.cos(5 * a + i * 0.5)
       }
-      if (v.z < -0.079 || Math.abs(v.x) > 0.137) v.shade *= 0.68
+      if (visitor) {
+        const underArm = MathUtils.smoothstep(Math.abs(v.x), 0.124, 0.177)
+        const back = MathUtils.smoothstep(-v.z, 0.066, 0.091)
+        v.shade *= 1 - 0.241 * Math.max(underArm, back)
+      } else if (v.z < -0.079 || Math.abs(v.x) > 0.137) v.shade *= 0.68
     },
   })
   if (short) return
@@ -424,7 +430,7 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
       0.67 + 0.38 * Math.sin(a) ** 2,
     ])
   }
-  pipe(chest, Jacket, collar, 0.043, 0.048, 0.89, compact ? 5 : 12)
+  pipe(chest, Jacket, collar, 0.043, 0.048, 0.89, compact ? 5 : visitor ? 9 : 12)
   if (compact) {
     pipe(
       zip,
@@ -446,7 +452,7 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
     0.028,
     0.029,
     1.05,
-    9,
+    visitor ? 6 : 9,
   )
   loft(
     chest,
@@ -464,7 +470,7 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
       [1.497, 0.053, 0.003, 0.056, 0, 0.62],
     ],
     {
-      n: 24,
+      n: visitor ? 16 : 24,
       power: 0.72,
       bend(v, a) {
         v.y -= 0.013 * Math.cos(a) * Math.max(0, (v.y - 1.44) / 0.057)
@@ -510,7 +516,7 @@ function top({ loft, pipe, oval, compact, visitor }, { chest, hips }, { Jacket, 
     0.0017,
     0.0025,
   )
-  oval(chest, '#393839', 0, 1.39, 0.125, 0.0053, 0.009, 0.0038)
+  oval(chest, '#393839', 0, 1.39, 0.125, 0.0053, 0.009, 0.0038, 1, visitor ? 6 : 12)
   pipe(
     chest,
     '#8c8980',
@@ -577,5 +583,6 @@ export function clothes(fabric, rig, colors) {
 
 export function shirt(fabric, rig, colors) {
   top(fabric, rig, colors)
-  for (const side of rig.sides) sleeve(fabric, rig.chest, side, colors)
+  const cut = fabric.visitor ? seatedSleeve : sleeve
+  for (const side of rig.sides) cut(fabric, rig.chest, side, colors)
 }

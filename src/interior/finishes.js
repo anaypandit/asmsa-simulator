@@ -667,6 +667,11 @@ export function irradiance(scene, compact) {
     uniforms.sash = { value: new T.Vector3(sash.x, sash.y + uniforms.lightOffset.value, sash.z) }
     uniforms.sashExtent = { value: new T.Vector2(sash.w / 2, sash.h / 2) }
   }
+  // The lobby cove is visible behind the camera when facing the
+  // service desk. Use its actual light positions for the soft floor
+  // reflections. This also works without the screen reflection pass.
+  const cove = model.lights.filter((l) => l.specular === 'cove')
+  if (cove.length) uniforms.cove = { value: cove.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   const washes = model.lights.filter((l) => l.specular === 'wash').slice(0, 6)
   if (washes.length) uniforms.washes = { value: washes.map((l) => new T.Vector4(l.x, l.y, l.z, l.power)) }
   return { uniforms, map }
@@ -677,8 +682,11 @@ function shade(shader, uniforms, repeat, normal, type) {
   // alpha. The floor wears a finish only at ground level. The marker
   // 17/255 identifies stainless panels, which reflect in any orientation.
   const lamps = (type === 'resin' || type === 'vct') && uniforms.labImage
+  const cove = type === 'sealed' ? uniforms.cove?.value.length : 0
   const polish =
-    { sealed: 1, vct: 0.619, stone: 0.536, ceramic: 0.281, wood: 0.634, vinyl: 0.842 }[type] || 0
+    { sealed: cove ? 0.673 : 1, vct: 0.619, stone: 0.536, ceramic: 0.281, wood: 0.634, vinyl: 0.842 }[
+      type
+    ] || 0
   const lab = (type === 'brushed' || type === 'resin') && uniforms.labMap
   const counters = (type === 'brushed' || type === 'glaze') && uniforms.counterMap
   const dishes = counters && uniforms.dishRows?.value.length
@@ -745,6 +753,7 @@ function shade(shader, uniforms, repeat, normal, type) {
   shader.fragmentShader =
     vary +
     `
+    ${cove ? 'uniform vec4 cove[' + cove + '];' : ''}
     ${spots ? 'uniform vec4 spots[' + spots + '];' : ''}
     ${satin ? 'uniform vec3 sash; uniform vec2 sashExtent;' : ''}
     ${panels ? 'uniform vec4 panels[' + panels + '];' : ''}
@@ -903,6 +912,37 @@ function shade(shader, uniforms, repeat, normal, type) {
     float intensity=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
     float surplus=max(0.,intensity-.563);
     outgoingLight*=1.-(surplus*surplus)/max(.0001,intensity*(.476+surplus));
+    ${
+      cove
+        ? `
+    if(n.y>.951 && abs(hallPosition.y)<.026 && viewpoint.y>.14){
+      // The virtual image of each diffuse section stretches away
+      // from the eye. Resolve distance in the plane across the ray
+      // separately from the foreshortened length along it.
+      vec3 ray=reflect(normalize(hallPosition-viewpoint),normalize(mix(vec3(0.,1.,0.),n,.376)));
+      vec2 along=ray.xz/max(.001,length(ray.xz));
+      float amount=0.;
+      float softness=0.;
+      for(int i=0;i<${cove};i++){
+        vec3 source=cove[i].xyz-hallPosition;
+        float d=source.y/max(.061,ray.y);
+        vec2 diff=source.xz-d*ray.xz;
+        float reach=length(source);
+        float across=dot(diff,vec2(-along.y,along.x));
+        float depth=dot(diff,along)*max(.061,ray.y);
+        vec2 delta=vec2(across,depth*.748)/(.205+.083*reach);
+        float blur=dot(delta,delta);
+        amount+=cove[i].w*exp(-.69*blur)/(.912+.029*reach*reach);
+        softness+=cove[i].w*exp(-.136*blur)/(1.211+.043*reach*reach);
+      }
+      float within=(1.-smoothstep(5.47,6.94,abs(hallPosition.z))) *
+        (1.-smoothstep(6.056,7.89,abs(hallPosition.x-cove[1].x)));
+      float sheen=(.238+.151*pow(1.-clamp(ray.y,0.,1.),2.))*(amount+.216*softness);
+      outgoingLight+=within*contact*vec3(.967,.975,1.03)*sheen;
+    }
+    `
+        : ''
+    }
     ${
       panels
         ? `
@@ -1179,6 +1219,11 @@ export function finishes(model, compact, environment, outdoor) {
               '#include <map_fragment>',
               'diffuseColor.rgb *= mix(vec3(.25),texture2D(map,vMapUv).rgb,.252);',
             )
+          if (type === 'sealed' && uniforms.cove)
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <map_fragment>',
+              'diffuseColor.rgb *= mix(vec3(.250,.153,.095),texture2D(map,vMapUv).rgb,.371);',
+            )
           if (type === 'vinyl')
             shader.fragmentShader = shader.fragmentShader.replace(
               '#include <map_fragment>',
@@ -1206,7 +1251,7 @@ export function finishes(model, compact, environment, outdoor) {
               : type === 'plaster'
                 ? uniforms.washes?.value.length || 0
                 : type === 'sealed'
-                  ? uniforms.panels?.value.length || 0
+                  ? (uniforms.panels?.value.length || 0) + '-cove-' + (uniforms.cove?.value.length || 0)
                   : 0)
       }
       table.set(key, mat)

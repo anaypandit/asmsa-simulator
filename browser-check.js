@@ -458,6 +458,14 @@ try {
   for (const shot of indoorViews) {
     assert.equal(await page.textContent('#photoName'), shot.title)
     assert.equal(await page.textContent('#photoMode'), 'Approximate interior')
+    if (shot.film) {
+      assert.match(await page.textContent('#photoSource'), /^Watch film/)
+      assert.match(await page.getAttribute('#photoSource', 'aria-label'), /1 minute 33 seconds/)
+      assert.equal(await page.getAttribute('#photoSource', 'target'), '_blank')
+    } else {
+      assert.match(await page.textContent('#photoSource'), /^Original photo/)
+      assert.equal(await page.getAttribute('#photoSource', 'aria-label'), null)
+    }
     if (shot.captured) {
       const label = (shot.estimated ? '≈ ' : '') + localTime(new Date(shot.captured)).label
       assert.equal(await page.textContent('#photoLight'), label)
@@ -960,6 +968,28 @@ try {
   await mobile.tap('#routeBack')
   await mobile.waitForSelector('#byRoom')
   await mobile.tap('#directoryBack')
+  // All floor buttons and the variable-width alternate room date
+  // fit the same narrow panel, including on the six-level building.
+  for (const q of ['Residential Life desk', 'Germain']) {
+    await mobile.fill('#roomQuery', q)
+    await mobile.locator('.resultPlan').first().tap()
+    await mobile.waitForSelector('#changeLayout:visible')
+    assert.ok(
+      await mobile.evaluate(() => {
+        const row = document.getElementById('levelButtons'),
+          layout = document.getElementById('changeLayout')
+        const label = layout.getBoundingClientRect()
+        return (
+          label.right <= row.getBoundingClientRect().right + 1 &&
+          row.scrollWidth <= row.clientWidth + 1 &&
+          layout.scrollHeight <= layout.clientHeight + 1 &&
+          layout.scrollWidth <= layout.clientWidth + 1
+        )
+      }),
+      q + ' layout and levels should fit at 320px',
+    )
+    await mobile.tap('#directoryBack')
+  }
   await mobile.fill('#roomQuery', '')
   await mobile.setViewportSize(initialViewport)
   await mobile.locator('.cardGuide').nth(1).tap()

@@ -1,6 +1,7 @@
 // First-floor public rooms. Room names follow published programs.
 // The counters, office partitions, seating and point-of-arrival views
 // tell the story of each space without names, records or real signage.
+import { borrowedItems } from './office-shelves.js'
 import { reception, mailTray } from './residential-life.js'
 import { half } from './model.js'
 import {
@@ -107,16 +108,40 @@ function smallOffice(f, w, d) {
 function office(f, w, d) {
   const x = w / 2,
     z = d / 2
+  f.box(0, 3.284, 0, w - 0.123, 0.765, d - 0.128, 'plaster #edebe2')
+  f.block(0, 0, w - 0.123, d - 0.128, 3.676, 0, 2.9, 'soffit')
+  for (const u of [-1.169, 0.983])
+    for (const v of [-1.356, 0.961]) {
+      f.box(u, 2.895, v, 1.231, 0.042, 0.616, 'brushed #b5b4ae')
+      f.box(u, 2.871, v, 1.177, 0.014, 0.569, 'glow #fffefa')
+      f.light(u, 2.801, v, 3.411, 1.273, '#fffcf4')
+    }
   worktop(f.at(0.326, -0.564, pi), true)
   mailTray(f.at(-x + 0.554, -0.576, pi))
   f.light(-x + 0.843, 1.923, -1.163, 1.844, 1.515, '#ffe0a7', true)
-  cabinet(f.at(0.459, -z + 0.43), 2.221, 0.561, 0.778, oak)
-  print(f.at(0.279, z - 0.128, pi, 1.697), 1.347, 0.938, 2)
+  borrowedItems(f.at(x - 0.889, -z + 0.391, pi))
+  // A warm panel and a light notice are visible through the glass.
+  // The view does not resolve whether this is a cabinet or a door.
+  const notice = f.at(0.405, z - 0.107, pi)
+  notice.box(0, 1.165, 0, 1.292, 2.196, 0.074, 'oak #be894d')
+  notice.box(0, 1.158, 0.04, 1.214, 2.14, 0.014, 'oak #cb9253')
+  notice.box(0.088, 1.591, 0.051, 0.51, 0.769, 0.009, paper)
+  notice.box(0.091, 1.776, 0.058, 0.38, 0.141, 0.002, '#b4c8cf')
+  for (let k = 0; k < 6; k++) {
+    const len = [0.22, 0.251, 0.309, 0.198, 0.321, 0.146][k]
+    notice.box(-0.082 + len / 2, 1.598 - 0.034 * k, 0.056, len, 0.006, 0.002, '#77786d')
+  }
+  notice.box(0.075, 2.006, 0.059, 0.184, 0.039, 0.016, steel)
+  notice.box(-0.452, 0.946, 0.067, 0.058, 0.112, 0.044, steel)
+  notice.rod([-0.469, 0.951, 0.103], [-0.312, 0.951, 0.103], 0.023, steel)
+  notice.box(-0.448, 0.954, 0.085, 0.032, 0.035, 0.041, steel)
+  notice.block(0, 0, 1.299, 0.137, 2.27)
+  f.light(0.342, 2.456, z - 0.937, 3.748, 1.6, '#fffdfa')
   stripBoard(f.at(-1.382, z - 0.138, pi, 1.781), 1.216)
-  // The green crown visible just behind the lobby glass.
-  planter(f.at(x - 1.218, -z + 0.485, 0, 0.778), 0.935, 2)
-  brochures(f.at(0.136, -z + 0.411, pi, 0.778))
-  f.light(0.181, 2.874, -1.56, 3.014, 0.863, '#fff1ce')
+  // Move the plant back from the glazed office wall. The tour
+  // shows open shelving in the foreground.
+  planter(f.at(-x + 0.843, z - 0.423), 1.215, 2)
+  f.light(0.181, 2.546, -1.56, 4.263, 2.641, '#fffefa')
   for (const i of [-1, 1]) chair(f.at(i * 0.523 + 0.398, 0.361, pi + 0.112 * i), '#4d5b5a')
   stacks(f.at(-x + 0.297, 0.91, half), 2.335, 1.708, 4)
   planter(f.at(x - 0.53, z - 0.588), 1.406, 3)

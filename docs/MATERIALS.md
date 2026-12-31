@@ -63,6 +63,10 @@ Indoors, [figures sample the room’s light](../src/interior/people-light.js) af
 
 [Object shadows](../src/interior/supports.js) follow the bases of furniture, equipment, books and cups, even above floor level. The renderer checks the visible surface at each pixel. A cup can shade a shelf without shading the floor below. The width, softness and range of each shadow are estimates based on the object's size and distance. Hidden rooms and distant objects are skipped. On touch screens, the detail fades sooner.
 
+[Seat cushions](../src/interior/cushions.js) use rounded corners, a shallow depression on the sitting surface, and small folds by the seam. The back, seat and ottoman profiles share geometry across rooms. Touch devices use a coarser mesh. The [lobby’s sealed floor](../src/interior/finishes.js) picks up a soft, elongated highlight from each section of the ceiling cove, even if that light is outside the camera frame. Its roughness, color and brightness are fitted by eye.
+
+For close classroom views the [forearms and hands](../src/interior/desk-hands.js) share the turn at the wrist. The fingers keep their contact points on the desk. A separate [grip](../src/interior/book-grip.js) follows the edges of the notebook in Paper skies. Visitors and their clothing are fictional.
+
 ### Daylight and glass
 
 Selig Auditorium’s [round glass](../src/rose-glass.js) is drawn in code. The green rim, dark center, three panels and gold details follow the [dedication photographs](VIEWPOINTS.md#checking-indoor-landmarks). The emblems, inscription and patterns in the glass are interpretations. A single drawing supplies both sides. Daylight brightens the indoor face. The exterior reflects the simulated campus, and after dark the warm hall lighting shows through the glass. The lighting is illustrative.

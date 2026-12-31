@@ -144,7 +144,7 @@ export function closeFaces(parent, actors, limit) {
   const scores = new Float32Array(actors.length),
     ranges = []
   let faces
-  function select(mask, eye) {
+  function select(mask, eye, busy) {
     if (!mask || !eye?.isPerspectiveCamera) return 0
     eye.updateMatrixWorld()
     const focal = 0.5 * eye.projectionMatrix.elements[5]
@@ -159,7 +159,23 @@ export function closeFaces(parent, actors, limit) {
       const score = size * (visible & (1 << i) ? 1.28 : 1)
       if (score < 0.052) continue
       point.applyMatrix4(eye.projectionMatrix)
-      if (Math.abs(point.x) > 1 + size / eye.aspect || Math.abs(point.y) > 1 + size * 1.55) continue
+      if (Math.abs(point.x) > 1 + size / eye.aspect || Math.abs(point.y) > 1 + size * 1.55) {
+        // A visitor can be looking down at a book or keyboard. Keep
+        // sleeves and working hands together when the head leaves the
+        // top of the frame. Distant rows stay on their normal budget.
+        if (!(busy & (1 << i)) || score < 0.112) continue
+        let seen = false
+        for (const { grip } of actors[i].rig.sides) {
+          grip.getWorldPosition(point).applyMatrix4(eye.matrixWorldInverse)
+          if (point.z > -0.06) continue
+          point.applyMatrix4(eye.projectionMatrix)
+          if (Math.abs(point.x) < 1.15 && Math.abs(point.y) < 1.15) {
+            seen = true
+            break
+          }
+        }
+        if (!seen) continue
+      }
       scores[i] = score
       selected |= 1 << i
     }
@@ -177,8 +193,8 @@ export function closeFaces(parent, actors, limit) {
     }
     return picked
   }
-  function update(mask, eye) {
-    const next = select(mask, eye)
+  function update(mask, eye, busy = 0) {
+    const next = select(mask, eye, busy)
     if (visible === next) {
       if (next) follow(faces.geometry, ranges)
       return next
