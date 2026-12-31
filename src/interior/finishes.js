@@ -8,7 +8,7 @@ import { atlasCoordinates } from '../reflection-faces.js'
 import { counterProbes, counterShader } from './counter-probes.js'
 import { labProbes, labShader, cabinet, chartUniforms, polishSteel, polishResin } from './lab-probes.js'
 import { counterData, labData } from './counter-data.js'
-import { finishes as files } from '../media.js'
+import { finishes as files, webp } from '../media.js'
 
 const specs = {
   // Physical repeat in metres and mean albedo of the source texture.
@@ -482,7 +482,7 @@ function imageTexture(type, normal, url) {
 }
 function album(key, data) {
   if (!textures.has(key)) {
-    const t = imageTexture('brushed', false, 'data:image/webp;base64,' + data)
+    const t = imageTexture('brushed', false, webp(data))
     t.colorSpace = T.SRGBColorSpace
     textures.set(key, t)
   }

@@ -105,7 +105,7 @@ export function createRuler(state, notice, frame) {
     update()
   }
   function load(measurement) {
-    if (!measurement || document.readyState === 'loading') return
+    if (!measurement) return
     feet = measurement.feet
     const [a, b] = measurement.indices.map((i) => returnAt(scanSource(), i))
     if (!a || !b) return

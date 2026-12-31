@@ -31,6 +31,7 @@ export function toUTM(x, z) {
 // Each plane contains the low or high bytes of a signed 16-bit residual.
 // Reverse horizontal and vertical differencing after DEFLATE decoding.
 export function inflate(base64) {
+  if (base64 instanceof Uint8Array) return unzlibSync(base64)
   const raw = atob(base64)
   const compressed = new Uint8Array(raw.length)
   for (let i = 0; i < raw.length; i++) compressed[i] = raw.charCodeAt(i)

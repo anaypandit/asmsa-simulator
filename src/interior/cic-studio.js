@@ -3,7 +3,7 @@ import { half } from './model.js'
 import { chair, ink, paper, maple, steel, book, cabinet, table, navy, teal } from './furniture.js'
 import { notes, pencils } from './teach-details.js'
 import { graphicsDisplay } from './teach-gallery.js'
-import { interiors, views as campus } from '../media.js'
+import { interiors, views as campus, webp } from '../media.js'
 
 // A temporary project inspired by ASMSA’s digital photography and graphic
 // design courses. The campus photographs on the tables and pin-up rail
@@ -131,7 +131,7 @@ export function artDesk(f, j) {
     const q = cut.at(-0.258 + i * 0.226, ((i % 2) - 0.5) * 0.129, i * 0.207 - 0.29, 0.019 + i * 0.004)
     const id = (j > 0 ? ['clock', 'panorama', 'plaza'] : ['courtyard', 'stairs', 'cic'])[i]
     q.box(0, 0.001, 0, 0.228, 0.003, 0.161, paper)
-    q.panel(0, 0.003, 0, 0.204, 0.135, 'proof-' + id, 'data:image/webp;base64,' + campus[id], 0, -half)
+    q.panel(0, 0.003, 0, 0.204, 0.135, 'proof-' + id, webp(campus[id]), 0, -half)
   }
   notes(work.at(0.29, 0.064, 0.163))
   pencils(work.at(-1.054, -0.323))

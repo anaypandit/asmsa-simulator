@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { survey } from './media.js'
 import {
   halfWidth,
   halfDepth,
@@ -10,8 +11,8 @@ import {
 } from './elevation.js'
 
 // Keep measured returns independent of the game geometry. A column has
-// zero to three samples in high, low, intermediate order. The scan is
-// stored after the main script so the simulator can start before decoding.
+// zero to three samples in high, low, intermediate order. The offline
+// scan follows the main script. Pages requests it only for a lidar tool.
 export const uphillGrid = { left: hillLeft, top: hillTop, right: -halfWidth }
 export function readScan(base64, { left = -halfWidth, top = -halfDepth, right = halfWidth } = {}) {
   const bytes = inflate(base64)
@@ -63,6 +64,32 @@ export function combinedScan(campus, hill) {
   return { positions, tones }
 }
 let scan
+
+export function surveyReady() {
+  return !!scan || (!survey && document.readyState !== 'loading')
+}
+export async function loadSurvey(signal, retry) {
+  if (!survey) {
+    await new Promise((resolve) => document.addEventListener('DOMContentLoaded', resolve, { once: true }))
+    return
+  }
+  const read = async ({ url, size, sha256 }) => {
+    const response = await fetch(url, { signal, cache: retry ? 'reload' : 'default' })
+    if (!response.ok) throw Error('Survey unavailable')
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    if (bytes.length !== size) throw Error('Incomplete survey')
+    // An older tab may remember a different sample order after an
+    // update. Never attach its point links to a different survey.
+    if (globalThis.crypto?.subtle) {
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+      if (btoa(String.fromCharCode(...hash)) !== sha256) throw Error('Survey changed')
+    }
+    return bytes
+  }
+  const [campus, hill] = await Promise.all(survey.map(read))
+  if (!signal.aborted) scan = combinedScan(campus, hill)
+}
+
 export function scanSource() {
   return (scan ??= combinedScan(
     document.getElementById('scanBytes').textContent,

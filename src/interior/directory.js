@@ -9,7 +9,7 @@ import { itinerary } from './itinerary.js'
 import { planControls } from './plan-control.js'
 import { frameForRoom } from './viewpoints.js'
 import { findRooms } from './search.js'
-import { interiors as previews } from '../media.js'
+import { interiors as previews, previewImage } from '../media.js'
 import { icon } from '../icons.js'
 import { interiorLink } from '../links.js'
 
@@ -415,14 +415,15 @@ export function interiors({
     const box = make('article', null, 'buildingCard')
     const key = make('button', null, 'enterCard')
     const picture = make('div', null, 'insidePhoto')
+    picture.innerHTML = icon('door')
     if (previews[b.id]) {
       const img = make('img')
       img.alt = ''
       img.loading = 'lazy'
       img.decoding = 'async'
-      img.src = previews[b.id]
+      previewImage(img, previews[b.id])
       picture.append(img)
-    } else picture.innerHTML = icon('door')
+    }
     const name = make('div', null, 'buildingName')
     const n = b.floors.length
     const title = make('strong')

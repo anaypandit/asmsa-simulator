@@ -1,4 +1,4 @@
-import { views as previews } from './media.js'
+import { views as previews, previewImage } from './media.js'
 import { localTime } from './sun.js'
 import { nextLight } from './daylight.js'
 import {
@@ -126,9 +126,10 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
       button.title = frame.title
       button.setAttribute('aria-label', 'View ' + (i + 1) + ', ' + frame.title)
       const image = new Image()
+      button.dataset.number = String(i + 1).padStart(2, '0')
       image.alt = ''
       image.draggable = false
-      image.src = 'data:image/webp;base64,' + previews[frame.code]
+      previewImage(image, previews[frame.code])
       button.append(image)
       button.onclick = () => show(frame)
       return button

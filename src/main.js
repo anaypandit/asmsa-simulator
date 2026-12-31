@@ -17,6 +17,7 @@ import { shortName, targetAt } from './overhead.js'
 import { gardenStops } from './pollinators.js'
 import { areaAt, pinView } from './places.js'
 import { scanSource } from './scan.js'
+import { cancelSurvey, waitForSurvey } from './survey-loader.js'
 import { returnAt, spanBetween, reading } from './ranging.js'
 import { createGallery } from './gallery.js'
 import { destinationLink, readLink } from './links.js'
@@ -226,6 +227,7 @@ function refresh() {
 }
 function mode(name) {
   controls.reset()
+  cancelSurvey()
   if (prefs.flat && (name === 'aerial' || name === 'avatar')) name = 'title'
   $('notice').hidden = true
   resetInputs()
@@ -277,6 +279,7 @@ function arrive(s) {
 click('play', () => mode('play'))
 function dialog(id) {
   controls.show()
+  cancelSurvey()
   $('notice').hidden = true
   resetInputs()
   if ($(id).open) {
@@ -1353,12 +1356,10 @@ refresh()
 // Links also work in the standalone file. Only recognized names and safe,
 // walkable coordinates can become destinations. Ignore all other fragments.
 function openLocation() {
+  cancelSurvey()
   const link = readLink(location.hash)
   if (!link) return
-  if (link.measurement && document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', openLocation, { once: true })
-    return
-  }
+  if (link.measurement && (!view || prefs.flat) && waitForSurvey(openLocation)) return
   if (link.mode === 'inside') {
     if (link.building) inside.enter(link.building, link.room, null, null, link.setup || null)
     else inside.browse()
@@ -1434,7 +1435,9 @@ function openLocation() {
 }
 export function launch(data) {
   installMedia(data)
-  if (!prefs.flat) void warmFinishes()
+  // Decode embedded images ahead of time. On Pages the rooms request
+  // only the finishes in use, so a walk needn't download all of them.
+  if (!prefs.flat && !data.previews) void warmFinishes()
   addEventListener('hashchange', openLocation)
   openLocation()
   requestAnimationFrame(frame)

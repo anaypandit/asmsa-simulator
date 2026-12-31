@@ -6,7 +6,7 @@ Explore the **Arkansas School for Mathematics, Sciences, and the Arts** in Hot S
 
 [![Walking across the courtyard toward the Student Center](docs/courtyard.jpg)](https://anaypandit.github.io/asmsa-simulator/)
 
-To play offline, [download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. If GitHub shows a preview, choose **Download raw file**. All game assets are included. No account or API key is required.
+To play offline, [download the standalone simulator](https://github.com/anaypandit/asmsa-simulator/raw/refs/heads/main/ASMSA-Simulator.html) and open the saved HTML file in a browser. If GitHub shows a preview, choose **Download raw file**. The saved file includes the landscape, interiors, maps and laser scan. No account or API key is required.
 
 On the start screen, swipe or use **←** and **→** to preview eight places. Select the place name to start there, or press **Enter** after using the arrow keys. Try the aisles of Sugg Library, the Student Union, a life sciences lab and Morris Rehearsal Studio. **Photo views** opens the related reference view. **Explore campus** starts a regular walk.
 
@@ -210,9 +210,13 @@ npm run build
 npm start
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit both generated files, `docs/index.html` and `ASMSA-Simulator.html`, to keep the live and offline copies identical.
+Open [localhost:4173](http://127.0.0.1:4173/). The server binds to loopback and builds once on startup. Use Ctrl+C to stop it. After editing the source, run `npm run build` and refresh. GitHub Pages serves `docs/index.html` from `main`. Commit `docs/index.html`, `docs/assets/` and `ASMSA-Simulator.html` together. The HTML in `docs/` needs its asset folder. Use the standalone file for offline walks.
 
-The build computes slope limits, connected ground and route costs from the current source geometry. The browser loads those same half-metre grids losslessly. The opening image comes from the simulator. Terrain construction overlaps the download of room finishes and thumbnails. Both the hosted and offline files include the survey at the end, so the ruler can become available after the walking controls.
+The build computes slope limits, connected ground and route costs from the current source geometry. The browser loads those same half-metre grids losslessly. The opening image comes from the simulator. On the web, large textures and previews have separate cache entries. The laser scan downloads when you use a feature that needs it. If the scan fails to load, choose **Retry** or return to the walk. The standalone file embeds every asset.
+
+Run `node tools/check-pages.js` after building. This check reads the local Pages assets, reconstructs the standalone file and compares every byte. After publishing, run `node tools/check-pages.js --live` to verify the files served by GitHub Pages.
+
+Run `npm run test:hosted` with Chrome installed to check how the web version handles failed, delayed and canceled downloads. This serves only the local Pages build on loopback. Pass `-- webkit --phone`, `-- firefox` or `-- chrome --flat` to exercise other browser configurations.
 
 With Google Chrome installed, run `npm run test:browser`. Playwright Core launches a clean browser against the local build. Checks exercise desktop and touch controls, aerial navigation, the lidar comparison, indoor and outdoor photo views, location links, map gestures, room entry, floor guides, room links, search, lighting, routes, the tour and the no-WebGL fallback. Unexpected network requests fail the offline test. Two other engines are optional.
 

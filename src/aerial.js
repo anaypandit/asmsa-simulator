@@ -3,6 +3,7 @@ import { nextLight } from './daylight.js'
 import { icon } from './icons.js'
 import { orbitLink } from './links.js'
 import { createRuler } from './ruler.js'
+import { cancelSurvey, waitForSurvey } from './survey-loader.js'
 import { projects, projectNotes } from './changes.js'
 import { clamp, surface, north, sites } from './campus.js'
 import { datum } from './elevation.js'
@@ -151,6 +152,7 @@ export function createAerial({
   }
   split(50)
   function measure(on) {
+    if (on && waitForSurvey(() => measure(true))) return
     if (on === !!state.measuring) return
     ruler.active(on)
     if (!on && fit === 'span') fit = false
@@ -161,6 +163,7 @@ export function createAerial({
   $('measure').onclick = () => measure(!state.measuring)
   $('rulerDone').onclick = () => measure(false)
   function compare(on) {
+    if (on && waitForSurvey(() => compare(true))) return
     if (state.measuring) {
       measure(false)
       on = true
@@ -334,6 +337,7 @@ export function createAerial({
     $('labels').setAttribute('aria-pressed', show)
   }
   function choose(s, instant = false) {
+    cancelSurvey()
     if ((site?.project || s?.project) && site !== s) {
       show = true
       drawing = true
@@ -370,19 +374,24 @@ export function createAerial({
       current = { ...goal }
       update()
     }
-    if (scan || orbit?.split != null) compare(true)
-    if (orbit?.split != null) {
-      split(orbit.split)
-      if (!s?.project) {
-        show = orbit.layer === 'labels'
-        update()
+    function showSurvey() {
+      if (scan || orbit?.split != null) compare(true)
+      if (orbit?.split != null) {
+        split(orbit.split)
+        if (!s?.project) {
+          show = orbit.layer === 'labels'
+          update()
+        }
       }
+      if (measuring) {
+        measure(true)
+        ruler.load(measurement)
+      }
+      redraw()
     }
-    if (measuring) {
-      measure(true)
-      ruler.load(measurement)
-    }
-    redraw()
+    const needsSurvey = scan || measuring || orbit?.split != null
+    if (needsSurvey && !waitForSurvey(showSurvey)) showSurvey()
+    else redraw()
   }
   function leave() {
     $('notice').hidden = true

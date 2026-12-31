@@ -1,3 +1,4 @@
+import { webp } from './media.js'
 import * as T from 'three'
 import { faceFov, atlasCoordinates } from './reflection-faces.js'
 export { faceFov, directions } from './reflection-faces.js'
@@ -23,7 +24,7 @@ export const probes = [
 ]
 export function reflectionMap() {
   if (!reflections) return null
-  const map = new T.TextureLoader().load('data:image/webp;base64,' + reflections)
+  const map = new T.TextureLoader().load(webp(reflections))
   map.colorSpace = T.SRGBColorSpace
   map.minFilter = T.LinearMipmapLinearFilter
   return map
@@ -83,9 +84,11 @@ export function reflectedScene(shader, map) {
     shader.fragmentShader.replace(
       '// Exterior reflection',
       `
-   vec3 image=environment(exteriorPoint,paneNormal,ray);
-   vec3 tint=mix(vec3(.9,1.,1.09),vec3(1.28,.75,.56),smoothstep(.12,.365,emissive.r));
-   reflection=mix(reflection,image*tint,.89);
+   if(textureSize(gallery,0).x>1){
+     vec3 image=environment(exteriorPoint,paneNormal,ray);
+     vec3 tint=mix(vec3(.9,1.,1.09),vec3(1.28,.75,.56),smoothstep(.12,.365,emissive.r));
+     reflection=mix(reflection,image*tint,.89);
+   }
  `,
     )
 }

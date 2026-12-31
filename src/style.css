@@ -383,6 +383,21 @@ kbd {
 #stop {
   background: #122841d9;
 }
+#surveyWait {
+  display: flex;
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 20px;
+  border-radius: 32px;
+  font-size: 14px;
+  width: max-content;
+  max-width: 95vw;
+}
 #notice {
   position: fixed;
   bottom: 14%;
@@ -2803,6 +2818,12 @@ body[data-mode='photo'] :is(#world, #flat) {
   border-radius: 7px;
   border: 1px solid #e7f7ff48;
   background: #153142;
+}
+#contactSheet button:has(img:not([src]))::before {
+  content: attr(data-number);
+  color: #dae3e8;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 #contactSheet img {
   object-fit: cover;

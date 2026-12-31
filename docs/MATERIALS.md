@@ -1,6 +1,6 @@
 # Surfaces and asset credits
 
-The [standalone simulator](../ASMSA-Simulator.html) and [Pages build](index.html) include their own assets. You can enter rooms and use the maps offline. Links to reference material open external sites only when selected.
+The [standalone simulator](../ASMSA-Simulator.html) includes all textures, room views and survey data in one file. You can enter rooms and use the maps offline. The [Pages build](index.html) loads the same material in stages from the `docs/assets/` folder. Links to reference material open external sites only when selected.
 
 ## Photographic surface textures
 
