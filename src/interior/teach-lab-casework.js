@@ -159,7 +159,7 @@ function stored(f, w, rnd, chemistry, row) {
 
 // The frame is at the cupboard face. Use six open levels in the tall
 // bay at the end of the lab, three behind the wall-hung door pairs.
-export function casework(f, w, h, open = false) {
+export function casework(f, w, h, open = false, fill = stored) {
   const chemistry = f.room.kind === 'chemistry',
     depth = chemistry ? 0.453 : 0.391,
     n = open ? 6 : 3,
@@ -173,7 +173,7 @@ export function casework(f, w, h, open = false) {
       outer = !i || i === n
     f.box(0, y, -depth / 2, w, outer ? 0.044 : 0.022, depth, outer ? edge : maple)
     if (open || i === n) continue
-    stored(f.at(0, 0, 0, y + (outer ? 0.022 : 0.011)), w, rnd, chemistry, i)
+    fill(f.at(0, 0, 0, y + (outer ? 0.022 : 0.011)), w, rnd, chemistry, i)
   }
   for (const s of [-1, 1]) {
     f.box(s * (w / 2 - 0.013), h / 2, -depth / 2, 0.027, h, depth, maple)
@@ -267,6 +267,8 @@ export function labCeiling(q, H, life) {
   else ceilingBands(q, H, oz + 3 * cell, [ox, oz], [ox, oz - cut])
   for (const [i, row] of rows.entries()) {
     for (const col of cols) {
+      // The row along the chemistry windows has plain ceiling tiles.
+      if (!life && col === 11.5) continue
       const x = ox + row * cell,
         z = oz + col * cell + (life ? (col === -9.5 ? cut : 0) : col > 0.5 ? -cut : 0)
       if ([-0.74, 0.74].some((u) => [-0.42, 0.42].some((v) => !contains(q.room.points, x + u, z + v))))

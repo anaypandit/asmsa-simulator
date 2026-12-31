@@ -286,7 +286,9 @@ export function interiors({
       swap.setAttribute('aria-label', swap.title)
       swap.onclick = () => enter(building, r.id, null, null, layout ? null : option.id)
     }
-    const frame = frameForRoom(building.id, r.id)
+    const current = state.indoor
+    const here = current?.building === building && current.room.id === r.id
+    const frame = frameForRoom(building.id, r.id, here ? current.p : null)
     $('roomPhoto').hidden = !frame
     $('roomPhoto').lastChild.textContent = frame?.history
       ? 'Historical view'

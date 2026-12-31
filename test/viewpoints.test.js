@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { viewpoints, setViewpoint, photoPoint } from '../src/viewpoints.js'
+import { viewpoints, setViewpoint, photoPoint, indoorEyeHeight } from '../src/viewpoints.js'
 import {
   photoPlace,
   indoorViews,
@@ -96,6 +96,19 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
         Math.cos(yaw) * Math.cos(tilt),
       )
       assert.ok(centre.distanceTo(walking) < 1e-9, shot.code)
+      if (shot.cameraHeight && shot.optics) {
+        const guide = photoPoint(shot, crop, indoorEyeHeight)
+        const forward = camera.getWorldDirection(new Vector3())
+        const focusPoint = centre.clone().multiplyScalar(shot.optics[1] / centre.dot(forward))
+        focusPoint.y += shot.cameraHeight - indoorEyeHeight
+        const elevation = 0.095 - guide.pitch
+        const look = new Vector3(
+          Math.sin(guide.yaw) * Math.cos(elevation),
+          Math.sin(elevation),
+          Math.cos(guide.yaw) * Math.cos(elevation),
+        )
+        assert.ok(look.distanceTo(focusPoint.normalize()) < 1e-9, shot.code + ' standing eye')
+      }
       const focus = new Vector3(0, 0, -31).applyMatrix4(camera.matrixWorld).project(camera)
       assert.ok(Math.abs(focus.x - 2 * (cx / w - u) * scale) < 1e-9)
       assert.ok(Math.abs(focus.y + 2 * (cy / h - v) * scale) < 1e-9)
@@ -105,7 +118,7 @@ test('Photo framing projects the optical axis to the fitted principal point, inc
 })
 
 test('Each indoor view starts in the named space with a walkable path back to its entrance', () => {
-  assert.equal(indoorViews.length, 31)
+  assert.equal(indoorViews.length, 32)
   let previous
   assert.equal(designViews.length, 8)
   for (const [i, view] of designViews.entries()) {
@@ -126,6 +139,7 @@ test('Each indoor view starts in the named space with a walkable path back to it
     drawing: '55092264546',
     study: '55092264466',
     physics: '54334463616',
+    chemistry: '55092472158',
     motion: '55092631155',
     japanese: '55092263231',
     trig: '54333561157',
@@ -160,7 +174,7 @@ test('Each indoor view starts in the named space with a walkable path back to it
     assert.equal(a.p.z, z)
     assert.ok(a.nav.open(x, z), shot.code)
     const cameraHeight = y - a.nav.upright(x, z)
-    const heights = { landing: 2.211, writing: 1.231, motion: 0.965, japanese: 1.14 }
+    const heights = { landing: 2.211, writing: 1.231, motion: 0.965, chemistry: 1.078, japanese: 1.14 }
     if (Object.hasOwn(heights, shot.code)) {
       assert.equal(shot.cameraHeight, heights[shot.code])
       assert.ok(Math.abs(cameraHeight - shot.cameraHeight) < 0.001)

@@ -9,7 +9,7 @@ import {
   photoPlace,
   frameForRoom,
 } from './interior/viewpoints.js'
-import { viewpoints, photoPoint } from './viewpoints.js'
+import { viewpoints, photoPoint, indoorEyeHeight } from './viewpoints.js'
 import { viewpointLink } from './links.js'
 import { sites, clamp, blocked } from './campus.js'
 import { icon } from './icons.js'
@@ -196,7 +196,10 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
   function indoorFrame(a) {
     const views = roomViews.filter((v) => v.building === a?.building.id)
     return (
-      frameForRoom(a?.building.id, a?.room.id) || views[0] || remembered.get(indoorViews) || indoorViews[0]
+      frameForRoom(a?.building.id, a?.room.id, a?.p) ||
+      views[0] ||
+      remembered.get(indoorViews) ||
+      indoorViews[0]
     )
   }
   function enter(s, restore) {
@@ -242,7 +245,7 @@ export function createGallery({ state, prefs, mode, arrive, resize, notice, insi
     )
   $('photoWalk').onclick = () => {
     if (shot.room) {
-      inside.enter(state.photoRoom.building, shot.room, null, photoPoint(shot, crop))
+      inside.enter(state.photoRoom.building, shot.room, null, photoPoint(shot, crop, indoorEyeHeight))
       return
     }
     const { x, z, yaw, pitch } = photoPoint(shot, crop)

@@ -41,18 +41,23 @@ export function contactShadows(compact, uniforms) {
   // Two batches of visitors plus a single walker. Four soft volumes for
   // the shoes, one for the body, and two more for the seat and chair back.
   const count = 1 + (compact ? 12 : 24)
-  const layer = shadowLayer(count * 7, compact, uniforms, vertexShader, fragmentShader)
+  // Two people can also lean on a bench with both arms.
+  const layer = shadowLayer(count * 7 + 16, compact, uniforms, vertexShader, fragmentShader)
   const strength = new T.Color()
   const objects = supportBatch(compact, uniforms)
   scene.add(layer, objects.layer)
-  const shoes = []
+  const shoes = [],
+    arms = []
   const size = new T.Vector3(),
     matrix = new T.Matrix4()
+  const palm = new T.Matrix4().makeScale(0.104, 0.228, 0.161).setPosition(0, -0.061, 0)
+  const tips = new T.Matrix4().makeScale(0.035, 0.083, 0.082).setPosition(0, -0.133, 0)
   const tread = new T.Matrix4().makeScale(0.168, 0.131, 0.306).setPosition(0, -sole + 0.006, 0.048)
   const footfall = new T.Matrix4().makeScale(0.329, 0.304, 0.43).setPosition(0, -sole + 0.026, 0.041)
   function clear() {
     layer.count = 0
     shoes.length = 0
+    arms.length = 0
   }
   clear()
   function add(weight) {
@@ -74,6 +79,10 @@ export function contactShadows(compact, uniforms) {
       pool(x, y - 0.004, z, a, 0.067, 0.349, 0.224, 0.432, 0.535)
       pool(x, y + 0.269, z, a, -0.119, 0.402, 0.471, 0.369, 0.31)
     }
+    if (seat.style === 'chemistry') {
+      pool(x, seat.slab + 0.015, z, a, 0.399, 0.618, 0.147, 0.559, 0.313)
+      arms.push(...sides)
+    }
     shoes.push(sides, 1)
   }
   function player({ sides, coverage }, { x, z, face, jump }, level) {
@@ -93,6 +102,16 @@ export function contactShadows(compact, uniforms) {
         matrix.multiplyMatrices(foot.matrixWorld, footfall)
         add(0.293 * shoes[i + 1])
       }
+    }
+    for (const { elbow, wrist } of arms) {
+      // Project each arm onto the nearby depth samples. Only add a
+      // tight contact shadow when the forearm is close to the bench.
+      size.setFromMatrixPosition(elbow.matrixWorld)
+      pool(size.x, size.y - 0.067, size.z, 0, 0, 0.18, 0.165, 0.182, 0.326)
+      matrix.multiplyMatrices(wrist.matrixWorld, palm)
+      add(0.338)
+      matrix.multiplyMatrices(wrist.matrixWorld, tips)
+      add(0.482)
     }
     updateLayer(layer)
     const auto = renderer.autoClear

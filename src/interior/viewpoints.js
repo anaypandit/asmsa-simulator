@@ -177,6 +177,28 @@ export const indoorViews = [
     lens: [880, 628.633, 1355.9, 440, 314],
   },
   {
+    code: 'chemistry',
+    title: 'At the chemistry bench',
+    building: 'academic-building',
+    room: 'a2-chemistry-7',
+    credit: 'Mike Kemp via ASMSA',
+    date: 'Uploaded Feb 2026',
+    url: 'https://www.flickr.com/photos/armathsciarts/55092472158/',
+    // A second photo from the set was on the school site by October
+    // 2025. Treat the camera time as a lighting study only.
+    lightStudy: '2025-10-01T14:24:32-05:00',
+    exposure: [4, 1 / 160, 6400],
+    estimated: true,
+    light: 'Photo',
+    windowStops: 3.3,
+    balance: [1.15, 1.18, 1.22],
+    text: 'Look past the glassware to the two window bays and maple cabinets. The room assignment and bench position are estimates. The photo dates conflict.',
+    cameraHeight: 1.078,
+    pose: [7.363327, 1.078, 4.002979, 0.059157, 0.141453, -0.002971],
+    lens: [1080, 720, 722.1, 540, 360],
+    optics: [24, 0.98],
+  },
+  {
     code: 'landing',
     title: 'Oaklawn landing',
     building: 'cic',
@@ -681,10 +703,22 @@ export const historyViews = [
 
 export const roomViews = [...indoorViews, ...designViews, ...historyViews]
 
-export function frameForRoom(building, room) {
-  return roomViews.find(
-    (shot) => shot.building === building && (shot.room === room || shot.also?.includes(room)),
-  )
+export function frameForRoom(building, room, position) {
+  // From the directory the first listed view is the room's default.
+  // During a walk, prefer the nearest camera in this room. A close-up
+  // of the chemistry bench can then be reopened from the bench itself.
+  let nearest,
+    distance = Infinity
+  for (const shot of roomViews) {
+    if (shot.building !== building || (shot.room !== room && !shot.also?.includes(room))) continue
+    if (!position) return shot
+    const d = (shot.pose[0] - position.x) ** 2 + (shot.pose[2] - position.z) ** 2
+    if (d < distance) {
+      nearest = shot
+      distance = d
+    }
+  }
+  return nearest
 }
 
 export function photoPlace(shot, previous) {

@@ -84,6 +84,7 @@ test('Indoor views distinguish uncertain lighting studies from capture dates', (
     ['study', ['10:42 AM', 5.971]],
     ['physics', ['1:55 PM', 6.644]],
     ['japanese', ['2:03 PM', 6.293]],
+    ['chemistry', ['2:24 PM', 5.322]],
     ['motion', ['2:21 PM', 6.966]],
     ['trig', ['9:10 AM', 7.966]],
     ['folds', ['3:34 PM', 9.293]],
@@ -92,7 +93,7 @@ test('Indoor views distinguish uncertain lighting studies from capture dates', (
     const record = expected.get(shot.code)
     assert.equal(shot.light === 'Photo', !!record)
     assert.equal(Boolean(shot.captured ?? shot.lightStudy), !!record)
-    assert.equal(Boolean(shot.lightStudy), shot.code === 'motion')
+    assert.equal(Boolean(shot.lightStudy), ['motion', 'chemistry'].includes(shot.code))
     if (shot.lightStudy) {
       assert.equal(shot.captured, undefined)
       assert.equal(shot.date, 'Uploaded Feb 2026')

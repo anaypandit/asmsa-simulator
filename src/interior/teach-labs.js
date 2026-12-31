@@ -22,6 +22,7 @@ import {
   dispenser,
 } from './teach-lab-tools.js'
 import { microscope, scopeStation } from './teach-microscope.js'
+import { studyBench, windowDishes, dryingGlass } from './chemistry-bench.js'
 import { elements } from './teach-elements.js'
 import { binocular, keypad, samples } from './teach-stereo.js'
 
@@ -186,7 +187,7 @@ function storage(f, width, H, rnd, chem) {
   }
 }
 
-function labIsland(f, length, rnd, chem) {
+function labIsland(f, length, rnd, chem, centre = null) {
   const depth = 0.903,
     h = 0.92
   counter(f, length, depth, h, true)
@@ -196,8 +197,15 @@ function labIsland(f, length, rnd, chem) {
   sequence(-length * 0.5 + length / (2 * n), length * 0.5 - length / (2 * n), n, (x, i) => {
     const station = top.at(x, 0)
     const seat = f.at(x + 0.037, (detailed ? 0.668 : 0.611) + rnd() * 0.063, Math.PI + rnd() * 0.22 - 0.11)
-    if (detailed) stool(seat)
+    if (centre && i === 2) stool(f.at(x + 0.655, 0.72, Math.PI + 0.18))
+    else if (detailed) stool(seat)
     else chair(seat, i % 2 ? graphite : navy, 'stool')
+    if (centre && i === 2) return centre(top)
+    if (centre && i === 1) {
+      rack(station.at(-0.153, 0.064, -0.079))
+      tower(station.at(-0.319, -0.242), false, true)
+      return
+    }
     if (i === (chem ? n - 1 : 1)) {
       sink(station.at(0, 0.03))
       station.block(0, -0.164, 0.274, 0.269, 0.35)
@@ -529,22 +537,59 @@ function chemistryBench(f) {
   flask(top.at(2.411, 0.185))
 }
 
+// DSC2_0131 and DSC2_0178. The high cabinet hinges are on the
+// window side. Fit the visible door pairs first and put a narrow bay
+// in the remaining width. The corner beyond the crop is inferred.
+function windowCounter(q) {
+  const high = 0.995
+  const top = bench(q.at(5.69, 7.187, Math.PI), 4.08, 0.71, high)
+  // The centre section steps forward under the projecting return.
+  const wash = bench(q.at(9.013, 7.033, Math.PI), 2.565, 0.67, high)
+  let x = 7.583
+  for (const w of [1.521, 1.521, 0.889]) {
+    const unit = q.at(x - w / 2, 7.075, Math.PI, 1.58)
+    casework(unit, w - 0.004, 0.938, false, windowDishes)
+    unit.box(0, -0.013, -0.024, w - 0.006, 0.027, 0.046, 'oak #bc7d41')
+    x -= w
+  }
+  // The return between the two narrow slots stands proud of the
+  // plaster. Preserve both openings and set the rack on the return.
+  const pier = q.at(8.953, 7.369, Math.PI)
+  pier.box(0, (q.room.height + high) / 2, -0.099, 0.621, q.room.height - high, 0.198, 'plaster #94a9a1')
+  pier.block(0, -0.099, 0.621, 0.198, q.room.height, 0, high, 'column')
+  const rackFrame = pier.at(0, 0.02, 0, 1.714)
+  dryingRack(rackFrame)
+  dryingGlass(rackFrame)
+  sink(wash.at(0.06, 0.033))
+  washBottle(wash.at(-0.449, 0.081))
+  tub(wash.at(1.008, 0.02, 0.024), 0.421, 0.291, 0.143, '#648c9c')
+  rack(top.at(-1.244, -0.104, 0.08))
+  smallDevice(top.at(-0.414, 0.028), '#e8e3d8', 0.421)
+  for (let j = 0; j < 6; j++)
+    caseBottle(
+      top.at(0.238 + j * 0.142, 0.072 * (j % 2) - 0.051),
+      j % 3 ? 0.166 : 0.219,
+      j % 2 ? glazing : '#663a1e',
+    )
+  balance(top.at(1.489, 0.039))
+  const end = q.at(12.791, 7.187, Math.PI)
+  const far = bench(end, 4.989, 0.71, high)
+  sink(far.at(1.683, 0))
+  dryingRack(end.at(1.683, -0.372, 0, 1.719))
+  microscope(far.at(0.433, 0.052, 0.17))
+  rack(far.at(-0.626, 0.042))
+  balance(far.at(-1.718, 0.022))
+}
+
 function advanced(q, H, rnd) {
   const f = q.at(q.room.x0, q.room.z0, half)
   labCeiling(q, H, false)
   chemistryWall(f)
   chemistryBench(f)
   // Return around the inside corner of the L, clear of the entrance.
-  labIsland(f.at(-6.047, 5.873, -half), 4.909, rnd, true)
+  labIsland(f.at(-6.047, 5.873, -half), 4.909, rnd, true, studyBench)
   for (const s of [-1, 1]) labIsland(q.at(12.59, 4.086 + s * 1.416, Math.PI), 4.026, rnd, true)
-  hood(q.at(5.483, 7.179, Math.PI))
-  const end = q.at(12.791, 7.171, Math.PI)
-  counter(end, 4.989, 0.672, 0.936)
-  sink(end.at(1.683, 0, 0, 0.936))
-  dryingRack(end.at(1.683, -0.372, 0, 1.719))
-  microscope(end.at(0.433, 0.052, 0.17, 0.936))
-  rack(end.at(-0.626, 0.042, 0, 0.938))
-  balance(end.at(-1.718, 0.022, 0, 0.938))
+  windowCounter(q)
   q.target(10.124, 0.879, -1.027, 0.233)
 }
 

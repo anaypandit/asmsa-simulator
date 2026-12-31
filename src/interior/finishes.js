@@ -7,7 +7,15 @@ import { seed } from './model.js'
 import { benchWindows, benchHighlights } from './bench-daylight.js'
 import { atlasCoordinates } from '../reflection-faces.js'
 import { counterProbes, counterShader } from './counter-probes.js'
-import { labProbes, labShader, cabinet, chartUniforms, polishSteel, polishResin } from './lab-probes.js'
+import {
+  labProbes,
+  labShader,
+  cabinet,
+  glassware,
+  chartUniforms,
+  polishSteel,
+  polishResin,
+} from './lab-probes.js'
 import { counterData, labData } from './counter-data.js'
 import { finishes as files, webp } from '../media.js'
 
@@ -1081,17 +1089,20 @@ export function finishes(model, compact, environment, outdoor) {
     const reading = type === 'glass' && coating === 'bay'
     const clear = type === 'glass' && coating === 'rail'
     const door = type === 'glass' && coating === 'cabinet'
-    const key = clear
-      ? 'glass rail'
-      : door
-        ? 'glass cabinet'
-        : diffusePane
-          ? 'view ' + coating
-          : guard
-            ? 'glass counter'
-            : reading
-              ? 'glass bay'
-              : type
+    const vessel = type === 'glass' && coating === 'glassware'
+    const key = vessel
+      ? 'glassware'
+      : clear
+        ? 'glass rail'
+        : door
+          ? 'glass cabinet'
+          : diffusePane
+            ? 'view ' + coating
+            : guard
+              ? 'glass counter'
+              : reading
+                ? 'glass bay'
+                : type
     const color = new T.Color(tint)
     const spec = specs[type]
     if (!table.has(key)) {
@@ -1134,7 +1145,7 @@ export function finishes(model, compact, environment, outdoor) {
           }
           mat.customProgramCacheKey = () => 'library-glass'
         }
-        if (door && uniforms.labMap) {
+        if ((door || vessel) && uniforms.labMap) {
           mat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, uniforms)
             shader.fragmentShader =
@@ -1144,10 +1155,11 @@ export function finishes(model, compact, environment, outdoor) {
               'uniform float interiorDay;\n' +
               shader.fragmentShader.replace(
                 '#include <opaque_fragment>',
-                cabinet + '\n#include <opaque_fragment>',
+                (vessel ? glassware : cabinet) + '\n#include <opaque_fragment>',
               )
           }
-          mat.customProgramCacheKey = () => (uniforms.chartMap ? 'cabinet-chart' : 'cabinet-glass')
+          mat.customProgramCacheKey = () =>
+            vessel ? 'glassware' : uniforms.chartMap ? 'cabinet-chart' : 'cabinet-glass'
         }
         if (guard && uniforms.counterMap) {
           mat.onBeforeCompile = (shader) => {

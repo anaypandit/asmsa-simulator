@@ -21,7 +21,7 @@ export function isLawnTree(tree) {
   return Array.isArray(profiles[tree[4]?.name])
 }
 
-function meshData() {
+export function meshData() {
   const position = [],
     color = [],
     uv = [],
@@ -51,7 +51,7 @@ function meshData() {
 // Transport a ring down a tapered limb. Keep one uninterrupted grain
 // around each elbow and put both sides of the texture seam on exactly
 // the same normal. A short, ridged flare sinks into the ground.
-function wood(geo, points, radii, sides, segments, color, phase, foot) {
+export function wood(geo, points, radii, sides, segments, color, phase, foot) {
   const path = new T.CatmullRomCurve3(points)
   const tangent = new V(),
     across = new V(Math.cos(phase), 0, Math.sin(phase)),
@@ -159,7 +159,7 @@ function fan(leaves, p, axis, r, color, style, rnd, crown) {
 
 // Bisect each scaffold along the broadest spread of the returns.
 // Splitting across the longest chord keeps tangential branches short.
-function divide(points) {
+export function divide(points) {
   let a,
     b,
     max = -1

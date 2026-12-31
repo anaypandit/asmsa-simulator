@@ -9,16 +9,18 @@ export const line = [
   [-0.093, 1.022, 0.424],
   [-0.066, 0.8616, 0.4213],
 ]
-export function benchHands({ loft, pipe }, { skin, rig }, compact) {
+export function benchHands({ loft, pipe }, actor, compact, gloves = false) {
+  const { rig } = actor
+  const skin = gloves ? { color: '#3166ca', finish: 0 } : actor.skin
   const nail = { color: new Color(skin.color).lerp(new Color('#f3ddd0'), 0.33), finish: 1 }
   const cord = compact ? 0.00122 : 0.00098
-  pipe(rig.origin, '#f1ce33', line, cord, cord, 1, 5)
+  if (!gloves) pipe(rig.origin, '#f1ce33', line, cord, cord, 1, 5)
   for (const { s, wrist, elbow } of rig.sides) {
     const x = wrist.station.x
-    const hold = s < 0
+    const hold = s < 0 && (!gloves || actor.index === 0)
     const p = (dx, y, z, r = 1) => [x + dx * s, y, z, r]
     loft(
-      hinge(elbow, wrist, 0.881, 0.033),
+      hinge(elbow, wrist, gloves ? 0.883 : 0.881, gloves ? 0.029 : 0.033),
       skin,
       [
         [0.757, 0.01, -0.032, 0.021, x, 0.81],
@@ -29,7 +31,17 @@ export function benchHands({ loft, pipe }, { skin, rig }, compact) {
         [0.831, 0.022, -0.041, 0.029, x - 0.001 * s],
         [0.849, 0.022, -0.039, 0.023, x],
         [0.864, 0.024, -0.042, 0.022, x],
-        [0.898, 0.0254, -0.0464, 0.0194, x],
+        ...(gloves
+          ? [
+              [0.879, 0.032, -0.052, 0.025, x, 0.93],
+              [0.888, 0.033, -0.055, 0.026, x],
+              [0.89, 0.034, -0.055, 0.026, x, 0.883],
+              [0.912, 0.038, -0.059, 0.027, x, 0.918],
+              [0.918, 0.038, -0.06, 0.027, x, 0.857],
+              [0.922, 0.039, -0.059, 0.027, x],
+              [0.924, 0.031, -0.051, 0.023, x, 0.754],
+            ]
+          : [[0.898, 0.0254, -0.0464, 0.0194, x]]),
       ],
       {
         // Match the section and bone weighting of the bare forearm.
@@ -61,6 +73,15 @@ export function benchHands({ loft, pipe }, { skin, rig }, compact) {
           p(-0.024, 0.755, 0.045, 0.33),
           p(-0.023, 0.754, 0.045, 0.09),
         ]
+    if (gloves && hold) {
+      for (const v of thumb) v[0] += s * 0.011
+    }
+    if (gloves && !hold)
+      for (const v of thumb) {
+        const shift = Math.min(1, (0.837 - v[1]) / 0.043)
+        v[0] += s * 0.0147 * shift
+        v[2] += 0.007 * shift
+      }
     pipe(wrist, skin, thumb, 0.0137, 0.0141, 0.971, compact ? 6 : 9)
     for (let i = 0; i < 4; i++) {
       const z = -0.0365 + i * 0.0187,
@@ -84,8 +105,14 @@ export function benchHands({ loft, pipe }, { skin, rig }, compact) {
         p(curl - 0.003, pad + (hold ? 0.002 : -0.004), endZ, 0.441),
         p(curl - 0.004, pad + (hold ? 0.003 : -0.005), endZ, 0.094),
       ]
+      if (gloves && hold) {
+        // Leave room for the barrel between curled index and middle
+        // fingers. The upper fingertip rests on its collar.
+        const gap = [0, 0, -0.0043, 0.0178][i]
+        for (let j = 1; j < finger.length; j++) finger[j][2] += gap * Math.min(1, j / 5)
+      }
       pipe(wrist, skin, finger, 0.00945 * k, 0.00922 * k, 0.935 + 0.02 * i, compact ? 6 : 8)
-      if (compact || hold) continue
+      if (compact || hold || gloves) continue
       const cap = [
         p(0.005, level + 0.006, endZ, 0.6),
         p(0.001, level - 0.001, endZ),

@@ -1,7 +1,7 @@
 import { benchHands } from './bench-hands.js'
 import { goggles } from './lab-glasses.js'
 import { bookGrip, holdBook } from './book-grip.js'
-import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
+import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import { playStrings } from './bowed-strings.js'
 import { studioTool, atStudio, easelTool, atEasel } from './pottery.js'
 import { choices, person } from '../avatar.js'
@@ -385,11 +385,11 @@ function baton(fabric, rig) {
 }
 // A separate draw range lets the rehearsal and café reuse the same
 // visitors. The aprons and caps disappear with the service line.
-function uniform(fabric, rig, index) {
+function uniform(fabric, rig, index, lab = false) {
   const { loft, pipe } = fabric,
     { chest } = rig
-  const color = index === 1 ? '#202428' : '#364451'
-  ballCap(fabric, rig, { Jacket: index === 1 ? '#e68b86' : '#303237' })
+  const color = lab ? '#2a2a2e' : index === 1 ? '#202428' : '#364451'
+  if (!lab) ballCap(fabric, rig, { Jacket: index === 1 ? '#e68b86' : '#303237' })
   loft(
     chest,
     color,
@@ -402,20 +402,42 @@ function uniform(fabric, rig, index) {
       [1.247, 0.134, 0.083, 0.132],
       [1.356, 0.118, 0.095, 0.136],
     ],
-    { n: 8, power: 0.58 },
+    lab
+      ? {
+          n: 20,
+          power: 0.65,
+          bend(v) {
+            const fold = Math.cos(41 * v.x + 3.2 * v.y) * Math.sin(8.3 * v.y + 1.9 * v.x)
+            v.z += 0.0043 * fold
+            v.shade *= 0.913 + 0.084 * fold
+          },
+        }
+      : { n: 8, power: 0.58 },
   )
   for (const s of [-1, 1]) {
     pipe(
       chest,
       color,
-      [
-        [s * 0.091, 1.35, 0.123],
-        [s * 0.117, 1.419, 0.101],
-        [s * 0.109, 1.45, 0.058],
-        [s * 0.104, 1.449, -0.055],
-      ],
-      0.012,
-      0.009,
+      lab
+        ? [
+            [s * 0.092, 1.35, 0.125],
+            [s * 0.102, 1.392, 0.115],
+            [s * 0.094, 1.443, 0.092],
+            [s * 0.095, 1.476, 0.058],
+            [s * 0.088, 1.491, 0.021],
+            [s * 0.089, 1.492, -0.033],
+            [s * 0.084, 1.473, -0.074],
+            [s * 0.068, 1.444, -0.104],
+            [0, 1.438, -0.114],
+          ]
+        : [
+            [s * 0.091, 1.35, 0.123],
+            [s * 0.117, 1.419, 0.101],
+            [s * 0.109, 1.45, 0.058],
+            [s * 0.104, 1.449, -0.055],
+          ],
+      lab ? 0.014 : 0.012,
+      lab ? 0.004 : 0.009,
     )
     pipe(
       chest,
@@ -527,6 +549,71 @@ function inspectBench(actor, seat, t, arms, fixation) {
   rig.fixation = fixation.set(0.081, (0.914 + 0.113 * look) / h, 0.445)
   arms[0](rig, true, 0.204166, 1.038201 / h, 0.351759, -1.58226, 0.48598, false, 0.66202, 0.7418)
   arms[1](rig, true, 0.079109, 0.941883 / h, 0.298467, -1.17092, 0.37124, false, 1.30845, 0.10749)
+}
+
+// Hands are placed in the same coordinate system as the glassware.
+// Solve the arm through the elbow first. Then align the knuckles with
+// the bench or the handle without rotating the forearm out of its cuff.
+const upChem = new Vector3(0, 1, 0),
+  handAxis = new Vector3(),
+  distal = new Vector3(),
+  across = new Vector3(),
+  guide = new Vector3(),
+  wristFrame = new Matrix4(),
+  turnHand = new Quaternion(),
+  undoRoot = new Quaternion()
+function leanOverBench(actor, seat, time, arms, fixation) {
+  const { rig, index } = actor
+  const { origin, chest, head, sides } = rig
+  const observer = index === 4
+  const phase = observer ? 0.58 : 0
+  const breath = Math.sin(time * 1.348 + phase)
+  const h = observer ? 1.008 : 1.035
+  stand(actor, seat, time + phase, (observer ? 0.245 : 0.27) + breath * 0.008)
+  origin.scale.set(h, h, h)
+  chest.rotation.set(
+    (observer ? 0.704 : 0.832) + 0.008 * breath,
+    observer ? 0.021 : -0.002,
+    observer ? -0.028 : 0.028,
+  )
+  head.rotation.set(
+    (observer ? 0.215 : 0.008) + 0.018 * Math.cos(time * 1.371),
+    observer ? 0.22 : 0.066,
+    observer ? -0.149 : 0.023,
+  )
+  function local(v, x, y, z) {
+    return v
+      .set(seat.glassX + x - seat.x, seat.slab + y, seat.glassZ + z - seat.z)
+      .applyAxisAngle(upChem, -seat.a)
+      .multiplyScalar(1 / h)
+  }
+  rig.fixation = local(fixation, 0.002, observer ? 0.068 : 0.265, 0.008)
+  function hand(i, hold, x, y, z, dx, dy, dz, spread) {
+    const { s, wrist, grip } = sides[i]
+    local(guide, x, y, z)
+    arms[i](rig, true, s * guide.x, guide.y, guide.z, 0, 0, false, 0, spread)
+    // Bind-space -Y points to the fingertips. The thumb sits on the
+    // positive Z side, with the back of the hand facing outward.
+    distal.set(-dx, -dy, -dz).normalize()
+    if (hold) {
+      handAxis.crossVectors(distal, upChem).normalize()
+      across.crossVectors(handAxis, distal)
+    } else {
+      across.crossVectors(upChem, distal).normalize().multiplyScalar(s)
+      handAxis.crossVectors(distal, across)
+    }
+    turnHand.setFromRotationMatrix(wristFrame.makeBasis(handAxis, distal, across))
+    turnHand.premultiply(undoRoot.copy(origin.quaternion).invert())
+    wrist.quaternion.multiply(turnHand)
+    grip.rotation.z = 0
+  }
+  if (observer) {
+    hand(0, false, -0.124, 0.055, 0.223, 0.4, -0.216, -0.91, 0.18)
+    hand(1, false, -0.337, 0.0547, 0.136, 0.829, -0.21, -0.56, 2.925)
+  } else {
+    hand(0, true, 0.148, 0.2054, -0.002, -0.96, 0.296, -0.023, 1.354)
+    hand(1, false, 0.057, 0.0595, 0.204, -0.138, -0.229, -0.934, 0.218)
+  }
 }
 
 function describe(actor, seat, t, arms, fixation) {
@@ -925,6 +1012,13 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
     benchHands(fabric, actor, touch)
     actor.withGoggles = fabric.count()
   }
+  if (band && (index === 0 || index === 4)) {
+    actor.apron = fabric.count()
+    uniform(fabric, rig, index, true)
+    goggles(fabric, rig, true)
+    benchHands(fabric, actor, touch, true)
+    actor.gloves = fabric.count()
+  }
   const arms = rig.sides.map(reach)
   const fixation = new Vector3()
   let current
@@ -942,6 +1036,11 @@ export function seatedActor(fabric, index, band = 0, touch = false) {
     if (activity === 'read' || activity === 'browse') {
       current = null
       atShelf(actor, seat, time, arms, activity === 'browse')
+      return
+    }
+    if (seat.style === 'chemistry') {
+      current = null
+      leanOverBench(actor, seat, time, arms, fixation)
       return
     }
     if (seat.style === 'bench') {

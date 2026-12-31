@@ -1,12 +1,15 @@
 import { meadowClearance, buildingClearing } from './upland.js'
 import { groveBranches } from './understory.js'
 import { hillsideBrush } from './brush.js'
-import { lawnTrees, isLawnTree } from './court-trees.js'
-import { branches } from './branches.js'
+import { lawnTrees, isLawnTree, meshData, wood } from './court-trees.js'
+import { barkFinish } from './bark.js'
+import { sprigFinish } from './lawn-sprigs.js'
+import { broadleaf, broadleafGeometry } from './broadleaf.js'
 import { longBoughs, overlookShrubs } from './long-boughs.js'
 import { crownBrush, crownGeometry } from './crowns.js'
 import * as T from 'three'
-import { PI, TAU, trees, ground, random, clamp } from './campus.js'
+import { PI, TAU, trees, ground, surface, blocked, random, clamp } from './campus.js'
+import { canopy } from './canopy.js'
 import { lotClearing } from './little-pine.js'
 import { paint } from './paint.js'
 
@@ -95,17 +98,74 @@ const oak = [
   ['#344728', '#5b7138', '#88923e', '#b7b660'],
   ['#263c33', '#335e42', '#4c763e', '#749653'],
 ]
+// campus.js sets stems behind the retained edges and measures peak
+// heights from the walking surface there. Carry those crowns back over
+// their survey peaks. Requiring the same radius and elevation avoids
+// selecting an adjacent tree when the bank has several near a stem.
+export function bankCrown([x, z, h, r]) {
+  const lane = x >= -90.29 && x < -15.68 && z > -69.1 && z < -60.481
+  const drive = x > 52 && x < 68 && z > 52 && z < 93
+  if (h >= 11 || (!lane && !drive)) return null
+  const foot = surface(x, z),
+    peak = foot + h
+  const sample = canopy.find(
+    ([u, v, up, radius]) =>
+      radius === r && Math.hypot(u - x, v - z) < 3 && Math.abs(ground(u, v) + up - peak) < 0.01,
+  )
+  if (!sample) return null
+
+  // The lower fork and tips on the high side need room above the walk.
+  // The first branch typically clears about a third of the tree height.
+  let high = foot
+  for (let i = 0; i < 16; i++) {
+    const a = (TAU * i) / 16
+    const u = x + 0.7 * r * Math.cos(a),
+      v = z + 0.7 * r * Math.sin(a)
+    if (!blocked(u, v, 0.24)) high = Math.max(high, surface(u, v))
+  }
+  const lift = clamp((high + 2.37 - foot - h * 0.315) / 0.685, 0, h * 0.396)
+  return { x: sample[0], z: sample[1], base: foot + lift, h: h - lift, lane, peak }
+}
+
 export function foliage(art, low) {
   const { shape, beam } = art,
     fullLeaves = spray(),
     fineLeaves = spray(true)
-  let leaves = fullLeaves
+  let leaves = fineLeaves
+  const timber = barkFinish(true),
+    brush = sprigFinish(art, low)
+  const broad = broadleaf(art, low, timber)
+  art.register('needles', broadleafGeometry(low, 'needles'))
+  art.register('bankTips', broadleafGeometry(low, 'bank'))
+  const poles = []
   const clusters = crownBrush(fineLeaves.map)
   art.register('leafMass', crownGeometry(low))
-  let rng = random(8351)
+  let rng = random(8351),
+    stand
   const pick = (a) => a[Math.floor(rng() * a.length)]
-  function fan(x, y, z, w, h, a, c, n = 3) {
-    for (let i = 0; i < n; i++)
+  function fan(x, y, z, w, h, a, c, n = 3, sprigs = null) {
+    for (let i = 0; i < n; i++) {
+      if (sprigs) {
+        const span = Math.min(1.824, w * 0.396)
+        const room = sprigs.peak - y
+        const rise = Math.min(1.745, h * 0.417, room / 0.875)
+        const tilt = clamp((room - 0.875 * rise) / (1.17 * span), 0, sprigs.tilt)
+        shape(
+          'bankTips',
+          x,
+          y,
+          z,
+          span,
+          rise,
+          span * 0.92,
+          c,
+          a + (i * PI) / n,
+          brush,
+          (rng() - 0.5) * 0.874 * tilt,
+          (rng() - 0.5) * 0.811 * tilt,
+        )
+        continue
+      }
       shape(
         'plane',
         x,
@@ -120,34 +180,74 @@ export function foliage(art, low) {
         (i % 2 ? 0.48 : -0.32) + rng() * 0.32,
         rng() * PI,
       )
+    }
   }
   function tree(data, level) {
-    const [x, z, h, r, crown] = data
-    const base = ground(x, z)
+    const [x, z, height, r, crown] = data
+    const root = ground(x, z)
     rng = random((Math.round(x * 100) * 16807) ^ (Math.round(z * 100) * 48271))
-    leaves = crown?.name === 'flagBank' ? fineLeaves : fullLeaves
-    let c = pick(oak)
-    if (crown?.name === 'flagBank') c = ['#41502c', '#526734', '#7a893c', '#a6b356']
-    if (crown?.name === 'planter') c = ['#29401f', '#445d28', '#618438', '#88a745']
-    if (crown?.name === 'island') c = ['#1c311b', '#284121', '#41592f', '#607d3e']
-    if (crown?.name.startsWith('stand') || crown?.name.startsWith('overlook')) {
-      leaves = fineLeaves
-      return longBoughs(art, data, fan, rng, low)
-    }
-    if (crown) return branches(art, data, c, pick(bark), fan, rng, low)
-    leaves = fineLeaves
+    const c = pick(oak)
+    if (crown?.name.startsWith('stand') || crown?.name.startsWith('overlook'))
+      return longBoughs(art, data, brush, timber, rng, low)
+    if (crown) return broad(data)
+    const bank = level ? null : bankCrown(data)
+    const base = bank?.base ?? root,
+      h = bank?.h ?? height
+    const cx = bank?.x ?? x,
+      cz = bank?.z ?? z
+    const depth = bank?.lane ? 0.67 : 1
+    if (bank) level = 1
     const trunk = pick(bark)
     const phase = rng() * TAU
-    const girth = clamp((0.031 + 0.004 * Math.cos(phase)) * h, 0.15, 0.57)
+    const girth = clamp((0.031 + 0.004 * Math.cos(phase)) * height, 0.15, 0.57)
     const fork = base + h * (0.269 + 0.17 * rng())
     const mid = [x + (rng() - 0.5) * girth * 2.43, fork, z + (rng() - 0.5) * girth * 2.43]
-    const head = [x + r * 0.244 * Math.sin(phase), base + h * 0.86, z + r * 0.188 * Math.cos(phase)]
-    const start = [x, base - 0.39, z]
+    const head = [cx + r * 0.244 * Math.sin(phase), base + h * 0.86, cz + r * 0.188 * Math.cos(phase)]
+    const start = [x, root - 0.39, z]
     const join = (a, b, t) => a.map((v, j) => v * (1 - t) + b[j] * t)
     const n = level === 2 ? 11 : level === 1 ? 7 : 4
-    beam(start, mid, girth, trunk, level ? 'stem' : 'trunk')
-    beam(mid, head, girth * 0.681, trunk, 'trunk')
-    if (level) {
+    const close = level && x > -199
+    const shoots = close ? { tilt: bank?.lane ? 0.407 : 1, peak: bank?.peak ?? Infinity } : null
+    const anchors = []
+    function shoot(from, to, a) {
+      const bend = from.clone().lerp(to, 0.527)
+      const span = from.distanceTo(to)
+      if (span < 0.018) return
+      bend.x += span * 0.116 * Math.cos(a)
+      bend.z += span * 0.094 * Math.sin(a)
+      bend.y -= span * 0.082
+      wood(stand, [from, bend, to], [girth * 0.042, girth * 0.027, 0.004], 3, 2, paint, a)
+    }
+    const paint = close ? new T.Color(trunk).multiplyScalar(1.518) : null
+    const vec = (p) => new T.Vector3(...p)
+    let curve
+    if (close) {
+      const foot = [x, root, z]
+      const lower = join(foot, mid, 0.5)
+      lower[0] += 0.126 * girth * Math.cos(phase)
+      lower[2] += 0.118 * girth * Math.sin(phase)
+      curve = wood(
+        stand,
+        [start, foot, lower, mid, head].map(vec),
+        [0.731, 0.503, 0.389, 0.302, 0.037].map((d) => d * girth),
+        low ? 7 : 9,
+        low ? 8 : 16,
+        paint,
+        phase,
+        root,
+      )
+      if (x > -65 && x < -8 && z > 25 && z < 45)
+        poles.push({
+          x,
+          z,
+          base,
+          at: (y) => curve.getPoint(0.25 + 0.5 * clamp((y - base) / (fork - base), 0, 1)).toArray(),
+        })
+    } else {
+      beam(start, mid, girth, trunk, level ? 'stem' : 'trunk')
+      beam(mid, head, girth * 0.681, trunk, 'trunk')
+    }
+    if (level && !close) {
       for (let i = 0; i < 5; i++) {
         const a = phase + i * 1.257
         const spread = girth * (0.732 + 0.283 * Math.cos(5 * phase + i))
@@ -160,15 +260,15 @@ export function foliage(art, low) {
         )
       }
     }
-    if (!level || h > 9.8) {
+    if (!level || (!bank && h > 9.8)) {
       shape(
         'leafMass',
-        x,
-        base + h * 0.644,
-        z,
-        r * 0.785,
-        0.324 * h,
-        r * 0.728,
+        cx,
+        base + h * (close ? 0.651 : 0.644),
+        cz,
+        r * (close ? 0.717 : 0.785),
+        (close ? 0.275 : 0.324) * h,
+        r * (close ? 0.675 : 0.728),
         c[1],
         phase,
         clusters,
@@ -177,12 +277,12 @@ export function foliage(art, low) {
       )
       shape(
         'leafMass',
-        x + r * 0.06,
+        cx + r * 0.06,
         base + h * 0.841,
-        z - r * 0.063,
-        r * 0.655,
-        0.179 * h,
-        r * 0.586,
+        cz - r * 0.063,
+        r * (close ? 0.598 : 0.655),
+        (close ? 0.157 : 0.179) * h,
+        r * (close ? 0.561 : 0.586),
         c[2],
         phase - 1.6,
         clusters,
@@ -196,8 +296,8 @@ export function foliage(art, low) {
       const dist = (0.6 + 0.09 * rng()) * r * Math.sqrt(1 - t * t * t)
       const dx = Math.cos(a) * dist,
         dz = Math.sin(a) * dist
-      const X = x + dx,
-        Z = z + dz,
+      const X = cx + dx,
+        Z = cz + dz * depth,
         Y = base + h * (0.533 + t * 0.329 + 0.051 * rng())
       const w = r * (0.82 + rng() * 0.38),
         l = h * (0.205 + rng() * 0.127)
@@ -205,13 +305,43 @@ export function foliage(art, low) {
       if (level) {
         const joint = [x + dx * 0.66, Y - l * 0.47, z + dz * 0.53]
         const start = join(mid, head, t * 0.454)
-        beam(start, joint, girth * (0.46 - t * 0.25), trunk, 'trunk')
-        beam(joint, [X, Y + l * 0.23, Z], girth * 0.185, trunk, 'trunk')
+        if (curve) {
+          const from = curve.getPoint(0.75 + t * 0.454 * 0.25)
+          joint[0] = x + (X - x) * (0.603 + 0.072 * Math.cos(2 * a)) + dz * 0.156 * Math.sin(a * 1.895)
+          joint[1] = Math.max(joint[1], from.y - 0.074)
+          joint[2] = z + (Z - z) * (0.587 + 0.067 * Math.sin(2 * a)) - dx * 0.132 * Math.cos(a * 0.919)
+          const reach = girth * (0.184 - 0.102 * t)
+          const tip = vec([X, Y + l * 0.189, Z])
+          wood(
+            stand,
+            [from, vec(joint), tip],
+            [reach, reach * 0.677, 0.005],
+            low ? 4 : 5,
+            low ? 2 : 4,
+            paint,
+            a,
+          )
+          anchors.push(tip, vec(joint))
+        } else {
+          beam(start, joint, girth * (0.46 - t * 0.25), trunk, 'trunk')
+          beam(joint, [X, Y + l * 0.23, Z], girth * 0.185, trunk, 'trunk')
+        }
         if (level === 2 || (!low && i % 3 === 0)) {
           for (const side of [-1, 1]) {
-            const end = [X + side * dz * 0.46, Y + l * (0.06 + rng() * 0.24), Z - side * dx * 0.48]
-            beam(joint, end, girth * 0.116, trunk, 'trunk')
-            fan(...end, w * 0.93, l * 0.99, a + side * 0.51, pick([color, color, c[1], c[2]]), low ? 1 : 2)
+            const end = [X + side * dz * 0.46, Y + l * (0.06 + rng() * 0.24), Z - side * dx * 0.48 * depth]
+            if (curve) {
+              shoot(vec(joint), vec(end), a + side)
+              anchors.push(vec(end))
+            } else beam(joint, end, girth * 0.116, trunk, 'trunk')
+            fan(
+              ...end,
+              w * 0.93,
+              l * 0.99,
+              a + side * 0.51,
+              pick([color, color, c[1], c[2]]),
+              low ? 1 : 2,
+              h < 11 ? shoots : null,
+            )
           }
         }
       }
@@ -223,9 +353,9 @@ export function foliage(art, low) {
           X,
           Y,
           Z,
-          w * 0.579,
-          l * 0.6,
-          w * 0.518,
+          w * (curve ? 0.461 : 0.579),
+          l * (curve ? 0.46 : 0.6),
+          w * (curve ? 0.414 : 0.518),
           c[t > 0.64 ? 2 : 1],
           a,
           clusters,
@@ -234,23 +364,27 @@ export function foliage(art, low) {
         )
         if (!level) beam(join(mid, head, t * 0.45), [X, Y, Z], girth * 0.263, trunk, 'trunk')
       }
-      fan(X, Y, Z, w * 1.201, l * 1.18, a, color, level === 2 ? 3 : level || !low ? 2 : 1)
+      fan(X, Y, Z, w * 1.201, l * 1.18, a, color, level === 2 ? 3 : level || !low ? 2 : 1, shoots)
     }
     if (level) {
       for (let j = 0; j < (level === 2 ? 16 : 5); j++) {
         const a = phase + 2.4 * j,
           t = rng()
         const u = 0.84 * r * Math.sqrt(1 - t * t)
-        fan(
-          x + u * Math.sin(a),
-          base + h * (0.58 + 0.39 * t),
-          z + u * Math.cos(a),
-          0.76 * r,
-          h * 0.17,
-          a,
-          c[t > 0.7 ? 3 : t > 0.39 ? 2 : 1],
-          2,
-        )
+        // Place a terminal group directly beneath the returned peak.
+        const tip =
+          bank && j === 0
+            ? [cx, bank.peak - h * 0.17 * 0.417 * 0.875, cz]
+            : [cx + u * Math.sin(a), base + h * (0.58 + 0.39 * t), cz + u * Math.cos(a) * depth]
+        if (curve) {
+          const p = vec(tip)
+          const anchor =
+            bank && j === 0
+              ? vec(head)
+              : anchors.reduce((v, q) => (p.distanceToSquared(q) < p.distanceToSquared(v) ? q : v))
+          shoot(anchor, p, a)
+        }
+        fan(...tip, 0.76 * r, h * 0.17, a, c[t > 0.7 ? 3 : t > 0.39 ? 2 : 1], 2, shoots)
       }
     }
   }
@@ -272,6 +406,7 @@ export function foliage(art, low) {
     rows.get(region).push(i)
   }
   for (const [region, indices] of rows) {
+    stand = meshData()
     for (const i of indices) {
       if (isLawnTree(trees[i])) continue
       const [x, z] = trees[i]
@@ -282,12 +417,15 @@ export function foliage(art, low) {
       const level = i < 14 ? 2 : near ? 1 : 0
       tree(trees[i], level)
     }
+    if (stand.offset()) {
+      art.register('standWood', stand.finish())
+      shape('standWood', 0, 0, 0, 1, 1, 1, '#fff', 0, timber)
+    }
     art.flush(typeof region === 'string' ? region : null)
   }
   groveBranches(art, clusters, low)
-  hillsideBrush(art, fullLeaves, low)
-  leaves = fineLeaves
-  overlookShrubs(art, fan, low)
+  hillsideBrush(art, fineLeaves, low, poles, timber)
+  overlookShrubs(art, fan, brush, low)
   leaves = fullLeaves
   return fan
 }

@@ -104,3 +104,23 @@ export const polishResin = `
      outgoingLight+=vec3(.163,.159,.155)*wash*contact*(.59+room.g+wear);
   }
 `
+
+// A cylindrical wall turns the image of a ceiling strip into a thin
+// streak. Fresnel brightening at grazing angles keeps the middle clear.
+// The room probes include the windows, cabinetry and luminous panels.
+export const glassware = `
+    vec3 eye=inverseTransformDirection(-normalize(vViewPosition),viewMatrix);
+    vec3 n=inverseTransformDirection(normal,viewMatrix);
+    vec3 p=cameraPosition+eye*length(vViewPosition);
+    float cosI=clamp(abs(dot(n,eye)),0.,1.);
+    float weight=.042+.958*pow(1.-cosI,5.);
+    vec3 reflected=labReflection(p,n,eye,-.082);
+    vec3 ray=reflect(eye,n);
+    float band=smoothstep(.957,.995,abs(dot(ray,normalize(vec3(.34,.47,-.89)))));
+    float light=smoothstep(.86,1.,reflected.g);
+    float edge=smoothstep(.8,.98,1.-cosI);
+    vec3 glint=(.11*band+.64*weight+.13*light)*vec3(.91,.957,1.);
+    vec3 appearance=.64*reflected+glint;
+    outgoingLight=appearance*(.72+.28*interiorDay);
+    diffuseColor.a=clamp(.074+.614*weight+.21*band+.216*light+.14*edge,0.,.91);
+`

@@ -264,6 +264,7 @@ function lifeSciences({ add, hall, recess, stock, wc, office, teach, door, open,
       floor: 'vct #ecdcb7',
       lamps: false,
       wall: 'plaster #afb6ae',
+      exteriorPaint: (edge) => Math.abs(edge.dx) > 0.99 && 'plaster #92a89c',
       ceiling: 'tile #e3dcc8',
       // The far olive floor inset is offset from the acoustic ceiling grid.
       floorOrigin: [0.236, -0.028],

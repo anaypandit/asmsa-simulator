@@ -657,6 +657,21 @@ try {
   await page.waitForSelector('#photoDesign[aria-pressed=true]')
   await page.click('#photoInside')
   assert.equal(await page.getAttribute('#photoInside', 'aria-pressed'), 'true')
+  // Two pictures share a room. Both the shortcut and the plan should
+  // return to the closer camera, even if it is second in the gallery.
+  await page.goto(url + '#view/chemistry')
+  await page.waitForFunction(
+    () => document.querySelector('#photoName').textContent === 'At the chemistry bench',
+  )
+  await page.click('#photoWalk')
+  await page.waitForSelector('#floorBtn')
+  await page.keyboard.press('p')
+  assert.equal(await page.textContent('#photoName'), 'At the chemistry bench')
+  await page.click('#photoWalk')
+  await page.click('#floorBtn')
+  await page.waitForSelector('#roomPhoto')
+  await page.click('#roomPhoto')
+  assert.equal(await page.textContent('#photoName'), 'At the chemistry bench')
   await page.goto(url + '#view/lounge')
   await page.waitForFunction(() => document.querySelector('#photoName').textContent === 'Residence lounge')
   await page.click('#photoWalk')

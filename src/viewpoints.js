@@ -200,14 +200,23 @@ export const viewpoints = [
   },
 ]
 
+export const indoorEyeHeight = 1.608
+
 // Follow the centre of the visible crop when stepping out of a
 // photograph. For shifted lenses that ray is off the optical axis.
-export function photoPoint(shot, { u = 0.5, v = 0.5 } = {}) {
+export function photoPoint(shot, { u = 0.5, v = 0.5 } = {}, height = shot.cameraHeight) {
   const [x, , z, yaw, elevation, roll] = shot.pose
   const [w, h, f, cx, cy] = shot.lens
-  const ray = new Vector3(w * u - cx, cy - h * v, -f)
-    .normalize()
-    .applyEuler(new Euler(elevation, yaw + Math.PI, roll, 'YXZ'))
+  const ray = new Vector3(w * u - cx, cy - h * v, -f).applyEuler(
+    new Euler(elevation, yaw + Math.PI, roll, 'YXZ'),
+  )
+  if (shot.room && shot.cameraHeight && shot.optics && height !== shot.cameraHeight) {
+    // The lens may be resting on a desk. Keep the selected point on
+    // the original focal plane in sight as the visitor stands upright.
+    ray.multiplyScalar(shot.optics[1] / f)
+    ray.y += shot.cameraHeight - height
+  }
+  ray.normalize()
   return { x, z, yaw: Math.atan2(ray.x, ray.z), pitch: 0.095 - Math.asin(ray.y) }
 }
 

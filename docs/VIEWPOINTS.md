@@ -4,6 +4,8 @@
 
 Press **P** from the title or while exploring. The **Outside** and **Inside** tabs place the simulator’s camera near the viewpoint of a published photograph or a frame of the school’s film. The **Design** tab uses the architect’s renderings of the proposed Wellness Center. **Original photo** opens the reference on the publisher’s site. **Watch film** opens the school’s residence tour at the lobby sequence. The live views and thumbnails are rendered from the same 3D scene you can walk through.
 
+Select **Walk here** to stand at the camera. For a close-up taken below eye level, the view tilts toward the detail you were looking at as you stand up. Press **P** to return to the closest photograph of your room.
+
 [![Student Center and clock tower as seen from across the lawn](viewpoints.jpg)](https://anaypandit.github.io/asmsa-simulator/#view/courtyard)
 
 ## Outside
@@ -58,7 +60,7 @@ The September 30, 2025 courtyard image reports UTC−06 during daylight saving t
 
 ## Inside
 
-On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Outside**, **Inside** and **Design**. Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Photo views. Inside a room, **P** opens a matching perspective when available. You can also choose **Compare photo** in the floor guide. The photos stay on their publishers’ sites. Switching between the simulator and the original makes it easier to compare the architecture.
+On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Outside**, **Inside** and **Design**. Select [Inside](https://anaypandit.github.io/asmsa-simulator/#view/dining) in Photo views. Inside a room, **P** opens a matching perspective when available. If there is more than one, the closest camera in that room takes priority. You can also choose **Compare photo** in the floor guide. The photos stay on their publishers’ sites. Switching between the simulator and the original makes it easier to compare the architecture.
 
 | View in the simulator | Reference and date | Details to check |
 | --- | --- | --- |
@@ -85,6 +87,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 | [Selig Hall corridor](https://anaypandit.github.io/asmsa-simulator/#view/selig) | [East Harding Construction](https://eastharding.com/wp-content/uploads/2022/08/3-2-scaled.jpeg), uploaded Aug 2022 | Look past the two offset door frames to the darker strips in the terrazzo. The room labels and distances are approximate. |
 | [Selig Hall single](https://anaypandit.github.io/asmsa-simulator/#view/suite) | [Aaron Brewer via ASMSA](https://www.asmsa.org/wp-content/uploads/2023/02/Selig-Hall-Student-Room.jpg), Aug 29, 2022 | Compare both ledges and the Cedar Street wing visible behind them. The [single room](https://anaypandit.github.io/asmsa-simulator/#inside/selig-hall/h2n7) and its furniture illustrate the space. The photographer’s location is estimated from the frames, corner and bed. No resident is modeled. |
 | [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg), Mar 9, 2022 | Microscopes sit on black worktops beside glass-fronted cabinets. The room location and arrangement are approximate. |
+| [At the chemistry bench](https://anaypandit.github.io/asmsa-simulator/#view/chemistry) | [Mike Kemp via ASMSA, DSC2_0131](https://www.flickr.com/photos/armathsciarts/55092472158/), uploaded February 2026 | Compare the cast stand, two glass tubes, window jamb and the pair of doors at the right. |
 | [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg), May 7, 2024 | Look for the periodic table beside the wood cabinets. The chart was drawn for the simulator. The exact classroom is uncertain. |
 | [Oaklawn landing](https://anaypandit.github.io/asmsa-simulator/#view/landing) | [ASMSA](https://www.asmsa.org/wp-content/uploads/2022/12/2022-robotics-team.jpg), Dec 5, 2022 | The glass stair leads up to the Oaklawn Foundation Community Center. Look for the round ceiling accent above the screened railing. |
 | [Café serving line](https://anaypandit.github.io/asmsa-simulator/#view/serving) | [Timothy Hursley](https://www.polkstanleywilcox.com/wp-content/uploads/2012/03/TH140519_PSW_ASMSA_P0540_edited.jpg), architect’s gallery | Blue and green bowls sit beside the salad bar. Across the aisle the kitchen door and clock are to the right of the hood. The equipment layout is approximate. |
@@ -96,7 +99,7 @@ On narrow screens the tabs **Site**, **Rooms** and **Plans** correspond to **Out
 
 Each indoor camera uses its floor’s coordinate system. The lens, camera height and aim are estimated by matching edges such as mullions, beams, ledges and door frames. Several photos have a shifted horizon, so centering the lens would distort the comparison. The camera looks through the same windows into the campus scene as a walker. **Walk here** uses the direction at the center of the selected crop, returns to normal standing height and removes the zoom.
 
-The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path. The [indoor clock](#reading-the-indoor-clock) follows the camera time when recorded.
+The exterior alignment statistics below apply only to the twelve outdoor viewpoints. Room dimensions, current furnishings and lighting have greater uncertainty. Some pictures show people and arrangements for specific events. The simulated people, books, screens, room labels, artwork and personal items are fictional. A date marked “uploaded” comes from the publisher’s media path or public upload record. The [indoor clock](#reading-the-indoor-clock) follows the camera time when recorded.
 
 ### Checking indoor landmarks
 
@@ -112,6 +115,7 @@ Run `node tools/check-rooms.js --details` after `npm ci`. The [script](../tools/
 | String lesson | Window rails and jambs, stand, desk, laptop, fan, cup, wall fixtures and street poles | 35 | 1,080 px | 3.13 px | 14.44 px |
 | String lesson, second angle | Same room and street with a second lens estimate | 33 | 1,080 px | 4.79 px | 11.99 px |
 | Life sciences | Glazed cabinet seams, two benches, lights, tile corners, boxes, cup and tap | 54 | 880 px | 3.17 px | 9.15 px |
+| At the chemistry bench | Window jamb, cabinet joints, rails, stand, tube, hand valve, flask, cylinder and vial | 25 | 1,080 px | 0.89 px | 5.60 px |
 | Advanced chemistry | Cabinet frames, hinges and pulls, chart, vent, lights, counters, tile and instruments | 51 | 880 px | 2.77 px | 6.42 px |
 | Residential Life desk | Green wall, lettering, glass jamb, planner, file pockets, bows, monitor, door and woodwork | 35 | 1,024 px | 1.24 px | 5.91 px |
 | Student exhibits | Sills, jambs, baseboard, treads, posts and steel stringer | 46 | 1,024 px | 2.70 px | 10.26 px |
@@ -161,6 +165,8 @@ For [Lobby seating](https://anaypandit.github.io/asmsa-simulator/#view/commons),
 The [Residential Life view](https://anaypandit.github.io/asmsa-simulator/#view/reslife) uses [35 marks](../tools/desk-landmarks.js) on the background and exposed ends of the counter. The group in the source photo hides most of the front. We used the [floor drawing](https://www.asmsa.org/wp-content/uploads/2024/06/ASMSA-Emergency-Procedures-Rev-June-2024.pdf#page=27) to continue the ledge across the hidden part. The image does not establish the camera distance or the depth of the desk independently. The [room notes](INTERIORS.md) explain the interpretation of the plan and seasonal details.
 
 In [Life sciences](https://anaypandit.github.io/asmsa-simulator/#view/life), the [54 marks](../tools/lab-landmarks.js) include the edges of three ceiling lights and two staggered lines of olive tiles. The largest difference is at the corner of the light near the upper right. The [school photo](https://www.asmsa.org/wp-content/uploads/2022/03/microbiology22.jpg) obscures much of the bench. The central microscope and outlets follow separate [school images](INTERIORS.md#looking-across-the-two-science-labs).
+
+[At the chemistry bench](https://anaypandit.github.io/asmsa-simulator/#view/chemistry) looks toward the two adjacent wall openings. The [25 checks](../tools/chemistry-landmarks.js) use a 1,024 × 683 display of [the original photograph](https://www.flickr.com/photos/armathsciarts/55092472158/) and report errors at the model camera’s 1,080 px width. The camera is just above the slab. Small changes in depth move nearby objects a long way across the picture. The 24 mm lens setting and the geometry of the existing window bays constrain the fit. The figures were excluded. These checks describe one projection. They cannot certify room dimensions or a current furniture layout.
 
 In [Advanced chemistry](https://anaypandit.github.io/asmsa-simulator/#view/elements), the [May 2024 view](https://www.asmsa.org/wp-content/uploads/2024/05/chemistry-olympiad.jpg) shows the periodic table to the right of the whiteboard. The back corner and a row of cabinet hinges constrain the angle. The separate ceiling runs, metal outlets, calculator and corners of the white housing help check the depth. The lower hinge behind a student is excluded. This photograph does not establish an exact position on the second floor.
 
@@ -215,6 +221,7 @@ The light control cycles through five presets and returns to the reference light
 | Student Union | Oct 10, 2022, 2:45 am | Nikon Z 6II, 35 mm, f/5, 1/100 s, ISO 2000 | The original says UTC−05. The hour is unusual, so the local time is flagged as uncertain. |
 | Selig Hall single | Aug 29, 2022, 3:13 pm | Canon EOS 5D Mark IV, 70 mm, f/2.8, 1/200 s, ISO 160 | The file reports UTC−06 during daylight saving time. The model assumes a local clock reading at UTC−05. The apparent field of view is much wider than the lens tag suggests. The model uses the window and furniture edges to estimate the framing. |
 | Life sciences | Mar 9, 2022, 1:55 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 560 | Camera clock assumed local at UTC−06. |
+| At the chemistry bench | 2:24 pm, illustrative | Nikon Z 9, 24 mm, f/4, 1/160 s, ISO 6400 | [Camera settings](https://www.flickr.com/photos/armathsciarts/55092472158/meta/). Approximate lighting only. |
 | Advanced chemistry | May 7, 2024, 1:17 pm | Nikon D5200, 30 mm, f/4.5, 1/30 s, ISO 1000 | Camera clock assumed local at UTC−05. |
 | Residential Life desk | Feb 4, 2025, 3:34 pm | Nikon D5200, 26 mm, f/4.2, 1/60 s, ISO 2000 | Camera clock assumed local at UTC−06. Flash recorded. The strength and range of the fill light are estimates. |
 | Student exhibits | Feb 4, 2025, 3:31 pm | Nikon D5200, 18 mm, f/4, 1/60 s, ISO 800 | Camera time assumed local at UTC−06. The second exposure used ISO 640. Both report flash. |
@@ -231,6 +238,8 @@ The light control cycles through five presets and returns to the reference light
 | Oaklawn landing | Dec 5, 2022, 3:07 pm | Samsung SM-G973U1, 4.3 mm, f/2.4, 1/60 s, ISO 200 | The original gives UTC−06. The elevated view looks across the stair toward the sign. Walking begins on a tread with the usual eye height. |
 
 The Japanese classroom camera records UTC−06 during daylight saving time. We read its dial as local wall time at UTC−05. The white balance uses the wall, paper and ceiling colors.
+
+**The chemistry photographs have conflicting dates.** [DSC2_0131](https://www.flickr.com/photos/armathsciarts/55092472158/meta/) and [DSC2_0178](https://www.flickr.com/photos/armathsciarts/55091386002/meta/) show an October 1, 2026 camera date and an October 1, 2025 edit. Flickr records a February 12, 2026 upload. ASMSA already had [DSC2_0178](https://www.asmsa.org/wp-content/uploads/2025/10/asmsalabfall2025-e1759592928275.jpg) in its [media library on October 4, 2025](https://www.asmsa.org/wp-json/wp/v2/media/49646?_fields=date,media_details,source_url). The [2026 admissions announcement](https://www.asmsa.org/news/applications-for-2027-28-academic-year-open/) uses a crop of DSC2_0131. The simulator labels the Flickr upload and combines the edit year with the camera time for the light study. The actual capture date remains uncertain.
 
 **The physics bench date is uncertain.** The [portrait metadata](https://www.flickr.com/photos/armathsciarts/55092631155/meta/) and [second angle](https://www.flickr.com/photos/armathsciarts/55092263136/meta/) show October 1, 2026 as the camera date. Both list October 1, 2025 for modification and February 12, 2026 for upload. The interface displays the upload month. The light study uses the year of the edit, the approximate hour on the camera dial and Hot Springs daylight time. The photographs establish neither a capture year nor a particular class period.
 

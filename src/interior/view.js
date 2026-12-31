@@ -1,4 +1,4 @@
-import { setViewpoint } from '../viewpoints.js'
+import { setViewpoint, indoorEyeHeight } from '../viewpoints.js'
 import { visitors } from './visitors.js'
 import { peopleLight } from './people-light.js'
 import { optics } from './optics.js'
@@ -148,7 +148,7 @@ export function indoorView(renderer, compact, prefs) {
       eye.lookAt(track.x, track.y, track.z)
       eye.setViewOffset(aspect, 1, 0, place.experiment.center, aspect, 1)
     } else if (eyeMode) {
-      eye.position.set(p.x, smooth + 1.608 + p.jump, p.z)
+      eye.position.set(p.x, smooth + indoorEyeHeight + p.jump, p.z)
       eye.rotation.set(-rot + 0.095, p.yaw + Math.PI, 0, 'YXZ')
       if (frame) {
         // Shift the room's vanishing point into the open part of the
@@ -191,7 +191,7 @@ export function indoorView(renderer, compact, prefs) {
       fade.value = retreated ? Math.max(0, fade.value - shift) : Math.min(1, fade.value + shift)
       actor.root.visible = actor.coverage.value > 0.01
       eye.position.copy(target).addScaledVector(dir, zoom * amount)
-      eye.position.y += (1.608 - pivot + 0.32 * p.jump) * (1 - amount)
+      eye.position.y += (indoorEyeHeight - pivot + 0.32 * p.jump) * (1 - amount)
       eye.rotation.set(-rot + 0.064 + 0.031 * (1 - amount), p.yaw + Math.PI, 0, 'YXZ')
     }
     // Rebuild the trail only after turning a corner. Drop markers that

@@ -237,6 +237,20 @@ function arrange({ building, floor, model, nav }, compact) {
       })
     })
   }
+  if (model.chemists) {
+    const group = (bands[1] ??= [])
+    for (const [i, seat] of model.chemists.entries())
+      group.push({
+        seat,
+        actor: i ? 4 : 0,
+        activity: 'chemistry',
+        visibleIn: seat.room,
+        offset: 0,
+        floor: seat.y,
+        toeX: seat.x,
+        toeZ: seat.z,
+      })
+  }
   if (model.conductor) {
     const seat = model.conductor
     places.splice(1, 0, {
@@ -301,12 +315,13 @@ function batch(compact, band, light) {
     eye,
     desks = 0,
     wearing = false,
+    gloved = 0,
   ) {
     mesh.visible = mask !== 0
     // A person may put down a bow or pick up a notebook without
     // leaving the frame. Track both actions per person.
     const selection = mask | (instruments << 12) | (props << 24)
-    const objects = homework | (bowed << 12) | (Number(wearing) << 24)
+    const objects = homework | (bowed << 12) | (Number(wearing) << 24) | (gloved << 25)
     const carrying = props & book
     const detail = details(mask, eye, desks | carrying)
     const close = desks & detail
@@ -325,7 +340,7 @@ function batch(compact, band, light) {
       // retains its usual skinning and can rest on the desk or lap.
       const gripping = writing && homework & bit
       let end = instruments & bit ? withInstrument : last
-      if ((close | carrying | bowed) & bit || (wearing && actor.withGoggles)) end = hands
+      if ((close | carrying | bowed) & bit || (wearing && actor.withGoggles) || gloved & bit) end = hands
       if (gripping) end = writing > 0 ? second : hands
       count = copyFigure(indices.array, original, count, actor, end, detail & bit)
       if (close & bit) count = append(slot++, actor, count)
@@ -340,6 +355,10 @@ function batch(compact, band, light) {
       if (homework & bit && withStudy > withProp) {
         indices.array.set(original.subarray(withProp, withStudy), count)
         count += withStudy - withProp
+      }
+      if (gloved & bit) {
+        indices.array.set(original.subarray(actor.apron, actor.gloves), count)
+        count += actor.gloves - actor.apron
       }
       if (wearing && actor.withGoggles) {
         indices.array.set(original.subarray(withStudy, actor.withGoggles), count)
@@ -377,6 +396,7 @@ export function visitors(compact, light) {
         homework = 0,
         playing = 0,
         wearing = false,
+        gloved = 0,
         mask = 0,
         instruments = 0
       for (const spot of plan.bands[i] || []) {
@@ -401,6 +421,10 @@ export function visitors(compact, light) {
         actor.pose(spot, time, instrument)
         actor.rig.speechTime =
           spot.activity === 'explain' && spot.seat.style === 'instructor' ? time : undefined
+        if (spot.activity === 'chemistry') {
+          gloved |= 1 << actor.index
+          relaxWrist(actor.rig)
+        }
         if (spot.seat.style === 'bench') {
           wearing = true
           relaxWrist(actor.rig)
@@ -433,7 +457,7 @@ export function visitors(compact, light) {
         )
           instruments |= 1 << actor.index
       }
-      pool?.show(mask, instruments, props, homework, playing, eye, desks, wearing)
+      pool?.show(mask, instruments, props, homework, playing, eye, desks, wearing, gloved)
     }
     bows?.show(scene, bowed)
   }

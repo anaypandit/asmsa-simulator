@@ -111,6 +111,14 @@ test('Every recessed sink is supported around the rim and clear through the dept
           x0 = stem + half * Math.sin(angle)
           assert.ok(Math.abs(x0 + half * Math.sin(angle)) < 0.36 * q.w, message)
           assert.ok(Math.abs(z0 + half * Math.cos(angle)) < 0.34 * q.d, message)
+        } else if (q.room === 'a2-chemistry-7' && q.d === 0.173) {
+          // A diagonal tap sits behind the near edge of the narrow
+          // trough. Its outlet must be over the well, not the flange.
+          const reach = (0.0985 / 0.227) * pipe.d
+          assert.ok(Math.abs(x0 - reach * Math.sin(angle)) > 0.4 * q.w)
+          assert.ok(Math.abs(z0 - reach * Math.cos(angle)) > 0.6 * q.d)
+          assert.ok(Math.abs(x0 + reach * Math.sin(angle)) < 0.34 * q.w)
+          assert.ok(Math.abs(z0 + reach * Math.cos(angle)) < 0.31 * q.d)
         } else assert.ok(Math.abs(x0) < 0.00001 && Math.abs(angle) < 0.00001, message)
         const cos = Math.cos(angle),
           sin = Math.sin(angle)
@@ -145,7 +153,7 @@ test('Every recessed sink is supported around the rim and clear through the dept
       }
     }
   shape.dispose()
-  assert.equal(count, 58)
+  assert.equal(count, 60)
   assert.equal(data.filter((id) => id === 'a3-art').length, 2)
   assert.equal(data.filter((id) => id === 'n1front').length, 3)
   assert.ok(data.includes('n1rear') && data.includes('laundry') && data.includes('catering'))

@@ -3,6 +3,7 @@ import { bentShell, sled } from './bent-shell.js'
 import { cushionShape, paddedSurface } from './cushions.js'
 import { chairSide } from './armchair.js'
 import { moveLab } from './cart-motion.js'
+import { benchShape } from './bench-shapes.js'
 import { chairShell, gearBlank, railWeb } from './kit-shapes.js'
 import {
   basinGeometry,
@@ -209,6 +210,7 @@ function buildMeshes(scene, model, materials, compact) {
     if ((kind === 'armrest' || kind === 'welt') && !shapes[kind])
       shapes[kind] = chairSide(kind === 'welt', compact)
     if (kind === 'pillow' && !shapes.pillow) shapes.pillow = textileGeometry(kind)
+    if (!shapes[kind]) shapes[kind] = benchShape(kind, compact)
     const e = p.experiment
     const suffix = e ? ':' + e.kind + (e.side || '') : ''
     add(kind + mat.id + suffix, shapes[kind], mat, p, color)
